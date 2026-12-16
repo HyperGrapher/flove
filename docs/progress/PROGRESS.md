@@ -6,7 +6,7 @@ Status values: `not started`, `in progress`, `in review` (PR ready, waiting for 
 
 | # | Milestone | Status | PR | Notes |
 |---|---|---|---|---|
-| M00 | Project skeleton and CI | in progress | [#1](https://github.com/HyperGrapher/flove/pull/1) | Waiting for CI and phone test |
+| M00 | Project skeleton and CI | in review | [#1](https://github.com/HyperGrapher/flove/pull/1) | Waiting for CI and phone test |
 | M01 | Design system | not started | | |
 | M02 | Supabase foundation | not started | | |
 | M03 | Sign-in | not started | | |
