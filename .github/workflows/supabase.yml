@@ -45,7 +45,7 @@ jobs:
         run: supabase test db
       - name: Database lint
         if: steps.check.outputs.has_supabase == 'true'
-        run: supabase db lint --level error
+        run: supabase db lint --level error --schema public,private
       - uses: denoland/setup-deno@v2
         if: steps.check.outputs.has_supabase == 'true' && hashFiles('supabase/functions/**/*_test.ts') != ''
         with:
