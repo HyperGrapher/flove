@@ -91,7 +91,7 @@ jobs:
         run: supabase link --project-ref "$SUPABASE_PROJECT_REF"
       - name: Apply new migrations
         if: steps.gate.outputs.ok == 'true'
-        run: supabase db push --remote --password "$SUPABASE_DB_PASSWORD"
+        run: supabase db push --remote --yes --password "$SUPABASE_DB_PASSWORD"
       - name: Deploy Edge Functions
         if: steps.gate.outputs.ok == 'true' && hashFiles('supabase/functions/*/index.ts') != ''
         run: supabase functions deploy --project-ref "$SUPABASE_PROJECT_REF"

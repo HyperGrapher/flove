@@ -137,3 +137,5 @@ Why: recorded so a later "flove-prod" step (M22) does not assume two projects al
 ### D-32: CI dev APKs include the component gallery (M02, 2026-12-16)
 Decision: the APK on each PR is a release build, which does not contain `debugImplementation` code, so the M01 gallery was unreachable from it. `app/build.gradle.kts` now adds `feature:devtools` to release builds when `FLOVE_DEV_TOOLS=true`; `android.yml` sets it for every CI build. The launcher shows a second icon "Flove Gallery". Remove the variable before the Play build (M22).
 Why: Burak installs the CI APK and wants to look at the gallery.
+
+(D-25 addendum) CLI 3.x also asks for confirmation before changing a project whose database is labelled "production" and refuses in CI without a terminal, so the deploy step passes `--yes`. This is the flove project Burak set up for CI deploys (D-31); migrations are additive and forward-only.
