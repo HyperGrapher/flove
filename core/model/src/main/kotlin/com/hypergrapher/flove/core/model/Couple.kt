@@ -1,0 +1,28 @@
+package com.hypergrapher.flove.core.model
+
+import java.time.Instant
+import java.time.LocalDate
+
+enum class PremiumSource { None, Test, Play }
+
+/** The shared couple row. [dayStart] is minutes after midnight in [timezone] (docs/design/01-architecture.md §4.4). */
+data class Couple(
+    val id: String,
+    val timezone: String,
+    val dayStart: Int,
+    val togetherSince: LocalDate?,
+    val active: Boolean,
+    val premiumSource: PremiumSource,
+    val premiumUntil: Instant?,
+) {
+    /** Same rule as the server's `is_premium`; the server stays the authority. */
+    fun isPremium(now: Instant): Boolean =
+        premiumSource == PremiumSource.Test ||
+            (premiumSource == PremiumSource.Play && premiumUntil != null && premiumUntil.isAfter(now))
+}
+
+/** My couple and who my partner is (null while the partner row is not readable). */
+data class CoupleSnapshot(
+    val couple: Couple,
+    val partnerId: String?,
+)

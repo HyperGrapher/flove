@@ -18,10 +18,14 @@ tasks.withType<Test>().configureEach {
 
 dependencies {
     api(project(":core:common"))
+    api(project(":core:model"))
+    api(project(":core:network"))
+    api(project(":core:database"))
     implementation(project(":core:designsystem"))
     implementation(libs.androidx.compose.ui.test.junit4)
     implementation(libs.robolectric)
     implementation(libs.roborazzi)
     implementation(libs.roborazzi.compose)
     implementation(libs.junit)
+    implementation(libs.kotlinx.coroutines.core)
 }

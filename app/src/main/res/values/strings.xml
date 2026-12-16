@@ -6,4 +6,9 @@
   <string name="tab_feed">Feed</string>
   <string name="tab_memories">Memories</string>
   <string name="tab_us">Us</string>
+  <string name="backend_not_configured_title">Backend not configured</string>
+  <string name="backend_not_configured_body">This build has no connection to the Flove backend. Add the values below to the build (see docs/setup/before-you-start.md) and install it again.</string>
+  <string name="backend_not_configured_missing">Missing build values</string>
+  <string name="sign_in_soon_title">Sign-in comes next</string>
+  <string name="sign_in_soon_body">The backend is connected. Signing in and pairing arrive in the next updates.</string>
 </resources>

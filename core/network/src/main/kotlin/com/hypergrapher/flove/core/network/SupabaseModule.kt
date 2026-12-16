@@ -1,0 +1,57 @@
+package com.hypergrapher.flove.core.network
+
+import dagger.Module
+import dagger.Provides
+import dagger.hilt.InstallIn
+import dagger.hilt.components.SingletonComponent
+import io.github.jan.supabase.SupabaseClient
+import io.github.jan.supabase.auth.Auth
+import io.github.jan.supabase.createSupabaseClient
+import io.github.jan.supabase.functions.Functions
+import io.github.jan.supabase.postgrest.Postgrest
+import io.github.jan.supabase.realtime.Realtime
+import io.github.jan.supabase.storage.Storage
+import javax.inject.Singleton
+
+/** Holds the backend client, or null when the build has no keys. */
+class FloveSupabase(
+    val config: FloveBackendConfig,
+    val client: SupabaseClient?,
+)
+
+internal fun createFloveClient(config: FloveBackendConfig): SupabaseClient =
+    createSupabaseClient(supabaseUrl = config.url, supabaseKey = config.publishableKey) {
+        install(Auth)
+        install(Postgrest)
+        install(Realtime)
+        install(Storage)
+        install(Functions)
+    }
+
+@Module
+@InstallIn(SingletonComponent::class)
+object SupabaseModule {
+    @Provides
+    @Singleton
+    fun provideFloveSupabase(config: FloveBackendConfig): FloveSupabase =
+        FloveSupabase(config, if (config.isConfigured) createFloveClient(config) else null)
+}
+
+@Module
+@InstallIn(SingletonComponent::class)
+abstract class DataSourceBindingsModule {
+    @dagger.Binds
+    abstract fun auth(impl: SupabaseAuthDataSource): AuthDataSource
+
+    @dagger.Binds
+    abstract fun profile(impl: SupabaseProfileDataSource): ProfileDataSource
+
+    @dagger.Binds
+    abstract fun couple(impl: SupabaseCoupleDataSource): CoupleDataSource
+
+    @dagger.Binds
+    abstract fun feed(impl: SupabaseFeedDataSource): FeedDataSource
+
+    @dagger.Binds
+    abstract fun realtime(impl: SupabaseRealtimeDataSource): RealtimeDataSource
+}

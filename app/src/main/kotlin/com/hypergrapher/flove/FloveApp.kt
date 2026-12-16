@@ -2,9 +2,11 @@ package com.hypergrapher.flove
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
@@ -19,10 +21,30 @@ import com.hypergrapher.flove.feature.memories.memoriesEntry
 import com.hypergrapher.flove.feature.us.usEntry
 import com.hypergrapher.flove.shell.MainShell
 import com.hypergrapher.flove.shell.TabNavigator
+import com.hypergrapher.flove.start.AppStartState
+import com.hypergrapher.flove.start.AppStartViewModel
+import com.hypergrapher.flove.start.BackendNotConfiguredScreen
+import com.hypergrapher.flove.start.SignInSoonScreen
 
-/** Root of the app UI: five tab back stacks in a Navigation 3 host, under the floating tab bar. */
+/** Root of the app UI: chooses the start route, then the five tabs once signed in. */
 @Composable
-fun FloveApp() {
+fun FloveApp(startViewModel: AppStartViewModel) {
+    val start by startViewModel.state.collectAsStateWithLifecycle()
+    when (val route = start) {
+        AppStartState.Loading -> Unit
+
+        // the splash screen is still showing
+        is AppStartState.NotConfigured -> BackendNotConfiguredScreen(route.missing)
+
+        AppStartState.SignedOut -> SignInSoonScreen()
+
+        is AppStartState.SignedIn -> MainTabs()
+    }
+}
+
+/** Five tab back stacks in a Navigation 3 host, under the floating tab bar. */
+@Composable
+private fun MainTabs() {
     val stacks = TopLevelKeys.map { key -> rememberNavBackStack(key) }
     val currentIndex = rememberSaveable { mutableIntStateOf(0) }
     val navigator =

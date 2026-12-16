@@ -1,0 +1,122 @@
+package com.hypergrapher.flove.core.network
+
+import com.hypergrapher.flove.core.model.Couple
+import com.hypergrapher.flove.core.model.FeedEvent
+import com.hypergrapher.flove.core.model.PremiumSource
+import com.hypergrapher.flove.core.model.Profile
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import java.time.Instant
+import java.time.LocalDate
+import java.time.OffsetDateTime
+
+internal fun parseInstant(value: String): Instant = OffsetDateTime.parse(value).toInstant()
+
+@Serializable
+internal data class ProfileDto(
+    val id: String,
+    @SerialName("display_name") val displayName: String,
+    @SerialName("avatar_path") val avatarPath: String? = null,
+    val birthday: String? = null,
+    val locale: String = "en",
+    val timezone: String = "UTC",
+    @SerialName("love_language") val loveLanguage: String? = null,
+    @SerialName("relationship_type") val relationshipType: String? = null,
+    @SerialName("living_situation") val livingSituation: String? = null,
+    @SerialName("onboarding_step") val onboardingStep: Int = 0,
+    @SerialName("is_tester") val isTester: Boolean = false,
+    @SerialName("last_active_at") val lastActiveAt: String? = null,
+) {
+    fun toModel() =
+        Profile(
+            id = id,
+            displayName = displayName,
+            avatarPath = avatarPath,
+            birthday = birthday?.let(LocalDate::parse),
+            locale = locale,
+            timezone = timezone,
+            loveLanguage = loveLanguage,
+            relationshipType = relationshipType,
+            livingSituation = livingSituation,
+            onboardingStep = onboardingStep,
+            isTester = isTester,
+            lastActiveAt = lastActiveAt?.let(::parseInstant),
+        )
+}
+
+/** Only the columns the app may write (the database refuses the rest). Null fields are omitted. */
+@Serializable
+internal data class ProfilePatchDto(
+    @SerialName("display_name") val displayName: String? = null,
+    @SerialName("avatar_path") val avatarPath: String? = null,
+    val birthday: String? = null,
+    val locale: String? = null,
+    val timezone: String? = null,
+    @SerialName("love_language") val loveLanguage: String? = null,
+    @SerialName("relationship_type") val relationshipType: String? = null,
+    @SerialName("living_situation") val livingSituation: String? = null,
+    @SerialName("onboarding_step") val onboardingStep: Int? = null,
+)
+
+@Serializable
+internal data class CoupleDto(
+    val id: String,
+    val timezone: String,
+    @SerialName("day_start") val dayStart: Int = 0,
+    @SerialName("together_since") val togetherSince: String? = null,
+    val status: String = "active",
+    @SerialName("premium_source") val premiumSource: String = "none",
+    @SerialName("premium_until") val premiumUntil: String? = null,
+) {
+    fun toModel() =
+        Couple(
+            id = id,
+            timezone = timezone,
+            dayStart = dayStart,
+            togetherSince = togetherSince?.let(LocalDate::parse),
+            active = status == "active",
+            premiumSource =
+                when (premiumSource) {
+                    "test" -> PremiumSource.Test
+                    "play" -> PremiumSource.Play
+                    else -> PremiumSource.None
+                },
+            premiumUntil = premiumUntil?.let(::parseInstant),
+        )
+}
+
+@Serializable
+internal data class MemberDto(
+    @SerialName("user_id") val userId: String,
+    @SerialName("couple_id") val coupleId: String,
+)
+
+@Serializable
+internal data class FeedEventDto(
+    val id: String,
+    @SerialName("couple_id") val coupleId: String,
+    @SerialName("actor_id") val actorId: String? = null,
+    val type: String,
+    @SerialName("subject_type") val subjectType: String? = null,
+    @SerialName("subject_id") val subjectId: String? = null,
+    val day: String,
+    val payload: JsonElement = JsonObject(emptyMap()),
+    val silent: Boolean = false,
+    @SerialName("created_at") val createdAt: String,
+) {
+    fun toModel() =
+        FeedEvent(
+            id = id,
+            coupleId = coupleId,
+            actorId = actorId,
+            type = type,
+            subjectType = subjectType,
+            subjectId = subjectId,
+            day = LocalDate.parse(day),
+            payloadJson = payload.toString(),
+            silent = silent,
+            createdAt = parseInstant(createdAt),
+        )
+}

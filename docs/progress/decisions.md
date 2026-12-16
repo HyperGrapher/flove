@@ -105,3 +105,37 @@ Why: avoids a debug-only source set and navigation hook in `app`; DevTools prope
 ### D-24: Lucide icons come from the `lucide-static` npm tarball (M01, 2026-12-16)
 Decision: `tools/icons/svg_to_imagevector.py` turns the SVGs used by the mockups into `FloveIcons.kt` (about 100 icons). Raw GitHub downloads were flaky in the sandbox, so I took the SVGs from the `lucide-static` package. Newer Lucide renamed a few icons, so names follow the package (for example `more-vertical` stays as an alias file). `HeartFilled` is hand-made from the same path.
 Why: one reproducible source; the ISC licence text is in `core/designsystem/LICENSES/lucide.txt`.
+
+### D-25: Supabase CLI 3.x config and deploy commands (M02, 2026-12-16)
+Decision: `supabase init` of CLI 3.6 writes `config.jsonc`; I use the classic `supabase/config.toml` the docs and `supabase.yml` expect (the CLI still reads it; `[inbucket]` became `[local_smtp]`, `auth.email.enable_signup` became `enabled`). The deploy job now runs `supabase link --project-ref` and `supabase db push --remote --password ...`, because 3.x ignores `--password` on `link` and `db push` is local by default. `supabase db lint` runs with `--schema public,private`, because pgTAP's own functions in `extensions` produce false errors.
+Why: first CI deploy failed on exactly these two flags.
+
+### D-26: `authenticated` may use the `private` schema (M02, 2026-12-16)
+Decision: `02-backend.md` says `private` has no grants for `anon`/`authenticated`, but RLS policies run as the caller and call `private.my_couple_id()`. So `authenticated` gets `USAGE` on the schema and `EXECUTE` on the helpers (all `security definer`, `search_path = ''`). `private` is not in the API's exposed schemas, so none of it is callable over REST. `anon` gets nothing.
+Why: the policies in the docs cannot work otherwise.
+
+### D-27: Column whitelist for profile updates; explicit grants everywhere (M02, 2026-12-16)
+Decision: Supabase grants new tables to the API roles by default. Each table revokes all from `anon`/`authenticated` and grants only what is needed. For `profiles`, `authenticated` gets `UPDATE` on a list of columns instead of a single `revoke update (is_tester)` (a column revoke does nothing while the table-level grant exists). `couples`, `couple_members`, `pair_invites`, `feed_events` are select-only for clients; writes come from the functions in M04+.
+Why: safer default, and `is_tester`, `id` and timestamps can never be written by the app.
+
+### D-28: pgTAP helpers live in `seed.sql` (M02, 2026-12-16)
+Decision: `tests.create_user`, `tests.authenticate_as`, `tests.authenticate_anon`, `tests.clear_auth`, `tests.make_couple` are created by `supabase/seed.sql`, which `supabase db reset` runs locally and in CI but `db push` never applies. Test files stay plain pgTAP. Fixed-time tests call `private.couple_day_at(couple, timestamptz)` with explicit instants (the public `couple_today` just passes `now()`).
+Why: simplest option that works with `supabase test db` and keeps test code out of the hosted database.
+
+### D-29: supabase-kt 3.9.0 (M02, 2026-12-16)
+Decision: `io.github.jan-tennert.supabase` 3.9.0 (BOM) with Ktor 3.6.2 (OkHttp engine). The `io.supabase` 4.x line only has `4.0.0-alpha-1`. Room 2.8.5, DataStore 1.3.0, WorkManager 2.12.0 were already the newest stable. WorkManager and Hilt-Work are in the catalog but not used before M07; no dependency was added to a module that does not use it.
+Why: newest stable, as the architecture doc asks.
+
+### D-30: Seams for testing (M02, 2026-12-16)
+Decision: repositories talk to thin interfaces (`AuthDataSource`, `ProfileDataSource`, `CoupleDataSource`, `FeedDataSource`, `RealtimeDataSource`) with Supabase implementations in `core/network` and fakes in `core/testing`. `RealtimeManager` depends on two tiny interfaces (`CurrentCouple`, `SyncTarget`) so its open/close and backoff rules are tested with virtual time and no Room. `SyncDispatcher` takes its per-event-type actions from a Hilt multibinding (`@IntoMap @StringKey`), empty for now. A failed token refresh at start (offline) keeps the user signed in. Sign-out wipes Room first, then calls the server.
+Why: the design asks for fakes; Room flows emit on their own threads, which made time-based tests flaky.
+
+### D-31: The hosted Supabase project is named `flove`, database "production" (M02, 2026-12-16)
+Decision: Burak created one project called `flove` whose database is called "production", not a separate `flove-dev`. The docs and CI call it "flove-dev"; CI only needs the ref, so nothing changes in the pipeline. Consequence: until M22 creates a separate prod project, every PR's migrations land in the same database that will later hold real data. I keep every migration additive and forward-only (already a rule), and tests never write to it.
+Why: recorded so a later "flove-prod" step (M22) does not assume two projects already exist.
+
+### D-32: CI dev APKs include the component gallery (M02, 2026-12-16)
+Decision: the APK on each PR is a release build, which does not contain `debugImplementation` code, so the M01 gallery was unreachable from it. `app/build.gradle.kts` now adds `feature:devtools` to release builds when `FLOVE_DEV_TOOLS=true`; `android.yml` sets it for every CI build. The launcher shows a second icon "Flove Gallery". Remove the variable before the Play build (M22).
+Why: Burak installs the CI APK and wants to look at the gallery.
+
+(D-25 addendum) CLI 3.x also asks for confirmation before changing a project whose database is labelled "production" and refuses in CI without a terminal, so the deploy step passes `--yes`. This is the flove project Burak set up for CI deploys (D-31); migrations are additive and forward-only.

@@ -83,13 +83,17 @@ dependencies {
     implementation(project(":core:model"))
     implementation(project(":core:designsystem"))
     implementation(project(":core:ui"))
+    implementation(project(":core:data"))
+    implementation(project(":core:network"))
     implementation(project(":feature:home"))
     implementation(project(":feature:explore"))
     implementation(project(":feature:feed"))
     implementation(project(":feature:memories"))
     implementation(project(":feature:us"))
-    // Debug builds get a second launcher icon with the component gallery.
+    // Debug builds get a second launcher icon with the component gallery. CI dev APKs are release builds,
+    // so they get it too when FLOVE_DEV_TOOLS=true (set in android.yml until the Play build in M22).
     debugImplementation(project(":feature:devtools"))
+    if (System.getenv("FLOVE_DEV_TOOLS") == "true") releaseImplementation(project(":feature:devtools"))
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
