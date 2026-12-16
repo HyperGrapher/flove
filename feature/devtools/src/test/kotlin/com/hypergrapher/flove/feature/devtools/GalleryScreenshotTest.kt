@@ -56,6 +56,8 @@ class GalleryScreenshotTest {
 
     @Test fun feedback_modern_en() = capture(GallerySection.Feedback, FloveDevice.TallModern, FloveLocale.En)
 
+    @Test fun brand_modern_en() = capture(GallerySection.Brand, FloveDevice.Modern, FloveLocale.En)
+
     @Test fun icons_modern_en() = capture(GallerySection.Icons, FloveDevice.TallModern, FloveLocale.En)
 
     @Test fun buttons_small_de() = capture(GallerySection.Buttons, FloveDevice.TallSmall, FloveLocale.De)

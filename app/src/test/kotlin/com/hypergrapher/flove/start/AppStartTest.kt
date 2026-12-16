@@ -27,4 +27,16 @@ class AppStartTest {
         assertEquals(AppStartState.SignedOut, routeFor(configured, SessionState.SignedOut))
         assertEquals(AppStartState.SignedIn("u1"), routeFor(configured, SessionState.SignedIn("u1")))
     }
+
+    @Test
+    fun verifiedRecoveryCodeStaysOnTheAuthFlowUntilTheNewPasswordIsSet() {
+        assertEquals(
+            AppStartState.SignedOut,
+            routeFor(configured, SessionState.SignedIn("u1"), passwordResetInProgress = true),
+        )
+        assertEquals(
+            AppStartState.SignedIn("u1"),
+            routeFor(configured, SessionState.SignedIn("u1"), passwordResetInProgress = false),
+        )
+    }
 }

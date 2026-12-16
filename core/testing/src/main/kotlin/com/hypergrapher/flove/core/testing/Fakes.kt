@@ -10,6 +10,7 @@ import com.hypergrapher.flove.core.model.ProfilePatch
 import com.hypergrapher.flove.core.model.SessionState
 import com.hypergrapher.flove.core.network.AuthDataSource
 import com.hypergrapher.flove.core.network.CoupleDataSource
+import com.hypergrapher.flove.core.network.EmailCodePurpose
 import com.hypergrapher.flove.core.network.FeedDataSource
 import com.hypergrapher.flove.core.network.ProfileDataSource
 import com.hypergrapher.flove.core.network.RealtimeDataSource
@@ -35,6 +36,56 @@ class FakeAuthDataSource(
     override val sessionState: Flow<SessionState> = state
     var signOutCalls = 0
     var signOutError: Throwable? = null
+
+    /** Every call, as "name:args", so tests can assert what was sent. */
+    val calls = mutableListOf<String>()
+
+    /** Thrown by the next auth call (then cleared), to test error mapping in view models. */
+    var nextError: Throwable? = null
+
+    private fun record(call: String) {
+        calls += call
+        nextError?.let {
+            nextError = null
+            throw it
+        }
+    }
+
+    override suspend fun signUpWithEmail(
+        email: String,
+        password: String,
+    ) = record("signUp:$email")
+
+    override suspend fun signInWithEmail(
+        email: String,
+        password: String,
+    ) {
+        record("signIn:$email")
+        state.value = SessionState.SignedIn("user-1")
+    }
+
+    override suspend fun verifyEmailCode(
+        email: String,
+        code: String,
+        purpose: EmailCodePurpose,
+    ) {
+        record("verify:$email:$code:$purpose")
+        state.value = SessionState.SignedIn("user-1")
+    }
+
+    override suspend fun resendSignUpCode(email: String) = record("resend:$email")
+
+    override suspend fun sendPasswordResetCode(email: String) = record("reset:$email")
+
+    override suspend fun updatePassword(newPassword: String) = record("updatePassword")
+
+    override suspend fun signInWithGoogle(
+        idToken: String,
+        rawNonce: String,
+    ) {
+        record("google:$idToken:$rawNonce")
+        state.value = SessionState.SignedIn("user-1")
+    }
 
     override suspend fun signOut() {
         signOutCalls++

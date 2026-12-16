@@ -58,33 +58,3 @@ fun BackendNotConfiguredScreen(
         }
     }
 }
-
-/** Temporary until M03 adds sign-in. */
-@Composable
-fun SignInSoonScreen(modifier: Modifier = Modifier) {
-    val spacing = FloveTheme.spacing
-    Column(
-        modifier =
-            modifier
-                .fillMaxSize()
-                .background(FloveTheme.colors.bg)
-                .statusBarsPadding()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = spacing.s5, vertical = spacing.s8),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(spacing.s2),
-    ) {
-        Text(
-            text = stringResource(R.string.sign_in_soon_title),
-            style = FloveTheme.type.title,
-            color = FloveTheme.colors.text,
-            textAlign = TextAlign.Center,
-        )
-        Text(
-            text = stringResource(R.string.sign_in_soon_body),
-            style = FloveTheme.type.body,
-            color = FloveTheme.colors.text2,
-            textAlign = TextAlign.Center,
-        )
-    }
-}

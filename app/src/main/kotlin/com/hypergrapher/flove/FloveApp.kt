@@ -14,6 +14,8 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import com.hypergrapher.flove.core.model.nav.TopLevelKeys
+import com.hypergrapher.flove.feature.auth.AuthFlow
+import com.hypergrapher.flove.feature.auth.OnboardingSoonRoute
 import com.hypergrapher.flove.feature.explore.exploreEntry
 import com.hypergrapher.flove.feature.feed.feedEntry
 import com.hypergrapher.flove.feature.home.homeEntry
@@ -24,7 +26,6 @@ import com.hypergrapher.flove.shell.TabNavigator
 import com.hypergrapher.flove.start.AppStartState
 import com.hypergrapher.flove.start.AppStartViewModel
 import com.hypergrapher.flove.start.BackendNotConfiguredScreen
-import com.hypergrapher.flove.start.SignInSoonScreen
 
 /** Root of the app UI: chooses the start route, then the five tabs once signed in. */
 @Composable
@@ -36,15 +37,16 @@ fun FloveApp(startViewModel: AppStartViewModel) {
         // the splash screen is still showing
         is AppStartState.NotConfigured -> BackendNotConfiguredScreen(route.missing)
 
-        AppStartState.SignedOut -> SignInSoonScreen()
+        AppStartState.SignedOut -> AuthFlow()
 
-        is AppStartState.SignedIn -> MainTabs()
+        // Until M04 adds onboarding and pairing, a signed-in user sees a placeholder with a sign-out button.
+        is AppStartState.SignedIn -> OnboardingSoonRoute()
     }
 }
 
-/** Five tab back stacks in a Navigation 3 host, under the floating tab bar. */
+/** Five tab back stacks in a Navigation 3 host, under the floating tab bar. Shown again once M04 adds pairing. */
 @Composable
-private fun MainTabs() {
+internal fun MainTabs() {
     val stacks = TopLevelKeys.map { key -> rememberNavBackStack(key) }
     val currentIndex = rememberSaveable { mutableIntStateOf(0) }
     val navigator =

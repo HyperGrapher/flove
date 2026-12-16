@@ -8,8 +8,8 @@ Status values: `not started`, `in progress`, `in review` (PR ready, waiting for 
 |---|---|---|---|---|
 | M00 | Project skeleton and CI | done | [#1](https://github.com/HyperGrapher/flove/pull/1) | Merged |
 | M01 | Design system | done | [#2](https://github.com/HyperGrapher/flove/pull/2) | Merged |
-| M02 | Supabase foundation | in progress | [#3](https://github.com/HyperGrapher/flove/pull/3) | Draft PR open |
-| M03 | Sign-in | not started | | |
+| M02 | Supabase foundation | done | [#3](https://github.com/HyperGrapher/flove/pull/3) | Merged |
+| M03 | Sign-in | in progress | | Branch `m03-auth` |
 | M04 | Onboarding and pairing | not started | | |
 | M05 | Daily questions | not started | | |
 | M06 | Question bank and premium foundation | not started | | |
@@ -53,3 +53,10 @@ Status values: `not started`, `in progress`, `in review` (PR ready, waiting for 
 - Backend: `supabase/` project, 7 migrations (extensions, `private` helpers, identity + couple tables, couple day functions, `is_premium`, `feed_events`/`feed_reads` + `private.emit`, realtime), RLS on every table, pgTAP tests (RLS scan, identity, couple day incl. DST, premium + feed). Passes `supabase db reset`, `supabase test db`, `supabase db lint`.
 - Android: `core/network` (supabase-kt client, data sources, error mapping), `core/database` (Room v1, schema committed), `core/datastore`, `core/data` (session, profile, couple, feed repositories, `SyncDispatcher`, `RealtimeManager`), fakes in `core/testing`, start routing with "Backend not configured" and a temporary signed-out screen.
 - Decisions D-25 to D-31.
+
+### M03
+- `feature/auth`: Welcome (hero, 3-slide pager, Google + email buttons), SignUp, SignIn, VerifyCode (6-digit code, 45 s resend), ForgotPassword, NewPassword, and a temporary "Onboarding comes next" screen with a sign-out button.
+- Google sign-in uses Credential Manager with a SHA-256 hashed nonce. Without `GOOGLE_WEB_CLIENT_ID` the button is disabled with a note; email sign-in works either way.
+- `AuthRepository` and the extended `AuthDataSource`; errors mapped to friendly EN/DE messages. No schema change; pgTAP test `040_auth_profiles` covers profiles for Google-like and email sign-ups.
+- Needs from Burak for Google: `docs/setup/before-you-start.md` section D (OAuth clients, Supabase Google provider, email templates with `{{ .Token }}`, secret `GOOGLE_WEB_CLIENT_ID`).
+- Decisions D-33 to D-37.

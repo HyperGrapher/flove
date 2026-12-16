@@ -7,6 +7,8 @@ package com.hypergrapher.flove.core.network
 data class FloveBackendConfig(
     val url: String,
     val publishableKey: String,
+    /** OAuth Web client id for Google sign-in. Optional: without it only the Google button is disabled. */
+    val googleWebClientId: String = "",
 ) {
     /** Names of the missing build values, for the "Backend not configured" screen. Never the values. */
     val missing: List<String>
@@ -17,4 +19,6 @@ data class FloveBackendConfig(
             }
 
     val isConfigured: Boolean get() = missing.isEmpty()
+
+    val googleSignInAvailable: Boolean get() = googleWebClientId.isNotBlank()
 }

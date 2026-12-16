@@ -40,6 +40,7 @@ style:
     maxLineLength: 120
     excludes:
       - '**/FloveIcons*.kt'
+      - '**/Brand.kt'  # SVG path data of the Google G
       - '**/feature/devtools/**'
   UnusedPrivateMember:
     ignoreAnnotated: ['Preview']

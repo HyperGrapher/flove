@@ -8,6 +8,4 @@
   <string name="backend_not_configured_title">Backend nicht konfiguriert</string>
   <string name="backend_not_configured_body">Dieser Build hat keine Verbindung zum Flove-Backend. Füge die Werte unten dem Build hinzu (siehe docs/setup/before-you-start.md) und installiere ihn neu.</string>
   <string name="backend_not_configured_missing">Fehlende Build-Werte</string>
-  <string name="sign_in_soon_title">Die Anmeldung kommt als Nächstes</string>
-  <string name="sign_in_soon_body">Das Backend ist verbunden. Anmeldung und Verbinden mit deinem Partner folgen in den nächsten Updates.</string>
 </resources>

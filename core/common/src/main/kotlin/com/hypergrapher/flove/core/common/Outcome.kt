@@ -43,5 +43,19 @@ sealed interface FloveError {
 
     data object Forbidden : FloveError
 
+    /** Wrong password or unknown email: one error for both, so accounts cannot be discovered. */
+    data object InvalidCredentials : FloveError
+
+    data object EmailNotConfirmed : FloveError
+
+    data object EmailInUse : FloveError
+
+    data object WeakPassword : FloveError
+
+    /** The 6-digit code is wrong or has expired. */
+    data object CodeInvalid : FloveError
+
+    data object TooManyRequests : FloveError
+
     data object Unknown : FloveError
 }
