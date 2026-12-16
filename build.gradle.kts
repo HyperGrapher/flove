@@ -78,7 +78,9 @@ val designTokenCheck =
                 listOf(
                     Regex("""Color\(\s*0x""") to "raw colour: use FloveTheme.colors",
                     Regex("""FontWeight\(""") to "FontWeight literal: use FloveTheme.type",
-                    Regex("""\b(?!(?:0|1|2)(?:\.0+)?\.dp\b)\d+(?:\.\d+)?\.(?:dp|sp)\b""") to "size literal: use a token",
+                    Regex(
+                        """\b(?!(?:0|1|2)(?:\.0+)?\.dp\b)\d+(?:\.\d+)?\.(?:dp|sp)\b""",
+                    ) to "size literal: use a token",
                 )
             val problems =
                 sources.files.sorted().flatMap { file ->

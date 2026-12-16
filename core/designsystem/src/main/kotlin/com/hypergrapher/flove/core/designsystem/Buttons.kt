@@ -45,7 +45,6 @@ enum class FloveButtonSize(
 }
 
 private const val DISABLED_ALPHA = 0.4f
-private const val PRESSED_DARKEN = 0.12f
 
 private data class ButtonLook(
     val fill: Brush?,

@@ -167,7 +167,7 @@ fun HeartRating(
     val c = FloveTheme.colors
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
         Row(horizontalArrangement = Arrangement.spacedBy(FloveTheme.spacing.s1)) {
-            (1..HEART_COUNT).forEach { n ->
+            for (n in 1..HEART_COUNT) {
                 val on = n <= rating
                 val description = stringResource(R.string.rating_heart, n)
                 Box(

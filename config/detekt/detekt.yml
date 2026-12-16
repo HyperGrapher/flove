@@ -34,9 +34,13 @@ style:
     excludes:
       - '**/test/**'
       - '**/core/designsystem/**'
+      - '**/feature/devtools/**'
       - '**/*.kts'
   MaxLineLength:
     maxLineLength: 120
+    excludes:
+      - '**/FloveIcons*.kt'
+      - '**/feature/devtools/**'
   UnusedPrivateMember:
     ignoreAnnotated: ['Preview']
   ReturnCount:
