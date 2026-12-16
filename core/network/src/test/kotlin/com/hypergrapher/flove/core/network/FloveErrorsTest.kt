@@ -24,6 +24,12 @@ class FloveErrorsTest {
                 "FLOVE:CONFLICT" to FloveError.Conflict,
                 "FLOVE:NOT_FOUND" to FloveError.NotFound,
                 "FLOVE:FORBIDDEN" to FloveError.Forbidden,
+                "FLOVE:EMAIL_IN_USE" to FloveError.EmailInUse,
+                "FLOVE:INVALID_CREDENTIALS" to FloveError.InvalidCredentials,
+                "FLOVE:EMAIL_NOT_CONFIRMED" to FloveError.EmailNotConfirmed,
+                "FLOVE:WEAK_PASSWORD" to FloveError.WeakPassword,
+                "FLOVE:CODE_INVALID" to FloveError.CodeInvalid,
+                "FLOVE:TOO_MANY_REQUESTS" to FloveError.TooManyRequests,
                 "FLOVE:SOMETHING_NEW" to FloveError.Unknown,
             )
         cases.forEach { (message, expected) -> assertEquals(message, expected, floveErrorFromMessage(message)) }

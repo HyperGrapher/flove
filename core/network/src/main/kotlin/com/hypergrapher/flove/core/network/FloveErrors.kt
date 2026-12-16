@@ -2,7 +2,9 @@ package com.hypergrapher.flove.core.network
 
 import com.hypergrapher.flove.core.common.FloveError
 import com.hypergrapher.flove.core.common.Outcome
+import io.github.jan.supabase.auth.exception.AuthErrorCode
 import io.github.jan.supabase.auth.exception.AuthRestException
+import io.github.jan.supabase.auth.exception.AuthWeakPasswordException
 import io.github.jan.supabase.exceptions.HttpRequestException
 import io.github.jan.supabase.exceptions.RestException
 import kotlinx.coroutines.CancellationException
@@ -10,6 +12,7 @@ import java.io.IOException
 
 private const val HTTP_UNAUTHORIZED = 401
 private const val HTTP_FORBIDDEN = 403
+private const val HTTP_TOO_MANY_REQUESTS = 429
 
 private val floveCode = Regex("FLOVE:([A-Z_]+)(?::([A-Za-z0-9_.-]+))?")
 
@@ -26,9 +29,30 @@ fun floveErrorFromMessage(message: String?): FloveError? {
         "CONFLICT" -> FloveError.Conflict
         "NOT_FOUND" -> FloveError.NotFound
         "FORBIDDEN" -> FloveError.Forbidden
+        "EMAIL_IN_USE" -> FloveError.EmailInUse
+        "INVALID_CREDENTIALS" -> FloveError.InvalidCredentials
+        "EMAIL_NOT_CONFIRMED" -> FloveError.EmailNotConfirmed
+        "WEAK_PASSWORD" -> FloveError.WeakPassword
+        "CODE_INVALID" -> FloveError.CodeInvalid
+        "TOO_MANY_REQUESTS" -> FloveError.TooManyRequests
         else -> FloveError.Unknown
     }
 }
+
+/** Maps the server's auth error code (not the message text) to what the user sees. */
+internal fun authError(
+    code: AuthErrorCode,
+    status: Int,
+): FloveError =
+    when (code) {
+        AuthErrorCode.InvalidCredentials -> FloveError.InvalidCredentials
+        AuthErrorCode.EmailNotConfirmed -> FloveError.EmailNotConfirmed
+        AuthErrorCode.EmailExists, AuthErrorCode.UserAlreadyExists -> FloveError.EmailInUse
+        AuthErrorCode.WeakPassword -> FloveError.WeakPassword
+        AuthErrorCode.OtpExpired -> FloveError.CodeInvalid
+        AuthErrorCode.OverRequestRateLimit, AuthErrorCode.OverEmailSendRateLimit -> FloveError.TooManyRequests
+        else -> if (status == HTTP_TOO_MANY_REQUESTS) FloveError.TooManyRequests else FloveError.Unauthorized
+    }
 
 /** Turns anything thrown by the backend client into the error the UI shows. */
 fun Throwable.toFloveError(): FloveError {

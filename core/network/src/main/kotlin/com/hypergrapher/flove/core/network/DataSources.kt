@@ -11,12 +11,48 @@ import java.time.LocalDate
 
 // Thin, mockable seams over the backend client. They throw; repositories wrap calls with runCatchingFlove.
 
+/** What an emailed 6-digit code is for. */
+enum class EmailCodePurpose { SignUp, Recovery }
+
 interface AuthDataSource {
     /** Unknown while the stored session loads, then SignedOut or SignedIn. */
     val sessionState: Flow<SessionState>
 
+    /** Creates the account and sends a confirmation code. Throws [EmailAlreadyRegisteredException] if registered. */
+    suspend fun signUpWithEmail(
+        email: String,
+        password: String,
+    )
+
+    suspend fun signInWithEmail(
+        email: String,
+        password: String,
+    )
+
+    /** A correct code signs the user in. */
+    suspend fun verifyEmailCode(
+        email: String,
+        code: String,
+        purpose: EmailCodePurpose,
+    )
+
+    suspend fun resendSignUpCode(email: String)
+
+    suspend fun sendPasswordResetCode(email: String)
+
+    suspend fun updatePassword(newPassword: String)
+
+    /** [rawNonce] is the unhashed nonce whose SHA-256 was given to Google. */
+    suspend fun signInWithGoogle(
+        idToken: String,
+        rawNonce: String,
+    )
+
     suspend fun signOut()
 }
+
+/** Sign-up for an email that already has an account (the server hides this by returning a user without identities). */
+class EmailAlreadyRegisteredException : RuntimeException("FLOVE:EMAIL_IN_USE")
 
 interface ProfileDataSource {
     suspend fun fetchProfile(userId: String): Profile?

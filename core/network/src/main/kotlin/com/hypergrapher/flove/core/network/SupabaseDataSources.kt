@@ -6,7 +6,11 @@ import com.hypergrapher.flove.core.model.Profile
 import com.hypergrapher.flove.core.model.ProfilePatch
 import com.hypergrapher.flove.core.model.SessionState
 import io.github.jan.supabase.SupabaseClient
+import io.github.jan.supabase.auth.OtpType
 import io.github.jan.supabase.auth.auth
+import io.github.jan.supabase.auth.providers.Google
+import io.github.jan.supabase.auth.providers.builtin.Email
+import io.github.jan.supabase.auth.providers.builtin.IDToken
 import io.github.jan.supabase.auth.status.SessionStatus
 import io.github.jan.supabase.postgrest.from
 import io.github.jan.supabase.postgrest.postgrest
@@ -72,6 +76,64 @@ class SupabaseAuthDataSource
                     }
                 }
             } ?: flowOf(SessionState.SignedOut)
+
+        override suspend fun signUpWithEmail(
+            email: String,
+            password: String,
+        ) {
+            val user =
+                supabase.requireClient().auth.signUpWith(Email) {
+                    this.email = email
+                    this.password = password
+                }
+            // A confirmed email signs up "successfully" without identities (so accounts cannot be discovered).
+            if (user != null && user.identities?.isEmpty() == true) throw EmailAlreadyRegisteredException()
+        }
+
+        override suspend fun signInWithEmail(
+            email: String,
+            password: String,
+        ) {
+            supabase.requireClient().auth.signInWith(Email) {
+                this.email = email
+                this.password = password
+            }
+        }
+
+        override suspend fun verifyEmailCode(
+            email: String,
+            code: String,
+            purpose: EmailCodePurpose,
+        ) {
+            supabase.requireClient().auth.verifyEmailOtp(
+                type = if (purpose == EmailCodePurpose.SignUp) OtpType.Email.SIGNUP else OtpType.Email.RECOVERY,
+                email = email,
+                token = code,
+            )
+        }
+
+        override suspend fun resendSignUpCode(email: String) {
+            supabase.requireClient().auth.resendEmail(OtpType.Email.SIGNUP, email)
+        }
+
+        override suspend fun sendPasswordResetCode(email: String) {
+            supabase.requireClient().auth.resetPasswordForEmail(email)
+        }
+
+        override suspend fun updatePassword(newPassword: String) {
+            supabase.requireClient().auth.updateUser { password = newPassword }
+        }
+
+        override suspend fun signInWithGoogle(
+            idToken: String,
+            rawNonce: String,
+        ) {
+            supabase.requireClient().auth.signInWith(IDToken) {
+                this.idToken = idToken
+                provider = Google
+                nonce = rawNonce
+            }
+        }
 
         override suspend fun signOut() {
             supabase.requireClient().auth.signOut()
