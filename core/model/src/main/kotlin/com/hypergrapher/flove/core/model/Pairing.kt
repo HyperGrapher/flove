@@ -44,3 +44,9 @@ object InviteCodes {
         return code.takeIf(::isComplete)
     }
 }
+
+/** A private avatar ready to load: the storage [path] (the stable cache key) and a signed [url] for now. */
+data class AvatarLink(
+    val path: String,
+    val url: String,
+)

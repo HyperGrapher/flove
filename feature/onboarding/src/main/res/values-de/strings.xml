@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="onboarding_step_of">Schritt %1$d von %2$d</string>
+  <string name="onboarding_name_title">Wie soll dein Partner dich sehen?</string>
+  <string name="onboarding_name_body">Dein Vorname oder ein Spitzname. Du kannst ihn später ändern.</string>
+  <string name="onboarding_name_label">Dein Name</string>
+  <string name="onboarding_name_placeholder">Wie sollen wir dich nennen?</string>
+  <string name="onboarding_name_empty">Bitte gib einen Namen ein.</string>
+  <string name="onboarding_name_long">Namen dürfen bis zu %1$d Zeichen lang sein.</string>
+  <string name="onboarding_photo_title">Füge ein Foto hinzu</string>
+  <string name="onboarding_photo_body">Es erscheint auf Home, im Feed und auf dem Widget deines Partners.</string>
+  <string name="onboarding_photo_choose">Foto auswählen</string>
+  <string name="onboarding_photo_change">Anderes Foto wählen</string>
+  <string name="onboarding_photo_uploading">Dein Foto wird im Hintergrund hochgeladen.</string>
+  <string name="onboarding_photo_unreadable">Dieses Foto konnten wir nicht lesen. Bitte wähle ein anderes.</string>
+  <string name="onboarding_photo_skip">Vorerst überspringen</string>
+  <string name="onboarding_photo_cd">Dein Profilfoto</string>
+  <string name="onboarding_date_title">Wann hat eure Geschichte begonnen?</string>
+  <string name="onboarding_date_body">Ab hier zählen wir eure gemeinsamen Tage und erinnern euch beide an Jahrestage.</string>
+  <string name="onboarding_date_pick">Datum wählen</string>
+  <string name="onboarding_date_skip">Vorerst überspringen</string>
+  <string name="onboarding_date_ok">OK</string>
+  <string name="onboarding_date_today">Eure Geschichte beginnt heute. Willkommen!</string>
+  <plurals name="onboarding_days_together">
+    <item quantity="one">Das ist %1$d Tag zusammen. Schön.</item>
+    <item quantity="other">Das sind %1$d Tage zusammen. Schön.</item>
+  </plurals>
+  <string name="onboarding_pair_title">Letzter Schritt: lade deinen Partner ein</string>
+  <string name="onboarding_pair_body">Flove ist für zwei. Teile deinen Code oder gib den deines Partners ein.</string>
+  <string name="onboarding_continue">Weiter</string>
+  <string name="onboarding_saving_failed">Das konnten wir nicht speichern. Prüfe deine Verbindung und versuche es erneut.</string>
+</resources>

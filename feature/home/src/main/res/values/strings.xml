@@ -1,5 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="home_coming_soon">Home is coming soon</string>
+  <string name="home_together_names">%1$s &amp; %2$s</string>
+  <string name="home_together_since">Together since %1$s</string>
+  <plurals name="home_days_together">
+    <item quantity="one">%1$d day together</item>
+    <item quantity="other">%1$d days together</item>
+  </plurals>
   <string name="home_coming_soon_hint">Today\'s questions and your streak will live here.</string>
 </resources>

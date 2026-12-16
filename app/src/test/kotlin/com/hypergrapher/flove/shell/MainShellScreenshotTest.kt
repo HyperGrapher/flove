@@ -6,7 +6,8 @@ import com.hypergrapher.flove.core.testing.FloveLocale
 import com.hypergrapher.flove.core.testing.captureScreen
 import com.hypergrapher.flove.feature.explore.ExploreScreen
 import com.hypergrapher.flove.feature.feed.FeedScreen
-import com.hypergrapher.flove.feature.home.HomeScreen
+import com.hypergrapher.flove.feature.home.HomeContent
+import com.hypergrapher.flove.feature.home.HomeUiState
 import com.hypergrapher.flove.feature.memories.MemoriesScreen
 import com.hypergrapher.flove.feature.us.UsScreen
 import org.junit.Rule
@@ -25,11 +26,19 @@ class MainShellScreenshotTest {
 
     private val tabs: List<Pair<String, @androidx.compose.runtime.Composable () -> Unit>> =
         listOf(
-            "home" to { HomeScreen() },
+            "home" to { HomeContent(homeSample) },
             "explore" to { ExploreScreen() },
             "feed" to { FeedScreen() },
             "memories" to { MemoriesScreen() },
             "us" to { UsScreen() },
+        )
+
+    private val homeSample =
+        HomeUiState(
+            myName = "Ada",
+            partnerName = "Deniz",
+            togetherSince = java.time.LocalDate.of(2025, 10, 30),
+            daysTogether = 412,
         )
 
     private fun capture(

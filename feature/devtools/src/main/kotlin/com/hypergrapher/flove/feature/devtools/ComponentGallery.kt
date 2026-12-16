@@ -37,6 +37,8 @@ import com.hypergrapher.flove.core.designsystem.AvatarPair
 import com.hypergrapher.flove.core.designsystem.AvatarSize
 import com.hypergrapher.flove.core.designsystem.AvatarTone
 import com.hypergrapher.flove.core.designsystem.BrandMark
+import com.hypergrapher.flove.core.designsystem.CodeField
+import com.hypergrapher.flove.core.designsystem.CodeTiles
 import com.hypergrapher.flove.core.designsystem.DateDivider
 import com.hypergrapher.flove.core.designsystem.Dot
 import com.hypergrapher.flove.core.designsystem.DotTone
@@ -334,6 +336,9 @@ private fun Inputs() {
     FloveTextField(pass, { pass = it }, "Password", Modifier.fillMaxWidth(), password = true)
     FloveTextArea(note, { note = it }, "A line for tonight", Modifier.fillMaxWidth(), maxLength = 140)
     OtpField(code, { code = it })
+    var invite by remember { mutableStateOf("M7") }
+    CodeTiles("F4K9Q2")
+    CodeField(invite, { invite = it.uppercase() })
 }
 
 @Composable

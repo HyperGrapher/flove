@@ -48,7 +48,4 @@
   <string name="auth_field_password_short">Use at least 8 characters.</string>
   <string name="auth_google_no_account">No Google account found on this phone. Add one in your phone settings or use email.</string>
   <string name="auth_google_failed">Google sign-in didn\'t work. Try again or use email.</string>
-  <string name="onboarding_soon_title">Onboarding comes next</string>
-  <string name="onboarding_soon_body">You\'re signed in. Setting up your profile and pairing with your partner arrive in the next update.</string>
-  <string name="auth_sign_out">Sign out</string>
 </resources>

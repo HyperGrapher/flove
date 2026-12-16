@@ -1,5 +1,6 @@
 package com.hypergrapher.flove
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
@@ -8,6 +9,7 @@ import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import com.hypergrapher.flove.core.designsystem.FloveTheme
+import com.hypergrapher.flove.core.model.InviteCodes
 import com.hypergrapher.flove.start.AppStartState
 import com.hypergrapher.flove.start.AppStartViewModel
 import dagger.hilt.android.AndroidEntryPoint
@@ -25,10 +27,23 @@ class MainActivity : AppCompatActivity() {
             statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
             navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
         )
+        handleInviteLink(intent)
         setContent {
             FloveTheme {
                 FloveApp(startViewModel)
             }
         }
+    }
+
+    // singleTop: a tapped invite link reaches the running activity here.
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleInviteLink(intent)
+    }
+
+    private fun handleInviteLink(intent: Intent?) {
+        val uri = intent?.data ?: return
+        InviteCodes.fromLink(uri.scheme, uri.host, uri.path)?.let(startViewModel::onInviteLink)
     }
 }

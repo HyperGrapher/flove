@@ -17,6 +17,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import com.hypergrapher.flove.R
 import com.hypergrapher.flove.core.designsystem.EmptyState
+import com.hypergrapher.flove.core.designsystem.FloveButton
+import com.hypergrapher.flove.core.designsystem.FloveButtonVariant
 import com.hypergrapher.flove.core.designsystem.FloveCard
 import com.hypergrapher.flove.core.designsystem.FloveIcons
 import com.hypergrapher.flove.core.designsystem.FloveTheme
@@ -56,5 +58,34 @@ fun BackendNotConfiguredScreen(
                 }
             }
         }
+    }
+}
+
+/** Signed in but nothing is known about this person yet, and the server cannot be reached. */
+@Composable
+fun LoadFailedScreen(
+    onRetry: () -> Unit,
+    onSignOut: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val spacing = FloveTheme.spacing
+    Column(
+        modifier =
+            modifier
+                .fillMaxSize()
+                .background(FloveTheme.colors.bg)
+                .statusBarsPadding()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = spacing.s5, vertical = spacing.s6),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(spacing.s3),
+    ) {
+        EmptyState(
+            title = stringResource(R.string.load_failed_title),
+            body = stringResource(R.string.load_failed_body),
+            image = { IconTile(icon = FloveIcons.Settings) },
+            action = { FloveButton(stringResource(R.string.load_failed_retry), onRetry) },
+        )
+        FloveButton(stringResource(R.string.load_failed_sign_out), onSignOut, variant = FloveButtonVariant.Ghost)
     }
 }

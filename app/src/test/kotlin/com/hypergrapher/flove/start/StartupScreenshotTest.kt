@@ -29,4 +29,14 @@ class StartupScreenshotTest {
         composeRule.captureScreen("BackendNotConfigured", FloveDevice.Small, FloveLocale.De) {
             BackendNotConfiguredScreen(missing)
         }
+
+    @Test fun loadFailed_modern_en() =
+        composeRule.captureScreen("LoadFailed", FloveDevice.Modern, FloveLocale.En) {
+            LoadFailedScreen(onRetry = {}, onSignOut = {})
+        }
+
+    @Test fun loadFailed_small_de() =
+        composeRule.captureScreen("LoadFailed", FloveDevice.Small, FloveLocale.De) {
+            LoadFailedScreen(onRetry = {}, onSignOut = {})
+        }
 }

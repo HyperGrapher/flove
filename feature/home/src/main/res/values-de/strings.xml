@@ -1,5 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="home_coming_soon">Start kommt bald</string>
+  <string name="home_together_names">%1$s &amp; %2$s</string>
+  <string name="home_together_since">Zusammen seit %1$s</string>
+  <plurals name="home_days_together">
+    <item quantity="one">%1$d Tag zusammen</item>
+    <item quantity="other">%1$d Tage zusammen</item>
+  </plurals>
   <string name="home_coming_soon_hint">Hier erscheinen bald die Fragen des Tages und deine Serie.</string>
 </resources>

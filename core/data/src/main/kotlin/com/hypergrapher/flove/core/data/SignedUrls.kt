@@ -43,6 +43,15 @@ class SignedUrls
                 url
             }
 
+        /** Both the path and a signed URL, for the avatar widgets; null without a path or while offline. */
+        suspend fun link(path: String?): com.hypergrapher.flove.core.model.AvatarLink? =
+            path?.let { p ->
+                avatar(p)?.let {
+                    com.hypergrapher.flove.core.model
+                        .AvatarLink(p, it)
+                }
+            }
+
         fun clear() {
             cache.clear()
         }

@@ -7,5 +7,9 @@
   <string name="tab_us">Wir</string>
   <string name="backend_not_configured_title">Backend nicht konfiguriert</string>
   <string name="backend_not_configured_body">Dieser Build hat keine Verbindung zum Flove-Backend. Füge die Werte unten dem Build hinzu (siehe docs/setup/before-you-start.md) und installiere ihn neu.</string>
+  <string name="load_failed_title">Flove ist nicht erreichbar</string>
+  <string name="load_failed_body">Wir konnten dein Konto nicht laden. Prüfe deine Verbindung und versuche es erneut.</string>
+  <string name="load_failed_retry">Erneut versuchen</string>
+  <string name="load_failed_sign_out">Abmelden</string>
   <string name="backend_not_configured_missing">Fehlende Build-Werte</string>
 </resources>
