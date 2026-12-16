@@ -24,3 +24,10 @@ ktlint_standard_function-naming = enabled
 ktlint_standard_property-naming = enabled
 # Wildcard imports are fine for a couple of generated-style files; keep the rule strict otherwise.
 ktlint_standard_filename = disabled
+
+# Generated icon vectors and the debug-only gallery have long path strings and demo lines.
+[core/designsystem/**/FloveIcons*.kt]
+max_line_length = off
+
+[feature/devtools/**.kt]
+max_line_length = off

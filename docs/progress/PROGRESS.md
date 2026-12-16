@@ -6,8 +6,8 @@ Status values: `not started`, `in progress`, `in review` (PR ready, waiting for 
 
 | # | Milestone | Status | PR | Notes |
 |---|---|---|---|---|
-| M00 | Project skeleton and CI | in review | [#1](https://github.com/HyperGrapher/flove/pull/1) | Waiting for CI and phone test |
-| M01 | Design system | not started | | |
+| M00 | Project skeleton and CI | done | [#1](https://github.com/HyperGrapher/flove/pull/1) | Merged |
+| M01 | Design system | in progress | | Draft PR open |
 | M02 | Supabase foundation | not started | | |
 | M03 | Sign-in | not started | | |
 | M04 | Onboarding and pairing | not started | | |
@@ -39,6 +39,11 @@ Status values: `not started`, `in progress`, `in review` (PR ready, waiting for 
 
 - Done: Gradle 9.9.4 wrapper, version catalog, convention plugins, core modules, five tab modules, Navigation 3 shell with floating tab bar, EN/DE strings, adaptive icon, signing/versioning, `ciCheck`, 10 screenshot goldens in `app/screenshots/` (reviewed: modern-en and small-de).
 - Versions: see D-11. Sandbox used a Maven Central mirror, see D-16.
+
+### M01
+
+- Done: tokens (colours, brushes, type with Plus Jakarta Sans, spacing, radii, motion, window class), ~100 Lucide icons, all components from `03-design-system.md` §5, motion helpers, `feature/devtools` gallery (debug-only launcher icon), `designTokenCheck`, 15 gallery goldens in `feature/devtools/screenshots/`, final tab bar with badge and selected pill.
+- Decisions: D-18 to D-24. Not done: real backdrop blur (D-19), `HeartBurst` is only exercised in the gallery.
 
 ## Planning (done)
 

@@ -16,7 +16,13 @@ data class FloveSpacing(
     val s6: Dp = 24.dp,
     val s8: Dp = 32.dp,
     val s10: Dp = 40.dp,
-)
+    /** Side padding of a screen: 20 dp, or 16 dp on compact screens. */
+    val screen: Dp = 20.dp,
+) {
+    companion object {
+        fun compact() = FloveSpacing(screen = 16.dp)
+    }
+}
 
 @Immutable
 data class FloveRadii(
@@ -25,6 +31,10 @@ data class FloveRadii(
     val lg: Dp = 16.dp,
     val xl: Dp = 20.dp,
     val x2l: Dp = 28.dp,
+    /** Icon tiles. */
+    val tile: Dp = 14.dp,
+    /** Pills, buttons, avatars. */
+    val full: Dp = 50.dp,
 )
 
 val LocalFloveSpacing = staticCompositionLocalOf { FloveSpacing() }

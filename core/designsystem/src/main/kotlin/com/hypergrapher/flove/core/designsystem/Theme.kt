@@ -1,6 +1,8 @@
 package com.hypergrapher.flove.core.designsystem
 
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Shapes
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
@@ -10,8 +12,9 @@ import androidx.compose.runtime.ReadOnlyComposable
 /** Flove is dark only: there is no light scheme and no dynamic colour. */
 @Composable
 fun FloveTheme(content: @Composable () -> Unit) {
+    val windowClass = currentWindowClass()
     val colors = FloveColors()
-    val type = FloveTypography()
+    val type = if (windowClass.compact) FloveTypography.compact() else FloveTypography()
     val scheme =
         darkColorScheme(
             primary = colors.rose,
@@ -32,11 +35,19 @@ fun FloveTheme(content: @Composable () -> Unit) {
     CompositionLocalProvider(
         LocalFloveColors provides colors,
         LocalFloveTypography provides type,
-        LocalFloveSpacing provides FloveSpacing(),
+        LocalWindowClass provides windowClass,
+        LocalFloveSpacing provides if (windowClass.compact) FloveSpacing.compact() else FloveSpacing(),
         LocalFloveRadii provides FloveRadii(),
     ) {
         MaterialTheme(
             colorScheme = scheme,
+            shapes =
+                Shapes(
+                    small = RoundedCornerShape(FloveRadii().md),
+                    medium = RoundedCornerShape(FloveRadii().lg),
+                    large = RoundedCornerShape(FloveRadii().xl),
+                    extraLarge = RoundedCornerShape(FloveRadii().x2l),
+                ),
             typography =
                 Typography(
                     bodyLarge = type.body,

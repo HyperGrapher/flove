@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Moods -->
+    <string name="mood_happy">Glücklich</string>
+    <string name="mood_sad">Traurig</string>
+    <string name="mood_stressed">Gestresst</string>
+    <string name="mood_tired">Müde</string>
+    <string name="mood_excited">Aufgeregt</string>
+    <string name="mood_calm">Ruhig</string>
+    <string name="mood_anxious">Ängstlich</string>
+    <string name="mood_loved">Geliebt</string>
+    <string name="mood_miss_you">Vermisse dich</string>
+    <string name="mood_cant_sleep">Kann nicht schlafen</string>
+    <string name="mood_bad_day">Schlechter Tag</string>
+    <string name="mood_need_boost">Brauche Mut</string>
+    <!-- Day rating -->
+    <string name="rating_1">Harter Tag</string>
+    <string name="rating_2">Naja</string>
+    <string name="rating_3">Okay</string>
+    <string name="rating_4">Guter Tag</string>
+    <string name="rating_5">Ein toller Tag</string>
+    <string name="rating_heart">Herz %1$d von 5</string>
+    <!-- Common actions -->
+    <string name="action_continue">Weiter</string>
+    <string name="action_cancel">Abbrechen</string>
+    <string name="action_save">Speichern</string>
+    <string name="action_retry">Nochmal versuchen</string>
+    <string name="action_not_now">Jetzt nicht</string>
+    <string name="action_see_all">Alle ansehen</string>
+    <!-- Loading and errors -->
+    <string name="loading">Lädt…</string>
+    <string name="error_network">Flove ist nicht erreichbar. Prüfe deine Verbindung und versuche es noch einmal.</string>
+    <string name="error_generic">Etwas ist schiefgelaufen. Bitte versuche es noch einmal.</string>
+    <string name="offline">Du bist offline</string>
+    <!-- Content descriptions -->
+    <string name="cd_back">Zurück</string>
+    <string name="cd_close">Schließen</string>
+    <string name="cd_more">Weitere Optionen</string>
+    <string name="cd_show_password">Passwort anzeigen</string>
+    <string name="cd_hide_password">Passwort verbergen</string>
+    <string name="cd_unread">Neu</string>
+    <string name="cd_online">Online</string>
+    <string name="cd_sheet_handle">Ziehgriff</string>
+    <string name="char_counter">%1$d / %2$d</string>
+    <string name="otp_box">Code-Ziffer %1$d von %2$d</string>
+</resources>

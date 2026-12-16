@@ -56,7 +56,47 @@ val ciCheck =
     tasks.register("ciCheck") {
         group = "verification"
         description = "Everything CI runs: format, static analysis, lint, unit tests, screenshot tests, string check."
-        dependsOn("spotlessCheck", "detekt")
+        dependsOn("spotlessCheck", "detekt", "designTokenCheck")
+    }
+
+// Feature modules use design tokens only (docs/design/03-design-system.md): no raw colours, font weights or
+// sizes. Allowed: 0, 1 and 2 dp. Add `// token-exception: reason` to a line that really needs a literal.
+// feature/devtools (the debug gallery) is exempt.
+val designTokenCheck =
+    tasks.register("designTokenCheck") {
+        group = "verification"
+        description = "Fails when a feature module hard-codes colours, font weights or sizes."
+        val sources =
+            fileTree("feature") {
+                include("*/src/main/**/*.kt")
+                exclude("devtools/**")
+            }
+        inputs.files(sources)
+        val root = rootDir
+        doLast {
+            val rules =
+                listOf(
+                    Regex("""Color\(\s*0x""") to "raw colour: use FloveTheme.colors",
+                    Regex("""FontWeight\(""") to "FontWeight literal: use FloveTheme.type",
+                    Regex("""\b(?!(?:0|1|2)(?:\.0+)?\.dp\b)\d+(?:\.\d+)?\.(?:dp|sp)\b""") to "size literal: use a token",
+                )
+            val problems =
+                sources.files.sorted().flatMap { file ->
+                    file.readLines().withIndex().flatMap { (index, line) ->
+                        val code = line.trim()
+                        if (code.startsWith("//") || code.startsWith("*") || "token-exception:" in line) {
+                            emptyList()
+                        } else {
+                            rules.filter { (regex, _) -> regex.containsMatchIn(line) }.map { (_, why) ->
+                                "${file.relativeTo(root)}:${index + 1}: $why"
+                            }
+                        }
+                    }
+                }
+            if (problems.isNotEmpty()) {
+                throw GradleException("Design token violations:\n" + problems.joinToString("\n"))
+            }
+        }
     }
 
 subprojects {
