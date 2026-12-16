@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pair · Flove</title>
+<link rel="stylesheet" href="assets/css/flove.css">
+<style>
+  .glow{position:absolute;left:50%;top:40px;width:340px;height:340px;margin-left:-170px;border-radius:50%;background:radial-gradient(circle,rgba(124,58,237,.38),transparent 65%);pointer-events:none}
+  .code{display:flex;gap:8px;justify-content:center;margin-top:16px}
+  .code span{width:44px;height:58px;border-radius:14px;display:grid;place-items:center;font-size:26px;font-weight:800;letter-spacing:0;background:var(--bg-2);border:1px solid var(--violet-line)}
+  .code.in span{border-color:var(--line-2);color:var(--text-3)}
+  .code.in span.f{color:var(--text);border-color:var(--violet)}
+  .code.in span.cur{border-color:var(--rose);box-shadow:0 0 0 4px var(--rose-soft)}
+  .or{display:flex;align-items:center;gap:12px;margin:26px 0 18px;color:var(--text-3);font-size:12px;font-weight:700;letter-spacing:.1em}
+  .or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+</style></head>
+<body>
+<div class="stage">
+<div class="phone"><div class="device">
+  <div class="screen">
+    <div class="glow"></div>
+    <div class="appbar" style="background:none">
+      <a class="icon-btn" href="02-onboarding.html" aria-label="Back"><i data-lucide="chevron-left"></i></a>
+      <div class="title">Pair with Deniz</div>
+    </div>
+    <div class="pad" style="position:relative;text-align:center">
+      <div class="ph" style="width:120px;height:120px;margin:4px auto 0"><i data-lucide="link-2"></i></div>
+      <div class="t-title mt4">Your invite code</div>
+      <div class="t-small mt1">Valid for 24 hours. Anyone with it can pair with you.</div>
+      <div class="code"><span>F</span><span>4</span><span>K</span><span>9</span><span>Q</span><span>2</span></div>
+      <div class="row center gap2 mt4">
+        <button class="btn btn-tonal" data-toast="Code copied"><i data-lucide="copy"></i>Copy</button>
+        <button class="btn btn-primary"><i data-lucide="share-2"></i>Send invite link</button>
+      </div>
+
+      <div class="or">OR</div>
+      <div class="t-section">Got Deniz's code?</div>
+      <div class="code in"><span class="f">M</span><span class="f">7</span><span class="cur"></span><span></span><span></span><span></span></div>
+      <div class="card flat mt5 row gap3" style="text-align:left;padding:14px">
+        <span class="av sm partner">D</span>
+        <div class="grow"><div class="t-small" style="color:var(--text)">Code belongs to <b>Deniz</b></div><div class="t-cap">Joined Flove today</div></div>
+        <a class="btn btn-sm btn-primary" href="04-home.html">Pair</a>
+      </div>
+      <div class="t-cap mt5">You can unpair any time in Settings. Both of you get a copy of your shared data first.</div>
+    </div>
+  </div>
+</div></div>
+
+<aside class="notes">
+  <div class="eyebrow">Start · 3 of 3</div>
+  <h1>Pair with your partner</h1>
+  <p>One screen for both directions: share your code at the top, enter theirs below. The old app had two separate pairing screens (650 and 548 lines); this replaces both.</p>
+  <ul>
+    <li>Big letter tiles you can read over a phone call. No 0/O or 1/I in codes.</li>
+    <li>"Send invite link" opens the share sheet with a deep link, so most people never type a code.</li>
+    <li>Before pairing it confirms whose code it is, with name and photo.</li>
+    <li>The unpair line answers the worry people have before linking accounts.</li>
+  </ul>
+</aside>
+</div>
+<script src="assets/js/lucide.min.js"></script>
+<script src="assets/js/app.js"></script>
+</body></html>

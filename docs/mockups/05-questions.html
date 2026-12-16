@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Today's questions · Flove</title>
+<link rel="stylesheet" href="assets/css/flove.css">
+<style>
+  .qhero{position:relative;margin:4px 20px 0;border-radius:var(--r-2xl);overflow:hidden;border:1px solid var(--violet-line);background:url(assets/img/home-hero-bg.jpg) center 40%/cover}
+  .qhero::before{content:"";position:absolute;inset:0;background:linear-gradient(100deg,rgba(9,9,16,.86) 35%,rgba(9,9,16,.35))}
+  .qhero .in{position:relative;display:flex;gap:14px;align-items:center;padding:18px}
+  .qc{--tone:var(--violet-2);position:relative;margin:12px 20px 0;padding:16px;border-radius:var(--r-2xl);background:var(--card);border:1px solid color-mix(in srgb,var(--tone) 35%,transparent);overflow:hidden}
+  .qc::before{content:"";position:absolute;inset:0;background:radial-gradient(90% 70% at 100% 0%,color-mix(in srgb,var(--tone) 22%,transparent),transparent 65%);pointer-events:none}
+  .qc .asset{position:absolute;right:10px;top:46px;width:76px;opacity:.95;transform:rotate(6deg);filter:drop-shadow(0 10px 20px rgba(139,92,246,.45))}
+  .qc .top{position:relative;display:flex;align-items:center;gap:8px}
+  .type{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:14px;font-size:12px;font-weight:700;color:var(--tone);background:color-mix(in srgb,var(--tone) 14%,transparent);border:1px solid color-mix(in srgb,var(--tone) 35%,transparent)}
+  .type svg{width:14px;height:14px}
+  .status{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--text-3)}
+  .qc .prompt{position:relative;margin-top:14px;padding-right:86px;font-size:18px;line-height:1.4;font-weight:700;letter-spacing:-.01em}
+  .qc .foot{position:relative;display:flex;align-items:center;gap:10px;margin-top:16px;min-height:46px;padding:0 6px 0 14px;border-radius:var(--r-full);background:rgba(10,10,16,.6);border:1px solid var(--line)}
+  .qc.done{opacity:.86}
+  .qc.active .prompt{padding-right:0}
+  .qc.active .asset{display:none}
+  .opts{display:flex;flex-direction:column;gap:8px;margin-top:14px;position:relative}
+  .yesno{display:flex;gap:10px;margin-top:14px;position:relative}
+  .yesno button{flex:1;height:54px;border-radius:var(--r-full);display:flex;align-items:center;justify-content:center;gap:8px;font-weight:700;background:rgba(10,10,16,.6);border:1px solid var(--violet-line)}
+  .yesno button.on{background:var(--rose-press);border-color:var(--rose)}
+</style></head>
+<body>
+<div class="stage">
+<div class="phone"><div class="device">
+  <div class="screen">
+    <div class="appbar">
+      <a class="icon-btn" href="04-home.html" aria-label="Back"><i data-lucide="chevron-left"></i></a>
+      <div class="title">Today's questions<small>New set at midnight, Istanbul time</small></div>
+      <button class="icon-btn" aria-label="History"><i data-lucide="history"></i></button>
+    </div>
+
+    <div class="qhero">
+      <div class="in">
+        <div class="ring" style="--p:25;--sz:76px"><div><div style="font-size:20px;font-weight:800">1/4</div><div class="t-cap" style="font-size:10px">you</div></div></div>
+        <div class="grow">
+          <div class="t-heading">Deniz finished all 4</div>
+          <div class="t-small mt1" style="color:#D6C8FF">Each answer opens the moment you answer the same question.</div>
+          <div class="row gap2 mt3"><span class="pill rose"><i data-lucide="flame"></i>Keeps your 18-day streak</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 1: answered + revealed -->
+    <a class="qc done" href="06-reveal.html" style="--tone:var(--violet-2);display:block">
+      <img class="asset" src="assets/img/card-asset-2.png" alt="">
+      <div class="top"><span class="type"><i data-lucide="target"></i>Guess</span><span class="status"><i data-lucide="check-check" style="width:15px;height:15px;color:var(--mint)"></i>Revealed</span></div>
+      <div class="prompt">What is Deniz's ultimate comfort food after a hard day?</div>
+      <div class="foot"><span class="av-pair"><span class="av xs">B</span><span class="av xs partner">D</span></span><span class="grow t-small">You matched</span><span class="btn btn-sm btn-tonal">See answers</span></div>
+    </a>
+
+    <!-- 2: active, single choice -->
+    <div class="qc active" style="--tone:var(--rose)">
+      <div class="top"><span class="type"><i data-lucide="gift"></i>Pick one</span><span class="status"><span class="dot"></span>Deniz answered</span></div>
+      <div class="prompt">Which travel plan would Deniz pick first?</div>
+      <div class="opts" data-single>
+        <button class="opt"><span class="radio"></span>A week on a quiet Greek island</button>
+        <button class="opt on"><span class="radio"></span>A food trip through Tokyo</button>
+        <button class="opt"><span class="radio"></span>Road trip along the Aegean coast</button>
+        <button class="opt"><span class="radio"></span>A cabin with snow and no Wi-Fi</button>
+      </div>
+      <a class="btn btn-primary btn-block mt4" href="06-reveal.html">Lock in and reveal</a>
+    </div>
+
+    <!-- 3: yes/no locked -->
+    <div class="qc" style="--tone:var(--sky)">
+      <img class="asset" src="assets/img/card-asset-3.png" alt="">
+      <div class="top"><span class="type"><i data-lucide="arrow-left-right"></i>Yes or no</span><span class="status"><span class="dot"></span>Deniz answered</span></div>
+      <div class="prompt">Would Deniz rather stay in than go out this Friday?</div>
+      <div class="yesno" data-single><button><i data-lucide="thumbs-up"></i>Yes</button><button><i data-lucide="thumbs-down"></i>No</button></div>
+    </div>
+
+    <!-- 4: write -->
+    <div class="qc" style="--tone:#E879F9">
+      <img class="asset" src="assets/img/card-asset-1.png" alt="">
+      <div class="top"><span class="type"><i data-lucide="pen-line"></i>Write</span><span class="status"><span class="dot"></span>Deniz answered</span></div>
+      <div class="prompt">Which compliment lands deepest for Deniz?</div>
+      <div class="foot"><i data-lucide="lock" style="width:16px;height:16px;color:var(--violet-2)"></i><span class="grow t-small">Write yours to see Deniz's</span><span class="btn btn-sm btn-soft">Write</span></div>
+    </div>
+    <div style="height:40px"></div>
+  </div>
+</div></div>
+
+<aside class="notes">
+  <div class="eyebrow">Daily loop · Questions</div>
+  <h1>Today's questions</h1>
+  <p>The core habit. Four questions a day, each hidden until both of you answer. This keeps the four card images from the old Home.</p>
+  <ul>
+    <li>Each question type keeps its old tone colour: Guess (violet), Pick one (rose), Yes or no (blue), Write (pink-violet). The tone tints the card border and corner glow.</li>
+    <li>Cards have three states: <b>answered</b> (dimmed, "See answers"), <b>open</b> (options inline, the card art steps aside), and <b>waiting</b> (art on the right, small lock).</li>
+    <li>The header ring shows your own progress; the reminder that it keeps the shared streak is the nudge.</li>
+    <li>The day changes at a couple-wide time, shown in the app bar, so partners in different time zones share the same day.</li>
+  </ul>
+</aside>
+</div>
+<script src="assets/js/lucide.min.js"></script>
+<script src="assets/js/app.js"></script>
+</body></html>

@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Premium · Flove</title>
+<link rel="stylesheet" href="assets/css/flove.css">
+<style>
+  .top{position:relative;margin-top:-38px;padding:88px 20px 20px;text-align:center;
+    background:radial-gradient(80% 60% at 50% 10%,rgba(255,154,118,.32),transparent 70%),radial-gradient(60% 50% at 10% 40%,rgba(232,69,122,.25),transparent 70%)}
+  .top .close{position:absolute;top:44px;left:12px}
+  .crown{width:112px;height:112px;margin:0 auto;border-color:rgba(255,154,118,.6)!important;
+    background:radial-gradient(circle at 35% 30%,rgba(255,154,118,.45),transparent 60%),radial-gradient(circle at 70% 70%,rgba(232,69,122,.45),transparent 60%),rgba(255,154,118,.08)!important;color:#FFD9C9!important}
+  .both{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:14px}
+  .feat{display:flex;gap:12px;align-items:center;padding:10px 0}
+  .feat .tile{width:36px;height:36px;border-radius:12px}
+  .feat .tile svg{width:17px;height:17px}
+  .plans{display:flex;flex-direction:column;gap:10px}
+  .plan{position:relative;display:flex;align-items:center;gap:12px;padding:16px;border-radius:20px;background:var(--card);border:1.5px solid var(--line-2);text-align:left;width:100%}
+  .plan .radio{width:22px;height:22px;border-radius:50%;border:2px solid var(--text-3);display:grid;place-items:center;flex:none}
+  .plan.on{border-color:var(--peach);background:linear-gradient(135deg,rgba(255,154,118,.12),rgba(232,69,122,.08))}
+  .plan.on .radio{border-color:var(--peach);background:var(--peach)}
+  .plan.on .radio::after{content:"";width:8px;height:8px;border-radius:50%;background:#fff}
+  .plan .save{position:absolute;top:-10px;right:14px;height:22px;padding:0 10px;border-radius:11px;display:grid;place-items:center;font-size:11px;font-weight:800;background:var(--grad-warm);color:#fff}
+  .free{margin-top:18px;padding:14px;border-radius:18px;background:rgba(52,211,153,.06);border:1px solid rgba(52,211,153,.3)}
+</style></head>
+<body>
+<div class="stage">
+<div class="phone"><div class="device">
+  <div class="screen" style="padding-bottom:150px">
+    <section class="top">
+      <a class="icon-btn filled close" href="14-us.html" aria-label="Close"><i data-lucide="x"></i></a>
+      <div class="ph crown floaty"><i data-lucide="crown"></i></div>
+      <div class="t-title mt4">Flove <span style="background:var(--grad-warm);-webkit-background-clip:text;background-clip:text;color:transparent">Premium</span></div>
+      <div class="t-body mt2">One plan covers both of you.</div>
+      <div class="both"><span class="av-pair"><span class="av sm">B</span><span class="av sm partner">D</span></span><span class="t-small">Deniz gets it too, at no extra cost</span></div>
+    </section>
+    <div class="pad">
+      <div class="card">
+        <div class="feat"><span class="tile" style="--c:var(--t-question)"><i data-lucide="library"></i></span><div class="grow"><div class="t-label">Question packs and full history</div><div class="t-cap">Spicy, deep and future packs; every answer you've shared</div></div></div>
+        <div class="feat"><span class="tile" style="--c:var(--t-game)"><i data-lucide="puzzle"></i></span><div class="grow"><div class="t-label">All 14 games</div></div></div>
+        <div class="feat"><span class="tile" style="--c:var(--t-letter)"><i data-lucide="mail"></i></span><div class="grow"><div class="t-label">Letters with photos</div></div></div>
+        <div class="feat"><span class="tile" style="--c:var(--t-location)"><i data-lucide="map-pin"></i></span><div class="grow"><div class="t-label">Location and places</div><div class="t-cap">Only when you both say yes</div></div></div>
+        <div class="feat"><span class="tile" style="--c:var(--t-mood)"><i data-lucide="layout-grid"></i></span><div class="grow"><div class="t-label">Widget styles</div></div></div>
+      </div>
+      <div class="free row gap3"><i data-lucide="heart" class="c-mint"></i><div class="t-small">Daily questions, tonight's ritual, moods, memories and your streak stay <b style="color:var(--text)">free forever</b>.</div></div>
+      <div class="plans mt6" data-single>
+        <button class="plan on"><span class="radio"></span><div class="grow"><div class="t-label">Yearly</div><div class="t-cap">$39.99 a year · $3.33 a month</div></div><b>7 days free</b><span class="save">Save 44%</span></button>
+        <button class="plan"><span class="radio"></span><div class="grow"><div class="t-label">Monthly</div><div class="t-cap">$5.99 a month</div></div></button>
+      </div>
+    </div>
+  </div>
+  <div style="position:absolute;left:0;right:0;bottom:0;z-index:30;padding:14px 20px 28px;background:linear-gradient(rgba(11,10,16,0),var(--bg) 30%)">
+    <button class="btn btn-premium btn-lg btn-block">Start 7-day free trial</button>
+    <div class="t-cap" style="text-align:center;margin-top:10px">Then $39.99 a year. Cancel any time in Google Play. · <u>Restore</u></div>
+  </div>
+</div></div>
+
+<aside class="notes">
+  <div class="eyebrow">Account · Premium</div>
+  <h1>Flove Premium</h1>
+  <p>A fair paywall, as the review recommended: one subscription for the couple, a generous free tier, and no fake paywall in setup.</p>
+  <ul>
+    <li>Premium has its own warm gradient (peach to rose, from the app icon), used for every premium tag and button, so premium never looks like a normal action.</li>
+    <li>The green "free forever" box sits above the plans, so people see what they keep before they see a price.</li>
+    <li>Prices are the old plan's ($5.99 a month, $39.99 a year, 7-day trial); final prices come from Google Play.</li>
+  </ul>
+  <h3>Image to generate</h3>
+  <div class="imgreq"><div><b>Crown with a heart gem</b>: glossy 3D crown in peach-gold with a rose heart gem, soft glow, transparent background.</div></div>
+</aside>
+</div>
+<script src="assets/js/lucide.min.js"></script>
+<script src="assets/js/app.js"></script>
+</body></html>

@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Flove mockups</title>
+<meta name="claude:search" content="A gallery of 20 dark-theme phone screen mockups for a couples app, shown as live previews in phone frames. Open any screen full size with design notes, and step through them with the arrow keys. It also shows the colour palette, buttons, chips and type, and a list of illustrations to make.">
+<link rel="stylesheet" href="assets/css/flove.css">
+<style>
+  .wrap{max-width:1180px;margin:0 auto;padding:40px 24px 100px}
+  header.top{display:flex;gap:20px;align-items:center}
+  header.top img{width:72px;height:72px;border-radius:20px;box-shadow:var(--glow-rose)}
+  header.top h1{font-size:40px;font-weight:800;letter-spacing:-.03em;line-height:1.1}
+  .lead{max-width:760px;font-size:16px;line-height:1.65;color:var(--text-2);margin-top:18px}
+  .lead b{color:var(--text)}
+  .sec{margin-top:56px}
+  .sec>h2{font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--violet-2);margin-bottom:6px}
+  .sec>p{color:var(--text-2);font-size:14.5px;margin-bottom:20px}
+  .group{margin-top:30px}
+  .group h3{font-size:20px;font-weight:800;letter-spacing:-.01em;margin-bottom:14px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:22px}
+  .shot{display:block}
+  .frame{position:relative;width:205px;height:432px;border-radius:30px;padding:5px;background:#1a1822;overflow:hidden;
+    box-shadow:0 0 0 1px rgba(255,255,255,.08),0 20px 50px -20px rgba(0,0,0,.9);transition:transform .2s var(--ease),box-shadow .2s}
+  .frame .clip{width:195px;height:422px;border-radius:25px;overflow:hidden;position:relative}
+  .frame iframe{width:390px;height:844px;border:0;transform:scale(.5);transform-origin:0 0;pointer-events:none;background:var(--bg)}
+  .shot:hover .frame{transform:translateY(-4px);box-shadow:0 0 0 1px var(--violet-line),0 26px 60px -20px rgba(139,92,246,.6)}
+  .shot .cap{margin-top:10px;font-size:14px;font-weight:700}
+  .shot .num{font-size:12px;color:var(--text-3);font-weight:600}
+  .swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+  .sw{border-radius:16px;overflow:hidden;background:var(--card);border:1px solid var(--line)}
+  .sw i{display:block;height:64px}
+  .sw div{padding:10px 12px;font-size:13px;font-weight:700}
+  .sw small{display:block;font-weight:500;color:var(--text-3);font-size:11.5px;margin-top:2px}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:22px}
+  .rowwrap{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  @media(max-width:800px){.two{grid-template-columns:1fr}}
+  .imgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+  .img{display:flex;gap:14px;padding:14px;border-radius:18px;background:var(--card);border:1px solid var(--line)}
+  .img .ph{width:64px;height:64px;flex:none;border-radius:16px}
+  .img img{width:64px;height:64px;flex:none;border-radius:16px;object-fit:cover}
+  .img b{display:block;font-size:14px}
+  .img p{font-size:13px;line-height:1.5;color:var(--text-2);margin-top:4px}
+  .img .where{font-size:11.5px;color:var(--violet-2);font-weight:700;margin-top:6px}
+  ul.points{padding-left:18px;color:var(--text-2);font-size:14.5px;line-height:1.6}
+  ul.points li{margin:6px 0} ul.points b{color:var(--text)}
+</style></head>
+<body>
+<div class="stage" style="display:block;padding:0">
+<div class="wrap">
+  <header class="top">
+    <img src="assets/img/flove-icon.png" alt="Flove">
+    <div><div class="t-cap" style="font-weight:700;letter-spacing:.12em;text-transform:uppercase">Design mockups · v1 · Dec 16, 2026</div><h1>Flove, <span class="grad-text">rebuilt</span></h1></div>
+  </header>
+  <p class="lead">20 key screens for the new Android app. <b>Dark only</b>, lively without being childish, built from the old app's best parts: the rose and violet, the warm white text, the pill buttons and the hand-made art, now made consistent. Click any screen to open it full size. Each one has design notes beside it, and the arrow keys move between screens. Buttons, chips, switches, tabs and sheets respond to taps.</p>
+
+  <section class="sec" id="screens">
+    <h2>Screens</h2>
+    <div id="groups"></div>
+  </section>
+
+  <section class="sec">
+    <h2>Main design choices</h2>
+    <div class="two">
+      <div class="panel"><ul class="points">
+        <li><b>Two brand colours only:</b> rose #E8457A for love and actions, violet #8B5CF6 for depth. Together they make the love gradient, used for the one main action per screen.</li>
+        <li><b>A warm gradient for premium, streaks and letters</b> (peach to rose, taken from the app icon), so premium never looks like an ordinary button.</li>
+        <li><b>One colour per activity type</b> (question, ritual, mood, letter, game and so on), used the same way in the feed, notifications, tiles and filters.</li>
+        <li><b>Readable text:</b> warm white kept from the old app; the old grey captions (3.4:1 contrast) are lifted to pass accessibility.</li>
+      </ul></div>
+      <div class="panel"><ul class="points">
+        <li><b>Five tabs:</b> Home, Explore, Feed, Memories, Us. The old Activity tab becomes the partner Feed, with "Needs you", unread and type filters and a floating date while scrolling.</li>
+        <li><b>Art used sparingly:</b> the hero background and three card illustrations from the old repo appear on Home, Questions and widgets only. New art is marked with a dashed violet "IMG" box.</li>
+        <li><b>Location stays,</b> simplified: premium, on only after both say yes, two modes, places with arrive and leave alerts, and either partner can pause it.</li>
+        <li><b>Plus Jakarta Sans</b> for a rounded, friendly feel; Lucide icons; 8-point spacing; pill buttons in three sizes.</li>
+      </ul></div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <h2>Colour</h2>
+    <div class="swatches">
+      <div class="sw"><i style="background:#0B0A10;border-bottom:1px solid var(--line)"></i><div>Background<small>#0B0A10</small></div></div>
+      <div class="sw"><i style="background:#1C1A26"></i><div>Card<small>#1C1A26</small></div></div>
+      <div class="sw"><i style="background:#FCFCF7"></i><div>Text<small>#FCFCF7 · 2nd #BDBACB</small></div></div>
+      <div class="sw"><i style="background:#E8457A"></i><div>Rose<small>#E8457A</small></div></div>
+      <div class="sw"><i style="background:#8B5CF6"></i><div>Violet<small>#8B5CF6</small></div></div>
+      <div class="sw"><i style="background:var(--grad-love)"></i><div>Love gradient<small>main actions</small></div></div>
+      <div class="sw"><i style="background:var(--grad-warm)"></i><div>Warm gradient<small>premium, streak, letters</small></div></div>
+      <div class="sw"><i style="background:linear-gradient(90deg,#A78BFA 0 9%,#818CF8 0 18%,#FBBF24 0 27%,#F472B6 0 36%,#E879F9 0 45%,#FF9A76 0 54%,#34D399 0 63%,#22D3EE 0 72%,#60A5FA 0 81%,#4ADE80 0 90%,#E8457A 0)"></i><div>Activity types<small>11 type colours</small></div></div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <h2>Components</h2>
+    <div class="two">
+      <div class="panel">
+        <div class="t-cap mb3" style="margin-bottom:12px">Buttons · 56, 48, 36 px</div>
+        <div class="rowwrap">
+          <button class="btn btn-primary btn-lg">Primary</button>
+          <button class="btn btn-light">Light</button>
+          <button class="btn btn-tonal">Tonal</button>
+          <button class="btn btn-soft">Soft</button>
+          <button class="btn btn-violet">Violet</button>
+          <button class="btn btn-ghost">Ghost</button>
+          <button class="btn btn-premium">Premium</button>
+          <button class="btn btn-danger btn-sm">Danger</button>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="t-cap" style="margin-bottom:12px">Chips, pills, controls</div>
+        <div class="rowwrap" data-single>
+          <button class="chip on">All</button><button class="chip">Needs you</button><button class="chip">Unread</button>
+        </div>
+        <div class="rowwrap" style="margin-top:12px">
+          <span class="pill rose">Rose</span><span class="pill violet">Violet</span><span class="pill mint">Done</span><span class="pill amber">Waiting</span><span class="pill premium">Premium</span>
+          <span class="switch on"></span><span class="av-pair"><span class="av sm">B</span><span class="av sm partner">D</span></span>
+        </div>
+      </div>
+    </div>
+    <div class="panel" style="margin-top:18px">
+      <div class="t-cap" style="margin-bottom:12px">Type · Plus Jakarta Sans</div>
+      <div class="t-hero">Hero 34 · 412 days together</div>
+      <div class="t-title" style="margin-top:8px">Title 24 · Today's questions</div>
+      <div class="t-heading" style="margin-top:6px">Heading 20 · Tonight's ritual</div>
+      <div class="t-section" style="margin-top:6px">Section 17 · Deniz answered</div>
+      <div class="t-body" style="margin-top:6px">Body 15 · Answer yours to see what they said.</div>
+      <div class="t-cap" style="margin-top:6px">Caption 12 · 2 hours ago</div>
+    </div>
+  </section>
+
+  <section class="sec" id="images">
+    <h2>Images</h2>
+    <p>Reused from the old repo, and new ones to generate. Match the old card art so they all belong together: glossy 3D shapes with a glowing neon outline, mostly violet with rose and peach accents, soft inner light, transparent background (PNG), no text. Faces only the cute kind on the heart.</p>
+    <div class="group"><h3>Reused</h3>
+      <div class="imgs">
+        <div class="img"><img src="assets/img/home-hero-bg.jpg" alt=""><div><b>Home hero background</b><p>Home hero, welcome screen, widget wallpaper.</p></div></div>
+        <div class="img"><img src="assets/img/card-asset-1.png" alt=""><div><b>Game card art 1, 2, 3</b><p>Question cards, Home, a widget corner. Art 4 in the old repo is a copy of art 3, so it was left out.</p></div></div>
+        <div class="img"><img src="assets/img/flove-icon.png" alt=""><div><b>App icon</b><p>flove-preview-icon.png, as you asked.</p></div></div>
+      </div>
+    </div>
+    <div class="group"><h3>To generate (12)</h3>
+      <div class="imgs">
+        <div class="img"><div class="ph"><i data-lucide="link"></i></div><div><b>Two linked hearts</b><p>Two glossy hearts, one rose and one violet, linked like chain rings.</p><div class="where">Onboarding, Pairing</div></div></div>
+        <div class="img"><div class="ph"><i data-lucide="moon-star"></i></div><div><b>Moon with a heart</b><p>Crescent moon holding a small glowing heart, two tiny stars, indigo glow.</p><div class="where">Tonight's ritual</div></div></div>
+        <div class="img"><div class="ph"><i data-lucide="sparkles"></i></div><div><b>7 game-mechanic icons</b><p>One set: open book with heart (Open up), mirror (Know me), two hands (Closer), telescope (Future us), bandage heart (Repair), lightning (Quick sparks), compass (Values).</p><div class="where">Explore, game cards</div></div></div>
+        <div class="img"><div class="ph"><i data-lucide="messages-square"></i></div><div><b>Check-in speech bubbles</b><p>Two overlapping speech bubbles, rose and violet, small heart between.</p><div class="where">Explore, Sunday check-in</div></div></div>
+        <div class="img"><div class="ph"><i data-lucide="images"></i></div><div><b>Polaroid stack</b><p>Three tilted instant photos with blank pastel images, tiny heart pin.</p><div class="where">Memories, On this day</div></div></div>
+        <div class="img"><div class="ph"><i data-lucide="mail"></i></div><div><b>Sealed and open envelope</b><p>Peach envelope with a rose wax heart seal; second version opened with a letter peeking out.</p><div class="where">Letters</div></div></div>
+        <div class="img"><div class="ph"><i data-lucide="heart"></i></div><div><b>Glass jar of hearts</b><p>Small glass jar filled with tiny folded paper hearts, cork lid.</p><div class="where">Us, appreciation jar</div></div></div>
+        <div class="img"><div class="ph"><i data-lucide="map-pin"></i></div><div><b>Two map pins</b><p>Two pins, rose and violet, leaning toward each other with a dotted heart path.</p><div class="where">Location consent</div></div></div>
+        <div class="img"><div class="ph"><i data-lucide="crown"></i></div><div><b>Crown with heart gem</b><p>Peach-gold crown with a rose heart gem, warm glow.</p><div class="where">Premium</div></div></div>
+        <div class="img"><div class="ph"><i data-lucide="flame"></i></div><div><b>Streak flame</b><p>Soft heart-shaped flame in peach and rose.</p><div class="where">Us, streak; Home</div></div></div>
+        <div class="img"><div class="ph"><i data-lucide="calendar-heart"></i></div><div><b>Countdown calendar</b><p>Little desk calendar page with a heart on it.</p><div class="where">Home countdown, Calendar</div></div></div>
+        <div class="img"><div class="ph"><i data-lucide="party-popper"></i></div><div><b>Empty-state set</b><p>Three small scenes: an empty mailbox, a sleeping cat on a heart cushion, a confetti burst for "all caught up".</p><div class="where">Feed and empty lists</div></div></div>
+      </div>
+    </div>
+  </section>
+</div>
+</div>
+<script src="assets/js/lucide.min.js"></script>
+<script src="assets/js/app.js"></script>
+<script>
+  (function(){
+    var S = window.FLOVE_SCREENS || [], host = document.getElementById('groups'), groups = {};
+    S.forEach(function(s,i){ (groups[s.g] = groups[s.g] || []).push([s,i]); });
+    Object.keys(groups).forEach(function(g){
+      var sec = document.createElement('div'); sec.className = 'group';
+      sec.innerHTML = '<h3>' + g + '</h3><div class="grid"></div>';
+      var grid = sec.querySelector('.grid');
+      groups[g].forEach(function(p){
+        var s = p[0], i = p[1], a = document.createElement('a');
+        a.className = 'shot'; a.href = s.f;
+        a.innerHTML = '<div class="frame"><div class="clip"><iframe loading="lazy" tabindex="-1" title="' + s.t + '" src="' + s.f + '"></iframe></div></div>' +
+          '<div class="num">' + String(i+1).padStart(2,'0') + '</div><div class="cap">' + s.t + '</div>';
+        grid.appendChild(a);
+      });
+      host.appendChild(sec);
+    });
+  })();
+</script>
+</body></html>

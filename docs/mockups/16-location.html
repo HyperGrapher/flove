@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Location · Flove</title>
+<link rel="stylesheet" href="assets/css/flove.css">
+<style>
+  .consent{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;margin-top:18px;padding:18px 14px;border-radius:var(--r-2xl);background:var(--card);border:1px solid var(--line)}
+  .person{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+  .state{display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 10px;border-radius:13px;font-size:11.5px;font-weight:700}
+  .state.yes{background:var(--mint-soft);color:#9EF0CF;border:1px solid rgba(52,211,153,.4)}
+  .state.wait{background:var(--amber-soft);color:#FDE29A;border:1px solid rgba(251,191,36,.4)}
+  .state svg{width:13px;height:13px}
+  .link{display:flex;align-items:center;gap:3px}
+  .link i{width:6px;height:6px;border-radius:50%;background:var(--line-2)}
+  .link i.g{background:var(--mint)}
+  .link .lk{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.06);border:1px solid var(--line-2);color:var(--text-3)}
+  .link .lk svg{width:16px;height:16px}
+  .rule{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+  .rule:last-child{border:0}
+  .rule .tile{width:34px;height:34px;border-radius:12px}
+  .rule .tile svg{width:16px;height:16px}
+  .mode{display:flex;gap:12px;align-items:flex-start;padding:14px;border-radius:18px;background:rgba(255,255,255,.04);border:1px solid var(--line);text-align:left;width:100%;margin-bottom:8px}
+  .mode .radio{width:22px;height:22px;border-radius:50%;border:2px solid var(--text-3);flex:none;margin-top:2px;display:grid;place-items:center}
+  .mode.on{border-color:var(--sky);background:var(--sky-soft)}
+  .mode.on .radio{border-color:var(--sky);background:var(--sky)}
+  .mode.on .radio::after{content:"";width:8px;height:8px;border-radius:50%;background:#fff}
+</style></head>
+<body>
+<div class="stage">
+<div class="phone"><div class="device" data-views>
+  <div class="screen" style="padding-bottom:120px">
+    <div class="appbar"><a class="icon-btn" href="14-us.html" aria-label="Back"><i data-lucide="chevron-left"></i></a><div class="title">Location</div><span class="pill premium"><i data-lucide="crown"></i>Premium</span></div>
+    <div class="pad">
+      <div class="ph floaty" style="width:116px;height:116px;margin:0 auto"><i data-lucide="map-pinned"></i></div>
+      <div class="t-title mt4" style="text-align:center">Only when you both say yes</div>
+      <div class="t-body mt2" style="text-align:center">Location sharing turns on when both of you switch it on. Either of you can pause or stop it at any time.</div>
+
+      <div class="consent">
+        <div class="person"><span class="av lg">B</span><div class="t-label" style="font-size:14px">You</div><span class="state yes"><i data-lucide="check"></i>Said yes</span></div>
+        <div class="link"><i class="g"></i><i class="g"></i><span class="lk"><i data-lucide="lock"></i></span><i></i><i></i></div>
+        <div class="person"><span class="av lg partner">D</span><div class="t-label" style="font-size:14px">Deniz</div><span class="state wait"><i data-lucide="hourglass"></i>Asked 2 h ago</span></div>
+      </div>
+      <button class="btn btn-tonal btn-block mt3" data-toast="Gentle reminder sent to Deniz"><i data-lucide="bell-ring"></i>Remind Deniz</button>
+
+      <div class="section-head"><div class="t-section">How you share</div></div>
+      <div data-single>
+        <button class="mode on"><span class="radio"></span><span><span class="t-label">While we're both on</span><span class="t-cap" style="display:block;margin-top:2px">Live location until either of you turns it off.</span></span></button>
+        <button class="mode"><span class="radio"></span><span><span class="t-label">"On my way" only</span><span class="t-cap" style="display:block;margin-top:2px">Share for one trip, stops when you arrive or after 2 hours.</span></span></button>
+      </div>
+
+      <div class="section-head"><div class="t-section">Places</div><a href="17-map.html">Edit</a></div>
+      <div class="list">
+        <div class="li"><span class="ic" style="color:var(--t-location)"><i data-lucide="house"></i></span><span class="lbl">Arrived home<small>Both of you</small></span><span class="switch on"></span></div>
+        <div class="li"><span class="ic" style="color:var(--t-location)"><i data-lucide="briefcase"></i></span><span class="lbl">Left work<small>Deniz's work</small></span><span class="switch on"></span></div>
+        <div class="li"><span class="ic" style="color:var(--t-location)"><i data-lucide="plus"></i></span><span class="lbl">Add a place<small>Up to 5</small></span><i data-lucide="chevron-right" class="chev"></i></div>
+      </div>
+
+      <div class="section-head"><div class="t-section">The promise</div></div>
+      <div class="card">
+        <div class="rule"><span class="tile" style="--c:var(--mint)"><i data-lucide="eye"></i></span><div class="t-small"><b style="color:var(--text)">You always see when you're sharing.</b> A small pill shows on Home and a quiet notification stays on your phone.</div></div>
+        <div class="rule"><span class="tile" style="--c:var(--sky)"><i data-lucide="history"></i></span><div class="t-small"><b style="color:var(--text)">No location history.</b> Only the latest spot is kept, and places only send arrivals.</div></div>
+        <div class="rule"><span class="tile" style="--c:var(--rose)"><i data-lucide="pause"></i></span><div class="t-small"><b style="color:var(--text)">Pausing is private.</b> Deniz sees "paused", never a reason.</div></div>
+      </div>
+    </div>
+  </div>
+  <div style="position:absolute;left:20px;right:20px;bottom:30px;z-index:30"><a class="btn btn-primary btn-lg btn-block" href="17-map.html">Preview when both say yes<i data-lucide="arrow-right"></i></a></div>
+</div></div>
+
+<aside class="notes">
+  <div class="eyebrow">Us · Location</div>
+  <h1>Location: both partners say yes</h1>
+  <p>You wanted to keep live location and geofences. This keeps them as premium and makes consent the center of the screen.</p>
+  <ul>
+    <li><b>Two-partner consent</b>: both avatars with their status. The lock in the middle opens only when both are green.</li>
+    <li><b>Simplified</b>: two modes ("while we're both on" and a one-trip "On my way"), and up to 5 places that only send arrival and leaving events. Geofences become "Places".</li>
+    <li>"The promise" answers the "feels like being watched" worry from the research, in plain words.</li>
+    <li>Sharing state is always visible to both people; pausing never asks for a reason.</li>
+  </ul>
+  <h3>Image to generate</h3>
+  <div class="imgreq"><div><b>Two map pins leaning together</b>: glossy 3D rose pin and violet pin forming a heart between them, neon rim, transparent background.</div></div>
+</aside>
+</div>
+<script src="assets/js/lucide.min.js"></script>
+<script src="assets/js/app.js"></script>
+</body></html>

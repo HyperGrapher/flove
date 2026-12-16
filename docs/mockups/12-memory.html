@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Memory · Flove</title>
+<link rel="stylesheet" href="assets/css/flove.css">
+<style>
+  .cover{position:relative;height:360px;margin-top:-38px;background:linear-gradient(180deg,rgba(0,0,0,.35),rgba(0,0,0,0) 30%,rgba(11,10,16,0) 60%,var(--bg)),linear-gradient(160deg,#7DD3FC 0%,#0EA5E9 30%,#1E3A8A 70%,#0B0A10 100%)}
+  .cover .bar{position:absolute;top:44px;left:12px;right:12px;display:flex;justify-content:space-between}
+  .cover .bar .icon-btn{background:rgba(0,0,0,.35);backdrop-filter:blur(8px)}
+  .thumbs{position:absolute;bottom:24px;left:20px;display:flex;gap:6px}
+  .thumbs i{width:44px;height:44px;border-radius:10px;border:2px solid rgba(255,255,255,.6)}
+  .side{position:relative;margin-top:12px;padding:16px;border-radius:22px;background:var(--card);border:1px solid var(--line)}
+  .side.me{border-left:3px solid #818CF8}
+  .side.them{border-left:3px solid var(--rose)}
+  .side .who{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700}
+  .side p{margin-top:10px;font-size:15px;line-height:1.6;color:var(--text)}
+  .reacts{display:flex;gap:6px;margin-top:12px}
+  .reacts button{height:30px;padding:0 10px;border-radius:15px;display:flex;align-items:center;gap:4px;font-size:12.5px;background:rgba(255,255,255,.05);border:1px solid var(--line)}
+  .reacts button svg{width:14px;height:14px}
+  .reacts button.on{background:var(--rose-soft);border-color:var(--rose-line);color:#FFB3CC}
+</style></head>
+<body>
+<div class="stage">
+<div class="phone"><div class="device">
+  <div class="screen">
+    <div class="cover">
+      <div class="bar"><a class="icon-btn" href="11-memories.html" aria-label="Back"><i data-lucide="chevron-left"></i></a><div class="row"><button class="icon-btn" aria-label="Share"><i data-lucide="share-2"></i></button><button class="icon-btn" aria-label="More"><i data-lucide="more-vertical"></i></button></div></div>
+      <div class="thumbs"><i style="background:linear-gradient(160deg,#F59E0B,#BE185D)"></i><i style="background:linear-gradient(160deg,#34D399,#0F766E)"></i><i style="background:rgba(0,0,0,.5);display:grid;place-items:center;font-size:12px;font-weight:800;font-style:normal">+5</i></div>
+    </div>
+    <div class="pad">
+      <div class="t-title">First trip to Kaş</div>
+      <div class="row gap2 wrap mt3"><span class="pill"><i data-lucide="calendar"></i>Dec 1, 2026</span><span class="pill"><i data-lucide="map-pin"></i>Kaş, Antalya</span><span class="pill violet"><i data-lucide="plane"></i>Trip</span></div>
+
+      <div class="section-head"><div class="t-section">Two sides of the story</div></div>
+      <div class="side them">
+        <div class="who"><span class="av xs partner">D</span>Deniz<span class="t-cap" style="margin-left:auto;font-weight:500">Dec 15</span></div>
+        <p>The moment the boat stopped and you jumped in before anyone else. You were so proud of yourself and the water was freezing.</p>
+        <div class="reacts" data-single="multi"><button class="on"><i data-lucide="heart"></i>1</button><button><i data-lucide="smile"></i></button><button><i data-lucide="message-circle"></i>Reply</button></div>
+      </div>
+      <div class="side me" style="border-style:dashed;border-left-style:solid">
+        <div class="who"><span class="av xs">B</span>Your side</div>
+        <p class="c-3" style="font-size:14px">What do you remember most? Deniz can read it once you save.</p>
+        <button class="btn btn-soft btn-block mt3"><i data-lucide="pen-line"></i>Write your side</button>
+      </div>
+      <div class="card flat mt4 row gap3" style="padding:14px"><i data-lucide="bell" class="c-violet"></i><div class="t-small grow">We'll show this again on Dec 1 next year.</div></div>
+      <div style="height:30px"></div>
+    </div>
+  </div>
+</div></div>
+
+<aside class="notes">
+  <div class="eyebrow">Together · Memory</div>
+  <h1>Memory detail</h1>
+  <p>The differentiator from the review: each memory holds both partners' perspectives.</p>
+  <ul>
+    <li>Full-bleed cover photo, with extra photos as thumbnails on it.</li>
+    <li>Each side has its partner's colour on the left edge (indigo for you, rose for Deniz), matching the reveal screen.</li>
+    <li>An empty side is a dashed card with one soft button, never a blank gap.</li>
+  </ul>
+</aside>
+</div>
+<script src="assets/js/lucide.min.js"></script>
+<script src="assets/js/app.js"></script>
+</body></html>

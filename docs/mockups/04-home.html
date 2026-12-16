@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Home · Flove</title>
+<link rel="stylesheet" href="assets/css/flove.css">
+<style>
+  .hero{position:relative;height:392px;margin-top:-38px;background:url(assets/img/home-hero-bg.jpg) center 35%/cover}
+  .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,10,16,.35) 0%,rgba(11,10,16,0) 30%,rgba(11,10,16,.2) 62%,var(--bg) 100%)}
+  .hero .inner{position:relative;z-index:1;height:100%;display:flex;flex-direction:column;align-items:center;padding:54px 20px 0}
+  .hero .topbar{position:absolute;top:44px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:center}
+  .hero .hello{font-size:13px;font-weight:600;color:rgba(252,252,247,.82);padding-left:8px}
+  .couple{position:relative;width:268px;height:92px;margin-top:40px;display:flex;align-items:center;justify-content:space-between}
+  .couple::before{content:"";position:absolute;left:40px;right:40px;top:50%;height:2px;margin-top:-1px;background:linear-gradient(90deg,rgba(99,102,241,.8),rgba(232,69,122,.8));border-radius:2px}
+  .couple .heart{position:relative;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:rgba(232,69,122,.22);border:1px solid rgba(255,208,230,.35);backdrop-filter:blur(8px);animation:pulse 2.4s infinite}
+  .couple .heart svg{width:28px;height:28px;color:var(--blush);fill:var(--blush)}
+  .daytitle{margin-top:16px;text-align:center}
+  .daytitle .t-hero{text-shadow:0 4px 30px rgba(0,0,0,.5)}
+  .hero-pills{display:flex;gap:8px;margin-top:14px}
+  .hero-pills .pill{background:rgba(12,12,18,.58);backdrop-filter:blur(10px);border-color:rgba(255,255,255,.16);color:var(--text);height:34px}
+  .today{margin-top:-8px}
+  .q-card{min-height:206px;padding:20px;border-radius:var(--r-2xl);overflow:hidden;
+    background:radial-gradient(120% 90% at 100% 0%,rgba(139,92,246,.35),transparent 60%),linear-gradient(160deg,#221B38,#17141F 70%);border:1px solid var(--violet-line)}
+  .q-card .assets{position:absolute;right:-14px;top:12px;width:150px;height:150px}
+  .q-card .assets img{position:absolute;filter:drop-shadow(0 12px 22px rgba(139,92,246,.5))}
+  .q-card .assets img:nth-child(1){width:84px;right:52px;top:28px;transform:rotate(-10deg)}
+  .q-card .assets img:nth-child(2){width:96px;right:6px;top:0;transform:rotate(8deg)}
+  .progress-row{display:flex;gap:14px;margin-top:16px}
+  .who{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;color:var(--text-2)}
+  .dots{display:flex;gap:4px}
+  .dots i{width:9px;height:9px;border-radius:50%;border:1.5px solid rgba(167,139,250,.6)}
+  .dots i.f{background:var(--rose);border-color:var(--rose)}
+  .dots.p i.f{background:var(--violet-2);border-color:var(--violet-2)}
+  .duo{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+  .duo .card{padding:14px;min-height:150px;display:flex;flex-direction:column}
+  .mood-big{width:44px;height:44px;border-radius:16px;display:grid;place-items:center;background:var(--amber-soft);border:1px solid rgba(251,191,36,.35);color:var(--amber)}
+  .mood-big svg{width:24px;height:24px}
+  .moonbtn{width:44px;height:44px;border-radius:16px;display:grid;place-items:center;background:rgba(129,140,248,.16);border:1px solid rgba(129,140,248,.35);color:#A5B4FC}
+  .tap{display:flex;align-items:center;gap:14px;margin-top:12px;padding:14px 16px}
+  .tap .big{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:var(--grad-love);box-shadow:var(--glow-rose);flex:none;animation:pulse 2.4s infinite}
+  .tap .big svg{width:26px;height:26px;color:#fff;fill:#fff}
+  .count{display:flex;align-items:center;gap:14px}
+  .count .num{font-size:34px;font-weight:800;line-height:1;letter-spacing:-.03em}
+  .onthisday{display:flex;gap:12px;align-items:center}
+  .onthisday .ph-photo{width:64px;height:64px;border-radius:16px;flex:none;background:linear-gradient(160deg,#0EA5E9,#1E3A8A 70%)}
+</style></head>
+<body>
+<div class="stage">
+<div class="phone"><div class="device">
+  <div class="screen has-tabs">
+    <section class="hero">
+      <div class="inner">
+        <div class="topbar">
+          <div class="hello">Good evening, Burak</div>
+          <div class="row">
+            <a class="icon-btn" href="08-feed.html" aria-label="Feed"><i data-lucide="bell"></i><span class="dot"></span></a>
+            <a class="icon-btn" href="19-settings.html" aria-label="Settings"><i data-lucide="settings"></i></a>
+          </div>
+        </div>
+        <div class="couple">
+          <div class="av xl">B</div>
+          <div class="heart"><i data-lucide="heart"></i></div>
+          <div class="av xl partner">D<span class="online"></span></div>
+        </div>
+        <div class="daytitle">
+          <div class="t-hero">Day 412 together</div>
+          <div class="t-small" style="color:rgba(252,252,247,.78);margin-top:4px">Since Oct 30, 2025 · Deniz was active 5 min ago</div>
+        </div>
+        <div class="hero-pills">
+          <span class="pill"><i data-lucide="flame" style="color:#FF9A76"></i>18-day streak</span>
+          <span class="pill"><i data-lucide="sparkles" style="color:var(--amber)"></i>Deniz: Excited</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="pad today">
+      <div class="section-head" style="margin-top:8px"><div class="t-section">Today</div><span class="t-cap">New questions in 3 h 19 m</span></div>
+
+      <a class="card q-card press" href="05-questions.html" style="display:block">
+        <div class="assets"><img src="assets/img/card-asset-1.png" alt=""><img src="assets/img/card-asset-2.png" alt=""></div>
+        <div class="t-eyebrow" style="color:#C4B5FD">Daily questions</div>
+        <div class="t-title" style="margin-top:6px;max-width:190px">4 questions about each other</div>
+        <div class="progress-row">
+          <div class="who"><span class="av xs">B</span><div class="dots"><i class="f"></i><i></i><i></i><i></i></div></div>
+          <div class="who"><span class="av xs partner">D</span><div class="dots p"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i></div></div>
+        </div>
+        <div class="row between mt4">
+          <span class="t-small" style="color:#D6C8FF">Deniz is done. Answer to reveal.</span>
+          <span class="btn btn-sm btn-primary">Continue<i data-lucide="arrow-right"></i></span>
+        </div>
+      </a>
+
+      <div class="duo">
+        <a class="card press" href="07-tonight.html">
+          <div class="row between"><div class="mood-big"><i data-lucide="sparkles"></i></div><span class="t-cap">2 h ago</span></div>
+          <div class="t-cap mt3">Deniz feels</div>
+          <div class="t-heading" style="font-size:18px">Excited</div>
+          <div class="row gap2 mt3" style="margin-top:auto"><button class="btn btn-sm btn-tonal" style="flex:1" data-toast="Hug sent to Deniz">Hug</button><button class="btn btn-sm btn-violet" style="flex:1">Mine</button></div>
+        </a>
+        <a class="card press" href="07-tonight.html" style="background:linear-gradient(170deg,rgba(129,140,248,.14),var(--card) 60%)">
+          <div class="row between"><div class="moonbtn"><i data-lucide="moon-star"></i></div><span class="pill violet" style="height:22px;font-size:10.5px;padding:0 8px">Opens 20:00</span></div>
+          <div class="t-cap mt3">Tonight's ritual</div>
+          <div class="t-heading" style="font-size:18px">Rate the day</div>
+          <div class="t-cap mt2" style="margin-top:auto">Deniz already rated. You'll see it after yours.</div>
+        </a>
+      </div>
+
+      <div class="card tap">
+        <button class="big" data-toast="Deniz's phone just buzzed" aria-label="Send thinking of you"><i data-lucide="heart"></i></button>
+        <div class="grow"><div class="t-label">Thinking of you</div><div class="t-cap">One tap buzzes Deniz's phone and lights up their widget.</div></div>
+        <span class="t-cap">3 today</span>
+      </div>
+
+      <div class="section-head"><div class="t-section">Coming up</div><a href="15-calendar.html">Calendar</a></div>
+      <a class="card press count" href="15-calendar.html">
+        <div class="tile lg" style="--c:var(--t-calendar)"><i data-lucide="calendar-heart"></i></div>
+        <div class="grow"><div class="t-label">Dinner in Karaköy</div><div class="t-cap">Sat, Dec 19 · 20:00</div></div>
+        <div style="text-align:right"><div class="num grad-text">3</div><div class="t-cap">days</div></div>
+      </a>
+
+      <div class="section-head"><div class="t-section">On this day</div><a href="11-memories.html">Memories</a></div>
+      <a class="card press onthisday" href="12-memory.html">
+        <div class="ph-photo"></div>
+        <div class="grow"><div class="t-cap">1 year ago</div><div class="t-label">Our first snow walk</div><div class="t-cap mt1">Both of you wrote about it</div></div>
+        <i data-lucide="chevron-right" class="c-3"></i>
+      </a>
+      <div style="height:16px"></div>
+    </div>
+  </div>
+  <nav class="tabbar" data-active="home"></nav>
+</div></div>
+
+<aside class="notes">
+  <div class="eyebrow">Daily loop · Home tab</div>
+  <h1>Home</h1>
+  <p>The old Home had seven cards. This keeps the warm hero you liked and turns the rest into one short "Today" stack.</p>
+  <h3>What's on it</h3>
+  <ul>
+    <li><b>Hero</b>: the old <code>home-hero-bg</code> art, both avatars joined by a glowing line and a pulsing heart, the day counter (from the start date you set, not the pairing date) and the shared streak.</li>
+    <li><b>Daily questions</b>: progress for both of you as dots, the old card art stacked on the right, one button.</li>
+    <li><b>Partner mood</b> and <b>tonight's ritual</b> side by side.</li>
+    <li><b>Thinking of you</b>: the one-tap nudge that also updates the partner's widget.</li>
+    <li>Next date countdown and one "On this day" memory.</li>
+  </ul>
+  <h3>Design choices</h3>
+  <ul>
+    <li>One gradient button per card at most; everything else is tonal.</li>
+    <li>The floating tab bar keeps the hero art visible behind it.</li>
+    <li>Tap the heart button to see the toast.</li>
+  </ul>
+</aside>
+</div>
+<script src="assets/js/lucide.min.js"></script>
+<script src="assets/js/app.js"></script>
+</body></html>

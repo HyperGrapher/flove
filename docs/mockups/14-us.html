@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Us · Flove</title>
+<link rel="stylesheet" href="assets/css/flove.css">
+<style>
+  .head{position:relative;margin-top:-38px;padding:92px 20px 22px;text-align:center;
+    background:radial-gradient(70% 60% at 50% 0%,rgba(232,69,122,.28),transparent 70%),radial-gradient(60% 60% at 90% 30%,rgba(139,92,246,.25),transparent 70%)}
+  .head .bar{position:absolute;top:44px;right:12px}
+  .head .av-pair .av{--sz:72px;border-width:3px}
+  .head .av-pair .av+.av{margin-left:-16px}
+  .streak{display:flex;gap:16px;align-items:center;padding:18px;border-radius:var(--r-2xl);
+    background:radial-gradient(90% 100% at 0% 0%,rgba(255,154,118,.22),transparent 60%),var(--card);border:1px solid rgba(255,154,118,.35)}
+  .flame{width:60px;height:60px;border-radius:20px;display:grid;place-items:center;background:var(--grad-warm);box-shadow:0 10px 30px -8px rgba(255,120,110,.6);flex:none}
+  .flame svg{width:30px;height:30px;color:#fff}
+  .week{display:flex;gap:6px;margin-top:10px}
+  .week span{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:10.5px;font-weight:700;color:var(--text-3)}
+  .week span i{width:26px;height:26px;border-radius:9px;display:grid;place-items:center;background:rgba(255,255,255,.06)}
+  .week span i.d{background:var(--grad-warm)}
+  .week span i.d::after{content:"";width:10px;height:5px;border:2px solid #fff;border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
+  .week span i.fr{background:rgba(96,165,250,.18);border:1px solid rgba(96,165,250,.45)}
+  .week span i.today{border:1.5px dashed var(--peach)}
+  .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .tl{display:flex;flex-direction:column;gap:10px;padding:14px 12px;border-radius:20px;background:var(--card);border:1px solid var(--line);font-size:13px;font-weight:700;position:relative}
+  .tl small{font-size:11.5px;font-weight:500;color:var(--text-3)}
+  .tl .pill{position:absolute;top:10px;right:8px;height:20px;padding:0 6px;font-size:9.5px}
+  .jar{display:flex;gap:14px;align-items:center}
+  .jar .ph{width:70px;height:70px;border-radius:20px;flex:none}
+</style></head>
+<body>
+<div class="stage">
+<div class="phone"><div class="device">
+  <div class="screen has-tabs">
+    <section class="head">
+      <div class="bar"><a class="icon-btn filled" href="19-settings.html" aria-label="Settings"><i data-lucide="settings"></i></a></div>
+      <div class="row center"><div class="av-pair"><span class="av">B</span><span class="av partner">D</span></div></div>
+      <div class="t-title mt3">Burak <span class="grad-text">&amp;</span> Deniz</div>
+      <div class="t-small mt1">412 days together · since Oct 30, 2025</div>
+    </section>
+    <div class="pad">
+      <div class="streak">
+        <div class="flame"><i data-lucide="flame"></i></div>
+        <div class="grow">
+          <div class="row between"><div class="t-heading">18-day streak</div><span class="pill" style="height:24px;font-size:11px"><i data-lucide="snowflake" style="color:var(--sky)"></i>1 freeze left</span></div>
+          <div class="t-cap">Yours together. Keep it by both answering one thing a day.</div>
+          <div class="week"><span><i class="d"></i>M</span><span><i class="d"></i>T</span><span><i class="today"></i>W</span><span><i></i>T</span><span><i></i>F</span><span><i></i>S</span><span><i class="fr"></i>S</span></div>
+        </div>
+      </div>
+
+      <div class="section-head"><div class="t-section">Our space</div></div>
+      <div class="tiles">
+        <a class="tl" href="13-letters.html"><span class="tile" style="--c:var(--t-letter)"><i data-lucide="mail"></i></span>Letters<small>1 ready</small></a>
+        <a class="tl" href="15-calendar.html"><span class="tile" style="--c:var(--t-calendar)"><i data-lucide="calendar-heart"></i></span>Calendar<small>3 days to go</small></a>
+        <a class="tl" href="#"><span class="tile" style="--c:var(--t-appreciation)"><i data-lucide="gift"></i></span>Jar<small>64 notes</small></a>
+        <a class="tl" href="16-location.html"><span class="pill premium">Premium</span><span class="tile" style="--c:var(--t-location)"><i data-lucide="map-pin"></i></span>Location<small>Waiting for Deniz</small></a>
+        <a class="tl" href="09-explore.html"><span class="tile" style="--c:var(--t-mood)"><i data-lucide="hand-heart"></i></span>Love langs<small>Take quiz</small></a>
+        <a class="tl" href="09-explore.html"><span class="tile" style="--c:var(--t-game)"><i data-lucide="list-checks"></i></span>Bucket list<small>4 of 12</small></a>
+      </div>
+
+      <div class="section-head"><div class="t-section">Appreciation jar</div><a href="#">Open jar</a></div>
+      <div class="card jar">
+        <div class="ph"><i data-lucide="gift"></i></div>
+        <div class="grow"><div class="t-small" style="color:var(--text)">"For listening to my whole work saga without checking your phone once."</div><div class="t-cap mt1">Deniz · Saturday</div></div>
+      </div>
+      <button class="btn btn-soft btn-block mt3" data-toast="Appreciation sent to Deniz"><i data-lucide="heart"></i>Appreciate Deniz</button>
+
+      <div class="section-head"><div class="t-section">This week</div></div>
+      <div class="row gap3">
+        <div class="card grow" style="text-align:center;padding:14px"><div class="t-title grad-text">23</div><div class="t-cap">things done together</div></div>
+        <div class="card grow" style="text-align:center;padding:14px"><div class="t-title" style="color:var(--mint)">9/12</div><div class="t-cap">answers matched</div></div>
+      </div>
+      <div style="height:20px"></div>
+    </div>
+  </div>
+  <nav class="tabbar" data-active="us"></nav>
+</div></div>
+
+<aside class="notes">
+  <div class="eyebrow">Us tab</div>
+  <h1>Us</h1>
+  <p>The old "About us" tab, now the couple's home base: who you are together, your shared streak, and doors to letters, calendar, the jar, location and more.</p>
+  <ul>
+    <li><b>Shared streak</b> with a weekly <b>freeze</b> (shown as a blue day), as the review recommended. No "who is ahead" score; the stats are things you did together.</li>
+    <li>Warm peach-to-rose gradient (from the app icon) marks streak and premium; rose-violet stays for love actions.</li>
+    <li>Location sits here as a normal tile with a Premium tag and its consent status.</li>
+  </ul>
+  <h3>Image to generate</h3>
+  <div class="imgreq"><div><b>Glass jar of little hearts</b>: glossy 3D jar with folded notes and tiny hearts inside, violet and rose glow, transparent background.</div></div>
+</aside>
+</div>
+<script src="assets/js/lucide.min.js"></script>
+<script src="assets/js/app.js"></script>
+</body></html>

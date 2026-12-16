@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Partner feed · Flove</title>
+<link rel="stylesheet" href="assets/css/flove.css">
+<style>
+  .feed-head{position:sticky;top:-38px;z-index:30;margin-top:-38px;padding:50px 0 12px;background:rgba(11,10,16,.88);backdrop-filter:blur(18px);border-bottom:1px solid var(--line)}
+  .feed-head .top{display:flex;align-items:center;gap:10px;padding:0 12px 12px 20px}
+  .feed-head .top .ttl{flex:1}
+  .datepill{position:absolute;left:50%;top:148px;z-index:31;transform:translate(-50%,-8px);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s var(--ease);
+    display:flex;align-items:center;gap:6px;height:32px;padding:0 14px;border-radius:16px;font-size:12.5px;font-weight:700;background:rgba(37,34,47,.95);border:1px solid var(--line-2);box-shadow:0 10px 24px rgba(0,0,0,.5)}
+  .datepill svg{width:14px;height:14px;color:var(--violet-2)}
+  .datepill.show{opacity:1;transform:translate(-50%,0)}
+  .day{padding:20px 20px 4px;display:flex;align-items:center;gap:10px}
+  .day b{font-size:13px;font-weight:800;letter-spacing:.02em}
+  .day span{font-size:12px;color:var(--text-3)}
+  .day::after{content:"";flex:1;height:1px;background:var(--line)}
+  .item{position:relative;display:flex;gap:12px;padding:14px 20px;transition:background .2s}
+  .item:active{background:rgba(255,255,255,.03)}
+  .item .rail{position:absolute;left:39px;top:56px;bottom:-14px;width:2px;background:linear-gradient(var(--line-2),transparent)}
+  .item:last-child .rail{display:none}
+  .item .body{flex:1;min-width:0}
+  .item .line1{font-size:14.5px;line-height:1.45;color:var(--text-2)}
+  .item .line1 b{color:var(--text);font-weight:700}
+  .item .meta{display:flex;align-items:center;gap:8px;margin-top:4px;font-size:12px;color:var(--text-3)}
+  .item .unread-dot{position:absolute;right:20px;top:20px}
+  .item.read .unread-dot{display:none}
+  .item .quote{margin-top:10px;padding:12px 14px;border-radius:16px;background:var(--card);border:1px solid var(--line);font-size:14px;line-height:1.5;color:var(--text)}
+  .item .actions{display:flex;gap:8px;margin-top:10px}
+  .item.needs{background:linear-gradient(90deg,rgba(232,69,122,.08),transparent 70%)}
+  .item.needs::before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:3px;border-radius:0 3px 3px 0;background:var(--grad-love)}
+  .locked{display:flex;align-items:center;gap:10px;margin-top:10px;padding:10px 12px;border-radius:14px;background:rgba(139,92,246,.10);border:1px dashed var(--violet-line);font-size:13px;color:#D6C8FF}
+  .locked svg{width:16px;height:16px}
+  .mini-thumbs{display:flex;gap:6px;margin-top:10px}
+  .mini-thumbs i{width:64px;height:64px;border-radius:12px;display:block}
+  .song{display:flex;align-items:center;gap:10px;margin-top:10px;padding:8px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
+  .song .art{width:44px;height:44px;border-radius:10px;background:linear-gradient(135deg,#F59E0B,#E8457A 60%,#6D28D9)}
+  .sheet h4{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-3);margin:18px 0 10px}
+  .type-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .type-grid button{display:flex;align-items:center;gap:10px;height:50px;padding:0 12px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid var(--line);font-size:14px;font-weight:600;color:var(--text-2);text-align:left}
+  .type-grid button .tile{width:30px;height:30px;border-radius:10px}
+  .type-grid button .tile svg{width:15px;height:15px}
+  .type-grid button.on{border-color:var(--violet);background:var(--violet-soft);color:var(--text)}
+  .type-grid button .ck{margin-left:auto;width:18px;height:18px;border-radius:6px;border:2px solid var(--text-3);display:grid;place-items:center}
+  .type-grid button.on .ck{background:var(--violet);border-color:var(--violet)}
+  .type-grid button.on .ck::after{content:"";width:8px;height:4px;border:2px solid #fff;border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
+  .empty svg{width:36px;height:36px;color:var(--violet-2)}
+</style></head>
+<body>
+<div class="stage">
+<div class="phone"><div class="device">
+  <div class="screen has-tabs" id="feed">
+    <div class="feed-head">
+      <div class="top">
+        <div class="ttl"><div class="t-title">Feed</div><div class="t-cap">What Deniz has been up to</div></div>
+        <button class="btn btn-sm btn-ghost" id="markAll"><i data-lucide="check-check"></i>Mark all read</button>
+        <button class="icon-btn filled" data-sheet-open aria-label="Filter by type"><i data-lucide="sliders-horizontal"></i><span class="dot" id="typeDot" style="display:none"></span></button>
+      </div>
+      <div class="chips" id="filters">
+        <button class="chip on" data-f="all">All</button>
+        <button class="chip accent" data-f="needs"><i data-lucide="hand-heart"></i>Needs you <span class="n" id="nNeeds">3</span></button>
+        <button class="chip" data-f="unread"><span class="dot"></span>Unread <span class="n" id="nUnread">6</span></button>
+        <button class="chip" data-f="mine">Include mine</button>
+      </div>
+    </div>
+    <div class="datepill" id="datepill"><i data-lucide="calendar"></i><span>Today</span></div>
+
+    <div id="list">
+      <!-- TODAY -->
+      <div class="day" data-date="Today · Wed, Dec 16"><b>Today</b><span>Wed, Dec 16</span></div>
+
+      <div class="item needs" data-type="question" data-needs data-unread>
+        <div class="tile" style="--c:var(--t-question)"><i data-lucide="message-circle-heart"></i></div><span class="rail"></span>
+        <div class="body">
+          <div class="line1"><b>Deniz</b> answered all 4 of today's questions</div>
+          <div class="meta">14 min ago · Daily questions</div>
+          <div class="locked"><i data-lucide="lock"></i>Deniz's answers stay hidden until you answer</div>
+          <div class="actions"><a class="btn btn-sm btn-primary" href="05-questions.html">Answer to reveal · 3 left</a></div>
+        </div><span class="dot unread-dot"></span>
+      </div>
+
+      <div class="item" data-type="appreciation" data-unread>
+        <div class="tile" style="--c:var(--t-appreciation)"><i data-lucide="gift"></i></div><span class="rail"></span>
+        <div class="body">
+          <div class="line1"><b>Deniz</b> sent you an appreciation</div>
+          <div class="meta">1 h ago · Added to your jar</div>
+          <div class="quote">"Thank you for making coffee before my early meeting. Tiny thing, huge day."</div>
+          <div class="actions"><button class="btn btn-sm btn-soft" data-toast="You sent a heart back"><i data-lucide="heart"></i>Heart it</button><button class="btn btn-sm btn-tonal">Say thanks</button></div>
+        </div><span class="dot unread-dot"></span>
+      </div>
+
+      <div class="item" data-type="mood" data-unread>
+        <div class="tile" style="--c:var(--t-mood)"><i data-lucide="sparkles"></i></div><span class="rail"></span>
+        <div class="body">
+          <div class="line1"><b>Deniz</b> is feeling <b class="c-amber">Excited</b></div>
+          <div class="meta">2 h ago · Mood</div>
+          <div class="actions"><button class="btn btn-sm btn-tonal" data-toast="Hug sent">Send a hug</button><button class="btn btn-sm btn-ghost">Ask why</button></div>
+        </div><span class="dot unread-dot"></span>
+      </div>
+
+      <div class="item" data-type="mine" data-mine hidden>
+        <div class="tile" style="--c:var(--t-nudge)"><i data-lucide="heart"></i></div><span class="rail"></span>
+        <div class="body"><div class="line1"><b>You</b> sent a "thinking of you" tap</div><div class="meta">3 h ago</div></div>
+      </div>
+
+      <div class="item" data-type="location" data-unread>
+        <div class="tile" style="--c:var(--t-location)"><i data-lucide="map-pin"></i></div><span class="rail"></span>
+        <div class="body">
+          <div class="line1"><b>Deniz</b> arrived at <b>Work</b></div>
+          <div class="meta">09:12 · Places · <span class="pill premium" style="height:20px;padding:0 7px;font-size:10.5px">Premium</span></div>
+        </div><span class="dot unread-dot"></span>
+      </div>
+
+      <!-- YESTERDAY -->
+      <div class="day" data-date="Yesterday · Tue, Dec 15"><b>Yesterday</b><span>Tue, Dec 15</span></div>
+
+      <div class="item needs" data-type="ritual" data-needs data-unread>
+        <div class="tile" style="--c:var(--t-ritual)"><i data-lucide="moon-star"></i></div><span class="rail"></span>
+        <div class="body">
+          <div class="line1"><b>Deniz</b> rated the day and wrote one line about it</div>
+          <div class="meta">22:41 · Tonight's ritual</div>
+          <div class="locked"><i data-lucide="eye-off"></i>Rate your day to see Deniz's rating and note</div>
+          <div class="actions"><a class="btn btn-sm btn-primary" href="07-tonight.html">Rate your day</a></div>
+        </div><span class="dot unread-dot"></span>
+      </div>
+
+      <div class="item read" data-type="music">
+        <div class="tile" style="--c:var(--t-music)"><i data-lucide="music-2"></i></div><span class="rail"></span>
+        <div class="body">
+          <div class="line1"><b>Deniz</b> picked today's soundtrack</div>
+          <div class="meta">18:05 · Soundtrack</div>
+          <div class="song"><div class="art"></div><div class="grow"><div class="t-label" style="font-size:14px">Sunday Morning</div><div class="t-cap">Maroon 5 · "this one is us"</div></div><button class="icon-btn"><i data-lucide="play"></i></button></div>
+        </div><span class="dot unread-dot"></span>
+      </div>
+
+      <div class="item read" data-type="memory">
+        <div class="tile" style="--c:var(--t-memory)"><i data-lucide="images"></i></div><span class="rail"></span>
+        <div class="body">
+          <div class="line1"><b>Deniz</b> added their side to <b>First trip to Kaş</b></div>
+          <div class="meta">14:30 · Memories</div>
+          <div class="mini-thumbs"><i style="background:linear-gradient(160deg,#0EA5E9,#1E3A8A)"></i><i style="background:linear-gradient(160deg,#F59E0B,#BE185D)"></i><i style="background:linear-gradient(160deg,#34D399,#0F766E)"></i></div>
+        </div><span class="dot unread-dot"></span>
+      </div>
+
+      <!-- MON -->
+      <div class="day" data-date="Mon, Dec 14"><b>Monday</b><span>Dec 14</span></div>
+
+      <div class="item needs" data-type="game" data-needs data-unread>
+        <div class="tile" style="--c:var(--t-game)"><i data-lucide="puzzle"></i></div><span class="rail"></span>
+        <div class="body">
+          <div class="line1"><b>Deniz</b> finished <b>Read My Mind</b>. Your turn.</div>
+          <div class="meta">20:16 · Games</div>
+          <div class="actions"><a class="btn btn-sm btn-primary" href="10-game.html">Play your turn</a></div>
+        </div><span class="dot unread-dot"></span>
+      </div>
+
+      <div class="item read" data-type="letter">
+        <div class="tile" style="--c:var(--t-letter)"><i data-lucide="mail"></i></div><span class="rail"></span>
+        <div class="body">
+          <div class="line1"><b>Deniz</b> sealed a letter for you: <b>Open when you can't sleep</b></div>
+          <div class="meta">11:02 · Letters · You can open it any night</div>
+        </div><span class="dot unread-dot"></span>
+      </div>
+
+      <div class="item read" data-type="mine" data-mine hidden>
+        <div class="tile" style="--c:var(--t-question)"><i data-lucide="message-circle-heart"></i></div><span class="rail"></span>
+        <div class="body"><div class="line1"><b>You</b> answered all 4 questions</div><div class="meta">09:40</div></div>
+      </div>
+
+      <!-- SUN -->
+      <div class="day" data-date="Sun, Dec 13"><b>Sunday</b><span>Dec 13</span></div>
+
+      <div class="item read" data-type="calendar">
+        <div class="tile" style="--c:var(--t-calendar)"><i data-lucide="calendar-heart"></i></div><span class="rail"></span>
+        <div class="body">
+          <div class="line1"><b>Deniz</b> added <b>Dinner in Karaköy</b> to your calendar</div>
+          <div class="meta">16:20 · Sat, Dec 19 at 20:00</div>
+          <div class="actions"><button class="btn btn-sm btn-tonal" data-toast="You're in"><i data-lucide="check"></i>I'm in</button></div>
+        </div><span class="dot unread-dot"></span>
+      </div>
+
+      <div class="item read" data-type="question">
+        <div class="tile" style="--c:var(--t-question)"><i data-lucide="message-circle-heart"></i></div><span class="rail"></span>
+        <div class="body">
+          <div class="line1"><b>Deniz</b> replied in the thread on <b>"What small gift would make me smile?"</b></div>
+          <div class="meta">10:12 · Daily questions</div>
+          <div class="quote">"Okay you were SO close. It's the fancy pistachio one, not the plain one."</div>
+        </div><span class="dot unread-dot"></span>
+      </div>
+
+      <!-- SAT -->
+      <div class="day" data-date="Sat, Dec 12"><b>Saturday</b><span>Dec 12</span></div>
+      <div class="item read" data-type="appreciation">
+        <div class="tile" style="--c:var(--t-appreciation)"><i data-lucide="gift"></i></div><span class="rail"></span>
+        <div class="body"><div class="line1"><b>Deniz</b> sent you an appreciation</div><div class="meta">21:47</div><div class="quote">"For listening to my whole work saga without checking your phone once."</div></div><span class="dot unread-dot"></span>
+      </div>
+      <div class="item read" data-type="mood">
+        <div class="tile" style="--c:var(--t-mood)"><i data-lucide="leaf"></i></div><span class="rail"></span>
+        <div class="body"><div class="line1"><b>Deniz</b> is feeling <b class="c-amber">Calm</b></div><div class="meta">11:30 · Mood</div></div><span class="dot unread-dot"></span>
+      </div>
+      <div class="item read" data-type="ritual">
+        <div class="tile" style="--c:var(--t-ritual)"><i data-lucide="moon-star"></i></div><span class="rail"></span>
+        <div class="body"><div class="line1">You both rated the day <b>5 hearts</b></div><div class="meta">Fri 23:02 · Tonight's ritual · Matched</div></div><span class="dot unread-dot"></span>
+      </div>
+      <div style="height:40px"></div>
+    </div>
+
+    <div class="empty" id="empty">
+      <div class="tile lg" style="--c:var(--violet-2)"><i data-lucide="party-popper"></i></div>
+      <div class="t-heading">You're all caught up</div>
+      <div class="t-small">Nothing here matches these filters.</div>
+      <button class="btn btn-sm btn-tonal" id="reset">Show everything</button>
+    </div>
+  </div>
+
+  <nav class="tabbar" data-active="feed"></nav>
+
+  <div class="sheet-bg"></div>
+  <div class="sheet">
+    <div class="grab"></div>
+    <div class="row between"><div class="t-heading">Filter the feed</div><button class="btn btn-sm btn-ghost" id="clearTypes">Clear</button></div>
+    <h4>Activity type</h4>
+    <div class="type-grid" id="types">
+      <button data-t="question"><span class="tile" style="--c:var(--t-question)"><i data-lucide="message-circle-heart"></i></span>Questions<span class="ck"></span></button>
+      <button data-t="ritual"><span class="tile" style="--c:var(--t-ritual)"><i data-lucide="moon-star"></i></span>Rituals<span class="ck"></span></button>
+      <button data-t="mood"><span class="tile" style="--c:var(--t-mood)"><i data-lucide="sparkles"></i></span>Moods<span class="ck"></span></button>
+      <button data-t="appreciation"><span class="tile" style="--c:var(--t-appreciation)"><i data-lucide="gift"></i></span>Appreciations<span class="ck"></span></button>
+      <button data-t="memory"><span class="tile" style="--c:var(--t-memory)"><i data-lucide="images"></i></span>Memories<span class="ck"></span></button>
+      <button data-t="letter"><span class="tile" style="--c:var(--t-letter)"><i data-lucide="mail"></i></span>Letters<span class="ck"></span></button>
+      <button data-t="game"><span class="tile" style="--c:var(--t-game)"><i data-lucide="puzzle"></i></span>Games<span class="ck"></span></button>
+      <button data-t="calendar"><span class="tile" style="--c:var(--t-calendar)"><i data-lucide="calendar-heart"></i></span>Calendar<span class="ck"></span></button>
+      <button data-t="music"><span class="tile" style="--c:var(--t-music)"><i data-lucide="music-2"></i></span>Soundtrack<span class="ck"></span></button>
+      <button data-t="location"><span class="tile" style="--c:var(--t-location)"><i data-lucide="map-pin"></i></span>Places<span class="ck"></span></button>
+    </div>
+    <h4>Time</h4>
+    <div class="seg" data-single><button class="on">All time</button><button>This week</button><button>Pick a date</button></div>
+    <button class="btn btn-primary btn-block btn-lg mt6" data-sheet-close id="applyTypes">Show results</button>
+  </div>
+</div></div>
+
+<aside class="notes">
+  <div class="eyebrow">Daily loop · Feed tab</div>
+  <h1>Partner feed</h1>
+  <p>The old Activity tab was a notification list. Now it's one timeline of everything your partner does, newest first, grouped by day.</p>
+  <h3>Filters</h3>
+  <ul>
+    <li><b>Needs you</b>: things waiting on you, like questions Deniz already answered, an unrated day, or a game turn. These rows get a gradient edge and one clear button.</li>
+    <li><b>Unread</b>: anything you haven't opened. The count sits in the chip.</li>
+    <li><b>Include mine</b>: adds your own actions so you see the conversation, not one side.</li>
+    <li>The slider button opens a sheet to filter <b>by type</b> (10 types) and by time.</li>
+  </ul>
+  <h3>Date while scrolling</h3>
+  <p>Each day has a divider. While you scroll, a floating date pill shows which day you're looking at, then fades away. Try scrolling the phone.</p>
+  <h3>Design</h3>
+  <ul>
+    <li>Every type has its own colour tile, used the same way across the app.</li>
+    <li>Hidden content stays hidden here too (dashed violet "locked" strip), so the feed never spoils a reveal.</li>
+    <li>Rows act in place: heart an appreciation, send a hug, accept an event.</li>
+  </ul>
+</aside>
+</div>
+
+<script src="assets/js/lucide.min.js"></script>
+<script src="assets/js/app.js"></script>
+<script>
+(function(){
+  const scr=document.getElementById('feed'), list=document.getElementById('list'), empty=document.getElementById('empty');
+  const items=[...list.querySelectorAll('.item')], days=[...list.querySelectorAll('.day')];
+  let mode='all', mine=false, types=new Set();
+  function counts(){
+    const vis=items.filter(i=>!i.hasAttribute('data-mine'));
+    document.getElementById('nNeeds').textContent=vis.filter(i=>i.hasAttribute('data-needs')).length;
+    document.getElementById('nUnread').textContent=vis.filter(i=>i.hasAttribute('data-unread')).length;
+  }
+  function apply(){
+    let shown=0;
+    items.forEach(i=>{
+      let ok=true;
+      if(i.hasAttribute('data-mine')) ok=mine && mode==='all' && types.size===0;
+      else{
+        if(mode==='needs'&&!i.hasAttribute('data-needs')) ok=false;
+        if(mode==='unread'&&!i.hasAttribute('data-unread')) ok=false;
+        if(types.size&&!types.has(i.dataset.type)) ok=false;
+      }
+      i.hidden=!ok; if(ok) shown++;
+    });
+    days.forEach(d=>{ let n=d.nextElementSibling, any=false; while(n&&!n.classList.contains('day')){ if(n.classList.contains('item')&&!n.hidden) any=true; n=n.nextElementSibling;} d.hidden=!any; });
+    empty.style.display=shown?'none':'flex';
+    document.getElementById('typeDot').style.display=types.size?'block':'none';
+    counts();
+  }
+  document.getElementById('filters').addEventListener('click',e=>{
+    const c=e.target.closest('.chip'); if(!c) return;
+    if(c.dataset.f==='mine'){ mine=!mine; c.classList.toggle('on',mine); }
+    else{ mode=c.dataset.f; document.querySelectorAll('#filters .chip:not([data-f=mine])').forEach(x=>x.classList.toggle('on',x===c)); }
+    apply(); scr.scrollTop=0;
+  });
+  document.getElementById('types').addEventListener('click',e=>{
+    const b=e.target.closest('button'); if(!b) return; b.classList.toggle('on');
+    b.classList.contains('on')?types.add(b.dataset.t):types.delete(b.dataset.t);
+  });
+  document.getElementById('applyTypes').addEventListener('click',()=>{apply();scr.scrollTop=0});
+  document.getElementById('clearTypes').addEventListener('click',()=>{types.clear();document.querySelectorAll('#types button').forEach(b=>b.classList.remove('on'));});
+  document.getElementById('reset').addEventListener('click',()=>{types.clear();mode='all';document.querySelectorAll('#types button').forEach(b=>b.classList.remove('on'));document.querySelectorAll('#filters .chip').forEach(x=>x.classList.toggle('on',x.dataset.f==='all'));mine=false;apply();});
+  document.getElementById('markAll').addEventListener('click',()=>{items.forEach(i=>{i.removeAttribute('data-unread');i.classList.add('read')});apply();});
+  items.forEach(i=>i.addEventListener('click',e=>{ if(e.target.closest('a,button')) return; i.removeAttribute('data-unread'); i.classList.add('read'); counts(); }));
+
+  // Floating date pill
+  const pill=document.getElementById('datepill'), label=pill.querySelector('span'); let t;
+  scr.addEventListener('scroll',()=>{
+    const top=scr.getBoundingClientRect().top+150; let cur=null;
+    days.forEach(d=>{ if(!d.hidden && d.getBoundingClientRect().top<top) cur=d; });
+    if(cur && scr.scrollTop>40){ label.textContent=cur.dataset.date; pill.classList.add('show'); clearTimeout(t); t=setTimeout(()=>pill.classList.remove('show'),1100); }
+    else pill.classList.remove('show');
+  },{passive:true});
+  apply();
+})();
+</script>
+</body></html>

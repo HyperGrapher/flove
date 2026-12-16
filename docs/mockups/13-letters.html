@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Letters · Flove</title>
+<link rel="stylesheet" href="assets/css/flove.css">
+<style>
+  .letter{position:relative;display:flex;gap:14px;align-items:center;padding:16px;margin-bottom:12px;border-radius:22px;background:var(--card);border:1px solid var(--line);overflow:hidden}
+  .letter .ph{width:62px;height:62px;border-radius:18px;flex:none}
+  .letter .ph::after{font-size:7.5px}
+  .letter.ready{border-color:rgba(255,154,118,.5);background:radial-gradient(100% 120% at 0% 0%,rgba(255,154,118,.22),transparent 60%),var(--card)}
+  .letter.ready .ph{animation:floaty 4s ease-in-out infinite}
+  .countdown{display:flex;gap:6px;margin-top:8px}
+  .countdown span{padding:3px 8px;border-radius:8px;background:rgba(255,255,255,.06);font-size:12px;font-weight:700;color:var(--text-2)}
+  .tmpl{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .tmpl button{height:56px;padding:0 12px;border-radius:16px;text-align:left;font-size:13.5px;font-weight:700;background:rgba(255,255,255,.04);border:1px solid var(--line)}
+  .tmpl button.on{border-color:var(--peach);background:rgba(255,154,118,.12)}
+</style></head>
+<body>
+<div class="stage">
+<div class="phone"><div class="device">
+  <div class="screen" style="padding-bottom:110px">
+    <div class="appbar"><a class="icon-btn" href="14-us.html" aria-label="Back"><i data-lucide="chevron-left"></i></a><div class="title">Open When letters</div></div>
+    <div class="pad">
+      <div class="seg" data-single><button class="on">For you · 3</button><button>From you · 2</button></div>
+      <div class="mt5"></div>
+      <div class="letter ready">
+        <div class="ph"><i data-lucide="mail-open"></i></div>
+        <div class="grow"><div class="t-eyebrow" style="color:#FFC7B0">Ready to open</div><div class="t-label mt1">Open when you can't sleep</div><div class="t-cap mt1">From Deniz · sealed Dec 14</div></div>
+        <button class="btn btn-sm btn-premium">Open</button>
+      </div>
+      <div class="letter">
+        <div class="ph"><i data-lucide="mail"></i></div>
+        <div class="grow"><div class="t-label">Open on our anniversary</div><div class="t-cap mt1">From Deniz · opens Oct 30, 2027</div>
+          <div class="countdown"><span>318 d</span><span>7 h</span><span><i data-lucide="lock" style="width:11px;height:11px;vertical-align:-1px"></i> sealed</span></div></div>
+      </div>
+      <div class="letter">
+        <div class="ph"><i data-lucide="mail"></i></div>
+        <div class="grow"><div class="t-label">Open when you miss me</div><div class="t-cap mt1">From Deniz · opens when you're apart 3+ days</div></div>
+        <i data-lucide="lock" class="c-3"></i>
+      </div>
+      <div class="card flat row gap3 mt2" style="padding:14px"><i data-lucide="shield-check" class="c-mint"></i><div class="t-small">Sealed letters stay locked on our servers until their date. Nobody, not even you, can peek early.</div></div>
+    </div>
+  </div>
+  <div style="position:absolute;left:20px;right:20px;bottom:30px;z-index:30"><button class="btn btn-primary btn-lg btn-block" data-sheet-open><i data-lucide="pen-line"></i>Write a letter</button></div>
+
+  <div class="sheet-bg"></div>
+  <div class="sheet">
+    <div class="grab"></div>
+    <div class="t-heading">Open when…</div>
+    <div class="t-small mt1">Pick a moment, or set a date.</div>
+    <div class="tmpl mt4" data-single>
+      <button class="on">you miss me</button><button>you can't sleep</button><button>you had a bad day</button><button>we had a fight</button><button>you need a laugh</button><button><i data-lucide="calendar" style="width:14px;height:14px;vertical-align:-2px"></i> on a date</button>
+    </div>
+    <textarea class="textarea mt4" placeholder="Write something Deniz can open later…"></textarea>
+    <div class="row gap2 mt3"><span class="pill"><i data-lucide="image"></i>Add photo</span><span class="pill premium"><i data-lucide="crown"></i>Premium</span></div>
+    <button class="btn btn-premium btn-lg btn-block mt5" data-sheet-close data-toast="Sealed. Deniz gets a notification."><i data-lucide="lock"></i>Seal letter</button>
+  </div>
+</div></div>
+
+<aside class="notes">
+  <div class="eyebrow">Together · Letters</div>
+  <h1>Open When letters</h1>
+  <p>Letters get their own warm peach colour from the app icon, so they feel like paper and candlelight next to the violet rituals.</p>
+  <ul>
+    <li>A letter you can open now glows peach and floats a little. Locked ones show a countdown.</li>
+    <li>The server keeps the text hidden until it's due, and the screen says so plainly, which builds trust.</li>
+    <li>"Write a letter" opens a bottom sheet with "Open when…" moments. Tap it on the phone.</li>
+  </ul>
+  <h3>Images to generate</h3>
+  <div class="imgreq"><div><b>Sealed envelope</b>: glossy 3D envelope in warm peach and rose with a heart wax seal, soft rim light, transparent background. And <b>open envelope</b> with a folded letter rising out, same style.</div></div>
+</aside>
+</div>
+<script src="assets/js/lucide.min.js"></script>
+<script src="assets/js/app.js"></script>
+</body></html>

@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Explore · Flove</title>
+<link rel="stylesheet" href="assets/css/flove.css">
+<style>
+  .feature{display:flex;gap:14px;align-items:center;padding:18px;border-radius:var(--r-2xl);
+    background:radial-gradient(90% 90% at 0% 0%,rgba(52,211,153,.18),transparent 60%),var(--card);border:1px solid rgba(52,211,153,.3)}
+  .games{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .game{position:relative;display:flex;flex-direction:column;padding:14px;border-radius:22px;background:var(--card);border:1px solid var(--line);min-height:190px;overflow:hidden}
+  .game .ph{width:64px;height:64px;border-radius:18px}
+  .game .ph::after{font-size:7.5px}
+  .game .mech{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin-top:12px}
+  .game .nm{font-size:15.5px;font-weight:800;margin-top:4px;line-height:1.25}
+  .game .ft{margin-top:auto;padding-top:10px;display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-3)}
+  .game .lock{position:absolute;top:12px;right:12px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:rgba(255,154,118,.16);border:1px solid rgba(255,154,118,.4);color:#FFC7B0}
+  .game .lock svg{width:13px;height:13px}
+  .game.turn{border-color:var(--rose-line);background:linear-gradient(170deg,rgba(232,69,122,.14),var(--card) 55%)}
+  .ideas{display:flex;gap:12px;overflow-x:auto;scrollbar-width:none;margin:0 -20px;padding:0 20px}
+  .ideas::-webkit-scrollbar{display:none}
+  .idea{flex:none;width:190px;padding:14px;border-radius:22px;background:var(--card);border:1px solid var(--line)}
+  .idea .img{height:96px;border-radius:14px;margin-bottom:10px}
+</style></head>
+<body>
+<div class="stage">
+<div class="phone"><div class="device">
+  <div class="screen has-tabs">
+    <div class="appbar"><div class="title" style="font-size:24px">Explore</div><button class="icon-btn" aria-label="Search"><i data-lucide="search"></i></button></div>
+    <div class="pad">
+      <a class="feature press" href="#">
+        <div class="ph" style="width:64px;height:64px;border-radius:18px;flex:none"><i data-lucide="messages-square"></i></div>
+        <div class="grow"><div class="t-eyebrow" style="color:#9EF0CF">Sunday check-in · 5 min</div><div class="t-section mt1">How was our week?</div><div class="t-cap mt1">4 guided questions. Deniz started it.</div></div>
+        <span class="badge" style="background:var(--mint);color:#062b1e">1</span>
+      </a>
+
+      <div class="section-head"><div class="t-section">Games</div><span class="t-cap">14 games · 7 kinds</span></div>
+    </div>
+    <div class="chips" data-single>
+      <button class="chip on">All</button><button class="chip">Know me</button><button class="chip">Open up</button><button class="chip">Future us</button><button class="chip">Quick sparks</button><button class="chip">Repair</button><button class="chip">Values</button><button class="chip">Closer</button>
+    </div>
+    <div class="pad mt4">
+      <div class="games">
+        <a class="game turn" href="10-game.html">
+          <div class="ph"><i data-lucide="brain"></i></div>
+          <div class="mech" style="color:var(--t-game)">Know me</div><div class="nm">Read My Mind</div>
+          <div class="ft"><span class="dot"></span><b style="color:#FFB3CC">Your turn</b></div>
+        </a>
+        <div class="game">
+          <div class="ph"><i data-lucide="zap"></i></div>
+          <div class="mech" style="color:var(--amber)">Quick sparks</div><div class="nm">Tiny Debates</div>
+          <div class="ft"><i data-lucide="clock" style="width:13px;height:13px"></i>3 min</div>
+        </div>
+        <div class="game">
+          <div class="ph"><i data-lucide="telescope"></i></div>
+          <div class="mech" style="color:var(--sky)">Future us</div><div class="nm">A Map of Our Future</div>
+          <div class="ft"><i data-lucide="clock" style="width:13px;height:13px"></i>10 min</div>
+        </div>
+        <div class="game">
+          <span class="lock"><i data-lucide="crown"></i></span>
+          <div class="ph"><i data-lucide="heart-handshake"></i></div>
+          <div class="mech" style="color:#F472B6">Open up</div><div class="nm">Say What Matters</div>
+          <div class="ft">Premium</div>
+        </div>
+        <div class="game">
+          <span class="lock"><i data-lucide="crown"></i></span>
+          <div class="ph"><i data-lucide="bandage"></i></div>
+          <div class="mech" style="color:var(--t-ritual)">Repair</div><div class="nm">Gentler Disagreements</div>
+          <div class="ft">Premium</div>
+        </div>
+        <div class="game">
+          <div class="ph"><i data-lucide="compass"></i></div>
+          <div class="mech" style="color:var(--violet-2)">Values</div><div class="nm">Values Compass</div>
+          <div class="ft"><i data-lucide="check" style="width:13px;height:13px;color:var(--mint)"></i>Played Dec 2</div>
+        </div>
+      </div>
+
+      <div class="section-head"><div class="t-section">Date ideas you both like</div><a href="#">Swipe more</a></div>
+      <div class="ideas">
+        <div class="idea"><div class="img" style="background:linear-gradient(135deg,#F59E0B,#BE185D)"></div><div class="t-label">Sunset picnic</div><div class="t-cap mt1">Both said yes · Free</div></div>
+        <div class="idea"><div class="img" style="background:linear-gradient(135deg,#0EA5E9,#312E81)"></div><div class="t-label">Pottery class</div><div class="t-cap mt1">Both said yes · Kadıköy</div></div>
+        <div class="idea"><div class="img" style="background:linear-gradient(135deg,#34D399,#0F766E)"></div><div class="t-label">Ferry to the islands</div><div class="t-cap mt1">Both said yes</div></div>
+      </div>
+
+      <div class="section-head"><div class="t-section">For you two</div></div>
+      <div class="list">
+        <a class="li" href="#"><span class="ic" style="color:var(--rose)"><i data-lucide="hand-heart"></i></span><span class="lbl">Love languages quiz<small>Shapes tips and appreciation prompts</small></span><i data-lucide="chevron-right" class="chev"></i></a>
+        <a class="li" href="#"><span class="ic" style="color:var(--mint)"><i data-lucide="list-checks"></i></span><span class="lbl">Our bucket list<small>12 ideas, 4 done</small></span><i data-lucide="chevron-right" class="chev"></i></a>
+        <a class="li" href="#"><span class="ic" style="color:var(--t-ritual)"><i data-lucide="life-buoy"></i></span><span class="lbl">We had a fight<small>A calm 5-step repair guide</small></span><i data-lucide="chevron-right" class="chev"></i></a>
+      </div>
+      <div style="height:20px"></div>
+    </div>
+  </div>
+  <nav class="tabbar" data-active="explore"></nav>
+</div></div>
+
+<aside class="notes">
+  <div class="eyebrow">Together · Explore tab</div>
+  <h1>Explore</h1>
+  <p>Everything you do together beyond the daily loop: the weekly check-in, the 14 games, date-idea matches, the love languages quiz, the bucket list and the repair guide.</p>
+  <ul>
+    <li>Games are filtered by their 7 mechanics; each mechanic has a colour, and "Your turn" cards get the rose edge.</li>
+    <li>Premium games show a small warm crown badge rather than being hidden, so people see what they'd get.</li>
+    <li>Date ideas show only matches (both swiped yes), so the list always feels positive.</li>
+  </ul>
+  <h3>Images to generate (one per mechanic)</h3>
+  <div class="imgreq"><div>Seven small 3D icons in the card-art style (glossy violet, neon rim, transparent): <b>brain with a heart</b> (Know me), <b>open heart-shaped door</b> (Open up), <b>telescope</b> (Future us), <b>lightning bolt</b> (Quick sparks), <b>heart with a plaster</b> (Repair), <b>compass</b> (Values), <b>two hands holding</b> (Closer). Plus a <b>two speech bubbles</b> icon for the check-in.</div></div>
+</aside>
+</div>
+<script src="assets/js/lucide.min.js"></script>
+<script src="assets/js/app.js"></script>
+</body></html>

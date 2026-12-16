@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Widgets · Flove</title>
+<link rel="stylesheet" href="assets/css/flove.css">
+<style>
+  .wall{position:absolute;inset:0;background:url(assets/img/home-hero-bg.jpg) 30% center/cover;filter:saturate(1.1)}
+  .wall::after{content:"";position:absolute;inset:0;background:rgba(5,4,10,.35)}
+  .home{position:relative;z-index:1;padding:64px 16px 0}
+  .clock{text-align:center;font-size:64px;font-weight:300;letter-spacing:-.03em;line-height:1}
+  .date{text-align:center;font-size:14px;font-weight:600;color:rgba(255,255,255,.8);margin-top:6px}
+  .wgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:28px}
+  .w{border-radius:26px;padding:14px;background:rgba(18,16,28,.72);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.12);position:relative;overflow:hidden}
+  .w.wide{grid-column:span 2;display:flex;align-items:center;gap:12px}
+  .w .cap{font-size:11px;font-weight:700;color:rgba(255,255,255,.65);letter-spacing:.04em}
+  .w.days{background:linear-gradient(150deg,rgba(232,69,122,.55),rgba(139,92,246,.55)),rgba(18,16,28,.6)}
+  .w.days .n{font-size:44px;font-weight:800;letter-spacing:-.04em;line-height:1;margin-top:14px}
+  .w .tapheart{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:var(--grad-love);box-shadow:var(--glow-rose);flex:none}
+  .w .tapheart svg{color:#fff;fill:#fff;width:22px;height:22px}
+  .w img.asset{position:absolute;right:-8px;bottom:-8px;width:70px;opacity:.9;transform:rotate(-8deg)}
+  .dock{position:absolute;left:16px;right:16px;bottom:28px;z-index:1;display:flex;justify-content:space-around;padding:12px;border-radius:30px;background:rgba(255,255,255,.08);backdrop-filter:blur(16px)}
+  .dock i{width:52px;height:52px;border-radius:16px;display:block;background:rgba(255,255,255,.14)}
+  .dock img{width:52px;height:52px;border-radius:16px}
+</style></head>
+<body>
+<div class="stage">
+<div class="phone"><div class="device">
+  <div class="screen no-pad" style="overflow:hidden">
+    <div class="wall"></div>
+    <div class="home">
+      <div class="clock">9:41</div><div class="date">Wednesday, December 16</div>
+      <div class="wgrid">
+        <div class="w days"><div class="cap">FLOVE</div><div class="n">412</div><div style="font-size:13px;font-weight:700;margin-top:2px">days together</div><div class="av-pair" style="position:absolute;right:12px;top:12px"><span class="av xs">B</span><span class="av xs partner">D</span></div></div>
+        <div class="w"><div class="cap">NEXT TIME TOGETHER</div><div style="font-size:40px;font-weight:800;line-height:1;margin-top:14px" class="grad-text">3</div><div style="font-size:13px;font-weight:700;margin-top:2px">days · Dinner</div><img class="asset" src="assets/img/card-asset-2.png" alt=""></div>
+        <div class="w wide"><span class="av partner">D<span class="online"></span></span><div class="grow"><div class="cap">DENIZ FEELS</div><div style="font-size:16px;font-weight:800;margin-top:2px">Excited <span style="font-size:12px;font-weight:600;color:rgba(255,255,255,.6)">· 2 h ago</span></div><div style="font-size:12.5px;color:rgba(255,255,255,.75);margin-top:3px">"Big meeting went great!"</div></div><button class="tapheart" aria-label="Send thinking of you"><i data-lucide="heart"></i></button></div>
+        <div class="w wide"><span class="tile" style="--c:var(--t-question)"><i data-lucide="message-circle-heart"></i></span><div class="grow"><div class="cap">TODAY'S QUESTIONS</div><div style="font-size:14px;font-weight:700;margin-top:2px">Deniz is done. 3 left for you.</div></div><i data-lucide="chevron-right" style="color:rgba(255,255,255,.6)"></i></div>
+      </div>
+    </div>
+    <div class="dock"><i></i><i></i><img src="assets/img/flove-icon.png" alt="Flove"><i></i><i></i></div>
+  </div>
+</div></div>
+
+<aside class="notes">
+  <div class="eyebrow">Add · Widgets</div>
+  <h1>Home-screen widgets</h1>
+  <p>The review called widgets the strongest retention feature in couples apps right now. These are Glance widgets, refreshed by a push so they don't go stale.</p>
+  <ul>
+    <li><b>Days together</b> (2×2) in the love gradient.</li>
+    <li><b>Countdown</b> (2×2) to the next time together, with the old card art in the corner.</li>
+    <li><b>Partner mood</b> (4×1) with the "thinking of you" heart: one tap from the home screen, no need to open the app.</li>
+    <li><b>Today's questions</b> (4×1), which says when the partner is waiting on you.</li>
+    <li>Widgets use glass over the wallpaper so they sit well on any home screen. Extra styles are premium.</li>
+  </ul>
+</aside>
+</div>
+<script src="assets/js/lucide.min.js"></script>
+<script src="assets/js/app.js"></script>
+</body></html>

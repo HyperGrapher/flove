@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Read My Mind · Flove</title>
+<link rel="stylesheet" href="assets/css/flove.css">
+<style>
+  .gtop{margin:0 20px;padding:14px 16px;border-radius:20px;background:var(--card);border:1px solid var(--line);display:flex;align-items:center;gap:12px}
+  .qbig{margin:22px 20px 0;text-align:center}
+  .qbig .ph{width:104px;height:104px;margin:0 auto 14px}
+  .cards{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:22px 20px 0}
+  .pick{aspect-ratio:1/1;border-radius:22px;padding:14px;display:flex;flex-direction:column;justify-content:flex-end;text-align:left;font-size:15px;font-weight:700;
+    background:var(--card);border:1px solid var(--line-2);transition:all .2s var(--ease);position:relative;overflow:hidden}
+  .pick .ic{position:absolute;top:14px;left:14px;width:40px;height:40px;border-radius:14px;display:grid;place-items:center;background:rgba(255,255,255,.06)}
+  .pick.on{border-color:var(--rose);background:linear-gradient(160deg,rgba(232,69,122,.28),var(--card) 70%);transform:scale(1.02);box-shadow:var(--glow-rose)}
+  .pick.on::after{content:"";position:absolute;top:14px;right:14px;width:22px;height:22px;border-radius:50%;background:var(--rose) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center/14px no-repeat}
+</style></head>
+<body>
+<div class="stage">
+<div class="phone"><div class="device">
+  <div class="screen" style="padding-bottom:30px">
+    <div class="appbar">
+      <a class="icon-btn" href="09-explore.html" aria-label="Close"><i data-lucide="x"></i></a>
+      <div class="title">Read My Mind<small>Know me · round 3 of 8</small></div>
+    </div>
+    <div class="pad"><div class="progress"><i style="width:37%"></i></div></div>
+    <div class="gtop mt4">
+      <span class="av sm partner">D</span>
+      <div class="grow t-small" style="color:var(--text)">Deniz finished all 8. Scores show when you finish.</div>
+      <i data-lucide="lock" class="c-violet" style="width:16px;height:16px"></i>
+    </div>
+    <div class="qbig">
+      <div class="ph"><i data-lucide="brain"></i></div>
+      <div class="t-eyebrow">Guess Deniz's pick</div>
+      <div class="t-title mt2">Perfect lazy Sunday?</div>
+    </div>
+    <div class="cards" data-single>
+      <button class="pick"><span class="ic"><i data-lucide="film"></i></span>Movie marathon in bed</button>
+      <button class="pick on"><span class="ic"><i data-lucide="coffee"></i></span>Long brunch outside</button>
+      <button class="pick"><span class="ic"><i data-lucide="bike"></i></span>Bike along the coast</button>
+      <button class="pick"><span class="ic"><i data-lucide="gamepad-2"></i></span>Games and takeaway</button>
+    </div>
+    <div class="pad mt6"><button class="btn btn-primary btn-lg btn-block">Next</button></div>
+  </div>
+</div></div>
+
+<aside class="notes">
+  <div class="eyebrow">Together · Game</div>
+  <h1>Playing a game</h1>
+  <p>A shared shell for all 7 game mechanics: progress bar, partner status, one big prompt and large tappable choices.</p>
+  <ul>
+    <li>Choices are square tiles with an icon, easy to hit with a thumb. The picked one scales up slightly and glows rose.</li>
+    <li>Turn-based: Deniz's answers are locked until you finish, then both scores show on one results card.</li>
+    <li>No "who is ahead this week" score. Results celebrate matches together.</li>
+  </ul>
+</aside>
+</div>
+<script src="assets/js/lucide.min.js"></script>
+<script src="assets/js/app.js"></script>
+</body></html>

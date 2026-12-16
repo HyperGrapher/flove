@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Set up · Flove</title>
+<link rel="stylesheet" href="assets/css/flove.css">
+<style>
+  .ob{display:flex;flex-direction:column;min-height:100%;padding:8px 24px 40px}
+  .steps{display:flex;gap:6px;margin:6px 0 30px}
+  .steps i{flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.1)}
+  .steps i.on{background:var(--grad-love)}
+  .photo-pick{width:140px;height:140px;margin:28px auto 0;border-radius:50%;display:grid;place-items:center;position:relative;
+    background:radial-gradient(circle at 30% 30%,rgba(232,69,122,.35),transparent 60%),rgba(139,92,246,.12);border:2px dashed var(--violet-line)}
+  .photo-pick svg{width:40px;height:40px;color:#D6C8FF}
+  .photo-pick .plus{position:absolute;right:6px;bottom:6px;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--grad-love);box-shadow:var(--glow-rose)}
+  .photo-pick .plus svg{width:20px;height:20px;color:#fff}
+  .date-wheel{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:8px;margin-top:26px;padding:8px;border-radius:22px;background:var(--bg-2);border:1px solid var(--line)}
+  .date-wheel .col{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;font-size:16px;color:var(--text-3)}
+  .date-wheel .col span{height:40px;display:grid;place-items:center}
+  .date-wheel .col .sel{color:var(--text);font-weight:800;font-size:19px;width:100%;border-radius:12px;background:var(--violet-soft);border:1px solid var(--violet-line)}
+  .date-wheel .col span.f{opacity:.45}
+  .bottom{margin-top:auto}
+</style></head>
+<body>
+<div class="stage">
+<div class="phone"><div class="device" data-views>
+  <!-- Step 1 -->
+  <div class="screen" data-view="1">
+    <div class="ob">
+      <div class="steps"><i class="on"></i><i></i><i></i><i></i></div>
+      <div class="t-eyebrow">Step 1 of 4</div>
+      <div class="t-title mt2">What should Deniz see you as?</div>
+      <div class="t-body mt2">Your first name or a nickname. You can change it later.</div>
+      <div class="field mt6"><label>Your name</label><div class="input focus"><input value="Burak"></div></div>
+      <div class="field mt4"><label>Birthday <span class="c-3">(for the shared calendar)</span></label><div class="input"><i data-lucide="cake" class="c-3"></i><input placeholder="Add later" ></div></div>
+      <div class="bottom"><button class="btn btn-primary btn-lg btn-block" data-show="2">Continue</button></div>
+    </div>
+  </div>
+  <!-- Step 2 -->
+  <div class="screen" data-view="2" hidden>
+    <div class="ob">
+      <div class="steps"><i class="on"></i><i class="on"></i><i></i><i></i></div>
+      <div class="t-eyebrow">Step 2 of 4</div>
+      <div class="t-title mt2">Add a photo</div>
+      <div class="t-body mt2">It shows on Home, in the feed and on Deniz's widget.</div>
+      <div class="photo-pick"><i data-lucide="camera"></i><span class="plus"><i data-lucide="plus"></i></span></div>
+      <div class="row center gap2 mt5"><button class="btn btn-sm btn-tonal"><i data-lucide="image"></i>Gallery</button><button class="btn btn-sm btn-tonal"><i data-lucide="camera"></i>Camera</button></div>
+      <div class="bottom"><button class="btn btn-primary btn-lg btn-block" data-show="3">Continue</button><button class="btn btn-ghost btn-block mt2" data-show="3">Skip for now</button></div>
+    </div>
+  </div>
+  <!-- Step 3 -->
+  <div class="screen" data-view="3" hidden>
+    <div class="ob">
+      <div class="steps"><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div>
+      <div class="t-eyebrow">Step 3 of 4</div>
+      <div class="t-title mt2">When did your story start?</div>
+      <div class="t-body mt2">We count your days together from here, and remind you both on anniversaries.</div>
+      <div class="date-wheel">
+        <div class="col"><span class="f">28</span><span>29</span><span class="sel">30</span><span>31</span><span class="f">1</span></div>
+        <div class="col"><span class="f">August</span><span>September</span><span class="sel">October</span><span>November</span><span class="f">December</span></div>
+        <div class="col"><span class="f">2023</span><span>2024</span><span class="sel">2025</span><span>2026</span><span class="f"></span></div>
+      </div>
+      <div class="card flat mt5 row gap3" style="padding:14px"><i data-lucide="heart" class="c-rose"></i><div class="t-small" style="color:var(--text)">That's <b>412 days</b> together. Nice.</div></div>
+      <div class="bottom"><button class="btn btn-primary btn-lg btn-block" data-show="4">Continue</button></div>
+    </div>
+  </div>
+  <!-- Step 4 -->
+  <div class="screen" data-view="4" hidden>
+    <div class="ob">
+      <div class="steps"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div>
+      <div class="t-eyebrow">Step 4 of 4</div>
+      <div class="t-title mt2">Last step: invite Deniz</div>
+      <div class="t-body mt2">Flove works for two. Share your code, or enter theirs.</div>
+      <div class="ph" style="width:150px;height:150px;margin:26px auto 0"><i data-lucide="link-2"></i></div>
+      <div class="bottom"><a class="btn btn-primary btn-lg btn-block" href="03-pairing.html">Pair now</a><a class="btn btn-ghost btn-block mt2" href="04-home.html">I'll do it later</a></div>
+    </div>
+  </div>
+</div></div>
+
+<aside class="notes">
+  <div class="eyebrow">Start · 2 of 3</div>
+  <h1>Set up in 4 steps</h1>
+  <p>The old wizard had 11 steps and a fake paywall. This is name, photo, start date, pair. The rest (relationship type, living situation) is asked later, inside the feature that uses it.</p>
+  <ul>
+    <li>Click <b>Continue</b> on the phone to walk through all four steps.</li>
+    <li>A gradient progress bar on top; one gradient button at the bottom, always in the same place.</li>
+    <li>The start-date step answers back ("412 days together") so it feels like a conversation, not a form.</li>
+    <li>Progress is saved per step, so reopening the app resumes where you were.</li>
+  </ul>
+  <h3>Image to generate</h3>
+  <div class="imgreq"><div><b>Two linked hearts</b>: two glossy 3D hearts (one rose, one violet) joined by a soft glowing ribbon, same neon-rim style as the question card art, transparent background. Used on step 4 and the pairing screen.</div></div>
+</aside>
+</div>
+<script src="assets/js/lucide.min.js"></script>
+<script src="assets/js/app.js"></script>
+</body></html>

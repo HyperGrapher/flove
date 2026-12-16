@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tonight's ritual · Flove</title>
+<link rel="stylesheet" href="assets/css/flove.css">
+<style>
+  .night{position:relative;margin-top:-38px;padding:92px 20px 26px;text-align:center;
+    background:radial-gradient(70% 60% at 50% 20%,rgba(129,140,248,.35),transparent 70%),radial-gradient(60% 50% at 85% 80%,rgba(232,69,122,.18),transparent 70%),var(--grad-night)}
+  .night .ph{width:112px;height:112px;margin:0 auto;border-radius:50%}
+  .step{margin:16px 20px 0;padding:18px;border-radius:var(--r-2xl);background:var(--card);border:1px solid var(--line)}
+  .step .h{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+  .step .n{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;background:var(--violet-soft);color:#D6C8FF;border:1px solid var(--violet-line)}
+  .step .n.d{background:var(--mint);color:#062b1e;border-color:var(--mint)}
+  .partner-hidden{display:flex;align-items:center;gap:12px;margin-top:14px;padding:12px;border-radius:16px;background:rgba(139,92,246,.10);border:1px dashed var(--violet-line)}
+  .blurred{filter:blur(5px);user-select:none}
+</style></head>
+<body>
+<div class="stage">
+<div class="phone"><div class="device">
+  <div class="screen" style="padding-bottom:40px">
+    <div class="appbar" style="background:none;position:absolute;left:0;right:0;margin:0;top:0;padding-top:46px">
+      <a class="icon-btn filled" href="04-home.html" aria-label="Close"><i data-lucide="x"></i></a>
+    </div>
+    <section class="night">
+      <div class="ph floaty"><i data-lucide="moon-star"></i></div>
+      <div class="t-eyebrow mt4" style="color:#A5B4FC">Tonight's ritual · 2 minutes</div>
+      <div class="t-title mt2">How was today, really?</div>
+      <div class="t-small mt2">Three small steps. Deniz sees yours when you see theirs.</div>
+    </section>
+
+    <div class="step">
+      <div class="h"><span class="n d"><i data-lucide="check" style="width:14px;height:14px"></i></span><div class="t-section grow">How do you feel?</div><span class="t-cap">Shared with Deniz</span></div>
+      <div class="moods" data-single>
+        <button class="mood"><i data-lucide="smile"></i>Happy</button>
+        <button class="mood"><i data-lucide="frown"></i>Sad</button>
+        <button class="mood"><i data-lucide="cloud-lightning"></i>Stressed</button>
+        <button class="mood on"><i data-lucide="moon"></i>Tired</button>
+        <button class="mood"><i data-lucide="sparkles"></i>Excited</button>
+        <button class="mood"><i data-lucide="leaf"></i>Calm</button>
+        <button class="mood"><i data-lucide="activity"></i>Anxious</button>
+        <button class="mood"><i data-lucide="heart"></i>Loved</button>
+        <button class="mood"><i data-lucide="heart-crack"></i>Miss you</button>
+        <button class="mood"><i data-lucide="bed"></i>Can't sleep</button>
+        <button class="mood"><i data-lucide="cloud-rain"></i>Bad day</button>
+        <button class="mood"><i data-lucide="zap"></i>Need a boost</button>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="h"><span class="n">2</span><div class="t-section grow">Rate the day</div><span class="t-cap" data-rating-label>Good day</span></div>
+      <div class="hearts">
+        <button class="on"><i data-lucide="heart"></i></button><button class="on"><i data-lucide="heart"></i></button><button class="on"><i data-lucide="heart"></i></button><button class="on"><i data-lucide="heart"></i></button><button><i data-lucide="heart"></i></button>
+      </div>
+      <div class="partner-hidden">
+        <span class="av sm partner">D</span>
+        <div class="grow"><div class="t-small" style="color:var(--text)">Deniz rated at 22:41</div><div class="row gap1 blurred mt1"><i data-lucide="heart" style="width:14px;height:14px;fill:var(--rose);color:var(--rose)"></i><i data-lucide="heart" style="width:14px;height:14px;fill:var(--rose);color:var(--rose)"></i><i data-lucide="heart" style="width:14px;height:14px;fill:var(--rose);color:var(--rose)"></i></div></div>
+        <i data-lucide="lock" style="width:16px;height:16px;color:var(--violet-2)"></i>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="h"><span class="n">3</span><div class="t-section grow">One line about today</div><span class="t-cap">Optional</span></div>
+      <textarea class="textarea" placeholder="The best part was…">Long day, but the walk home with you made up for it.</textarea>
+      <div class="row gap2 mt3 wrap">
+        <button class="chip">The best part was…</button><button class="chip">I needed…</button><button class="chip">Tomorrow I'm…</button>
+      </div>
+    </div>
+
+    <div class="pad mt6"><a class="btn btn-primary btn-lg btn-block" href="08-feed.html">Share and see Deniz's</a></div>
+    <div class="t-cap" style="text-align:center;margin-top:10px">Keeps your 18-day streak going</div>
+  </div>
+</div></div>
+
+<aside class="notes">
+  <div class="eyebrow">Daily loop · Evening</div>
+  <h1>Tonight's ritual</h1>
+  <p>Mood, a day rating and one line, on one screen. In the old app these lived in separate places.</p>
+  <ul>
+    <li>The 12 moods from the old <code>MoodBadge</code> list, as a 4-column grid; the chosen one lifts and glows violet.</li>
+    <li>Hearts rating from the old app, with a word under it ("Good day") so the number means something.</li>
+    <li>Deniz's rating is visible but blurred and locked until you rate. Same reveal rule as questions.</li>
+    <li>Night palette: the indigo comes back here only, as the evening colour.</li>
+  </ul>
+  <h3>Image to generate</h3>
+  <div class="imgreq"><div><b>Moon with a small heart</b>: glossy 3D violet crescent moon holding a tiny heart, soft neon rim light, same style as the daily question card art, transparent background.</div></div>
+</aside>
+</div>
+<script src="assets/js/lucide.min.js"></script>
+<script src="assets/js/app.js"></script>
+</body></html>

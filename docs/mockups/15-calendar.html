@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Calendar · Flove</title>
+<link rel="stylesheet" href="assets/css/flove.css">
+<style>
+  .together{display:flex;align-items:center;gap:14px;padding:18px;border-radius:var(--r-2xl);
+    background:radial-gradient(90% 120% at 100% 0%,rgba(34,211,238,.2),transparent 60%),var(--card);border:1px solid rgba(34,211,238,.32)}
+  .big{font-size:44px;font-weight:800;line-height:1;letter-spacing:-.04em}
+  .cal{margin-top:16px;padding:14px;border-radius:var(--r-2xl);background:var(--card);border:1px solid var(--line)}
+  .cal .grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center;margin-top:10px}
+  .cal .grid b{font-size:11px;color:var(--text-3);padding:6px 0}
+  .cal .grid span{position:relative;height:40px;display:grid;place-items:center;font-size:14px;font-weight:600;border-radius:12px}
+  .cal .grid span.o{color:var(--text-3);opacity:.5}
+  .cal .grid span.today{border:1.5px solid var(--violet)}
+  .cal .grid span.sel{background:var(--grad-love);color:#fff;box-shadow:var(--glow-rose)}
+  .cal .grid span i{position:absolute;bottom:4px;display:flex;gap:2px}
+  .cal .grid span i u{width:4px;height:4px;border-radius:50%;display:block}
+  .ev{display:flex;gap:12px;align-items:center;padding:14px;border-radius:20px;background:var(--card);border:1px solid var(--line);margin-bottom:10px}
+  .ev .when{width:50px;text-align:center;flex:none}
+  .ev .when b{display:block;font-size:20px;font-weight:800}
+  .ev .when small{font-size:11px;font-weight:700;color:var(--text-3);text-transform:uppercase}
+  .ev .bar{width:3px;align-self:stretch;border-radius:2px}
+</style></head>
+<body>
+<div class="stage">
+<div class="phone"><div class="device">
+  <div class="screen" style="padding-bottom:110px">
+    <div class="appbar"><a class="icon-btn" href="14-us.html" aria-label="Back"><i data-lucide="chevron-left"></i></a><div class="title">Our calendar</div><button class="icon-btn" aria-label="Add"><i data-lucide="plus"></i></button></div>
+    <div class="pad">
+      <div class="together">
+        <div class="grow"><div class="t-eyebrow" style="color:#A5F3FC">Next time together</div><div class="t-label mt1">Dinner in Karaköy</div><div class="t-cap">Sat, Dec 19 · 20:00</div></div>
+        <div style="text-align:right"><div class="big grad-text">3</div><div class="t-cap">days</div></div>
+      </div>
+      <div class="cal">
+        <div class="row between"><button class="icon-btn" aria-label="Previous month"><i data-lucide="chevron-left"></i></button><div class="t-section">December 2026</div><button class="icon-btn" aria-label="Next month"><i data-lucide="chevron-right"></i></button></div>
+        <div class="grid">
+          <b>M</b><b>T</b><b>W</b><b>T</b><b>F</b><b>S</b><b>S</b>
+          <span class="o">30</span><span>1<i><u style="background:var(--t-memory)"></u></i></span><span>2</span><span>3</span><span>4</span><span>5</span><span>6<i><u style="background:var(--t-calendar)"></u></i></span>
+          <span>7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span><span>13</span>
+          <span>14</span><span>15</span><span class="today">16</span><span>17</span><span>18</span><span class="sel">19</span><span>20</span>
+          <span>21</span><span>22</span><span>23</span><span>24<i><u style="background:var(--amber)"></u></i></span><span>25</span><span>26</span><span>27</span>
+          <span>28</span><span>29</span><span>30</span><span>31<i><u style="background:var(--rose)"></u><u style="background:var(--t-calendar)"></u></i></span><span class="o">1</span><span class="o">2</span><span class="o">3</span>
+        </div>
+      </div>
+      <div class="section-head"><div class="t-section">Coming up</div></div>
+      <div class="ev"><div class="when"><small>Sat</small><b>19</b></div><span class="bar" style="background:var(--t-calendar)"></span><div class="grow"><div class="t-label">Dinner in Karaköy</div><div class="t-cap">20:00 · Date night · Reminder 2 h before</div></div><span class="av-pair"><span class="av xs">B</span><span class="av xs partner">D</span></span></div>
+      <div class="ev"><div class="when"><small>Thu</small><b>24</b></div><span class="bar" style="background:var(--amber)"></span><div class="grow"><div class="t-label">Deniz's birthday</div><div class="t-cap">All day · Added automatically · Every year</div></div><i data-lucide="cake" class="c-amber"></i></div>
+      <div class="ev"><div class="when"><small>Thu</small><b>31</b></div><span class="bar" style="background:var(--rose)"></span><div class="grow"><div class="t-label">New Year's Eve at Ece's</div><div class="t-cap">21:00 · Added by Deniz</div></div><span class="av xs partner">D</span></div>
+    </div>
+  </div>
+  <div style="position:absolute;left:20px;right:20px;bottom:30px;z-index:30"><button class="btn btn-primary btn-lg btn-block"><i data-lucide="calendar-plus"></i>Plan something</button></div>
+</div></div>
+
+<aside class="notes">
+  <div class="eyebrow">Us · Calendar</div>
+  <h1>Shared calendar</h1>
+  <p>From the review: a "next time we see each other" countdown, real date and time pickers, reminders that fire, and birthdays and anniversaries added automatically.</p>
+  <ul>
+    <li>Coloured dots on days use the same type colours as the feed (cyan events, pink-violet memories, amber birthdays, rose anniversaries).</li>
+    <li>Each event row shows who's in it with avatars.</li>
+  </ul>
+</aside>
+</div>
+<script src="assets/js/lucide.min.js"></script>
+<script src="assets/js/app.js"></script>
+</body></html>
