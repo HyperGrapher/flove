@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="home_coming_soon">Start kommt bald</string>
+  <string name="home_coming_soon_hint">Hier erscheinen bald die Fragen des Tages und deine Serie.</string>
+</resources>

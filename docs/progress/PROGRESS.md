@@ -6,7 +6,7 @@ Status values: `not started`, `in progress`, `in review` (PR ready, waiting for 
 
 | # | Milestone | Status | PR | Notes |
 |---|---|---|---|---|
-| M00 | Project skeleton and CI | not started | | |
+| M00 | Project skeleton and CI | in review | [#1](https://github.com/HyperGrapher/flove/pull/1) | Waiting for CI and phone test |
 | M01 | Design system | not started | | |
 | M02 | Supabase foundation | not started | | |
 | M03 | Sign-in | not started | | |
@@ -34,6 +34,11 @@ Status values: `not started`, `in progress`, `in review` (PR ready, waiting for 
 ## Notes per milestone
 
 (Claude Code adds a `### MNN` section here when it works on a milestone: chosen library versions, what's left, follow-ups, measured numbers like start time on the S7 Edge.)
+
+### M00
+
+- Done: Gradle 9.9.4 wrapper, version catalog, convention plugins, core modules, five tab modules, Navigation 3 shell with floating tab bar, EN/DE strings, adaptive icon, signing/versioning, `ciCheck`, 10 screenshot goldens in `app/screenshots/` (reviewed: modern-en and small-de).
+- Versions: see D-11. Sandbox used a Maven Central mirror, see D-16.
 
 ## Planning (done)
 

@@ -1,0 +1,35 @@
+# Gradle / Android
+.gradle/
+build/
+!build-logic/**/src/**/build/
+local.properties
+*.apk
+*.aab
+captures/
+.externalNativeBuild
+.cxx
+
+# Signing and secrets (the repo is public)
+*.jks
+*.keystore
+app/google-services.json
+.env
+.env.*
+
+# IDE
+.idea/*
+!.idea/codeStyles/
+!.idea/codeStyles/**
+*.iml
+.vscode/
+
+# Supabase CLI
+supabase/.temp/
+supabase/.branches/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Roborazzi comparison output (goldens in */screenshots/ ARE committed)
+**/build/outputs/roborazzi/
