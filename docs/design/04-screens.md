@@ -1,0 +1,202 @@
+# Screens
+
+Every screen has: a route (`NavKey` in `core/model/nav`), a mockup, the milestone that builds it, its content, its states, and its data source. "Partner" below means the partner's display name, inserted from the profile (mockups use "Deniz").
+
+Every screen must handle these states unless it says otherwise: **loading** (skeleton shapes, not a spinner, after 300 ms), **content**, **empty** (`EmptyState` with art), **error** (inline message + Retry; cached content stays visible with a small "Offline" pill), and **not paired** (only reachable states before pairing are auth, onboarding and pairing).
+
+## 1. Navigation map
+
+```
+Splash (system splash API, no custom screen)
+ ├─ not signed in ───────────────► Welcome ─► EmailSignIn / EmailSignUp ─► VerifyCode
+ │                                           └► ForgotPassword ─► VerifyCode ─► NewPassword
+ ├─ signed in, onboarding_step < 4 ► Onboarding (Name ─► Photo ─► Start date ─► Pair)
+ ├─ signed in, no active couple ──► Pairing
+ └─ signed in and paired ─────────► MainShell (floating tab bar)
+                                     ├─ Home ─► Questions ─► Reveal(questionId) ─► Thread
+                                     │       ├► Tonight
+                                     │       └► (cards deep-link into other tabs)
+                                     ├─ Explore ─► CheckIn, Game(gameId) ─► GameResult,
+                                     │             DateIdeas, LoveLanguages, BucketList, RepairGuide
+                                     ├─ Feed ─► (each row opens its subject)
+                                     ├─ Memories ─► Memory(id) ─► MemoryEditor
+                                     └─ Us ─► Letters ─► Letter(id) / WriteLetter
+                                             ├► Calendar ─► Event(id) / EventEditor
+                                             ├► Jar (appreciations)
+                                             ├► Location ─► Map ─► PlaceEditor
+                                             ├► Premium (paywall)
+                                             └► Settings ─► Profile, Notifications, DayStart,
+                                                           Language, Account (unpair, delete, export),
+                                                           DevTools (testers only)
+```
+
+- Navigation 3 with one back stack per tab (switching tabs keeps each tab's stack; tapping the active tab pops to its root).
+- Detail screens push over the shell and **hide the tab bar**.
+- Deep links (`flove://open/{type}/{id}`) build the back stack as: tab root, then the subject screen, so Back lands somewhere sensible.
+- `flove://invite/{code}` opens Pairing with the code prefilled (or stores it until sign-in and onboarding finish).
+
+## 2. Start
+
+### Welcome — `01-welcome.html` — M03
+
+- Full-bleed `home-hero-bg` with a `night` gradient scrim from 40% down, app icon (72 dp) with rose glow, lowercase wordmark "flove".
+- One swipeable line of copy (3 slides, pager dots) above fixed buttons: **Continue with Google** (`Light`), **Continue with email** (`Tonal`), small terms/privacy line.
+- Signing out returns here without the pager auto-advancing.
+- Small screen: hero image fills the top 45%, buttons stay pinned.
+
+### Email sign in / sign up / verify / reset — M03
+
+Not in the mockups; build them from the same parts: `FloveTopBar` with back, `title`, `FloveTextField`s, one `Primary` button at the bottom (above the keyboard).
+- Sign up: email, password (min 8, show/hide), then **VerifyCode** (6-digit `OtpField`, "Resend in 0:45" timer, "Wrong email?" back link).
+- Sign in: email, password, "Forgot password?". Unverified accounts go to VerifyCode.
+- Reset: email → VerifyCode (recovery code) → NewPassword.
+- Errors mapped to friendly strings: wrong password, unknown email (same message as wrong password, to avoid account discovery), rate limited, no network.
+
+### Onboarding — `02-onboarding.html` — M04
+
+Four steps, gradient `ProgressBar` at top, one `Primary` "Continue" at the bottom in the same place each step, Back in the top bar. Progress saved per step to `profiles.onboarding_step`, so reopening resumes.
+1. **Name**: display name (1–30 chars).
+2. **Photo**: pick from gallery (Photo Picker, no storage permission) or skip; circular crop preview; upload in the background.
+3. **Start date**: "When did you get together?" date picker; answers back "412 days together". Optional, can skip. Stored on the couple at pairing (kept on the profile until then).
+4. **Pair**: hands off to the Pairing screen content with the two-linked-hearts art (placeholder until generated).
+
+### Pairing — `03-pairing.html` — M04
+
+- Top: "Your code" in six big letter tiles (alphabet without 0 O 1 I L), copy button, **Send invite link** (`Primary`, share sheet with `flove://invite/{code}` plus a short text), expiry "Valid for 23 h".
+- Below: "Have their code?" six-tile input → `preview_invite` → confirm sheet "Pair with Deniz?" with avatar and name → `accept_invite`.
+- Realtime: when the partner accepts my code, this screen moves to Home by itself (listen on `couple_members` for my user id, plus a 10 s poll fallback while on screen).
+- Reassurance line: "You can unpair any time in Settings."
+- Errors: expired, already used, own code, already paired, too many attempts.
+
+## 3. Daily loop
+
+### Home — `04-home.html` — M05 (Today card), M09 (mood + tonight), M10 (streak), M13 (countdown), M11 (on this day)
+
+Top to bottom:
+1. **Hero card**: `home-hero-bg`, both avatars joined by a glowing line and a pulsing heart, "412 days together" (from `together_since`), streak flame + count. Tapping the heart sends a nudge (M09) and shows a toast.
+2. **Daily questions card**: "Today's questions", progress dots for me and partner (4 each), card art stacked right, one button whose label follows state: "Start" / "Continue (2 of 4)" / "See answers" / "Waiting for Deniz".
+3. **Partner mood** + **Tonight** side by side (two half-width cards; stack vertically under 380 dp).
+4. **Thinking of you** row: one-tap nudge.
+5. **Next together** countdown (M13) and **On this day** memory (M11), shown only when they exist.
+
+Before a feature's milestone lands, its card is simply absent (not a placeholder). The top bar shows the couple day ("Today · resets at 00:00").
+
+### Questions — `05-questions.html` — M05
+
+- Top bar with a `ProgressRing` (my answers out of 4) and "Day changes at {time}".
+- Four question cards. Each has a kind tone: Guess violet, Pick one rose, Yes/No blue (`sky`), Write pink-violet (`#E879F9`). States: **open** (options inline, `OptionRow`s or text area, Submit), **answered and waiting** (dimmed, "Waiting for Deniz", lock), **revealed** ("See answers" → Reveal).
+- Only one card is expanded at a time; answering collapses it and opens the next unanswered one.
+- Guess questions show "What would Deniz pick?" framing.
+- Data: `get_today_set()` RPC result cached in Room; answers via `submit_answer`.
+
+### Reveal — `06-reveal.html` — M05
+
+- Header "You matched" (mint) or "Now you know" (violet).
+- Two answer cards: mine with a violet left edge, partner's with a rose left edge, each with avatar and name. Flip-in animation; match celebration (heart burst) once per question.
+- Thread below as chat bubbles (mine `love` gradient, partner `card2`), input at the bottom. Read state written on open.
+- Quick actions: "Make it a date" (opens EventEditor prefilled, M13) and "Save as memory" (MemoryEditor prefilled, M11). Hidden until those milestones exist.
+
+### Tonight — `07-tonight.html` — M09
+
+- Night palette: `night` gradient background, indigo (`#818CF8`) accents.
+- Mood: `MoodGrid` of 12 moods; optional note (max 140).
+- Day rating: `HeartRating` with a word under it (1 "Rough day", 2 "Meh", 3 "Okay", 4 "Good day", 5 "Great day").
+- One line: "One thing about today" (optional, max 280).
+- Partner's rating card: blurred and locked until I rate (same reveal rule; on API < 31 the "blur" is a scrim with a lock and no visible values).
+- Moon-with-heart art (placeholder until generated). One `Violet` button "Save tonight".
+
+### Feed — `08-feed.html` — M08
+
+Full spec in `05-feed.md`.
+
+## 4. Together
+
+### Explore — `09-explore.html` — M14, M15
+
+- Weekly check-in card at the top (M15), "Your turn" games (rose edge), then filter chips by mechanic (7 mechanics, each with a colour) and the game list as cards with mechanic art (placeholders until generated), duration, premium crown badge for premium games (shown, not hidden).
+- Date ideas: only matches are listed here (both swiped yes); swiping happens in DateIdeas.
+- Love languages quiz, bucket list, repair guide as tiles.
+
+### Game — `10-game.html` — M14
+
+Shared shell for all mechanics: `ProgressBar`, partner status pill ("Deniz is on 3 of 8"), one big prompt, large square choice tiles (2 × 2; on small screens 2 × 2 with smaller icons) or a text area. Picked tile scales 1.04 and glows rose. Turn-based: partner's answers stay locked until I finish. **GameResult**: both scores together, matches celebrated, no competitive "who's ahead".
+
+### Memories — `11-memories.html` — M11
+
+- "On this day" big photo card on top when one exists.
+- `SegmentedControl`: Timeline / Grid / Places (Places only with location, M19; hidden before).
+- Timeline grouped by month with sticky month headers. Each item: cover photo, title, date, whose sides are written; a missing side for me shows a rose "Add yours".
+- Add button: 56 dp `love` gradient rounded square floating above the tab bar on the right.
+- Empty state: polaroid-stack art.
+
+### Memory detail — `12-memory.html` — M11
+
+Full-bleed cover with extra photos as thumbnails over it (tap to view full screen with swipe), title, date, place name (text only unless location exists). Two sides: mine (violet left edge), partner's (rose left edge). An empty side is a dashed card with one `Soft` button ("Write your side" / "Ask Deniz" which sends a nudge). Edit and delete in the top bar menu (author only).
+
+**MemoryEditor**: title, date, up to 10 photos (30 premium) via Photo Picker, my side text (max 2000), optional place name. Uploads run in WorkManager with a progress row; the memory is created first and photos attach as they finish.
+
+## 5. Us
+
+### Us — `14-us.html` — M10
+
+- Couple header: both avatars, names, "Together since 3 March 2024".
+- Shared streak card in the `warm` gradient: count, this week's 7 days (done, frozen in `sky`, missed), "1 freeze left this week".
+- Stats you did together (answers revealed, memories, letters, dates).
+- Tiles: Letters (M12), Calendar (M13), Jar (M09 data, screen M10), Location (M19, with Premium tag and consent status), Premium, Settings. Tiles for features not built yet are absent.
+
+### Letters — `13-letters.html` — M12
+
+- Peach world: letter cards use `peach` accents. Openable letters glow and float; locked ones show "Opens in 3 days" or "Opens when Deniz feels sad".
+- Copy explains: "Flove keeps the text sealed on the server until it's time."
+- "Write a letter" opens a sheet with "Open when…" moments (a date, "you feel sad", "you miss me", "you can't sleep", "our anniversary") → WriteLetter (title, body max 5000, optional photo premium) → Seal.
+- Letter view: open animation (envelope art), body, photo, reply via thread.
+
+### Calendar — `15-calendar.html` — M13
+
+- "Next time together" countdown card at the top (from events flagged `together`).
+- Month grid with type-coloured dots (cyan events, pink-violet memories, amber birthdays, rose anniversaries).
+- Day list below: event rows with time, title, attendee avatars.
+- EventEditor: title, date, all-day or time (Material 3 date and time pickers), "We'll be together" toggle, who's in it (me, partner, both), reminder (none, at time, 1 h, 1 day), note.
+- Birthdays (from profiles) and the anniversary (from `together_since`) appear automatically and cannot be deleted, only hidden.
+
+### Jar — M10
+
+Appreciations as a jar: a grid of folded notes, newest first, heart button on each. "Add a note" sheet (max 280). Free limit shown when reached. Jar art (placeholder until generated).
+
+### Location — `16-location.html`, Map — `17-map.html` — M19
+
+Full spec in `06-location.md`.
+
+### Premium — `18-premium.html` — M06 (screen), M23 (purchase)
+
+- Crown art, "Flove Premium for both of you".
+- Green "Free forever" box first (questions, tonight, moods, memories, streak).
+- Premium list (question packs and history, all games, unlimited letters with photos, 30 photos per memory, location and places, widget styles, unlimited appreciations).
+- Plans: monthly and yearly cards with a 7-day trial note. **Until M23** the buttons are replaced by "Coming soon" text, and testers see "Turn on test premium" which opens DevTools. Prices shown in M23 come from Play (`ProductDetails`), never hard-coded.
+- If premium is active: "Premium is on for both of you" with source ("Test" or "Google Play") and renewal date.
+
+### Settings — `19-settings.html` — M16
+
+Groups:
+- **Profile**: photo, name, birthday, love language (shown, set by the quiz).
+- **Couple**: start date, day start time (both partners see the change, feed event), unpair.
+- **Notifications**: per-type switches with type colours, quiet hours (from–to), ritual reminder time.
+- **Language**: System default / English / Deutsch.
+- **Account**: email, sign out, export my data, delete account.
+- **About**: version (versionName + build), privacy policy, terms, licences (OSS licence screen).
+- **Developer** (testers only, `is_tester`): opens DevTools.
+
+### DevTools — M06 (premium switch), grows over time
+
+Testers only; the entry does not exist for other users. Contents: test premium on/off for my couple (calls `set_test_premium(bool)`, server checks `is_tester`), component gallery, app info (build, Supabase URL host, FCM token present yes/no), "Send me a test push", recent logs (copy), "Show onboarding again" (local only). No data wipes.
+
+## 6. Widgets — `20-widgets.html` — M17
+
+Four Glance widgets: Days together (2 × 2), Countdown to next together (2 × 2), Partner mood with a tap-to-nudge heart (4 × 1), Today's questions status (4 × 1). Free style is the `love` gradient; premium adds the glass style and the warm style. Refresh rules in `09-notifications.md`. Widget data comes from a small Room query; tapping opens the matching screen.
+
+## 7. Small-screen checklist (every screen)
+
+- Renders without clipping at 360 × 640 dp and 1.3× font scale (screenshot test `small` config).
+- Primary action reachable without scrolling past the keyboard.
+- Two half-width cards stack under 380 dp.
+- Long German labels wrap, never truncate mid-word on primary actions.

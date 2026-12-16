@@ -1,0 +1,93 @@
+# The partner feed
+
+Mockup: `docs/mockups/08-feed.html`. Built in M08 on top of the `feed_events` table from M07. The old "Activity" tab was a notification list; the Feed is one timeline of everything the partner does (and optionally my own actions), newest first, grouped by couple day.
+
+## 1. Event types
+
+Each event has a `type`, an `ActivityType` (colour and icon from `03-design-system.md`), whether it is shown in the feed, whether it pushes, and whether it can be a "Needs you" item. Every type that a later milestone adds must be added to this table in that milestone's PR.
+
+| `type` | Activity | In feed | Push | Needs you? | Opens | Milestone |
+|---|---|---|---|---|---|---|
+| `paired` | nudge | yes | yes | no | Home | M04 |
+| `question_answered` | question | yes | yes (max 1 per day per couple, see 09) | yes, if I have not answered that question | Questions / Reveal | M05 |
+| `questions_completed` | question | yes | yes | no | Reveal list | M05 |
+| `thread_message` | question / ritual / game / letter / memory | yes (grouped, see §4) | yes | yes, if unread | Thread | M05 |
+| `new_day` | question | no (silent) | yes ("New questions are here") | no | Questions | M07 |
+| `mood_set` | mood | yes | yes | no | Home | M09 |
+| `day_rated` | ritual | yes | yes | yes, if I have not rated that day | Tonight | M09 |
+| `ritual_completed` | ritual | yes | no | no | Tonight | M09 |
+| `appreciation_sent` | appreciation | yes | yes | no | Jar | M09 |
+| `appreciation_hearted` | appreciation | yes | no | no | Jar | M09 |
+| `nudge_sent` | nudge | yes | yes (vibrate) | no | Home | M09 |
+| `streak_milestone` | ritual | yes | yes | no | Us | M10 |
+| `streak_freeze_used` | ritual | yes | no | no | Us | M10 |
+| `memory_created` | memory | yes | yes | yes, until I add my side | Memory | M11 |
+| `memory_side_added` | memory | yes | yes | no | Memory | M11 |
+| `memory_photo_added` | memory | yes (collapsed per memory) | no | no | Memory | M11 |
+| `letter_sealed` | letter | yes ("Deniz sealed a letter for you") | yes | no | Letters | M12 |
+| `letter_delivered` | letter | yes | yes | yes, until opened | Letter | M12 |
+| `letter_opened` | letter | yes | no | no | Letters | M12 |
+| `event_created` / `event_updated` | calendar | yes | yes | yes, if the event asks me to respond | Event | M13 |
+| `event_response` | calendar | yes | no | no | Event | M13 |
+| `event_reminder` | calendar | no | yes | no | Event | M13 |
+| `game_turn` | game | yes | yes | yes, if it's my turn | Game | M14 |
+| `game_finished` | game | yes | yes | no | GameResult | M14 |
+| `checkin_done` | ritual | yes | yes | yes, if I have not done this week's | CheckIn | M15 |
+| `date_idea_match` | game | yes | yes | no | DateIdeas | M15 |
+| `bucket_item_added` / `bucket_item_done` | memory | yes | no | no | BucketList | M15 |
+| `couple_settings_changed` (day start, start date) | nudge | yes | no | no | Settings | M16 |
+| `location_consent_changed` | location | yes | yes | yes, if partner asked and I have not answered | Location | M19 |
+| `place_arrive` / `place_leave` | location | yes | yes | no | Map | M19 |
+| `song_shared` | music | yes | yes | no | Song | M20 (optional) |
+| `premium_changed` | nudge | yes | yes | no | Premium | M06 / M23 |
+
+`payload` holds only what a row needs to render without extra fetches and never secrets: for example `{ "question_key": "q.en.dream_trip", "kind": "guess" }`, `{ "mood": "tired" }`, `{ "title": "Picnic" }`. Hidden content is never in the payload (no answer values, no letter text, no partner rating).
+
+## 2. Rows
+
+Each row: `IconTile` in the type colour, one line of text built from a string resource and the payload (for example `feed_question_answered` = "%1$s answered “%2$s”"), a relative time ("2 h", "Yesterday 21:40"), an unread dot, and a chevron. Some rows have extras:
+- Mood rows show the mood icon and label.
+- Memory rows show a 48 dp photo thumbnail.
+- **Locked** content (answer not revealed, partner rating before I rate, sealed letter): a dashed violet strip "Answer to see theirs" with a lock. The feed never spoils a reveal.
+- **Needs you** rows get a `love` gradient left edge (3 dp) and one clear `Small` button ("Answer", "Rate your day", "Your turn", "Open").
+
+Tapping a row marks it read and opens its subject (see "Opens" above).
+
+## 3. Filters
+
+- Chips row: **All**, **Needs you** (count), **Unread** (count), **Include mine** (toggle chip, off by default).
+- A filter button (sliders icon) opens a sheet: activity types (multi-select of the 11 types), and time (Today, This week, This month, All). Active filters show as a dot on the button and a "Clear" link.
+- Filters persist per user in DataStore.
+- The Feed tab badge shows the **Needs you** count, not the unread count.
+
+## 4. Grouping and the date pill
+
+- Rows are grouped by couple day with a sticky-looking divider ("Today", "Yesterday", "Tuesday 8 December", localized with `DateTimeFormatter.ofLocalizedDate` patterns from `08-i18n.md`).
+- Consecutive `thread_message` events on the same subject within 30 minutes collapse into one row ("Deniz sent 3 messages about “Dream trip”").
+- **Floating date pill:** while the list is scrolling, a `GlassSurface` pill under the top bar shows the day of the first visible row; it fades in on scroll start and fades out 1.2 s after scrolling stops. Implementation: `LazyListState.firstVisibleItemIndex` mapped to the row's day through a precomputed index; `snapshotFlow { isScrollInProgress }` drives visibility. The day dividers remain as normal list items.
+
+## 5. "Needs you" and unread rules
+
+"Needs you" is computed, not stored, so it can never go stale:
+- Each feed row joins against current state in Room (for example "has my answer for that question been stored?"). The rules per type are the "Needs you?" column above.
+- Implementation: `FeedRepository` exposes `Flow<List<FeedItem>>` built by a Room query over `feed_events` plus small lookup tables (my answers, my ratings, my memory sides, letter opened flags, game turns). Each feature milestone that adds a "Needs you" rule adds its lookup to this query and a unit test.
+- Unread = no `feed_reads` row for me. Opening a row writes a read (optimistic in Room, then `mark_feed_read(ids)` RPC in batches). "Mark all as read" in the top bar menu.
+- Events I created are never unread and never "Needs you".
+
+## 6. Data and paging
+
+- On open: fetch the newest 50 events (`select ... order by created_at desc limit 50`), then page backwards on scroll with a `created_at` cursor (Paging 3 with a `RemoteMediator` writing into Room).
+- New events arrive through the couple's Realtime channel or FCM; the dispatcher inserts them into Room, so the list updates live. When the list is scrolled down and new rows arrive, show a "New activity" pill that scrolls to top.
+- Retention: 400 days on the server (`02-backend.md`).
+
+## 7. Empty and error states
+
+- Not paired: never shown (feed is behind pairing).
+- No events: art + "This is where Deniz's moments show up. Start with today's questions." + button to Questions.
+- Filters match nothing: "Nothing here with these filters" + "Clear filters".
+
+## 8. Tests
+
+- Unit: grouping by day, collapse of thread messages, every "Needs you" rule, filter combinations.
+- Screenshot: feed with mixed rows (small and modern), empty, filtered empty, Needs you only, date pill visible.
+- pgTAP: `feed_events` RLS (only my couple), `mark_feed_read` writes only for me, payloads never contain hidden values (test per emitting function).

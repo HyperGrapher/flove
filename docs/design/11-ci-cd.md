@@ -1,0 +1,81 @@
+# CI, dev APKs and releases
+
+Adapted from the phone-webcam repo's `release.yml` + `android.yml` (Android only here, project at the repo root). Workflows live in `.github/workflows/`.
+
+## 1. Workflows
+
+| File | Runs on | Does |
+|---|---|---|
+| `release.yml` | PR to `master` (opened, pushed, reopened, closed), push to `master`, manual | Calls `android.yml`; publishes a **pre-release `dev-pr-N`** with `Flove-dev-pr-N.apk` for a PR, or a **release `v0.1.n`** for `master`; posts a PR comment with the result; deletes the dev build when the PR closes. Skips everything until `./gradlew` exists. |
+| `android.yml` | Called by `release.yml` | JDK 21, Gradle cache, decodes the keystore, writes `google-services.json` from a secret, runs `./gradlew ciCheck`, assembles the signed release APK (debug APK if signing secrets are missing), uploads the APK, reports and a failure summary. |
+| `supabase.yml` | PR / push touching `supabase/**`, `content/**`, `tools/content/**` | Local Supabase in Docker: content check, `db reset`, `test db` (pgTAP), `db lint`, Deno tests. Then deploys migrations, functions and function secrets to **flove-dev**. Skips until `supabase/config.toml` exists; deploy skips until secrets exist. |
+| `.github/scripts/junit_failures.py` | Helper | Lists failing tests for the PR comment. |
+
+## 2. The `ciCheck` Gradle task (M00 creates it)
+
+A root task that depends on everything CI must check, so the workflow never changes when modules are added:
+
+```
+ciCheck = spotlessCheck + detekt + :app:lintRelease + testDebugUnitTest (all modules)
+          + verifyRoborazziDebug (all modules with screenshots) + stringResourcesCheck
+```
+
+Claude Code runs the same `./gradlew ciCheck` in its sandbox before every push.
+
+## 3. What Burak gets on his phone
+
+1. Claude Code opens a PR for a milestone.
+2. Within about 10–20 minutes the PR gets a comment: "✅ Build passed" with a link to the pre-release, plus the screenshots changed in the PR shown inline.
+3. On the phone: open the link, download `Flove-dev-pr-N.apk`, install (allow "install unknown apps" for the browser once).
+4. Every push to the PR replaces the pre-release with a newer APK (same tag). The app updates in place because every build has the same app id and the same signing key.
+5. When the PR is merged, `master` builds `v0.1.n` as a normal release, and the dev pre-release is deleted.
+
+**Version codes:** `versionCode = GITHUB_RUN_NUMBER of release.yml` (always increasing), `versionName = 0.1.n` or `0.0-dev-prN`. A newer master build always installs over an older PR build and the other way round, because Android compares version codes only. Local builds use versionCode 1 and `0.0-local`.
+
+**Signing:** every CI build is a `release` build signed with the release key (R8 on, like the store build), so problems from minification show up early. If signing secrets are missing, CI falls back to a debug-signed APK and the release notes warn that it cannot update a signed install.
+
+## 4. How Claude Code learns the CI result
+
+A Claude Code web session may not be able to read Actions logs through its network proxy. So:
+- `release.yml`'s `report` job writes **one PR comment** (updated in place on every push, marked `<!-- flove-ci-report -->`) with pass/fail, failed Gradle tasks, failing test names with their first message line, and the last 150 log lines. Claude Code reads PR comments with `gh api repos/HyperGrapher/flove/issues/<n>/comments`.
+- Claude Code also subscribes to the PR's activity, so CI results and review comments wake it.
+- Best practice is still to run `./gradlew ciCheck` and `supabase test db` locally before pushing, so CI rarely finds something new.
+
+## 5. Secrets (GitHub → Settings → Secrets and variables → Actions)
+
+| Secret | Needed from | What |
+|---|---|---|
+| `ANDROID_KEYSTORE_BASE64` | M00 | Release keystore, base64 encoded |
+| `ANDROID_KEYSTORE_PASSWORD` | M00 | Keystore password |
+| `ANDROID_KEY_ALIAS` | M00 | Key alias |
+| `ANDROID_KEY_PASSWORD` | M00 | Key password |
+| `SUPABASE_URL` | M02 | `https://<ref>.supabase.co` of flove-dev |
+| `SUPABASE_PUBLISHABLE_KEY` | M02 | Publishable (anon) key of flove-dev. Public by design, protected by RLS, but kept as a secret so the public repo stays clean. |
+| `SUPABASE_ACCESS_TOKEN` | M02 | Personal access token for the Supabase CLI (deploys) |
+| `SUPABASE_PROJECT_REF` | M02 | flove-dev project ref |
+| `SUPABASE_DB_PASSWORD` | M02 | flove-dev database password |
+| `GOOGLE_WEB_CLIENT_ID` | M03 | OAuth **Web** client id used by Credential Manager and Supabase |
+| `GOOGLE_SERVICES_JSON` | M07 | Contents of `google-services.json` from Firebase |
+| `FCM_SERVICE_ACCOUNT_JSON` | M07 | Firebase service account key JSON (stored base64-encoded in the function secret `FCM_SERVICE_ACCOUNT`) |
+| `PUSH_HOOK_SECRET` | M07 | A random string; the same value goes into Supabase Vault as `push_hook_secret` |
+| `MAPS_API_KEY` | M19 | Google Maps Android key, restricted to the app |
+| `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET` | M20 (optional) | |
+| `PLAY_SERVICE_ACCOUNT_JSON` | M23 | Play Developer API access |
+
+**Never commit** any of these, a keystore, `google-services.json` or `local.properties`. `.gitignore` covers them (M00). The repo is public.
+
+Local builds read the same values from `local.properties` or environment variables (`FLOVE_SUPABASE_URL` etc.). Missing values compile to empty strings; the app then shows a "Backend not configured" screen rather than crashing.
+
+## 6. Supabase deploys
+
+- PRs from this repo deploy their migrations to `flove-dev` when the Supabase job runs, so the dev APK of that PR has the schema it needs. Consequences: work on **one milestone PR at a time**; never edit a migration file after CI has deployed it (add a new one); destructive changes need a two-step migration.
+- `master` pushes deploy the same way (a no-op if the PR already did).
+- `flove-prod` (M22) gets its own manual workflow (`workflow_dispatch` with an environment that requires Burak's approval).
+
+## 7. Branches, commits, PRs
+
+- One branch per milestone: `m05-daily-questions`. One PR per milestone into `master`, titled `M05: Daily questions`.
+- Commit in meaningful steps (schema, repository, screen, tests, strings), each one building. Conventional prefixes: `feat:`, `fix:`, `test:`, `docs:`, `build:`, `chore:`.
+- Push early (a draft PR is fine) so the first dev APK is ready while work continues.
+- Squash or merge: Burak merges (Claude Code never merges its own PR).
+- Big milestones can be split into `M05a`, `M05b` PRs if a PR would exceed about 3,000 changed lines (screenshots excluded); note the split in `PROGRESS.md`.

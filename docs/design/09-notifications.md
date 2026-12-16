@@ -1,0 +1,86 @@
+# Notifications
+
+Firebase Cloud Messaging is the only Firebase product used. Built in M07; every later milestone adds its types.
+
+## 1. Pipeline
+
+```
+feature RPC ──► feed_events insert ──► trigger ──► notification_outbox row (per recipient)
+                                                     │  pg_net http_post (immediately)
+                                                     ▼
+                                       Edge Function send-push ──► FCM HTTP v1 ──► partner's phone(s)
+pg_cron push-retry (1 min) ─────────────────────────┘ (retries pending/failed with backoff)
+```
+
+Details of tables, vault secrets and retry in `02-backend.md` §4.4.
+
+## 2. Message format
+
+**Data-only messages** (no `notification` block), so the app always builds the notification itself in the user's language and can apply rules:
+
+```json
+{
+  "message": {
+    "token": "...",
+    "android": { "priority": "HIGH", "ttl": "86400s", "collapse_key": "question_answered" },
+    "data": {
+      "v": "1",
+      "event_id": "uuid",
+      "type": "question_answered",
+      "title_key": "notif_question_answered_title",
+      "body_key": "notif_question_answered_body",
+      "args": "{\"name\":\"Deniz\"}",
+      "open": "flove://open/question/<id>",
+      "silent": "false"
+    }
+  }
+}
+```
+
+- `silent = "true"` during the recipient's quiet hours or for refresh-only events: no notification, but the app still syncs and refreshes widgets.
+- Priority HIGH only for visible notifications (FCM may deprioritize apps that send HIGH without showing anything); silent messages use NORMAL.
+- Unknown `title_key` (an older app version): show a generic "Deniz did something in Flove" from a fallback key.
+
+## 3. On the phone
+
+- `FloveMessagingService.onMessageReceived`: parse, enqueue an expedited `SyncWorker` with the event type (same `SyncDispatcher` as realtime), then show the notification unless silent or the app is in the foreground **on that subject's screen**.
+- `onNewToken`: upsert into `push_tokens` (`register_push_token(token, device_label)`) when signed in; also on every sign-in and app start (cheap, idempotent).
+- Sign-out deletes this device's token row and calls `FirebaseMessaging.deleteToken()`.
+- Tap opens `MainActivity` with the `open` deep link (PendingIntent with a unique request code per event).
+- Notification grouping: one group per type with a summary (Android 7+).
+- Small icon: the white heart vector; accent colour: the type colour.
+
+## 4. Channels (created at app start, names in both languages)
+
+| Channel id | Name (EN) | Importance | Types |
+|---|---|---|---|
+| `partner` | From your partner | High | answers, moods, ratings, appreciations, memories, letters, games, check-ins, thread messages |
+| `nudges` | Thinking of you | High, vibration pattern | `nudge_sent` |
+| `reminders` | Reminders | Default | `new_day`, ritual reminder, `event_reminder` |
+| `places` | Places | Default | `place_arrive`, `place_leave` |
+| `trip` | Trip sharing | Low (ongoing) | On-my-way foreground service |
+| `system` | Account | Default | pairing, premium, couple settings |
+
+Users can mute channels in system settings; in-app per-type switches are separate (server-side, stop pushes at the source).
+
+## 5. Permission (Android 13+)
+
+Ask `POST_NOTIFICATIONS` after pairing on Home, with a short pre-prompt card ("Know when Deniz answers"), not on first launch. If denied, Settings → Notifications shows a banner with "Open settings". On Android 8–12 (the S7 Edge) no runtime permission is needed.
+
+## 6. Preferences and quiet hours
+
+- `notification_prefs.types`: per-type on/off (defaults all on). Turning a type off marks its outbox rows `skipped`.
+- Quiet hours (`quiet_start`, `quiet_end` in minutes, in the user's profile timezone): pushes become silent data messages, no sound or banner. Nudges respect quiet hours too.
+- Ritual reminder time (default 21:00, can be off): sent only if I have not rated today.
+- Rate limits to stay kind: at most one `question_answered` push per recipient per couple day (later answers update silently), thread messages collapse by subject (`collapse_key`), nudges limited server-side (20 per day).
+
+## 7. Widgets refresh
+
+Every push (silent or not) that changes widget data (mood, nudge, answers, day change, countdown events) calls `GlanceAppWidget.updateAll()` for the affected widgets from the `SyncWorker`. Widgets also refresh on app start and every 6 hours through a WorkManager periodic job (no `updatePeriodMillis`).
+
+## 8. Testing without a second phone
+
+- DevTools "Send me a test push" calls an RPC that writes a test outbox row to my own tokens.
+- Edge Function unit tests mock FCM.
+- pgTAP: outbox rows created per rules (prefs off → skipped, quiet hours → silent flag, actor never notified, dedupe).
+- Manual: Burak and his girlfriend check each type in the milestone's phone test script.
