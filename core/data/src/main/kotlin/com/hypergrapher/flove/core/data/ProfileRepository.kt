@@ -1,6 +1,7 @@
 package com.hypergrapher.flove.core.data
 
 import com.hypergrapher.flove.core.common.Outcome
+import com.hypergrapher.flove.core.common.map
 import com.hypergrapher.flove.core.database.ProfileDao
 import com.hypergrapher.flove.core.database.toEntity
 import com.hypergrapher.flove.core.database.toModel
@@ -40,6 +41,30 @@ class ProfileRepository
                 val partnerId = snapshot?.partnerId
                 if (partnerId == null) flowOf(null) else dao.observe(partnerId).map { it?.toModel() }
             }
+
+        /** Saves how far onboarding got. Room moves first (the screen follows it), the server only ever moves it forward. */
+        suspend fun setOnboardingStep(step: Int): Outcome<Unit> {
+            val userId =
+                (session.state.value as? SessionState.SignedIn)?.userId
+                    ?: return Outcome.Failure(com.hypergrapher.flove.core.common.FloveError.Unauthorized)
+            val before = dao.observe(userId).first()
+            val result = runCatchingFlove { source.setOnboardingStep(step) }
+            if (result is Outcome.Success && before != null) {
+                dao.upsert(before.copy(onboardingStep = result.value))
+            }
+            return result.map { }
+        }
+
+        /** The day my story started; null clears it. */
+        suspend fun setTogetherSince(day: java.time.LocalDate?): Outcome<Unit> {
+            val userId =
+                (session.state.value as? SessionState.SignedIn)?.userId
+                    ?: return Outcome.Failure(com.hypergrapher.flove.core.common.FloveError.Unauthorized)
+            val before = dao.observe(userId).first()
+            val result = runCatchingFlove { source.setTogetherSince(day) }
+            if (result is Outcome.Success && before != null) dao.upsert(before.copy(togetherSince = day?.toString()))
+            return result
+        }
 
         suspend fun refreshMe(): Outcome<Profile?> {
             val userId = (session.state.value as? SessionState.SignedIn)?.userId ?: return Outcome.Success(null)

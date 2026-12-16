@@ -34,7 +34,12 @@ fun floveErrorFromMessage(message: String?): FloveError? {
         "EMAIL_NOT_CONFIRMED" -> FloveError.EmailNotConfirmed
         "WEAK_PASSWORD" -> FloveError.WeakPassword
         "CODE_INVALID" -> FloveError.CodeInvalid
-        "TOO_MANY_REQUESTS" -> FloveError.TooManyRequests
+        "TOO_MANY_REQUESTS", "TOO_MANY_ATTEMPTS" -> FloveError.TooManyRequests
+        "INVITE_INVALID" -> FloveError.InviteInvalid
+        "INVITE_EXPIRED" -> FloveError.InviteExpired
+        "INVITE_USED" -> FloveError.InviteUsed
+        "OWN_INVITE" -> FloveError.OwnInvite
+        "ALREADY_PAIRED" -> FloveError.AlreadyPaired
         else -> FloveError.Unknown
     }
 }

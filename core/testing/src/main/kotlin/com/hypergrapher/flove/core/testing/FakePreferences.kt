@@ -1,0 +1,33 @@
+package com.hypergrapher.flove.core.testing
+
+import com.hypergrapher.flove.core.datastore.UserPreferences
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+
+/** In-memory [UserPreferences] for tests. */
+class FakeUserPreferences : UserPreferences {
+    private val version = MutableStateFlow(0)
+    private val intro = MutableStateFlow(false)
+    private val invite = MutableStateFlow<String?>(null)
+
+    override val lastSeenVersionCode: Flow<Int> = version
+    override val introSeen: Flow<Boolean> = intro
+    override val pendingInviteCode: Flow<String?> = invite
+
+    override suspend fun setLastSeenVersionCode(code: Int) {
+        version.value = code
+    }
+
+    override suspend fun setIntroSeen(seen: Boolean) {
+        intro.value = seen
+    }
+
+    override suspend fun setPendingInviteCode(code: String?) {
+        invite.value = code
+    }
+
+    override suspend fun clearUserData() {
+        version.value = 0
+        invite.value = null
+    }
+}

@@ -10,6 +10,8 @@ dependencies {
     api(project(":core:database"))
     api(project(":core:datastore"))
     implementation(libs.androidx.lifecycle.process)
+    implementation(libs.androidx.work.runtime)
+    implementation(libs.androidx.exifinterface)
     implementation(libs.kotlinx.coroutines.android)
 
     testImplementation(libs.junit)

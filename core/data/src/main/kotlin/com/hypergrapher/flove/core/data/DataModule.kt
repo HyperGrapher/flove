@@ -66,3 +66,16 @@ abstract class DataBindingsModule {
         fun applicationScope(): CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     }
 }
+
+@Module
+@InstallIn(SingletonComponent::class)
+object WorkModule {
+    @Provides
+    fun workManager(
+        @dagger.hilt.android.qualifiers.ApplicationContext context: android.content.Context,
+    ): androidx.work.WorkManager = androidx.work.WorkManager.getInstance(context)
+
+    @Provides
+    @Singleton
+    fun clock(): com.hypergrapher.flove.core.common.Clock = com.hypergrapher.flove.core.common.SystemClock
+}

@@ -1,0 +1,247 @@
+package com.hypergrapher.flove.core.data
+
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.Color
+import android.net.Uri
+import androidx.exifinterface.media.ExifInterface
+import com.hypergrapher.flove.core.common.FloveError
+import com.hypergrapher.flove.core.common.Outcome
+import com.hypergrapher.flove.core.model.SessionState
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TemporaryFolder
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.GraphicsMode
+import java.io.File
+import java.time.Duration
+
+class AvatarGeometryTest {
+    @Test
+    fun sampleSizeKeepsTheShortSideAtOrAboveTheTarget() {
+        assertEquals(1, AvatarGeometry.sampleSize(800, 600))
+        assertEquals(1, AvatarGeometry.sampleSize(4000, 1500))
+        assertEquals(2, AvatarGeometry.sampleSize(4000, 2048))
+        assertEquals(4, AvatarGeometry.sampleSize(8000, 4096))
+    }
+
+    @Test
+    fun squareIsCentred() {
+        assertEquals(Triple(500, 0, 1000), AvatarGeometry.centreSquare(2000, 1000))
+        assertEquals(Triple(0, 250, 500), AvatarGeometry.centreSquare(500, 1000))
+        assertEquals(Triple(0, 0, 300), AvatarGeometry.centreSquare(300, 300))
+    }
+
+    @Test
+    fun outputIsNeverUpscaledAndNeverAboveTheMaximum() {
+        assertEquals(300, AvatarGeometry.outputSide(300))
+        assertEquals(1024, AvatarGeometry.outputSide(1024))
+        assertEquals(1024, AvatarGeometry.outputSide(3000))
+    }
+}
+
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+class AvatarImageProcessorTest {
+    @get:Rule val folder = TemporaryFolder()
+
+    private val context =
+        androidx.test.core.app.ApplicationProvider
+            .getApplicationContext<android.content.Context>()
+    private val processor = AvatarImageProcessor(context)
+
+    private fun jpeg(
+        width: Int,
+        height: Int,
+        withGps: Boolean = false,
+    ): Uri {
+        val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888).apply { eraseColor(Color.MAGENTA) }
+        val file = folder.newFile("photo-${System.nanoTime()}.jpg")
+        file.outputStream().use { bitmap.compress(Bitmap.CompressFormat.JPEG, 90, it) }
+        if (withGps) {
+            ExifInterface(file.absolutePath).apply {
+                setAttribute(ExifInterface.TAG_GPS_LATITUDE, "52/1,31/1,0/1")
+                setAttribute(ExifInterface.TAG_GPS_LATITUDE_REF, "N")
+                setAttribute(ExifInterface.TAG_MAKE, "SecretPhone")
+                saveAttributes()
+            }
+        }
+        return Uri.fromFile(file)
+    }
+
+    private fun decode(bytes: ByteArray) = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+
+    @Test
+    fun largePhotoBecomesASquareWebpNoLargerThanTheMaximum() {
+        val bytes = processor.process(jpeg(3000, 2000))!!
+        // Robolectric's native bitmap has no WebP encoder and falls back to PNG; on a phone this is "RIFF....WEBP".
+        assertTrue(bytes.size > 8)
+        val result = decode(bytes)
+        assertEquals(result.width, result.height)
+        assertTrue(result.width <= AVATAR_MAX_PX)
+        assertTrue(result.width >= 1000)
+    }
+
+    @Test
+    fun smallPhotoIsCroppedButNotUpscaled() {
+        val result = decode(processor.process(jpeg(400, 300))!!)
+        assertEquals(300, result.width)
+        assertEquals(300, result.height)
+    }
+
+    @Test
+    fun exifDataIsNotInTheResult() {
+        val bytes = processor.process(jpeg(800, 800, withGps = true))!!
+        val text = String(bytes, Charsets.ISO_8859_1)
+        assertFalse(text.contains("SecretPhone"))
+        assertFalse(text.contains("EXIF"))
+    }
+
+    @Test
+    fun aMissingFileGivesNull() {
+        assertNull(runCatching { processor.process(Uri.fromFile(File(folder.root, "gone.jpg"))) }.getOrNull())
+    }
+}
+
+@RunWith(RobolectricTestRunner::class)
+class AvatarUploaderTest {
+    @get:Rule val folder = TemporaryFolder()
+
+    private fun TestScope.env() = DataTestEnv(backgroundScope)
+
+    private fun photo(name: String = "abc123") = folder.newFile("$name.webp").apply { writeBytes(byteArrayOf(1, 2, 3)) }
+
+    @Test
+    fun uploadsToTheUsersFolderThenPointsTheProfileAtIt() =
+        runTest(UnconfinedTestDispatcher()) {
+            val env = env()
+            val file = photo("abc123")
+            assertEquals(Outcome.Success(Unit), env.uploader.upload(file))
+
+            assertEquals(setOf("me/abc123.webp"), env.storageSource.uploaded.keys)
+            assertEquals("me/abc123.webp", env.profileSource.profiles["me"]?.avatarPath)
+            assertFalse("the local copy is removed", file.exists())
+            env.close()
+        }
+
+    @Test
+    fun theOldPictureIsDeletedAfterTheNewOneIsSaved() =
+        runTest(UnconfinedTestDispatcher()) {
+            val env = env()
+            env.profileSource.profiles["me"] = ME.copy(avatarPath = "me/old.webp")
+            env.profiles.refreshMe()
+            env.storageSource.uploaded["me/old.webp"] = byteArrayOf(9)
+
+            env.uploader.upload(photo("new"))
+
+            assertEquals(listOf("me/old.webp"), env.storageSource.deleted)
+            assertEquals(setOf("me/new.webp"), env.storageSource.uploaded.keys)
+            env.close()
+        }
+
+    @Test
+    fun aFailedUploadKeepsTheFileAndTheOldPicture() =
+        runTest(UnconfinedTestDispatcher()) {
+            val env = env()
+            env.storageSource.uploadError = java.io.IOException("offline")
+            val file = photo()
+            val result = env.uploader.upload(file)
+            assertEquals(Outcome.Failure(FloveError.Network), result)
+            assertTrue(file.exists())
+            assertNull(env.profileSource.profiles["me"]?.avatarPath)
+            env.close()
+        }
+
+    @Test
+    fun aMissingFileCountsAsDone() =
+        runTest(UnconfinedTestDispatcher()) {
+            val env = env()
+            assertEquals(Outcome.Success(Unit), env.uploader.upload(File(folder.root, "gone.webp")))
+            env.close()
+        }
+
+    @Test
+    fun signedOutMeansUnauthorized() =
+        runTest(UnconfinedTestDispatcher()) {
+            val env = env()
+            env.auth.state.value = SessionState.SignedOut
+            assertEquals(Outcome.Failure(FloveError.Unauthorized), env.uploader.upload(photo()))
+            env.close()
+        }
+}
+
+@RunWith(RobolectricTestRunner::class)
+class SignedUrlsTest {
+    private fun TestScope.env() = DataTestEnv(backgroundScope)
+
+    @Test
+    fun theUrlIsReusedUntilShortlyBeforeItExpires() =
+        runTest(UnconfinedTestDispatcher()) {
+            val env = env()
+            val first = env.signedUrls.avatar("me/a.webp")
+            assertNotNull(first)
+            env.clock.current = env.clock.current.plus(Duration.ofMinutes(49))
+            assertEquals(first, env.signedUrls.avatar("me/a.webp"))
+            assertEquals(1, env.storageSource.signCalls)
+
+            env.clock.current = env.clock.current.plus(Duration.ofMinutes(2))
+            assertFalse(first == env.signedUrls.avatar("me/a.webp"))
+            assertEquals(2, env.storageSource.signCalls)
+            env.close()
+        }
+
+    @Test
+    fun eachPathGetsItsOwnUrl() =
+        runTest(UnconfinedTestDispatcher()) {
+            val env = env()
+            env.signedUrls.avatar("me/a.webp")
+            env.signedUrls.avatar("partner/b.webp")
+            assertEquals(2, env.storageSource.signCalls)
+            env.close()
+        }
+
+    @Test
+    fun profileStepAndStartDateAreSaved() =
+        runTest(UnconfinedTestDispatcher()) {
+            val env = env()
+            env.profiles.refreshMe()
+            assertEquals(Outcome.Success(Unit), env.profiles.setOnboardingStep(2))
+            assertEquals(
+                2,
+                env.profiles
+                    .observeMe()
+                    .first()
+                    ?.onboardingStep,
+            )
+            assertEquals(Outcome.Success(Unit), env.profiles.setOnboardingStep(1))
+            assertEquals(
+                "never lowered",
+                2,
+                env.profiles
+                    .observeMe()
+                    .first()
+                    ?.onboardingStep,
+            )
+
+            val day = java.time.LocalDate.of(2024, 5, 1)
+            assertEquals(Outcome.Success(Unit), env.profiles.setTogetherSince(day))
+            assertEquals(
+                day,
+                env.profiles
+                    .observeMe()
+                    .first()
+                    ?.togetherSince,
+            )
+            env.close()
+        }
+}
