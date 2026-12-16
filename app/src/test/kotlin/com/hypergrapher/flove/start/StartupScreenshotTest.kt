@@ -29,14 +29,4 @@ class StartupScreenshotTest {
         composeRule.captureScreen("BackendNotConfigured", FloveDevice.Small, FloveLocale.De) {
             BackendNotConfiguredScreen(missing)
         }
-
-    @Test fun signInSoon_modern_en() =
-        composeRule.captureScreen("SignInSoon", FloveDevice.Modern, FloveLocale.En) {
-            SignInSoonScreen()
-        }
-
-    @Test fun signInSoon_small_de() =
-        composeRule.captureScreen("SignInSoon", FloveDevice.Small, FloveLocale.De) {
-            SignInSoonScreen()
-        }
 }
