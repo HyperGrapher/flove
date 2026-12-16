@@ -1,0 +1,64 @@
+# Implementation plan
+
+Flove is rebuilt as a native Android app (Kotlin, Jetpack Compose) on Supabase, in 24 milestones. Each milestone is one branch and one pull request, small enough to test on a phone, and leaves the app working.
+
+Read first: `CLAUDE.md` (how to work), `docs/design/00-overview.md` (what and why), then the milestone file.
+
+## Milestones
+
+| # | File | One line | Burak sets up first |
+|---|---|---|---|
+| M00 | `M00-skeleton-and-ci.md` | Gradle project, modules, 5-tab shell, EN/DE, app icon, screenshot tests, CI dev APK | Keystore secrets, Claude Code environment |
+| M01 | `M01-design-system.md` | Tokens, font, icons, all shared components, component gallery | — |
+| M02 | `M02-supabase-foundation.md` | Supabase project layout, core schema + RLS + pgTAP, client wiring, Room, sync scaffold | flove-dev project + 5 secrets |
+| M03 | `M03-auth.md` | Welcome, email sign-up/in with 6-digit codes, reset, Google sign-in | Google OAuth clients, Supabase auth settings |
+| M04 | `M04-onboarding-and-pairing.md` | 4-step onboarding, avatar upload, invite codes and links, pairing | Storage bucket check |
+| M05 | `M05-daily-questions.md` | Today's 4 questions, reveal rule, reveal screen, threads, Home Today card | — |
+| M06 | `M06-question-bank-and-premium.md` | 600+ questions EN/DE via content pipeline, premium entitlement, tester switch, DevTools, paywall shell | Mark both accounts as testers |
+| M07 | `M07-push-notifications.md` | FCM, outbox, send-push function, channels, deep links, prefs, quiet hours, new-day push | Firebase project, 3 secrets, Vault secrets |
+| M08 | `M08-feed.md` | Partner feed tab: filters, Needs you, unread, date pill, badge | — |
+| M09 | `M09-tonight-and-rituals.md` | Tonight ritual (mood, day rating, one line), appreciations, nudges, ritual reminder | — |
+| M10 | `M10-streak-and-us.md` | Shared streak with freezes, Us tab, stats, the Jar | — |
+| M11 | `M11-memories.md` | Memories timeline and grid, two-sided memories, photo uploads, On this day | — |
+| M12 | `M12-letters.md` | Open When letters, sealed on the server, timed and mood delivery | — |
+| M13 | `M13-calendar.md` | Shared calendar, next-together countdown, reminders, birthdays and anniversary | — |
+| M14 | `M14-explore-games.md` | Explore tab, game shell, 14 games in 7 mechanics, results | — |
+| M15 | `M15-explore-extras.md` | Weekly check-in, date ideas swipe and matches, love languages, bucket list, repair guide | — |
+| M16 | `M16-settings-and-account.md` | Settings, profile edit, day start, language, unpair, delete account, data export | — |
+| M17 | `M17-widgets.md` | Four Glance widgets, push refresh, premium styles | — |
+| M18 | `M18-art-and-motion.md` | Generated images in, final icon, celebrations, empty states, motion polish | Generate the 12 images (or approve Claude's) |
+| M19 | `M19-location.md` | Two-partner consent, live sharing, On my way, places (geofences), map | Maps API key |
+| M20 | `M20-soundtrack-optional.md` | Optional: share a song (Spotify search), "our songs" list | Spotify app (only if wanted) |
+| M21 | `M21-hardening.md` | Performance on the S7 Edge, baseline profile, accessibility, error handling, security review | — |
+| M22 | `M22-release-prep.md` | flove-prod, Play Console internal testing, privacy policy, data safety, store listing | Play Console account, prod project |
+| M23 | `M23-play-billing.md` | Google Play Billing, server verification, restore, real paywall | Play products, service account |
+
+Order is fixed up to M08 (each needs the one before). After M08, M09–M17 may be swapped if Burak asks; M18–M23 come last, **M23 is always last**.
+
+## How every milestone is done
+
+1. Read the milestone file, the design docs it links, and the mockups it names.
+2. Check `docs/setup/before-you-start.md` for this milestone. If a secret or setting it needs is missing, do everything that does not need it, and say clearly in the PR what is blocked.
+3. Branch from the latest `master`: `mNN-short-name`.
+4. Work in meaningful commits, each one compiling (`./gradlew assembleDebug` at least). Push early and open a **draft PR** titled `MNN: Title` so a dev APK exists early.
+5. For UI: record screenshots, **look at them** (Read tool), fix, re-record (see `docs/design/10-testing.md`).
+6. For backend: `supabase start`, `supabase db reset`, `supabase test db` locally before pushing.
+7. Run `./gradlew ciCheck` before each push.
+8. Update `docs/progress/PROGRESS.md` (status, what's done, what's left) and `docs/progress/decisions.md` (any deviation from the design docs, with the reason).
+9. Fill in the PR description from `docs/prompts/pr-template.md`: summary, setup Burak must do, phone test script, screenshots note, known limits.
+10. When CI is green and the description is complete, mark the PR ready for review. **Do not merge.** Burak tests the dev APK and merges.
+11. Fix review comments and phone-test findings in the same PR.
+
+## Common acceptance criteria (every milestone)
+
+- CI green: `ciCheck`, APK published as `dev-pr-N`, Supabase job green when it ran.
+- App installs over the previous build on Android 8.0 (S7 Edge) and a current Android, and starts in under 2 s on the S7 Edge (warm).
+- No crash on rotation, process death (Don't keep activities) or airplane mode in the screens touched.
+- Every new string in English and German; every new screen screenshotted in `modern-en` and `small-de`.
+- No secrets, keys or personal data in the repo, logs or screenshots.
+- New tables have RLS and pgTAP tests; new feed event types are in `docs/design/05-feed.md`.
+- Docs updated when behaviour differs from them.
+
+## Milestone file structure
+
+Each file has: Goal, Depends on, Read first, Scope (in / out), Backend, Android, Strings, Tests, Acceptance criteria, Phone test script, Setup by Burak, Notes. "Out of scope" items must not be built early, even if easy.
