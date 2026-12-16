@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="feed_coming_soon">The feed is coming soon</string>
+  <string name="feed_coming_soon_hint">Everything that happens between you will show up here.</string>
+</resources>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Shown while the process starts: dark background with the heart (Android 12+ system splash, compat below). -->
+  <style name="Theme.Flove.Splash" parent="Theme.SplashScreen">
+    <item name="windowSplashScreenBackground">@color/flove_window_bg</item>
+    <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+    <item name="postSplashScreenTheme">@style/Theme.Flove</item>
+  </style>
+
+  <!-- AppCompat parent: AppCompatDelegate.setApplicationLocales needs an AppCompat activity (API 26-32). -->
+  <style name="Theme.Flove" parent="Theme.AppCompat.NoActionBar">
+    <item name="android:windowBackground">@color/flove_window_bg</item>
+    <item name="android:colorBackground">@color/flove_window_bg</item>
+    <item name="android:statusBarColor">@android:color/transparent</item>
+    <item name="android:navigationBarColor">@android:color/transparent</item>
+    <item name="android:windowLightStatusBar">false</item>
+  </style>
+</resources>

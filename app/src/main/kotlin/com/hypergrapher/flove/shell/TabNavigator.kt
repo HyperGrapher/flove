@@ -1,0 +1,71 @@
+package com.hypergrapher.flove.shell
+
+import androidx.compose.runtime.MutableIntState
+import androidx.navigation3.runtime.NavKey
+
+/**
+ * Back stack logic of the five-tab shell, free of Android so it is unit tested on the JVM.
+ *
+ * Each tab keeps its own stack (whose first entry is the tab root). Rules (docs/plan/M00):
+ * - selecting another tab switches to it and keeps its stack;
+ * - selecting the active tab pops it to its root;
+ * - Back pops the current stack; at a tab root other than Home it goes to Home; at Home it is not handled
+ *   (the system closes the app).
+ */
+class TabNavigator(
+    val tabs: List<NavKey>,
+    private val stacks: List<MutableList<NavKey>>,
+    private val currentIndex: MutableIntState,
+) {
+    init {
+        require(tabs.isNotEmpty() && tabs.size == stacks.size) { "one stack per tab" }
+    }
+
+    val selectedIndex: Int get() = currentIndex.intValue
+
+    val currentStack: List<NavKey> get() = stacks[selectedIndex]
+
+    /** True when Back should be handled by the app instead of closing it. */
+    val canHandleBack: Boolean get() = currentStack.size > 1 || selectedIndex != HOME_INDEX
+
+    fun select(index: Int) {
+        if (index == selectedIndex) {
+            popToRoot(index)
+        } else {
+            currentIndex.intValue = index
+        }
+    }
+
+    fun push(key: NavKey) {
+        stacks[selectedIndex].add(key)
+    }
+
+    /** Returns true if Back was handled. */
+    fun back(): Boolean {
+        val stack = stacks[selectedIndex]
+        return when {
+            stack.size > 1 -> {
+                stack.removeAt(stack.lastIndex)
+                true
+            }
+
+            selectedIndex != HOME_INDEX -> {
+                currentIndex.intValue = HOME_INDEX
+                true
+            }
+
+            else -> {
+                false
+            }
+        }
+    }
+
+    private fun popToRoot(index: Int) {
+        val stack = stacks[index]
+        while (stack.size > 1) stack.removeAt(stack.lastIndex)
+    }
+
+    private companion object {
+        const val HOME_INDEX = 0
+    }
+}

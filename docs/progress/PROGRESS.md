@@ -6,7 +6,7 @@ Status values: `not started`, `in progress`, `in review` (PR ready, waiting for 
 
 | # | Milestone | Status | PR | Notes |
 |---|---|---|---|---|
-| M00 | Project skeleton and CI | not started | | |
+| M00 | Project skeleton and CI | in progress | | Code done; screenshot goldens blocked, see Notes |
 | M01 | Design system | not started | | |
 | M02 | Supabase foundation | not started | | |
 | M03 | Sign-in | not started | | |
@@ -34,6 +34,11 @@ Status values: `not started`, `in progress`, `in review` (PR ready, waiting for 
 ## Notes per milestone
 
 (Claude Code adds a `### MNN` section here when it works on a milestone: chosen library versions, what's left, follow-ups, measured numbers like start time on the S7 Edge.)
+
+### M00
+
+- Done: Gradle 9.9.4 wrapper, version catalog, convention plugins, core modules, five tab modules, Navigation 3 shell with floating tab bar, EN/DE strings, adaptive icon, signing/versioning, `ciCheck`. `assembleDebug`, `assembleRelease`, `spotlessCheck`, `detekt`, `lintRelease`, JVM tests pass locally.
+- Not done: Robolectric tests (`TabNavigatorTest`, `StringResourcesTest`, screenshots) could not run in the sandbox because Maven Central returned HTTP 429 (retry-after about 18 h). Goldens are not recorded or reviewed. Versions: see D-11.
 
 ## Planning (done)
 

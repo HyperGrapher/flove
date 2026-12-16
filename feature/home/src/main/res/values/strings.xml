@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="home_coming_soon">Home is coming soon</string>
+  <string name="home_coming_soon_hint">Today\'s questions and your streak will live here.</string>
+</resources>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="app_name" translatable="false">Flove</string>
+  <string name="tab_home">Home</string>
+  <string name="tab_explore">Explore</string>
+  <string name="tab_feed">Feed</string>
+  <string name="tab_memories">Memories</string>
+  <string name="tab_us">Us</string>
+</resources>

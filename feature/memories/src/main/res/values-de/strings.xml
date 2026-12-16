@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="memories_coming_soon">Erinnerungen kommen bald</string>
+  <string name="memories_coming_soon_hint">Hier sammelst du bald eure gemeinsamen Momente.</string>
+</resources>

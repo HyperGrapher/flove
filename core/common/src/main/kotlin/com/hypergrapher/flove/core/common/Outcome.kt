@@ -1,0 +1,43 @@
+package com.hypergrapher.flove.core.common
+
+/** Result of an operation that can fail in a way the UI must show (docs/design/01-architecture.md §6). */
+sealed interface Outcome<out T> {
+    data class Success<out T>(
+        val value: T,
+    ) : Outcome<T>
+
+    data class Failure(
+        val error: FloveError,
+    ) : Outcome<Nothing>
+}
+
+inline fun <T, R> Outcome<T>.map(transform: (T) -> R): Outcome<R> =
+    when (this) {
+        is Outcome.Success -> Outcome.Success(transform(value))
+        is Outcome.Failure -> this
+    }
+
+fun <T> Outcome<T>.getOrNull(): T? = (this as? Outcome.Success)?.value
+
+/** Every error the user can see. Each one gets a string in English and German when it is first shown. */
+sealed interface FloveError {
+    data object Network : FloveError
+
+    data object Unauthorized : FloveError
+
+    data object NotPaired : FloveError
+
+    data object PremiumRequired : FloveError
+
+    data class LimitReached(
+        val kind: String,
+    ) : FloveError
+
+    data class Validation(
+        val field: String,
+    ) : FloveError
+
+    data object Conflict : FloveError
+
+    data object Unknown : FloveError
+}
