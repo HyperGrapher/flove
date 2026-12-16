@@ -28,6 +28,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
@@ -35,6 +36,7 @@ import com.hypergrapher.flove.core.designsystem.Avatar
 import com.hypergrapher.flove.core.designsystem.AvatarPair
 import com.hypergrapher.flove.core.designsystem.AvatarSize
 import com.hypergrapher.flove.core.designsystem.AvatarTone
+import com.hypergrapher.flove.core.designsystem.BrandMark
 import com.hypergrapher.flove.core.designsystem.DateDivider
 import com.hypergrapher.flove.core.designsystem.Dot
 import com.hypergrapher.flove.core.designsystem.DotTone
@@ -61,9 +63,11 @@ import com.hypergrapher.flove.core.designsystem.FloveTheme
 import com.hypergrapher.flove.core.designsystem.FloveToastHost
 import com.hypergrapher.flove.core.designsystem.FloveTopBar
 import com.hypergrapher.flove.core.designsystem.GlassSurface
+import com.hypergrapher.flove.core.designsystem.GoogleGIcon
 import com.hypergrapher.flove.core.designsystem.GradientText
 import com.hypergrapher.flove.core.designsystem.HeartBurst
 import com.hypergrapher.flove.core.designsystem.HeartRating
+import com.hypergrapher.flove.core.designsystem.HeroBackground
 import com.hypergrapher.flove.core.designsystem.IconTile
 import com.hypergrapher.flove.core.designsystem.ImagePlaceholder
 import com.hypergrapher.flove.core.designsystem.ListGroup
@@ -72,6 +76,7 @@ import com.hypergrapher.flove.core.designsystem.Mood
 import com.hypergrapher.flove.core.designsystem.MoodGrid
 import com.hypergrapher.flove.core.designsystem.OptionRow
 import com.hypergrapher.flove.core.designsystem.OtpField
+import com.hypergrapher.flove.core.designsystem.PagerDots
 import com.hypergrapher.flove.core.designsystem.ProgressBar
 import com.hypergrapher.flove.core.designsystem.ProgressRing
 import com.hypergrapher.flove.core.designsystem.SectionHeader
@@ -98,6 +103,7 @@ enum class GallerySection(
     Navigation("Top bar and tab bar"),
     Feedback("Feedback, sheets and empty states"),
     Icons("Icons"),
+    Brand("Brand: mark, hero and pager dots"),
 }
 
 /** Every component in every state. Reachable from the "Flove Gallery" launcher icon in debug builds. */
@@ -137,6 +143,7 @@ fun GallerySectionContent(
             GallerySection.Navigation -> Navigation()
             GallerySection.Feedback -> Feedback()
             GallerySection.Icons -> Icons()
+            GallerySection.Brand -> Brand()
         }
     }
 }
@@ -485,4 +492,27 @@ private fun TokenFlowRow(content: @Composable () -> Unit) {
         horizontalArrangement = Arrangement.spacedBy(FloveTheme.spacing.s2),
         verticalArrangement = Arrangement.spacedBy(FloveTheme.spacing.s2),
     ) { content() }
+}
+
+@Composable
+private fun Brand() {
+    HeroBackground(Modifier.fillMaxWidth().height(260.dp).clip(RoundedCornerShape(FloveTheme.radii.xl))) {
+        Column(
+            Modifier.fillMaxWidth().padding(FloveTheme.spacing.s5),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(FloveTheme.spacing.s5),
+        ) {
+            BrandMark()
+            PagerDots(count = 3, selected = 1)
+        }
+    }
+    Row(horizontalArrangement = Arrangement.spacedBy(FloveTheme.spacing.s3), verticalAlignment = Alignment.CenterVertically) {
+        FloveButton(
+            "Continue with Google",
+            onClick = {},
+            variant = FloveButtonVariant.Light,
+            leadingIcon = GoogleGIcon,
+            leadingIconTint = Color.Unspecified,
+        )
+    }
 }

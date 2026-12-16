@@ -79,6 +79,8 @@ fun FloveButton(
     leadingIcon: ImageVector? = null,
     loading: Boolean = false,
     enabled: Boolean = true,
+    /** Null tints the icon like the label; [Color.Unspecified] keeps the icon's own colours (brand logos). */
+    leadingIconTint: Color? = null,
 ) {
     val look = buttonLook(variant)
     val shape = CircleShape
@@ -110,7 +112,13 @@ fun FloveButton(
             horizontalArrangement = Arrangement.spacedBy(FloveTheme.spacing.s2, Alignment.CenterHorizontally),
         ) {
             if (leadingIcon != null) {
-                Icon(leadingIcon, contentDescription = null, modifier = Modifier.size(size.icon), tint = look.content)
+                Icon(
+                    leadingIcon,
+                    contentDescription = null,
+                    modifier = Modifier.size(size.icon),
+                    tint =
+                        leadingIconTint ?: look.content,
+                )
             }
             Text(text, style = labelStyle, color = look.content, maxLines = 2)
         }
