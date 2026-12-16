@@ -139,3 +139,23 @@ Decision: the APK on each PR is a release build, which does not contain `debugIm
 Why: Burak installs the CI APK and wants to look at the gallery.
 
 (D-25 addendum) CLI 3.x also asks for confirmation before changing a project whose database is labelled "production" and refuses in CI without a terminal, so the deploy step passes `--yes`. This is the flove project Burak set up for CI deploys (D-31); migrations are additive and forward-only.
+
+### D-33: Branch name `m03-auth` (M03, 2026-12-16)
+Decision: the milestone file names the branch `m03-auth`, so that is used, not `m03-sign-in`. PR title stays `M03: Sign-in`.
+Why: CLAUDE.md says branch names are in each milestone file.
+
+### D-34: Password recovery stays on the auth flow until the new password is saved (M03, 2026-12-16)
+Decision: a correct recovery code signs the user in, which would send the app to the signed-in screen. `AuthRepository.passwordResetInProgress` is set before the code is verified; while it is true, routing treats a signed-in user as signed-out (the auth flow and its back stack stay), and the flow shows NewPassword. Leaving NewPassword signs out again.
+Why: otherwise the user would be signed in without having chosen a password, and the screen would vanish.
+
+### D-35: Google sign-in is optional at build time (M03, 2026-12-16)
+Decision: `GOOGLE_WEB_CLIENT_ID` is a build value like the Supabase keys. If it is empty the Google button is shown disabled with an explanation; nothing else changes. Credential Manager (`androidx.credentials` 1.6.0 and `googleid` 1.2.1) are the only new dependencies, both required by the design.
+Why: CLAUDE.md says missing secrets must not break the build or the app.
+
+### D-36: Existing-email sign-up and unconfirmed email (M03, 2026-12-16)
+Decision: Supabase returns a user without identities (no error) when an email is already registered; the data source turns that into `EmailInUse`. Signing in with an unconfirmed email resends the code and opens the code screen. Extra `FLOVE:` codes for these cases exist so fakes and tests can raise them.
+Why: avoids a silent dead end after "Create account".
+
+### D-37: Placeholder after sign-in replaces the M02 placeholder (M03, 2026-12-16)
+Decision: signed-in users see "Onboarding comes next" with a sign-out button until M04; `MainTabs` stays in the app but is not shown. The "Sign-in comes next" screen, its strings and screenshots are removed.
+Why: M04 adds onboarding and pairing; the five tabs are only for paired users.
