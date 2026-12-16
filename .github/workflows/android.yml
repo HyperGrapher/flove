@@ -29,6 +29,8 @@ jobs:
       ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
       ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
       APP_VERSION_NAME: ${{ inputs.version_name }}
+      # Dev APKs include the component gallery (second launcher icon "Flove Gallery"). Remove before the Play build (M22).
+      FLOVE_DEV_TOOLS: "true"
       # Public client values, read by the Gradle build into BuildConfig. Missing values build an app
       # that shows "backend not configured" instead of failing.
       FLOVE_SUPABASE_URL: ${{ secrets.SUPABASE_URL }}

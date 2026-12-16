@@ -1,0 +1,77 @@
+package com.hypergrapher.flove.core.network
+
+import com.hypergrapher.flove.core.common.FloveError
+import com.hypergrapher.flove.core.common.Outcome
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
+import org.junit.Test
+import java.io.IOException
+import java.net.UnknownHostException
+
+class FloveErrorsTest {
+    @Test
+    fun everyServerCodeMapsToItsError() {
+        val cases =
+            mapOf(
+                "FLOVE:NOT_PAIRED" to FloveError.NotPaired,
+                "FLOVE:NOT_MEMBER" to FloveError.NotPaired,
+                "FLOVE:PREMIUM_REQUIRED" to FloveError.PremiumRequired,
+                "FLOVE:LIMIT_REACHED:appreciations" to FloveError.LimitReached("appreciations"),
+                "FLOVE:INVALID:body" to FloveError.Validation("body"),
+                "FLOVE:CONFLICT" to FloveError.Conflict,
+                "FLOVE:NOT_FOUND" to FloveError.NotFound,
+                "FLOVE:FORBIDDEN" to FloveError.Forbidden,
+                "FLOVE:SOMETHING_NEW" to FloveError.Unknown,
+            )
+        cases.forEach { (message, expected) -> assertEquals(message, expected, floveErrorFromMessage(message)) }
+    }
+
+    @Test
+    fun codeIsFoundInsideALongerMessage() {
+        assertEquals(
+            FloveError.LimitReached("letters"),
+            floveErrorFromMessage("""{"message":"FLOVE:LIMIT_REACHED:letters","code":"P0001"}"""),
+        )
+    }
+
+    @Test
+    fun plainMessagesAreNotFloveErrors() {
+        assertNull(floveErrorFromMessage("duplicate key value violates unique constraint"))
+        assertNull(floveErrorFromMessage(null))
+    }
+
+    @Test
+    fun networkProblemsMapToNetwork() {
+        assertEquals(FloveError.Network, IOException("reset").toFloveError())
+        assertEquals(FloveError.Network, UnknownHostException("x").toFloveError())
+        assertEquals(FloveError.Network, IllegalStateException("wrapped", IOException("reset")).toFloveError())
+    }
+
+    @Test
+    fun anythingElseIsUnknown() {
+        assertEquals(FloveError.Unknown, IllegalArgumentException("boom").toFloveError())
+    }
+
+    @Test
+    fun floveCodeBeatsTheExceptionType() {
+        assertEquals(FloveError.PremiumRequired, IOException("FLOVE:PREMIUM_REQUIRED").toFloveError())
+    }
+
+    @Test
+    fun runCatchingFloveWrapsResults() =
+        runTest {
+            assertEquals(Outcome.Success(3), runCatchingFlove { 1 + 2 })
+            assertEquals(Outcome.Failure(FloveError.Network), runCatchingFlove { throw IOException("offline") })
+        }
+
+    @Test
+    fun cancellationIsNeverSwallowed() =
+        runTest {
+            assertThrows(CancellationException::class.java) {
+                kotlinx.coroutines.runBlocking { runCatchingFlove { throw CancellationException("stop") } }
+            }
+        }
+}

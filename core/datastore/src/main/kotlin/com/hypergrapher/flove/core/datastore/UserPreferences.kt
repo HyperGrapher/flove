@@ -1,0 +1,70 @@
+package com.hypergrapher.flove.core.datastore
+
+import android.content.Context
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.preferencesDataStore
+import dagger.Module
+import dagger.Provides
+import dagger.hilt.InstallIn
+import dagger.hilt.android.qualifiers.ApplicationContext
+import dagger.hilt.components.SingletonComponent
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
+import javax.inject.Singleton
+
+/** Small local settings. Per-user values are removed by [clearUserData] on sign-out. */
+interface UserPreferences {
+    /** The app version code the user last saw ("what's new" later). */
+    val lastSeenVersionCode: Flow<Int>
+
+    suspend fun setLastSeenVersionCode(code: Int)
+
+    /** The welcome pager was shown; it must not restart from slide 1 after a sign-out (architecture §5). */
+    val introSeen: Flow<Boolean>
+
+    suspend fun setIntroSeen(seen: Boolean)
+
+    /** Removes everything that belongs to the signed-in user, keeps device-level flags like [introSeen]. */
+    suspend fun clearUserData()
+}
+
+internal object PreferenceKeys {
+    val lastSeenVersionCode = intPreferencesKey("last_seen_version_code")
+    val introSeen = booleanPreferencesKey("intro_seen")
+}
+
+class DataStoreUserPreferences(
+    private val store: DataStore<Preferences>,
+) : UserPreferences {
+    override val lastSeenVersionCode: Flow<Int> = store.data.map { it[PreferenceKeys.lastSeenVersionCode] ?: 0 }
+
+    override suspend fun setLastSeenVersionCode(code: Int) {
+        store.edit { it[PreferenceKeys.lastSeenVersionCode] = code }
+    }
+
+    override val introSeen: Flow<Boolean> = store.data.map { it[PreferenceKeys.introSeen] ?: false }
+
+    override suspend fun setIntroSeen(seen: Boolean) {
+        store.edit { it[PreferenceKeys.introSeen] = seen }
+    }
+
+    override suspend fun clearUserData() {
+        store.edit { it.remove(PreferenceKeys.lastSeenVersionCode) }
+    }
+}
+
+private val Context.floveDataStore: DataStore<Preferences> by preferencesDataStore(name = "flove_prefs")
+
+@Module
+@InstallIn(SingletonComponent::class)
+object DataStoreModule {
+    @Provides
+    @Singleton
+    fun provideUserPreferences(
+        @ApplicationContext context: Context,
+    ): UserPreferences = DataStoreUserPreferences(context.floveDataStore)
+}

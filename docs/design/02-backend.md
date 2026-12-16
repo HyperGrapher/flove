@@ -33,7 +33,7 @@ The free tier pauses a project after 7 days without traffic. Daily use by two te
 
 ## 2. Conventions
 
-- Schemas: `public` (tables exposed to the API, all with RLS), `private` (helper functions and internal tables, **not** exposed), `content` is not used; catalog tables live in `public` with read-only policies.
+- Schemas: `public` (tables exposed to the API, all with RLS), `private` (helper functions and internal tables, **not** exposed; `authenticated` has `USAGE` and `EXECUTE` on the helpers only so policies can call them, see D-26), `content` is not used; catalog tables live in `public` with read-only policies.
 - Every table: `id uuid primary key default gen_random_uuid()` (unless a natural key fits), `created_at timestamptz not null default now()`, and `couple_id uuid not null references couples(id) on delete cascade` for couple data.
 - **RLS is enabled on every table in `public`**, in the same migration that creates it. A pgTAP test asserts that (`tests/database/000_rls_enabled.test.sql` checks `pg_class.relrowsecurity` for all public tables).
 - Functions that bypass RLS are `security definer`, `set search_path = ''`, fully qualify every name, check `auth.uid()` first, and are `revoke execute ... from public, anon` then `grant execute ... to authenticated`.

@@ -1,0 +1,75 @@
+package com.hypergrapher.flove.core.data
+
+import android.content.Context
+import androidx.test.core.app.ApplicationProvider
+import com.hypergrapher.flove.core.database.FloveDatabase
+import com.hypergrapher.flove.core.model.Couple
+import com.hypergrapher.flove.core.model.CoupleSnapshot
+import com.hypergrapher.flove.core.model.PremiumSource
+import com.hypergrapher.flove.core.model.Profile
+import com.hypergrapher.flove.core.model.SessionState
+import com.hypergrapher.flove.core.testing.FakeAuthDataSource
+import com.hypergrapher.flove.core.testing.FakeCoupleDataSource
+import com.hypergrapher.flove.core.testing.FakeFeedDataSource
+import com.hypergrapher.flove.core.testing.FakeProfileDataSource
+import com.hypergrapher.flove.core.testing.FakeRealtimeDataSource
+import com.hypergrapher.flove.core.testing.inMemoryFloveDatabase
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.MutableStateFlow
+import java.time.LocalDate
+
+class FakeLocalCache(
+    private val database: FloveDatabase,
+) : LocalCache {
+    var clearCalls = 0
+
+    override suspend fun clear() {
+        clearCalls++
+        database.wipe()
+    }
+}
+
+class FakeForeground(
+    initial: Boolean = true,
+) : ForegroundState {
+    val state = MutableStateFlow(initial)
+    override val isForeground = state
+}
+
+val ME = Profile(id = "me", displayName = "Ada")
+val PARTNER = Profile(id = "partner", displayName = "Deniz")
+val COUPLE =
+    CoupleSnapshot(
+        Couple("couple1", "Europe/Berlin", 0, LocalDate.of(2024, 5, 1), true, PremiumSource.None, null),
+        partnerId = "partner",
+    )
+
+/** Everything a data-layer test needs, wired with fakes and an in-memory Room. */
+class DataTestEnv(
+    scope: CoroutineScope,
+    signedIn: Boolean = true,
+) {
+    val context: Context = ApplicationProvider.getApplicationContext()
+    val db = inMemoryFloveDatabase(context)
+    val auth = FakeAuthDataSource(if (signedIn) SessionState.SignedIn(ME.id) else SessionState.SignedOut)
+    val profileSource =
+        FakeProfileDataSource().apply {
+            profiles[ME.id] = ME
+            profiles[PARTNER.id] = PARTNER
+        }
+    val coupleSource = FakeCoupleDataSource()
+    val feedSource = FakeFeedDataSource()
+    val realtimeSource = FakeRealtimeDataSource()
+    val cache = FakeLocalCache(db)
+    val foreground = FakeForeground()
+
+    val session = SessionRepository(auth, cache, scope)
+    val couples = CoupleRepository(session, db.coupleDao(), db.profileDao(), coupleSource, profileSource)
+    val profiles = ProfileRepository(session, couples, db.profileDao(), profileSource)
+    val feed = FeedRepository(db.feedEventDao(), feedSource)
+    val dispatcher = SyncDispatcher(emptyMap(), couples, feed)
+
+    fun close() {
+        db.close()
+    }
+}

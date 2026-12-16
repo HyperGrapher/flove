@@ -12,3 +12,10 @@ object FixedClock : Clock {
 
     override fun now(): Instant = instant
 }
+
+/** A clock tests can move forward. */
+class TestClock(
+    var current: Instant = FixedClock.instant,
+) : Clock {
+    override fun now(): Instant = current
+}

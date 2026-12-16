@@ -39,5 +39,9 @@ sealed interface FloveError {
 
     data object Conflict : FloveError
 
+    data object NotFound : FloveError
+
+    data object Forbidden : FloveError
+
     data object Unknown : FloveError
 }
