@@ -1,0 +1,68 @@
+package com.hypergrapher.flove.feature.devtools
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import com.hypergrapher.flove.core.designsystem.FloveTheme
+import com.hypergrapher.flove.core.testing.FloveDevice
+import com.hypergrapher.flove.core.testing.FloveLocale
+import com.hypergrapher.flove.core.testing.captureScreen
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [35])
+class GalleryScreenshotTest {
+    @get:Rule
+    val composeRule = createComposeRule()
+
+    private fun capture(
+        section: GallerySection,
+        device: FloveDevice,
+        locale: FloveLocale,
+    ) = composeRule.captureScreen("Gallery_${section.name}", device, locale) {
+        Page { GallerySectionContent(section) }
+    }
+
+    @Composable
+    private fun Page(content: @Composable () -> Unit) {
+        Box(Modifier.background(FloveTheme.colors.bg)) { content() }
+    }
+
+    @Test fun foundations_modern_en() = capture(GallerySection.Foundations, FloveDevice.TallModern, FloveLocale.En)
+
+    @Test fun buttons_modern_en() = capture(GallerySection.Buttons, FloveDevice.TallModern, FloveLocale.En)
+
+    @Test fun cardsAndPills_modern_en() = capture(GallerySection.CardsAndPills, FloveDevice.TallModern, FloveLocale.En)
+
+    @Test fun people_modern_en() = capture(GallerySection.People, FloveDevice.TallModern, FloveLocale.En)
+
+    @Test fun inputs_modern_en() = capture(GallerySection.Inputs, FloveDevice.TallModern, FloveLocale.En)
+
+    @Test fun selection_modern_en() = capture(GallerySection.Selection, FloveDevice.TallModern, FloveLocale.En)
+
+    @Test fun moods_modern_en() = capture(GallerySection.Moods, FloveDevice.TallModern, FloveLocale.En)
+
+    @Test fun lists_modern_en() = capture(GallerySection.Lists, FloveDevice.TallModern, FloveLocale.En)
+
+    @Test fun navigation_modern_en() = capture(GallerySection.Navigation, FloveDevice.TallModern, FloveLocale.En)
+
+    @Test fun feedback_modern_en() = capture(GallerySection.Feedback, FloveDevice.TallModern, FloveLocale.En)
+
+    @Test fun icons_modern_en() = capture(GallerySection.Icons, FloveDevice.TallModern, FloveLocale.En)
+
+    @Test fun buttons_small_de() = capture(GallerySection.Buttons, FloveDevice.TallSmall, FloveLocale.De)
+
+    @Test fun inputs_small_de() = capture(GallerySection.Inputs, FloveDevice.TallSmall, FloveLocale.De)
+
+    @Test fun moods_small_de() = capture(GallerySection.Moods, FloveDevice.TallSmall, FloveLocale.De)
+
+    @Test fun navigation_small_de() = capture(GallerySection.Navigation, FloveDevice.TallSmall, FloveLocale.De)
+}

@@ -34,6 +34,15 @@ data class FloveColors(
     val amber: Color = Color(0xFFFBBF24),
     val sky: Color = Color(0xFF60A5FA),
     val error: Color = Color(0xFFF87171),
+    val errorSoft: Color = Color(0xFFF87171).copy(alpha = 0.14f),
+    /** Hairline white used for subtle fills (ghost buttons, icon buttons): white at 8%. */
+    val fillSoft: Color = Color.White.copy(alpha = 0.08f),
+    val fillFaint: Color = Color.White.copy(alpha = 0.06f),
+    /** Text on gradient and accent fills. */
+    val onAccent: Color = Color.White,
+    /** Light rose and violet used for text on the soft button fills. */
+    val roseText: Color = Color(0xFFFFB3CC),
+    val violetText: Color = Color(0xFFD6C8FF),
 )
 
 val LocalFloveColors = staticCompositionLocalOf { FloveColors() }

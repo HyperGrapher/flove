@@ -77,3 +77,31 @@ Why: Maven coordinates are immutable, so the artifacts are identical; this unblo
 ### D-17: Tab labels shrink to fit (M00, 2026-12-16)
 Decision: `FloveTabBar` labels use `BasicText` with `autoSize` (down to 8 sp) instead of ellipsis.
 Why: the `small_de` screenshot showed "Erinnerungen" cut to "Erinnerung…" at 360 dp.
+
+### D-18: Tokens stay in the base package; ActivityType styling is extension properties (M01, 2026-12-16)
+Decision: tokens live in `com.hypergrapher.flove.core.designsystem` (no `theme/` sub-package), so M00 imports keep working. `ActivityType` stays in `core:model` (pure JVM, used by NavKeys and data); `core:designsystem` adds `ActivityType.color` and `ActivityType.icon` extension properties instead of moving the enum.
+Why: `core:model` must not depend on Compose; the plan's "move the enum" would break that.
+
+### D-19: GlassSurface has no real backdrop blur (M01, 2026-12-16)
+Decision: Compose cannot blur what is drawn behind a composable (`Modifier.blur` blurs the content itself). `GlassSurface`, the top bar and the tab bar use a translucent `surface` (92% on API 26 to 30, 78% on API 31+) with the white 12% border on all versions. The API is the same everywhere.
+Why: a real backdrop blur needs capturing the background layer, which is costly and fragile on a Galaxy S7 Edge class device. Revisit in M18 if the look needs it.
+
+### D-20: Plus Jakarta Sans as static instances made with fontTools (M01, 2026-12-16)
+Decision: `google/fonts` only ships the variable font `PlusJakartaSans[wght].ttf`. I cut the five weights (400, 500, 600, 700, 800) into static TTFs with `fontTools.varLib.instancer` and bundled them as `res/font/plus_jakarta_sans_<weight>.ttf`. The OFL text is in `core/designsystem/LICENSES/` (a `.txt` cannot sit in `res/font`).
+Why: static instances behave the same on API 26 and avoid variation-font quirks. German umlauts, ß and the Turkish letters render (see the Foundations gallery image).
+
+### D-21: Violet button follows the mockup, not the table (M01, 2026-12-16)
+Decision: `FloveButtonVariant.Violet` is violet 16% fill, violet border and light violet text (`.btn-violet` in `flove.css`), not a solid `violet` fill as the design table says. Soft likewise uses the mockup's light rose text. Added tokens `roseText`, `violetText`, `errorSoft`, `fillSoft`, `fillFaint`, `onAccent`, `roseIcon`.
+Why: the mockups are the visual reference; a solid violet button fights with the rose primary.
+
+### D-22: Token guard is a Gradle task (M01, 2026-12-16)
+Decision: `designTokenCheck` (root `build.gradle.kts`, part of `ciCheck`) scans `feature/*/src/main` for `Color(0x`, `FontWeight(` and `.dp`/`.sp` literals other than 0, 1, 2 dp. A line with `// token-exception: reason` is skipped. `feature/devtools` is exempt.
+Why: the simplest rule that needs no detekt plugin; plan task 8 allows it.
+
+### D-23: Debug gallery is a second launcher icon, English-only (M01, 2026-12-16)
+Decision: `feature/devtools` is a library the app pulls in with `debugImplementation`. Its `GalleryActivity` has its own launcher icon "Flove Gallery", so a debug APK shows it without code in `app`. Its demo texts are plain English strings (not in `strings.xml`) because it is never in a release build. Gallery screenshots use tall devices (`TallModern`, `TallSmall` in `core:testing`) so each section fits one image.
+Why: avoids a debug-only source set and navigation hook in `app`; DevTools proper comes in M06.
+
+### D-24: Lucide icons come from the `lucide-static` npm tarball (M01, 2026-12-16)
+Decision: `tools/icons/svg_to_imagevector.py` turns the SVGs used by the mockups into `FloveIcons.kt` (about 100 icons). Raw GitHub downloads were flaky in the sandbox, so I took the SVGs from the `lucide-static` package. Newer Lucide renamed a few icons, so names follow the package (for example `more-vertical` stays as an alias file). `HeartFilled` is hand-made from the same path.
+Why: one reproducible source; the ISC licence text is in `core/designsystem/LICENSES/lucide.txt`.

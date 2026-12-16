@@ -1,0 +1,132 @@
+package com.hypergrapher.flove.core.designsystem
+
+import android.os.Build
+import android.provider.Settings
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.interaction.InteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.composed
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.delay
+
+private const val PRESSED_SCALE = 0.97f
+private const val GLOW_ALPHA = 0.55f
+private const val APPEAR_SLIDE_DP = 8
+private const val FLOAT_DISTANCE_DP = 6
+private const val FLOAT_MILLIS = 2500
+
+/** True unless the system "remove animations" setting (animator duration scale 0) is on. */
+@Composable
+fun rememberAnimationsEnabled(): Boolean {
+    val resolver = LocalContext.current.contentResolver
+    return remember(resolver) {
+        Settings.Global.getFloat(resolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) != 0f
+    }
+}
+
+/** Scales the element down a little while it is pressed (120 ms). */
+fun Modifier.pressScale(
+    interactionSource: InteractionSource,
+    pressedScale: Float = PRESSED_SCALE,
+): Modifier =
+    composed {
+        val pressed by interactionSource.collectIsPressedAsState()
+        val animate = rememberAnimationsEnabled()
+        val scale by animateFloatAsState(
+            targetValue = if (pressed) pressedScale else 1f,
+            animationSpec = tween(if (animate) FloveMotion.FAST else 0),
+            label = "pressScale",
+        )
+        graphicsLayer {
+            scaleX = scale
+            scaleY = scale
+        }
+    }
+
+/**
+ * Soft coloured glow instead of a hard shadow (§2). API 28+ tints the platform shadow; API 26 to 27 draw a
+ * radial fade behind the element.
+ */
+fun Modifier.floveGlow(
+    color: Color,
+    shape: Shape,
+    radius: Dp = 30.dp,
+    alpha: Float = GLOW_ALPHA,
+): Modifier =
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+        shadow(
+            radius / 2,
+            shape,
+            clip = false,
+            ambientColor = color.copy(alpha = alpha / 2),
+            spotColor = color.copy(alpha = alpha),
+        )
+    } else {
+        drawBehind {
+            val r = size.maxDimension / 2 + radius.toPx() / 2
+            drawCircle(
+                brush = Brush.radialGradient(listOf(color.copy(alpha = alpha / 2), Color.Transparent), radius = r),
+                radius = r,
+                center = Offset(size.width / 2, size.height / 2 + radius.toPx() / 4),
+            )
+        }
+    }
+
+/** Fades and slides content up by 8 dp, 40 ms later for each of the first six items. */
+fun Modifier.staggeredAppear(index: Int): Modifier =
+    composed {
+        val animate = rememberAnimationsEnabled()
+        var shown by remember { mutableStateOf(!animate) }
+        LaunchedEffect(Unit) {
+            if (animate) {
+                delay(index.coerceAtMost(FloveMotion.STAGGER_ITEMS) * FloveMotion.STAGGER.toLong())
+                shown = true
+            }
+        }
+        val progress by animateFloatAsState(
+            targetValue = if (shown) 1f else 0f,
+            animationSpec = tween(FloveMotion.MEDIUM, easing = FloveMotion.standard),
+            label = "appear",
+        )
+        graphicsLayer {
+            alpha = progress
+            translationY = (1f - progress) * APPEAR_SLIDE_DP.dp.toPx()
+        }
+    }
+
+/** Gentle 5 s up-and-down loop for hero art; stands still while off screen or with animations off. */
+fun Modifier.floaty(): Modifier =
+    composed {
+        val animate = rememberAnimationsEnabled()
+        var visible by remember { mutableStateOf(false) }
+        val transition = rememberInfiniteTransition(label = "floaty")
+        val offset by transition.animateFloat(
+            initialValue = 0f,
+            targetValue = if (animate && visible) 1f else 0f,
+            animationSpec = infiniteRepeatable(tween(FLOAT_MILLIS, easing = FloveMotion.standard), RepeatMode.Reverse),
+            label = "floatyOffset",
+        )
+        onGloballyPositioned { visible = true }.graphicsLayer { translationY = -offset * FLOAT_DISTANCE_DP.dp.toPx() }
+    }

@@ -10,6 +10,12 @@ enum class FloveDevice(
 
     /** A typical 2024+ phone. */
     Modern("modern", "w411dp-h891dp-xxhdpi"),
+
+    /** Modern width, very tall: component gallery sections that do not fit one screen. */
+    TallModern("modern", "w411dp-h1800dp-xxhdpi"),
+
+    /** S7 Edge width (compact), very tall, at a lower density to keep the PNG small. */
+    TallSmall("small", "w360dp-h1800dp-xxhdpi"),
 }
 
 enum class FloveLocale(

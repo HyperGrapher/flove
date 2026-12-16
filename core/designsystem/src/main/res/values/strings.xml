@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Moods -->
+    <string name="mood_happy">Happy</string>
+    <string name="mood_sad">Sad</string>
+    <string name="mood_stressed">Stressed</string>
+    <string name="mood_tired">Tired</string>
+    <string name="mood_excited">Excited</string>
+    <string name="mood_calm">Calm</string>
+    <string name="mood_anxious">Anxious</string>
+    <string name="mood_loved">Loved</string>
+    <string name="mood_miss_you">Miss you</string>
+    <string name="mood_cant_sleep">Can\'t sleep</string>
+    <string name="mood_bad_day">Bad day</string>
+    <string name="mood_need_boost">Need a boost</string>
+    <!-- Day rating -->
+    <string name="rating_1">Rough day</string>
+    <string name="rating_2">Meh</string>
+    <string name="rating_3">Okay</string>
+    <string name="rating_4">Good day</string>
+    <string name="rating_5">A great day</string>
+    <string name="rating_heart">Heart %1$d of 5</string>
+    <!-- Common actions -->
+    <string name="action_continue">Continue</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_save">Save</string>
+    <string name="action_retry">Retry</string>
+    <string name="action_not_now">Not now</string>
+    <string name="action_see_all">See all</string>
+    <!-- Loading and errors -->
+    <string name="loading">Loading…</string>
+    <string name="error_network">Can\'t reach Flove. Check your connection and try again.</string>
+    <string name="error_generic">Something went wrong. Please try again.</string>
+    <string name="offline">You\'re offline</string>
+    <!-- Content descriptions -->
+    <string name="cd_back">Back</string>
+    <string name="cd_close">Close</string>
+    <string name="cd_more">More options</string>
+    <string name="cd_show_password">Show password</string>
+    <string name="cd_hide_password">Hide password</string>
+    <string name="cd_unread">New</string>
+    <string name="cd_online">Online</string>
+    <string name="cd_sheet_handle">Drag handle</string>
+    <string name="char_counter">%1$d / %2$d</string>
+    <string name="otp_box">Code digit %1$d of %2$d</string>
+</resources>

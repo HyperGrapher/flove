@@ -26,11 +26,11 @@ fun MainShell(
 ) {
     val tabs =
         listOf(
-            FloveTabItem(FloveIcons.Home, stringResource(R.string.tab_home)),
-            FloveTabItem(FloveIcons.Explore, stringResource(R.string.tab_explore)),
-            FloveTabItem(FloveIcons.Feed, stringResource(R.string.tab_feed)),
-            FloveTabItem(FloveIcons.Memories, stringResource(R.string.tab_memories)),
-            FloveTabItem(FloveIcons.Us, stringResource(R.string.tab_us)),
+            FloveTabItem(FloveIcons.House, stringResource(R.string.tab_home)),
+            FloveTabItem(FloveIcons.Compass, stringResource(R.string.tab_explore)),
+            FloveTabItem(FloveIcons.Activity, stringResource(R.string.tab_feed)),
+            FloveTabItem(FloveIcons.Images, stringResource(R.string.tab_memories)),
+            FloveTabItem(FloveIcons.HeartHandshake, stringResource(R.string.tab_us)),
         )
     Box(modifier = modifier.fillMaxSize().background(FloveTheme.colors.bg)) {
         content()

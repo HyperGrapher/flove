@@ -88,6 +88,8 @@ dependencies {
     implementation(project(":feature:feed"))
     implementation(project(":feature:memories"))
     implementation(project(":feature:us"))
+    // Debug builds get a second launcher icon with the component gallery.
+    debugImplementation(project(":feature:devtools"))
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)

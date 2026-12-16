@@ -2,6 +2,7 @@ package com.hypergrapher.flove.core.designsystem
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,6 +12,7 @@ import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
@@ -36,6 +38,8 @@ import androidx.compose.ui.unit.sp
 data class FloveTabItem(
     val icon: ImageVector,
     val label: String,
+    /** Shown as a rose badge when above zero (the Feed tab's "Needs you" count). */
+    val badgeCount: Int = 0,
 )
 
 object FloveTabBarDefaults {
@@ -133,6 +137,12 @@ private fun TabButton(
                     .background(
                         if (selected) colors.roseSoft else Color.Transparent,
                         RoundedCornerShape(indicatorHeight / 2),
+                    ).then(
+                        if (selected) {
+                            Modifier.border(1.dp, colors.roseLine, RoundedCornerShape(indicatorHeight / 2))
+                        } else {
+                            Modifier
+                        },
                     ),
             contentAlignment = Alignment.Center,
         ) {
@@ -142,6 +152,12 @@ private fun TabButton(
                 modifier = Modifier.size(FloveTabBarDefaults.Icon),
                 tint = if (selected) colors.roseIcon else colors.text3,
             )
+            if (item.badgeCount > 0) {
+                FloveBadge(
+                    count = item.badgeCount,
+                    modifier = Modifier.align(Alignment.TopEnd).offset(x = 14.dp, y = (-6).dp),
+                )
+            }
         }
         // Long labels (German "Erinnerungen") shrink to fit one line instead of being cut off.
         BasicText(
