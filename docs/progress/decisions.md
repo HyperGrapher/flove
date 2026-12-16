@@ -70,6 +70,10 @@ Why: `AppCompatDelegate.setApplicationLocales` (language switch in M16) only wor
 Decision: `StringResourcesTest` lives in `core:testing`; the `stringResourcesCheck` task runs it and `ciCheck` includes it through `core:testing:testDebugUnitTest`. Its inputs are every module's `strings.xml`, so Gradle reruns it when strings change.
 Why: no extra module needed.
 
-### D-16: Screenshot goldens not recorded in the sandbox (M00, 2026-12-16)
-Decision: the Roborazzi tests and `app/screenshots/` goldens are written but the goldens were not recorded locally.
-Why: Maven Central (`repo.maven.apache.org`) answered every request with HTTP 429 and `retry-after` of about 18 hours, so Robolectric's artifacts (`nativeruntime-dist-compat`, `kotlinx-serialization-json-jvm` 1.7.3 pulled by Robolectric) could not be downloaded. Everything else (assemble, lint, detekt, Spotless, JVM tests) passed. Goldens must be recorded in a session where Maven Central works, then reviewed.
+### D-16: Maven Central mirror used locally in the sandbox (M00, 2026-12-16)
+Decision: Maven Central rate-limited the sandbox (HTTP 429, `retry-after` about 18 h), so locally I resolved through Google's mirror `maven-central.storage.googleapis.com/maven2` with an init script in `~/.gradle/init.d` (not in the repo). The project's repositories are unchanged and CI uses Maven Central. Burak agreed to the mirror.
+Why: Maven coordinates are immutable, so the artifacts are identical; this unblocked Robolectric and recording the goldens.
+
+### D-17: Tab labels shrink to fit (M00, 2026-12-16)
+Decision: `FloveTabBar` labels use `BasicText` with `autoSize` (down to 8 sp) instead of ellipsis.
+Why: the `small_de` screenshot showed "Erinnerungen" cut to "Erinnerung…" at 360 dp.

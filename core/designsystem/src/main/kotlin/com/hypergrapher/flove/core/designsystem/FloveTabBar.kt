@@ -15,9 +15,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Alignment
@@ -27,9 +28,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 
 @Immutable
 data class FloveTabItem(
@@ -41,6 +42,7 @@ object FloveTabBarDefaults {
     val Height: Dp = 68.dp
     val SideInset: Dp = 12.dp
     val BottomOffset: Dp = 18.dp
+    internal val MinLabelSize = 8.sp
     private val Radius: Dp = 26.dp
     private val IconSize: Dp = 22.dp
     private val IndicatorWidth: Dp = 44.dp
@@ -141,14 +143,22 @@ private fun TabButton(
                 tint = if (selected) colors.roseIcon else colors.text3,
             )
         }
-        Text(
+        // Long labels (German "Erinnerungen") shrink to fit one line instead of being cut off.
+        BasicText(
             text = item.label,
             modifier = Modifier.padding(top = 2.dp, start = 2.dp, end = 2.dp),
-            style = FloveTheme.type.tabLabel,
-            color = if (selected) colors.text else colors.text3,
+            style =
+                FloveTheme.type.tabLabel.copy(
+                    color = if (selected) colors.text else colors.text3,
+                    textAlign = TextAlign.Center,
+                ),
             maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            textAlign = TextAlign.Center,
+            autoSize =
+                TextAutoSize.StepBased(
+                    minFontSize = FloveTabBarDefaults.MinLabelSize,
+                    maxFontSize = FloveTheme.type.tabLabel.fontSize,
+                    stepSize = 0.25.sp,
+                ),
         )
     }
 }
