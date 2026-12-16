@@ -1,0 +1,104 @@
+name: supabase
+
+# Tests the database (pgTAP) and Edge Functions on a local Supabase in Docker, then deploys
+# migrations and functions to the shared flove-dev project.
+# - Pull requests from this repo deploy to flove-dev too, so the PR's dev APK has the backend it needs.
+#   Rule: once a migration file has been deployed, never edit it; add a new migration instead.
+# - Skipped until supabase/config.toml exists (M02). Deploy is skipped until the secrets exist.
+on:
+  pull_request:
+    branches: [master]
+    paths: ['supabase/**', 'content/**', 'tools/content/**', '.github/workflows/supabase.yml']
+  push:
+    branches: [master]
+    paths: ['supabase/**', 'content/**', 'tools/content/**', '.github/workflows/supabase.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      has_supabase: ${{ steps.check.outputs.has_supabase }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: check
+        run: |
+          if [ -f supabase/config.toml ]; then echo "has_supabase=true" >> "$GITHUB_OUTPUT"; else echo "has_supabase=false" >> "$GITHUB_OUTPUT"; echo "No supabase/config.toml yet: nothing to test."; fi
+      - uses: supabase/setup-cli@v1
+        if: steps.check.outputs.has_supabase == 'true'
+        with:
+          version: latest
+      - name: Content compiles to the committed migration (from M06)
+        if: steps.check.outputs.has_supabase == 'true' && hashFiles('tools/content/build_content.py') != ''
+        run: python3 tools/content/build_content.py --check
+      - name: Start local Supabase and apply migrations
+        if: steps.check.outputs.has_supabase == 'true'
+        run: |
+          supabase start
+          supabase db reset
+      - name: Database tests (pgTAP)
+        if: steps.check.outputs.has_supabase == 'true'
+        run: supabase test db
+      - name: Database lint
+        if: steps.check.outputs.has_supabase == 'true'
+        run: supabase db lint --level error
+      - uses: denoland/setup-deno@v2
+        if: steps.check.outputs.has_supabase == 'true' && hashFiles('supabase/functions/**/*_test.ts') != ''
+        with:
+          deno-version: v2.x
+      - name: Edge Function tests
+        if: steps.check.outputs.has_supabase == 'true' && hashFiles('supabase/functions/**/*_test.ts') != ''
+        run: deno test --allow-env --allow-net=127.0.0.1,localhost supabase/functions
+      - name: Stop
+        if: always() && steps.check.outputs.has_supabase == 'true'
+        run: supabase stop --no-backup || true
+
+  deploy-dev:
+    needs: test
+    if: needs.test.outputs.has_supabase == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # One deploy at a time, never cancelled half way.
+    concurrency:
+      group: supabase-dev-deploy
+      cancel-in-progress: false
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+      FCM_SERVICE_ACCOUNT: ${{ secrets.FCM_SERVICE_ACCOUNT_JSON }}
+      PUSH_HOOK_SECRET: ${{ secrets.PUSH_HOOK_SECRET }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: gate
+        run: |
+          if [ -n "$SUPABASE_ACCESS_TOKEN" ] && [ -n "$SUPABASE_PROJECT_REF" ] && [ -n "$SUPABASE_DB_PASSWORD" ]; then
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Supabase secrets are not set up yet: skipping deploy (see docs/setup/before-you-start.md)."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: supabase/setup-cli@v1
+        if: steps.gate.outputs.ok == 'true'
+        with:
+          version: latest
+      - name: Link the flove-dev project
+        if: steps.gate.outputs.ok == 'true'
+        run: supabase link --project-ref "$SUPABASE_PROJECT_REF" --password "$SUPABASE_DB_PASSWORD"
+      - name: Apply new migrations
+        if: steps.gate.outputs.ok == 'true'
+        run: supabase db push --password "$SUPABASE_DB_PASSWORD"
+      - name: Deploy Edge Functions
+        if: steps.gate.outputs.ok == 'true' && hashFiles('supabase/functions/*/index.ts') != ''
+        run: supabase functions deploy --project-ref "$SUPABASE_PROJECT_REF"
+      - name: Set Edge Function secrets (only those that exist)
+        if: steps.gate.outputs.ok == 'true' && hashFiles('supabase/functions/*/index.ts') != ''
+        run: |
+          args=()
+          if [ -n "$FCM_SERVICE_ACCOUNT" ]; then printf '%s' "$FCM_SERVICE_ACCOUNT" > "$RUNNER_TEMP/fcm.json"; args+=("FCM_SERVICE_ACCOUNT=$(base64 -w0 "$RUNNER_TEMP/fcm.json")"); fi
+          if [ -n "$PUSH_HOOK_SECRET" ]; then args+=("PUSH_HOOK_SECRET=$PUSH_HOOK_SECRET"); fi
+          if [ ${#args[@]} -gt 0 ]; then supabase secrets set --project-ref "$SUPABASE_PROJECT_REF" "${args[@]}"; else echo "No function secrets to set."; fi

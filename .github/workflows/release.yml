@@ -1,0 +1,201 @@
+name: release
+
+# Pull request to master  -> a "dev build" pre-release (tag dev-pr-N) with a bare APK you can install
+#                            from the phone. Replaced on every push to the PR, deleted when the PR closes.
+# Push / merge to master  -> a versioned release v<VERSION file>.<n>, for example v0.1.7.
+# Every build is signed with the same release key (GitHub secrets), so each APK installs over the last one.
+# Until the Android project exists (no ./gradlew), the build jobs are skipped and nothing is published.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, closed]
+    branches: [master]
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  meta:
+    if: github.event_name != 'pull_request' || github.event.action != 'closed'
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.m.outputs.tag }}
+      version: ${{ steps.m.outputs.version }}
+      dev: ${{ steps.m.outputs.dev }}
+      publish: ${{ steps.m.outputs.publish }}
+      has_android: ${{ steps.m.outputs.has_android }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: m
+        env:
+          PR: ${{ github.event.pull_request.number }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+        run: |
+          if [ -f gradlew ] && [ -f settings.gradle.kts ]; then
+            echo "has_android=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "No Gradle project yet: skipping the Android build."
+            echo "has_android=false" >> "$GITHUB_OUTPUT"
+          fi
+          if [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then
+            echo "tag=dev-pr-$PR" >> "$GITHUB_OUTPUT"
+            echo "version=0.0-dev-pr$PR" >> "$GITHUB_OUTPUT"
+            echo "dev=true" >> "$GITHUB_OUTPUT"
+            # A pull request from a fork gets a read-only token and no secrets: build and test it, but do not publish.
+            if [ "$HEAD_REPO" = "$GITHUB_REPOSITORY" ]; then echo "publish=true" >> "$GITHUB_OUTPUT"; else echo "publish=false" >> "$GITHUB_OUTPUT"; fi
+          else
+            base=$(tr -d '[:space:]' < VERSION)          # "0.1"; edit the VERSION file to start a new line
+            last=$(git ls-remote --tags origin "refs/tags/v${base}.*" | sed -E 's#.*refs/tags/v[0-9]+\.[0-9]+\.([0-9]+)$#\1#' | grep -E '^[0-9]+$' | sort -n | tail -1 || true)
+            next=$(( ${last:-0} + 1 ))
+            echo "tag=v${base}.${next}" >> "$GITHUB_OUTPUT"
+            echo "version=${base}.${next}" >> "$GITHUB_OUTPUT"
+            echo "dev=false" >> "$GITHUB_OUTPUT"
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  android:
+    needs: meta
+    if: needs.meta.outputs.has_android == 'true'
+    uses: ./.github/workflows/android.yml
+    with:
+      version_name: ${{ needs.meta.outputs.version }}
+    secrets: inherit
+
+  publish:
+    needs: [meta, android]
+    if: needs.meta.outputs.publish == 'true' && needs.android.result == 'success'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ needs.meta.outputs.tag }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: Flove-apk
+          path: apk
+      - name: Name the APK
+        run: |
+          mkdir out
+          cp apk/Flove.apk "out/Flove-${TAG}.apk"
+          ls -la out
+      - name: Publish
+        env:
+          SIGNED: ${{ needs.android.outputs.signed }}
+          DEV: ${{ needs.meta.outputs.dev }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          repo="$GITHUB_REPOSITORY"
+          {
+            if [ "$DEV" = "true" ]; then
+              echo "Development build of pull request #$PR_NUMBER: $PR_TITLE"
+              echo
+              echo "Commit \`${SHA:0:7}\`. This build is replaced on every push to the pull request and removed when it closes."
+              echo "It talks to the shared **flove-dev** backend."
+            fi
+            echo
+            echo "**Install:** open this page on the phone, download \`Flove-${TAG}.apk\` and open it."
+            if [ "$SIGNED" != "true" ]; then
+              echo
+              echo "> This APK is signed with a temporary debug key because the release signing secrets are not set up. Android will not update an app signed with another key: uninstall the old Flove first."
+            fi
+          } > notes.md
+          # Replace an earlier release of the same tag (a newer push to the same pull request).
+          gh release delete "$TAG" --cleanup-tag --yes --repo "$repo" 2>/dev/null || true
+          if [ "$DEV" = "true" ]; then
+            gh release create "$TAG" out/* --repo "$repo" --target "$SHA" --prerelease \
+              --title "Dev build: PR #$PR_NUMBER" --notes-file notes.md
+          else
+            gh release create "$TAG" out/* --repo "$repo" --target "$SHA" --latest \
+              --title "Flove $TAG" --notes-file notes.md --generate-notes
+          fi
+
+  # Posts one comment on the PR (updated on every push) with the result, the APK link, the
+  # screenshots changed in the PR, and on failure the end of the Gradle log. Claude Code reads
+  # this comment, because a Claude Code web session may not be able to read Actions logs.
+  report:
+    needs: [meta, android, publish]
+    if: always() && github.event_name == 'pull_request' && needs.meta.outputs.publish == 'true' && needs.meta.outputs.has_android == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PR: ${{ github.event.pull_request.number }}
+      SHA: ${{ github.event.pull_request.head.sha }}
+      TAG: ${{ needs.meta.outputs.tag }}
+      BUILD: ${{ needs.android.result }}
+      PUBLISHED: ${{ needs.publish.result }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - uses: actions/download-artifact@v4
+        if: needs.android.result != 'success'
+        continue-on-error: true
+        with:
+          name: Flove-ci-failure
+          path: failure
+      - name: Write and post the comment
+        run: |
+          repo="$GITHUB_REPOSITORY"
+          marker="<!-- flove-ci-report -->"
+          {
+            echo "$marker"
+            if [ "$BUILD" = "success" ]; then
+              echo "### ✅ Build passed for \`${SHA:0:7}\`"
+              if [ "$PUBLISHED" = "success" ]; then
+                echo
+                echo "**Dev APK:** https://github.com/$repo/releases/tag/$TAG (open on the phone, download the .apk, install)"
+              fi
+            else
+              echo "### ❌ Build failed for \`${SHA:0:7}\` ($BUILD)"
+              echo
+              echo "Run: $RUN_URL"
+              if [ -f failure/summary.md ]; then
+                echo
+                cat failure/summary.md
+              fi
+            fi
+            # Screenshots changed in this PR, shown inline (the repo is public, so raw links render).
+            gh api "repos/$repo/pulls/$PR/files?per_page=100" --jq '.[] | select(.status != "removed") | .filename' > files.txt || true
+            grep -E '/screenshots/.*\.png$' files.txt | head -40 > shots.txt || true
+            if [ -s shots.txt ]; then
+              echo
+              echo "<details><summary>Screenshots changed in this PR ($(wc -l < shots.txt))</summary>"
+              echo
+              while read -r f; do
+                echo "**$(basename "$f" .png)**"
+                echo
+                echo "<img src=\"https://raw.githubusercontent.com/$repo/$SHA/$f\" width=\"260\">"
+                echo
+              done < shots.txt
+              echo "</details>"
+            fi
+          } > comment.md
+          id=$(gh api "repos/$repo/issues/$PR/comments?per_page=100" --jq ".[] | select(.body | startswith(\"$marker\")) | .id" | tail -1)
+          if [ -n "$id" ]; then
+            gh api -X PATCH "repos/$repo/issues/comments/$id" -F body=@comment.md > /dev/null
+          else
+            gh api -X POST "repos/$repo/issues/$PR/comments" -F body=@comment.md > /dev/null
+          fi
+
+  cleanup:
+    if: github.event_name == 'pull_request' && github.event.action == 'closed' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Remove the dev build of this pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release delete "dev-pr-${{ github.event.pull_request.number }}" --cleanup-tag --yes --repo "$GITHUB_REPOSITORY" 2>/dev/null || true
