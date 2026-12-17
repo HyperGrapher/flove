@@ -32,6 +32,9 @@ import javax.inject.Singleton
 
 private const val ROLLOVER_GRACE_MS = 1_000L
 
+/** How many past days one history request returns. */
+const val HISTORY_PAGE = 14
+
 /**
  * Today's questions, the answers the reveal rule lets me read, and the question threads. Room is what the screens
  * read; every change here goes to the server first or is rolled back (submit).
@@ -134,6 +137,13 @@ class QuestionsRepository
         }
 
         suspend fun markRead(itemId: String): Outcome<Unit> = runCatchingFlove { source.markRead(itemId) }
+
+        /** Past days with both answers, newest first. Premium only: a free couple gets `PremiumRequired`. */
+        suspend fun history(
+            beforeDay: java.time.LocalDate? = null,
+            maxDays: Int = HISTORY_PAGE,
+        ): Outcome<List<com.hypergrapher.flove.core.model.HistoryDay>> =
+            runCatchingFlove { source.history(beforeDay, maxDays) }
 
         /**
          * Runs while a screen shows today's questions: when the couple day ends the new set is fetched by itself.

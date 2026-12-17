@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="premium_title">Premium</string>
+  <string name="premium_headline">Flove Premium</string>
+  <string name="premium_subline">Ein Abo gilt für euch beide.</string>
+  <string name="premium_partner_too">%1$s bekommt es ohne Aufpreis dazu</string>
+  <string name="premium_free_title">Für immer kostenlos</string>
+  <string name="premium_free_body">Tägliche Fragen, das Abendritual, Stimmungen, Erinnerungen und eure Serie bleiben kostenlos.</string>
+  <string name="premium_list_title">Das bringt Premium dazu</string>
+  <string name="premium_free_footer">Alles andere hat ein großzügiges Gratis-Angebot für euch beide.</string>
+  <string name="premium_plans_title">Abos</string>
+  <string name="premium_plan_yearly">Jährlich</string>
+  <string name="premium_plan_monthly">Monatlich</string>
+  <string name="premium_coming_soon">Bald verfügbar</string>
+  <string name="premium_plans_note">Die Abos starten bald. Die Preise kommen von Google Play.</string>
+  <string name="premium_active_title">Premium ist für euch beide aktiv</string>
+  <string name="premium_source_test">Test</string>
+  <string name="premium_source_play">Google Play</string>
+  <string name="premium_renews">Verlängert sich am %1$s</string>
+  <string name="premium_test_note">Mit dem Tester-Schalter eingeschaltet. Es bleibt an, bis ein Tester es ausschaltet.</string>
+  <string name="premium_tester_on">Test-Premium einschalten</string>
+  <string name="premium_tester_off">Test-Premium ausschalten</string>
+  <string name="premium_error_network">Keine Verbindung. Versuch es gleich noch einmal.</string>
+  <string name="premium_error_forbidden">Dieses Konto darf den Tester-Schalter nicht benutzen.</string>
+  <string name="premium_error_unknown">Etwas ist schiefgelaufen. Bitte versuch es noch einmal.</string>
+</resources>

@@ -42,4 +42,12 @@
   <string name="reveal_thread_hint">Write a message</string>
   <string name="reveal_thread_send">Send</string>
   <string name="reveal_thread_error">The message was not sent. Try again.</string>
+  <string name="questions_history_cd">Question history</string>
+  <string name="history_title">Question history</string>
+  <string name="history_loading">Getting your past days…</string>
+  <string name="history_load_failed">We couldn\'t load your history.</string>
+  <string name="history_empty_title">No past days yet</string>
+  <string name="history_empty_body">When you both answer the daily questions, the days show up here.</string>
+  <string name="history_load_more">Show older days</string>
+  <string name="history_you">You</string>
 </resources>

@@ -10,8 +10,10 @@ import com.hypergrapher.flove.core.model.DailySet
 import com.hypergrapher.flove.core.model.DevActionResult
 import com.hypergrapher.flove.core.model.DevPartnerStatus
 import com.hypergrapher.flove.core.model.FeedEvent
+import com.hypergrapher.flove.core.model.HistoryDay
 import com.hypergrapher.flove.core.model.Invite
 import com.hypergrapher.flove.core.model.InvitePreview
+import com.hypergrapher.flove.core.model.PremiumSource
 import com.hypergrapher.flove.core.model.Profile
 import com.hypergrapher.flove.core.model.ProfilePatch
 import com.hypergrapher.flove.core.model.QuestionKind
@@ -24,6 +26,7 @@ import com.hypergrapher.flove.core.network.EmailCodePurpose
 import com.hypergrapher.flove.core.network.FeedDataSource
 import com.hypergrapher.flove.core.network.FloveServerException
 import com.hypergrapher.flove.core.network.PairingDataSource
+import com.hypergrapher.flove.core.network.PremiumDataSource
 import com.hypergrapher.flove.core.network.ProfileDataSource
 import com.hypergrapher.flove.core.network.QuestionsDataSource
 import com.hypergrapher.flove.core.network.RealtimeDataSource
@@ -468,6 +471,21 @@ class FakeQuestionsDataSource(
         check("markRead:$itemId")
     }
 
+    /** What `question_history` returns for a premium couple; a free couple gets `PREMIUM_REQUIRED`. */
+    var historyDays: List<HistoryDay> = emptyList()
+    var premium: Boolean = true
+
+    override suspend fun history(
+        beforeDay: LocalDate?,
+        maxDays: Int,
+    ): List<HistoryDay> {
+        check("history:${beforeDay ?: "latest"}")
+        if (!premium) throw FloveServerException("PREMIUM_REQUIRED")
+        return historyDays.filter { beforeDay == null || it.day < beforeDay }.sortedByDescending { it.day }.take(
+            maxDays,
+        )
+    }
+
     /** What the partner does: answer a question (index for choice kinds, text for write). */
     fun partnerAnswers(
         questionId: String,
@@ -475,5 +493,21 @@ class FakeQuestionsDataSource(
         text: String? = null,
     ) {
         partnerAnswers[questionId] = Answer(set.id, questionId, partner, choice, text)
+    }
+}
+
+/** The entitlement actions in memory: a tester can switch test premium, anybody else gets `FORBIDDEN`. */
+class FakePremiumDataSource : PremiumDataSource {
+    var tester = true
+    var source = PremiumSource.None
+    var error: Throwable? = null
+    val calls = mutableListOf<Boolean>()
+
+    override suspend fun setTestPremium(enabled: Boolean): PremiumSource {
+        calls += enabled
+        error?.let { throw it }
+        if (!tester) throw FloveServerException("FORBIDDEN")
+        if (source != PremiumSource.Play) source = if (enabled) PremiumSource.Test else PremiumSource.None
+        return source
     }
 }

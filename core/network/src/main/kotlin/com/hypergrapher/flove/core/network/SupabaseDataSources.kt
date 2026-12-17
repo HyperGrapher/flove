@@ -6,8 +6,10 @@ import com.hypergrapher.flove.core.model.DailySet
 import com.hypergrapher.flove.core.model.DevActionResult
 import com.hypergrapher.flove.core.model.DevPartnerStatus
 import com.hypergrapher.flove.core.model.FeedEvent
+import com.hypergrapher.flove.core.model.HistoryDay
 import com.hypergrapher.flove.core.model.Invite
 import com.hypergrapher.flove.core.model.InvitePreview
+import com.hypergrapher.flove.core.model.PremiumSource
 import com.hypergrapher.flove.core.model.Profile
 import com.hypergrapher.flove.core.model.ProfilePatch
 import com.hypergrapher.flove.core.model.SessionState
@@ -561,5 +563,42 @@ class SupabaseQuestionsDataSource
                     put("subject_id", itemId)
                 }
             postgrest.rpc("mark_read", args)
+        }
+
+        override suspend fun history(
+            beforeDay: LocalDate?,
+            maxDays: Int,
+        ): List<HistoryDay> {
+            val args =
+                buildJsonObject {
+                    put("before_day", beforeDay?.toString())
+                    put("max_sets", maxDays)
+                }
+            return postgrest
+                .rpc("question_history", args)
+                .decodeAs<List<HistoryDayDto>>()
+                .map { it.toModel() }
+        }
+    }
+
+@Singleton
+class SupabasePremiumDataSource
+    @Inject
+    constructor(
+        private val supabase: FloveSupabase,
+    ) : PremiumDataSource {
+        override suspend fun setTestPremium(enabled: Boolean): PremiumSource {
+            val args = buildJsonObject { put("enabled", enabled) }
+            val dto =
+                supabase
+                    .requireClient()
+                    .postgrest
+                    .rpc("set_test_premium", args)
+                    .decodeAs<TestPremiumDto>()
+            return when (dto.source) {
+                "test" -> PremiumSource.Test
+                "play" -> PremiumSource.Play
+                else -> PremiumSource.None
+            }
         }
     }

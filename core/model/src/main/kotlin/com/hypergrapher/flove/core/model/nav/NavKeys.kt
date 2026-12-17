@@ -31,3 +31,13 @@ data object QuestionsKey : NavKey
 data class RevealKey(
     val itemId: String,
 ) : NavKey
+
+/** The Premium screen. [highlight] names the feature that sent the user here (see `PremiumFeature`), or null. */
+@Serializable
+data class PremiumKey(
+    val highlight: String? = null,
+) : NavKey
+
+/** Past days of questions with both answers (premium). Pushed from the Questions top bar. */
+@Serializable
+data object QuestionHistoryKey : NavKey

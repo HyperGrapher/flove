@@ -14,4 +14,6 @@
   <string name="today_card_waiting">Warten auf %1$s</string>
   <string name="today_card_you">Du</string>
   <string name="today_card_loading">Die Fragen von heute werden geladen …</string>
+  <string name="home_menu_cd">Mehr</string>
+  <string name="home_menu_premium">Premium</string>
 </resources>

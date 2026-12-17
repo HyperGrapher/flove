@@ -9,10 +9,15 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
@@ -24,6 +29,8 @@ import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import com.hypergrapher.flove.core.designsystem.AvatarPair
 import com.hypergrapher.flove.core.designsystem.AvatarSize
+import com.hypergrapher.flove.core.designsystem.FloveIconButton
+import com.hypergrapher.flove.core.designsystem.FloveIcons
 import com.hypergrapher.flove.core.designsystem.FloveTabBarDefaults
 import com.hypergrapher.flove.core.designsystem.FloveTheme
 import com.hypergrapher.flove.core.designsystem.HeartBurst
@@ -39,6 +46,7 @@ fun HomeContent(
     modifier: Modifier = Modifier,
     burstTrigger: Int = 0,
     onOpenQuestions: () -> Unit = {},
+    onOpenPremium: () -> Unit = {},
 ) {
     val spacing = FloveTheme.spacing
     val colors = FloveTheme.colors
@@ -93,22 +101,60 @@ fun HomeContent(
                 modifier = Modifier.padding(top = spacing.s6),
             )
         }
+        HomeMenu(onOpenPremium, Modifier.align(Alignment.TopEnd).statusBarsPadding())
         HeartBurst(trigger = burstTrigger, modifier = Modifier.padding(top = spacing.s8))
+    }
+}
+
+/** The temporary overflow menu (Settings arrives in M16): Premium for everybody. */
+@Composable
+private fun HomeMenu(
+    onOpenPremium: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    var open by remember { mutableStateOf(false) }
+    val colors = FloveTheme.colors
+    Box(modifier) {
+        FloveIconButton(FloveIcons.MoreVertical, stringResource(R.string.home_menu_cd), { open = true })
+        DropdownMenu(
+            expanded = open,
+            onDismissRequest = { open = false },
+            containerColor = colors.surface,
+        ) {
+            DropdownMenuItem(
+                text = {
+                    Text(
+                        stringResource(R.string.home_menu_premium),
+                        style = FloveTheme.type.label,
+                        color = colors.text,
+                    )
+                },
+                leadingIcon = { Icon(FloveIcons.Crown, contentDescription = null, tint = colors.peach) },
+                onClick = {
+                    open = false
+                    onOpenPremium()
+                },
+            )
+        }
     }
 }
 
 @Composable
 fun HomeRoute(
     onOpenQuestions: () -> Unit,
+    onOpenPremium: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val burst by viewModel.burst.collectAsStateWithLifecycle()
-    HomeContent(state, modifier, burstTrigger = burst, onOpenQuestions = onOpenQuestions)
+    HomeContent(state, modifier, burstTrigger = burst, onOpenQuestions = onOpenQuestions, onOpenPremium = onOpenPremium)
 }
 
 /** Registers this tab's root destination with the app's Navigation 3 host. */
-fun EntryProviderScope<NavKey>.homeEntry(onOpenQuestions: () -> Unit) {
-    entry<HomeKey> { HomeRoute(onOpenQuestions = onOpenQuestions) }
+fun EntryProviderScope<NavKey>.homeEntry(
+    onOpenQuestions: () -> Unit,
+    onOpenPremium: () -> Unit,
+) {
+    entry<HomeKey> { HomeRoute(onOpenQuestions = onOpenQuestions, onOpenPremium = onOpenPremium) }
 }

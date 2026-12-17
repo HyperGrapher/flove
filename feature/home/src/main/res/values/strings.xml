@@ -14,4 +14,6 @@
   <string name="today_card_waiting">Waiting for %1$s</string>
   <string name="today_card_you">You</string>
   <string name="today_card_loading">Getting today\'s questions…</string>
+  <string name="home_menu_cd">More</string>
+  <string name="home_menu_premium">Premium</string>
 </resources>

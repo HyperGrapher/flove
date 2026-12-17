@@ -26,3 +26,16 @@ data class CoupleSnapshot(
     val couple: Couple,
     val partnerId: String?,
 )
+
+/** What the app knows about premium for my couple, from the couple row (the server decides; docs/design/07-premium.md). */
+data class PremiumState(
+    val isPremium: Boolean,
+    val source: PremiumSource,
+    val until: Instant?,
+) {
+    companion object {
+        val Free = PremiumState(isPremium = false, source = PremiumSource.None, until = null)
+    }
+}
+
+fun Couple.premiumState(now: Instant): PremiumState = PremiumState(isPremium(now), premiumSource, premiumUntil)

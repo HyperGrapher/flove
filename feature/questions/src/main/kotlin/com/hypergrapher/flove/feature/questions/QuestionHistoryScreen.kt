@@ -1,0 +1,201 @@
+package com.hypergrapher.flove.feature.questions
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.hypergrapher.flove.core.designsystem.DateDivider
+import com.hypergrapher.flove.core.designsystem.EmptyState
+import com.hypergrapher.flove.core.designsystem.FloveButton
+import com.hypergrapher.flove.core.designsystem.FloveButtonVariant
+import com.hypergrapher.flove.core.designsystem.FloveCard
+import com.hypergrapher.flove.core.designsystem.FlovePill
+import com.hypergrapher.flove.core.designsystem.FlovePillTone
+import com.hypergrapher.flove.core.designsystem.FloveTabBarDefaults
+import com.hypergrapher.flove.core.designsystem.FloveTheme
+import com.hypergrapher.flove.core.designsystem.FloveTopBar
+import com.hypergrapher.flove.core.designsystem.isScrolledPastTopBarThreshold
+import com.hypergrapher.flove.core.model.HistoryAnswer
+import com.hypergrapher.flove.core.model.HistoryItem
+import com.hypergrapher.flove.core.model.QuestionKind
+import com.hypergrapher.flove.core.model.withPartner
+import com.hypergrapher.flove.core.premium.PremiumFeature
+import com.hypergrapher.flove.core.premium.PremiumGate
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
+import com.hypergrapher.flove.core.designsystem.R as DesignR
+
+class QuestionHistoryActions(
+    val onBack: () -> Unit = {},
+    val onOpenPremium: (PremiumFeature) -> Unit = {},
+    val onLoadMore: () -> Unit = {},
+    val onRetry: () -> Unit = {},
+)
+
+/** Past days of questions that both of us answered, newest first. Premium; free couples see the teaser (M06). */
+@Composable
+fun QuestionHistoryContent(
+    state: QuestionHistoryUiState,
+    actions: QuestionHistoryActions,
+    modifier: Modifier = Modifier,
+) {
+    val spacing = FloveTheme.spacing
+    val scroll = rememberScrollState()
+    Column(modifier.fillMaxSize().background(FloveTheme.colors.bg)) {
+        FloveTopBar(
+            title = stringResource(R.string.history_title),
+            scrolled = scroll.isScrolledPastTopBarThreshold(),
+            onBack = actions.onBack,
+        )
+        Column(
+            Modifier
+                .weight(1f)
+                .verticalScroll(scroll)
+                .padding(horizontal = spacing.screen)
+                .padding(bottom = FloveTabBarDefaults.contentBottomPadding),
+            verticalArrangement = Arrangement.spacedBy(spacing.s3),
+        ) {
+            PremiumGate(
+                state = state.premium,
+                feature = PremiumFeature.QuestionHistory,
+                onOpenPremium = actions.onOpenPremium,
+                modifier = Modifier.padding(top = spacing.s3),
+            ) {
+                HistoryBody(state, actions)
+            }
+        }
+    }
+}
+
+@Composable
+private fun HistoryBody(
+    state: QuestionHistoryUiState,
+    actions: QuestionHistoryActions,
+) {
+    val spacing = FloveTheme.spacing
+    val dateFormat = remember { DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL) }
+    when {
+        state.loading -> {
+            Text(
+                stringResource(R.string.history_loading),
+                style = FloveTheme.type.body,
+                color = FloveTheme.colors.text2,
+                modifier = Modifier.padding(top = spacing.s6),
+            )
+        }
+
+        state.error != null && state.days.isEmpty() -> {
+            EmptyState(
+                title = stringResource(R.string.history_load_failed),
+                body = stringResource(DesignR.string.error_network),
+                action = {
+                    FloveButton(
+                        text = stringResource(R.string.questions_retry),
+                        onClick = actions.onRetry,
+                        variant = FloveButtonVariant.Tonal,
+                    )
+                },
+            )
+        }
+
+        state.days.isEmpty() -> {
+            EmptyState(
+                title = stringResource(R.string.history_empty_title),
+                body = stringResource(R.string.history_empty_body),
+            )
+        }
+
+        else -> {
+            state.days.forEach { day ->
+                DateDivider(day.day.format(dateFormat), Modifier.padding(top = spacing.s3))
+                day.items.forEach { item -> HistoryCard(item, state.partnerName) }
+            }
+            if (state.canLoadMore) {
+                FloveButton(
+                    text = stringResource(R.string.history_load_more),
+                    onClick = actions.onLoadMore,
+                    modifier = Modifier.fillMaxWidth(),
+                    variant = FloveButtonVariant.Tonal,
+                    loading = state.loadingMore,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun HistoryCard(
+    item: HistoryItem,
+    partnerName: String,
+) {
+    val spacing = FloveTheme.spacing
+    val colors = FloveTheme.colors
+    val matched = item.kind.isChoice && item.mine.choice != null && item.mine.choice == item.theirs.choice
+    FloveCard(Modifier.fillMaxWidth()) {
+        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(spacing.s2)) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(spacing.s2),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                FlovePill(kindLabel(item.kind))
+                if (matched) FlovePill(stringResource(R.string.reveal_matched), tone = FlovePillTone.Mint)
+            }
+            Text(item.prompt.withPartner(partnerName), style = FloveTheme.type.label, color = colors.text)
+            AnswerLine(stringResource(R.string.history_you), item, item.mine)
+            AnswerLine(partnerName, item, item.theirs)
+        }
+    }
+}
+
+@Composable
+private fun AnswerLine(
+    who: String,
+    item: HistoryItem,
+    answer: HistoryAnswer,
+) {
+    val colors = FloveTheme.colors
+    val text =
+        when (item.kind) {
+            QuestionKind.Write -> answer.text.orEmpty()
+            QuestionKind.YesNo -> stringResource(if (answer.choice == 0) R.string.reveal_yes else R.string.reveal_no)
+            else -> item.options.getOrNull(answer.choice ?: -1).orEmpty()
+        }
+    Column {
+        Text(who, style = FloveTheme.type.caption, color = colors.text3)
+        Text(text, style = FloveTheme.type.body, color = colors.text)
+    }
+}
+
+@Composable
+fun QuestionHistoryRoute(
+    onBack: () -> Unit,
+    onOpenPremium: (PremiumFeature) -> Unit,
+    modifier: Modifier = Modifier,
+    viewModel: QuestionHistoryViewModel = hiltViewModel(),
+) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    val actions =
+        remember(viewModel, onBack, onOpenPremium) {
+            QuestionHistoryActions(
+                onBack = onBack,
+                onOpenPremium = onOpenPremium,
+                onLoadMore = viewModel::loadMore,
+                onRetry = viewModel::refresh,
+            )
+        }
+    QuestionHistoryContent(state, actions, modifier)
+}

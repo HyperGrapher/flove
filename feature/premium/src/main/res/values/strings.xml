@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="premium_title">Premium</string>
+  <string name="premium_headline">Flove Premium</string>
+  <string name="premium_subline">One plan covers both of you.</string>
+  <string name="premium_partner_too">%1$s gets it too, at no extra cost</string>
+  <string name="premium_free_title">Free forever</string>
+  <string name="premium_free_body">Daily questions, tonight\'s ritual, moods, memories and your streak stay free.</string>
+  <string name="premium_list_title">What Premium adds</string>
+  <string name="premium_free_footer">Everything else has a generous free tier for both of you.</string>
+  <string name="premium_plans_title">Plans</string>
+  <string name="premium_plan_yearly">Yearly</string>
+  <string name="premium_plan_monthly">Monthly</string>
+  <string name="premium_coming_soon">Coming soon</string>
+  <string name="premium_plans_note">Plans open soon. Prices will come from Google Play.</string>
+  <string name="premium_active_title">Premium is on for both of you</string>
+  <string name="premium_source_test">Test</string>
+  <string name="premium_source_play">Google Play</string>
+  <string name="premium_renews">Renews on %1$s</string>
+  <string name="premium_test_note">Switched on with the tester switch. It stays on until a tester turns it off.</string>
+  <string name="premium_tester_on">Turn on test premium</string>
+  <string name="premium_tester_off">Turn off test premium</string>
+  <string name="premium_error_network">No connection. Try again in a moment.</string>
+  <string name="premium_error_forbidden">This account can\'t use the tester switch.</string>
+  <string name="premium_error_unknown">Something went wrong. Please try again.</string>
+</resources>

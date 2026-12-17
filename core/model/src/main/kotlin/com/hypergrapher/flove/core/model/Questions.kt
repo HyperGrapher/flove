@@ -115,3 +115,28 @@ fun millisUntil(
     nextDayStart: Instant,
     now: Instant,
 ): Long = (nextDayStart.toEpochMilli() - now.toEpochMilli()).coerceAtLeast(0L)
+
+/** What one partner answered to a past question: an index for the choice kinds, text for [QuestionKind.Write]. */
+data class HistoryAnswer(
+    val choice: Int?,
+    val text: String?,
+)
+
+/** A past question that both of us answered (premium history, M06). */
+data class HistoryItem(
+    val itemId: String,
+    val questionId: String,
+    val key: String,
+    val kind: QuestionKind,
+    val prompt: String,
+    val options: List<String>,
+    val mine: HistoryAnswer,
+    val theirs: HistoryAnswer,
+)
+
+/** One past couple day with the questions both of us answered. */
+data class HistoryDay(
+    val setId: String,
+    val day: LocalDate,
+    val items: List<HistoryItem>,
+)

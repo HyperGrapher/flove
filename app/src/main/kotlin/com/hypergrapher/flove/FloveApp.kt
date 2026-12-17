@@ -16,6 +16,8 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
+import com.hypergrapher.flove.core.model.nav.PremiumKey
+import com.hypergrapher.flove.core.model.nav.QuestionHistoryKey
 import com.hypergrapher.flove.core.model.nav.QuestionsKey
 import com.hypergrapher.flove.core.model.nav.RevealKey
 import com.hypergrapher.flove.core.model.nav.TopLevelKeys
@@ -27,6 +29,7 @@ import com.hypergrapher.flove.feature.home.homeEntry
 import com.hypergrapher.flove.feature.memories.memoriesEntry
 import com.hypergrapher.flove.feature.onboarding.OnboardingRoute
 import com.hypergrapher.flove.feature.pairing.PairingRoute
+import com.hypergrapher.flove.feature.premium.premiumEntry
 import com.hypergrapher.flove.feature.questions.questionsEntries
 import com.hypergrapher.flove.feature.us.usEntry
 import com.hypergrapher.flove.shell.MainShell
@@ -115,11 +118,17 @@ internal fun MainTabs() {
                 ),
             entryProvider =
                 entryProvider {
-                    homeEntry(onOpenQuestions = { navigator.push(QuestionsKey) })
+                    homeEntry(
+                        onOpenQuestions = { navigator.push(QuestionsKey) },
+                        onOpenPremium = { navigator.push(PremiumKey()) },
+                    )
                     questionsEntries(
                         onBack = { navigator.back() },
                         onOpenReveal = { itemId -> navigator.push(RevealKey(itemId)) },
+                        onOpenHistory = { navigator.push(QuestionHistoryKey) },
+                        onOpenPremium = { feature -> navigator.push(PremiumKey(feature.id)) },
                     )
+                    premiumEntry(onBack = { navigator.back() })
                     exploreEntry()
                     feedEntry()
                     memoriesEntry()
