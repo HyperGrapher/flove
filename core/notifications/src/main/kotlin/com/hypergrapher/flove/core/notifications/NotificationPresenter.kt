@@ -1,0 +1,74 @@
+package com.hypergrapher.flove.core.notifications
+
+import android.app.PendingIntent
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import androidx.compose.ui.graphics.toArgb
+import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
+import com.hypergrapher.flove.core.designsystem.color
+import com.hypergrapher.flove.core.model.ActivityType
+import dagger.hilt.android.qualifiers.ApplicationContext
+import javax.inject.Inject
+import javax.inject.Singleton
+
+/** Shows a push as a notification (docs/design/09-notifications.md sections 3 and 4). */
+@Singleton
+class NotificationPresenter
+    @Inject
+    constructor(
+        @ApplicationContext private val context: Context,
+        private val text: NotificationText,
+    ) {
+        /** Posts the notification. Does nothing when the user has turned notifications off for the app. */
+        fun show(message: PushMessage) {
+            if (!NotificationPermissions.allowed(context)) return
+            val tag = message.collapseKey ?: message.type
+            val notification =
+                NotificationCompat
+                    .Builder(context, NotificationChannels.channelFor(message.type))
+                    .setSmallIcon(R.drawable.ic_notification_heart)
+                    .setColor(ActivityType.Question.color.toArgb())
+                    .setContentTitle(text.title(message))
+                    .setContentText(text.body(message))
+                    .setStyle(NotificationCompat.BigTextStyle().bigText(text.body(message)))
+                    .setContentIntent(contentIntent(message))
+                    .setGroup(message.type)
+                    .setAutoCancel(true)
+                    .setOnlyAlertOnce(false)
+                    .setPriority(
+                        if (NotificationChannels.channelFor(message.type) == NotificationChannels.PARTNER) {
+                            NotificationCompat.PRIORITY_HIGH
+                        } else {
+                            NotificationCompat.PRIORITY_DEFAULT
+                        },
+                    ).build()
+            try {
+                NotificationManagerCompat.from(context).notify(tag, NOTIFICATION_ID, notification)
+            } catch (denied: SecurityException) {
+                // The runtime permission was revoked between the check and the post: nothing to show.
+            }
+        }
+
+        private fun contentIntent(message: PushMessage): PendingIntent {
+            val launch =
+                context.packageManager.getLaunchIntentForPackage(context.packageName)
+                    ?: Intent(Intent.ACTION_MAIN).setPackage(context.packageName)
+            val intent =
+                launch
+                    .setAction(Intent.ACTION_VIEW)
+                    .setData(message.openLink?.let(Uri::parse))
+                    .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+            return PendingIntent.getActivity(
+                context,
+                message.eventId.hashCode(),
+                intent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+            )
+        }
+
+        private companion object {
+            const val NOTIFICATION_ID = 0
+        }
+    }
