@@ -12,6 +12,7 @@ Flove is a couples app: two partners answer daily questions, keep a shared feed,
 | `docs/mockups/` | HTML mockups of the key screens (open `index.html`); tokens in `assets/css/flove.css`. Visual reference, not code to copy. |
 | `docs/setup/` | What Burak sets up (secrets, Supabase, Google, Firebase) and the Claude Code environment. |
 | `docs/prompts/` | Prompts Burak pastes, and the PR template. |
+| `docs/reviews/` | Code reviews; each has a fix prompt in `docs/prompts/`. Naming rule in `docs/reviews/README.md`. |
 | `art/` | Image sources and the list of images to generate. |
 | `content/` | Question bank, games, date ideas (YAML, EN + DE), turned into migrations by `tools/content/`. |
 | `supabase/` | Migrations, pgTAP tests, Edge Functions, `config.toml`. |
