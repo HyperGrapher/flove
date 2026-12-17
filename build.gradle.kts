@@ -104,7 +104,7 @@ val designTokenCheck =
 subprojects {
     val module = this
     plugins.withId("com.android.application") {
-        ciCheck.configure { dependsOn("${module.path}:lintRelease") }
+        ciCheck.configure { dependsOn("${module.path}:lintRelease", "${module.path}:partnerBVariantCheck") }
     }
     // Screenshot modules: verifyRoborazziDebug runs their unit tests too, so it replaces testDebugUnitTest.
     plugins.withId("io.github.takahirom.roborazzi") {

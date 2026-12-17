@@ -28,6 +28,11 @@ val supabasePublishableKey = buildValue("FLOVE_SUPABASE_PUBLISHABLE_KEY", "SUPAB
 val googleWebClientId = buildValue("FLOVE_GOOGLE_WEB_CLIENT_ID", "GOOGLE_WEB_CLIENT_ID")
 val mapsApiKey = buildValue("FLOVE_MAPS_API_KEY", "MAPS_API_KEY")
 
+// Flove B (docs/plan/M04a-solo-testing.md): Google sign-in needs its own Android OAuth client for the .b package,
+// so it stays off in that build until the repository variable FLOVE_B_GOOGLE is "true".
+val partnerBGoogleSignIn = System.getenv("FLOVE_B_GOOGLE") == "true"
+val devTools = System.getenv("FLOVE_DEV_TOOLS") == "true"
+
 val keystoreFile: String? = System.getenv("ANDROID_KEYSTORE_FILE")?.takeIf { it.isNotBlank() }
 
 android {
@@ -39,7 +44,9 @@ android {
         buildConfigField("String", "SUPABASE_URL", "\"$supabaseUrl\"")
         buildConfigField("String", "SUPABASE_PUBLISHABLE_KEY", "\"$supabasePublishableKey\"")
         buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", "\"$googleWebClientId\"")
+        buildConfigField("boolean", "GOOGLE_SIGN_IN_ENABLED", "true")
         manifestPlaceholders["MAPS_API_KEY"] = mapsApiKey
+        manifestPlaceholders["galleryLabel"] = "Flove Gallery"
     }
 
     buildFeatures {
@@ -65,6 +72,16 @@ android {
             // Without the signing secrets (local builds, fork PRs) fall back to the debug key so the
             // release build still assembles and installs.
             signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
+        }
+
+        // Flove B: the same code and backend as the dev app, installable next to it as partner B.
+        // Own id, label and icon (src/partnerB/res), so it keeps its own session and data.
+        create("partnerB") {
+            initWith(getByName("release"))
+            applicationIdSuffix = ".b"
+            matchingFallbacks += listOf("release")
+            buildConfigField("boolean", "GOOGLE_SIGN_IN_ENABLED", partnerBGoogleSignIn.toString())
+            manifestPlaceholders["galleryLabel"] = "Flove B Gallery"
         }
     }
 
@@ -96,7 +113,10 @@ dependencies {
     // Debug builds get a second launcher icon with the component gallery. CI dev APKs are release builds,
     // so they get it too when FLOVE_DEV_TOOLS=true (set in android.yml until the Play build in M22).
     debugImplementation(project(":feature:devtools"))
-    if (System.getenv("FLOVE_DEV_TOOLS") == "true") releaseImplementation(project(":feature:devtools"))
+    if (devTools) {
+        releaseImplementation(project(":feature:devtools"))
+        add("partnerBImplementation", project(":feature:devtools"))
+    }
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.work.runtime)
@@ -114,4 +134,39 @@ dependencies {
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.serialization.json)
+}
+
+// Flove B must stay installable next to Flove: checked in ciCheck (docs/plan/M04a-solo-testing.md).
+tasks.register("partnerBVariantCheck") {
+    group = "verification"
+    description = "Checks the Flove B build type: own id, label and icons, no fixed provider authority."
+    val suffix = android.buildTypes.getByName("partnerB").applicationIdSuffix
+    val resDir = layout.projectDirectory.dir("src/partnerB/res")
+    val manifest = layout.projectDirectory.file("src/main/AndroidManifest.xml")
+    inputs.files(resDir.asFileTree, manifest)
+    doLast {
+        val problems = mutableListOf<String>()
+        if (suffix != ".b") problems += "applicationIdSuffix must be .b, is $suffix"
+        val label = resDir.file("values/strings.xml").asFile
+        if (!label.exists() ||
+            !label.readText().contains(">Flove B<")
+        ) {
+            problems += "app_name must be Flove B in src/partnerB/res"
+        }
+        for (dpi in listOf("mdpi", "hdpi", "xhdpi", "xxhdpi", "xxxhdpi")) {
+            for (name in listOf("ic_launcher.png", "ic_launcher_round.png")) {
+                if (!resDir.file("mipmap-$dpi/$name").asFile.exists()) {
+                    problems +=
+                        "missing mipmap-$dpi/$name for Flove B"
+                }
+            }
+        }
+        // A literal authority would clash when both apps are installed.
+        if (Regex("""android:authorities="(?!\$\{applicationId\})""").containsMatchIn(manifest.asFile.readText())) {
+            problems += "provider authorities must use \${'$'}{applicationId}"
+        }
+        if (problems.isNotEmpty()) {
+            throw GradleException("Flove B variant problems:\n" + problems.joinToString("\n") { "  $it" })
+        }
+    }
 }
