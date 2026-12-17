@@ -52,7 +52,7 @@ class PremiumRepository
         }
     }
 
-/** `premium_changed` (from `set_test_premium`, later from Play): refetch the couple row so the app reads the new state. */
+/** `premium_changed` (from `set_test_premium`, later Play): refetch the couple row to read the new state. */
 class PremiumSyncAction
     @Inject
     constructor(

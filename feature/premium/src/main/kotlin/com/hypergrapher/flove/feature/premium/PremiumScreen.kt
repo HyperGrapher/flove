@@ -107,7 +107,7 @@ private fun Hero(state: PremiumUiState) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(spacing.s2),
     ) {
-        // Placeholder for the crown art ("crown with a heart gem", art/images-to-generate.md): a warm disc with the icon.
+        // Placeholder for the crown art (art/images-to-generate.md): a warm disc with the icon.
         Box(
             Modifier.size(CROWN_SIZE.dp).clip(CircleShape).background(FloveBrushes.warm),
             contentAlignment = Alignment.Center,
@@ -116,7 +116,7 @@ private fun Hero(state: PremiumUiState) {
                 FloveIcons.Crown,
                 contentDescription = null,
                 tint = FloveTheme.colors.onAccent,
-                modifier = Modifier.size(40.dp),
+                modifier = Modifier.size(FloveTheme.spacing.s10),
             )
         }
         Text(
@@ -154,7 +154,12 @@ private fun FreeForeverBox() {
         horizontalArrangement = Arrangement.spacedBy(FloveTheme.spacing.s3),
         verticalAlignment = Alignment.Top,
     ) {
-        Icon(FloveIcons.CircleCheck, contentDescription = null, tint = c.mint, modifier = Modifier.size(22.dp))
+        Icon(
+            FloveIcons.CircleCheck,
+            contentDescription = null,
+            tint = c.mint,
+            modifier = Modifier.size(FloveTheme.spacing.s6),
+        )
         Column(verticalArrangement = Arrangement.spacedBy(FloveTheme.spacing.s1)) {
             Text(stringResource(R.string.premium_free_title), style = FloveTheme.type.label, color = c.mint)
             Text(stringResource(R.string.premium_free_body), style = FloveTheme.type.small, color = c.text2)

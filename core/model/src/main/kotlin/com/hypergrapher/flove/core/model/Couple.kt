@@ -27,7 +27,7 @@ data class CoupleSnapshot(
     val partnerId: String?,
 )
 
-/** What the app knows about premium for my couple, from the couple row (the server decides; docs/design/07-premium.md). */
+/** What the app knows about premium for my couple, from the couple row (the server decides; see 07-premium.md). */
 data class PremiumState(
     val isPremium: Boolean,
     val source: PremiumSource,
