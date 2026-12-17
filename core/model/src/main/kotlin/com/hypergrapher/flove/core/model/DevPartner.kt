@@ -1,0 +1,31 @@
+package com.hypergrapher.flove.core.model
+
+/** The test partner bot of the caller (dev builds, tester accounts only; docs/plan/M04a-solo-testing.md). */
+data class DevPartnerStatus(
+    val exists: Boolean,
+    /** The bot is my partner right now. */
+    val paired: Boolean,
+    /** Actions the bot could do right now (names, see [DevPartnerActions]). */
+    val pending: List<String>,
+)
+
+/** What one bot action did: its name and a short result word from the server (`ok`, `nothing_pending`, ...). */
+data class DevActionResult(
+    val action: String,
+    val result: String,
+)
+
+/** The actions the Test partner screen offers. [ready] flips to true in the milestone that adds the server side. */
+enum class DevPartnerActions(
+    val id: String,
+    val availableFrom: String,
+    val ready: Boolean,
+) {
+    Ping("ping", "M04A", true),
+    AnswerDaily("answer_daily", "M05", false),
+    React("react", "M05", false),
+    SendFeeling("send_feeling", "M09", false),
+    AddMemory("add_memory", "M11", false),
+    SendLetter("send_letter", "M12", false),
+    RespondPending("respond_pending", "M08", false),
+}

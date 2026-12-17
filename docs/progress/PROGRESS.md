@@ -11,7 +11,7 @@ Status values: `not started`, `in progress`, `in review` (PR ready, waiting for 
 | M02 | Supabase foundation | done | [#3](https://github.com/HyperGrapher/flove/pull/3) | Merged |
 | M03 | Sign-in | done | [#4](https://github.com/HyperGrapher/flove/pull/4) | Merged |
 | M04 | Onboarding and pairing | done | [#5](https://github.com/HyperGrapher/flove/pull/5) | Merged |
-| M04A | Solo testing (Flove B, test partner bot) | planned | | Plan in `docs/plan/M04a-solo-testing.md`; branch `m04a-solo-testing` |
+| M04A | Solo testing (Flove B, test partner bot) | in progress | | Branch `m04a-solo-testing` |
 | M05 | Daily questions | not started | | |
 | M06 | Question bank and premium foundation | not started | | |
 | M07 | Push notifications | not started | | |
@@ -68,4 +68,6 @@ Status values: `not started`, `in progress`, `in review` (PR ready, waiting for 
 - Decisions D-38 to D-46.
 
 ### M04A
-- Plan written (docs only): Flove B build type, two APKs per PR, dev-only Test partner bot on the server, "Testing alone" guide, Google/Firebase notes for Flove B. Decision D-47. M04 is merged; implementation is next.
+- Flove B: build type `partnerB` (`com.hypergrapher.flove.b`, label "Flove B", violet icon with a rose "B"), same code and backend; CI builds, signs and publishes both APKs to `dev-pr-N` and lists both in the PR comment; `partnerBVariantCheck` in `ciCheck`; Google sign-in off in B until `FLOVE_B_GOOGLE=true`.
+- Test partner bot: migration `20261217110000_dev_partner.sql` (`private.dev_bots`, `require_tester`, five `dev_*` functions, `dev_run_action` / `dev_pending_actions` as extension points), pgTAP `050_dev_partner` (31 tests); `Dev` button + Test partner screen in `feature:devtools` (EN/DE), `DevPartnerRepository`, tests and screenshots.
+- Docs: `docs/setup/testing-alone.md`, plan files of M05-M16/M19 note the bot. Decisions D-47 to D-50.

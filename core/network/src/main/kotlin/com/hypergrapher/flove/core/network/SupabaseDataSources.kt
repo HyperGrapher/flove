@@ -1,6 +1,8 @@
 package com.hypergrapher.flove.core.network
 
 import com.hypergrapher.flove.core.model.CoupleSnapshot
+import com.hypergrapher.flove.core.model.DevActionResult
+import com.hypergrapher.flove.core.model.DevPartnerStatus
 import com.hypergrapher.flove.core.model.FeedEvent
 import com.hypergrapher.flove.core.model.Invite
 import com.hypergrapher.flove.core.model.InvitePreview
@@ -34,6 +36,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
@@ -437,4 +440,46 @@ class SupabaseRealtimeDataSource
                 }
             }
         }
+    }
+
+@Singleton
+class SupabaseDevPartnerDataSource
+    @Inject
+    constructor(
+        private val supabase: FloveSupabase,
+    ) : DevPartnerDataSource {
+        private val postgrest get() = supabase.requireClient().postgrest
+
+        override suspend fun status(): DevPartnerStatus {
+            val dto = postgrest.rpc("dev_partner_status").decodeAs<DevPartnerStatusDto>()
+            return DevPartnerStatus(dto.exists, dto.paired, dto.pending)
+        }
+
+        override suspend fun create() {
+            postgrest.rpc("dev_create_partner")
+        }
+
+        override suspend fun remove() {
+            postgrest.rpc("dev_remove_partner")
+        }
+
+        override suspend fun act(
+            action: String,
+            args: String,
+        ): DevActionResult {
+            val body =
+                buildJsonObject {
+                    put("action", action)
+                    put("args", Json.parseToJsonElement(args))
+                }
+            val dto = postgrest.rpc("dev_partner_act", body).decodeAs<DevActionDto>()
+            return DevActionResult(dto.action, dto.result)
+        }
+
+        override suspend fun doEverything(): List<DevActionResult> =
+            postgrest
+                .rpc("dev_partner_do_everything")
+                .decodeAs<DevEverythingDto>()
+                .done
+                .map { DevActionResult(it.action, it.result) }
     }

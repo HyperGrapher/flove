@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="dev_button" translatable="false">Dev</string>
+  <string name="dev_button_cd">Developer tools</string>
+  <string name="test_partner_title">Test partner</string>
+  <string name="test_partner_intro">A fake partner who acts for you, on the server. Only in dev builds, only for tester accounts.</string>
+  <string name="test_partner_close">Close</string>
+  <string name="test_partner_status_none">No test partner yet</string>
+  <string name="test_partner_status_paired">Test Partner is paired with you</string>
+  <string name="test_partner_status_unpaired">Test partner exists, not paired</string>
+  <string name="test_partner_status_checking">Checking…</string>
+  <string name="test_partner_create">Create and pair test partner</string>
+  <string name="test_partner_pair_again">Pair the test partner again</string>
+  <string name="test_partner_actions">Make the partner act</string>
+  <string name="test_partner_everything">Do everything pending</string>
+  <string name="test_partner_available_from">Available from %1$s</string>
+  <string name="test_partner_pending_count">%1$d waiting for the partner</string>
+  <string name="test_partner_remove">Unpair and delete test partner</string>
+  <string name="test_partner_remove_confirm">Delete the test partner and everything it did? This cannot be undone.</string>
+  <string name="test_partner_remove_yes">Yes, delete</string>
+  <string name="test_partner_cancel">Cancel</string>
+  <string name="test_partner_created">Test partner created and paired.</string>
+  <string name="test_partner_removed">Test partner deleted.</string>
+  <string name="test_partner_done">Done</string>
+  <string name="test_partner_nothing_pending">Nothing pending</string>
+  <string name="test_partner_everything_done">Did %1$d things.</string>
+  <string name="test_partner_error_forbidden">This account is not a tester. Mark it in the SQL editor (setup section E).</string>
+  <string name="test_partner_error_paired">You are already paired. Unpair first.</string>
+  <string name="test_partner_error_missing">There is no test partner paired with you.</string>
+  <string name="test_partner_action_ping">Test the connection (ping)</string>
+  <string name="test_partner_action_answer_daily">Answer the daily questions</string>
+  <string name="test_partner_action_react">React to my answer</string>
+  <string name="test_partner_action_send_feeling">Send a feeling</string>
+  <string name="test_partner_action_add_memory">Add a memory</string>
+  <string name="test_partner_action_send_letter">Send a letter</string>
+  <string name="test_partner_action_respond_pending">Respond to what is waiting</string>
+</resources>
