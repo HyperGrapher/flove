@@ -14,6 +14,9 @@
   <string name="test_partner_pair_again">Pair the test partner again</string>
   <string name="test_partner_actions">Make the partner act</string>
   <string name="test_partner_everything">Do everything pending</string>
+    <string name="test_partner_new_day_already">Today\'s new-questions push was sent already.</string>
+    <string name="test_partner_new_day_sent">Sent. The phones get it in a moment.</string>
+    <string name="test_partner_new_day">Send “New questions are here”</string>
   <string name="test_partner_available_from">Available from %1$s</string>
   <string name="test_partner_pending_count">%1$d waiting for the partner</string>
   <string name="test_partner_remove">Unpair and delete test partner</string>
@@ -63,10 +66,12 @@
   <string name="devtools_logs_copy">Copy log</string>
   <string name="devtools_logs_clear">Clear log</string>
   <string name="devtools_logs_empty">Nothing logged yet.</string>
-    <string name="devtools_push_token">Push token on this phone</string>
+    <string name="devtools_push_token">This phone\'s push token</string>
     <string name="devtools_push_yes">Yes</string>
     <string name="devtools_push_no">No</string>
     <string name="devtools_push_not_configured">Push is not set up in this build.</string>
     <string name="devtools_push_test">Send me a test push</string>
+    <string name="devtools_push_server_hint">Every phone registered for your account.</string>
+    <string name="devtools_push_server">Devices on the server</string>
     <string name="devtools_push_test_result">Sent to %1$d device(s).</string>
 </resources>

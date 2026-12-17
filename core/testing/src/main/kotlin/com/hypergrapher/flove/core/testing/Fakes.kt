@@ -588,4 +588,15 @@ class FakePushDataSource : PushDataSource {
         step("testPush")
         return devices
     }
+
+    /** Reads do not record a call, so the call list stays the list of sends. */
+    override suspend fun registeredDevices(): Int = registered.size
+
+    /** What `dev_new_day_now` answers: false once today's push went out. */
+    var newDayEmits = true
+
+    override suspend fun devNewDayNow(): Boolean {
+        step("devNewDay")
+        return newDayEmits
+    }
 }

@@ -20,6 +20,7 @@
     <string name="home_notif_prompt_title">Erfahre, wann %1$s antwortet</string>
     <string name="home_notif_prompt_body">Wir melden uns nur wegen eurer Verbindung: Antworten, Nachrichten und eure täglichen Fragen.</string>
     <string name="home_notif_prompt_allow">Benachrichtigungen erlauben</string>
+    <string name="home_notif_prompt_open_settings">Einstellungen öffnen</string>
     <string name="home_notif_prompt_later">Nicht jetzt</string>
     <string name="notif_settings_title">Benachrichtigungen</string>
     <string name="notif_settings_denied">Benachrichtigungen sind für Flove aus. Schalte sie in den Systemeinstellungen ein.</string>

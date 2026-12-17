@@ -141,6 +141,19 @@ private fun PushRows(
             },
         )
         ListRow(
+            title = stringResource(R.string.devtools_push_server),
+            subtitle = stringResource(R.string.devtools_push_server_hint),
+            icon = FloveIcons.Bell,
+            divider = true,
+            trailing = {
+                Text(
+                    state.serverDevices?.toString().orEmpty(),
+                    style = FloveTheme.type.small,
+                    color = FloveTheme.colors.text2,
+                )
+            },
+        )
+        ListRow(
             title = stringResource(R.string.devtools_push_test),
             subtitle =
                 state.testPushDevices?.let { stringResource(R.string.devtools_push_test_result, it) },

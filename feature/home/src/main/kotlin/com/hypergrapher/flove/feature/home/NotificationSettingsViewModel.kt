@@ -7,6 +7,8 @@ import com.hypergrapher.flove.core.data.PushRepository
 import com.hypergrapher.flove.core.model.NotificationPrefs
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
@@ -47,20 +49,32 @@ class NotificationSettingsViewModel
             on: Boolean,
         ) = save { it.withType(type, on) }
 
-        /** Both minutes set turns quiet hours on; null for both turns them off. */
+        /** Both minutes set, and not equal, turns quiet hours on; anything else turns them off (review M07 L5). */
         fun setQuietHours(
             start: Int?,
             end: Int?,
-        ) = save { it.copy(quietStart = start, quietEnd = end) }
+        ) = save {
+            if (start != null && end != null && start != end) {
+                it.copy(quietStart = start, quietEnd = end)
+            } else {
+                it.copy(quietStart = null, quietEnd = null)
+            }
+        }
 
         private fun save(change: (NotificationPrefs) -> NotificationPrefs) {
             val next = change(_state.value.prefs)
             _state.update { it.copy(prefs = next, error = false) }
             viewModelScope.launch {
-                if (push.savePrefs(next) is Outcome.Failure) {
-                    _state.update { it.copy(error = true) }
-                    refresh()
+                // One save at a time, and each sends the newest state: the server ends with the last change made,
+                // even when the toggles were tapped faster than the saves finish (review M07 M4).
+                saves.withLock {
+                    if (push.savePrefs(_state.value.prefs) is Outcome.Failure) {
+                        _state.update { it.copy(error = true) }
+                        refresh()
+                    }
                 }
             }
         }
+
+        private val saves = Mutex()
     }

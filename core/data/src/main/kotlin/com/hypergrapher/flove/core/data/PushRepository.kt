@@ -27,4 +27,10 @@ class PushRepository
 
         /** Devices registered for the caller; the push itself goes out a moment later, from the server. */
         suspend fun sendTestPush(): Outcome<Int> = runCatchingFlove { source.sendTestPush() }
+
+        /** How many devices the server has for this account (M6: next to this phone's own token). */
+        suspend fun registeredDevices(): Outcome<Int> = runCatchingFlove { source.registeredDevices() }
+
+        /** Today's "New questions are here" push now (testers on the dev project). False: it was sent already today. */
+        suspend fun devNewDayNow(): Outcome<Boolean> = runCatchingFlove { source.devNewDayNow() }
     }

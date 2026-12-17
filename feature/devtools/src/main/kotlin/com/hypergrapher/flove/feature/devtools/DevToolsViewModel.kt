@@ -34,11 +34,14 @@ data class DevToolsUiState(
     val pushToken: Boolean? = null,
     /** Devices the last test push reached; null before a test was sent. */
     val testPushDevices: Int? = null,
+    /** Devices the server has for this account (`push_tokens`); null while unknown. */
+    val serverDevices: Int? = null,
 )
 
 private data class PushInfo(
     val token: Boolean? = null,
     val devices: Int? = null,
+    val serverDevices: Int? = null,
 )
 
 @HiltViewModel
@@ -70,6 +73,7 @@ class DevToolsViewModel
                     pushConfigured = tokens.configured,
                     pushToken = info.token,
                     testPushDevices = info.devices,
+                    serverDevices = info.serverDevices,
                 )
             }.stateIn(
                 viewModelScope,
@@ -78,7 +82,11 @@ class DevToolsViewModel
             )
 
         init {
-            viewModelScope.launch { pushInfo.update { it.copy(token = tokens.hasToken()) } }
+            viewModelScope.launch {
+                val token = tokens.hasToken()
+                val devices = (push.registeredDevices() as? Outcome.Success)?.value
+                pushInfo.update { it.copy(token = token, serverDevices = devices) }
+            }
         }
 
         /** Sends a test push to this account's own devices; the result shows as a count (0 = none registered). */

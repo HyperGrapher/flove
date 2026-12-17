@@ -250,4 +250,10 @@ interface PushDataSource {
 
     /** `send_test_push`: queues a push to my own devices and returns how many devices are registered. */
     suspend fun sendTestPush(): Int
+
+    /** The caller's rows in `push_tokens` (RLS: own rows only). */
+    suspend fun registeredDevices(): Int
+
+    /** `dev_new_day_now` (testers on the dev project): true when today's "New questions are here" went out now. */
+    suspend fun devNewDayNow(): Boolean
 }

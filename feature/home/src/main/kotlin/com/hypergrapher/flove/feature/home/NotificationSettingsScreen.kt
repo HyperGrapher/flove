@@ -41,8 +41,11 @@ import com.hypergrapher.flove.core.model.NotificationPrefs
 import com.hypergrapher.flove.core.model.PushTypes
 import com.hypergrapher.flove.core.model.nav.NotificationSettingsKey
 import com.hypergrapher.flove.core.notifications.NotificationPermissions
+import java.util.Date
+import java.util.TimeZone
 
 private const val MINUTES_PER_HOUR = 60
+private const val MILLIS_PER_MINUTE = 60_000L
 private const val DEFAULT_QUIET_START = 22 * MINUTES_PER_HOUR
 private const val DEFAULT_QUIET_END = 7 * MINUTES_PER_HOUR
 
@@ -245,8 +248,21 @@ private fun typeLabel(type: String): Int =
         else -> R.string.notif_settings_type_premium_changed
     }
 
-private fun formatMinutes(minutes: Int): String =
-    "%02d:%02d".format(minutes / MINUTES_PER_HOUR, minutes % MINUTES_PER_HOUR)
+/** A time of day in the phone's own 12 or 24 hour setting (review M07 L5). */
+@Composable
+private fun formatMinutes(minutes: Int): String {
+    val context = LocalContext.current
+    return remember(context, minutes) { clockText(context, minutes) }
+}
+
+private fun clockText(
+    context: Context,
+    minutes: Int,
+): String =
+    DateFormat
+        .getTimeFormat(context)
+        .apply { timeZone = TimeZone.getTimeZone("UTC") }
+        .format(Date(minutes * MILLIS_PER_MINUTE))
 
 /** Registers the settings screen with the app's Navigation 3 host. */
 fun EntryProviderScope<NavKey>.notificationSettingsEntry(onBack: () -> Unit) {

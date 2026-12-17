@@ -72,6 +72,17 @@ class DevToolsViewModelTest {
             assertEquals(listOf("testPush"), env.pushSource.calls)
             env.close()
         }
+    @Test
+    fun theServerCountShowsTheDevicesRegisteredForThisAccount() =
+        runTest(main.dispatcher) {
+            val env = FeatureEnv(context, backgroundScope)
+            env.pushSource.registered["token-aaaaaaaaaaaa"] = "Pixel"
+            env.pushSource.registered["token-bbbbbbbbbbbb"] = "Galaxy"
+            val vm = DevToolsViewModel(env.premium, config, env.push, FakeTokenStatus())
+            assertEquals(2, vm.state.first { it.serverDevices != null }.serverDevices)
+            assertEquals(emptyList<String>(), env.pushSource.calls)
+            env.close()
+        }
 }
 
 private class FakeTokenStatus(

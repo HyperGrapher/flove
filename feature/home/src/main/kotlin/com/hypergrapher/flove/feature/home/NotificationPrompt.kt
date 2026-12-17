@@ -19,6 +19,7 @@ fun NotificationPromptCard(
     onAllow: () -> Unit,
     onLater: () -> Unit,
     modifier: Modifier = Modifier,
+    deniedForGood: Boolean = false,
 ) {
     val spacing = FloveTheme.spacing
     FloveCard(modifier.fillMaxWidth()) {
@@ -39,7 +40,10 @@ fun NotificationPromptCard(
                 color = FloveTheme.colors.text2,
             )
             FloveButton(
-                text = stringResource(R.string.home_notif_prompt_allow),
+                text =
+                    stringResource(
+                        if (deniedForGood) R.string.home_notif_prompt_open_settings else R.string.home_notif_prompt_allow,
+                    ),
                 onClick = onAllow,
                 modifier = Modifier.fillMaxWidth(),
             )

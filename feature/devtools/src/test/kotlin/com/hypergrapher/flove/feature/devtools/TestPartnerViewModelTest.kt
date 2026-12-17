@@ -30,7 +30,7 @@ class TestPartnerViewModelTest {
         // pairing the bot gives me a couple, deleting it takes the couple away (the fake backend of the couple data)
         env.devPartnerSource.onCreate = { env.coupleSource.snapshot = TEST_COUPLE }
         env.devPartnerSource.onRemove = { env.coupleSource.snapshot = null }
-        return TestPartnerViewModel(env.devPartner, env.session) to env
+        return TestPartnerViewModel(env.devPartner, env.session, env.push) to env
     }
 
     @Test
@@ -54,11 +54,29 @@ class TestPartnerViewModelTest {
         }
 
     @Test
+    fun theNewDayButtonSendsTodaysPushOnceAndSaysSo() =
+        runTest(main.dispatcher) {
+            val (vm, env) = setUp()
+            vm.state.first { it.status != null }
+
+            vm.newDayPush()
+            assertEquals(TestPartnerMessage.NewDaySent, vm.state.first { it.message != null }.message)
+
+            env.pushSource.newDayEmits = false
+            vm.newDayPush()
+            assertEquals(
+                TestPartnerMessage.NewDayAlreadySent,
+                vm.state.first { it.message != null && it.message != TestPartnerMessage.NewDaySent }.message,
+            )
+            env.close()
+        }
+
+    @Test
     fun anOfflineStartHidesTheButtonUntilTheServerAnswers() =
         runTest(main.dispatcher) {
             val env = FeatureEnv(context, backgroundScope)
             env.devPartnerSource.error = java.io.IOException("offline")
-            val vm = TestPartnerViewModel(env.devPartner, env.session)
+            val vm = TestPartnerViewModel(env.devPartner, env.session, env.push)
             assertFalse(vm.state.value.isTester)
             env.devPartnerSource.error = null
             vm.refresh()
@@ -155,7 +173,7 @@ class TestPartnerViewModelTest {
     fun signingOutHidesEverything() =
         runTest(main.dispatcher) {
             val env = FeatureEnv(context, backgroundScope, signedIn = false)
-            val vm = TestPartnerViewModel(env.devPartner, env.session)
+            val vm = TestPartnerViewModel(env.devPartner, env.session, env.push)
             assertFalse(vm.state.value.isTester)
             assertTrue(env.devPartnerSource.calls.isEmpty())
             env.close()

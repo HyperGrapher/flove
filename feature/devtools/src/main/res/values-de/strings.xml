@@ -14,6 +14,9 @@
   <string name="test_partner_pair_again">Testpartner erneut verbinden</string>
   <string name="test_partner_actions">Lass den Partner handeln</string>
   <string name="test_partner_everything">Alles Ausstehende erledigen</string>
+    <string name="test_partner_new_day_already">Die Push für heute wurde schon gesendet.</string>
+    <string name="test_partner_new_day_sent">Gesendet. Die Handys bekommen sie gleich.</string>
+    <string name="test_partner_new_day">„Neue Fragen sind da“ senden</string>
   <string name="test_partner_available_from">Ab %1$s verfügbar</string>
   <string name="test_partner_pending_count">%1$d warten auf den Partner</string>
   <string name="test_partner_remove">Verbindung lösen und Testpartner löschen</string>
@@ -63,10 +66,12 @@
   <string name="devtools_logs_copy">Protokoll kopieren</string>
   <string name="devtools_logs_clear">Protokoll leeren</string>
   <string name="devtools_logs_empty">Noch nichts protokolliert.</string>
-    <string name="devtools_push_token">Push-Token auf diesem Handy</string>
+    <string name="devtools_push_token">Push-Token dieses Handys</string>
     <string name="devtools_push_yes">Ja</string>
     <string name="devtools_push_no">Nein</string>
     <string name="devtools_push_not_configured">Push ist in diesem Build nicht eingerichtet.</string>
     <string name="devtools_push_test">Mir einen Test-Push senden</string>
+    <string name="devtools_push_server_hint">Jedes Handy, das für euer Konto registriert ist.</string>
+    <string name="devtools_push_server">Geräte auf dem Server</string>
     <string name="devtools_push_test_result">An %1$d Gerät(e) gesendet.</string>
 </resources>

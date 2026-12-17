@@ -20,6 +20,7 @@
     <string name="home_notif_prompt_title">Know when %1$s answers</string>
     <string name="home_notif_prompt_body">We only tell you about your couple: answers, messages and your daily questions.</string>
     <string name="home_notif_prompt_allow">Allow notifications</string>
+    <string name="home_notif_prompt_open_settings">Open settings</string>
     <string name="home_notif_prompt_later">Not now</string>
     <string name="notif_settings_title">Notifications</string>
     <string name="notif_settings_denied">Notifications are off for Flove. Turn them on in the system settings.</string>

@@ -140,6 +140,7 @@ private fun DevToolsHost(
                         onCreate = testPartnerViewModel::create,
                         onAct = testPartnerViewModel::act,
                         onDoEverything = testPartnerViewModel::doEverything,
+                        onNewDayPush = testPartnerViewModel::newDayPush,
                         onAskRemove = testPartnerViewModel::askRemove,
                         onConfirmRemove = testPartnerViewModel::remove,
                         onCancelRemove = testPartnerViewModel::cancelRemove,

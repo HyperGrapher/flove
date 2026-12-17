@@ -305,3 +305,13 @@ internal data class NotificationPrefsDto(
 internal data class TestPushDto(
     val devices: Int = 0,
 )
+
+@Serializable
+internal data class PushTokenIdDto(
+    val id: String,
+)
+
+@Serializable
+internal data class DevNewDayDto(
+    val emitted: Boolean = false,
+)

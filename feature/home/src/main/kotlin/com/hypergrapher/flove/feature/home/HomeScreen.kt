@@ -1,5 +1,8 @@
 package com.hypergrapher.flove.feature.home
 
+import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -55,6 +58,7 @@ fun HomeContent(
     onOpenQuestions: () -> Unit = {},
     onOpenPremium: () -> Unit = {},
     showNotificationPrompt: Boolean = false,
+    notificationDeniedForGood: Boolean = false,
     onAllowNotifications: () -> Unit = {},
     onLaterNotifications: () -> Unit = {},
     onOpenNotifications: () -> Unit = {},
@@ -105,7 +109,12 @@ fun HomeContent(
             }
             TodayCard(state.today, state.partnerName, onOpenQuestions)
             if (showNotificationPrompt) {
-                NotificationPromptCard(state.partnerName, onAllowNotifications, onLaterNotifications)
+                NotificationPromptCard(
+                    partnerName = state.partnerName,
+                    onAllow = onAllowNotifications,
+                    onLater = onLaterNotifications,
+                    deniedForGood = notificationDeniedForGood,
+                )
             }
             Text(
                 stringResource(R.string.home_coming_soon_hint),
@@ -183,9 +192,17 @@ fun HomeRoute(
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { allowed = NotificationPermissions.allowed(context) }
     // The pre-prompt is asked once per session: "Not now" hides it until the app restarts.
     var dismissed by rememberSaveable { mutableStateOf(false) }
+    // After a second denial Android stops asking: the pre-prompt then sends the user to the system settings (L9).
+    var deniedForGood by rememberSaveable { mutableStateOf(false) }
+    val activity = context.findActivity()
     val askPermission =
-        rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
+        rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
             allowed = NotificationPermissions.allowed(context)
+            if (!granted && activity != null &&
+                !activity.shouldShowRequestPermissionRationale(NotificationPermissions.RUNTIME_PERMISSION)
+            ) {
+                deniedForGood = true
+            }
         }
     HomeContent(
         state,
@@ -195,7 +212,14 @@ fun HomeRoute(
         onOpenPremium = onOpenPremium,
         showNotificationPrompt =
             NotificationPermissions.needsRuntimeRequest && !allowed && !dismissed && state.partnerName.isNotBlank(),
-        onAllowNotifications = { askPermission.launch(NotificationPermissions.RUNTIME_PERMISSION) },
+        notificationDeniedForGood = deniedForGood,
+        onAllowNotifications = {
+            if (deniedForGood) {
+                context.startActivity(NotificationPermissions.settingsIntent(context))
+            } else {
+                askPermission.launch(NotificationPermissions.RUNTIME_PERMISSION)
+            }
+        },
         onLaterNotifications = { dismissed = true },
         onOpenNotifications = onOpenNotifications,
     )
@@ -215,3 +239,10 @@ fun EntryProviderScope<NavKey>.homeEntry(
         )
     }
 }
+
+private tailrec fun Context.findActivity(): Activity? =
+    when (this) {
+        is Activity -> this
+        is ContextWrapper -> baseContext.findActivity()
+        else -> null
+    }
