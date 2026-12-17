@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -17,7 +18,11 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -71,7 +76,8 @@ fun QuestionsContent(
     val scroll = rememberScrollState()
     val timeFormat = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)
     val dayStart = LocalTime.ofSecondOfDay(state.dayStartMinutes * SECONDS_PER_MINUTE.toLong()).format(timeFormat)
-    Column(modifier.fillMaxSize().background(FloveTheme.colors.bg)) {
+    // M14: the keyboard pushes the card up instead of covering the answer and Submit.
+    Column(modifier.fillMaxSize().background(FloveTheme.colors.bg).imePadding()) {
         FloveTopBar(
             title = stringResource(R.string.questions_title),
             subtitle = stringResource(R.string.questions_day_changes, dayStart),
@@ -355,9 +361,22 @@ private fun AnswerEditor(
             }
 
             QuestionKind.Write -> {
+                // M15: the text lives in the field (saved across process death) and is handed to the
+                // view model as it changes, so typing never round-trips through a StateFlow.
+                var text by rememberSaveable(item.itemId) { mutableStateOf(drafts.texts[item.itemId].orEmpty()) }
+                LaunchedEffect(item.itemId) {
+                    if (text !=
+                        drafts.texts[item.itemId].orEmpty()
+                    ) {
+                        actions.onText(item.itemId, text)
+                    }
+                }
                 FloveTextArea(
-                    value = drafts.texts[item.itemId].orEmpty(),
-                    onValueChange = { actions.onText(item.itemId, it) },
+                    value = text,
+                    onValueChange = {
+                        text = it
+                        actions.onText(item.itemId, it)
+                    },
                     label = stringResource(R.string.question_write_label),
                     placeholder = stringResource(R.string.question_write_hint),
                     maxLength = MAX_ANSWER_LENGTH,

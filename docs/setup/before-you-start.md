@@ -130,6 +130,8 @@ Once the app is on Google Play (M22), add Play's app-signing SHA-1 to the Androi
 
 **Flove B (optional, for testing alone):** to use Google sign-in in the second dev app, add one more Android OAuth client for package `com.hypergrapher.flove.b` with the same SHA-1, and set the repository variable `FLOVE_B_GOOGLE` to `true`. See `docs/setup/testing-alone.md`. Email sign-in in Flove B needs nothing.
 
+**Minimum password length (review L7):** in the Supabase dashboard open Authentication, then Sign In / Providers, Email, and set **Minimum password length** to 8. `supabase/config.toml` already says 8 for local runs; the hosted project has to be changed by hand.
+
 ## E. Mark both accounts as testers
 
 **Needed from M04A onward**, after you signed up in the app. Testers get the **Test partner** screen (`docs/setup/testing-alone.md`) and, from M06, the "Test premium" switch (Settings → Developer, or DevTools before M16) so you can try every premium feature before billing exists. Only the database owner can set this; the app can't.
@@ -144,6 +146,13 @@ where id in (
 );
 ```
 Replace the two emails, run it. It should say "2 rows" (one row if you only list your own account; for testing alone, your own account is enough).
+
+**Also once, on the dev project only (needed from the review fix PR, `fix-review-2026-12-17`):** the tester and bot functions refuse to run unless the database says it is a dev environment. A migration never sets this, so a production project can never have it by accident. Run it once in the same SQL editor:
+```sql
+insert into private.settings (key, value) values ('environment', 'dev')
+on conflict (key) do update set value = excluded.value;
+```
+Until you run it, the Dev button, Test partner and the test premium switch stop working (the server answers FORBIDDEN). Never run it on the production project (M22).
 
 Testing on one phone: see `docs/setup/testing-alone.md` (Flove B, the test partner, when you need a real second phone).
 

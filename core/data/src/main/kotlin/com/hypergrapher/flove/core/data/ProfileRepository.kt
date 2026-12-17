@@ -97,10 +97,7 @@ internal fun Profile.applying(patch: ProfilePatch) =
         displayName = patch.displayName ?: displayName,
         avatarPath = patch.avatarPath ?: avatarPath,
         birthday = patch.birthday ?: birthday,
-        locale = patch.locale ?: locale,
-        timezone = patch.timezone ?: timezone,
         loveLanguage = patch.loveLanguage ?: loveLanguage,
         relationshipType = patch.relationshipType ?: relationshipType,
         livingSituation = patch.livingSituation ?: livingSituation,
-        onboardingStep = patch.onboardingStep ?: onboardingStep,
     )

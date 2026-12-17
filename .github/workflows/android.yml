@@ -24,10 +24,6 @@ jobs:
     outputs:
       signed: ${{ steps.signing.outputs.signed }}
     env:
-      ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-      ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-      ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-      ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
       APP_VERSION_NAME: ${{ inputs.version_name }}
       # Dev APKs include the component gallery (second launcher icon "Flove Gallery"). Remove before the Play build (M22).
       FLOVE_DEV_TOOLS: "true"
@@ -49,18 +45,6 @@ jobs:
           java-version: '21'
       - uses: gradle/actions/setup-gradle@v4
 
-      - name: Decode signing keystore (only when the secrets exist)
-        id: signing
-        run: |
-          if [ -n "$ANDROID_KEYSTORE_BASE64" ] && [ -n "$ANDROID_KEYSTORE_PASSWORD" ] && [ -n "$ANDROID_KEY_ALIAS" ] && [ -n "$ANDROID_KEY_PASSWORD" ]; then
-            echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
-            echo "ANDROID_KEYSTORE_FILE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
-            echo "signed=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "No signing secrets (fork PR or not configured yet): building a debug-signed APK instead."
-            echo "signed=false" >> "$GITHUB_OUTPUT"
-          fi
-
       - name: Write google-services.json (only when the secret exists, from M07)
         run: |
           if [ -n "$GOOGLE_SERVICES_JSON" ]; then
@@ -70,32 +54,39 @@ jobs:
             echo "No GOOGLE_SERVICES_JSON secret: push notifications are disabled in this build."
           fi
 
+      # No signing secrets in this step: Gradle runs the PR's code here (review M23).
       - name: Checks (lint, static analysis, unit and screenshot tests)
         id: checks
         run: |
           set -o pipefail
-          ./gradlew ciCheck --continue --no-daemon 2>&1 | tee "$RUNNER_TEMP/checks.log"
+          ./gradlew ciCheck --continue 2>&1 | tee "$RUNNER_TEMP/checks.log"
 
-      - name: Assemble signed release APK
-        id: assemble_release
-        if: steps.signing.outputs.signed == 'true'
+      # The only step that sees the signing secrets. The keystore is decoded here and deleted again at the end.
+      # Without the secrets (fork PR or not configured yet) both APKs are signed with the debug key.
+      - name: Assemble the APKs (signed when the secrets exist)
+        id: signing
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           set -o pipefail
-          ./gradlew :app:assembleRelease --no-daemon 2>&1 | tee "$RUNNER_TEMP/assemble.log"
-
-      - name: Assemble debug APK (no signing secrets)
-        id: assemble_debug
-        if: steps.signing.outputs.signed != 'true'
-        run: |
-          set -o pipefail
-          ./gradlew :app:assembleDebug --no-daemon 2>&1 | tee "$RUNNER_TEMP/assemble.log"
-
-      # Flove B: the same code under com.hypergrapher.flove.b, so partner B can run on the same phone. Signed with the
-      # same key (or the debug key when the secrets are missing, like the main APK).
-      - name: Assemble Flove B APK
-        run: |
-          set -o pipefail
-          ./gradlew :app:assemblePartnerB --no-daemon 2>&1 | tee -a "$RUNNER_TEMP/assemble.log"
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ] && [ -n "$ANDROID_KEYSTORE_PASSWORD" ] && [ -n "$ANDROID_KEY_ALIAS" ] && [ -n "$ANDROID_KEY_PASSWORD" ]; then
+            echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+            export ANDROID_KEYSTORE_FILE="$RUNNER_TEMP/release.jks"
+            echo "signed=true" >> "$GITHUB_OUTPUT"
+            tasks=":app:assembleRelease"
+          else
+            echo "No signing secrets (fork PR or not configured yet): building debug-signed APKs instead."
+            echo "signed=false" >> "$GITHUB_OUTPUT"
+            tasks=":app:assembleDebug"
+          fi
+          # Flove B (docs/plan/M04a-solo-testing.md): the same code under com.hypergrapher.flove.b, same key.
+          status=0
+          ./gradlew $tasks :app:assemblePartnerB 2>&1 | tee "$RUNNER_TEMP/assemble.log" || status=$?
+          rm -f "$RUNNER_TEMP/release.jks"
+          exit $status
 
       - name: Collect APKs
         run: |
@@ -135,12 +126,8 @@ jobs:
               | xargs -0 -r grep -l '<failure' \
               | xargs -r python3 .github/scripts/junit_failures.py | head -40 || true
             echo
-            echo "<details><summary>End of the Gradle log</summary>"
-            echo
-            echo '```'
-            tail -n 120 "$RUNNER_TEMP"/checks.log "$RUNNER_TEMP"/assemble.log 2>/dev/null | tail -n 150
-            echo '```'
-            echo "</details>"
+            # L33: the raw log tail is not posted (it would bypass GitHub's secret masking); the run has the log.
+            echo "Full log: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
           } > "$out"
           cat "$out"
 

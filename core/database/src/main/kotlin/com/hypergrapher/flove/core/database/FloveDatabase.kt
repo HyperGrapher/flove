@@ -52,6 +52,17 @@ val MIGRATION_2_3 =
     }
 
 /**
+ * Review M11: `feed_events.createdAt` now holds epoch microseconds (it was milliseconds), so paging by
+ * (created_at, id) keeps the server's full precision. The feed is only a cache; the rows come back from the server.
+ */
+val MIGRATION_3_4 =
+    object : androidx.room.migration.Migration(3, 4) {
+        override fun migrate(connection: androidx.sqlite.SQLiteConnection) {
+            connection.execSQL("DELETE FROM feed_events")
+        }
+    }
+
+/**
  * Room is the screens' source of truth (docs/design/01-architecture.md §4.1). Every schema change needs a
  * migration; destructive fallback is never allowed (it would silently wipe the local cache of a live app).
  */
@@ -65,7 +76,7 @@ val MIGRATION_2_3 =
         AnswerEntity::class,
         ThreadMessageEntity::class,
     ],
-    version = 3,
+    version = 4,
     exportSchema = true,
 )
 abstract class FloveDatabase : RoomDatabase() {
@@ -84,7 +95,7 @@ abstract class FloveDatabase : RoomDatabase() {
         const val NAME = "flove.db"
 
         /** Add each new migration here, in order. */
-        val MIGRATIONS = arrayOf(MIGRATION_1_2, MIGRATION_2_3)
+        val MIGRATIONS = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
     }
 }
 

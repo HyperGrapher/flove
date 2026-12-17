@@ -6,8 +6,10 @@ import com.hypergrapher.flove.BuildConfig
 import com.hypergrapher.flove.core.common.Outcome
 import com.hypergrapher.flove.core.data.AuthRepository
 import com.hypergrapher.flove.core.data.CoupleRepository
+import com.hypergrapher.flove.core.data.DeviceSettingsSync
 import com.hypergrapher.flove.core.data.PairingRepository
 import com.hypergrapher.flove.core.data.ProfileRepository
+import com.hypergrapher.flove.core.data.QuestionsRepository
 import com.hypergrapher.flove.core.data.RealtimeManager
 import com.hypergrapher.flove.core.data.SessionRepository
 import com.hypergrapher.flove.core.model.CoupleSnapshot
@@ -15,16 +17,20 @@ import com.hypergrapher.flove.core.model.OnboardingSteps
 import com.hypergrapher.flove.core.model.Profile
 import com.hypergrapher.flove.core.model.SessionState
 import com.hypergrapher.flove.core.network.FloveBackendConfig
+import com.hypergrapher.flove.core.network.FloveErrorEvents
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.components.SingletonComponent
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.scan
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -111,9 +117,43 @@ class AppStartViewModel
         private val profiles: ProfileRepository,
         private val couples: CoupleRepository,
         private val pairing: PairingRepository,
+        private val deviceSync: DeviceSettingsSync,
+        private val questions: QuestionsRepository,
+        private val clock: com.hypergrapher.flove.core.common.Clock,
         realtime: RealtimeManager,
     ) : ViewModel() {
         private val refresh = MutableStateFlow(RefreshProgress())
+        private var refreshJob: Job? = null
+
+        /**
+         * Which account the screens belong to: "user:{id}" while signed in, "out:{n}" while signed out (n counts the
+         * sign-outs). Screens keep their view models per key, so the next account starts clean (review H3).
+         */
+        val sessionKey: StateFlow<String> =
+            session.state
+                .scan(SessionKey("out", 0)) { previous, now ->
+                    when (now) {
+                        is SessionState.SignedIn -> {
+                            SessionKey("user:${now.userId}", previous.signOuts)
+                        }
+
+                        SessionState.SignedOut -> {
+                            if (previous.id.startsWith(
+                                    "user:",
+                                )
+                            ) {
+                                previous.signedOut()
+                            } else {
+                                previous
+                            }
+                        }
+
+                        SessionState.Unknown -> {
+                            previous
+                        }
+                    }
+                }.map { it.id + if (it.id == "out") ":${it.signOuts}" else "" }
+                .stateIn(viewModelScope, SharingStarted.Eagerly, "out:0")
 
         val state: StateFlow<AppStartState> =
             combine(
@@ -131,7 +171,13 @@ class AppStartViewModel
                 )
             }.stateIn(viewModelScope, SharingStarted.Eagerly, routeFor(config, SessionState.Unknown))
 
+        private var notPairedRefresh: Job? = null
+
         init {
+            // M4: any "not paired" answer means the partner ended the couple while this phone was away.
+            FloveErrorEvents.onNotPaired = {
+                if (notPairedRefresh?.isActive != true) notPairedRefresh = viewModelScope.launch { couples.refresh() }
+            }
             // Not in Application.onCreate: cold start stays fast. The manager only opens a channel when
             // signed in, paired and in the foreground, so starting it unconfigured is harmless.
             if (config.isConfigured) realtime.start()
@@ -149,13 +195,36 @@ class AppStartViewModel
 
         /** Asks the server who I am and whether I am paired; the cache answers meanwhile. */
         fun refreshNow() {
+            // An older refresh must never finish last and overwrite a newer one (review L14).
+            refreshJob?.cancel()
+            refreshJob =
+                viewModelScope.launch {
+                    refresh.value = RefreshProgress()
+                    val profile = async { profiles.refreshMe() }
+                    val couple = async { couples.refresh() }
+                    val coupleOk = couple.await() is Outcome.Success
+                    profile.await()
+                    refresh.value = RefreshProgress(done = true, coupleOk = coupleOk)
+                    syncDeviceSettings()
+                }
+        }
+
+        /** The app came to the foreground: the phone's language or time zone may have changed meanwhile (H1). */
+        fun onAppStart() {
             viewModelScope.launch {
-                refresh.value = RefreshProgress()
-                val profile = async { profiles.refreshMe() }
-                val couple = async { couples.refresh() }
-                val coupleOk = couple.await() is Outcome.Success
-                profile.await()
-                refresh.value = RefreshProgress(done = true, coupleOk = coupleOk)
+                if (session.state.value is SessionState.SignedIn && refresh.value.done) {
+                    syncDeviceSettings()
+                    questions.refreshIfDayEnded(clock)
+                }
+            }
+        }
+
+        /** Tells the server this phone's language and time zone; when it changed, today's questions follow. */
+        private suspend fun syncDeviceSettings() {
+            val changed = (deviceSync.sync() as? Outcome.Success)?.value == true
+            if (changed) {
+                couples.refresh()
+                questions.refreshToday()
             }
         }
 
@@ -163,11 +232,22 @@ class AppStartViewModel
             viewModelScope.launch { session.signOut() }
         }
 
+        override fun onCleared() {
+            FloveErrorEvents.onNotPaired = null
+        }
+
         /** An `flove://invite/{code}` link was tapped: keep the code until the person can use it. */
         fun onInviteLink(code: String) {
             viewModelScope.launch { pairing.rememberInviteCode(code) }
         }
     }
+
+private data class SessionKey(
+    val id: String,
+    val signOuts: Int,
+) {
+    fun signedOut() = SessionKey("out", signOuts + 1)
+}
 
 private data class RefreshProgress(
     val done: Boolean = false,

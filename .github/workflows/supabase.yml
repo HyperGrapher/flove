@@ -17,6 +17,10 @@ on:
 permissions:
   contents: read
 
+env:
+  # Pinned so a CLI release can't change behaviour under a PR (review M21). Bump it on purpose, in its own PR.
+  SUPABASE_CLI_VERSION: "3.6.0"
+
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -25,13 +29,27 @@ jobs:
       has_supabase: ${{ steps.check.outputs.has_supabase }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      # Review M21: a migration that master already has has been deployed. Editing or deleting it would leave the
+      # dev database different from the files, so the PR must add a new migration instead.
+      - name: Already-deployed migrations must not change
+        if: github.event_name == 'pull_request'
+        run: |
+          changed=$(git diff --name-only --diff-filter=MDR "origin/${{ github.base_ref }}...HEAD" -- supabase/migrations)
+          if [ -n "$changed" ]; then
+            echo "These migrations exist on ${{ github.base_ref }} and were changed or removed:"
+            echo "$changed"
+            echo "Add a new migration instead (CLAUDE.md: migrations are forward-only)."
+            exit 1
+          fi
       - id: check
         run: |
           if [ -f supabase/config.toml ]; then echo "has_supabase=true" >> "$GITHUB_OUTPUT"; else echo "has_supabase=false" >> "$GITHUB_OUTPUT"; echo "No supabase/config.toml yet: nothing to test."; fi
       - uses: supabase/setup-cli@v1
         if: steps.check.outputs.has_supabase == 'true'
         with:
-          version: latest
+          version: ${{ env.SUPABASE_CLI_VERSION }}
       - name: Content script tests and content check (from M06)
         if: steps.check.outputs.has_supabase == 'true' && hashFiles('tools/content/build_content.py') != ''
         run: |
@@ -88,7 +106,7 @@ jobs:
       - uses: supabase/setup-cli@v1
         if: steps.gate.outputs.ok == 'true'
         with:
-          version: latest
+          version: ${{ env.SUPABASE_CLI_VERSION }}
       - name: Link the flove-dev project
         if: steps.gate.outputs.ok == 'true'
         run: supabase link --project-ref "$SUPABASE_PROJECT_REF"

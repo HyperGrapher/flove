@@ -72,4 +72,22 @@ class TabNavigatorTest {
         assertTrue(nav.back())
         assertEquals(0, nav.selectedIndex)
     }
+
+    @Test
+    fun hiddenTabsStayInTheDisplayedStackAndTheSelectedOneIsLast_M12() {
+        val nav = navigator()
+        nav.push(Detail(1))
+        nav.select(1)
+        assertEquals(ExploreKey, nav.displayStack.last())
+        assertTrue(HomeKey in nav.displayStack)
+        assertTrue(Detail(1) in nav.displayStack)
+    }
+
+    @Test
+    fun aDoubleTapDoesNotPushTheSameScreenTwice_L23() {
+        val nav = navigator()
+        nav.push(Detail(1))
+        nav.push(Detail(1))
+        assertEquals(2, nav.currentStack.size)
+    }
 }

@@ -17,21 +17,61 @@ interface ProfileDao {
 }
 
 @Dao
+@Suppress("TooManyFunctions") // the couple-scoped cache is wiped and replaced in one place (review M8)
 interface CoupleDao {
-    /** There is at most one couple row: the caller's active couple. */
-    @Query("SELECT * FROM couples LIMIT 1")
-    fun observeCurrent(): Flow<CoupleEntity?>
+    /** The couple rows (at most one). Use [currentFor] to pick the signed-in user's couple. */
+    @Query("SELECT * FROM couples")
+    fun observeAll(): Flow<List<CoupleEntity>>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsert(couple: CoupleEntity)
 
+    /** Exactly one couple row remains afterwards, so a new pairing never leaves the old couple behind (review M8). */
+    @Transaction
+    suspend fun replace(couple: CoupleEntity) {
+        clear()
+        upsert(couple)
+    }
+
     @Query("DELETE FROM couples")
     suspend fun clear()
+
+    /**
+     * Forgets everything that belonged to the couple that is gone: its feed, questions, answers and thread, and the
+     * ex-partner's profile. My own profile stays (review M8).
+     */
+    @Transaction
+    suspend fun clearCoupleScoped(me: String) {
+        deleteFeed()
+        deleteThread()
+        deleteAnswers()
+        deleteItems()
+        deleteSets()
+        deleteOtherProfiles(me)
+    }
+
+    @Query("DELETE FROM feed_events")
+    suspend fun deleteFeed()
+
+    @Query("DELETE FROM thread_messages")
+    suspend fun deleteThread()
+
+    @Query("DELETE FROM answers")
+    suspend fun deleteAnswers()
+
+    @Query("DELETE FROM daily_items")
+    suspend fun deleteItems()
+
+    @Query("DELETE FROM daily_sets")
+    suspend fun deleteSets()
+
+    @Query("DELETE FROM profiles WHERE id <> :me")
+    suspend fun deleteOtherProfiles(me: String)
 }
 
 @Dao
 interface FeedEventDao {
-    @Query("SELECT * FROM feed_events WHERE coupleId = :coupleId ORDER BY createdAt DESC LIMIT :limit")
+    @Query("SELECT * FROM feed_events WHERE coupleId = :coupleId ORDER BY createdAt DESC, id DESC LIMIT :limit")
     fun observeRecent(
         coupleId: String,
         limit: Int,
@@ -39,6 +79,13 @@ interface FeedEventDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsertAll(events: List<FeedEventEntity>)
+
+    /** How many of these events are already cached (the feed pages until it meets what the phone has). */
+    @Query("SELECT COUNT(*) FROM feed_events WHERE coupleId = :coupleId")
+    suspend fun count(coupleId: String): Int
+
+    @Query("SELECT COUNT(*) FROM feed_events WHERE id IN (:ids)")
+    suspend fun countCached(ids: List<String>): Int
 }
 
 @Suppress("TooManyFunctions") // one DAO for the sets, answers and thread of the daily questions
@@ -98,3 +145,10 @@ interface QuestionsDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsertMessages(messages: List<ThreadMessageEntity>)
 }
+
+/**
+ * My couple among the cached rows. A row whose partner is [me] was cached for somebody else's session on this phone
+ * (the partner's account, for example) and is never shown as mine (review H2). The cache is also wiped when the user
+ * changes; this is the second line of defence.
+ */
+fun List<CoupleEntity>.currentFor(me: String): CoupleEntity? = firstOrNull { it.partnerId != me }

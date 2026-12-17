@@ -27,6 +27,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.hypergrapher.flove.core.designsystem.Avatar
 import com.hypergrapher.flove.core.designsystem.AvatarSize
@@ -255,6 +256,10 @@ fun RevealRoute(
         hiltViewModel<RevealViewModel, RevealViewModel.Factory>(key = itemId) { factory -> factory.create(itemId) },
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    LifecycleStartEffect(viewModel) {
+        viewModel.setVisible(true)
+        onStopOrDispose { viewModel.setVisible(false) }
+    }
     val actions = remember(viewModel, onBack) { RevealActions(onBack, viewModel::onDraft, viewModel::onSend) }
     RevealContent(state, actions, modifier)
 }

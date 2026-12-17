@@ -91,6 +91,15 @@ fun Throwable.toFloveError(): FloveError {
     }
 }
 
+/**
+ * App-wide reactions to server errors. When the server says "not paired" (the partner ended the couple, review M4) the
+ * app refreshes its couple, which sends it back to the pairing screen. The app registers the listener at start.
+ */
+object FloveErrorEvents {
+    @Volatile
+    var onNotPaired: (() -> Unit)? = null
+}
+
 /** Runs [block] and wraps the result: success, or a [FloveError] failure. Cancellation is never swallowed. */
 @Suppress("TooGenericExceptionCaught") // every backend failure must become a FloveError
 suspend inline fun <T> runCatchingFlove(block: () -> T): Outcome<T> =
@@ -99,5 +108,8 @@ suspend inline fun <T> runCatchingFlove(block: () -> T): Outcome<T> =
     } catch (e: CancellationException) {
         throw e
     } catch (e: Throwable) {
-        Outcome.Failure(e.toFloveError())
+        e.toFloveError().let { error ->
+            if (error == FloveError.NotPaired) FloveErrorEvents.onNotPaired?.invoke()
+            Outcome.Failure(error)
+        }
     }

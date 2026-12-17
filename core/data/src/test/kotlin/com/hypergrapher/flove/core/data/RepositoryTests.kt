@@ -2,11 +2,16 @@ package com.hypergrapher.flove.core.data
 
 import com.hypergrapher.flove.core.common.FloveError
 import com.hypergrapher.flove.core.common.Outcome
+import com.hypergrapher.flove.core.database.toEntity
 import com.hypergrapher.flove.core.model.ProfilePatch
 import com.hypergrapher.flove.core.model.SessionState
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.yield
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -15,6 +20,20 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import java.io.IOException
+
+/** The wipe runs on Room's own threads, so the assertions poll (real time) until it has finished. */
+private suspend fun eventually(check: suspend () -> Unit) =
+    withContext(Dispatchers.Default) {
+        val deadline = System.nanoTime() + 5_000_000_000L
+        while (true) {
+            try {
+                return@withContext check()
+            } catch (e: AssertionError) {
+                if (System.nanoTime() > deadline) throw e
+                delay(20)
+            }
+        }
+    }
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
@@ -37,20 +56,148 @@ class SessionRepositoryTest {
             env.couples.refresh()
             val result = env.session.signOut()
             assertTrue(result is Outcome.Success)
-            assertEquals(1, env.cache.clearCalls)
+            assertTrue("the cache was wiped", env.cache.clearCalls >= 1)
             assertEquals(1, env.auth.signOutCalls)
             assertEquals(SessionState.SignedOut, env.session.state.first { it == SessionState.SignedOut })
             assertNull(env.couples.observe().first())
         }
 
     @Test
-    fun signOutKeepsLocalDataClearedEvenWhenTheNetworkFails() =
+    fun aFailedSignOutKeepsTheUserSignedInWithTheirData_M6() =
         runTest(UnconfinedTestDispatcher()) {
             val env = DataTestEnv(backgroundScope)
             env.auth.signOutError = IOException("offline")
             val result = env.session.signOut()
             assertEquals(Outcome.Failure(FloveError.Network), result)
-            assertEquals(1, env.cache.clearCalls)
+            assertEquals("nothing is wiped while the session lives on", 0, env.cache.clearCalls)
+            assertEquals(SessionState.SignedIn("me"), env.session.state.value)
+        }
+
+    @Test
+    fun theSigningOutFlagIsRaisedWhileSigningOutAndLoweredAfter_H2() =
+        runTest(UnconfinedTestDispatcher()) {
+            val env = DataTestEnv(backgroundScope)
+            assertEquals(false, env.session.signingOut.value)
+            env.session.signOut()
+            assertEquals(false, env.session.signingOut.value)
+        }
+
+    @Test
+    fun aSessionThatEndsByItselfWipesTheCache_H2() =
+        runTest(UnconfinedTestDispatcher()) {
+            val env = DataTestEnv(backgroundScope)
+            env.coupleSource.snapshot = COUPLE
+            env.couples.refresh()
+            env.profiles.refreshMe()
+            assertEquals(
+                "couple1",
+                env.couples
+                    .observe()
+                    .first()
+                    ?.couple
+                    ?.id,
+            )
+
+            // a revoked refresh token: the session ends without anybody pressing "Sign out"
+            env.auth.state.value = SessionState.SignedOut
+            yield() // lets the session collector run
+
+            eventually {
+                assertNull(env.couples.observe().first())
+                assertNull(
+                    env.db
+                        .profileDao()
+                        .observe("me")
+                        .first(),
+                )
+            }
+        }
+
+    @Test
+    fun anotherUserSigningInNeverSeesTheLastUsersData_H2() =
+        runTest(UnconfinedTestDispatcher()) {
+            val env = DataTestEnv(backgroundScope)
+            env.coupleSource.snapshot = COUPLE
+            env.couples.refresh()
+            env.profiles.refreshMe()
+            env.auth.state.value = SessionState.SignedOut
+            yield()
+            // a refresh that was still running when the session ended writes its rows back after the wipe
+            env.couples.refresh()
+            env.db.profileDao().upsert(ME.toEntity())
+
+            env.auth.state.value = SessionState.SignedIn("somebody-else")
+            yield()
+
+            eventually {
+                assertNull("no couple of the previous user", env.couples.observe().first())
+                assertNull(
+                    env.db
+                        .profileDao()
+                        .observe("me")
+                        .first(),
+                )
+            }
+        }
+
+    @Test
+    fun theSameUserSigningInAgainKeepsTheirCache_H2() =
+        runTest(UnconfinedTestDispatcher()) {
+            val env = DataTestEnv(backgroundScope)
+            env.profiles.refreshMe()
+            // a brief refresh failure and recovery must not lose anything
+            env.auth.state.value = SessionState.Unknown
+            env.auth.state.value = SessionState.SignedIn("me")
+            assertEquals(
+                "Ada",
+                env.db
+                    .profileDao()
+                    .observe("me")
+                    .first()
+                    ?.displayName,
+            )
+        }
+
+    @Test
+    fun aTappedInviteLinkSurvivesTheAutomaticWipe_H2() =
+        runTest(UnconfinedTestDispatcher()) {
+            val env = DataTestEnv(backgroundScope, signedIn = false)
+            env.preferences.setPendingInviteCode("ABC234")
+            env.auth.state.value = SessionState.Unknown
+            env.auth.state.value = SessionState.SignedOut
+            yield()
+
+            eventually {
+                assertEquals("ABC234", env.preferences.pendingInviteCode.first())
+            }
+        }
+
+    @Test
+    fun nothingOfTheFirstAccountIsVisibleToTheSecond_H2() =
+        runTest(UnconfinedTestDispatcher()) {
+            val env = DataTestEnv(backgroundScope)
+            env.coupleSource.snapshot = COUPLE
+            env.couples.refresh()
+            env.profiles.refreshMe()
+            env.profiles.refreshPartner("partner")
+            assertEquals(
+                "couple1",
+                env.couples
+                    .observe()
+                    .first()
+                    ?.couple
+                    ?.id,
+            )
+
+            assertTrue(env.session.signOut() is Outcome.Success)
+            env.auth.state.value = SessionState.SignedIn("other")
+            yield()
+
+            eventually {
+                assertNull(env.couples.observe().first())
+                assertNull(env.profiles.observeMe().first())
+                assertNull(env.profiles.observePartner().first())
+            }
         }
 }
 

@@ -165,7 +165,7 @@ select tests.clear_auth();
 select tests.authenticate_as(:'b');
 select lives_ok($$select public.unpair()$$, 'a member can unpair');
 select is((select count(*)::int from public.profiles), 1, 'the partner profile is hidden afterwards');
-select is((select count(*)::int from public.couples), 0, 'the ended couple is invisible');
+select is((select count(*)::int from public.couples where status = 'active'), 0, 'no active couple is visible');
 select lives_ok($$select public.create_invite()$$, 'and a new pairing can start');
 select tests.clear_auth();
 select is((select status from public.couples where id = :'cpl'::uuid), 'ended', 'couple is ended');

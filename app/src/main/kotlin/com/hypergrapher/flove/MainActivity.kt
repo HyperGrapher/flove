@@ -32,7 +32,8 @@ class MainActivity : AppCompatActivity() {
             statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
             navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
         )
-        handleInviteLink(intent)
+        // L10: after a rotation the intent is the old one; a used code must not come back
+        if (savedInstanceState == null) handleInviteLink(intent)
         setContent {
             FloveTheme {
                 FloveApp(startViewModel, devTools)

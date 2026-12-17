@@ -86,4 +86,18 @@ class FloveErrorsTest {
                 kotlinx.coroutines.runBlocking { runCatchingFlove { throw CancellationException("stop") } }
             }
         }
+
+    @Test
+    fun aNotPairedAnswerTellsTheAppSoItCanLeaveTheCouple_M4() =
+        runTest {
+            var told = 0
+            FloveErrorEvents.onNotPaired = { told++ }
+            try {
+                runCatchingFlove { throw FloveServerException("NOT_PAIRED") }
+                runCatchingFlove { throw FloveServerException("NOT_FOUND") }
+                assertEquals("only NOT_PAIRED counts", 1, told)
+            } finally {
+                FloveErrorEvents.onNotPaired = null
+            }
+        }
 }

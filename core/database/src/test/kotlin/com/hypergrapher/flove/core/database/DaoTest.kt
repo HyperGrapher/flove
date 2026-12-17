@@ -94,12 +94,37 @@ class DaoTest {
                 snapshot,
                 db
                     .coupleDao()
-                    .observeCurrent()
+                    .observeAll()
                     .first()
+                    .currentFor("u1")
                     ?.toSnapshot(),
             )
+            // H2: the partner's own phone session must never see this row as its couple
+            assertNull(
+                db
+                    .coupleDao()
+                    .observeAll()
+                    .first()
+                    .currentFor("u2"),
+            )
+            // M8: replace leaves exactly one couple behind
+            db.coupleDao().replace(snapshot.toEntity().copy(id = "c2"))
+            assertEquals(
+                listOf("c2"),
+                db
+                    .coupleDao()
+                    .observeAll()
+                    .first()
+                    .map { it.id },
+            )
             db.coupleDao().clear()
-            assertNull(db.coupleDao().observeCurrent().first())
+            assertNull(
+                db
+                    .coupleDao()
+                    .observeAll()
+                    .first()
+                    .currentFor("u1"),
+            )
         }
 
     @Test

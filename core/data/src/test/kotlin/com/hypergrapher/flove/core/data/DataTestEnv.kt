@@ -29,7 +29,7 @@ class FakeLocalCache(
 
     override suspend fun clear() {
         clearCalls++
-        database.wipe()
+        database.clearAllTables()
     }
 }
 
@@ -50,7 +50,7 @@ val COUPLE =
 
 /** Everything a data-layer test needs, wired with fakes and an in-memory Room. */
 class DataTestEnv(
-    scope: CoroutineScope,
+    val scope: CoroutineScope,
     signedIn: Boolean = true,
 ) {
     val context: Context = ApplicationProvider.getApplicationContext()
@@ -72,7 +72,7 @@ class DataTestEnv(
     val cache = FakeLocalCache(db)
     val foreground = FakeForeground()
 
-    val session = SessionRepository(auth, cache, scope)
+    val session = SessionRepository(auth, cache, preferences, scope)
     val couples = CoupleRepository(session, db.coupleDao(), db.profileDao(), coupleSource, profileSource)
     val profiles = ProfileRepository(session, couples, db.profileDao(), profileSource)
     val feed = FeedRepository(db.feedEventDao(), feedSource)

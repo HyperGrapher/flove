@@ -23,6 +23,7 @@ dependencies {
     "ksp"(libs.androidx.room.compiler)
     implementation(libs.kotlinx.coroutines.android)
 
+    testImplementation(libs.androidx.room.testing)
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)
     testImplementation(libs.androidx.test.core)

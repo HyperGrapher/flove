@@ -14,6 +14,7 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -60,13 +61,6 @@ data class WelcomeState(
     val googleProblem: GoogleProblem? = null,
 )
 
-sealed interface WelcomeEvent {
-    /** The caller passes an Activity context: Credential Manager shows its picker on top of it. */
-    data class GoogleClicked(
-        val context: Context,
-    ) : WelcomeEvent
-}
-
 @HiltViewModel
 class WelcomeViewModel
     @Inject
@@ -78,16 +72,14 @@ class WelcomeViewModel
         private val _state = MutableStateFlow(WelcomeState(googleAvailable = config.googleSignInAvailable))
         val state: StateFlow<WelcomeState> = _state
 
-        fun onEvent(event: WelcomeEvent) {
-            when (event) {
-                is WelcomeEvent.GoogleClicked -> signInWithGoogle(event.context)
-            }
-        }
-
-        private fun signInWithGoogle(context: Context) {
+        /**
+         * Runs in the caller's coroutine scope (the composable's), so the picker never outlives the Activity it
+         * was shown on and nothing here holds on to [context] (review M19).
+         */
+        suspend fun signInWithGoogle(context: Context) {
             if (_state.value.googleLoading || !config.googleSignInAvailable) return
             _state.update { it.copy(googleLoading = true, googleProblem = null) }
-            viewModelScope.launch {
+            run {
                 val problem =
                     when (val result = google.request(context, config.googleWebClientId)) {
                         is GoogleResult.Success -> {
@@ -230,10 +222,11 @@ fun WelcomeRoute(
     viewModel: WelcomeViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    val context = LocalContext.current
+    val context = androidx.activity.compose.LocalActivity.current ?: LocalContext.current
+    val scope = rememberCoroutineScope()
     WelcomeScreen(
         state = state,
-        onGoogleClick = { viewModel.onEvent(WelcomeEvent.GoogleClicked(context)) },
+        onGoogleClick = { scope.launch { viewModel.signInWithGoogle(context) } },
         onEmailClick = onEmailClick,
     )
 }

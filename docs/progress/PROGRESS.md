@@ -13,7 +13,7 @@ Status values: `not started`, `in progress`, `in review` (PR ready, waiting for 
 | M04 | Onboarding and pairing | done | [#5](https://github.com/HyperGrapher/flove/pull/5) | Merged |
 | M04A | Solo testing (Flove B, test partner bot) | done | [#7](https://github.com/HyperGrapher/flove/pull/7) | Merged |
 | M05 | Daily questions | done | [#8](https://github.com/HyperGrapher/flove/pull/8) | Branch `m05-daily-questions` |
-| M06 | Question bank and premium foundation | in review | [#9](https://github.com/HyperGrapher/flove/pull/9) | Branch `m06-content-premium`. 625 questions (414 free, 211 premium) in YAML, `build_content.py` and tests, `set_test_premium`, `question_history`, premium UI, DevTools. Decisions D-57 to D-64. |
+| M06 | Question bank and premium foundation | done | [#9](https://github.com/HyperGrapher/flove/pull/9) | Branch `m06-content-premium`. 625 questions (414 free, 211 premium) in YAML, `build_content.py` and tests, `set_test_premium`, `question_history`, premium UI, DevTools. Decisions D-57 to D-64. |
 | M07 | Push notifications | not started | | |
 | M08 | Partner feed | not started | | |
 | M09 | Tonight ritual, appreciations, nudges | not started | | |
@@ -71,3 +71,15 @@ Status values: `not started`, `in progress`, `in review` (PR ready, waiting for 
 - Flove B: build type `partnerB` (`com.hypergrapher.flove.b`, label "Flove B", violet icon with a rose "B"), same code and backend; CI builds, signs and publishes both APKs to `dev-pr-N` and lists both in the PR comment; `partnerBVariantCheck` in `ciCheck`; Google sign-in off in B until `FLOVE_B_GOOGLE=true`.
 - Test partner bot: migration `20261217110000_dev_partner.sql` (`private.dev_bots`, `require_tester`, five `dev_*` functions, `dev_run_action` / `dev_pending_actions` as extension points), pgTAP `050_dev_partner` (31 tests); `Dev` button + Test partner screen in `feature:devtools` (EN/DE), `DevPartnerRepository`, tests and screenshots.
 - Docs: `docs/setup/testing-alone.md`, plan files of M05-M16/M19 note the bot. Decisions D-47 to D-50.
+
+### Review 2026-12-17
+Fix PR: `fix-review-2026-12-17` (decisions D-65 to D-76). Not changed in that PR, with the milestone that should pick it up:
+
+- **M13 (partly):** no listener for `ACTION_TIME_SET` / `TIMEZONE_CHANGED` while a screen is visible; the rollover is checked on `ON_START` and by the timer with retries. M08.
+- **M16 (partly):** history keeps its "Load more" button inside the scrolling column instead of a `LazyColumn`; loads are guarded and deduplicated. M06 follow-up when history grows.
+- **L6, L18, L24, L25, L27, L28, L29, L30, L31:** screens and design-system polish (date formats keyed on locale, animation read in `graphicsLayer`, accessibility targets, `designTokenCheck` for `CONST.dp`). With the next milestone that touches those screens.
+- **L9, L12, L13, L16, L17, L19:** data-layer details (optimistic rollback, signed-URL mutex, server-side invite check, fakes that hide failures, error logging, bitmap recycling). M08/M09.
+- **L22:** onboarding Back handling and offline start. M16.
+- **L26:** infinite transitions with animations off. M08.
+- **L34, L35:** release APK settings and R8 keep rules / HTTP engine; check a minified build before M22.
+- **L36:** `hiltViewModel` deprecation (`hilt-navigation-compose`). Own PR.

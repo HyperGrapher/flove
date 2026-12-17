@@ -48,18 +48,18 @@ internal data class ProfileDto(
         )
 }
 
-/** Only the columns the app may write (the database refuses the rest). Null fields are omitted. */
+/**
+ * Only the columns the app may write directly (the database refuses the rest). Null fields are omitted.
+ * `locale`, `timezone` and `onboarding_step` go through their own functions (review H1, L5).
+ */
 @Serializable
 internal data class ProfilePatchDto(
     @SerialName("display_name") val displayName: String? = null,
     @SerialName("avatar_path") val avatarPath: String? = null,
     val birthday: String? = null,
-    val locale: String? = null,
-    val timezone: String? = null,
     @SerialName("love_language") val loveLanguage: String? = null,
     @SerialName("relationship_type") val relationshipType: String? = null,
     @SerialName("living_situation") val livingSituation: String? = null,
-    @SerialName("onboarding_step") val onboardingStep: Int? = null,
 )
 
 @Serializable
@@ -89,10 +89,12 @@ internal data class CoupleDto(
         )
 }
 
+/** `get_my_couple`: the couple row and the partner's profile. */
 @Serializable
-internal data class MemberDto(
-    @SerialName("user_id") val userId: String,
-    @SerialName("couple_id") val coupleId: String,
+internal data class MyCoupleDto(
+    val couple: CoupleDto,
+    @SerialName("partner_id") val partnerId: String? = null,
+    val partner: ProfileDto? = null,
 )
 
 @Serializable

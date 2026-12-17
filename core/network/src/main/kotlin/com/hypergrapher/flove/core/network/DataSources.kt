@@ -5,6 +5,7 @@ import com.hypergrapher.flove.core.model.CoupleSnapshot
 import com.hypergrapher.flove.core.model.DailySet
 import com.hypergrapher.flove.core.model.DevActionResult
 import com.hypergrapher.flove.core.model.DevPartnerStatus
+import com.hypergrapher.flove.core.model.FeedCursor
 import com.hypergrapher.flove.core.model.FeedEvent
 import com.hypergrapher.flove.core.model.HistoryDay
 import com.hypergrapher.flove.core.model.Invite
@@ -27,10 +28,14 @@ interface AuthDataSource {
     /** Unknown while the stored session loads, then SignedOut or SignedIn. */
     val sessionState: Flow<SessionState>
 
-    /** Creates the account and sends a confirmation code. Throws [EmailAlreadyRegisteredException] if registered. */
+    /**
+     * Creates the account and sends a confirmation code. [locale] ("en" or "de") goes into the user metadata, so the
+     * profile starts in the right language. Throws [EmailAlreadyRegisteredException] if registered.
+     */
     suspend fun signUpWithEmail(
         email: String,
         password: String,
+        locale: String,
     )
 
     suspend fun signInWithEmail(
@@ -57,6 +62,7 @@ interface AuthDataSource {
         rawNonce: String,
     )
 
+    /** Ends the session on the server, and on this phone even when there is no connection. */
     suspend fun signOut()
 }
 
@@ -70,6 +76,12 @@ interface ProfileDataSource {
         userId: String,
         patch: ProfilePatch,
     ): Profile
+
+    /** `set_my_locale_and_timezone`: the phone's language ("en"/"de") and IANA time zone (review H1). */
+    suspend fun setLocaleAndTimezone(
+        locale: String,
+        timezone: String,
+    )
 
     /** `set_onboarding_step`: only ever moves forward. Returns the stored step. */
     suspend fun setOnboardingStep(step: Int): Int
@@ -108,8 +120,8 @@ interface StorageDataSource {
 }
 
 interface CoupleDataSource {
-    /** My active couple, or null while I am not paired. */
-    suspend fun fetchMyCouple(userId: String): CoupleSnapshot?
+    /** My active couple and my partner's profile in one call (`get_my_couple`), or null while I am not paired. */
+    suspend fun fetchMyCouple(): MyCouple?
 
     /** Server-side couple day (`couple_today`), never computed on the phone. */
     suspend fun coupleToday(coupleId: String): LocalDate
@@ -117,12 +129,18 @@ interface CoupleDataSource {
     suspend fun nextDayStart(coupleId: String): Instant
 }
 
+/** The answer of `get_my_couple`; [partner] is null when the server could not show the partner's profile. */
+data class MyCouple(
+    val snapshot: CoupleSnapshot,
+    val partner: Profile?,
+)
+
 interface FeedDataSource {
-    /** Newest events first. [before] pages backwards by `created_at`. */
+    /** Newest events first, ordered by (created_at, id). [before] is the last event of the previous page. */
     suspend fun fetchEvents(
         coupleId: String,
         limit: Int = FEED_PAGE_SIZE,
-        before: Instant? = null,
+        before: FeedCursor? = null,
     ): List<FeedEvent>
 
     companion object {
@@ -137,6 +155,9 @@ sealed interface RealtimeSignal {
     ) : RealtimeSignal
 
     data object CoupleChanged : RealtimeSignal
+
+    /** The channel is joined, for the first time or again after a drop: events may have been missed (review M7). */
+    data object Subscribed : RealtimeSignal
 }
 
 interface RealtimeDataSource {

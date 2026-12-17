@@ -24,7 +24,7 @@ class SignedUrls
     constructor(
         private val storage: StorageDataSource,
         private val clock: Clock,
-    ) {
+    ) : SignOutHook {
         private data class Entry(
             val url: String,
             val validUntil: Instant,
@@ -55,4 +55,7 @@ class SignedUrls
         fun clear() {
             cache.clear()
         }
+
+        /** Signed URLs are per account: another user must not get them from this cache (review L12). */
+        override suspend fun onUserGone() = mutex.withLock { cache.clear() }
     }
