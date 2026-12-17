@@ -145,6 +145,13 @@ where id in (
 ```
 Replace the two emails, run it. It should say "2 rows" (one row if you only list your own account; for testing alone, your own account is enough).
 
+**Also once, on the dev project only (needed from the review fix PR, `fix-review-2026-12-17`):** the tester and bot functions refuse to run unless the database says it is a dev environment. A migration never sets this, so a production project can never have it by accident. Run it once in the same SQL editor:
+```sql
+insert into private.settings (key, value) values ('environment', 'dev')
+on conflict (key) do update set value = excluded.value;
+```
+Until you run it, the Dev button, Test partner and the test premium switch stop working (the server answers FORBIDDEN). Never run it on the production project (M22).
+
 Testing on one phone: see `docs/setup/testing-alone.md` (Flove B, the test partner, when you need a real second phone).
 
 ## F. Firebase push

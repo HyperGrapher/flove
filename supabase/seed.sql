@@ -60,3 +60,7 @@ end
 $$;
 
 grant execute on all functions in schema tests to anon, authenticated;
+
+-- This is a dev environment: tester and bot functions work (migration 20261220100400). Hosted dev gets the same row by
+-- hand; the production project never does.
+insert into private.settings (key, value) values ('environment', 'dev') on conflict (key) do nothing;
