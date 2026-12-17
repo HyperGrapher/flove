@@ -11,6 +11,7 @@ import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import com.hypergrapher.flove.core.designsystem.FloveTheme
 import com.hypergrapher.flove.core.model.InviteCodes
 import com.hypergrapher.flove.core.notifications.PendingOpen
+import com.hypergrapher.flove.core.notifications.PushTokenRegistrar
 import com.hypergrapher.flove.core.notifications.VisibleScreens
 import com.hypergrapher.flove.core.ui.DevToolsEntry
 import com.hypergrapher.flove.start.AppStartState
@@ -30,9 +31,12 @@ class MainActivity : AppCompatActivity() {
 
     @Inject lateinit var visibleScreens: VisibleScreens
 
+    @Inject lateinit var pushRegistrar: dagger.Lazy<PushTokenRegistrar>
+
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen().setKeepOnScreenCondition { startViewModel.state.value is AppStartState.Loading }
         super.onCreate(savedInstanceState)
+        pushRegistrar.get().start()
         // Dark app: transparent bars with light icons on every API level.
         enableEdgeToEdge(
             statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),

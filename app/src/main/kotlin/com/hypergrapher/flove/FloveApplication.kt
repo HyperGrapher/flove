@@ -4,7 +4,6 @@ import android.app.Application
 import androidx.work.Configuration
 import com.hypergrapher.flove.core.data.FloveWorkerFactory
 import com.hypergrapher.flove.core.notifications.NotificationChannels
-import com.hypergrapher.flove.core.notifications.PushTokenRegistrar
 import dagger.hilt.android.HiltAndroidApp
 import javax.inject.Inject
 
@@ -18,12 +17,11 @@ class FloveApplication :
     Configuration.Provider {
     @Inject lateinit var workerFactory: FloveWorkerFactory
 
-    @Inject lateinit var pushRegistrar: PushTokenRegistrar
-
+    // The token registrar is started by MainActivity, not here: injecting it builds the session and the Supabase
+    // client, which the Application should not do before a screen needs them.
     override fun onCreate() {
         super.onCreate()
         NotificationChannels.create(this)
-        pushRegistrar.start()
     }
 
     override val workManagerConfiguration: Configuration
