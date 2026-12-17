@@ -10,6 +10,7 @@ import com.google.firebase.FirebaseOptions
  */
 object FirebaseSetup {
     /** True when Firebase is ready to use; false when the build has no push configuration. */
+    @Synchronized
     fun ensure(
         context: Context,
         config: PushConfig,

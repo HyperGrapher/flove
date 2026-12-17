@@ -14,16 +14,14 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.distinctUntilChangedBy
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.tasks.await
 import javax.inject.Inject
 import javax.inject.Singleton
-import kotlin.coroutines.resume
-import kotlin.coroutines.resumeWithException
 
 /**
  * Keeps this phone's FCM token registered for the signed-in user. Registers on sign-in and on every token refresh;
  * on sign-out the token is removed from the server and Firebase forgets it, so the next user gets a fresh one.
+ * A registration that fails is retried later with WorkManager, once the network is back (review M07 M2).
  */
 @Singleton
 class PushTokenRegistrar
@@ -34,6 +32,7 @@ class PushTokenRegistrar
         private val config: PushConfig,
         private val session: SessionRepository,
         private val push: PushRepository,
+        private val retry: PushTokenRetry,
     ) : PushTokenStatus {
         private var started = false
 
@@ -46,23 +45,33 @@ class PushTokenRegistrar
             started = true
             scope.launch {
                 session.state.distinctUntilChangedBy { it is SessionState.SignedIn }.collect { state ->
-                    if (state is SessionState.SignedIn) registerCurrent()
+                    if (state is SessionState.SignedIn && !registerCurrent()) retry.schedule()
                 }
             }
         }
 
-        /** Called by the messaging service when Firebase issues a new token. */
-        suspend fun onNewToken(token: String) {
-            if (session.state.value !is SessionState.SignedIn) return
-            register(token)
+        /**
+         * Called by the messaging service when Firebase issues a new token. Runs in the application scope, not in the
+         * service's: Firebase stops the service as soon as this returns, which would cancel the registration (M1).
+         */
+        fun onNewToken(token: String) {
+            scope.launch {
+                if (session.state.value is SessionState.SignedIn) registerOrRetry(token)
+            }
         }
 
-        /** Asks Firebase for this phone's token and registers it. Used on sign-in and by DevTools. */
-        suspend fun registerCurrent() {
-            if (!FirebaseSetup.ensure(context, config)) return
-            runCatching { currentToken() }
-                .onFailure { Log.w(TAG, "FCM token unavailable: ${it.javaClass.simpleName}") }
-                .onSuccess { token -> token?.let { register(it) } }
+        /**
+         * Asks Firebase for this phone's token and registers it. Used on sign-in, by the retry worker and by DevTools.
+         * Returns false when the registration did not go through and must be tried again.
+         */
+        suspend fun registerCurrent(): Boolean {
+            if (!FirebaseSetup.ensure(context, config)) return true
+            if (session.state.value !is SessionState.SignedIn) return true
+            val token =
+                runCatching { currentToken() }
+                    .onFailure { Log.w(TAG, "FCM token unavailable: ${it.javaClass.simpleName}") }
+                    .getOrNull() ?: return false
+            return registerOrRetry(token)
         }
 
         /** True when a token exists for this phone, for DevTools. */
@@ -77,18 +86,16 @@ class PushTokenRegistrar
             runCatching { FirebaseMessaging.getInstance().deleteToken().await() }
         }
 
+        /** Registers the token; a failure is queued for a retry and reported as false. */
+        private suspend fun registerOrRetry(token: String): Boolean {
+            val registered = register(token) is Outcome.Success
+            if (!registered) retry.schedule()
+            return registered
+        }
+
         private suspend fun register(token: String): Outcome<Unit> = push.registerToken(token, deviceLabel())
 
-        private suspend fun currentToken(): String? =
-            suspendCancellableCoroutine { continuation ->
-                FirebaseMessaging.getInstance().token.addOnCompleteListener { task ->
-                    if (task.isSuccessful) {
-                        continuation.resume(task.result)
-                    } else {
-                        continuation.resumeWithException(task.exception ?: IllegalStateException("token"))
-                    }
-                }
-            }
+        private suspend fun currentToken(): String? = FirebaseMessaging.getInstance().token.await()
 
         private fun deviceLabel(): String = listOf(Build.MANUFACTURER, Build.MODEL).joinToString(" ").take(MAX_LABEL)
 

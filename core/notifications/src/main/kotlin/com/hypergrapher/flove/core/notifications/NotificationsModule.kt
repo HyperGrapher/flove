@@ -16,4 +16,7 @@ abstract class NotificationsModule {
 
     @Binds
     abstract fun bindTokenStatus(registrar: PushTokenRegistrar): PushTokenStatus
+
+    @Binds
+    abstract fun bindTokenRetry(retry: WorkManagerPushTokenRetry): PushTokenRetry
 }

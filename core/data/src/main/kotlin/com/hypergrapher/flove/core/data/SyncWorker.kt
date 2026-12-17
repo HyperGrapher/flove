@@ -1,7 +1,10 @@
 package com.hypergrapher.flove.core.data
 
 import android.content.Context
+import androidx.work.Constraints
 import androidx.work.CoroutineWorker
+import androidx.work.ExistingWorkPolicy
+import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
@@ -41,11 +44,16 @@ class SyncWorker(
             context: Context,
             type: String?,
         ) {
+            // One pending refresh per type: a burst of pushes of the same type refreshes once, and the refresh waits
+            // for a network (review M07 L4).
             val request =
                 OneTimeWorkRequestBuilder<SyncWorker>()
                     .setInputData(workDataOf(KEY_TYPE to type))
+                    .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
                     .build()
-            WorkManager.getInstance(context).enqueue(request)
+            WorkManager
+                .getInstance(context)
+                .enqueueUniqueWork("sync-push-${type.orEmpty()}", ExistingWorkPolicy.REPLACE, request)
         }
     }
 }

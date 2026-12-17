@@ -6,11 +6,6 @@ import com.google.firebase.messaging.FirebaseMessagingService
 import com.google.firebase.messaging.RemoteMessage
 import com.hypergrapher.flove.core.data.SyncWorker
 import dagger.hilt.android.AndroidEntryPoint
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.cancel
-import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 /**
@@ -25,10 +20,8 @@ class FloveMessagingService : FirebaseMessagingService() {
 
     @Inject lateinit var visible: VisibleScreens
 
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
-
     override fun onNewToken(token: String) {
-        scope.launch { registrar.onNewToken(token) }
+        registrar.onNewToken(token)
     }
 
     override fun onMessageReceived(message: RemoteMessage) {
@@ -44,8 +37,4 @@ class FloveMessagingService : FirebaseMessagingService() {
         presenter.show(parsed)
     }
 
-    override fun onDestroy() {
-        scope.cancel()
-        super.onDestroy()
-    }
 }
