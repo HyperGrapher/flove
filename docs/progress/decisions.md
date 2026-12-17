@@ -311,4 +311,3 @@ Decision: `SUPABASE_CLI_VERSION` is pinned in `supabase.yml`, and a PR step fail
 
 ### D-76: Unfixed review items are tracked, not forgotten
 Decision: the items listed under "Review 2026-12-17" in `PROGRESS.md` were not changed in this PR, each with the milestone that should pick it up.
-

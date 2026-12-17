@@ -83,4 +83,3 @@ Fix PR: `fix-review-2026-12-17` (decisions D-65 to D-76). Not changed in that PR
 - **L26:** infinite transitions with animations off. M08.
 - **L34, L35:** release APK settings and R8 keep rules / HTTP engine; check a minified build before M22.
 - **L36:** `hiltViewModel` deprecation (`hilt-navigation-compose`). Own PR.
-
