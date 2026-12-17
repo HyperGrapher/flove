@@ -22,6 +22,8 @@ fun NotificationPromptCard(
     deniedForGood: Boolean = false,
 ) {
     val spacing = FloveTheme.spacing
+    val allowLabel =
+        if (deniedForGood) R.string.home_notif_prompt_open_settings else R.string.home_notif_prompt_allow
     FloveCard(modifier.fillMaxWidth()) {
         Column(
             Modifier.padding(spacing.s4),
@@ -40,10 +42,7 @@ fun NotificationPromptCard(
                 color = FloveTheme.colors.text2,
             )
             FloveButton(
-                text =
-                    stringResource(
-                        if (deniedForGood) R.string.home_notif_prompt_open_settings else R.string.home_notif_prompt_allow,
-                    ),
+                text = stringResource(allowLabel),
                 onClick = onAllow,
                 modifier = Modifier.fillMaxWidth(),
             )

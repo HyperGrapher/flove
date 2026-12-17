@@ -72,6 +72,7 @@ class DevToolsViewModelTest {
             assertEquals(listOf("testPush"), env.pushSource.calls)
             env.close()
         }
+
     @Test
     fun theServerCountShowsTheDevicesRegisteredForThisAccount() =
         runTest(main.dispatcher) {
