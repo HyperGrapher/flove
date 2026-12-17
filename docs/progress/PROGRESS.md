@@ -14,7 +14,7 @@ Status values: `not started`, `in progress`, `in review` (PR ready, waiting for 
 | M04A | Solo testing (Flove B, test partner bot) | done | [#7](https://github.com/HyperGrapher/flove/pull/7) | Merged |
 | M05 | Daily questions | done | [#8](https://github.com/HyperGrapher/flove/pull/8) | Branch `m05-daily-questions` |
 | M06 | Question bank and premium foundation | done | [#9](https://github.com/HyperGrapher/flove/pull/9) | Branch `m06-content-premium`. 625 questions (414 free, 211 premium) in YAML, `build_content.py` and tests, `set_test_premium`, `question_history`, premium UI, DevTools. Decisions D-57 to D-64. |
-| M07 | Push notifications | in progress | | Branch `m07-push`. Backend (outbox, `send-push`, cron, pgTAP and Deno tests), data layer, `core:notifications` (FCM service, token registrar, channels, deep links), Home pre-prompt, notification settings, DevTools push rows. Decisions D-77 to D-79. Sandbox Maven Central mirror: see D-79 and the note under M07. |
+| M07 | Push notifications | in progress (draft) | [#12](https://github.com/HyperGrapher/flove/pull/12) | Branch `m07-push`. Backend (outbox, `send-push`, cron, pgTAP and Deno tests), data layer, `core:notifications` (FCM service, token registrar, channels, deep links), Home pre-prompt, notification settings, DevTools push rows. Decisions D-77 to D-79. Sandbox Maven Central mirror: see D-79 and the note under M07. |
 | M08 | Partner feed | not started | | |
 | M09 | Tonight ritual, appreciations, nudges | not started | | |
 | M10 | Streak and Us tab | not started | | |
