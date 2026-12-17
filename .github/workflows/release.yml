@@ -172,8 +172,9 @@ jobs:
                 cat failure/summary.md
               fi
             fi
-            # Screenshots changed in this PR, shown inline. The repo is private, so raw.githubusercontent.com
-            # links fail without a token; github.com/<repo>/raw/<sha>/<path> uses the viewer's GitHub sign-in.
+            # Screenshots changed in this PR, as links. The repo is private: GitHub's image proxy fetches
+            # images without a login, so inline <img> tags for private repo files do not load. Links open
+            # for anyone signed in to GitHub with access to the repo.
             gh api "repos/$repo/pulls/$PR/files?per_page=100" --jq '.[] | select(.status != "removed") | .filename' > files.txt || true
             grep -E '/screenshots/.*\.png$' files.txt | head -40 > shots.txt || true
             if [ -s shots.txt ]; then
@@ -183,7 +184,7 @@ jobs:
               while read -r f; do
                 echo "**$(basename "$f" .png)**"
                 echo
-                echo "<a href=\"https://github.com/$repo/blob/$SHA/$f\"><img src=\"https://github.com/$repo/raw/$SHA/$f\" width=\"260\"></a>"
+                echo "- [Open on GitHub](https://github.com/$repo/blob/$SHA/$f)"
                 echo
               done < shots.txt
               echo "</details>"
