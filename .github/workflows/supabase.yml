@@ -122,4 +122,4 @@ jobs:
           args=()
           if [ -n "$FCM_SERVICE_ACCOUNT" ]; then printf '%s' "$FCM_SERVICE_ACCOUNT" > "$RUNNER_TEMP/fcm.json"; args+=("FCM_SERVICE_ACCOUNT=$(base64 -w0 "$RUNNER_TEMP/fcm.json")"); fi
           if [ -n "$PUSH_HOOK_SECRET" ]; then args+=("PUSH_HOOK_SECRET=$PUSH_HOOK_SECRET"); fi
-          if [ ${#args[@]} -gt 0 ]; then supabase secrets set --project-ref "$SUPABASE_PROJECT_REF" "${args[@]}"; else echo "No function secrets to set."; fi
+          if [ ${#args[@]} -gt 0 ]; then supabase secrets set --project-ref "$SUPABASE_PROJECT_REF" --yes "${args[@]}"; else echo "No function secrets to set."; fi
