@@ -1,6 +1,6 @@
 -- M04A: test partner bot (docs/plan/M04a-solo-testing.md).
 begin;
-select plan(38);
+select plan(46);
 
 select tests.create_user('tester@example.test', 'Tess') as t \gset
 select tests.create_user('plain@example.test', 'Pat') as p \gset
@@ -53,7 +53,20 @@ select is((select email like '%@bot.invalid' from auth.users where id = :'bot'::
 select tests.authenticate_as(:'t');
 select is((public.dev_partner_act('ping') ->> 'result'), 'ok', 'ping works');
 select throws_ok($$select public.dev_partner_act('does_not_exist')$$, 'P0001', 'FLOVE:INVALID:action', 'unknown actions are refused');
-select is(jsonb_array_length(public.dev_partner_do_everything() -> 'done'), 0, 'nothing pending yet');
+select is(public.dev_partner_status() -> 'pending', '["answer_daily"]'::jsonb, 'answering the daily questions is pending');
+select is(jsonb_array_length(public.dev_partner_do_everything() -> 'done'), 1, 'do everything runs the pending action');
+select is(public.dev_partner_status() -> 'pending', '[]'::jsonb, 'and nothing is pending afterwards');
+select tests.clear_auth();
+select tests.authenticate_as(:'t');
+select public.get_today_set() as day_set \gset
+select :'day_set'::jsonb ->> 'set_id' as sid, :'day_set'::jsonb -> 'items' -> 0 ->> 'question_id' as q1 \gset
+select public.submit_answer(:'sid'::uuid, :'q1'::uuid, 1, null);
+select is(public.dev_partner_status() -> 'pending', '["react"]'::jsonb, 'a revealed thread without the partner is pending');
+select is(public.dev_partner_act('react') ->> 'result', 'ok', 'the partner replies in the thread');
+select is((select count(*)::int from public.thread_messages where body = 'Test partner reply'), 1, 'with one message');
+select is(public.dev_partner_act('react') ->> 'result', 'nothing_pending', 'and only once');
+select is((select count(*)::int from jsonb_array_elements(public.get_today_set() -> 'items') i where (i ->> 'theirs')::boolean), 4, 'the partner answered all four questions');
+select is(public.dev_partner_act('answer_daily') ->> 'result', 'nothing_pending', 'answering twice does nothing');
 select is((select auth.uid()), :'t'::uuid, 'the caller identity is restored after acting');
 select tests.clear_auth();
 
