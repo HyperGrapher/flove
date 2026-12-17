@@ -62,7 +62,7 @@ A Claude Code web session may not be able to read Actions logs through its netwo
 | `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET` | M20 (optional) | |
 | `PLAY_SERVICE_ACCOUNT_JSON` | M23 | Play Developer API access |
 
-**Never commit** any of these, a keystore, `google-services.json` or `local.properties`. `.gitignore` covers them (M00). The repo is public.
+**Never commit** any of these, a keystore, `google-services.json` or `local.properties`. `.gitignore` covers them (M00). Keep it that way even though the repo is private now.
 
 Local builds read the same values from `local.properties` or environment variables (`FLOVE_SUPABASE_URL` etc.). Missing values compile to empty strings; the app then shows a "Backend not configured" screen rather than crashing.
 
