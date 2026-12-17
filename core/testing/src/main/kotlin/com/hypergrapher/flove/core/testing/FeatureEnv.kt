@@ -8,6 +8,7 @@ import com.hypergrapher.flove.core.data.PairingCelebration
 import com.hypergrapher.flove.core.data.PairingRepository
 import com.hypergrapher.flove.core.data.PremiumRepository
 import com.hypergrapher.flove.core.data.ProfileRepository
+import com.hypergrapher.flove.core.data.PushRepository
 import com.hypergrapher.flove.core.data.QuestionsRepository
 import com.hypergrapher.flove.core.data.SessionRepository
 import com.hypergrapher.flove.core.data.SignedUrls
@@ -49,6 +50,7 @@ class FeatureEnv(
     val devPartnerSource = FakeDevPartnerDataSource()
     val questionsSource = FakeQuestionsDataSource(me.id, TEST_PARTNER.id)
     val premiumSource = FakePremiumDataSource()
+    val pushSource = FakePushDataSource()
     val realtimeSource = FakeRealtimeDataSource()
     val preferences = FakeUserPreferences()
     val clock = TestClock()
@@ -65,6 +67,7 @@ class FeatureEnv(
     val signedUrls = SignedUrls(storageSource, clock)
     val devPartner = DevPartnerRepository(session, couples, profiles, devPartnerSource)
     val premium = PremiumRepository(couples, premiumSource, devPartner, clock)
+    val push = PushRepository(pushSource)
     val questions = QuestionsRepository(db.questionsDao(), questionsSource, session, preferences)
 
     fun close() {

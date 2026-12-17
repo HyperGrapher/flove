@@ -5,6 +5,7 @@ import androidx.test.core.app.ApplicationProvider
 import com.hypergrapher.flove.core.common.FloveError
 import com.hypergrapher.flove.core.model.PremiumSource
 import com.hypergrapher.flove.core.network.FloveBackendConfig
+import com.hypergrapher.flove.core.notifications.PushTokenStatus
 import com.hypergrapher.flove.core.testing.FeatureEnv
 import com.hypergrapher.flove.core.testing.TEST_COUPLE
 import kotlinx.coroutines.flow.first
@@ -30,7 +31,7 @@ class DevToolsViewModelTest {
             val env = FeatureEnv(context, backgroundScope)
             env.coupleSource.snapshot = TEST_COUPLE
             env.couples.refresh()
-            val vm = DevToolsViewModel(env.premium, config)
+            val vm = DevToolsViewModel(env.premium, config, env.push, FakeTokenStatus())
             assertEquals("abc.example.test", vm.state.value.backendHost)
             env.coupleSource.snapshot =
                 TEST_COUPLE.copy(couple = TEST_COUPLE.couple.copy(premiumSource = PremiumSource.Test))
@@ -47,7 +48,7 @@ class DevToolsViewModelTest {
         runTest(main.dispatcher) {
             val env = FeatureEnv(context, backgroundScope)
             env.premiumSource.tester = false
-            val vm = DevToolsViewModel(env.premium, config)
+            val vm = DevToolsViewModel(env.premium, config, env.push, FakeTokenStatus())
             vm.setTestPremium(true)
             val state = vm.state.first { it.error != null }
             assertTrue(state.error is FloveError.Forbidden)
@@ -56,4 +57,38 @@ class DevToolsViewModelTest {
             assertEquals(null, vm.state.first { it.error == null }.error)
             env.close()
         }
+
+    @Test
+    fun theTestPushReachesOwnDevicesAndTheTokenShowsOnThisPhone() =
+        runTest(main.dispatcher) {
+            val env = FeatureEnv(context, backgroundScope)
+            env.pushSource.devices = 2
+            val vm = DevToolsViewModel(env.premium, config, env.push, FakeTokenStatus(configured = true, token = true))
+            assertEquals(true, vm.state.first { it.pushToken != null }.pushToken)
+            vm.sendTestPush()
+            val state = vm.state.first { it.testPushDevices != null }
+            assertEquals(2, state.testPushDevices)
+            assertTrue(state.pushConfigured)
+            assertEquals(listOf("testPush"), env.pushSource.calls)
+            env.close()
+        }
+
+    @Test
+    fun theServerCountShowsTheDevicesRegisteredForThisAccount() =
+        runTest(main.dispatcher) {
+            val env = FeatureEnv(context, backgroundScope)
+            env.pushSource.registered["token-aaaaaaaaaaaa"] = "Pixel"
+            env.pushSource.registered["token-bbbbbbbbbbbb"] = "Galaxy"
+            val vm = DevToolsViewModel(env.premium, config, env.push, FakeTokenStatus())
+            assertEquals(2, vm.state.first { it.serverDevices != null }.serverDevices)
+            assertEquals(emptyList<String>(), env.pushSource.calls)
+            env.close()
+        }
+}
+
+private class FakeTokenStatus(
+    override val configured: Boolean = true,
+    private val token: Boolean = true,
+) : PushTokenStatus {
+    override suspend fun hasToken(): Boolean = token
 }

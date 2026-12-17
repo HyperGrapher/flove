@@ -1,0 +1,270 @@
+package com.hypergrapher.flove.feature.home
+
+import android.content.Context
+import android.text.format.DateFormat
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Text
+import androidx.compose.material3.TimePicker
+import androidx.compose.material3.rememberTimePickerState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation3.runtime.EntryProviderScope
+import androidx.navigation3.runtime.NavKey
+import com.hypergrapher.flove.core.designsystem.FloveBottomSheet
+import com.hypergrapher.flove.core.designsystem.FloveButton
+import com.hypergrapher.flove.core.designsystem.FloveButtonVariant
+import com.hypergrapher.flove.core.designsystem.FloveCard
+import com.hypergrapher.flove.core.designsystem.FloveSwitch
+import com.hypergrapher.flove.core.designsystem.FloveTheme
+import com.hypergrapher.flove.core.designsystem.FloveTopBar
+import com.hypergrapher.flove.core.designsystem.ListGroup
+import com.hypergrapher.flove.core.designsystem.ListRow
+import com.hypergrapher.flove.core.model.NotificationPrefs
+import com.hypergrapher.flove.core.model.PushTypes
+import com.hypergrapher.flove.core.model.nav.NotificationSettingsKey
+import com.hypergrapher.flove.core.notifications.NotificationPermissions
+import java.util.Date
+import java.util.TimeZone
+
+private const val MINUTES_PER_HOUR = 60
+private const val MILLIS_PER_MINUTE = 60_000L
+private const val DEFAULT_QUIET_START = 22 * MINUTES_PER_HOUR
+private const val DEFAULT_QUIET_END = 7 * MINUTES_PER_HOUR
+
+/** Temporary notification settings, reached from the Home menu (Settings arrives in M16). */
+@Composable
+fun NotificationSettingsScreen(
+    onBack: () -> Unit,
+    viewModel: NotificationSettingsViewModel = hiltViewModel(),
+) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    var allowed by remember { mutableStateOf(NotificationPermissions.allowed(context)) }
+    // Coming back from the system settings page, the banner goes away once the user turned notifications on.
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { allowed = NotificationPermissions.allowed(context) }
+    NotificationSettingsContent(
+        state = state,
+        allowed = allowed,
+        onBack = onBack,
+        onSetType = viewModel::setType,
+        onSetQuietHours = viewModel::setQuietHours,
+    )
+}
+
+/** The settings page without its view model, so screenshot tests can show every state. */
+@Composable
+fun NotificationSettingsContent(
+    state: NotificationSettingsUi,
+    allowed: Boolean,
+    onBack: () -> Unit,
+    onSetType: (String, Boolean) -> Unit,
+    onSetQuietHours: (Int?, Int?) -> Unit,
+) {
+    val context = LocalContext.current
+    var editingQuiet by remember { mutableStateOf<QuietEdit?>(null) }
+
+    Column(Modifier.fillMaxSize().statusBarsPadding()) {
+        FloveTopBar(title = stringResource(R.string.notif_settings_title), onBack = onBack)
+        Column(
+            Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = FloveTheme.spacing.screen)
+                .padding(bottom = FloveTheme.spacing.s8),
+            verticalArrangement = Arrangement.spacedBy(FloveTheme.spacing.s3),
+        ) {
+            if (!allowed) DeniedBanner(context)
+            if (state.error) {
+                Text(
+                    stringResource(R.string.notif_settings_error),
+                    style = FloveTheme.type.small,
+                    color = FloveTheme.colors.error,
+                )
+            }
+            TypeSwitches(state.prefs, state.loaded, onSetType)
+            QuietHoursGroup(state.prefs, state.loaded, onSetQuietHours) { editingQuiet = it }
+            ListGroup {
+                ListRow(
+                    title = stringResource(R.string.notif_settings_ritual),
+                    subtitle = stringResource(R.string.notif_settings_coming_soon),
+                    divider = false,
+                )
+            }
+        }
+    }
+
+    editingQuiet?.let { edit ->
+        val prefs = state.prefs
+        val start = prefs.quietStart ?: DEFAULT_QUIET_START
+        val end = prefs.quietEnd ?: DEFAULT_QUIET_END
+        TimeSheet(
+            initialMinutes = if (edit == QuietEdit.Start) start else end,
+            onConfirm = { chosen ->
+                onSetQuietHours(
+                    if (edit == QuietEdit.Start) chosen else start,
+                    if (edit == QuietEdit.End) chosen else end,
+                )
+                editingQuiet = null
+            },
+            onDismiss = { editingQuiet = null },
+        )
+    }
+}
+
+private enum class QuietEdit { Start, End }
+
+@Composable
+private fun TypeSwitches(
+    prefs: NotificationPrefs,
+    loaded: Boolean,
+    onChange: (String, Boolean) -> Unit,
+) {
+    ListGroup {
+        PushTypes.switchable.forEachIndexed { index, type ->
+            ListRow(
+                title = stringResource(typeLabel(type)),
+                divider = index < PushTypes.switchable.lastIndex,
+                trailing = {
+                    FloveSwitch(
+                        checked = prefs.isOn(type),
+                        onCheckedChange = { onChange(type, it) },
+                        enabled = loaded,
+                    )
+                },
+            )
+        }
+    }
+}
+
+@Composable
+private fun QuietHoursGroup(
+    prefs: NotificationPrefs,
+    loaded: Boolean,
+    onChange: (Int?, Int?) -> Unit,
+    onEdit: (QuietEdit) -> Unit,
+) {
+    ListGroup {
+        ListRow(
+            title = stringResource(R.string.notif_settings_quiet_title),
+            subtitle = stringResource(R.string.notif_settings_quiet_hint),
+            divider = prefs.quietHoursOn,
+            trailing = {
+                FloveSwitch(
+                    checked = prefs.quietHoursOn,
+                    onCheckedChange = { on ->
+                        if (on) onChange(DEFAULT_QUIET_START, DEFAULT_QUIET_END) else onChange(null, null)
+                    },
+                    enabled = loaded,
+                )
+            },
+        )
+        if (prefs.quietHoursOn) {
+            ListRow(
+                title = stringResource(R.string.notif_settings_quiet_from),
+                subtitle = formatMinutes(prefs.quietStart ?: DEFAULT_QUIET_START),
+                divider = true,
+                onClick = { onEdit(QuietEdit.Start) },
+            )
+            ListRow(
+                title = stringResource(R.string.notif_settings_quiet_until),
+                subtitle = formatMinutes(prefs.quietEnd ?: DEFAULT_QUIET_END),
+                divider = false,
+                onClick = { onEdit(QuietEdit.End) },
+            )
+        }
+    }
+}
+
+@Composable
+private fun DeniedBanner(context: Context) {
+    FloveCard(Modifier.fillMaxWidth()) {
+        Column(
+            Modifier.padding(FloveTheme.spacing.s4),
+            verticalArrangement = Arrangement.spacedBy(FloveTheme.spacing.s2),
+        ) {
+            Text(
+                stringResource(R.string.notif_settings_denied),
+                style = FloveTheme.type.small,
+                color = FloveTheme.colors.text2,
+            )
+            FloveButton(
+                text = stringResource(R.string.notif_settings_open),
+                onClick = { context.startActivity(NotificationPermissions.settingsIntent(context)) },
+                modifier = Modifier.fillMaxWidth(),
+                variant = FloveButtonVariant.Tonal,
+            )
+        }
+    }
+}
+
+@Composable
+private fun TimeSheet(
+    initialMinutes: Int,
+    onConfirm: (Int) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val context = LocalContext.current
+    val state =
+        rememberTimePickerState(
+            initialHour = initialMinutes / MINUTES_PER_HOUR,
+            initialMinute = initialMinutes % MINUTES_PER_HOUR,
+            is24Hour = DateFormat.is24HourFormat(context),
+        )
+    FloveBottomSheet(onDismiss = onDismiss) {
+        TimePicker(state = state, modifier = Modifier.align(Alignment.CenterHorizontally))
+        FloveButton(
+            text = stringResource(R.string.notif_settings_done),
+            onClick = { onConfirm(state.hour * MINUTES_PER_HOUR + state.minute) },
+            modifier = Modifier.fillMaxWidth().padding(top = FloveTheme.spacing.s4),
+        )
+    }
+}
+
+private fun typeLabel(type: String): Int =
+    when (type) {
+        PushTypes.QUESTION_ANSWERED -> R.string.notif_settings_type_question_answered
+        PushTypes.QUESTIONS_COMPLETED -> R.string.notif_settings_type_questions_completed
+        PushTypes.THREAD_MESSAGE -> R.string.notif_settings_type_thread_message
+        PushTypes.NEW_DAY -> R.string.notif_settings_type_new_day
+        PushTypes.PAIRED -> R.string.notif_settings_type_paired
+        else -> R.string.notif_settings_type_premium_changed
+    }
+
+/** A time of day in the phone's own 12 or 24 hour setting (review M07 L5). */
+@Composable
+private fun formatMinutes(minutes: Int): String {
+    val context = LocalContext.current
+    return remember(context, minutes) { clockText(context, minutes) }
+}
+
+private fun clockText(
+    context: Context,
+    minutes: Int,
+): String =
+    DateFormat
+        .getTimeFormat(context)
+        .apply { timeZone = TimeZone.getTimeZone("UTC") }
+        .format(Date(minutes * MILLIS_PER_MINUTE))
+
+/** Registers the settings screen with the app's Navigation 3 host. */
+fun EntryProviderScope<NavKey>.notificationSettingsEntry(onBack: () -> Unit) {
+    entry<NotificationSettingsKey> { NotificationSettingsScreen(onBack = onBack) }
+}

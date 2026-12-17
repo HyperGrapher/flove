@@ -132,13 +132,16 @@ feed_events         id, couple_id, actor_id, type text, subject_type text, subje
                     day date (couple day), payload jsonb (small, never secret), silent bool, created_at
 feed_reads          user_id, event_id, read_at   -- pk (user_id, event_id)
 notification_prefs  user_id pk, types jsonb (type -> bool), quiet_start int null, quiet_end int null, ritual_reminder int null (minutes)
-push_tokens         id, user_id, token text unique, device_label text, updated_at
-notification_outbox id, user_id, feed_event_id null, kind text, title_key text, body_args jsonb,
-                    dedupe_key text unique, status ('pending','sending','sent','skipped','failed'),
-                    attempts int, next_attempt_at timestamptz, last_error text, created_at
+push_tokens         id, user_id, token text unique, device_label text, created_at, updated_at
+notification_outbox id, user_id, feed_event_id null, kind text, title_key text, body_key text, body_args jsonb,
+                    open_link text null, collapse_key text null, silent bool, dedupe_key text unique,
+                    status ('pending','sending','sent','skipped','failed'), attempts int, next_attempt_at timestamptz,
+                    last_error text, sent_at timestamptz, created_at, updated_at
+private.push_types  type pk, title_key, body_key, open_target ('home','questions','question','premium'), with_subject
 ```
 
-- `silent` on `feed_events` only means "not listed in the feed". A trigger on `feed_events` insert creates one outbox row for the partner when the type pushes (the Push column in `05-feed.md`, kept as a `private.push_types` table) and the actor is not the recipient, unless the type is turned off in their prefs (then the row is `skipped`). Quiet hours do not skip the row: during the recipient's quiet hours the push goes out as a **silent data message** (no sound, no heads-up, no visible notification), so the feed and widgets still update.
+- `silent` on `feed_events` only means "not listed in the feed". A trigger on `feed_events` insert creates one outbox row for each partner who is not the actor when the type pushes (the Push column in `05-feed.md`, kept as the `private.push_types` table), unless the type is turned off in their prefs (then the row is `skipped`). Prefs are a `jsonb` map of push type to boolean; a missing key means on. The app writes only through `register_push_token`, `unregister_push_token`, `set_notification_prefs`, `get_notification_prefs` and `send_test_push`.
+- M07 push types (`private.push_types`): `paired`, `question_answered`, `questions_completed`, `thread_message`, `new_day`, `premium_changed`. Each row names its title and body keys and the open link `flove://open/{target}` (plus `/{subject id}` where the type has a subject).
 - Payloads carry **keys and arguments**, not finished text, because the receiving phone renders the notification in its own language (`title_key = "notif_question_answered"`, `body_args = {"name": "Deniz"}`).
 - Delivery: the outbox trigger calls the `send-push` Edge Function through `pg_net` (`net.http_post`) right away; a `pg_cron` job every minute retries `pending`/`failed` rows with backoff (1, 2, 5, 15, 60 minutes, then give up) and resets `sending` rows older than 5 minutes.
 - The project URL and a shared hook secret come from Supabase Vault (`vault.decrypted_secrets` names `project_url`, `push_hook_secret`). Burak adds them once (setup doc); migrations never contain them.

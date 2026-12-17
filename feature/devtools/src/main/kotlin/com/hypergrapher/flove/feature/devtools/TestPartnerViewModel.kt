@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.hypergrapher.flove.core.common.FloveError
 import com.hypergrapher.flove.core.common.Outcome
 import com.hypergrapher.flove.core.data.DevPartnerRepository
+import com.hypergrapher.flove.core.data.PushRepository
 import com.hypergrapher.flove.core.data.SessionRepository
 import com.hypergrapher.flove.core.model.DevPartnerStatus
 import com.hypergrapher.flove.core.model.SessionState
@@ -32,6 +33,10 @@ sealed interface TestPartnerMessage {
         val count: Int,
     ) : TestPartnerMessage
 
+    data object NewDaySent : TestPartnerMessage
+
+    data object NewDayAlreadySent : TestPartnerMessage
+
     data class Failed(
         val error: FloveError,
     ) : TestPartnerMessage
@@ -52,6 +57,7 @@ class TestPartnerViewModel
     constructor(
         private val repository: DevPartnerRepository,
         session: SessionRepository,
+        private val push: PushRepository,
     ) : ViewModel() {
         private val _state = MutableStateFlow(TestPartnerUiState())
         val state: StateFlow<TestPartnerUiState> = _state
@@ -92,6 +98,14 @@ class TestPartnerViewModel
         fun act(action: String) = run { repository.act(action).toMessage { TestPartnerMessage.Acted(it.action, it.result) } }
 
         fun doEverything() = run { repository.doEverything().toMessage { TestPartnerMessage.Everything(it.size) } }
+
+        /** Today's "New questions are here" push to both partners now (the same push the daily job sends). */
+        fun newDayPush() =
+            run {
+                push.devNewDayNow().toMessage { sent ->
+                    if (sent) TestPartnerMessage.NewDaySent else TestPartnerMessage.NewDayAlreadySent
+                }
+            }
 
         fun askRemove() = _state.update { it.copy(confirmRemove = true) }
 

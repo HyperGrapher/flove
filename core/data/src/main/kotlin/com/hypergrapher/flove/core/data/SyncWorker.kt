@@ -1,0 +1,59 @@
+package com.hypergrapher.flove.core.data
+
+import android.content.Context
+import androidx.work.Constraints
+import androidx.work.CoroutineWorker
+import androidx.work.ExistingWorkPolicy
+import androidx.work.NetworkType
+import androidx.work.OneTimeWorkRequestBuilder
+import androidx.work.WorkManager
+import androidx.work.WorkerParameters
+import androidx.work.workDataOf
+import com.hypergrapher.flove.core.common.FloveLog
+import com.hypergrapher.flove.core.network.RealtimeSignal
+import kotlinx.coroutines.CancellationException
+
+/**
+ * A push woke the phone: refreshes what its feed type affects, through the same [SyncDispatcher] as realtime
+ * (docs/design/09-notifications.md section 3). A normal one-time job rather than an expedited one: expedited work below
+ * Android 12 needs a visible foreground notification, which the S7 Edge would show.
+ */
+class SyncWorker(
+    context: Context,
+    params: WorkerParameters,
+    private val dispatcher: SyncDispatcher,
+) : CoroutineWorker(context, params) {
+    @Suppress("TooGenericExceptionCaught") // any failure means: try again later (WorkManager backs off)
+    override suspend fun doWork(): Result {
+        val type = inputData.getString(KEY_TYPE)
+        return try {
+            dispatcher.dispatch(listOf(RealtimeSignal.FeedEventInserted(type)))
+            Result.success()
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (error: Exception) {
+            FloveLog.w("sync", "push sync failed: ${error.javaClass.simpleName}")
+            Result.retry()
+        }
+    }
+
+    companion object {
+        const val KEY_TYPE = "type"
+
+        fun enqueue(
+            context: Context,
+            type: String?,
+        ) {
+            // One pending refresh per type: a burst of pushes of the same type refreshes once, and the refresh waits
+            // for a network (review M07 L4).
+            val request =
+                OneTimeWorkRequestBuilder<SyncWorker>()
+                    .setInputData(workDataOf(KEY_TYPE to type))
+                    .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
+                    .build()
+            WorkManager
+                .getInstance(context)
+                .enqueueUniqueWork("sync-push-${type.orEmpty()}", ExistingWorkPolicy.REPLACE, request)
+        }
+    }
+}

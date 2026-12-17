@@ -10,6 +10,7 @@ import com.hypergrapher.flove.core.model.FeedEvent
 import com.hypergrapher.flove.core.model.HistoryDay
 import com.hypergrapher.flove.core.model.Invite
 import com.hypergrapher.flove.core.model.InvitePreview
+import com.hypergrapher.flove.core.model.NotificationPrefs
 import com.hypergrapher.flove.core.model.PremiumSource
 import com.hypergrapher.flove.core.model.Profile
 import com.hypergrapher.flove.core.model.ProfilePatch
@@ -47,6 +48,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
@@ -637,3 +639,59 @@ class SupabasePremiumDataSource
             }
         }
     }
+
+@Singleton
+class SupabasePushDataSource
+    @Inject
+    constructor(
+        private val supabase: FloveSupabase,
+    ) : PushDataSource {
+        private fun postgrest() = supabase.requireClient().postgrest
+
+        override suspend fun registerToken(
+            token: String,
+            label: String,
+        ) {
+            postgrest().rpc(
+                "register_push_token",
+                buildJsonObject {
+                    put("p_token", token)
+                    put("p_label", label)
+                },
+            )
+        }
+
+        override suspend fun unregisterToken(token: String) {
+            postgrest().rpc("unregister_push_token", buildJsonObject { put("p_token", token) })
+        }
+
+        override suspend fun fetchPrefs(): NotificationPrefs =
+            postgrest().rpc("get_notification_prefs").decodeAs<NotificationPrefsDto>().toModel()
+
+        override suspend fun savePrefs(prefs: NotificationPrefs) {
+            postgrest().rpc(
+                "set_notification_prefs",
+                buildJsonObject {
+                    put("p_types", JsonObject(prefs.types.mapValues { JsonPrimitive(it.value) }))
+                    put("p_quiet_start", prefs.quietStart?.let(::JsonPrimitive) ?: JsonNull)
+                    put("p_quiet_end", prefs.quietEnd?.let(::JsonPrimitive) ?: JsonNull)
+                    put("p_ritual_reminder", prefs.ritualReminder?.let(::JsonPrimitive) ?: JsonNull)
+                },
+            )
+        }
+
+        override suspend fun sendTestPush(): Int = postgrest().rpc("send_test_push").decodeAs<TestPushDto>().devices
+
+        override suspend fun registeredDevices(): Int =
+            postgrest()
+                .from("push_tokens")
+                .select()
+                .decodeList<PushTokenIdDto>()
+                .size
+
+        override suspend fun devNewDayNow(): Boolean =
+            postgrest().rpc("dev_new_day_now").decodeAs<DevNewDayDto>().emitted
+    }
+
+private fun NotificationPrefsDto.toModel(): NotificationPrefs =
+    NotificationPrefs(types, quietStart, quietEnd, ritualReminder)

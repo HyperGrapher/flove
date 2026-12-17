@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notif_channel_partner_name">From your partner</string>
+    <string name="notif_channel_partner_description">Answers, messages and news from your partner</string>
+    <string name="notif_channel_reminders_name">Reminders</string>
+    <string name="notif_channel_reminders_description">New questions and reminders</string>
+    <string name="notif_channel_account_name">Account</string>
+    <string name="notif_channel_account_description">Your partner connection and Premium</string>
+
+    <string name="notif_paired_title">Paired with %1$s</string>
+    <string name="notif_paired_body">Your daily questions start today.</string>
+    <string name="notif_question_answered_title">%1$s answered a question</string>
+    <string name="notif_question_answered_body">Tap to open today\'s questions.</string>
+    <string name="notif_questions_completed_title">You both answered today</string>
+    <string name="notif_questions_completed_body">Tap to compare your answers.</string>
+    <string name="notif_thread_message_title">%1$s sent you a message</string>
+    <string name="notif_thread_message_body">Tap to read it.</string>
+    <string name="notif_new_day_title">New questions are here</string>
+    <string name="notif_new_day_body">Four new questions for today.</string>
+    <string name="notif_premium_changed_title">Premium changed</string>
+    <string name="notif_premium_changed_body">Open Flove to see what that means for you.</string>
+    <string name="notif_test_title">Test push</string>
+    <string name="notif_test_body">This is a test from Flove.</string>
+    <!-- Used when a server key has no text in this app version (an older app or a new type). -->
+    <string name="notif_fallback_title">Something new in Flove</string>
+    <string name="notif_fallback_body">Open Flove to see it.</string>
+</resources>

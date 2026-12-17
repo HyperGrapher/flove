@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notif_channel_partner_name">Von deinem Partner</string>
+    <string name="notif_channel_partner_description">Antworten, Nachrichten und Neuigkeiten von deinem Partner</string>
+    <string name="notif_channel_reminders_name">Erinnerungen</string>
+    <string name="notif_channel_reminders_description">Neue Fragen und Erinnerungen</string>
+    <string name="notif_channel_account_name">Konto</string>
+    <string name="notif_channel_account_description">Eure Verbindung und Premium</string>
+
+    <string name="notif_paired_title">Verbunden mit %1$s</string>
+    <string name="notif_paired_body">Eure täglichen Fragen starten heute.</string>
+    <string name="notif_question_answered_title">%1$s hat eine Frage beantwortet</string>
+    <string name="notif_question_answered_body">Tippe, um die heutigen Fragen zu öffnen.</string>
+    <string name="notif_questions_completed_title">Ihr habt heute beide geantwortet</string>
+    <string name="notif_questions_completed_body">Tippe, um eure Antworten zu vergleichen.</string>
+    <string name="notif_thread_message_title">%1$s hat dir geschrieben</string>
+    <string name="notif_thread_message_body">Tippe, um es zu lesen.</string>
+    <string name="notif_new_day_title">Neue Fragen sind da</string>
+    <string name="notif_new_day_body">Vier neue Fragen für heute.</string>
+    <string name="notif_premium_changed_title">Premium hat sich geändert</string>
+    <string name="notif_premium_changed_body">Öffne Flove, um zu sehen, was das für dich bedeutet.</string>
+    <string name="notif_test_title">Test-Push</string>
+    <string name="notif_test_body">Das ist ein Test von Flove.</string>
+    <string name="notif_fallback_title">Etwas Neues in Flove</string>
+    <string name="notif_fallback_body">Öffne Flove, um es zu sehen.</string>
+</resources>

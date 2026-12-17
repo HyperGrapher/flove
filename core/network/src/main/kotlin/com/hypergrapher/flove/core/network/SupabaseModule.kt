@@ -69,4 +69,7 @@ abstract class DataSourceBindingsModule {
 
     @dagger.Binds
     abstract fun realtime(impl: SupabaseRealtimeDataSource): RealtimeDataSource
+
+    @dagger.Binds
+    abstract fun push(impl: SupabasePushDataSource): PushDataSource
 }

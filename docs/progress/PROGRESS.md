@@ -14,7 +14,7 @@ Status values: `not started`, `in progress`, `in review` (PR ready, waiting for 
 | M04A | Solo testing (Flove B, test partner bot) | done | [#7](https://github.com/HyperGrapher/flove/pull/7) | Merged |
 | M05 | Daily questions | done | [#8](https://github.com/HyperGrapher/flove/pull/8) | Branch `m05-daily-questions` |
 | M06 | Question bank and premium foundation | done | [#9](https://github.com/HyperGrapher/flove/pull/9) | Branch `m06-content-premium`. 625 questions (414 free, 211 premium) in YAML, `build_content.py` and tests, `set_test_premium`, `question_history`, premium UI, DevTools. Decisions D-57 to D-64. |
-| M07 | Push notifications | not started | | |
+| M07 | Push notifications | in review | [#12](https://github.com/HyperGrapher/flove/pull/12) | Branch `m07-push`. Backend (outbox, `send-push`, cron, pgTAP and Deno tests), data layer, `core:notifications` (FCM service, token registrar, channels, deep links), Home pre-prompt, notification settings, DevTools push rows. Decisions D-77 to D-79. Sandbox Maven Central mirror: see D-79 and the note under M07. |
 | M08 | Partner feed | not started | | |
 | M09 | Tonight ritual, appreciations, nudges | not started | | |
 | M10 | Streak and Us tab | not started | | |
@@ -71,6 +71,12 @@ Status values: `not started`, `in progress`, `in review` (PR ready, waiting for 
 - Flove B: build type `partnerB` (`com.hypergrapher.flove.b`, label "Flove B", violet icon with a rose "B"), same code and backend; CI builds, signs and publishes both APKs to `dev-pr-N` and lists both in the PR comment; `partnerBVariantCheck` in `ciCheck`; Google sign-in off in B until `FLOVE_B_GOOGLE=true`.
 - Test partner bot: migration `20261217110000_dev_partner.sql` (`private.dev_bots`, `require_tester`, five `dev_*` functions, `dev_run_action` / `dev_pending_actions` as extension points), pgTAP `050_dev_partner` (31 tests); `Dev` button + Test partner screen in `feature:devtools` (EN/DE), `DevPartnerRepository`, tests and screenshots.
 - Docs: `docs/setup/testing-alone.md`, plan files of M05-M16/M19 note the bot. Decisions D-47 to D-50.
+
+### M07
+- **Sandbox Maven Central mirror (D-79):** Robolectric could not resolve `nativeruntime-dist-compat` from Maven Central (HTTP 429), so every Robolectric test was blocked. On Burak's instruction Gradle uses Google's mirror `maven-central.storage.googleapis.com/maven2` through `~/.gradle/init.d/maven-mirror.gradle`, outside the repository. This is the D-16 setup again: if the sandbox is reset, recreate the init script before running tests. CI is unaffected.
+- **Firebase (D-77):** configured in code from BuildConfig values read from `google-services.json`; the plugin is not used.
+- **Sync (D-78):** `SyncWorker` is not expedited.
+- **Open items:** ritual reminder row is a placeholder ("Coming soon"); the pre-prompt is hidden for the rest of the session after "Not now".
 
 ### Review 2026-12-17
 Fix PR: `fix-review-2026-12-17` (decisions D-65 to D-76). Not changed in that PR, with the milestone that should pick it up:

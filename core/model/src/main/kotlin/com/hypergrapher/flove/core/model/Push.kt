@@ -1,0 +1,67 @@
+package com.hypergrapher.flove.core.model
+
+/** The feed types that push. Must match `private.push_types` (docs/design/02-backend.md 4.4, 05-feed.md). */
+object PushTypes {
+    const val PAIRED = "paired"
+    const val QUESTION_ANSWERED = "question_answered"
+    const val QUESTIONS_COMPLETED = "questions_completed"
+    const val THREAD_MESSAGE = "thread_message"
+    const val NEW_DAY = "new_day"
+    const val PREMIUM_CHANGED = "premium_changed"
+
+    /** Types the Settings screen switches, in the order it shows them. */
+    val switchable: List<String> =
+        listOf(QUESTION_ANSWERED, QUESTIONS_COMPLETED, THREAD_MESSAGE, NEW_DAY, PAIRED, PREMIUM_CHANGED)
+}
+
+/**
+ * The notification preferences of the signed-in account. A missing type is on. Quiet hours are minutes after
+ * midnight in the account's own time zone, and both or neither are set.
+ */
+data class NotificationPrefs(
+    val types: Map<String, Boolean> = emptyMap(),
+    val quietStart: Int? = null,
+    val quietEnd: Int? = null,
+    val ritualReminder: Int? = null,
+) {
+    fun isOn(type: String): Boolean = types[type] ?: true
+
+    val quietHoursOn: Boolean get() = quietStart != null && quietEnd != null
+
+    fun withType(
+        type: String,
+        on: Boolean,
+    ): NotificationPrefs = copy(types = types + (type to on))
+}
+
+/** Where a notification or a deep link leads (`flove://open/{target}[/{id}]`, docs/design/09-notifications.md). */
+sealed interface OpenTarget {
+    data object Home : OpenTarget
+
+    data object Questions : OpenTarget
+
+    /** One daily question (its item id), with its thread. */
+    data class Question(
+        val itemId: String,
+    ) : OpenTarget
+
+    data object Premium : OpenTarget
+}
+
+object OpenLinks {
+    const val SCHEME = "flove"
+    private const val PREFIX = "flove://open/"
+
+    /** Builds the link the server writes into a push: `flove://open/question/{id}` and so on. */
+    fun parse(link: String?): OpenTarget? {
+        if (link.isNullOrBlank() || !link.startsWith(PREFIX)) return null
+        val parts = link.removePrefix(PREFIX).split('/').filter { it.isNotBlank() }
+        return when (parts.firstOrNull()) {
+            "home" -> OpenTarget.Home
+            "questions" -> OpenTarget.Questions
+            "question" -> parts.getOrNull(1)?.let(OpenTarget::Question) ?: OpenTarget.Questions
+            "premium" -> OpenTarget.Premium
+            else -> null
+        }
+    }
+}

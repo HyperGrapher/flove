@@ -32,6 +32,7 @@ data class TestPartnerActions(
     val onCreate: () -> Unit = {},
     val onAct: (String) -> Unit = {},
     val onDoEverything: () -> Unit = {},
+    val onNewDayPush: () -> Unit = {},
     val onAskRemove: () -> Unit = {},
     val onConfirmRemove: () -> Unit = {},
     val onCancelRemove: () -> Unit = {},
@@ -133,6 +134,12 @@ private fun ActionList(
         loading = state.busy,
         enabled = pending.isNotEmpty(),
     )
+    FloveButton(
+        text = stringResource(R.string.test_partner_new_day),
+        onClick = actions.onNewDayPush,
+        modifier = Modifier.fillMaxWidth(),
+        enabled = !state.busy,
+    )
 }
 
 @Composable
@@ -198,6 +205,14 @@ private fun MessageLine(message: TestPartnerMessage) {
                         stringResource(R.string.test_partner_everything_done, message.count)
                     }
                 ) to c.mint
+            }
+
+            TestPartnerMessage.NewDaySent -> {
+                stringResource(R.string.test_partner_new_day_sent) to c.mint
+            }
+
+            TestPartnerMessage.NewDayAlreadySent -> {
+                stringResource(R.string.test_partner_new_day_already) to c.mint
             }
 
             is TestPartnerMessage.Failed -> {

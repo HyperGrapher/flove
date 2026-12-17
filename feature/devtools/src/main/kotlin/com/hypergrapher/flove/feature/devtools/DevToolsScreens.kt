@@ -39,6 +39,7 @@ class DevToolsActions(
     val onOpenGallery: () -> Unit = {},
     val onOpenAppInfo: () -> Unit = {},
     val onOpenLogs: () -> Unit = {},
+    val onSendTestPush: () -> Unit = {},
 )
 
 /** The DevTools list (docs/design/04-screens.md): test premium, test partner, gallery, app info, logs. Testers only. */
@@ -89,6 +90,7 @@ fun DevToolsContent(
                 )
             }
             state.error?.let { Text(stringResource(errorText(it)), style = FloveTheme.type.small, color = FloveTheme.colors.error) }
+            PushRows(state, actions)
             ListGroup {
                 ListRow(
                     title = stringResource(R.string.test_partner_title),
@@ -115,6 +117,50 @@ fun DevToolsContent(
                 )
             }
         }
+    }
+}
+
+/** The push rows: whether this phone has a token, and a test push to the account's own devices. */
+@Composable
+private fun PushRows(
+    state: DevToolsUiState,
+    actions: DevToolsActions,
+) {
+    ListGroup {
+        ListRow(
+            title = stringResource(R.string.devtools_push_token),
+            subtitle = if (state.pushConfigured) null else stringResource(R.string.devtools_push_not_configured),
+            icon = FloveIcons.Bell,
+            divider = true,
+            trailing = {
+                Text(
+                    stringResource(if (state.pushToken == true) R.string.devtools_push_yes else R.string.devtools_push_no),
+                    style = FloveTheme.type.small,
+                    color = FloveTheme.colors.text2,
+                )
+            },
+        )
+        ListRow(
+            title = stringResource(R.string.devtools_push_server),
+            subtitle = stringResource(R.string.devtools_push_server_hint),
+            icon = FloveIcons.Bell,
+            divider = true,
+            trailing = {
+                Text(
+                    state.serverDevices?.toString().orEmpty(),
+                    style = FloveTheme.type.small,
+                    color = FloveTheme.colors.text2,
+                )
+            },
+        )
+        ListRow(
+            title = stringResource(R.string.devtools_push_test),
+            subtitle =
+                state.testPushDevices?.let { stringResource(R.string.devtools_push_test_result, it) },
+            icon = FloveIcons.BellRing,
+            divider = false,
+            onClick = if (state.pushConfigured) actions.onSendTestPush else null,
+        )
     }
 }
 

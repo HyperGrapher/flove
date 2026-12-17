@@ -54,3 +54,7 @@ enabled = false
 [edge_runtime]
 enabled = true
 policy = "per_worker"
+
+# send-push is called by Postgres (pg_net) with the x-flove-hook secret, not with a user token.
+[functions.send-push]
+verify_jwt = false
