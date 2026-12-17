@@ -1,0 +1,154 @@
+package com.hypergrapher.flove.feature.questions
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.hypergrapher.flove.core.common.Clock
+import com.hypergrapher.flove.core.common.FloveError
+import com.hypergrapher.flove.core.common.Outcome
+import com.hypergrapher.flove.core.data.CoupleRepository
+import com.hypergrapher.flove.core.data.ProfileRepository
+import com.hypergrapher.flove.core.data.QuestionsRepository
+import com.hypergrapher.flove.core.model.DailyItem
+import com.hypergrapher.flove.core.model.DailySet
+import com.hypergrapher.flove.core.model.QuestionKind
+import com.hypergrapher.flove.core.model.firstOpenPosition
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+
+/** What the person typed or picked, per question item, until it is submitted. */
+data class QuestionDrafts(
+    val choices: Map<String, Int> = emptyMap(),
+    val texts: Map<String, String> = emptyMap(),
+) {
+    /** A draft can be submitted when a choice is picked (choice kinds) or text is typed (write). */
+    fun canSubmit(item: DailyItem): Boolean =
+        if (item.kind == QuestionKind.Write) {
+            texts[item.itemId].orEmpty().isNotBlank()
+        } else {
+            choices[item.itemId] != null
+        }
+}
+
+data class QuestionsUiState(
+    val set: DailySet? = null,
+    val partnerName: String = "",
+    val dayStartMinutes: Int = 0,
+    val loading: Boolean = true,
+    val loadFailed: Boolean = false,
+    /** The card that is open for editing: the person's pick, else the first question not answered yet. */
+    val expanded: Int? = null,
+    val drafts: QuestionDrafts = QuestionDrafts(),
+    val submitting: Set<String> = emptySet(),
+    val errors: Map<String, FloveError> = emptyMap(),
+) {
+    val total: Int get() = set?.items?.size ?: 0
+    val myCount: Int get() = set?.items?.count { it.mine } ?: 0
+    val partnerCount: Int get() = set?.items?.count { it.theirs } ?: 0
+}
+
+private data class Local(
+    val loading: Boolean = true,
+    val failed: Boolean = false,
+    val picked: Int? = null,
+    val drafts: QuestionDrafts = QuestionDrafts(),
+    val submitting: Set<String> = emptySet(),
+    val errors: Map<String, FloveError> = emptyMap(),
+)
+
+@OptIn(ExperimentalCoroutinesApi::class)
+@HiltViewModel
+class QuestionsViewModel
+    @Inject
+    constructor(
+        private val questions: QuestionsRepository,
+        profiles: ProfileRepository,
+        couples: CoupleRepository,
+        private val clock: Clock,
+    ) : ViewModel() {
+        private val local = MutableStateFlow(Local())
+
+        val state: StateFlow<QuestionsUiState> =
+            combine(
+                questions.observeToday(),
+                profiles.observePartner(),
+                couples.observe(),
+                local,
+            ) { set, partner, couple, local ->
+                QuestionsUiState(
+                    set = set,
+                    partnerName = partner?.displayName.orEmpty(),
+                    dayStartMinutes = couple?.couple?.dayStart ?: 0,
+                    loading = local.loading && set == null,
+                    loadFailed = local.failed && set == null,
+                    expanded = local.picked ?: set?.items?.firstOpenPosition(),
+                    drafts = local.drafts,
+                    submitting = local.submitting,
+                    errors = local.errors,
+                )
+            }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), QuestionsUiState())
+
+        init {
+            refresh()
+            // When the couple day ends while the screen is open, the new set is fetched by itself.
+            viewModelScope.launch { questions.keepFresh(clock) }
+        }
+
+        fun refresh() {
+            local.update { it.copy(loading = true, failed = false) }
+            viewModelScope.launch {
+                val result = questions.refreshToday()
+                local.update { it.copy(loading = false, failed = result is Outcome.Failure) }
+            }
+        }
+
+        fun onExpand(position: Int) = local.update { it.copy(picked = position) }
+
+        fun onChoice(
+            itemId: String,
+            index: Int,
+        ) = local.update { it.copy(drafts = it.drafts.copy(choices = it.drafts.choices + (itemId to index))) }
+
+        fun onText(
+            itemId: String,
+            text: String,
+        ) = local.update { it.copy(drafts = it.drafts.copy(texts = it.drafts.texts + (itemId to text))) }
+
+        fun onSubmit(item: DailyItem) {
+            val drafts = local.value.drafts
+            if (!drafts.canSubmit(item) || item.itemId in local.value.submitting) return
+            local.update { it.copy(submitting = it.submitting + item.itemId, errors = it.errors - item.itemId) }
+            viewModelScope.launch {
+                val choice = if (item.kind.isChoice) drafts.choices[item.itemId] else null
+                val text = if (item.kind == QuestionKind.Write) drafts.texts[item.itemId]?.trim() else null
+                val result = questions.submit(item, choice, text)
+                local.update { current ->
+                    when (result) {
+                        // the next unanswered card opens by itself
+                        is Outcome.Success -> {
+                            current.copy(submitting = current.submitting - item.itemId, picked = null)
+                        }
+
+                        is Outcome.Failure -> {
+                            current.copy(
+                                submitting = current.submitting - item.itemId,
+                                picked = item.position,
+                                errors = current.errors + (item.itemId to result.error),
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        private companion object {
+            const val STOP_TIMEOUT_MS = 5_000L
+        }
+    }

@@ -6,8 +6,11 @@ import com.hypergrapher.flove.core.common.Clock
 import com.hypergrapher.flove.core.data.CoupleRepository
 import com.hypergrapher.flove.core.data.PairingCelebration
 import com.hypergrapher.flove.core.data.ProfileRepository
+import com.hypergrapher.flove.core.data.QuestionsRepository
 import com.hypergrapher.flove.core.data.SignedUrls
 import com.hypergrapher.flove.core.model.AvatarLink
+import com.hypergrapher.flove.core.model.TodayCardState
+import com.hypergrapher.flove.core.model.todayCardState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -26,6 +29,14 @@ import java.time.ZoneId
 import java.time.temporal.ChronoUnit
 import javax.inject.Inject
 
+/** Home's "Today's questions" card; null while nothing was fetched yet. */
+data class TodayCardUi(
+    val state: TodayCardState,
+    val myCount: Int,
+    val partnerCount: Int,
+    val total: Int,
+)
+
 data class HomeUiState(
     val myName: String = "",
     val partnerName: String = "",
@@ -33,6 +44,7 @@ data class HomeUiState(
     val partnerAvatar: AvatarLink? = null,
     val togetherSince: LocalDate? = null,
     val daysTogether: Long? = null,
+    val today: TodayCardUi? = null,
 )
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -44,13 +56,14 @@ class HomeViewModel
         couples: CoupleRepository,
         private val celebration: PairingCelebration,
         private val signedUrls: SignedUrls,
-        clock: Clock,
+        private val questions: QuestionsRepository,
+        private val clock: Clock,
     ) : ViewModel() {
         /** Avatar links change when a path changes; the signed URL is looked up (and cached) per path. */
         private fun avatars(path: kotlinx.coroutines.flow.Flow<String?>) =
             path.distinctUntilChanged().flatMapLatest { p -> flow { emit(signedUrls.link(p)) } }
 
-        val state: StateFlow<HomeUiState> =
+        private val base =
             combine(
                 profiles.observeMe(),
                 profiles.observePartner(),
@@ -68,6 +81,23 @@ class HomeViewModel
                     togetherSince = since,
                     daysTogether = since?.let { ChronoUnit.DAYS.between(it, today).coerceAtLeast(0) },
                 )
+            }
+
+        val state: StateFlow<HomeUiState> =
+            combine(base, questions.observeToday()) { base, set ->
+                base.copy(
+                    today =
+                        set?.let {
+                            TodayCardUi(
+                                it.todayCardState(),
+                                it.items.count { item ->
+                                    item.mine
+                                },
+                                it.items.count { item -> item.theirs },
+                                it.items.size,
+                            )
+                        },
+                )
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), HomeUiState())
 
         private val _burst = MutableStateFlow(0)
@@ -76,6 +106,10 @@ class HomeViewModel
         val burst: StateFlow<Int> = _burst
 
         init {
+            viewModelScope.launch {
+                questions.refreshToday()
+                questions.keepFresh(clock)
+            }
             viewModelScope.launch {
                 celebration.isPending.collect { pending ->
                     if (pending) {

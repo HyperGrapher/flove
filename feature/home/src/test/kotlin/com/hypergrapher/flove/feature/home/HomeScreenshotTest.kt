@@ -1,0 +1,76 @@
+package com.hypergrapher.flove.feature.home
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import com.hypergrapher.flove.core.designsystem.FloveTheme
+import com.hypergrapher.flove.core.model.TodayCardState
+import com.hypergrapher.flove.core.testing.FloveDevice
+import com.hypergrapher.flove.core.testing.FloveLocale
+import com.hypergrapher.flove.core.testing.captureScreen
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import java.time.LocalDate
+
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [35])
+class HomeScreenshotTest {
+    @get:Rule val rule = createComposeRule()
+
+    private fun home(
+        state: TodayCardState,
+        mine: Int,
+        partner: Int,
+    ) = HomeUiState(
+        myName = "Ada",
+        partnerName = "Deniz",
+        togetherSince = LocalDate.of(2025, 10, 30),
+        daysTogether = 412,
+        today = TodayCardUi(state, mine, partner, 4),
+    )
+
+    private fun shoot(
+        name: String,
+        device: FloveDevice,
+        locale: FloveLocale,
+        state: HomeUiState,
+    ) = rule.captureScreen(name, device, locale) {
+        Box(Modifier.fillMaxSize().background(FloveTheme.colors.bg)) { HomeContent(state) }
+    }
+
+    @Test fun start_modern_en() =
+        shoot("Home_TodayStart", FloveDevice.Modern, FloveLocale.En, home(TodayCardState.Start, 0, 0))
+
+    @Test fun start_small_de() =
+        shoot(
+            "Home_TodayStart",
+            FloveDevice.Small,
+            FloveLocale.De,
+            home(TodayCardState.Start, 0, 1),
+        )
+
+    @Test fun continue_modern_en() =
+        shoot("Home_TodayContinue", FloveDevice.Modern, FloveLocale.En, home(TodayCardState.Continue(2, 4), 2, 1))
+
+    @Test fun continue_small_de() =
+        shoot("Home_TodayContinue", FloveDevice.Small, FloveLocale.De, home(TodayCardState.Continue(2, 4), 2, 4))
+
+    @Test fun seeAnswers_modern_en() =
+        shoot("Home_TodaySeeAnswers", FloveDevice.Modern, FloveLocale.En, home(TodayCardState.SeeAnswers, 4, 4))
+
+    @Test fun seeAnswers_small_de() =
+        shoot("Home_TodaySeeAnswers", FloveDevice.Small, FloveLocale.De, home(TodayCardState.SeeAnswers, 4, 4))
+
+    @Test fun waiting_modern_en() =
+        shoot("Home_TodayWaiting", FloveDevice.Modern, FloveLocale.En, home(TodayCardState.WaitingForPartner, 4, 2))
+
+    @Test fun waiting_small_de() =
+        shoot("Home_TodayWaiting", FloveDevice.Small, FloveLocale.De, home(TodayCardState.WaitingForPartner, 4, 2))
+}

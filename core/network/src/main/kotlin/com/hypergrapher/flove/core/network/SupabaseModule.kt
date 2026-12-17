@@ -56,6 +56,9 @@ abstract class DataSourceBindingsModule {
     abstract fun devPartner(impl: SupabaseDevPartnerDataSource): DevPartnerDataSource
 
     @dagger.Binds
+    abstract fun questions(impl: SupabaseQuestionsDataSource): QuestionsDataSource
+
+    @dagger.Binds
     abstract fun storage(impl: SupabaseStorageDataSource): StorageDataSource
 
     @dagger.Binds

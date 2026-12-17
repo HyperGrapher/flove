@@ -149,3 +149,18 @@ val GoogleGIcon: ImageVector by lazy {
             fill = SolidColor(Color(0xFF1976D2)),
         ).build()
 }
+
+/** The soft decorative art on the right of a card (home-game-card-asset-1..3), 1 to 3. */
+@Composable
+fun CardAsset(
+    index: Int,
+    modifier: Modifier = Modifier,
+) {
+    val res =
+        when (index) {
+            2 -> R.drawable.card_asset_2
+            3 -> R.drawable.card_asset_3
+            else -> R.drawable.card_asset_1
+        }
+    Image(painterResource(res), contentDescription = null, modifier = modifier, contentScale = ContentScale.Fit)
+}

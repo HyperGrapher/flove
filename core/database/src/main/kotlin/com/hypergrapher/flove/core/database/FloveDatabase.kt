@@ -22,13 +22,50 @@ val MIGRATION_1_2 =
         }
     }
 
+/** M05: daily questions, answers and thread messages. */
+@Suppress("MaxLineLength") // the SQL is copied from the exported schema 3.json
+val MIGRATION_2_3 =
+    object : androidx.room.migration.Migration(2, 3) {
+        override fun migrate(connection: androidx.sqlite.SQLiteConnection) {
+            connection.execSQL(
+                "CREATE TABLE IF NOT EXISTS `daily_sets` (`id` TEXT NOT NULL, `day` TEXT NOT NULL, `nextDayStart` INTEGER NOT NULL, PRIMARY KEY(`id`))",
+            )
+            connection.execSQL(
+                "CREATE TABLE IF NOT EXISTS `daily_items` (`itemId` TEXT NOT NULL, `setId` TEXT NOT NULL, `position` INTEGER NOT NULL, `questionId` TEXT NOT NULL, `key` TEXT NOT NULL, `kind` TEXT NOT NULL, `prompt` TEXT NOT NULL, `options` TEXT NOT NULL, `mine` INTEGER NOT NULL, `theirs` INTEGER NOT NULL, PRIMARY KEY(`itemId`))",
+            )
+            connection.execSQL(
+                "CREATE INDEX IF NOT EXISTS `index_daily_items_setId_position` ON `daily_items` (`setId`, `position`)",
+            )
+            connection.execSQL(
+                "CREATE TABLE IF NOT EXISTS `answers` (`id` TEXT NOT NULL, `setId` TEXT NOT NULL, `questionId` TEXT NOT NULL, `userId` TEXT NOT NULL, `choice` INTEGER, `text` TEXT, PRIMARY KEY(`id`))",
+            )
+            connection.execSQL(
+                "CREATE INDEX IF NOT EXISTS `index_answers_setId_questionId` ON `answers` (`setId`, `questionId`)",
+            )
+            connection.execSQL(
+                "CREATE TABLE IF NOT EXISTS `thread_messages` (`id` TEXT NOT NULL, `subjectId` TEXT NOT NULL, `authorId` TEXT NOT NULL, `body` TEXT NOT NULL, `createdAt` INTEGER NOT NULL, PRIMARY KEY(`id`))",
+            )
+            connection.execSQL(
+                "CREATE INDEX IF NOT EXISTS `index_thread_messages_subjectId_createdAt` ON `thread_messages` (`subjectId`, `createdAt`)",
+            )
+        }
+    }
+
 /**
  * Room is the screens' source of truth (docs/design/01-architecture.md §4.1). Every schema change needs a
  * migration; destructive fallback is never allowed (it would silently wipe the local cache of a live app).
  */
 @Database(
-    entities = [ProfileEntity::class, CoupleEntity::class, FeedEventEntity::class],
-    version = 2,
+    entities = [
+        ProfileEntity::class,
+        CoupleEntity::class,
+        FeedEventEntity::class,
+        DailySetEntity::class,
+        DailyItemEntity::class,
+        AnswerEntity::class,
+        ThreadMessageEntity::class,
+    ],
+    version = 3,
     exportSchema = true,
 )
 abstract class FloveDatabase : RoomDatabase() {
@@ -38,6 +75,8 @@ abstract class FloveDatabase : RoomDatabase() {
 
     abstract fun feedEventDao(): FeedEventDao
 
+    abstract fun questionsDao(): QuestionsDao
+
     /** Deletes every row (sign-out). `clearAllTables` must not run on the main thread. */
     suspend fun wipe() = withContext(Dispatchers.IO) { clearAllTables() }
 
@@ -45,7 +84,7 @@ abstract class FloveDatabase : RoomDatabase() {
         const val NAME = "flove.db"
 
         /** Add each new migration here, in order. */
-        val MIGRATIONS = arrayOf(MIGRATION_1_2)
+        val MIGRATIONS = arrayOf(MIGRATION_1_2, MIGRATION_2_3)
     }
 }
 
@@ -70,4 +109,7 @@ object DatabaseModule {
 
     @Provides
     fun provideFeedEventDao(db: FloveDatabase): FeedEventDao = db.feedEventDao()
+
+    @Provides
+    fun provideQuestionsDao(db: FloveDatabase): QuestionsDao = db.questionsDao()
 }

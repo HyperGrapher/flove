@@ -106,6 +106,7 @@ dependencies {
     implementation(project(":feature:onboarding"))
     implementation(project(":feature:pairing"))
     implementation(project(":feature:home"))
+    implementation(project(":feature:questions"))
     implementation(project(":feature:explore"))
     implementation(project(":feature:feed"))
     implementation(project(":feature:memories"))

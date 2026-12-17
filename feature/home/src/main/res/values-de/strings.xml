@@ -6,5 +6,12 @@
     <item quantity="one">%1$d Tag zusammen</item>
     <item quantity="other">%1$d Tage zusammen</item>
   </plurals>
-  <string name="home_coming_soon_hint">Hier erscheinen bald die Fragen des Tages und deine Serie.</string>
+  <string name="home_coming_soon_hint">Hier erscheinen bald deine Serie und mehr.</string>
+  <string name="today_card_title">Fragen von heute</string>
+  <string name="today_card_start">Starten</string>
+  <string name="today_card_continue">Weiter (%1$d von %2$d)</string>
+  <string name="today_card_see_answers">Antworten ansehen</string>
+  <string name="today_card_waiting">Warten auf %1$s</string>
+  <string name="today_card_you">Du</string>
+  <string name="today_card_loading">Die Fragen von heute werden geladen …</string>
 </resources>

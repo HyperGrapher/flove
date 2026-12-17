@@ -215,3 +215,19 @@ Two registered accounts that are both testers and paired with each other can run
 server picks the actor with `private.dev_actor`: my active partner when that account is a tester, else my bot.
 "Remove" unpairs a real partner (both accounts stay) and deletes only a bot. Found in the first phone test, where the
 two accounts could not use the screen because it only knew bot accounts. Migration `20261217120000`.
+
+### D-53: `get_today_set` carries the progress flags (M05, 2026-12-18)
+Decision: each item of `get_today_set()` has `mine` and `theirs` booleans, so there is no separate `today_progress()` RPC. Partner answers stay hidden by RLS until I answered the same question; only the flag is visible.
+Why: one call feeds the Questions screen and the Home card, and the flag leaks nothing the partner's "answered" feed event does not.
+
+### D-54: Thread subject is `daily_set_items.id` (M05)
+Decision: `daily_set_items` got its own `id`; `thread_messages.subject_id` and `reads` use it. `private.can_read_thread` allows a question thread only after I answered it; other subject types stay false until their milestone replaces the function.
+Why: a question text can repeat across days, an item cannot.
+
+### D-55: Question catalog is not readable through the API (M05)
+Decision: `questions`, `question_texts` and the sets have RLS on and no select grant; the app only sees them through `get_today_set`. Answers are editable until the partner has answered (`ALREADY_ANSWERED` after), sets older than yesterday refuse answers (`EXPIRED`).
+Why: nobody can browse upcoming questions; the rules live in one place.
+
+### D-56: No `reads` table in Room (M05)
+Decision: reads are server-only; the app calls `mark_read` when a thread opens. Room goes to v3 (`MIGRATION_2_3`, new tables for sets, items, answers, messages) without a migration test, like D-46.
+Why: unread counts come with M07; nothing needs reads locally yet.

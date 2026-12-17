@@ -3,11 +3,16 @@ package com.hypergrapher.flove.core.database
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
+import com.hypergrapher.flove.core.model.Answer
 import com.hypergrapher.flove.core.model.Couple
 import com.hypergrapher.flove.core.model.CoupleSnapshot
+import com.hypergrapher.flove.core.model.DailyItem
+import com.hypergrapher.flove.core.model.DailySet
 import com.hypergrapher.flove.core.model.FeedEvent
 import com.hypergrapher.flove.core.model.PremiumSource
 import com.hypergrapher.flove.core.model.Profile
+import com.hypergrapher.flove.core.model.QuestionKind
+import com.hypergrapher.flove.core.model.ThreadMessage
 import java.time.Instant
 import java.time.LocalDate
 
@@ -145,3 +150,106 @@ fun FeedEventEntity.toModel() =
         silent = silent,
         createdAt = Instant.ofEpochMilli(createdAt),
     )
+
+/** M05: today's set (older sets stay until sign-out; the newest day is "today"). */
+@Entity(tableName = "daily_sets")
+data class DailySetEntity(
+    @PrimaryKey val id: String,
+    val day: String,
+    val nextDayStart: Long,
+)
+
+@Entity(
+    tableName = "daily_items",
+    indices = [Index(value = ["setId", "position"])],
+)
+data class DailyItemEntity(
+    @PrimaryKey val itemId: String,
+    val setId: String,
+    val position: Int,
+    val questionId: String,
+    val key: String,
+    val kind: String,
+    val prompt: String,
+    /** Options joined with the unit separator U+001F; empty for yes/no and write. */
+    val options: String,
+    val mine: Boolean,
+    val theirs: Boolean,
+)
+
+@Entity(
+    tableName = "answers",
+    indices = [Index(value = ["setId", "questionId"])],
+)
+data class AnswerEntity(
+    /** `setId:questionId:userId`. */
+    @PrimaryKey val id: String,
+    val setId: String,
+    val questionId: String,
+    val userId: String,
+    val choice: Int?,
+    val text: String?,
+)
+
+@Entity(
+    tableName = "thread_messages",
+    indices = [Index(value = ["subjectId", "createdAt"])],
+)
+data class ThreadMessageEntity(
+    @PrimaryKey val id: String,
+    val subjectId: String,
+    val authorId: String,
+    val body: String,
+    val createdAt: Long,
+)
+
+private const val OPTION_SEPARATOR = "\u001F"
+
+fun DailySet.toEntity() = DailySetEntity(id, day.toString(), nextDayStart.toEpochMilli())
+
+fun DailyItem.toEntity() =
+    DailyItemEntity(
+        itemId = itemId,
+        setId = setId,
+        position = position,
+        questionId = questionId,
+        key = key,
+        kind = kind.wire,
+        prompt = prompt,
+        options = options.joinToString(OPTION_SEPARATOR),
+        mine = mine,
+        theirs = theirs,
+    )
+
+fun DailyItemEntity.toModel() =
+    DailyItem(
+        itemId = itemId,
+        setId = setId,
+        position = position,
+        questionId = questionId,
+        key = key,
+        kind = QuestionKind.fromWire(kind),
+        prompt = prompt,
+        options = if (options.isEmpty()) emptyList() else options.split(OPTION_SEPARATOR),
+        mine = mine,
+        theirs = theirs,
+    )
+
+fun DailySetEntity.toModel(items: List<DailyItemEntity>) =
+    DailySet(
+        id,
+        LocalDate.parse(day),
+        Instant.ofEpochMilli(nextDayStart),
+        items
+            .sortedBy {
+                it.position
+            }.map { it.toModel() },
+    )
+
+fun Answer.toEntity() = AnswerEntity("$setId:$questionId:$userId", setId, questionId, userId, choice, text)
+
+fun AnswerEntity.toModel() = Answer(setId, questionId, userId, choice, text)
+
+fun ThreadMessage.toEntity() = ThreadMessageEntity(id, subjectId, authorId, body, createdAt.toEpochMilli())
+
+fun ThreadMessageEntity.toModel() = ThreadMessage(id, subjectId, authorId, body, Instant.ofEpochMilli(createdAt))

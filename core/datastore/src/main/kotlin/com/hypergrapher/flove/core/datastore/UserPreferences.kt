@@ -34,6 +34,11 @@ interface UserPreferences {
 
     suspend fun setPendingInviteCode(code: String?)
 
+    /** Question items whose match celebration (heart burst) already played, so it plays once per question (M05). */
+    val celebratedReveals: Flow<Set<String>>
+
+    suspend fun markRevealCelebrated(itemId: String)
+
     /** Removes everything that belongs to the signed-in user, keeps device-level flags like [introSeen]. */
     suspend fun clearUserData()
 }
@@ -42,6 +47,9 @@ internal object PreferenceKeys {
     val lastSeenVersionCode = intPreferencesKey("last_seen_version_code")
     val introSeen = booleanPreferencesKey("intro_seen")
     val pendingInviteCode = stringPreferencesKey("pending_invite_code")
+    val celebratedReveals =
+        androidx.datastore.preferences.core
+            .stringSetPreferencesKey("celebrated_reveals")
 }
 
 class DataStoreUserPreferences(
@@ -73,8 +81,18 @@ class DataStoreUserPreferences(
         }
     }
 
+    override val celebratedReveals: Flow<Set<String>> =
+        store.data.map {
+            it[PreferenceKeys.celebratedReveals].orEmpty()
+        }
+
+    override suspend fun markRevealCelebrated(itemId: String) {
+        store.edit { it[PreferenceKeys.celebratedReveals] = it[PreferenceKeys.celebratedReveals].orEmpty() + itemId }
+    }
+
     override suspend fun clearUserData() {
         store.edit {
+            it.remove(PreferenceKeys.celebratedReveals)
             it.remove(PreferenceKeys.lastSeenVersionCode)
             it.remove(PreferenceKeys.pendingInviteCode)
         }

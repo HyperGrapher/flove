@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="questions_title">Today\'s questions</string>
+  <string name="questions_day_changes">New set at %1$s</string>
+  <string name="questions_loading">Getting today\'s questions…</string>
+  <string name="questions_load_failed">We couldn\'t load today\'s questions.</string>
+  <string name="questions_retry">Try again</string>
+  <string name="questions_hero_you">%1$d of %2$d</string>
+  <string name="questions_hero_you_label">you</string>
+  <string name="questions_hero_title_start">Four questions, one each for you two</string>
+  <string name="questions_hero_title_progress">You answered %1$d of %2$d</string>
+  <string name="questions_hero_title_done">You answered all %1$d</string>
+  <string name="questions_hero_partner">%1$s answered %2$d of %3$d</string>
+  <string name="questions_hero_hint">Each answer opens the moment you both answered the same question.</string>
+  <string name="question_kind_guess">Guess</string>
+  <string name="question_kind_pick_one">Pick one</string>
+  <string name="question_kind_yes_no">Yes or no</string>
+  <string name="question_kind_write">Write</string>
+  <string name="question_status_partner_answered">%1$s answered</string>
+  <string name="question_status_waiting">Waiting for %1$s</string>
+  <string name="question_status_revealed">Revealed</string>
+  <string name="question_tap_to_answer">Tap to answer</string>
+  <string name="question_yes">Yes</string>
+  <string name="question_no">No</string>
+  <string name="question_write_label">Your answer</string>
+  <string name="question_write_hint">Say it in your own words</string>
+  <string name="question_submit">Lock in answer</string>
+  <string name="question_see_answers">See answers</string>
+  <string name="question_locked_hint">Everything opens as soon as %1$s answers too.</string>
+  <string name="question_error_locked">%1$s already answered, so this answer is locked.</string>
+  <string name="question_error_expired">This question is closed. New ones are waiting.</string>
+  <string name="reveal_title">Your answers</string>
+  <string name="reveal_matched">You matched</string>
+  <string name="reveal_now_you_know">Now you know</string>
+  <string name="reveal_my_answer">Your answer</string>
+  <string name="reveal_partner_answer">Answer from %1$s</string>
+  <string name="reveal_partner_missing">%1$s has not answered yet.</string>
+  <string name="reveal_yes">Yes</string>
+  <string name="reveal_no">No</string>
+  <string name="reveal_thread_title">Talk about it</string>
+  <string name="reveal_thread_empty">Say something about your answers.</string>
+  <string name="reveal_thread_hint">Write a message</string>
+  <string name="reveal_thread_send">Send</string>
+  <string name="reveal_thread_error">The message was not sent. Try again.</string>
+</resources>

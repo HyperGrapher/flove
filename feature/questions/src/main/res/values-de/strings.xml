@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="questions_title">Fragen von heute</string>
+  <string name="questions_day_changes">Neue Fragen um %1$s</string>
+  <string name="questions_loading">Die Fragen von heute werden geladen …</string>
+  <string name="questions_load_failed">Die Fragen von heute konnten nicht geladen werden.</string>
+  <string name="questions_retry">Noch mal versuchen</string>
+  <string name="questions_hero_you">%1$d von %2$d</string>
+  <string name="questions_hero_you_label">du</string>
+  <string name="questions_hero_title_start">Vier Fragen, für euch beide</string>
+  <string name="questions_hero_title_progress">Du hast %1$d von %2$d beantwortet</string>
+  <string name="questions_hero_title_done">Du hast alle %1$d beantwortet</string>
+  <string name="questions_hero_partner">%1$s hat %2$d von %3$d beantwortet</string>
+  <string name="questions_hero_hint">Jede Antwort öffnet sich, sobald ihr beide dieselbe Frage beantwortet habt.</string>
+  <string name="question_kind_guess">Raten</string>
+  <string name="question_kind_pick_one">Auswählen</string>
+  <string name="question_kind_yes_no">Ja oder Nein</string>
+  <string name="question_kind_write">Schreiben</string>
+  <string name="question_status_partner_answered">%1$s hat geantwortet</string>
+  <string name="question_status_waiting">Warten auf %1$s</string>
+  <string name="question_status_revealed">Aufgedeckt</string>
+  <string name="question_tap_to_answer">Zum Antworten tippen</string>
+  <string name="question_yes">Ja</string>
+  <string name="question_no">Nein</string>
+  <string name="question_write_label">Deine Antwort</string>
+  <string name="question_write_hint">Sag es in deinen eigenen Worten</string>
+  <string name="question_submit">Antwort abschicken</string>
+  <string name="question_see_answers">Antworten ansehen</string>
+  <string name="question_locked_hint">Alles öffnet sich, sobald %1$s auch geantwortet hat.</string>
+  <string name="question_error_locked">%1$s hat schon geantwortet, deine Antwort ist deshalb gesperrt.</string>
+  <string name="question_error_expired">Diese Frage ist abgelaufen. Neue warten schon auf dich.</string>
+  <string name="reveal_title">Eure Antworten</string>
+  <string name="reveal_matched">Ihr habt euch getroffen</string>
+  <string name="reveal_now_you_know">Jetzt wisst ihr es</string>
+  <string name="reveal_my_answer">Deine Antwort</string>
+  <string name="reveal_partner_answer">Antwort von %1$s</string>
+  <string name="reveal_partner_missing">%1$s hat noch nicht geantwortet.</string>
+  <string name="reveal_yes">Ja</string>
+  <string name="reveal_no">Nein</string>
+  <string name="reveal_thread_title">Redet darüber</string>
+  <string name="reveal_thread_empty">Schreib etwas zu euren Antworten.</string>
+  <string name="reveal_thread_hint">Nachricht schreiben</string>
+  <string name="reveal_thread_send">Senden</string>
+  <string name="reveal_thread_error">Die Nachricht wurde nicht gesendet. Versuch es noch mal.</string>
+</resources>

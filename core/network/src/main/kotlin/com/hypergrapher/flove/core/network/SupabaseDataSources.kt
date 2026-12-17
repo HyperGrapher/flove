@@ -1,6 +1,8 @@
 package com.hypergrapher.flove.core.network
 
+import com.hypergrapher.flove.core.model.Answer
 import com.hypergrapher.flove.core.model.CoupleSnapshot
+import com.hypergrapher.flove.core.model.DailySet
 import com.hypergrapher.flove.core.model.DevActionResult
 import com.hypergrapher.flove.core.model.DevPartnerStatus
 import com.hypergrapher.flove.core.model.FeedEvent
@@ -9,6 +11,7 @@ import com.hypergrapher.flove.core.model.InvitePreview
 import com.hypergrapher.flove.core.model.Profile
 import com.hypergrapher.flove.core.model.ProfilePatch
 import com.hypergrapher.flove.core.model.SessionState
+import com.hypergrapher.flove.core.model.ThreadMessage
 import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.auth.OtpType
 import io.github.jan.supabase.auth.auth
@@ -482,4 +485,81 @@ class SupabaseDevPartnerDataSource
                 .decodeAs<DevEverythingDto>()
                 .done
                 .map { DevActionResult(it.action, it.result) }
+    }
+
+@Singleton
+class SupabaseQuestionsDataSource
+    @Inject
+    constructor(
+        private val supabase: FloveSupabase,
+    ) : QuestionsDataSource {
+        private val postgrest get() = supabase.requireClient().postgrest
+
+        override suspend fun todaySet(): DailySet = postgrest.rpc("get_today_set").decodeAs<DailySetDto>().toModel()
+
+        override suspend fun submitAnswer(
+            setId: String,
+            questionId: String,
+            choice: Int?,
+            text: String?,
+        ) {
+            val body =
+                buildJsonObject {
+                    put("set_id", setId)
+                    put("question_id", questionId)
+                    put("choice", choice)
+                    put("text_value", text)
+                }
+            postgrest.rpc("submit_answer", body)
+        }
+
+        override suspend fun answers(
+            setId: String,
+            questionId: String,
+        ): List<Answer> =
+            postgrest
+                .from("answers")
+                .select {
+                    filter {
+                        eq("set_id", setId)
+                        eq("question_id", questionId)
+                    }
+                }.decodeList<AnswerDto>()
+                .map { it.toModel() }
+
+        override suspend fun thread(itemId: String): List<ThreadMessage> =
+            postgrest
+                .from("thread_messages")
+                .select {
+                    filter {
+                        eq("subject_type", "question")
+                        eq("subject_id", itemId)
+                    }
+                    order("created_at", Order.ASCENDING)
+                }.decodeList<ThreadMessageDto>()
+                .map { it.toModel() }
+
+        override suspend fun postMessage(
+            itemId: String,
+            authorId: String,
+            body: String,
+        ): ThreadMessage {
+            val args =
+                buildJsonObject {
+                    put("subject_type", "question")
+                    put("subject_id", itemId)
+                    put("body", body)
+                }
+            val posted = postgrest.rpc("post_thread_message", args).decodeAs<PostedMessageDto>()
+            return ThreadMessage(posted.id, itemId, authorId, body, parseInstant(posted.createdAt))
+        }
+
+        override suspend fun markRead(itemId: String) {
+            val args =
+                buildJsonObject {
+                    put("subject_type", "question")
+                    put("subject_id", itemId)
+                }
+            postgrest.rpc("mark_read", args)
+        }
     }
