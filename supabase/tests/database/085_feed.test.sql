@@ -34,7 +34,7 @@ select tests.clear_auth();
 -- Strangers (not paired with anyone) cannot read, mark or learn anything.
 select tests.authenticate_as(:'e');
 select is((select count(*)::int from public.feed_events where couple_id = :'cpl'), 0, 'strangers see none of this couple''s events');
-select throws_ok(format($$select public.mark_feed_read(array[%L]::uuid[])$$, '00000000-0000-0000-0000-00000000f001'), 'FLOVE:NOT_PAIRED', null,
+select throws_ok(format($$select public.mark_feed_read(array[%L]::uuid[])$$, '00000000-0000-0000-0000-00000000f001'), 'P0001', 'FLOVE:NOT_PAIRED',
   'an unpaired user cannot mark this couple''s events');
 select tests.clear_auth();
 
