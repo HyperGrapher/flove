@@ -5,6 +5,7 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
@@ -14,6 +15,7 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
 import javax.inject.Singleton
 
@@ -70,19 +72,23 @@ internal object PreferenceKeys {
 class DataStoreUserPreferences(
     private val store: DataStore<Preferences>,
 ) : UserPreferences {
-    override val lastSeenVersionCode: Flow<Int> = store.data.map { it[PreferenceKeys.lastSeenVersionCode] ?: 0 }
+    // L11: a damaged preferences file reads as empty instead of crashing the collector.
+    private val data: Flow<Preferences> =
+        store.data.catch { if (it is java.io.IOException) emit(emptyPreferences()) else throw it }
+
+    override val lastSeenVersionCode: Flow<Int> = data.map { it[PreferenceKeys.lastSeenVersionCode] ?: 0 }
 
     override suspend fun setLastSeenVersionCode(code: Int) {
         store.edit { it[PreferenceKeys.lastSeenVersionCode] = code }
     }
 
-    override val introSeen: Flow<Boolean> = store.data.map { it[PreferenceKeys.introSeen] ?: false }
+    override val introSeen: Flow<Boolean> = data.map { it[PreferenceKeys.introSeen] ?: false }
 
     override suspend fun setIntroSeen(seen: Boolean) {
         store.edit { it[PreferenceKeys.introSeen] = seen }
     }
 
-    override val pendingInviteCode: Flow<String?> = store.data.map { it[PreferenceKeys.pendingInviteCode] }
+    override val pendingInviteCode: Flow<String?> = data.map { it[PreferenceKeys.pendingInviteCode] }
 
     override suspend fun setPendingInviteCode(code: String?) {
         store.edit {
@@ -97,7 +103,7 @@ class DataStoreUserPreferences(
     }
 
     override val celebratedReveals: Flow<Set<String>> =
-        store.data.map {
+        data.map {
             it[PreferenceKeys.celebratedReveals].orEmpty()
         }
 
@@ -105,14 +111,14 @@ class DataStoreUserPreferences(
         store.edit { it[PreferenceKeys.celebratedReveals] = it[PreferenceKeys.celebratedReveals].orEmpty() + itemId }
     }
 
-    override val cacheOwner: Flow<String?> = store.data.map { it[PreferenceKeys.cacheOwner] }
+    override val cacheOwner: Flow<String?> = data.map { it[PreferenceKeys.cacheOwner] }
 
     override suspend fun setCacheOwner(userId: String) {
         store.edit { it[PreferenceKeys.cacheOwner] = userId }
     }
 
     override val passwordResetPending: Flow<Boolean> =
-        store.data.map { it[PreferenceKeys.passwordResetPending] ?: false }
+        data.map { it[PreferenceKeys.passwordResetPending] ?: false }
 
     override suspend fun setPasswordResetPending(pending: Boolean) {
         store.edit { it[PreferenceKeys.passwordResetPending] = pending }

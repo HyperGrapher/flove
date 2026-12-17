@@ -23,6 +23,10 @@ app/google-services.json
 *.iml
 .vscode/
 
+# Python caches
+__pycache__/
+*.pyc
+
 # Supabase CLI
 supabase/.temp/
 supabase/.branches/

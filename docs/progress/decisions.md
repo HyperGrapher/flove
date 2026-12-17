@@ -263,3 +263,52 @@ Why: it is a premium-only, rarely opened list.
 ### D-64: Limit sheet content is tested without the dialog (M06)
 Decision: `LimitReachedSheet` wraps `LimitReachedBody`; screenshots and tests use the body, because a dialog window cannot be captured by Roborazzi. The `030_questions` pgTAP catalog checks were loosened to `>= 600` questions.
 Why: content moves with every question pack; exact counts would fail each new migration.
+
+## Review 2026-12-17 (fix PR)
+
+### D-65: Dev tools are gated by a server setting (M5)
+Decision: `private.require_tester()` also needs the row `('environment', 'dev')` in `private.settings`. The row is not in any migration; `supabase/seed.sql` adds it for local resets, and Burak inserts it once on the hosted dev project (one line in `docs/setup/before-you-start.md`, section E). Until then the Dev button, Test partner and the test premium switch answer `FORBIDDEN`.
+Why: a tester flag alone would let the bot and test premium work on production; the setting lives outside the migrations, so a production database never gets it by accident.
+
+### D-66: A partner whose couple ended still sees the `ended` update for 7 days (M4)
+Decision: `couples_select_member` uses `private.is_my_couple(id)`: member with `left_at is null`, or who left within 7 days. The ex-partner's open channel therefore receives the update and the app shows "not paired" without waiting for a restart. The 020 test "ended couple is invisible" now checks that no couple is *active*.
+Why: otherwise the update is filtered out by RLS and the other phone stays on Home until it refreshes.
+
+### D-67: One view-model store per signed-in account (H3)
+Decision: `SessionScope` (app module) gives every account its own `ViewModelStore`, keyed by user id (or "out:n" while signed out), so onboarding, pairing and auth view models never outlive an account. `SessionRepository` wipes the Room cache when the session ends or another user id signs in, and keeps a tapped invite link. `cacheOwner` in DataStore survives `clearUserData`.
+Why: the old cache and view models were only cleared by an explicit sign-out.
+
+### D-68: Couple row filtered with `currentFor`, not a schema change (H2/M8)
+Decision: Room keeps the `couples` table as is; `CoupleDao.replace` swaps the row in one transaction and `clearCoupleScoped` removes feed, thread, answers, items, sets and other profiles when the couple changes. Reads use `currentFor(me)`.
+Why: avoids a Room migration for a problem the transaction already solves.
+
+### D-69: Feed timestamps in microseconds, Room version 4 (M11)
+Decision: `FeedEventEntity.createdAt` is epoch microseconds; `MIGRATION_3_4` empties the feed cache (it is rebuilt from the server). Paging uses the new `feed_page(before_ts, before_id, page_size)` RPC ordered by `(created_at, id)`; catch-up pages backwards (max 5 pages) until it meets a cached event.
+Why: two events of one transaction share `created_at`, and milliseconds lost precision, so paging dropped or repeated events.
+
+### D-70: `androidx.room:room-testing` added (L15)
+Decision: test-only dependency for `MigrationTest`, which upgrades from schema 1 through 4 against the exported JSON schemas.
+Why: the review found schemas exported but no migration test.
+
+### D-71: Realtime catch-up on every (re)join, batched signals (M7/M9)
+Decision: the data source emits `RealtimeSignal.Subscribed` whenever the channel reports SUBSCRIBED (also after supabase-kt rejoins by itself); the dispatcher then refreshes couple, feed and every sync action once. Subscribing has a 15 s timeout. Signals arriving within 300 ms are handled as one batch, and `premium_changed` refreshes the couple once (`CoupleSyncAction`).
+Why: a silent rejoin used to leave the phone out of date.
+
+### D-72: `get_my_couple()` replaces three calls (M10)
+Decision: one RPC returns the couple, partner id and partner profile as JSON. The client falls back to a profile fetch if the profile is missing.
+Why: fewer round trips and no half-updated state between the calls.
+
+### D-73: Tab back stacks stay in the displayed list (M12, confirmed)
+Decision: `TabNavigator.displayStack` lists the hidden tabs' stacks first and the selected tab's stack last. A Compose test (`TabSwitchTest`) failed before the change: switching tabs cleared the other tab's view model (Navigation 3 treats entries missing from the list as popped).
+Why: Home no longer reloads and loses its scroll state on every tab switch.
+
+### D-74: CI runs Gradle twice, not once (M22/M23)
+Decision: `ciCheck` runs without any secret; a second step decodes the keystore, assembles the APKs with the signing secrets and deletes the keystore. The daemon is no longer disabled.
+Why: the review asked for one invocation (M22) and for signing secrets only in the signing step (M23); both together need two. Third-party actions (`gradle/actions`, `denoland/setup-deno`, `supabase/setup-cli`) are not pinned by SHA: the sandbox cannot resolve commit hashes (GitHub access is limited to this repository). Dependabot for `github-actions` is the suggested follow-up.
+
+### D-75: Supabase CLI pinned; already-deployed migrations may not change (M21)
+Decision: `SUPABASE_CLI_VERSION` is pinned in `supabase.yml`, and a PR step fails when a migration that exists on the base branch is edited, renamed or deleted. A migration added earlier in the *same* PR and edited later is not detected (CI has no list of what the hosted database has applied), so the rule in CLAUDE.md stays: never edit a pushed migration.
+
+### D-76: Unfixed review items are tracked, not forgotten
+Decision: the items listed under "Review 2026-12-17" in `PROGRESS.md` were not changed in this PR, each with the milestone that should pick it up.
+

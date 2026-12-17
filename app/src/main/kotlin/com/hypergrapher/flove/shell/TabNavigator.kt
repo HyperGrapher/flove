@@ -45,6 +45,8 @@ class TabNavigator(
     }
 
     fun push(key: NavKey) {
+        // L23: a double tap must not stack the same screen twice
+        if (stacks[selectedIndex].lastOrNull() == key) return
         stacks[selectedIndex].add(key)
     }
 

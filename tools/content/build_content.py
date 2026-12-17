@@ -137,7 +137,7 @@ def validate(categories: list[dict], questions: list[dict], manifest: dict | Non
                             errors.append(f"{where}: {loc} option {o!r} has a placeholder; only prompts may")
                         if not isinstance(o, str) or not o.strip() or len(o) > MAX_OPTION:
                             errors.append(f"{where}: {loc} option {o!r} is empty or longer than {MAX_OPTION}")
-                    if len(set(opts)) != len(opts):
+                    if len({str(o) for o in opts}) != len(opts):
                         errors.append(f"{where}: {loc}.options has duplicates")
             elif opts is not None:
                 errors.append(f"{where}: {kind} has no options (remove {loc}.options)")

@@ -78,7 +78,10 @@ class SupabaseAuthDataSource
                     }
 
                     is SessionStatus.Authenticated -> {
-                        SessionState.SignedIn(status.session.user?.id ?: "")
+                        // L8: a session without a user id is not a sign-in yet
+                        status.session.user
+                            ?.id
+                            ?.let { SessionState.SignedIn(it) } ?: SessionState.Unknown
                     }
 
                     is SessionStatus.NotAuthenticated -> {

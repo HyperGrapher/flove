@@ -66,7 +66,14 @@ abstract class DataBindingsModule {
         @Provides
         @Singleton
         @ApplicationScope
-        fun applicationScope(): CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+        fun applicationScope(): CoroutineScope =
+            CoroutineScope(
+                SupervisorJob() + Dispatchers.Default +
+                    // L21: a stray failure in background work is logged (class name only), never kills the app
+                    kotlinx.coroutines.CoroutineExceptionHandler { _, e ->
+                        android.util.Log.w("Flove", "background failure: ${e.javaClass.simpleName}")
+                    },
+            )
     }
 }
 
