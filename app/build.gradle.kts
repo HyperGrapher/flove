@@ -1,3 +1,4 @@
+import groovy.json.JsonSlurper
 import java.util.Properties
 
 plugins {
@@ -35,6 +36,34 @@ val devTools = System.getenv("FLOVE_DEV_TOOLS") == "true"
 
 val keystoreFile: String? = System.getenv("ANDROID_KEYSTORE_FILE")?.takeIf { it.isNotBlank() }
 
+// Push (docs/design/09-notifications.md): the Firebase values come from app/google-services.json, which is not in the
+// repository (CI writes it from a secret). A missing file or a missing client entry leaves the values empty: push is
+// "not configured" for that build, and the build still succeeds.
+val googleServices: Map<*, *>? =
+    file("google-services.json").takeIf { it.exists() }?.let { JsonSlurper().parse(it) as? Map<*, *> }
+
+/** appId, apiKey, projectId, senderId for the Android client of [packageName], or four empty strings. */
+fun firebaseFields(packageName: String): List<String> {
+    val json = googleServices ?: return List(4) { "" }
+    val project = json["project_info"] as? Map<*, *>
+    val client =
+        (json["client"] as? List<*>)?.filterIsInstance<Map<*, *>>()?.firstOrNull { entry ->
+            ((entry["client_info"] as? Map<*, *>)?.get("android_client_info") as? Map<*, *>)?.get("package_name") ==
+                packageName
+        }
+    val info = client?.get("client_info") as? Map<*, *>
+    val apiKey = ((client?.get("api_key") as? List<*>)?.firstOrNull() as? Map<*, *>)?.get("current_key") as? String
+    return listOf(
+        info?.get("mobilesdk_app_id") as? String ?: "",
+        apiKey.orEmpty(),
+        project?.get("project_id") as? String ?: "",
+        project?.get("project_number") as? String ?: "",
+    )
+}
+
+val mainFirebase = firebaseFields("com.hypergrapher.flove")
+val partnerBFirebase = firebaseFields("com.hypergrapher.flove.b")
+
 android {
     defaultConfig {
         applicationId = "com.hypergrapher.flove"
@@ -45,6 +74,10 @@ android {
         buildConfigField("String", "SUPABASE_PUBLISHABLE_KEY", "\"$supabasePublishableKey\"")
         buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", "\"$googleWebClientId\"")
         buildConfigField("boolean", "GOOGLE_SIGN_IN_ENABLED", "true")
+        buildConfigField("String", "FCM_APP_ID", "\"${mainFirebase[0]}\"")
+        buildConfigField("String", "FCM_API_KEY", "\"${mainFirebase[1]}\"")
+        buildConfigField("String", "FCM_PROJECT_ID", "\"${mainFirebase[2]}\"")
+        buildConfigField("String", "FCM_SENDER_ID", "\"${mainFirebase[3]}\"")
         manifestPlaceholders["MAPS_API_KEY"] = mapsApiKey
         manifestPlaceholders["galleryLabel"] = "Flove Gallery"
     }
@@ -81,6 +114,10 @@ android {
             applicationIdSuffix = ".b"
             matchingFallbacks += listOf("release")
             buildConfigField("boolean", "GOOGLE_SIGN_IN_ENABLED", partnerBGoogleSignIn.toString())
+            buildConfigField("String", "FCM_APP_ID", "\"${partnerBFirebase[0]}\"")
+            buildConfigField("String", "FCM_API_KEY", "\"${partnerBFirebase[1]}\"")
+            buildConfigField("String", "FCM_PROJECT_ID", "\"${partnerBFirebase[2]}\"")
+            buildConfigField("String", "FCM_SENDER_ID", "\"${partnerBFirebase[3]}\"")
             manifestPlaceholders["galleryLabel"] = "Flove B Gallery"
         }
     }
@@ -102,6 +139,7 @@ dependencies {
     implementation(project(":core:ui"))
     implementation(project(":core:data"))
     implementation(project(":core:network"))
+    implementation(project(":core:notifications"))
     implementation(project(":feature:auth"))
     implementation(project(":feature:onboarding"))
     implementation(project(":feature:pairing"))

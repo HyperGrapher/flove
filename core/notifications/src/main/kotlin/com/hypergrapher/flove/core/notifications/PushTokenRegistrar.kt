@@ -34,8 +34,10 @@ class PushTokenRegistrar
         private val config: PushConfig,
         private val session: SessionRepository,
         private val push: PushRepository,
-    ) {
+    ) : PushTokenStatus {
         private var started = false
+
+        override val configured: Boolean get() = config.isConfigured
 
         /** Starts Firebase and the sign-in listener. Safe to call more than once; does nothing without config. */
         @Synchronized
@@ -64,7 +66,7 @@ class PushTokenRegistrar
         }
 
         /** True when a token exists for this phone, for DevTools. */
-        suspend fun hasToken(): Boolean =
+        override suspend fun hasToken(): Boolean =
             FirebaseSetup.ensure(context, config) && runCatching { currentToken() }.getOrNull() != null
 
         /** Removes the token from the server (best effort: the session may already be gone) and forgets it locally. */

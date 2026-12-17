@@ -25,3 +25,8 @@ dependencies {
     testImplementation(libs.androidx.test.core)
     testImplementation(project(":core:testing"))
 }
+
+android {
+    // The text tests read this module's strings through Robolectric (same setting as the screenshot convention).
+    testOptions.unitTests.isIncludeAndroidResources = true
+}

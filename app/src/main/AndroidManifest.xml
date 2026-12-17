@@ -24,6 +24,15 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <!-- Notification taps: flove://open/{type}[/{id}] (docs/design/09-notifications.md section 3) -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:host="open"
+                    android:scheme="flove" />
+            </intent-filter>
             <!-- Invite links: flove://invite/ABC234 -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />

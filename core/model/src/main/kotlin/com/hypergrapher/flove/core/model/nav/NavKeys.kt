@@ -43,4 +43,5 @@ data class PremiumKey(
 data object QuestionHistoryKey : NavKey
 
 /** Notification settings, reached from the Home menu (temporary until Settings, M16). */
+@Serializable
 data object NotificationSettingsKey : NavKey

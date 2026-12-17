@@ -10,6 +10,8 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import com.hypergrapher.flove.core.designsystem.FloveTheme
 import com.hypergrapher.flove.core.model.InviteCodes
+import com.hypergrapher.flove.core.notifications.PendingOpen
+import com.hypergrapher.flove.core.notifications.VisibleScreens
 import com.hypergrapher.flove.core.ui.DevToolsEntry
 import com.hypergrapher.flove.start.AppStartState
 import com.hypergrapher.flove.start.AppStartViewModel
@@ -24,6 +26,10 @@ class MainActivity : AppCompatActivity() {
     /** Empty in a build without `feature:devtools` (the Play build). */
     @Inject lateinit var devTools: Set<@JvmSuppressWildcards DevToolsEntry>
 
+    @Inject lateinit var pendingOpen: PendingOpen
+
+    @Inject lateinit var visibleScreens: VisibleScreens
+
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen().setKeepOnScreenCondition { startViewModel.state.value is AppStartState.Loading }
         super.onCreate(savedInstanceState)
@@ -33,10 +39,13 @@ class MainActivity : AppCompatActivity() {
             navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
         )
         // L10: after a rotation the intent is the old one; a used code must not come back
-        if (savedInstanceState == null) handleInviteLink(intent)
+        if (savedInstanceState == null) {
+            handleInviteLink(intent)
+            handleOpenLink(intent)
+        }
         setContent {
             FloveTheme {
-                FloveApp(startViewModel, devTools)
+                FloveApp(startViewModel, devTools, pendingOpen, visibleScreens)
             }
         }
     }
@@ -46,6 +55,13 @@ class MainActivity : AppCompatActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         handleInviteLink(intent)
+        handleOpenLink(intent)
+    }
+
+    /** A tapped notification: the target is opened by the app's navigation once it is on the main screens. */
+    private fun handleOpenLink(intent: Intent?) {
+        val uri = intent?.data ?: return
+        if (uri.scheme == "flove" && uri.host == "open") pendingOpen.offer(uri.toString())
     }
 
     private fun handleInviteLink(intent: Intent?) {

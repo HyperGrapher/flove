@@ -13,4 +13,7 @@ abstract class NotificationsModule {
     @Binds
     @IntoSet
     abstract fun bindPushSignOut(hook: PushTokenSignOutHook): SignOutHook
+
+    @Binds
+    abstract fun bindTokenStatus(registrar: PushTokenRegistrar): PushTokenStatus
 }

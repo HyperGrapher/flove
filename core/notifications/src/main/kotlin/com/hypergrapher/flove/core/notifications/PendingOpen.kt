@@ -1,28 +1,30 @@
 package com.hypergrapher.flove.core.notifications
 
+import com.hypergrapher.flove.core.model.OpenLinks
 import com.hypergrapher.flove.core.model.OpenTarget
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * A tapped notification's target, kept until the app's navigation can act on it (the app may still be starting). The
- * target is consumed once, so a rotation or a later recomposition does not open it twice.
+ * A tapped notification's target, kept until the app's navigation can act on it (the app may still be starting, or
+ * be on the sign-in screen). [consume] clears it, so it opens once.
  */
 @Singleton
 class PendingOpen
     @Inject
     constructor() {
-        private var target: OpenTarget? = null
+        private val pending = MutableStateFlow<OpenTarget?>(null)
+        val target: StateFlow<OpenTarget?> = pending.asStateFlow()
 
-        @Synchronized
+        /** Takes a `flove://open/...` link; anything else is ignored. */
         fun offer(link: String?) {
-            target =
-                link?.let {
-                    com.hypergrapher.flove.core.model.OpenLinks
-                        .parse(it)
-                }
+            OpenLinks.parse(link)?.let { pending.value = it }
         }
 
-        @Synchronized
-        fun consume(): OpenTarget? = target.also { target = null }
+        fun consume() {
+            pending.value = null
+        }
     }

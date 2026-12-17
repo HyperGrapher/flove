@@ -2,6 +2,8 @@ package com.hypergrapher.flove.core.notifications
 
 import android.content.Context
 import android.content.res.Resources
+import dagger.hilt.android.qualifiers.ApplicationContext
+import javax.inject.Inject
 
 /**
  * Turns a push's keys and arguments into this phone's language. The server sends `notif_*` keys only: any other key
@@ -9,9 +11,11 @@ import android.content.res.Resources
  */
 class NotificationText(
     private val resources: Resources,
-    private val packageName: String,
 ) {
-    constructor(context: Context) : this(context.resources, context.packageName)
+    @Inject
+    constructor(
+        @ApplicationContext context: Context,
+    ) : this(context.resources)
 
     fun title(message: PushMessage): String = resolve(message.titleKey, FALLBACK_TITLE, message.args)
 
@@ -22,19 +26,37 @@ class NotificationText(
         fallbackKey: String,
         args: Map<String, String>,
     ): String {
-        val id = resourceFor(key) ?: resourceFor(fallbackKey) ?: return ""
+        val id = TEXTS[key] ?: TEXTS[fallbackKey] ?: return ""
         // every text takes the partner's name as %1$s; texts without it ignore the argument
         return resources.getString(id, args["name"].orEmpty())
     }
 
-    private fun resourceFor(key: String): Int? {
-        if (!key.startsWith(KEY_PREFIX)) return null
-        return resources.getIdentifier(key, "string", packageName).takeIf { it != 0 }
-    }
-
     companion object {
-        const val KEY_PREFIX = "notif_"
         const val FALLBACK_TITLE = "notif_fallback_title"
         const val FALLBACK_BODY = "notif_fallback_body"
+
+        /**
+         * Every text the server can name. A static map rather than a lookup by name: the same code finds its strings in
+         * the app and in unit tests, and a key without a string fails to compile here rather than showing nothing.
+         */
+        private val TEXTS: Map<String, Int> =
+            mapOf(
+                "notif_paired_title" to R.string.notif_paired_title,
+                "notif_paired_body" to R.string.notif_paired_body,
+                "notif_question_answered_title" to R.string.notif_question_answered_title,
+                "notif_question_answered_body" to R.string.notif_question_answered_body,
+                "notif_questions_completed_title" to R.string.notif_questions_completed_title,
+                "notif_questions_completed_body" to R.string.notif_questions_completed_body,
+                "notif_thread_message_title" to R.string.notif_thread_message_title,
+                "notif_thread_message_body" to R.string.notif_thread_message_body,
+                "notif_new_day_title" to R.string.notif_new_day_title,
+                "notif_new_day_body" to R.string.notif_new_day_body,
+                "notif_premium_changed_title" to R.string.notif_premium_changed_title,
+                "notif_premium_changed_body" to R.string.notif_premium_changed_body,
+                "notif_test_title" to R.string.notif_test_title,
+                "notif_test_body" to R.string.notif_test_body,
+                FALLBACK_TITLE to R.string.notif_fallback_title,
+                FALLBACK_BODY to R.string.notif_fallback_body,
+            )
     }
 }

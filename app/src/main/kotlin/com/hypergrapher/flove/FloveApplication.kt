@@ -3,6 +3,8 @@ package com.hypergrapher.flove
 import android.app.Application
 import androidx.work.Configuration
 import com.hypergrapher.flove.core.data.FloveWorkerFactory
+import com.hypergrapher.flove.core.notifications.NotificationChannels
+import com.hypergrapher.flove.core.notifications.PushTokenRegistrar
 import dagger.hilt.android.HiltAndroidApp
 import javax.inject.Inject
 
@@ -15,6 +17,14 @@ class FloveApplication :
     Application(),
     Configuration.Provider {
     @Inject lateinit var workerFactory: FloveWorkerFactory
+
+    @Inject lateinit var pushRegistrar: PushTokenRegistrar
+
+    override fun onCreate() {
+        super.onCreate()
+        NotificationChannels.create(this)
+        pushRegistrar.start()
+    }
 
     override val workManagerConfiguration: Configuration
         get() = Configuration.Builder().setWorkerFactory(workerFactory).build()

@@ -6,6 +6,8 @@ import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
@@ -20,16 +22,22 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
+import com.hypergrapher.flove.core.model.OpenTarget
+import com.hypergrapher.flove.core.model.nav.HomeKey
+import com.hypergrapher.flove.core.model.nav.NotificationSettingsKey
 import com.hypergrapher.flove.core.model.nav.PremiumKey
 import com.hypergrapher.flove.core.model.nav.QuestionHistoryKey
 import com.hypergrapher.flove.core.model.nav.QuestionsKey
 import com.hypergrapher.flove.core.model.nav.RevealKey
 import com.hypergrapher.flove.core.model.nav.TopLevelKeys
+import com.hypergrapher.flove.core.notifications.PendingOpen
+import com.hypergrapher.flove.core.notifications.VisibleScreens
 import com.hypergrapher.flove.core.ui.DevToolsEntry
 import com.hypergrapher.flove.feature.auth.AuthFlow
 import com.hypergrapher.flove.feature.explore.exploreEntry
 import com.hypergrapher.flove.feature.feed.feedEntry
 import com.hypergrapher.flove.feature.home.homeEntry
+import com.hypergrapher.flove.feature.home.notificationSettingsEntry
 import com.hypergrapher.flove.feature.memories.memoriesEntry
 import com.hypergrapher.flove.feature.onboarding.OnboardingRoute
 import com.hypergrapher.flove.feature.pairing.PairingRoute
@@ -48,6 +56,8 @@ import com.hypergrapher.flove.start.LoadFailedScreen
 fun FloveApp(
     startViewModel: AppStartViewModel,
     devTools: Set<DevToolsEntry> = emptySet(),
+    pendingOpen: PendingOpen,
+    visibleScreens: VisibleScreens,
 ) {
     val start by startViewModel.state.collectAsStateWithLifecycle()
     val sessionKey by startViewModel.sessionKey.collectAsStateWithLifecycle()
@@ -56,7 +66,7 @@ fun FloveApp(
     LifecycleEventEffect(Lifecycle.Event.ON_START) { startViewModel.onAppStart() }
     SessionScope(sessionKey, activity) {
         Box(Modifier.fillMaxSize()) {
-            AppRoute(start, startViewModel)
+            AppRoute(start, startViewModel, pendingOpen, visibleScreens)
             // Dev builds only: the Dev button and the Test partner screen (docs/plan/M04a-solo-testing.md).
             if (start !is AppStartState.Loading) devTools.forEach { it.Overlay() }
         }
@@ -67,6 +77,8 @@ fun FloveApp(
 private fun AppRoute(
     start: AppStartState,
     startViewModel: AppStartViewModel,
+    pendingOpen: PendingOpen,
+    visibleScreens: VisibleScreens,
 ) {
     when (val route = start) {
         AppStartState.Loading -> {
@@ -98,14 +110,17 @@ private fun AppRoute(
         }
 
         AppStartState.Main -> {
-            MainTabs()
+            MainTabs(pendingOpen, visibleScreens)
         }
     }
 }
 
 /** Five tab back stacks in a Navigation 3 host, under the floating tab bar. */
 @Composable
-internal fun MainTabs() {
+internal fun MainTabs(
+    pendingOpen: PendingOpen,
+    visibleScreens: VisibleScreens,
+) {
     val stacks = TopLevelKeys.map { key -> rememberNavBackStack(key) }
     val currentIndex = rememberSaveable { mutableIntStateOf(0) }
     val navigator =
@@ -116,6 +131,25 @@ internal fun MainTabs() {
 
     // At a tab root other than Home, Back goes to Home. At Home the handler is off and the system closes the app.
     BackHandler(enabled = navigator.canHandleBack && navigator.currentStack.size == 1) { navigator.back() }
+
+    // A tapped notification opens its screen on top of Home, once the main screens are up.
+    val pending by pendingOpen.target.collectAsStateWithLifecycle()
+    LaunchedEffect(pending) {
+        val target = pending ?: return@LaunchedEffect
+        pendingOpen.consume()
+        navigator.select(0) // the Home tab
+        when (target) {
+            OpenTarget.Home -> Unit
+            OpenTarget.Questions -> navigator.push(QuestionsKey)
+            is OpenTarget.Question -> navigator.push(RevealKey(target.itemId))
+            OpenTarget.Premium -> navigator.push(PremiumKey())
+        }
+    }
+
+    // The screen on top is what a push for it would duplicate; notifications skip it while the app is in front.
+    val top = navigator.currentStack.lastOrNull()
+    LaunchedEffect(top) { visibleScreens.show(top.toOpenTarget()) }
+    DisposableEffect(Unit) { onDispose { visibleScreens.show(null) } }
 
     MainShell(selectedIndex = navigator.selectedIndex, onTabSelected = navigator::select) {
         NavDisplay(
@@ -131,7 +165,9 @@ internal fun MainTabs() {
                     homeEntry(
                         onOpenQuestions = { navigator.push(QuestionsKey) },
                         onOpenPremium = { navigator.push(PremiumKey()) },
+                        onOpenNotifications = { navigator.push(NotificationSettingsKey) },
                     )
+                    notificationSettingsEntry(onBack = { navigator.back() })
                     questionsEntries(
                         onBack = { navigator.back() },
                         onOpenReveal = { itemId -> navigator.push(RevealKey(itemId)) },
@@ -147,3 +183,13 @@ internal fun MainTabs() {
         )
     }
 }
+
+/** The visible screen for a notification target; null for screens a push never points at. */
+private fun NavKey?.toOpenTarget(): OpenTarget? =
+    when (this) {
+        HomeKey -> OpenTarget.Home
+        QuestionsKey -> OpenTarget.Questions
+        is RevealKey -> OpenTarget.Question(itemId)
+        is PremiumKey -> OpenTarget.Premium
+        else -> null
+    }
