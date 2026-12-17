@@ -89,10 +89,12 @@ internal data class CoupleDto(
         )
 }
 
+/** `get_my_couple`: the couple row and the partner's profile. */
 @Serializable
-internal data class MemberDto(
-    @SerialName("user_id") val userId: String,
-    @SerialName("couple_id") val coupleId: String,
+internal data class MyCoupleDto(
+    val couple: CoupleDto,
+    @SerialName("partner_id") val partnerId: String? = null,
+    val partner: ProfileDto? = null,
 )
 
 @Serializable

@@ -15,6 +15,7 @@ import com.hypergrapher.flove.core.network.ProfileDataSource
 import com.hypergrapher.flove.core.network.runCatchingFlove
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import java.time.Instant
 import java.time.LocalDate
@@ -47,13 +48,23 @@ class CoupleRepository
                 (session.state.value as? SessionState.SignedIn)?.userId
                     ?: return Outcome.Failure(FloveError.Unauthorized)
             return runCatchingFlove {
-                val snapshot = coupleSource.fetchMyCouple(userId)
+                val mine = coupleSource.fetchMyCouple()
+                val snapshot = mine?.snapshot
+                val cachedId =
+                    coupleDao
+                        .observeAll()
+                        .first()
+                        .currentFor(userId)
+                        ?.id
+                // M8: another couple (or none any more) means the old couple's data must not stay on the phone
+                if (cachedId != null && cachedId != snapshot?.couple?.id) coupleDao.clearCoupleScoped(userId)
                 if (snapshot == null) {
                     coupleDao.clear()
                 } else {
-                    snapshot.partnerId?.let { partner ->
-                        profileSource.fetchProfile(partner)?.let { profileDao.upsert(it.toEntity()) }
-                    }
+                    val partner =
+                        mine.partner
+                            ?: snapshot.partnerId?.let { profileSource.fetchProfile(it) }
+                    partner?.let { profileDao.upsert(it.toEntity()) }
                     coupleDao.replace(snapshot.toEntity())
                 }
                 snapshot

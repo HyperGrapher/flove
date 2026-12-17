@@ -34,11 +34,43 @@ interface CoupleDao {
 
     @Query("DELETE FROM couples")
     suspend fun clear()
+
+    /**
+     * Forgets everything that belonged to the couple that is gone: its feed, questions, answers and thread, and the
+     * ex-partner's profile. My own profile stays (review M8).
+     */
+    @Transaction
+    suspend fun clearCoupleScoped(me: String) {
+        deleteFeed()
+        deleteThread()
+        deleteAnswers()
+        deleteItems()
+        deleteSets()
+        deleteOtherProfiles(me)
+    }
+
+    @Query("DELETE FROM feed_events")
+    suspend fun deleteFeed()
+
+    @Query("DELETE FROM thread_messages")
+    suspend fun deleteThread()
+
+    @Query("DELETE FROM answers")
+    suspend fun deleteAnswers()
+
+    @Query("DELETE FROM daily_items")
+    suspend fun deleteItems()
+
+    @Query("DELETE FROM daily_sets")
+    suspend fun deleteSets()
+
+    @Query("DELETE FROM profiles WHERE id <> :me")
+    suspend fun deleteOtherProfiles(me: String)
 }
 
 @Dao
 interface FeedEventDao {
-    @Query("SELECT * FROM feed_events WHERE coupleId = :coupleId ORDER BY createdAt DESC LIMIT :limit")
+    @Query("SELECT * FROM feed_events WHERE coupleId = :coupleId ORDER BY createdAt DESC, id DESC LIMIT :limit")
     fun observeRecent(
         coupleId: String,
         limit: Int,
@@ -46,6 +78,13 @@ interface FeedEventDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsertAll(events: List<FeedEventEntity>)
+
+    /** How many of these events are already cached (the feed pages until it meets what the phone has). */
+    @Query("SELECT COUNT(*) FROM feed_events WHERE coupleId = :coupleId")
+    suspend fun count(coupleId: String): Int
+
+    @Query("SELECT COUNT(*) FROM feed_events WHERE id IN (:ids)")
+    suspend fun countCached(ids: List<String>): Int
 }
 
 @Suppress("TooManyFunctions") // one DAO for the sets, answers and thread of the daily questions

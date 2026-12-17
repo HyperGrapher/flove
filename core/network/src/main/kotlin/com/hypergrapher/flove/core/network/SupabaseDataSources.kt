@@ -5,6 +5,7 @@ import com.hypergrapher.flove.core.model.CoupleSnapshot
 import com.hypergrapher.flove.core.model.DailySet
 import com.hypergrapher.flove.core.model.DevActionResult
 import com.hypergrapher.flove.core.model.DevPartnerStatus
+import com.hypergrapher.flove.core.model.FeedCursor
 import com.hypergrapher.flove.core.model.FeedEvent
 import com.hypergrapher.flove.core.model.HistoryDay
 import com.hypergrapher.flove.core.model.Invite
@@ -26,6 +27,7 @@ import io.github.jan.supabase.postgrest.postgrest
 import io.github.jan.supabase.postgrest.query.Order
 import io.github.jan.supabase.postgrest.rpc
 import io.github.jan.supabase.realtime.PostgresAction
+import io.github.jan.supabase.realtime.RealtimeChannel
 import io.github.jan.supabase.realtime.channel
 import io.github.jan.supabase.realtime.postgresChangeFlow
 import io.github.jan.supabase.realtime.realtime
@@ -33,6 +35,7 @@ import io.github.jan.supabase.storage.storage
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
@@ -42,6 +45,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeout
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -54,6 +58,9 @@ import java.time.LocalDate
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.time.Duration.Companion.hours
+import kotlin.time.Duration.Companion.seconds
+
+private val SUBSCRIBE_TIMEOUT = 15.seconds
 
 private fun FloveSupabase.requireClient(): SupabaseClient = checkNotNull(client) { "Backend not configured" }
 
@@ -340,34 +347,17 @@ class SupabaseCoupleDataSource
     constructor(
         private val supabase: FloveSupabase,
     ) : CoupleDataSource {
-        override suspend fun fetchMyCouple(userId: String): CoupleSnapshot? {
-            val client = supabase.requireClient()
-            val mine =
-                client
-                    .from("couple_members")
-                    .select {
-                        filter {
-                            eq("user_id", userId)
-                            exact("left_at", null)
-                        }
-                    }.decodeSingleOrNull<MemberDto>() ?: return null
-            val couple =
-                client
-                    .from("couples")
-                    .select { filter { eq("id", mine.coupleId) } }
-                    .decodeSingleOrNull<CoupleDto>()
-                    ?.takeIf { it.status == "active" } ?: return null
-            val partner =
-                client
-                    .from("couple_members")
-                    .select {
-                        filter {
-                            eq("couple_id", mine.coupleId)
-                            neq("user_id", userId)
-                            exact("left_at", null)
-                        }
-                    }.decodeSingleOrNull<MemberDto>()
-            return CoupleSnapshot(couple.toModel(), partner?.userId)
+        override suspend fun fetchMyCouple(): MyCouple? {
+            val result =
+                supabase
+                    .requireClient()
+                    .postgrest
+                    .rpc("get_my_couple")
+            // an unpaired user gets JSON null
+            if (result.data.trim() == "null") return null
+            val dto = result.decodeAs<MyCoupleDto>()
+            if (dto.couple.status != "active") return null
+            return MyCouple(CoupleSnapshot(dto.couple.toModel(), dto.partnerId), dto.partner?.toModel())
         }
 
         override suspend fun coupleToday(coupleId: String): LocalDate =
@@ -398,19 +388,21 @@ class SupabaseFeedDataSource
         override suspend fun fetchEvents(
             coupleId: String,
             limit: Int,
-            before: Instant?,
+            before: FeedCursor?,
         ): List<FeedEvent> =
             supabase
                 .requireClient()
-                .from("feed_events")
-                .select {
-                    filter {
-                        eq("couple_id", coupleId)
-                        if (before != null) lt("created_at", before.toString())
-                    }
-                    order("created_at", Order.DESCENDING)
-                    limit(limit.toLong())
-                }.decodeList<FeedEventDto>()
+                .postgrest
+                .rpc(
+                    "feed_page",
+                    buildJsonObject {
+                        put("page_size", limit)
+                        if (before != null) {
+                            put("before_ts", before.createdAt.toString())
+                            put("before_id", before.id)
+                        }
+                    },
+                ).decodeList<FeedEventDto>()
                 .map { it.toModel() }
     }
 
@@ -442,12 +434,25 @@ class SupabaseRealtimeDataSource
                         }
                     }
                 val couplesJob = launch { couples.collect { trySend(RealtimeSignal.CoupleChanged) } }
-                channel.subscribe(blockUntilSubscribed = true)
+                // Every time the channel is (re)joined, also after a silent rejoin, the app catches up (review M7).
+                val statusJob =
+                    launch {
+                        channel.status.collect { status ->
+                            if (status == RealtimeChannel.Status.SUBSCRIBED) trySend(RealtimeSignal.Subscribed)
+                        }
+                    }
+                try {
+                    withTimeout(SUBSCRIBE_TIMEOUT) { channel.subscribe(blockUntilSubscribed = true) }
+                } catch (e: TimeoutCancellationException) {
+                    // not a cancellation of this flow: a failed attempt, so the manager reconnects with backoff
+                    throw java.io.IOException("Realtime subscribe timed out", e)
+                }
                 try {
                     awaitClose()
                 } finally {
                     feedJob.cancel()
                     couplesJob.cancel()
+                    statusJob.cancel()
                     withContext(NonCancellable) { runCatching { client.realtime.removeChannel(channel) } }
                 }
             }

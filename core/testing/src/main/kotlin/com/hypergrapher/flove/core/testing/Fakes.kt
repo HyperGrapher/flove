@@ -9,6 +9,7 @@ import com.hypergrapher.flove.core.model.DailyItem
 import com.hypergrapher.flove.core.model.DailySet
 import com.hypergrapher.flove.core.model.DevActionResult
 import com.hypergrapher.flove.core.model.DevPartnerStatus
+import com.hypergrapher.flove.core.model.FeedCursor
 import com.hypergrapher.flove.core.model.FeedEvent
 import com.hypergrapher.flove.core.model.HistoryDay
 import com.hypergrapher.flove.core.model.Invite
@@ -25,6 +26,7 @@ import com.hypergrapher.flove.core.network.DevPartnerDataSource
 import com.hypergrapher.flove.core.network.EmailCodePurpose
 import com.hypergrapher.flove.core.network.FeedDataSource
 import com.hypergrapher.flove.core.network.FloveServerException
+import com.hypergrapher.flove.core.network.MyCouple
 import com.hypergrapher.flove.core.network.PairingDataSource
 import com.hypergrapher.flove.core.network.PremiumDataSource
 import com.hypergrapher.flove.core.network.ProfileDataSource
@@ -243,10 +245,13 @@ class FakeCoupleDataSource : CoupleDataSource {
     var error: Throwable? = null
     var fetchCalls = 0
 
-    override suspend fun fetchMyCouple(userId: String): CoupleSnapshot? {
+    /** The partner profile `get_my_couple` returns; null makes the app fetch it separately. */
+    var partner: Profile? = null
+
+    override suspend fun fetchMyCouple(): MyCouple? {
         fetchCalls++
         error?.let { throw it }
-        return snapshot
+        return snapshot?.let { MyCouple(it, partner) }
     }
 
     override suspend fun coupleToday(coupleId: String): LocalDate = error?.let { throw it } ?: today
@@ -262,11 +267,23 @@ class FakeFeedDataSource : FeedDataSource {
     override suspend fun fetchEvents(
         coupleId: String,
         limit: Int,
-        before: Instant?,
+        before: FeedCursor?,
     ): List<FeedEvent> {
         fetchCalls++
         error?.let { throw it }
-        return events.filter { it.coupleId == coupleId }.take(limit)
+        val sorted =
+            events
+                .filter { it.coupleId == coupleId }
+                .sortedWith(compareByDescending<FeedEvent> { it.createdAt }.thenByDescending { it.id })
+        val older =
+            if (before == null) {
+                sorted
+            } else {
+                sorted.filter { e ->
+                    e.createdAt < before.createdAt || (e.createdAt == before.createdAt && e.id < before.id)
+                }
+            }
+        return older.take(limit)
     }
 }
 
@@ -294,6 +311,7 @@ class FakeRealtimeDataSource : RealtimeDataSource {
                 failNextOpen = null
                 throw it
             }
+            emit(RealtimeSignal.Subscribed)
             emitAll(signals)
         }.onStart {
             openedFor += coupleId

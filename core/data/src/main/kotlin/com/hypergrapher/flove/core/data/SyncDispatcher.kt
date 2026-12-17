@@ -16,9 +16,18 @@ fun interface SyncAction {
 }
 
 /**
- * Maps a change signal to the repositories that must refetch (docs/design/01-architecture.md §4.2).
+ * An action whose whole job is to refetch the couple row (premium changes). The dispatcher refreshes the couple once
+ * for a batch, however many of these and `CoupleChanged` signals it holds, and does not call [refresh] (review M9).
+ */
+interface CoupleSyncAction : SyncAction
+
+/**
+ * Maps change signals to the repositories that must refetch (docs/design/01-architecture.md §4.2).
  * The same dispatcher runs from realtime in the foreground and from an FCM data message in the background (M07).
- * Features add entries with `@Binds @IntoMap @StringKey("question_answered")`; the map is empty for now.
+ * Features add entries with `@Binds @IntoMap @StringKey("question_answered")`.
+ *
+ * Signals arrive in batches (a burst of events from one answer or from "Do everything"): each affected area is
+ * refreshed once per batch, not once per signal.
  */
 @Singleton
 class SyncDispatcher
@@ -28,28 +37,37 @@ class SyncDispatcher
         private val couples: CoupleRepository,
         private val feed: FeedRepository,
     ) : SyncTarget {
-        override suspend fun dispatch(signal: RealtimeSignal) {
-            when (signal) {
-                RealtimeSignal.CoupleChanged -> {
-                    FloveLog.d("sync", "couple changed")
-                    couples.refresh()
-                }
-
-                is RealtimeSignal.FeedEventInserted -> {
-                    FloveLog.d("sync", "event ${signal.type ?: "unknown"}")
-                    currentCoupleId()?.let { coupleId ->
-                        feed.refreshLatest(coupleId)
-                        signal.type?.let { actions[it] }?.refresh(coupleId)
-                    }
+        override suspend fun dispatch(signals: List<RealtimeSignal>) {
+            if (signals.isEmpty()) return
+            if (signals.any { it == RealtimeSignal.Subscribed }) {
+                // (re)joined: anything may have been missed, so everything is refetched, once
+                catchUp()
+                return
+            }
+            val types = signals.filterIsInstance<RealtimeSignal.FeedEventInserted>().map { it.type }
+            val typed = types.filterNotNull().distinct().mapNotNull { actions[it] }
+            val couplesChanged = RealtimeSignal.CoupleChanged in signals || typed.any { it is CoupleSyncAction }
+            FloveLog.d("sync", "batch of ${signals.size}: ${types.joinToString { it ?: "unknown" }}")
+            if (couplesChanged) couples.refresh()
+            if (types.isNotEmpty()) {
+                currentCoupleId()?.let { coupleId ->
+                    feed.refreshLatest(coupleId)
+                    typed.filterNot { it is CoupleSyncAction }.distinct().forEach { it.refresh(coupleId) }
                 }
             }
         }
 
-        /** After (re)connecting, events may have been missed: refetch the basics once. */
+        /** After (re)joining the channel events may have been missed: refetch the basics and every sync action once. */
         override suspend fun catchUp() {
             FloveLog.d("sync", "catch up")
             couples.refresh()
-            currentCoupleId()?.let { feed.refreshLatest(it) }
+            currentCoupleId()?.let { coupleId ->
+                feed.refreshLatest(coupleId)
+                actions.values
+                    .filterNot { it is CoupleSyncAction }
+                    .distinct()
+                    .forEach { it.refresh(coupleId) }
+            }
         }
 
         private suspend fun currentCoupleId(): String? =

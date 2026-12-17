@@ -57,7 +57,7 @@ class PremiumSyncAction
     @Inject
     constructor(
         private val couples: CoupleRepository,
-    ) : SyncAction {
+    ) : CoupleSyncAction {
         override suspend fun refresh(coupleId: String) {
             couples.refresh()
         }

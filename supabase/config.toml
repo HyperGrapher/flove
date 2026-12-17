@@ -37,6 +37,8 @@ jwt_expiry = 3600
 enable_refresh_token_rotation = true
 enable_signup = true
 enable_anonymous_sign_ins = false
+# L7: the app asks for 8 characters; the server must not accept less (set the same in the hosted dashboard)
+minimum_password_length = 8
 
 [auth.email]
 enabled = true

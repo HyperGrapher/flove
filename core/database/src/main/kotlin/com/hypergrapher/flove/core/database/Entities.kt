@@ -134,7 +134,7 @@ fun FeedEvent.toEntity() =
         day = day.toString(),
         payloadJson = payloadJson,
         silent = silent,
-        createdAt = createdAt.toEpochMilli(),
+        createdAt = createdAt.toEpochMicros(),
     )
 
 fun FeedEventEntity.toModel() =
@@ -148,7 +148,7 @@ fun FeedEventEntity.toModel() =
         day = LocalDate.parse(day),
         payloadJson = payloadJson,
         silent = silent,
-        createdAt = Instant.ofEpochMilli(createdAt),
+        createdAt = instantOfEpochMicros(createdAt),
     )
 
 /** M05: today's set (older sets stay until sign-out; the newest day is "today"). */
@@ -253,3 +253,15 @@ fun AnswerEntity.toModel() = Answer(setId, questionId, userId, choice, text)
 fun ThreadMessage.toEntity() = ThreadMessageEntity(id, subjectId, authorId, body, createdAt.toEpochMilli())
 
 fun ThreadMessageEntity.toModel() = ThreadMessage(id, subjectId, authorId, body, Instant.ofEpochMilli(createdAt))
+
+private const val MICROS_PER_SECOND = 1_000_000L
+private const val NANOS_PER_MICRO = 1_000L
+
+/** Feed timestamps are stored with the server's microsecond precision (review M11). */
+fun Instant.toEpochMicros(): Long = epochSecond * MICROS_PER_SECOND + nano / NANOS_PER_MICRO
+
+fun instantOfEpochMicros(micros: Long): Instant =
+    Instant.ofEpochSecond(
+        Math.floorDiv(micros, MICROS_PER_SECOND),
+        Math.floorMod(micros, MICROS_PER_SECOND) * NANOS_PER_MICRO,
+    )

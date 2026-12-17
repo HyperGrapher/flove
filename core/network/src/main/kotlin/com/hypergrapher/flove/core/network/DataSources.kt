@@ -5,6 +5,7 @@ import com.hypergrapher.flove.core.model.CoupleSnapshot
 import com.hypergrapher.flove.core.model.DailySet
 import com.hypergrapher.flove.core.model.DevActionResult
 import com.hypergrapher.flove.core.model.DevPartnerStatus
+import com.hypergrapher.flove.core.model.FeedCursor
 import com.hypergrapher.flove.core.model.FeedEvent
 import com.hypergrapher.flove.core.model.HistoryDay
 import com.hypergrapher.flove.core.model.Invite
@@ -119,8 +120,8 @@ interface StorageDataSource {
 }
 
 interface CoupleDataSource {
-    /** My active couple, or null while I am not paired. */
-    suspend fun fetchMyCouple(userId: String): CoupleSnapshot?
+    /** My active couple and my partner's profile in one call (`get_my_couple`), or null while I am not paired. */
+    suspend fun fetchMyCouple(): MyCouple?
 
     /** Server-side couple day (`couple_today`), never computed on the phone. */
     suspend fun coupleToday(coupleId: String): LocalDate
@@ -128,12 +129,18 @@ interface CoupleDataSource {
     suspend fun nextDayStart(coupleId: String): Instant
 }
 
+/** The answer of `get_my_couple`; [partner] is null when the server could not show the partner's profile. */
+data class MyCouple(
+    val snapshot: CoupleSnapshot,
+    val partner: Profile?,
+)
+
 interface FeedDataSource {
-    /** Newest events first. [before] pages backwards by `created_at`. */
+    /** Newest events first, ordered by (created_at, id). [before] is the last event of the previous page. */
     suspend fun fetchEvents(
         coupleId: String,
         limit: Int = FEED_PAGE_SIZE,
-        before: Instant? = null,
+        before: FeedCursor? = null,
     ): List<FeedEvent>
 
     companion object {
@@ -148,6 +155,9 @@ sealed interface RealtimeSignal {
     ) : RealtimeSignal
 
     data object CoupleChanged : RealtimeSignal
+
+    /** The channel is joined, for the first time or again after a drop: events may have been missed (review M7). */
+    data object Subscribed : RealtimeSignal
 }
 
 interface RealtimeDataSource {
