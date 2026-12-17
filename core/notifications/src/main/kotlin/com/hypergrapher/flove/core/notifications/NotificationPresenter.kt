@@ -44,11 +44,8 @@ class NotificationPresenter
                             NotificationCompat.PRIORITY_DEFAULT
                         },
                     ).build()
-            try {
-                NotificationManagerCompat.from(context).notify(tag, NOTIFICATION_ID, notification)
-            } catch (denied: SecurityException) {
-                // The runtime permission was revoked between the check and the post: nothing to show.
-            }
+            // A revoked permission between the check and the post throws; then there is nothing to show.
+            runCatching { NotificationManagerCompat.from(context).notify(tag, NOTIFICATION_ID, notification) }
         }
 
         private fun contentIntent(message: PushMessage): PendingIntent {

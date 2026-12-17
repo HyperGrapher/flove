@@ -2,7 +2,6 @@ package com.hypergrapher.flove.core.notifications
 
 import com.hypergrapher.flove.core.model.OpenLinks
 import com.hypergrapher.flove.core.model.OpenTarget
-import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -21,21 +20,21 @@ data class PushMessage(
 )
 
 object PushMessages {
+    private val REQUIRED = listOf("event_id", "type", "title_key", "body_key")
+
     /** Null when the data lacks what a notification needs (event, type or keys); such a push is ignored. */
     fun parse(
         data: Map<String, String>,
         collapseKey: String? = null,
     ): PushMessage? {
-        val eventId = data["event_id"]?.takeIf { it.isNotBlank() } ?: return null
-        val type = data["type"]?.takeIf { it.isNotBlank() } ?: return null
-        val titleKey = data["title_key"]?.takeIf { it.isNotBlank() } ?: return null
-        val bodyKey = data["body_key"]?.takeIf { it.isNotBlank() } ?: return null
+        val fields = REQUIRED.associateWith { key -> data[key]?.takeIf { it.isNotBlank() }.orEmpty() }
+        if (fields.values.any { it.isEmpty() }) return null
         val link = data["open"]?.takeIf { it.isNotBlank() }
         return PushMessage(
-            eventId = eventId,
-            type = type,
-            titleKey = titleKey,
-            bodyKey = bodyKey,
+            eventId = fields.getValue("event_id"),
+            type = fields.getValue("type"),
+            titleKey = fields.getValue("title_key"),
+            bodyKey = fields.getValue("body_key"),
             args = parseArgs(data["args"]),
             openLink = link,
             open = OpenLinks.parse(link),
@@ -47,12 +46,7 @@ object PushMessages {
     /** `args` is a JSON object of strings. Anything else yields no arguments. */
     internal fun parseArgs(json: String?): Map<String, String> {
         if (json.isNullOrBlank()) return emptyMap()
-        return try {
-            (Json.parseToJsonElement(json) as? JsonObject)
-                ?.mapValues { (_, value) -> (value as? JsonPrimitive)?.content.orEmpty() }
-                ?: emptyMap()
-        } catch (malformed: SerializationException) {
-            emptyMap()
-        }
+        val parsed = runCatching { Json.parseToJsonElement(json) as? JsonObject }.getOrNull()
+        return parsed?.mapValues { (_, value) -> (value as? JsonPrimitive)?.content.orEmpty() }.orEmpty()
     }
 }

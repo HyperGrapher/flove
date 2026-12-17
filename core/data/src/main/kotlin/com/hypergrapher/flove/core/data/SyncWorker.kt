@@ -20,6 +20,7 @@ class SyncWorker(
     params: WorkerParameters,
     private val dispatcher: SyncDispatcher,
 ) : CoroutineWorker(context, params) {
+    @Suppress("TooGenericExceptionCaught") // any failure means: try again later (WorkManager backs off)
     override suspend fun doWork(): Result {
         val type = inputData.getString(KEY_TYPE)
         return try {

@@ -22,7 +22,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
@@ -38,12 +37,14 @@ import com.hypergrapher.flove.core.designsystem.FloveTheme
 import com.hypergrapher.flove.core.designsystem.FloveTopBar
 import com.hypergrapher.flove.core.designsystem.ListGroup
 import com.hypergrapher.flove.core.designsystem.ListRow
+import com.hypergrapher.flove.core.model.NotificationPrefs
 import com.hypergrapher.flove.core.model.PushTypes
 import com.hypergrapher.flove.core.model.nav.NotificationSettingsKey
 import com.hypergrapher.flove.core.notifications.NotificationPermissions
 
-private const val DEFAULT_QUIET_START = 22 * 60
-private const val DEFAULT_QUIET_END = 7 * 60
+private const val MINUTES_PER_HOUR = 60
+private const val DEFAULT_QUIET_START = 22 * MINUTES_PER_HOUR
+private const val DEFAULT_QUIET_END = 7 * MINUTES_PER_HOUR
 
 /** Temporary notification settings, reached from the Home menu (Settings arrives in M16). */
 @Composable
@@ -56,8 +57,25 @@ fun NotificationSettingsScreen(
     var allowed by remember { mutableStateOf(NotificationPermissions.allowed(context)) }
     // Coming back from the system settings page, the banner goes away once the user turned notifications on.
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { allowed = NotificationPermissions.allowed(context) }
-    val spacing = FloveTheme.spacing
-    val prefs = state.prefs
+    NotificationSettingsContent(
+        state = state,
+        allowed = allowed,
+        onBack = onBack,
+        onSetType = viewModel::setType,
+        onSetQuietHours = viewModel::setQuietHours,
+    )
+}
+
+/** The settings page without its view model, so screenshot tests can show every state. */
+@Composable
+fun NotificationSettingsContent(
+    state: NotificationSettingsUi,
+    allowed: Boolean,
+    onBack: () -> Unit,
+    onSetType: (String, Boolean) -> Unit,
+    onSetQuietHours: (Int?, Int?) -> Unit,
+) {
+    val context = LocalContext.current
     var editingQuiet by remember { mutableStateOf<QuietEdit?>(null) }
 
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
@@ -66,13 +84,11 @@ fun NotificationSettingsScreen(
             Modifier
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = spacing.screen)
-                .padding(bottom = spacing.s8),
-            verticalArrangement = Arrangement.spacedBy(spacing.s3),
+                .padding(horizontal = FloveTheme.spacing.screen)
+                .padding(bottom = FloveTheme.spacing.s8),
+            verticalArrangement = Arrangement.spacedBy(FloveTheme.spacing.s3),
         ) {
-            if (!allowed) {
-                DeniedBanner(context)
-            }
+            if (!allowed) DeniedBanner(context)
             if (state.error) {
                 Text(
                     stringResource(R.string.notif_settings_error),
@@ -80,54 +96,8 @@ fun NotificationSettingsScreen(
                     color = FloveTheme.colors.error,
                 )
             }
-            ListGroup {
-                PushTypes.switchable.forEachIndexed { index, type ->
-                    ListRow(
-                        title = stringResource(typeLabel(type)),
-                        divider = index < PushTypes.switchable.lastIndex,
-                        trailing = {
-                            FloveSwitch(
-                                checked = prefs.isOn(type),
-                                onCheckedChange = { viewModel.setType(type, it) },
-                                enabled = state.loaded,
-                            )
-                        },
-                    )
-                }
-            }
-            ListGroup {
-                ListRow(
-                    title = stringResource(R.string.notif_settings_quiet_title),
-                    subtitle = stringResource(R.string.notif_settings_quiet_hint),
-                    divider = prefs.quietHoursOn,
-                    trailing = {
-                        FloveSwitch(
-                            checked = prefs.quietHoursOn,
-                            onCheckedChange = { on ->
-                                viewModel.setQuietHours(
-                                    if (on) DEFAULT_QUIET_START else null,
-                                    if (on) DEFAULT_QUIET_END else null,
-                                )
-                            },
-                            enabled = state.loaded,
-                        )
-                    },
-                )
-                if (prefs.quietHoursOn) {
-                    ListRow(
-                        title = stringResource(R.string.notif_settings_quiet_from),
-                        subtitle = formatMinutes(prefs.quietStart ?: DEFAULT_QUIET_START),
-                        divider = true,
-                        onClick = { editingQuiet = QuietEdit.Start },
-                    )
-                    ListRow(
-                        title = stringResource(R.string.notif_settings_quiet_until),
-                        subtitle = formatMinutes(prefs.quietEnd ?: DEFAULT_QUIET_END),
-                        divider = false,
-                        onClick = { editingQuiet = QuietEdit.End },
-                    )
-                }
-            }
+            TypeSwitches(state.prefs, state.loaded, onSetType)
+            QuietHoursGroup(state.prefs, state.loaded, onSetQuietHours) { editingQuiet = it }
             ListGroup {
                 ListRow(
                     title = stringResource(R.string.notif_settings_ritual),
@@ -139,20 +109,16 @@ fun NotificationSettingsScreen(
     }
 
     editingQuiet?.let { edit ->
-        val minutes =
-            if (edit ==
-                QuietEdit.Start
-            ) {
-                prefs.quietStart ?: DEFAULT_QUIET_START
-            } else {
-                prefs.quietEnd ?: DEFAULT_QUIET_END
-            }
+        val prefs = state.prefs
+        val start = prefs.quietStart ?: DEFAULT_QUIET_START
+        val end = prefs.quietEnd ?: DEFAULT_QUIET_END
         TimeSheet(
-            initialMinutes = minutes,
+            initialMinutes = if (edit == QuietEdit.Start) start else end,
             onConfirm = { chosen ->
-                val start = if (edit == QuietEdit.Start) chosen else prefs.quietStart ?: DEFAULT_QUIET_START
-                val end = if (edit == QuietEdit.End) chosen else prefs.quietEnd ?: DEFAULT_QUIET_END
-                viewModel.setQuietHours(start, end)
+                onSetQuietHours(
+                    if (edit == QuietEdit.Start) chosen else start,
+                    if (edit == QuietEdit.End) chosen else end,
+                )
                 editingQuiet = null
             },
             onDismiss = { editingQuiet = null },
@@ -161,6 +127,68 @@ fun NotificationSettingsScreen(
 }
 
 private enum class QuietEdit { Start, End }
+
+@Composable
+private fun TypeSwitches(
+    prefs: NotificationPrefs,
+    loaded: Boolean,
+    onChange: (String, Boolean) -> Unit,
+) {
+    ListGroup {
+        PushTypes.switchable.forEachIndexed { index, type ->
+            ListRow(
+                title = stringResource(typeLabel(type)),
+                divider = index < PushTypes.switchable.lastIndex,
+                trailing = {
+                    FloveSwitch(
+                        checked = prefs.isOn(type),
+                        onCheckedChange = { onChange(type, it) },
+                        enabled = loaded,
+                    )
+                },
+            )
+        }
+    }
+}
+
+@Composable
+private fun QuietHoursGroup(
+    prefs: NotificationPrefs,
+    loaded: Boolean,
+    onChange: (Int?, Int?) -> Unit,
+    onEdit: (QuietEdit) -> Unit,
+) {
+    ListGroup {
+        ListRow(
+            title = stringResource(R.string.notif_settings_quiet_title),
+            subtitle = stringResource(R.string.notif_settings_quiet_hint),
+            divider = prefs.quietHoursOn,
+            trailing = {
+                FloveSwitch(
+                    checked = prefs.quietHoursOn,
+                    onCheckedChange = { on ->
+                        if (on) onChange(DEFAULT_QUIET_START, DEFAULT_QUIET_END) else onChange(null, null)
+                    },
+                    enabled = loaded,
+                )
+            },
+        )
+        if (prefs.quietHoursOn) {
+            ListRow(
+                title = stringResource(R.string.notif_settings_quiet_from),
+                subtitle = formatMinutes(prefs.quietStart ?: DEFAULT_QUIET_START),
+                divider = true,
+                onClick = { onEdit(QuietEdit.Start) },
+            )
+            ListRow(
+                title = stringResource(R.string.notif_settings_quiet_until),
+                subtitle = formatMinutes(prefs.quietEnd ?: DEFAULT_QUIET_END),
+                divider = false,
+                onClick = { onEdit(QuietEdit.End) },
+            )
+        }
+    }
+}
 
 @Composable
 private fun DeniedBanner(context: Context) {
@@ -193,15 +221,15 @@ private fun TimeSheet(
     val context = LocalContext.current
     val state =
         rememberTimePickerState(
-            initialHour = initialMinutes / 60,
-            initialMinute = initialMinutes % 60,
+            initialHour = initialMinutes / MINUTES_PER_HOUR,
+            initialMinute = initialMinutes % MINUTES_PER_HOUR,
             is24Hour = DateFormat.is24HourFormat(context),
         )
     FloveBottomSheet(onDismiss = onDismiss) {
         TimePicker(state = state, modifier = Modifier.align(Alignment.CenterHorizontally))
         FloveButton(
             text = stringResource(R.string.notif_settings_done),
-            onClick = { onConfirm(state.hour * 60 + state.minute) },
+            onClick = { onConfirm(state.hour * MINUTES_PER_HOUR + state.minute) },
             modifier = Modifier.fillMaxWidth().padding(top = FloveTheme.spacing.s4),
         )
     }
@@ -217,7 +245,8 @@ private fun typeLabel(type: String): Int =
         else -> R.string.notif_settings_type_premium_changed
     }
 
-private fun formatMinutes(minutes: Int): String = "%02d:%02d".format(minutes / 60, minutes % 60)
+private fun formatMinutes(minutes: Int): String =
+    "%02d:%02d".format(minutes / MINUTES_PER_HOUR, minutes % MINUTES_PER_HOUR)
 
 /** Registers the settings screen with the app's Navigation 3 host. */
 fun EntryProviderScope<NavKey>.notificationSettingsEntry(onBack: () -> Unit) {
