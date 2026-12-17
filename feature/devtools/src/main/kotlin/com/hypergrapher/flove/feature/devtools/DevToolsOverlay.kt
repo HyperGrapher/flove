@@ -176,9 +176,10 @@ private fun appInfo(
     backendHost: String,
 ): AppInfo {
     val info = context.packageManager.getPackageInfo(context.packageName, 0)
-
-    @Suppress("DEPRECATION")
-    val code = info.longVersionCode
+    // H6: PackageInfo.longVersionCode needs API 28; the compat helper also works on Android 8.
+    val code =
+        androidx.core.content.pm.PackageInfoCompat
+            .getLongVersionCode(info)
     val debuggable = context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
     return AppInfo(
         version = "${info.versionName.orEmpty()} ($code)",

@@ -16,6 +16,7 @@ class AuthRepository
     constructor(
         private val auth: AuthDataSource,
         private val session: SessionRepository,
+        private val device: DeviceSettings,
     ) {
         private val resetInProgress = MutableStateFlow(false)
 
@@ -28,7 +29,7 @@ class AuthRepository
         suspend fun signUp(
             email: String,
             password: String,
-        ): Outcome<Unit> = runCatchingFlove { auth.signUpWithEmail(email.normalized(), password) }
+        ): Outcome<Unit> = runCatchingFlove { auth.signUpWithEmail(email.normalized(), password, device.language) }
 
         suspend fun signIn(
             email: String,

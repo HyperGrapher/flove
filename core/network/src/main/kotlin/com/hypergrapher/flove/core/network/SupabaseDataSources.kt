@@ -30,6 +30,7 @@ import io.github.jan.supabase.realtime.channel
 import io.github.jan.supabase.realtime.postgresChangeFlow
 import io.github.jan.supabase.realtime.realtime
 import io.github.jan.supabase.storage.storage
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.channels.awaitClose
@@ -92,11 +93,14 @@ class SupabaseAuthDataSource
         override suspend fun signUpWithEmail(
             email: String,
             password: String,
+            locale: String,
         ) {
             val user =
                 supabase.requireClient().auth.signUpWith(Email) {
                     this.email = email
                     this.password = password
+                    // read by the profile trigger (private.handle_new_user)
+                    data = buildJsonObject { put("locale", locale) }
                 }
             // A confirmed email signs up "successfully" without identities (so accounts cannot be discovered).
             if (user != null && user.identities?.isEmpty() == true) throw EmailAlreadyRegisteredException()
@@ -148,7 +152,17 @@ class SupabaseAuthDataSource
         }
 
         override suspend fun signOut() {
-            supabase.requireClient().auth.signOut()
+            val auth = supabase.requireClient().auth
+            try {
+                auth.signOut()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (
+                @Suppress("TooGenericExceptionCaught") _: Exception,
+            ) {
+                // Offline (or the server refused): the person still gets signed out on this phone (review M6).
+                auth.clearSession()
+            }
         }
     }
 
@@ -178,18 +192,31 @@ class SupabaseProfileDataSource
                         displayName = patch.displayName,
                         avatarPath = patch.avatarPath,
                         birthday = patch.birthday?.toString(),
-                        locale = patch.locale,
-                        timezone = patch.timezone,
                         loveLanguage = patch.loveLanguage,
                         relationshipType = patch.relationshipType,
                         livingSituation = patch.livingSituation,
-                        onboardingStep = patch.onboardingStep,
                     ),
                 ) {
                     select()
                     filter { eq("id", userId) }
                 }.decodeSingle<ProfileDto>()
                 .toModel()
+
+        override suspend fun setLocaleAndTimezone(
+            locale: String,
+            timezone: String,
+        ) {
+            supabase
+                .requireClient()
+                .postgrest
+                .rpc(
+                    "set_my_locale_and_timezone",
+                    buildJsonObject {
+                        put("locale", locale)
+                        put("timezone", timezone)
+                    },
+                )
+        }
 
         override suspend fun setOnboardingStep(step: Int): Int =
             supabase

@@ -8,6 +8,7 @@ import androidx.exifinterface.media.ExifInterface
 import com.hypergrapher.flove.core.common.FloveError
 import com.hypergrapher.flove.core.common.Outcome
 import com.hypergrapher.flove.core.model.SessionState
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -126,7 +127,7 @@ class AvatarUploaderTest {
         runTest(UnconfinedTestDispatcher()) {
             val env = env()
             val file = photo("abc123")
-            assertEquals(Outcome.Success(Unit), env.uploader.upload(file))
+            assertEquals(Outcome.Success(Unit), env.uploader.upload(file, "me"))
 
             assertEquals(setOf("me/abc123.webp"), env.storageSource.uploaded.keys)
             assertEquals("me/abc123.webp", env.profileSource.profiles["me"]?.avatarPath)
@@ -142,7 +143,7 @@ class AvatarUploaderTest {
             env.profiles.refreshMe()
             env.storageSource.uploaded["me/old.webp"] = byteArrayOf(9)
 
-            env.uploader.upload(photo("new"))
+            env.uploader.upload(photo("new"), "me")
 
             assertEquals(listOf("me/old.webp"), env.storageSource.deleted)
             assertEquals(setOf("me/new.webp"), env.storageSource.uploaded.keys)
@@ -155,7 +156,7 @@ class AvatarUploaderTest {
             val env = env()
             env.storageSource.uploadError = java.io.IOException("offline")
             val file = photo()
-            val result = env.uploader.upload(file)
+            val result = env.uploader.upload(file, "me")
             assertEquals(Outcome.Failure(FloveError.Network), result)
             assertTrue(file.exists())
             assertNull(env.profileSource.profiles["me"]?.avatarPath)
@@ -166,7 +167,7 @@ class AvatarUploaderTest {
     fun aMissingFileCountsAsDone() =
         runTest(UnconfinedTestDispatcher()) {
             val env = env()
-            assertEquals(Outcome.Success(Unit), env.uploader.upload(File(folder.root, "gone.webp")))
+            assertEquals(Outcome.Success(Unit), env.uploader.upload(File(folder.root, "gone.webp"), "me"))
             env.close()
         }
 
@@ -175,7 +176,44 @@ class AvatarUploaderTest {
         runTest(UnconfinedTestDispatcher()) {
             val env = env()
             env.auth.state.value = SessionState.SignedOut
-            assertEquals(Outcome.Failure(FloveError.Unauthorized), env.uploader.upload(photo()))
+            assertEquals(Outcome.Failure(FloveError.Unauthorized), env.uploader.upload(photo(), "me"))
+            env.close()
+        }
+
+    @Test
+    fun aPhotoOfAnotherUserIsDroppedNotUploaded_H4() =
+        runTest(UnconfinedTestDispatcher()) {
+            val env = env()
+            val file = photo("ada")
+            // Ada picked it, signed out, and somebody else is signed in when the work runs
+            env.auth.state.value = SessionState.SignedIn("somebody-else")
+            assertEquals(Outcome.Failure(FloveError.Unauthorized), env.uploader.upload(file, "me"))
+            assertTrue("nothing was uploaded", env.storageSource.uploaded.isEmpty())
+            assertFalse("the photo is deleted", file.exists())
+            env.close()
+        }
+
+    @Test
+    fun anUnknownSessionAsksForARetryInsteadOfFailingForGood_H5() =
+        runTest(UnconfinedTestDispatcher()) {
+            val env = env()
+            env.auth.state.value = SessionState.Unknown
+            env.uploader.sessionWaitMs = 50
+            val file = photo()
+            assertEquals(Outcome.Failure(FloveError.Network), env.uploader.upload(file, "me"))
+            assertTrue("the photo is kept for the retry", file.exists())
+            env.close()
+        }
+
+    @Test
+    fun theUploadWaitsForTheStoredSessionToLoad_H5() =
+        runTest(UnconfinedTestDispatcher()) {
+            val env = env()
+            env.auth.state.value = SessionState.Unknown
+            val result = async { env.uploader.upload(photo("abc"), "me") }
+            env.auth.state.value = SessionState.SignedIn("me")
+            assertEquals(Outcome.Success(Unit), result.await())
+            assertEquals(setOf("me/abc.webp"), env.storageSource.uploaded.keys)
             env.close()
         }
 }

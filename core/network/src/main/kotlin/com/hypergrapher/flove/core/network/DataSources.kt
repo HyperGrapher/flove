@@ -27,10 +27,14 @@ interface AuthDataSource {
     /** Unknown while the stored session loads, then SignedOut or SignedIn. */
     val sessionState: Flow<SessionState>
 
-    /** Creates the account and sends a confirmation code. Throws [EmailAlreadyRegisteredException] if registered. */
+    /**
+     * Creates the account and sends a confirmation code. [locale] ("en" or "de") goes into the user metadata, so the
+     * profile starts in the right language. Throws [EmailAlreadyRegisteredException] if registered.
+     */
     suspend fun signUpWithEmail(
         email: String,
         password: String,
+        locale: String,
     )
 
     suspend fun signInWithEmail(
@@ -57,6 +61,7 @@ interface AuthDataSource {
         rawNonce: String,
     )
 
+    /** Ends the session on the server, and on this phone even when there is no connection. */
     suspend fun signOut()
 }
 
@@ -70,6 +75,12 @@ interface ProfileDataSource {
         userId: String,
         patch: ProfilePatch,
     ): Profile
+
+    /** `set_my_locale_and_timezone`: the phone's language ("en"/"de") and IANA time zone (review H1). */
+    suspend fun setLocaleAndTimezone(
+        locale: String,
+        timezone: String,
+    )
 
     /** `set_onboarding_step`: only ever moves forward. Returns the stored step. */
     suspend fun setOnboardingStep(step: Int): Int

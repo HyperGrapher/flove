@@ -54,10 +54,10 @@ class FeatureEnv(
     val clock = TestClock()
     private val cache =
         object : LocalCache {
-            override suspend fun clear() = db.wipe()
+            override suspend fun clear() = db.clearAllTables()
         }
 
-    val session = SessionRepository(auth, cache, scope)
+    val session = SessionRepository(auth, cache, preferences, scope)
     val couples = CoupleRepository(session, db.coupleDao(), db.profileDao(), coupleSource, profileSource)
     val profiles = ProfileRepository(session, couples, db.profileDao(), profileSource)
     val celebration = PairingCelebration()

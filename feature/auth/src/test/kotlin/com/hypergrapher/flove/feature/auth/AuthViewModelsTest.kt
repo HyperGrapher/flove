@@ -50,7 +50,7 @@ class AuthViewModelsTest {
             vm.onEvent(CredentialsEvent.EmailChanged(" Ada@Example.com "))
             vm.onEvent(CredentialsEvent.PasswordChanged("long-enough"))
             vm.onEvent(CredentialsEvent.Submit)
-            assertEquals(listOf("signUp:ada@example.com"), env.source.calls)
+            assertEquals(listOf("signUp:ada@example.com:en"), env.source.calls)
             assertEquals(listOf<AuthEffect>(AuthEffect.ToVerify("Ada@Example.com", recovery = false)), effects)
             assertFalse(vm.state.value.loading)
             job.cancel()

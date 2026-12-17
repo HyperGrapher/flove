@@ -111,6 +111,8 @@ subprojects {
         ciCheck.configure { dependsOn("${module.path}:verifyRoborazziDebug") }
     }
     plugins.withId("com.android.library") {
+        // H6: every module is linted, not only :app (checkDependencies stays off, so each module checks its own code).
+        ciCheck.configure { dependsOn("${module.path}:lintDebug") }
         if (!module.plugins.hasPlugin("io.github.takahirom.roborazzi")) {
             ciCheck.configure { dependsOn("${module.path}:testDebugUnitTest") }
         }

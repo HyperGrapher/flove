@@ -18,12 +18,19 @@ interface ProfileDao {
 
 @Dao
 interface CoupleDao {
-    /** There is at most one couple row: the caller's active couple. */
-    @Query("SELECT * FROM couples LIMIT 1")
-    fun observeCurrent(): Flow<CoupleEntity?>
+    /** The couple rows (at most one). Use [currentFor] to pick the signed-in user's couple. */
+    @Query("SELECT * FROM couples")
+    fun observeAll(): Flow<List<CoupleEntity>>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsert(couple: CoupleEntity)
+
+    /** Exactly one couple row remains afterwards, so a new pairing never leaves the old couple behind (review M8). */
+    @Transaction
+    suspend fun replace(couple: CoupleEntity) {
+        clear()
+        upsert(couple)
+    }
 
     @Query("DELETE FROM couples")
     suspend fun clear()
@@ -98,3 +105,10 @@ interface QuestionsDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsertMessages(messages: List<ThreadMessageEntity>)
 }
+
+/**
+ * My couple among the cached rows. A row whose partner is [me] was cached for somebody else's session on this phone
+ * (the partner's account, for example) and is never shown as mine (review H2). The cache is also wiped when the user
+ * changes; this is the second line of defence.
+ */
+fun List<CoupleEntity>.currentFor(me: String): CoupleEntity? = firstOrNull { it.partnerId != me }

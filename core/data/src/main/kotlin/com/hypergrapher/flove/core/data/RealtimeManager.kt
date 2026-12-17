@@ -62,8 +62,14 @@ class RealtimeManager
 
         /** The couple id while the channel should be open, else null. */
         internal fun wantedCoupleId(): Flow<String?> =
-            combine(session.state, currentCouple.coupleId, foreground.isForeground) { state, coupleId, inForeground ->
-                coupleId.takeIf { state is SessionState.SignedIn && inForeground }
+            combine(
+                session.state,
+                currentCouple.coupleId,
+                foreground.isForeground,
+                session.signingOut,
+            ) { state, coupleId, inForeground, signingOut ->
+                // H2: an explicit sign-out closes the channel before the session ends, so nothing writes old rows back.
+                coupleId.takeIf { state is SessionState.SignedIn && inForeground && !signingOut }
             }.distinctUntilChanged()
 
         @OptIn(ExperimentalCoroutinesApi::class)

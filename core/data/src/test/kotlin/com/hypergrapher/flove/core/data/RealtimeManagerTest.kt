@@ -55,6 +55,8 @@ class RealtimeManagerTest {
                         object : LocalCache {
                             override suspend fun clear() = Unit
                         },
+                        com.hypergrapher.flove.core.testing
+                            .FakeUserPreferences(),
                         scope.backgroundScope,
                     ),
                 currentCouple = couple,

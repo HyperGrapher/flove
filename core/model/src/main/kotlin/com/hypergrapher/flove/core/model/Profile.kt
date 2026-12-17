@@ -21,17 +21,17 @@ data class Profile(
     val togetherSince: LocalDate? = null,
 )
 
-/** Fields the app may change on its own profile. Null means "leave as it is". */
+/**
+ * Fields the app may change on its own profile with a plain update. Null means "leave as it is".
+ * The language and time zone, and the onboarding step, have their own server functions (review H1, L5).
+ */
 data class ProfilePatch(
     val displayName: String? = null,
     val avatarPath: String? = null,
     val birthday: LocalDate? = null,
-    val locale: String? = null,
-    val timezone: String? = null,
     val loveLanguage: String? = null,
     val relationshipType: String? = null,
     val livingSituation: String? = null,
-    val onboardingStep: Int? = null,
 )
 
 /** Onboarding: steps are numbered from 0; [DONE] means set-up is finished (paired, or skipped for later). */

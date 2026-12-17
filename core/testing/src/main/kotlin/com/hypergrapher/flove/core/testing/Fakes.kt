@@ -71,7 +71,8 @@ class FakeAuthDataSource(
     override suspend fun signUpWithEmail(
         email: String,
         password: String,
-    ) = record("signUp:$email")
+        locale: String,
+    ) = record("signUp:$email:$locale")
 
     override suspend fun signInWithEmail(
         email: String,
@@ -131,12 +132,21 @@ class FakeProfileDataSource : ProfileDataSource {
         val updated =
             current.copy(
                 displayName = patch.displayName ?: current.displayName,
-                locale = patch.locale ?: current.locale,
-                onboardingStep = patch.onboardingStep ?: current.onboardingStep,
                 avatarPath = patch.avatarPath ?: current.avatarPath,
             )
         profiles[userId] = updated
         return updated
+    }
+
+    val localeCalls = mutableListOf<Pair<String, String>>()
+
+    override suspend fun setLocaleAndTimezone(
+        locale: String,
+        timezone: String,
+    ) {
+        error?.let { throw it }
+        localeCalls += locale to timezone
+        profiles[me]?.let { profiles[me] = it.copy(locale = locale, timezone = timezone) }
     }
 
     /** The user the next [setOnboardingStep] / [setTogetherSince] calls act on (the signed-in user). */

@@ -16,6 +16,19 @@ class AuthTestEnv(
         object : LocalCache {
             override suspend fun clear() = Unit
         }
-    val session = SessionRepository(source, cache, scope)
-    val repository = AuthRepository(source, session)
+    val session =
+        SessionRepository(
+            source,
+            cache,
+            com.hypergrapher.flove.core.testing
+                .FakeUserPreferences(),
+            scope,
+        )
+    val repository =
+        AuthRepository(
+            source,
+            session,
+            com.hypergrapher.flove.core.testing
+                .FakeDeviceSettings(),
+        )
 }

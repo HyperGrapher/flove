@@ -22,6 +22,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import java.io.File
 import java.util.UUID
 import java.util.concurrent.TimeUnit
@@ -31,6 +32,9 @@ import javax.inject.Singleton
 
 private const val AVATAR_WORK = "avatar-upload"
 private const val KEY_FILE = "file"
+private const val KEY_OWNER = "owner"
+private const val UPLOAD_DIR = "avatar-uploads"
+private const val SESSION_WAIT_MS = 10_000L
 private const val MAX_ATTEMPTS = 8
 private const val BACKOFF_SECONDS = 30L
 
@@ -60,18 +64,31 @@ class AvatarUploads
         @ApplicationContext private val context: Context,
         private val processor: AvatarImageProcessor,
         private val workManager: Provider<WorkManager>,
-    ) : AvatarPhotos {
+        private val session: SessionRepository,
+    ) : AvatarPhotos,
+        SignOutHook {
+        /** A queued photo belongs to whoever picked it: after a sign-out it is cancelled and its file removed (H4). */
+        override suspend fun onUserGone() {
+            workManager.get().cancelUniqueWork(AVATAR_WORK)
+            withContext(Dispatchers.IO) { File(context.filesDir, UPLOAD_DIR).deleteRecursively() }
+        }
+
         override suspend fun prepareAndQueue(uri: Uri): AvatarPrepareResult =
             withContext(Dispatchers.IO) {
+                val owner =
+                    (session.state.value as? SessionState.SignedIn)?.userId
+                        ?: return@withContext AvatarPrepareResult.Unreadable
                 val bytes =
                     runCatching { processor.process(uri) }.getOrNull()
                         ?: return@withContext AvatarPrepareResult.Unreadable
-                val dir = File(context.filesDir, "avatar-uploads").apply { mkdirs() }
+                val dir = File(context.filesDir, UPLOAD_DIR).apply { mkdirs() }
                 val file = File(dir, "${UUID.randomUUID()}.webp")
                 file.writeBytes(bytes)
+                // A newer photo replaces one that is still waiting: its file is no longer needed (review L20).
+                dir.listFiles()?.filter { it != file }?.forEach { it.delete() }
                 val request =
                     OneTimeWorkRequestBuilder<UploadAvatarWorker>()
-                        .setInputData(workDataOf(KEY_FILE to file.absolutePath))
+                        .setInputData(workDataOf(KEY_FILE to file.absolutePath, KEY_OWNER to owner))
                         .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
                         .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, BACKOFF_SECONDS, TimeUnit.SECONDS)
                         .build()
@@ -90,12 +107,35 @@ class AvatarUploader
         private val profiles: ProfileRepository,
         private val storage: StorageDataSource,
     ) {
-        /** Uploads [file] as my avatar. Idempotent: the path comes from the file name, so a retry overwrites. */
+        /** How long to wait for the stored session to load; tests shorten it. */
+        internal var sessionWaitMs = SESSION_WAIT_MS
+
+        /**
+         * Uploads [file] as the avatar of [owner]. Idempotent: the path comes from the file name, so a retry
+         * overwrites.
+         * When WorkManager starts the process just for this, the stored session is still loading: wait for it, and
+         * ask for a retry (a network failure) if it is not known yet (H5). A photo of somebody else is dropped (H4).
+         */
         @Suppress("ReturnCount")
-        suspend fun upload(file: File): Outcome<Unit> {
+        suspend fun upload(
+            file: File,
+            owner: String,
+        ): Outcome<Unit> {
+            // Default dispatcher: the wait runs on the real clock, also when tests run on virtual time.
+            val known =
+                withContext(Dispatchers.Default) {
+                    withTimeoutOrNull(sessionWaitMs) { session.state.first { it !is SessionState.Unknown } }
+                }
             val userId =
-                (session.state.value as? SessionState.SignedIn)?.userId
-                    ?: return Outcome.Failure(FloveError.Unauthorized)
+                when (known) {
+                    null, SessionState.Unknown -> return Outcome.Failure(FloveError.Network)
+                    SessionState.SignedOut -> return Outcome.Failure(FloveError.Unauthorized)
+                    is SessionState.SignedIn -> known.userId
+                }
+            if (userId != owner) {
+                file.delete()
+                return Outcome.Failure(FloveError.Unauthorized)
+            }
             if (!file.exists()) return Outcome.Success(Unit)
             val path = "$userId/${file.nameWithoutExtension}.webp"
             val previous = profiles.observeMe().first()?.avatarPath
@@ -116,7 +156,8 @@ class UploadAvatarWorker(
 ) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
         val path = inputData.getString(KEY_FILE) ?: return Result.failure()
-        return when (val outcome = uploader.upload(File(path))) {
+        val owner = inputData.getString(KEY_OWNER) ?: return Result.failure()
+        return when (val outcome = uploader.upload(File(path), owner)) {
             is Outcome.Success -> {
                 Result.success()
             }

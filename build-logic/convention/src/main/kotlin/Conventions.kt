@@ -37,6 +37,8 @@ internal fun Project.configureAndroidCommon(android: CommonExtension) {
         checkDependencies = false
         // A forgotten German string is a build error (docs/design/08-i18n.md).
         error += "MissingTranslation"
+        // An API newer than minSdk 26 without a guard crashes on the S7 (review H6).
+        error += "NewApi"
         // Lint complains about newer dependency versions; version bumps are our own call.
         disable += setOf("GradleDependency", "NewerVersionAvailable", "AndroidGradlePluginVersion")
     }

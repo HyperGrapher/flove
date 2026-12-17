@@ -39,6 +39,14 @@ interface UserPreferences {
 
     suspend fun markRevealCelebrated(itemId: String)
 
+    /**
+     * The user id the local cache (Room and the files next to it) belongs to. It survives [clearUserData] on purpose:
+     * a late write after a wipe is then still recognised as another user's data when someone else signs in (H2).
+     */
+    val cacheOwner: Flow<String?>
+
+    suspend fun setCacheOwner(userId: String)
+
     /** Removes everything that belongs to the signed-in user, keeps device-level flags like [introSeen]. */
     suspend fun clearUserData()
 }
@@ -47,6 +55,7 @@ internal object PreferenceKeys {
     val lastSeenVersionCode = intPreferencesKey("last_seen_version_code")
     val introSeen = booleanPreferencesKey("intro_seen")
     val pendingInviteCode = stringPreferencesKey("pending_invite_code")
+    val cacheOwner = stringPreferencesKey("cache_owner")
     val celebratedReveals =
         androidx.datastore.preferences.core
             .stringSetPreferencesKey("celebrated_reveals")
@@ -88,6 +97,12 @@ class DataStoreUserPreferences(
 
     override suspend fun markRevealCelebrated(itemId: String) {
         store.edit { it[PreferenceKeys.celebratedReveals] = it[PreferenceKeys.celebratedReveals].orEmpty() + itemId }
+    }
+
+    override val cacheOwner: Flow<String?> = store.data.map { it[PreferenceKeys.cacheOwner] }
+
+    override suspend fun setCacheOwner(userId: String) {
+        store.edit { it[PreferenceKeys.cacheOwner] = userId }
     }
 
     override suspend fun clearUserData() {

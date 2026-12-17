@@ -17,6 +17,13 @@ class FakeUserPreferences : UserPreferences {
         celebrated.value += itemId
     }
 
+    private val owner = MutableStateFlow<String?>(null)
+    override val cacheOwner: Flow<String?> = owner
+
+    override suspend fun setCacheOwner(userId: String) {
+        owner.value = userId
+    }
+
     override val lastSeenVersionCode: Flow<Int> = version
     override val introSeen: Flow<Boolean> = intro
     override val pendingInviteCode: Flow<String?> = invite
@@ -39,3 +46,9 @@ class FakeUserPreferences : UserPreferences {
         celebrated.value = emptySet()
     }
 }
+
+/** A phone with a settable language and time zone. */
+class FakeDeviceSettings(
+    override var language: String = "en",
+    override var timezoneId: String = "Europe/Berlin",
+) : com.hypergrapher.flove.core.data.DeviceSettings
