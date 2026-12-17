@@ -1,5 +1,7 @@
 package com.hypergrapher.flove.feature.home
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,13 +19,17 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
@@ -36,6 +42,7 @@ import com.hypergrapher.flove.core.designsystem.FloveTheme
 import com.hypergrapher.flove.core.designsystem.HeartBurst
 import com.hypergrapher.flove.core.designsystem.toAvatarImage
 import com.hypergrapher.flove.core.model.nav.HomeKey
+import com.hypergrapher.flove.core.notifications.NotificationPermissions
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 
@@ -47,6 +54,10 @@ fun HomeContent(
     burstTrigger: Int = 0,
     onOpenQuestions: () -> Unit = {},
     onOpenPremium: () -> Unit = {},
+    showNotificationPrompt: Boolean = false,
+    onAllowNotifications: () -> Unit = {},
+    onLaterNotifications: () -> Unit = {},
+    onOpenNotifications: () -> Unit = {},
 ) {
     val spacing = FloveTheme.spacing
     val colors = FloveTheme.colors
@@ -93,6 +104,9 @@ fun HomeContent(
                 )
             }
             TodayCard(state.today, state.partnerName, onOpenQuestions)
+            if (showNotificationPrompt) {
+                NotificationPromptCard(state.partnerName, onAllowNotifications, onLaterNotifications)
+            }
             Text(
                 stringResource(R.string.home_coming_soon_hint),
                 style = FloveTheme.type.small,
@@ -101,15 +115,16 @@ fun HomeContent(
                 modifier = Modifier.padding(top = spacing.s6),
             )
         }
-        HomeMenu(onOpenPremium, Modifier.align(Alignment.TopEnd).statusBarsPadding())
+        HomeMenu(onOpenPremium, onOpenNotifications, Modifier.align(Alignment.TopEnd).statusBarsPadding())
         HeartBurst(trigger = burstTrigger, modifier = Modifier.padding(top = spacing.s8))
     }
 }
 
-/** The temporary overflow menu (Settings arrives in M16): Premium for everybody. */
+/** The temporary overflow menu (Settings arrives in M16): Premium for everybody, notification settings. */
 @Composable
 private fun HomeMenu(
     onOpenPremium: () -> Unit,
+    onOpenNotifications: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var open by remember { mutableStateOf(false) }
@@ -135,6 +150,20 @@ private fun HomeMenu(
                     onOpenPremium()
                 },
             )
+            DropdownMenuItem(
+                text = {
+                    Text(
+                        stringResource(R.string.home_menu_notifications),
+                        style = FloveTheme.type.label,
+                        color = colors.text,
+                    )
+                },
+                leadingIcon = { Icon(FloveIcons.Bell, contentDescription = null, tint = colors.text2) },
+                onClick = {
+                    open = false
+                    onOpenNotifications()
+                },
+            )
         }
     }
 }
@@ -143,18 +172,46 @@ private fun HomeMenu(
 fun HomeRoute(
     onOpenQuestions: () -> Unit,
     onOpenPremium: () -> Unit,
+    onOpenNotifications: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val burst by viewModel.burst.collectAsStateWithLifecycle()
-    HomeContent(state, modifier, burstTrigger = burst, onOpenQuestions = onOpenQuestions, onOpenPremium = onOpenPremium)
+    val context = LocalContext.current
+    var allowed by remember { mutableStateOf(NotificationPermissions.allowed(context)) }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { allowed = NotificationPermissions.allowed(context) }
+    // The pre-prompt is asked once per session: "Not now" hides it until the app restarts.
+    var dismissed by rememberSaveable { mutableStateOf(false) }
+    val askPermission =
+        rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
+            allowed = NotificationPermissions.allowed(context)
+        }
+    HomeContent(
+        state,
+        modifier,
+        burstTrigger = burst,
+        onOpenQuestions = onOpenQuestions,
+        onOpenPremium = onOpenPremium,
+        showNotificationPrompt =
+            NotificationPermissions.needsRuntimeRequest && !allowed && !dismissed && state.partnerName.isNotBlank(),
+        onAllowNotifications = { askPermission.launch(NotificationPermissions.RUNTIME_PERMISSION) },
+        onLaterNotifications = { dismissed = true },
+        onOpenNotifications = onOpenNotifications,
+    )
 }
 
 /** Registers this tab's root destination with the app's Navigation 3 host. */
 fun EntryProviderScope<NavKey>.homeEntry(
     onOpenQuestions: () -> Unit,
     onOpenPremium: () -> Unit,
+    onOpenNotifications: () -> Unit,
 ) {
-    entry<HomeKey> { HomeRoute(onOpenQuestions = onOpenQuestions, onOpenPremium = onOpenPremium) }
+    entry<HomeKey> {
+        HomeRoute(
+            onOpenQuestions = onOpenQuestions,
+            onOpenPremium = onOpenPremium,
+            onOpenNotifications = onOpenNotifications,
+        )
+    }
 }

@@ -63,4 +63,10 @@
   <string name="devtools_logs_copy">Protokoll kopieren</string>
   <string name="devtools_logs_clear">Protokoll leeren</string>
   <string name="devtools_logs_empty">Noch nichts protokolliert.</string>
+    <string name="devtools_push_token">Push-Token auf diesem Handy</string>
+    <string name="devtools_push_yes">Ja</string>
+    <string name="devtools_push_no">Nein</string>
+    <string name="devtools_push_not_configured">Push ist in diesem Build nicht eingerichtet.</string>
+    <string name="devtools_push_test">Mir einen Test-Push senden</string>
+    <string name="devtools_push_test_result">An %1$d Gerät(e) gesendet.</string>
 </resources>

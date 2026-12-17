@@ -63,4 +63,10 @@
   <string name="devtools_logs_copy">Copy log</string>
   <string name="devtools_logs_clear">Clear log</string>
   <string name="devtools_logs_empty">Nothing logged yet.</string>
+    <string name="devtools_push_token">Push token on this phone</string>
+    <string name="devtools_push_yes">Yes</string>
+    <string name="devtools_push_no">No</string>
+    <string name="devtools_push_not_configured">Push is not set up in this build.</string>
+    <string name="devtools_push_test">Send me a test push</string>
+    <string name="devtools_push_test_result">Sent to %1$d device(s).</string>
 </resources>

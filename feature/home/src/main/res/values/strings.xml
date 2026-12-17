@@ -16,4 +16,26 @@
   <string name="today_card_loading">Getting today\'s questions…</string>
   <string name="home_menu_cd">More</string>
   <string name="home_menu_premium">Premium</string>
+    <string name="home_menu_notifications">Notifications</string>
+    <string name="home_notif_prompt_title">Know when %1$s answers</string>
+    <string name="home_notif_prompt_body">We only tell you about your couple: answers, messages and your daily questions.</string>
+    <string name="home_notif_prompt_allow">Allow notifications</string>
+    <string name="home_notif_prompt_later">Not now</string>
+    <string name="notif_settings_title">Notifications</string>
+    <string name="notif_settings_denied">Notifications are off for Flove. Turn them on in the system settings.</string>
+    <string name="notif_settings_open">Open settings</string>
+    <string name="notif_settings_error">Couldn\'t save. Please try again.</string>
+    <string name="notif_settings_type_question_answered">When your partner answers</string>
+    <string name="notif_settings_type_questions_completed">When you have both answered</string>
+    <string name="notif_settings_type_thread_message">Messages from your partner</string>
+    <string name="notif_settings_type_new_day">New daily questions</string>
+    <string name="notif_settings_type_paired">When you are paired</string>
+    <string name="notif_settings_type_premium_changed">Premium changes</string>
+    <string name="notif_settings_quiet_title">Quiet hours</string>
+    <string name="notif_settings_quiet_hint">Pushes arrive silently in these hours.</string>
+    <string name="notif_settings_quiet_from">From</string>
+    <string name="notif_settings_quiet_until">Until</string>
+    <string name="notif_settings_done">Done</string>
+    <string name="notif_settings_ritual">Ritual reminder</string>
+    <string name="notif_settings_coming_soon">Coming soon</string>
 </resources>

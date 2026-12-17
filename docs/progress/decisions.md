@@ -311,3 +311,15 @@ Decision: `SUPABASE_CLI_VERSION` is pinned in `supabase.yml`, and a PR step fail
 
 ### D-76: Unfixed review items are tracked, not forgotten
 Decision: the items listed under "Review 2026-12-17" in `PROGRESS.md` were not changed in this PR, each with the milestone that should pick it up.
+
+### D-77: Firebase started in code from the google-services.json values (M07)
+Decision: the app does not apply the google-services Gradle plugin. `app/build.gradle.kts` reads `app/google-services.json` (not in the repository) into BuildConfig fields `FCM_APP_ID`, `FCM_API_KEY`, `FCM_PROJECT_ID`, `FCM_SENDER_ID` for `com.hypergrapher.flove` and `com.hypergrapher.flove.b`, and `FirebaseSetup` configures Firebase Messaging from them at start. A missing file or a missing client entry leaves the values empty, and push shows as "not configured".
+Why: the plugin fails the build when the file has no client for a package, so a missing `.b` entry would break the Flove B build. Missing secrets must not break the build (CLAUDE.md).
+
+### D-78: Sync worker is not expedited (M07)
+Decision: `SyncWorker` runs as a normal one-time WorkManager request after each push.
+Why: an expedited request below Android 12 needs a visible foreground notification, which a data push must not show.
+
+### D-79: Maven Central requests go through Google's mirror in the sandbox (M07)
+Decision: on Burak's instruction, Gradle in the sandbox resolves Maven Central through `maven-central.storage.googleapis.com/maven2`, set by an init script in `~/.gradle/init.d/maven-mirror.gradle` (not in the repository). Maven Central returned HTTP 429 for Robolectric (`nativeruntime-dist-compat`), which blocked every Robolectric test. The repository still names Maven Central and CI uses it. This is the same mirror as D-16.
+Why: the artifacts are identical, and the Robolectric tests (`PushRepositoryTest`, the DevTools tests and the screenshot tests) could not run without it.

@@ -127,6 +127,7 @@ private fun DevToolsHost(
                             logs = FloveLog.snapshot().asReversed()
                             screen = DevScreen.Logs
                         },
+                        onSendTestPush = devViewModel::sendTestPush,
                     ),
             )
         }
@@ -151,7 +152,10 @@ private fun DevToolsHost(
         }
 
         DevScreen.AppInfo -> {
-            AppInfoContent(info = appInfo(context, dev.backendHost), onBack = { screen = DevScreen.Main })
+            AppInfoContent(
+                info = appInfo(context, dev.backendHost, dev.pushConfigured),
+                onBack = { screen = DevScreen.Main },
+            )
         }
 
         DevScreen.Logs -> {
@@ -174,6 +178,7 @@ private fun DevToolsHost(
 private fun appInfo(
     context: Context,
     backendHost: String,
+    pushConfigured: Boolean,
 ): AppInfo {
     val info = context.packageManager.getPackageInfo(context.packageName, 0)
     // H6: PackageInfo.longVersionCode needs API 28; the compat helper also works on Android 8.
@@ -187,7 +192,7 @@ private fun appInfo(
         packageName = context.packageName,
         androidSdk = Build.VERSION.SDK_INT,
         backendHost = backendHost,
-        pushConfigured = false,
+        pushConfigured = pushConfigured,
     )
 }
 

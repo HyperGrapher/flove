@@ -16,4 +16,26 @@
   <string name="today_card_loading">Die Fragen von heute werden geladen …</string>
   <string name="home_menu_cd">Mehr</string>
   <string name="home_menu_premium">Premium</string>
+    <string name="home_menu_notifications">Benachrichtigungen</string>
+    <string name="home_notif_prompt_title">Erfahre, wann %1$s antwortet</string>
+    <string name="home_notif_prompt_body">Wir melden uns nur wegen eurer Verbindung: Antworten, Nachrichten und eure täglichen Fragen.</string>
+    <string name="home_notif_prompt_allow">Benachrichtigungen erlauben</string>
+    <string name="home_notif_prompt_later">Nicht jetzt</string>
+    <string name="notif_settings_title">Benachrichtigungen</string>
+    <string name="notif_settings_denied">Benachrichtigungen sind für Flove aus. Schalte sie in den Systemeinstellungen ein.</string>
+    <string name="notif_settings_open">Einstellungen öffnen</string>
+    <string name="notif_settings_error">Konnte nicht speichern. Bitte versuche es erneut.</string>
+    <string name="notif_settings_type_question_answered">Wenn dein Partner antwortet</string>
+    <string name="notif_settings_type_questions_completed">Wenn ihr beide geantwortet habt</string>
+    <string name="notif_settings_type_thread_message">Nachrichten von deinem Partner</string>
+    <string name="notif_settings_type_new_day">Neue tägliche Fragen</string>
+    <string name="notif_settings_type_paired">Wenn ihr verbunden seid</string>
+    <string name="notif_settings_type_premium_changed">Änderungen bei Premium</string>
+    <string name="notif_settings_quiet_title">Ruhezeiten</string>
+    <string name="notif_settings_quiet_hint">In dieser Zeit kommen Pushes lautlos an.</string>
+    <string name="notif_settings_quiet_from">Von</string>
+    <string name="notif_settings_quiet_until">Bis</string>
+    <string name="notif_settings_done">Fertig</string>
+    <string name="notif_settings_ritual">Ritual-Erinnerung</string>
+    <string name="notif_settings_coming_soon">Bald verfügbar</string>
 </resources>
