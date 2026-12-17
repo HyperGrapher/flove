@@ -188,4 +188,3 @@ Decision: downsample, EXIF-rotate, centre-crop square, at most 1024 px, WebP qua
 
 ### D-46: Room v2 without a migration test (M04, 2026-12-17)
 Decision: `profiles.togetherSince` is added by `MIGRATION_1_2` (`ALTER TABLE ... ADD COLUMN`); the v2 schema is committed. There is no automated migration test yet; it is a single nullable column.
-
