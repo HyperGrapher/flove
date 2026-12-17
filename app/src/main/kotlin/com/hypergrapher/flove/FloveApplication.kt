@@ -30,12 +30,12 @@ class FloveApplication :
 
     override val workManagerConfiguration: Configuration
         get() =
-        Configuration
-            .Builder()
-            .setWorkerFactory(
-                DelegatingWorkerFactory().apply {
-                    addFactory(workerFactory)
-                    addFactory(pushWorkerFactory)
-                },
-            ).build()
+            Configuration
+                .Builder()
+                .setWorkerFactory(
+                    DelegatingWorkerFactory().apply {
+                        addFactory(workerFactory)
+                        addFactory(pushWorkerFactory)
+                    },
+                ).build()
 }

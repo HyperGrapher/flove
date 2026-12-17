@@ -683,7 +683,11 @@ class SupabasePushDataSource
         override suspend fun sendTestPush(): Int = postgrest().rpc("send_test_push").decodeAs<TestPushDto>().devices
 
         override suspend fun registeredDevices(): Int =
-            postgrest().from("push_tokens").select().decodeList<PushTokenIdDto>().size
+            postgrest()
+                .from("push_tokens")
+                .select()
+                .decodeList<PushTokenIdDto>()
+                .size
 
         override suspend fun devNewDayNow(): Boolean =
             postgrest().rpc("dev_new_day_now").decodeAs<DevNewDayDto>().emitted
