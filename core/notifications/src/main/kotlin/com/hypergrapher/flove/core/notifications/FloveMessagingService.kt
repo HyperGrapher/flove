@@ -36,5 +36,4 @@ class FloveMessagingService : FirebaseMessagingService() {
         if (visible.suppresses(parsed.open, foreground)) return
         presenter.show(parsed)
     }
-
 }

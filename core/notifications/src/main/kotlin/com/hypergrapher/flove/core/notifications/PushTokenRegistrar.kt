@@ -65,13 +65,13 @@ class PushTokenRegistrar
          * Returns false when the registration did not go through and must be tried again.
          */
         suspend fun registerCurrent(): Boolean {
-            if (!FirebaseSetup.ensure(context, config)) return true
-            if (session.state.value !is SessionState.SignedIn) return true
+            val ready = FirebaseSetup.ensure(context, config) && session.state.value is SessionState.SignedIn
+            if (!ready) return true
             val token =
                 runCatching { currentToken() }
                     .onFailure { Log.w(TAG, "FCM token unavailable: ${it.javaClass.simpleName}") }
-                    .getOrNull() ?: return false
-            return registerOrRetry(token)
+                    .getOrNull()
+            return token != null && registerOrRetry(token)
         }
 
         /** True when a token exists for this phone, for DevTools. */

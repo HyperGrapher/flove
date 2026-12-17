@@ -10,6 +10,7 @@ import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerFactory
 import androidx.work.WorkerParameters
+import com.hypergrapher.flove.core.common.FloveLog
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CancellationException
 import java.util.concurrent.TimeUnit
@@ -56,8 +57,13 @@ class PushTokenWorker(
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (error: Exception) {
+            FloveLog.w(TAG, "token registration failed: ${error.javaClass.simpleName}")
             Result.retry()
         }
+
+    private companion object {
+        const val TAG = "PushTokenWorker"
+    }
 }
 
 /** Creates [PushTokenWorker]; the app's worker configuration delegates to it (see FloveApplication). */
