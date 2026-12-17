@@ -50,3 +50,7 @@ Moods already exist (M01); tonight texts, rating words, reminder copy ("How was 
 3. Tap the heart on the Home hero → the other phone vibrates with "Burak is thinking of you".
 4. Send 6 appreciations in a day without test premium → the 6th shows the friendly limit sheet; with test premium it goes through.
 5. Set the ritual reminder to 2 minutes from now on one phone, don't rate → reminder arrives; rate first on the other day → no reminder.
+
+## Test partner bot (from M04A)
+
+Extend the bot (`docs/plan/M04a-solo-testing.md`): appreciation, nudge, and the partner's Tonight (mood, rating, one line). Register the handler in `dev_partner_act` and `dev_partner_do_everything`, add the button to the Test partner screen (enable the one marked "available from M09"), add a pgTAP case, and mention it in the PR.

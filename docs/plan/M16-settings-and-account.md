@@ -49,3 +49,7 @@ All settings texts, confirmations and warnings: EN/DE.
 2. Change day start to 06:00 → the partner's Settings and the Questions header show it from tomorrow.
 3. Export my data → save the file → open it in a file viewer.
 4. With a **test account pair** (not your real accounts): Unpair → both go back to Pairing. Then delete one test account → sign-in with it fails; the other test account sees the pairing screen.
+
+## Test partner bot (from M04A)
+
+Extend the bot (`docs/plan/M04a-solo-testing.md`): the bot's side of unpair; account deletion of the bot is already in `dev_remove_partner`. Register the handler in `dev_partner_act` and `dev_partner_do_everything`, add the button to the Test partner screen (enable the one marked "available from M16"), add a pgTAP case, and mention it in the PR.

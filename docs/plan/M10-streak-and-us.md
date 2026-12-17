@@ -45,3 +45,7 @@ Streak, stats, Jar texts, week day initials (from locale, not hard-coded), EN/DE
 1. Day 1: both answer at least one question → next day the Us streak card shows 1 and a filled day.
 2. A day where only one of you acts → next day it shows a blue frozen day and "0 freezes left".
 3. Open the Jar from Us → the appreciations from M09 are there; heart one → the sender sees "hearted" in the feed.
+
+## Test partner bot (from M04A)
+
+Extend the bot (`docs/plan/M04a-solo-testing.md`): nothing to act; the streak follows both partners, so the bot's daily answers keep it alive via `do_everything`. Register the handler in `dev_partner_act` and `dev_partner_do_everything`, add the button to the Test partner screen (enable the one marked "available from M10"), add a pgTAP case, and mention it in the PR.

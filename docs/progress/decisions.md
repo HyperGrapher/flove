@@ -188,3 +188,11 @@ Decision: downsample, EXIF-rotate, centre-crop square, at most 1024 px, WebP qua
 
 ### D-46: Room v2 without a migration test (M04, 2026-12-17)
 Decision: `profiles.togetherSince` is added by `MIGRATION_1_2` (`ALTER TABLE ... ADD COLUMN`); the v2 schema is committed. There is no automated migration test yet; it is a single nullable column.
+
+### D-47: M04A inserted after M04 (2026-12-17)
+Decision: a new milestone **M04A** (solo testing: Flove B and the test partner bot) comes right after M04. It is lettered, not numbered, so M05 to M23 and every cross-reference keep their numbers. Setup section E (testers) is needed from M04A instead of M06; the later milestones that add partner features each get a "Test partner bot" note.
+Why: Burak tests alone with one phone and no emulator, and M05 onward is where two-person features start.
+
+### D-48: Bot logic runs in Postgres, not in an Edge Function (M04A plan, 2026-12-17)
+Decision: the test partner functions are `security definer` SQL functions gated by `private.require_tester()`; they act as the bot by setting the request identity and calling the same public functions the app calls. No service role key reaches the app, and nothing new is deployed besides migrations.
+Why: smallest trusted surface, same RLS and validation as a real partner, covered by pgTAP.

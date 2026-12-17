@@ -60,3 +60,7 @@ Kind names, card states, headers ("You matched", "Now you know"), thread hints, 
 ## Setup by Burak
 
 None.
+
+## Test partner bot (from M04A)
+
+Extend the bot (`docs/plan/M04a-solo-testing.md`): answer the daily questions (`answer_daily`, all pending kinds) and reply in a thread. Register the handler in `dev_partner_act` and `dev_partner_do_everything`, add the button to the Test partner screen (enable the one marked "available from M05"), add a pgTAP case, and mention it in the PR.

@@ -46,3 +46,7 @@ Mechanic names and descriptions, game UI, results texts: EN/DE; game content in 
 2. Girlfriend: Feed shows "Your turn" → play → both see results with matches.
 3. Play a "Closer" game: answer one item Yes on one phone and No on the other → results do not show that item.
 4. Without test premium, tap a crowned game → Premium screen; with test premium it starts.
+
+## Test partner bot (from M04A)
+
+Extend the bot (`docs/plan/M04a-solo-testing.md`): take the partner's turn in the games. Register the handler in `dev_partner_act` and `dev_partner_do_everything`, add the button to the Test partner screen (enable the one marked "available from M14"), add a pgTAP case, and mention it in the PR.

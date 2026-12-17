@@ -14,7 +14,7 @@ Rules for all secrets:
 | [P](#p-your-phones) | Phones: install APKs from GitHub | first dev APK |
 | [C](#c-supabase-dev-project) | Supabase `flove-dev` project + 5 secrets | M02 |
 | [D](#d-google-sign-in-and-supabase-auth-settings) | Google sign-in + Supabase auth settings | M03 |
-| [E](#e-mark-both-accounts-as-testers) | Mark both accounts as testers | M06 (after both signed up) |
+| [E](#e-mark-both-accounts-as-testers) | Mark both accounts as testers | M04A (after you signed up) |
 | [F](#f-firebase-push) | Firebase push + 3 secrets + 2 Vault secrets | M07 |
 | [G](#g-art-images) | The 12 generated images | M18 |
 | [H](#h-google-maps-key) | Google Maps API key | M19 |
@@ -128,9 +128,11 @@ Good to know: the built-in Supabase email sender is limited to a few emails per 
 
 Once the app is on Google Play (M22), add Play's app-signing SHA-1 to the Android client too (section J).
 
+**Flove B (optional, for testing alone):** to use Google sign-in in the second dev app, add one more Android OAuth client for package `com.hypergrapher.flove.b` with the same SHA-1, and set the repository variable `FLOVE_B_GOOGLE` to `true`. See `docs/setup/testing-alone.md`. Email sign-in in Flove B needs nothing.
+
 ## E. Mark both accounts as testers
 
-**Needed for M06 onward**, after you both signed up in the app. Testers get the "Test premium" switch (Settings → Developer, or DevTools before M16) so you can try every premium feature before billing exists. Only the database owner can set this; the app can't.
+**Needed from M04A onward**, after you signed up in the app. Testers get the **Test partner** screen (`docs/setup/testing-alone.md`) and, from M06, the "Test premium" switch (Settings → Developer, or DevTools before M16) so you can try every premium feature before billing exists. Only the database owner can set this; the app can't.
 
 Supabase → SQL Editor → New query:
 ```sql
@@ -141,7 +143,9 @@ where id in (
   where email in ('your-email@example.com', 'her-email@example.com')
 );
 ```
-Replace the two emails, run it. It should say "2 rows".
+Replace the two emails, run it. It should say "2 rows" (one row if you only list your own account; for testing alone, your own account is enough).
+
+Testing on one phone: see `docs/setup/testing-alone.md` (Flove B, the test partner, when you need a real second phone).
 
 ## F. Firebase push
 
@@ -149,7 +153,8 @@ Replace the two emails, run it. It should say "2 rows".
 
 1. console.firebase.google.com → **Add project** → choose the existing Google Cloud project `flove` from section D (keeps everything in one place). Google Analytics: off.
 2. **Add app → Android**: package `com.hypergrapher.flove`, nickname Flove, SHA-1 from section A. Download `google-services.json`.
-3. Repository secret `GOOGLE_SERVICES_JSON` = the whole content of `google-services.json` (open it in a text editor, copy all).
+3. **Flove B (optional, for testing alone):** also add a second Android app with package `com.hypergrapher.flove.b`, nickname Flove B, same SHA-1, and download `google-services.json` again; it then contains both apps. Without this, push in Flove B shows "not configured" (`docs/setup/testing-alone.md`).
+   Repository secret `GOOGLE_SERVICES_JSON` = the whole content of `google-services.json` (open it in a text editor, copy all).
 4. Project settings → **Service accounts** → Firebase Admin SDK → **Generate new private key** → a JSON file downloads. Repository secret `FCM_SERVICE_ACCOUNT_JSON` = its whole content. Then delete the file from your Downloads.
 5. Make a random string of 40+ letters and digits (your password manager's generator is fine). Repository secret `PUSH_HOOK_SECRET` = that string. It lets the database call the push function securely.
 6. Supabase → SQL Editor, run (replace both values):

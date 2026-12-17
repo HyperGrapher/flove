@@ -45,3 +45,7 @@ All texts EN/DE; content in YAML.
 2. Date ideas: both swipe the same idea Yes → "It's a match" on both, listed on Explore → "Plan it" opens the event editor.
 3. Love languages: both take the quiz → Us shows both results.
 4. Add three bucket list items, tick one off on the other phone.
+
+## Test partner bot (from M04A)
+
+Extend the bot (`docs/plan/M04a-solo-testing.md`): weekly check-in, date-idea swipes and matches, bucket-list item. Register the handler in `dev_partner_act` and `dev_partner_do_everything`, add the button to the Test partner screen (enable the one marked "available from M15"), add a pgTAP case, and mention it in the PR.

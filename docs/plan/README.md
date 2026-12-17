@@ -1,6 +1,6 @@
 # Implementation plan
 
-Flove is rebuilt as a native Android app (Kotlin, Jetpack Compose) on Supabase, in 24 milestones. Each milestone is one branch and one pull request, small enough to test on a phone, and leaves the app working.
+Flove is rebuilt as a native Android app (Kotlin, Jetpack Compose) on Supabase, in 24 milestones plus M04A (solo testing, so Burak can test alone with one phone). Each milestone is one branch and one pull request, small enough to test on a phone, and leaves the app working.
 
 Read first: `CLAUDE.md` (how to work), `docs/design/00-overview.md` (what and why), then the milestone file.
 
@@ -13,6 +13,7 @@ Read first: `CLAUDE.md` (how to work), `docs/design/00-overview.md` (what and wh
 | M02 | `M02-supabase-foundation.md` | Supabase project layout, core schema + RLS + pgTAP, client wiring, Room, sync scaffold | flove-dev project + 5 secrets |
 | M03 | `M03-auth.md` | Welcome, email sign-up/in with 6-digit codes, reset, Google sign-in | Google OAuth clients, Supabase auth settings |
 | M04 | `M04-onboarding-and-pairing.md` | 4-step onboarding, avatar upload, invite codes and links, pairing | Storage bucket check |
+| M04A | `M04a-solo-testing.md` | Flove B (second dev app for partner B), dev-only test partner bot, two APKs per PR, "Testing alone" guide | Mark your accounts as testers (section E) |
 | M05 | `M05-daily-questions.md` | Today's 4 questions, reveal rule, reveal screen, threads, Home Today card | — |
 | M06 | `M06-question-bank-and-premium.md` | 600+ questions EN/DE via content pipeline, premium entitlement, tester switch, DevTools, paywall shell | Mark both accounts as testers |
 | M07 | `M07-push-notifications.md` | FCM, outbox, send-push function, channels, deep links, prefs, quiet hours, new-day push | Firebase project, 3 secrets, Vault secrets |
@@ -33,7 +34,7 @@ Read first: `CLAUDE.md` (how to work), `docs/design/00-overview.md` (what and wh
 | M22 | `M22-release-prep.md` | flove-prod, Play Console internal testing, privacy policy, data safety, store listing | Play Console account, prod project |
 | M23 | `M23-play-billing.md` | Google Play Billing, server verification, restore, real paywall | Play products, service account |
 
-Order is fixed up to M08 (each needs the one before). After M08, M09–M17 may be swapped if Burak asks; M18–M23 come last, **M23 is always last**.
+Order is fixed up to M08 (each needs the one before; M04A comes right after M04). After M08, M09–M17 may be swapped if Burak asks; M18–M23 come last, **M23 is always last**.
 
 ## How every milestone is done
 
