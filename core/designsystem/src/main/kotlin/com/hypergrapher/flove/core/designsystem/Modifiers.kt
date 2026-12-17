@@ -20,9 +20,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -67,7 +70,7 @@ fun Modifier.pressScale(
 
 /**
  * Soft coloured glow instead of a hard shadow (§2). API 28+ tints the platform shadow; API 26 to 27 draw a
- * radial fade behind the element.
+ * soft rounded-rectangle fade behind the element.
  */
 fun Modifier.floveGlow(
     color: Color,
@@ -84,15 +87,29 @@ fun Modifier.floveGlow(
             spotColor = color.copy(alpha = alpha),
         )
     } else {
+        // Review M20: layered soft rounded rectangles that follow the element (a full-width button used to get a
+        // huge round halo). Each layer is a little larger and fainter than the one before.
         drawBehind {
-            val r = size.maxDimension / 2 + radius.toPx() / 2
-            drawCircle(
-                brush = Brush.radialGradient(listOf(color.copy(alpha = alpha / 2), Color.Transparent), radius = r),
-                radius = r,
-                center = Offset(size.width / 2, size.height / 2 + radius.toPx() / 4),
-            )
+            val outline = shape.createOutline(size, layoutDirection, this)
+            val corner =
+                when (outline) {
+                    is Outline.Rounded -> outline.roundRect.topLeftCornerRadius.x
+                    else -> 0f
+                }
+            val reach = radius.toPx() / 2
+            repeat(GLOW_LAYERS) { layer ->
+                val grow = reach * (layer + 1) / GLOW_LAYERS
+                drawRoundRect(
+                    color = color.copy(alpha = alpha / 2 / GLOW_LAYERS),
+                    topLeft = Offset(-grow, -grow + reach / 2),
+                    size = Size(size.width + grow * 2, size.height + grow * 2),
+                    cornerRadius = CornerRadius(corner + grow),
+                )
+            }
         }
     }
+
+private const val GLOW_LAYERS = 10
 
 /** Fades and slides content up by 8 dp, 40 ms later for each of the first six items. */
 fun Modifier.staggeredAppear(index: Int): Modifier =
