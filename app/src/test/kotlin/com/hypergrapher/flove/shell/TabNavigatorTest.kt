@@ -72,4 +72,14 @@ class TabNavigatorTest {
         assertTrue(nav.back())
         assertEquals(0, nav.selectedIndex)
     }
+
+    @Test
+    fun hiddenTabsStayInTheDisplayedStackAndTheSelectedOneIsLast_M12() {
+        val nav = navigator()
+        nav.push(Detail(1))
+        nav.select(1)
+        assertEquals(ExploreKey, nav.displayStack.last())
+        assertTrue(HomeKey in nav.displayStack)
+        assertTrue(Detail(1) in nav.displayStack)
+    }
 }

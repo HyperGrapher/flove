@@ -25,6 +25,14 @@ class TabNavigator(
 
     val currentStack: List<NavKey> get() = stacks[selectedIndex]
 
+    /**
+     * What the single NavDisplay shows: the other tabs' stacks first, the selected tab's stack last (review M12).
+     * Navigation 3 treats entries missing from the displayed list as popped and clears their view models, so the
+     * hidden tabs must stay in the list; only the last stack is on screen.
+     */
+    val displayStack: List<NavKey>
+        get() = stacks.filterIndexed { index, _ -> index != selectedIndex }.flatten() + stacks[selectedIndex]
+
     /** True when Back should be handled by the app instead of closing it. */
     val canHandleBack: Boolean get() = currentStack.size > 1 || selectedIndex != HOME_INDEX
 

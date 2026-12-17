@@ -119,7 +119,7 @@ internal fun MainTabs() {
 
     MainShell(selectedIndex = navigator.selectedIndex, onTabSelected = navigator::select) {
         NavDisplay(
-            backStack = navigator.currentStack,
+            backStack = navigator.displayStack,
             onBack = { navigator.back() },
             entryDecorators =
                 listOf(
