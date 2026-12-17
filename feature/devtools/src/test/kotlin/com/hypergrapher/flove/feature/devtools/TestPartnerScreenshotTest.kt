@@ -46,6 +46,14 @@ class TestPartnerScreenshotTest {
 
     @Test fun paired_small_de() = shoot("TestPartner_Paired", FloveDevice.Small, FloveLocale.De, paired)
 
+    @Test fun real_partner_small_de() =
+        shoot(
+            "TestPartner_RealPartner",
+            FloveDevice.Small,
+            FloveLocale.De,
+            paired.copy(status = DevPartnerStatus(exists = true, paired = true, pending = emptyList(), real = true)),
+        )
+
     @Test fun result_modern_en() =
         shoot(
             "TestPartner_Result",

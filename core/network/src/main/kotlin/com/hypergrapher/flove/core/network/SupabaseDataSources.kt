@@ -452,7 +452,7 @@ class SupabaseDevPartnerDataSource
 
         override suspend fun status(): DevPartnerStatus {
             val dto = postgrest.rpc("dev_partner_status").decodeAs<DevPartnerStatusDto>()
-            return DevPartnerStatus(dto.exists, dto.paired, dto.pending)
+            return DevPartnerStatus(dto.exists, dto.paired, dto.pending, dto.real)
         }
 
         override suspend fun create() {

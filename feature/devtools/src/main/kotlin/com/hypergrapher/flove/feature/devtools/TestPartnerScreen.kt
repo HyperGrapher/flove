@@ -96,6 +96,7 @@ private fun StatusCard(state: TestPartnerUiState) {
             val (text, tone) =
                 when {
                     status == null -> stringResource(R.string.test_partner_status_checking) to FlovePillTone.Neutral
+                    status.paired && status.real -> stringResource(R.string.test_partner_status_real) to FlovePillTone.Mint
                     status.paired -> stringResource(R.string.test_partner_status_paired) to FlovePillTone.Mint
                     status.exists -> stringResource(R.string.test_partner_status_unpaired) to FlovePillTone.Amber
                     else -> stringResource(R.string.test_partner_status_none) to FlovePillTone.Neutral
@@ -229,15 +230,16 @@ private fun RemoveSection(
     actions: TestPartnerActions,
 ) {
     val spacing = FloveTheme.spacing
+    val real = state.status?.real == true
     if (state.confirmRemove) {
         Column(verticalArrangement = Arrangement.spacedBy(spacing.s3)) {
             Text(
-                stringResource(R.string.test_partner_remove_confirm),
+                stringResource(if (real) R.string.test_partner_remove_confirm_real else R.string.test_partner_remove_confirm),
                 style = FloveTheme.type.body,
                 color = FloveTheme.colors.text,
             )
             FloveButton(
-                text = stringResource(R.string.test_partner_remove_yes),
+                text = stringResource(if (real) R.string.test_partner_remove_yes_real else R.string.test_partner_remove_yes),
                 onClick = actions.onConfirmRemove,
                 modifier = Modifier.fillMaxWidth(),
                 variant = FloveButtonVariant.Danger,
@@ -251,7 +253,7 @@ private fun RemoveSection(
         }
     } else {
         FloveButton(
-            text = stringResource(R.string.test_partner_remove),
+            text = stringResource(if (real) R.string.test_partner_remove_real else R.string.test_partner_remove),
             onClick = actions.onAskRemove,
             modifier = Modifier.fillMaxWidth(),
             variant = FloveButtonVariant.Danger,

@@ -208,3 +208,10 @@ Why: no Room schema change, and the server stays the only judge of who is a test
 ### D-51: Flove B is a build type, not a flavor (M04A, 2026-12-17)
 Decision: `partnerB` (`initWith(release)`, `matchingFallbacks release`) in `:app`, so library modules, tests and `ciCheck` are unchanged. The gallery's launcher label is a manifest placeholder (`Flove Gallery` / `Flove B Gallery`). Only legacy PNG launcher icons exist in the project (no adaptive icon since M00), so Flove B ships the same kind.
 Why: smallest change; no flavor dimension to touch every task name.
+
+### D-52: The test partner can be a real tester account
+
+Two registered accounts that are both testers and paired with each other can run the bot actions on each other. The
+server picks the actor with `private.dev_actor`: my active partner when that account is a tester, else my bot.
+"Remove" unpairs a real partner (both accounts stay) and deletes only a bot. Found in the first phone test, where the
+two accounts could not use the screen because it only knew bot accounts. Migration `20261217120000`.

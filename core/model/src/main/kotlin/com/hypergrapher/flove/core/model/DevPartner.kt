@@ -7,6 +7,8 @@ data class DevPartnerStatus(
     val paired: Boolean,
     /** Actions the bot could do right now (names, see [DevPartnerActions]). */
     val pending: List<String>,
+    /** The partner is a real tester account (not a bot): "remove" only unpairs it. */
+    val real: Boolean = false,
 )
 
 /** What one bot action did: its name and a short result word from the server (`ok`, `nothing_pending`, ...). */

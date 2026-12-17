@@ -1,6 +1,6 @@
 -- M04A: test partner bot (docs/plan/M04a-solo-testing.md).
 begin;
-select plan(31);
+select plan(38);
 
 select tests.create_user('tester@example.test', 'Tess') as t \gset
 select tests.create_user('plain@example.test', 'Pat') as p \gset
@@ -80,6 +80,30 @@ select public.unpair();
 select public.dev_create_partner() ->> 'bot_id' as bot3 \gset
 select is(:'bot3'::text, :'bot2'::text, 'an unpaired bot is paired again');
 select tests.clear_auth();
+
+-- Two real tester accounts paired with each other act on each other (no bot involved) ----------------
+select tests.create_user('real-a@example.test', 'Ann') as ra \gset
+select tests.create_user('real-b@example.test', 'Ben') as rb \gset
+update public.profiles set is_tester = true where id in (:'ra', :'rb');
+select tests.make_couple(:'ra', :'rb') as real_couple \gset
+
+select tests.authenticate_as(:'ra');
+select is((public.dev_partner_status() ->> 'paired')::boolean, true, 'a paired tester partner counts as the test partner');
+select is((public.dev_partner_status() ->> 'real')::boolean, true, 'and is marked as a real account');
+select is(public.dev_partner_act('ping') ->> 'result', 'ok', 'actions run on the real partner');
+select throws_ok($$select public.dev_create_partner()$$, 'P0001', 'FLOVE:ALREADY_PAIRED', 'no bot is created while paired');
+select tests.clear_auth();
+
+select tests.authenticate_as(:'rb');
+select is((public.dev_partner_status() ->> 'real')::boolean, true, 'it works the other way round too');
+select tests.clear_auth();
+
+-- Remove only unpairs; both accounts stay
+select tests.authenticate_as(:'ra');
+select public.dev_remove_partner();
+select is((public.dev_partner_status() ->> 'paired')::boolean, false, 'and they are no longer paired');
+select tests.clear_auth();
+select is((select count(*)::int from auth.users where id in (:'ra', :'rb')), 2, 'both real accounts still exist');
 
 select * from finish();
 rollback;

@@ -41,3 +41,10 @@ Email sign-in works in Flove B with no setup. For the rest:
 **Google sign-in in Flove B** (at the M03 section D setup, or any time later): in Google Cloud → Credentials create one more **Android OAuth client** for package `com.hypergrapher.flove.b` with the SHA-1 of the release key (same SHA-1 as for the main app, shown in the keystore secrets setup or by `keytool -list -v`). The web client ID and Supabase settings stay the same. Then set the repository **variable** (not secret) `FLOVE_B_GOOGLE` = `true` (Settings → Secrets and variables → Actions → Variables). Until then the Google button in Flove B is greyed out with a note.
 
 **Push in Flove B** (at the M07 section F setup): in the Firebase console, add a second Android app with package `com.hypergrapher.flove.b` to the same project, download the new `google-services.json` (it now contains both apps) and replace the `GOOGLE_SERVICES_JSON` secret with it. Without that, push in Flove B shows "not configured".
+
+## Two real accounts as each other's test partner
+
+If you registered two accounts yourself, mark both as testers (section E), pair them normally with an invite code, then
+open **Dev → Test partner** in either app. The screen shows "Your tester partner is paired with you" and the actions
+run as the other account. "Unpair" only ends the pairing; both accounts stay. You do not need "Create and pair test
+partner" (it makes a fake account you cannot sign in to).

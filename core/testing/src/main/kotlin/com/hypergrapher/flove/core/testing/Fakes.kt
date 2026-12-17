@@ -291,6 +291,7 @@ class FakeDevPartnerDataSource : DevPartnerDataSource {
     var tester = true
     var exists = false
     var paired = false
+    var real = false
     var pending: List<String> = emptyList()
     var error: Throwable? = null
     var onCreate: () -> Unit = {}
@@ -305,7 +306,7 @@ class FakeDevPartnerDataSource : DevPartnerDataSource {
 
     override suspend fun status(): DevPartnerStatus {
         check("status")
-        return DevPartnerStatus(exists, paired, if (paired) pending else emptyList())
+        return DevPartnerStatus(exists, paired, if (paired) pending else emptyList(), real)
     }
 
     override suspend fun create() {
@@ -321,6 +322,7 @@ class FakeDevPartnerDataSource : DevPartnerDataSource {
         if (!exists) throw FloveServerException("NOT_FOUND")
         exists = false
         paired = false
+        real = false
         onRemove()
     }
 

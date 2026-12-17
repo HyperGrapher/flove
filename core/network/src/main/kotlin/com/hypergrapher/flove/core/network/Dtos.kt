@@ -142,6 +142,7 @@ internal data class InviteReplyDto(
 internal data class DevPartnerStatusDto(
     val exists: Boolean = false,
     val paired: Boolean = false,
+    val real: Boolean = false,
     val pending: List<String> = emptyList(),
 )
 

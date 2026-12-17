@@ -3,10 +3,11 @@
   <string name="dev_button" translatable="false">Dev</string>
   <string name="dev_button_cd">Developer tools</string>
   <string name="test_partner_title">Test partner</string>
-  <string name="test_partner_intro">A fake partner who acts for you, on the server. Only in dev builds, only for tester accounts.</string>
+  <string name="test_partner_intro">A fake partner (or your paired tester account) who acts for you, on the server. Only in dev builds, only for tester accounts.</string>
   <string name="test_partner_close">Close</string>
   <string name="test_partner_status_none">No test partner yet</string>
   <string name="test_partner_status_paired">Test Partner is paired with you</string>
+  <string name="test_partner_status_real">Your tester partner is paired with you</string>
   <string name="test_partner_status_unpaired">Test partner exists, not paired</string>
   <string name="test_partner_status_checking">Checking…</string>
   <string name="test_partner_create">Create and pair test partner</string>
@@ -18,6 +19,9 @@
   <string name="test_partner_remove">Unpair and delete test partner</string>
   <string name="test_partner_remove_confirm">Delete the test partner and everything it did? This cannot be undone.</string>
   <string name="test_partner_remove_yes">Yes, delete</string>
+  <string name="test_partner_remove_real">Unpair from tester partner</string>
+  <string name="test_partner_remove_confirm_real">Unpair from your tester partner? Both accounts stay; you can pair again with a new code.</string>
+  <string name="test_partner_remove_yes_real">Yes, unpair</string>
   <string name="test_partner_cancel">Cancel</string>
   <string name="test_partner_created">Test partner created and paired.</string>
   <string name="test_partner_removed">Test partner deleted.</string>
