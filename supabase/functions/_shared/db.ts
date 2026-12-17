@@ -2,6 +2,9 @@
 // SUPABASE_SERVICE_ROLE_KEY). Clients never reach these tables: RLS is on and only the service role may use them.
 import type { OutboxRow, OutboxStore, OutboxUpdate } from './push.ts';
 
+/** Rows older than this are never sent (migration 20261223100000: expired by push_retry, refused here too). */
+export const MAX_ROW_AGE_MS = 6 * 60 * 60 * 1000;
+
 type Fetch = (
   input: string,
   init?: RequestInit,
@@ -34,9 +37,11 @@ export function createOutboxStore(
   return {
     async claim(id, now) {
       // Only pending or failed rows that are due; the update returns the row only when this run took it.
+      const oldest = new Date(now.getTime() - MAX_ROW_AGE_MS).toISOString();
       const path =
         `notification_outbox?id=eq.${id}&status=in.(pending,failed)` +
-        `&next_attempt_at=lte.${encodeURIComponent(now.toISOString())}`;
+        `&next_attempt_at=lte.${encodeURIComponent(now.toISOString())}` +
+        `&created_at=gte.${encodeURIComponent(oldest)}`;
       const res = await call(path, {
         method: 'PATCH',
         headers: { Prefer: 'return=representation' },
