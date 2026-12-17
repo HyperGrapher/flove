@@ -115,7 +115,7 @@ jobs:
         run: supabase db push --remote --yes --password "$SUPABASE_DB_PASSWORD"
       - name: Deploy Edge Functions
         if: steps.gate.outputs.ok == 'true' && hashFiles('supabase/functions/*/index.ts') != ''
-        run: supabase functions deploy --project-ref "$SUPABASE_PROJECT_REF"
+        run: supabase functions deploy --project-ref "$SUPABASE_PROJECT_REF" --yes
       - name: Set Edge Function secrets (only those that exist)
         if: steps.gate.outputs.ok == 'true' && hashFiles('supabase/functions/*/index.ts') != ''
         run: |
