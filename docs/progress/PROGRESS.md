@@ -12,8 +12,8 @@ Status values: `not started`, `in progress`, `in review` (PR ready, waiting for 
 | M03 | Sign-in | done | [#4](https://github.com/HyperGrapher/flove/pull/4) | Merged |
 | M04 | Onboarding and pairing | done | [#5](https://github.com/HyperGrapher/flove/pull/5) | Merged |
 | M04A | Solo testing (Flove B, test partner bot) | done | [#7](https://github.com/HyperGrapher/flove/pull/7) | Merged |
-| M05 | Daily questions | in progress | [#8](https://github.com/HyperGrapher/flove/pull/8) | Branch `m05-daily-questions` |
-| M06 | Question bank and premium foundation | not started | | |
+| M05 | Daily questions | done | [#8](https://github.com/HyperGrapher/flove/pull/8) | Branch `m05-daily-questions` |
+| M06 | Question bank and premium foundation | in review | [#9](https://github.com/HyperGrapher/flove/pull/9) | Branch `m06-content-premium`. 625 questions (414 free, 211 premium) in YAML, `build_content.py` and tests, `set_test_premium`, `question_history`, premium UI, DevTools. Decisions D-57 to D-64. |
 | M07 | Push notifications | not started | | |
 | M08 | Partner feed | not started | | |
 | M09 | Tonight ritual, appreciations, nudges | not started | | |

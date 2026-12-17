@@ -1,0 +1,61 @@
+categories:
+  - slug: light-everyday
+    sort: 1
+    premium: false
+    en: {name: "Everyday"}
+    de: {name: "Alltag"}
+  - slug: firsts
+    sort: 2
+    premium: false
+    en: {name: "Firsts"}
+    de: {name: "Erste Male"}
+  - slug: deep-dreams
+    sort: 3
+    premium: false
+    en: {name: "Dreams"}
+    de: {name: "Träume"}
+  - slug: favourites
+    sort: 4
+    premium: false
+    en: {name: "Favourites"}
+    de: {name: "Lieblingsdinge"}
+  - slug: family-friends
+    sort: 5
+    premium: false
+    en: {name: "Family and friends"}
+    de: {name: "Familie und Freunde"}
+  - slug: little-habits
+    sort: 6
+    premium: false
+    en: {name: "Little habits"}
+    de: {name: "Kleine Gewohnheiten"}
+  - slug: us-together
+    sort: 7
+    premium: false
+    en: {name: "Us"}
+    de: {name: "Wir beide"}
+  - slug: gratitude
+    sort: 8
+    premium: false
+    en: {name: "Gratitude"}
+    de: {name: "Dankbarkeit"}
+  - slug: deep-talks
+    sort: 9
+    premium: true
+    en: {name: "Deep talks"}
+    de: {name: "Tiefe Gespräche"}
+  - slug: intimacy-of-mind
+    sort: 10
+    premium: true
+    en: {name: "Closeness of mind"}
+    de: {name: "Nähe im Kopf und Herz"}
+  - slug: big-plans
+    sort: 11
+    premium: true
+    en: {name: "Big plans"}
+    de: {name: "Große Pläne"}
+  - slug: kind-debates
+    sort: 12
+    premium: true
+    en: {name: "Kind debates"}
+    de: {name: "Freundliche Debatten"}

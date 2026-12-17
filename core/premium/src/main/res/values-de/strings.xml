@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="premium_pill">Premium</string>
+  <string name="premium_see">Premium ansehen</string>
+  <string name="premium_feature_packs_title">Fragenpakete und vollständiger Verlauf</string>
+  <string name="premium_feature_packs_body">Tiefe, Nähe- und Zukunftspakete und jede Antwort, die ihr geteilt habt</string>
+  <string name="premium_feature_history_title">Jeder Tag, den ihr zusammen beantwortet habt</string>
+  <string name="premium_feature_history_body">Schau dir vergangene Tage an, mit euren beiden Antworten nebeneinander.</string>
+  <string name="premium_feature_games_title">Alle 14 Spiele</string>
+  <string name="premium_feature_games_body">Jedes Spiel für euch zwei, nicht nur die kostenlosen</string>
+  <string name="premium_feature_letters_title">Briefe mit Fotos</string>
+  <string name="premium_feature_letters_body">So viele versiegelte Briefe, wie du magst, jeder mit Foto</string>
+  <string name="premium_feature_photos_title">30 Fotos pro Erinnerung</string>
+  <string name="premium_feature_photos_body">Ein ganzer Tag in einer Erinnerung</string>
+  <string name="premium_feature_location_title">Standort und Orte</string>
+  <string name="premium_feature_location_body">Nur, wenn ihr beide Ja sagt</string>
+  <string name="premium_feature_widgets_title">Widget-Stile</string>
+  <string name="premium_feature_widgets_body">Glas- und Warm-Stile für deinen Startbildschirm</string>
+  <string name="premium_feature_appreciations_title">Unbegrenzte Wertschätzungen</string>
+  <string name="premium_feature_appreciations_body">So viele, wie dein Herz möchte</string>
+  <string name="limit_appreciations_title">Das ist das kostenlose Limit für heute</string>
+  <string name="limit_appreciations_body">Kostenlos kann jede:r pro Tag 5 Wertschätzungen senden. Mit Premium gibt es kein Limit.</string>
+  <string name="limit_letters_title">Drei Briefe warten schon</string>
+  <string name="limit_letters_body">Kostenlos könnt ihr 3 versiegelte Briefe gleichzeitig aufbewahren. Mit Premium gibt es kein Limit, und du kannst ein Foto anhängen.</string>
+  <string name="limit_photos_title">Diese Erinnerung ist voll</string>
+  <string name="limit_photos_body">Kostenlose Erinnerungen fassen 10 Fotos. Mit Premium sind es 30.</string>
+  <string name="limit_other_title">Du hast ein kostenloses Limit erreicht</string>
+  <string name="limit_other_body">Mit Premium fallen die Limits für euch beide weg.</string>
+  <string name="limit_see_premium">Premium ansehen</string>
+  <string name="limit_not_now">Jetzt nicht</string>
+</resources>

@@ -1,0 +1,418 @@
+category: us-together
+premium: false
+questions:
+  - key: us_describe
+    kind: pick_one
+    depth: 2
+    en:
+      prompt: "Which word fits us best right now?"
+      options: ["Playful", "Calm", "Adventurous", "Cozy"]
+    de:
+      prompt: "Welches Wort passt gerade am besten zu uns?"
+      options: ["Verspielt", "Ruhig", "Abenteuerlustig", "Gemütlich"]
+  - key: us_strength
+    kind: pick_one
+    depth: 2
+    en:
+      prompt: "What is our biggest strength as a couple?"
+      options: ["Humour", "Honesty", "Teamwork", "Kindness"]
+    de:
+      prompt: "Was ist unsere größte Stärke als Paar?"
+      options: ["Humor", "Ehrlichkeit", "Teamgeist", "Güte"]
+  - key: us_date_style
+    kind: pick_one
+    depth: 1
+    en:
+      prompt: "What would be a perfect date for us this month?"
+      options: ["Cook together", "A day trip", "Stay in with games", "A new restaurant"]
+    de:
+      prompt: "Was wäre diesen Monat ein perfektes Date für uns?"
+      options: ["Zusammen kochen", "Ein Ausflug", "Spiele zu Hause", "Ein neues Restaurant"]
+  - key: us_quality_time
+    kind: pick_one
+    depth: 2
+    en:
+      prompt: "What counts most as quality time for you?"
+      options: ["Talking", "Doing something", "Being close in silence", "Laughing together"]
+    de:
+      prompt: "Was zählt für dich am meisten als gemeinsame Zeit?"
+      options: ["Reden", "Etwas unternehmen", "Still nah sein", "Zusammen lachen"]
+  - key: us_affection
+    kind: pick_one
+    depth: 2
+    en:
+      prompt: "How do you feel loved the most?"
+      options: ["Kind words", "A hug", "A helpful act", "A thoughtful gift"]
+    de:
+      prompt: "Wodurch fühlst du dich am meisten geliebt?"
+      options: ["Liebe Worte", "Eine Umarmung", "Eine Hilfe", "Ein überlegtes Geschenk"]
+  - key: us_check_in
+    kind: pick_one
+    depth: 1
+    en:
+      prompt: "How often would you like a proper catch-up talk?"
+      options: ["Daily", "Weekly", "Monthly", "When it feels right"]
+    de:
+      prompt: "Wie oft wünschst du dir ein richtiges Gespräch zu zweit?"
+      options: ["Täglich", "Wöchentlich", "Monatlich", "Wenn es sich richtig anfühlt"]
+  - key: us_after_fight
+    kind: pick_one
+    depth: 2
+    en:
+      prompt: "What helps you most after a disagreement?"
+      options: ["A hug", "Talking it out", "Some space", "A little joke"]
+    de:
+      prompt: "Was hilft dir nach einem Streit am meisten?"
+      options: ["Eine Umarmung", "Darüber reden", "Etwas Abstand", "Ein kleiner Witz"]
+  - key: us_tradition_pick
+    kind: pick_one
+    depth: 1
+    en:
+      prompt: "Which tradition should be ours?"
+      options: ["Friday dinner", "Sunday walk", "Monthly adventure", "Yearly trip"]
+    de:
+      prompt: "Welche Tradition soll unsere werden?"
+      options: ["Freitagsessen", "Sonntagsspaziergang", "Monatliches Abenteuer", "Jährliche Reise"]
+  - key: us_together_place
+    kind: pick_one
+    depth: 1
+    en:
+      prompt: "Where do you feel most \"us\"?"
+      options: ["At home", "On a trip", "Outdoors", "In the kitchen"]
+    de:
+      prompt: "Wo fühlst du dich am meisten wie „wir“?"
+      options: ["Zu Hause", "Auf Reisen", "Draußen", "In der Küche"]
+  - key: us_surprise_type
+    kind: pick_one
+    depth: 1
+    en:
+      prompt: "What surprise would you love from me?"
+      options: ["A note", "A day out", "A cooked meal", "A little gift"]
+    de:
+      prompt: "Welche Überraschung von mir würde dich freuen?"
+      options: ["Ein Zettel", "Ein Ausflug", "Ein gekochtes Essen", "Ein kleines Geschenk"]
+  - key: us_alone_time
+    kind: pick_one
+    depth: 2
+    en:
+      prompt: "What does a good balance of time together and apart look like?"
+      options: ["Mostly together", "Half and half", "Mostly apart", "It changes"]
+    de:
+      prompt: "Wie sieht für dich das gute Verhältnis von Zeit zu zweit und allein aus?"
+      options: ["Meistens zusammen", "Halb und halb", "Meistens getrennt", "Es ändert sich"]
+  - key: us_describe_guess
+    kind: guess
+    depth: 2
+    en:
+      prompt: "Which word would {partner} use for us?"
+      options: ["Best friends", "Partners in crime", "A team", "Home"]
+    de:
+      prompt: "Welches Wort würde {partner} für uns benutzen?"
+      options: ["Beste Freunde", "Komplizen", "Ein Team", "Zuhause"]
+  - key: us_best_trait_guess
+    kind: guess
+    depth: 2
+    en:
+      prompt: "Which of my traits does {partner} like most?"
+      options: ["My humour", "My calm", "My energy", "My care"]
+    de:
+      prompt: "Welche meiner Eigenschaften mag {partner} am meisten?"
+      options: ["Meinen Humor", "Meine Ruhe", "Meine Energie", "Meine Fürsorge"]
+  - key: us_love_language_guess
+    kind: guess
+    depth: 2
+    en:
+      prompt: "How does {partner} show love the most?"
+      options: ["Words", "Touch", "Acts", "Gifts"]
+    de:
+      prompt: "Wie zeigt {partner} am meisten Liebe?"
+      options: ["Mit Worten", "Mit Nähe", "Mit Taten", "Mit Geschenken"]
+  - key: us_funniest_guess
+    kind: guess
+    depth: 1
+    en:
+      prompt: "Who does {partner} think is the funnier one of us?"
+      options: ["Me", "Themselves", "Both", "It depends on the day"]
+    de:
+      prompt: "Wen von uns findet {partner} lustiger?"
+      options: ["Mich", "Sie oder er selbst", "Beide", "Kommt auf den Tag an"]
+  - key: us_better_cook
+    kind: guess
+    depth: 1
+    en:
+      prompt: "Who does {partner} think is the better cook?"
+      options: ["Me", "Themselves", "Equal", "We order out"]
+    de:
+      prompt: "Wer kocht laut {partner} besser?"
+      options: ["Ich", "Sie oder er selbst", "Gleich gut", "Wir bestellen"]
+  - key: us_planner_guess
+    kind: guess
+    depth: 1
+    en:
+      prompt: "Who does {partner} think plans more?"
+      options: ["Me", "Themselves", "Equal", "Neither"]
+    de:
+      prompt: "Wer plant laut {partner} mehr?"
+      options: ["Ich", "Sie oder er selbst", "Beide gleich", "Keiner"]
+  - key: us_cuddle_guess
+    kind: guess
+    depth: 1
+    en:
+      prompt: "When does {partner} want a cuddle most?"
+      options: ["Morning", "Evening", "After a hard day", "Anytime"]
+    de:
+      prompt: "Wann möchte {partner} am meisten kuscheln?"
+      options: ["Morgens", "Abends", "Nach einem harten Tag", "Jederzeit"]
+  - key: us_proud_guess
+    kind: guess
+    depth: 2
+    en:
+      prompt: "What is {partner} proudest of in us?"
+      options: ["How we talk", "How we laugh", "How we cope", "How we grow"]
+    de:
+      prompt: "Worauf ist {partner} bei uns am meisten stolz?"
+      options: ["Wie wir reden", "Wie wir lachen", "Wie wir Dinge meistern", "Wie wir wachsen"]
+  - key: us_next_guess
+    kind: guess
+    depth: 1
+    en:
+      prompt: "What would {partner} like us to do this weekend?"
+      options: ["Relax at home", "Explore", "See friends", "Try something new"]
+    de:
+      prompt: "Was würde {partner} dieses Wochenende gern mit uns unternehmen?"
+      options: ["Zu Hause entspannen", "Etwas entdecken", "Freunde treffen", "Etwas Neues ausprobieren"]
+  - key: us_trust_guess
+    kind: guess
+    depth: 3
+    en:
+      prompt: "What helps {partner} trust most?"
+      options: ["Honesty", "Consistency", "Listening", "Showing up"]
+    de:
+      prompt: "Was hilft {partner}, am meisten zu vertrauen?"
+      options: ["Ehrlichkeit", "Verlässlichkeit", "Zuhören", "Da sein"]
+  - key: us_surprise_guess
+    kind: guess
+    depth: 1
+    en:
+      prompt: "What surprise would {partner} love?"
+      options: ["A weekend away", "A cooked dinner", "A love note", "Tickets"]
+    de:
+      prompt: "Welche Überraschung würde {partner} lieben?"
+      options: ["Ein Wochenende weg", "Ein gekochtes Essen", "Ein Liebesbrief", "Tickets"]
+  - key: us_inside_joke_yes
+    kind: yes_no
+    depth: 1
+    en:
+      prompt: "Do we have an inside joke that still makes you smile?"
+    de:
+      prompt: "Haben wir einen Insider-Witz, der dich immer noch zum Lächeln bringt?"
+  - key: us_feel_safe
+    kind: yes_no
+    depth: 2
+    en:
+      prompt: "Do you feel safe being yourself with me?"
+    de:
+      prompt: "Fühlst du dich bei mir sicher, ganz du selbst zu sein?"
+  - key: us_laugh_daily
+    kind: yes_no
+    depth: 1
+    en:
+      prompt: "Did we laugh together this week?"
+    de:
+      prompt: "Haben wir diese Woche zusammen gelacht?"
+  - key: us_enough_time
+    kind: yes_no
+    depth: 2
+    en:
+      prompt: "Do we have enough time for just the two of us?"
+    de:
+      prompt: "Haben wir genug Zeit nur für uns zwei?"
+  - key: us_talk_easily
+    kind: yes_no
+    depth: 2
+    en:
+      prompt: "Is it easy for you to tell me what you need?"
+    de:
+      prompt: "Fällt es dir leicht, mir zu sagen, was du brauchst?"
+  - key: us_miss_you
+    kind: yes_no
+    depth: 1
+    en:
+      prompt: "Do you sometimes miss me even when I am nearby?"
+    de:
+      prompt: "Vermisst du mich manchmal, auch wenn ich in der Nähe bin?"
+  - key: us_still_surprise
+    kind: yes_no
+    depth: 2
+    en:
+      prompt: "Do I still surprise you in a good way?"
+    de:
+      prompt: "Überrasche ich dich immer noch auf schöne Weise?"
+  - key: us_team
+    kind: yes_no
+    depth: 2
+    en:
+      prompt: "Do we feel like a team when things get busy?"
+    de:
+      prompt: "Fühlen wir uns wie ein Team, wenn viel los ist?"
+  - key: us_say_thanks
+    kind: yes_no
+    depth: 1
+    en:
+      prompt: "Do we say thank you enough to each other?"
+    de:
+      prompt: "Sagen wir uns oft genug Danke?"
+  - key: us_proud_yes
+    kind: yes_no
+    depth: 2
+    en:
+      prompt: "Are you proud of how we handled something hard?"
+    de:
+      prompt: "Bist du stolz darauf, wie wir etwas Schwieriges gemeistert haben?"
+  - key: us_best_moment
+    kind: write
+    depth: 1
+    en:
+      prompt: "What was the best moment for us this month?"
+    de:
+      prompt: "Was war diesen Monat der schönste Moment für uns?"
+  - key: us_what_i_do
+    kind: write
+    depth: 2
+    en:
+      prompt: "What is one thing I do that makes your day easier?"
+    de:
+      prompt: "Was tue ich, das deinen Tag leichter macht?"
+  - key: us_grew_together
+    kind: write
+    depth: 3
+    en:
+      prompt: "How have we grown together since we started?"
+    de:
+      prompt: "Wie sind wir seit unserem Anfang gemeinsam gewachsen?"
+  - key: us_never_change
+    kind: write
+    depth: 2
+    en:
+      prompt: "What is something about us you hope never changes?"
+    de:
+      prompt: "Was soll bei uns nie anders werden?"
+  - key: us_new_for_us
+    kind: write
+    depth: 2
+    en:
+      prompt: "What is one new thing we could do to feel closer?"
+    de:
+      prompt: "Was könnten wir Neues tun, um uns näher zu sein?"
+  - key: us_hard_time
+    kind: write
+    depth: 3
+    en:
+      prompt: "What got us through our hardest time so far?"
+    de:
+      prompt: "Was hat uns durch unsere schwerste Zeit getragen?"
+  - key: us_describe_in_three
+    kind: write
+    depth: 2
+    en:
+      prompt: "Describe us in three words."
+    de:
+      prompt: "Beschreib uns in drei Wörtern."
+  - key: us_best_memory
+    kind: write
+    depth: 1
+    en:
+      prompt: "What is your favourite memory of just the two of us?"
+    de:
+      prompt: "Was ist deine schönste Erinnerung an nur uns zwei?"
+  - key: us_thank_you_note
+    kind: write
+    depth: 2
+    en:
+      prompt: "What would you thank me for today?"
+    de:
+      prompt: "Wofür würdest du mir heute danken?"
+  - key: us_wish_more
+    kind: write
+    depth: 3
+    en:
+      prompt: "What would you like more of between us?"
+    de:
+      prompt: "Was wünschst du dir mehr zwischen uns?"
+  - key: us_cute_habit
+    kind: write
+    depth: 1
+    en:
+      prompt: "What is a cute habit of ours?"
+    de:
+      prompt: "Was ist eine süße Gewohnheit von uns?"
+  - key: us_looking_forward
+    kind: write
+    depth: 1
+    en:
+      prompt: "What are you looking forward to with me?"
+    de:
+      prompt: "Worauf freust du dich mit mir?"
+  - key: us_fun_idea
+    kind: write
+    depth: 1
+    en:
+      prompt: "Which silly idea would you love to try together?"
+    de:
+      prompt: "Welche alberne Idee würdest du gern mit mir ausprobieren?"
+  - key: us_complete_sentence
+    kind: write
+    depth: 2
+    en:
+      prompt: "Complete the sentence: I feel most loved when…"
+    de:
+      prompt: "Vervollständige: Ich fühle mich am meisten geliebt, wenn …"
+  - key: us_complete_sentence_two
+    kind: write
+    depth: 2
+    en:
+      prompt: "Complete the sentence: Together we are best at…"
+    de:
+      prompt: "Vervollständige: Gemeinsam sind wir am besten darin, …"
+  - key: us_message_future
+    kind: write
+    depth: 3
+    en:
+      prompt: "What would you like to tell us in ten years?"
+    de:
+      prompt: "Was möchtest du uns in zehn Jahren sagen?"
+  - key: us_favourite_word
+    kind: write
+    depth: 1
+    en:
+      prompt: "Which word of mine makes you smile?"
+    de:
+      prompt: "Welches Wort von mir bringt dich zum Lächeln?"
+  - key: us_comfort_how
+    kind: write
+    depth: 2
+    en:
+      prompt: "How do you like me to comfort you?"
+    de:
+      prompt: "Wie soll ich dich am liebsten trösten?"
+  - key: us_adventure_yes
+    kind: yes_no
+    depth: 1
+    en:
+      prompt: "Would you say yes to a surprise day planned by me?"
+    de:
+      prompt: "Würdest du zu einem Überraschungstag von mir Ja sagen?"
+  - key: us_alone_together
+    kind: yes_no
+    depth: 1
+    en:
+      prompt: "Can we be quiet together and feel good?"
+    de:
+      prompt: "Können wir zusammen still sein und uns dabei wohlfühlen?"
+  - key: us_apologise
+    kind: yes_no
+    depth: 2
+    en:
+      prompt: "Do we say sorry well when it matters?"
+    de:
+      prompt: "Entschuldigen wir uns gut, wenn es darauf ankommt?"

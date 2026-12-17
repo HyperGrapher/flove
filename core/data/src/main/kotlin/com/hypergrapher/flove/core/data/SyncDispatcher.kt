@@ -1,5 +1,6 @@
 package com.hypergrapher.flove.core.data
 
+import com.hypergrapher.flove.core.common.FloveLog
 import com.hypergrapher.flove.core.network.RealtimeSignal
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -30,10 +31,12 @@ class SyncDispatcher
         override suspend fun dispatch(signal: RealtimeSignal) {
             when (signal) {
                 RealtimeSignal.CoupleChanged -> {
+                    FloveLog.d("sync", "couple changed")
                     couples.refresh()
                 }
 
                 is RealtimeSignal.FeedEventInserted -> {
+                    FloveLog.d("sync", "event ${signal.type ?: "unknown"}")
                     currentCoupleId()?.let { coupleId ->
                         feed.refreshLatest(coupleId)
                         signal.type?.let { actions[it] }?.refresh(coupleId)
@@ -44,6 +47,7 @@ class SyncDispatcher
 
         /** After (re)connecting, events may have been missed: refetch the basics once. */
         override suspend fun catchUp() {
+            FloveLog.d("sync", "catch up")
             couples.refresh()
             currentCoupleId()?.let { feed.refreshLatest(it) }
         }

@@ -5,6 +5,7 @@ plugins {
 
 dependencies {
     implementation(project(":core:data"))
+    implementation(project(":core:premium"))
     implementation(libs.androidx.compose.material3)
     testImplementation(libs.robolectric)
     testImplementation(libs.androidx.test.core)

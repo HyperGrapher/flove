@@ -1,0 +1,385 @@
+category: deep-talks
+premium: true
+questions:
+  - key: dt_core_value
+    kind: pick_one
+    depth: 3
+    en:
+      prompt: "Which value guides you the most?"
+      options: ["Honesty", "Freedom", "Loyalty", "Kindness"]
+    de:
+      prompt: "Welcher Wert leitet dich am meisten?"
+      options: ["Ehrlichkeit", "Freiheit", "Treue", "Güte"]
+  - key: dt_success_means
+    kind: pick_one
+    depth: 3
+    en:
+      prompt: "What does a successful life mean to you?"
+      options: ["Loving relationships", "Meaningful work", "Inner peace", "New experiences"]
+    de:
+      prompt: "Was bedeutet für dich ein gelungenes Leben?"
+      options: ["Liebevolle Beziehungen", "Sinnvolle Arbeit", "Innerer Frieden", "Neue Erfahrungen"]
+  - key: dt_cope_stress
+    kind: pick_one
+    depth: 2
+    en:
+      prompt: "When life gets heavy, what do you reach for first?"
+      options: ["Talking", "Movement", "Solitude", "Distraction"]
+    de:
+      prompt: "Wonach greifst du zuerst, wenn das Leben schwer wird?"
+      options: ["Reden", "Bewegung", "Alleinsein", "Ablenkung"]
+  - key: dt_changed_view
+    kind: pick_one
+    depth: 3
+    en:
+      prompt: "What has changed your outlook the most?"
+      options: ["A person", "A trip", "A loss", "A book or film"]
+    de:
+      prompt: "Was hat deine Sicht auf die Dinge am meisten verändert?"
+      options: ["Ein Mensch", "Eine Reise", "Ein Verlust", "Ein Buch oder Film"]
+  - key: dt_trust_build
+    kind: pick_one
+    depth: 3
+    en:
+      prompt: "What builds trust fastest for you?"
+      options: ["Honesty", "Reliability", "Vulnerability", "Time"]
+    de:
+      prompt: "Was baut bei dir am schnellsten Vertrauen auf?"
+      options: ["Ehrlichkeit", "Verlässlichkeit", "Offenheit", "Zeit"]
+  - key: dt_fear_type
+    kind: pick_one
+    depth: 3
+    en:
+      prompt: "Which kind of fear is the hardest for you?"
+      options: ["Failure", "Loss", "Being alone", "Change"]
+    de:
+      prompt: "Welche Art Angst fällt dir am schwersten?"
+      options: ["Scheitern", "Verlust", "Alleinsein", "Veränderung"]
+  - key: dt_forgive
+    kind: pick_one
+    depth: 3
+    en:
+      prompt: "What helps you forgive?"
+      options: ["An apology", "Time", "Understanding", "A hug"]
+    de:
+      prompt: "Was hilft dir beim Verzeihen?"
+      options: ["Eine Entschuldigung", "Zeit", "Verständnis", "Eine Umarmung"]
+  - key: dt_feel_alive
+    kind: pick_one
+    depth: 2
+    en:
+      prompt: "When do you feel most alive?"
+      options: ["In nature", "With people", "Creating", "Moving"]
+    de:
+      prompt: "Wann fühlst du dich am lebendigsten?"
+      options: ["In der Natur", "Unter Menschen", "Beim Erschaffen", "In Bewegung"]
+  - key: dt_proud_moment
+    kind: write
+    depth: 3
+    en:
+      prompt: "What are you proud of that nobody knows about?"
+    de:
+      prompt: "Worauf bist du stolz, ohne dass es jemand weiß?"
+  - key: dt_belief_changed
+    kind: write
+    depth: 3
+    en:
+      prompt: "What did you once believe strongly that you now see differently?"
+    de:
+      prompt: "Woran hast du früher fest geglaubt, was du heute anders siehst?"
+  - key: dt_inner_voice
+    kind: write
+    depth: 3
+    en:
+      prompt: "What does your inner voice say on a hard day?"
+    de:
+      prompt: "Was sagt deine innere Stimme an einem schweren Tag?"
+  - key: dt_best_version
+    kind: write
+    depth: 3
+    en:
+      prompt: "What would the best version of you do differently?"
+    de:
+      prompt: "Was würde die beste Version von dir anders machen?"
+  - key: dt_unsaid
+    kind: write
+    depth: 3
+    en:
+      prompt: "What have you wanted to tell me but never found the moment?"
+    de:
+      prompt: "Was wolltest du mir schon immer sagen, hast aber nie den Moment gefunden?"
+  - key: dt_childhood_wound
+    kind: write
+    depth: 3
+    en:
+      prompt: "What did your childhood teach you about love?"
+    de:
+      prompt: "Was hat dir deine Kindheit über Liebe beigebracht?"
+  - key: dt_safe_place
+    kind: write
+    depth: 2
+    en:
+      prompt: "Where do you feel the safest, and why?"
+    de:
+      prompt: "Wo fühlst du dich am sichersten, und warum?"
+  - key: dt_turning_point
+    kind: write
+    depth: 3
+    en:
+      prompt: "What was a turning point in your life?"
+    de:
+      prompt: "Was war ein Wendepunkt in deinem Leben?"
+  - key: dt_need_hear
+    kind: write
+    depth: 3
+    en:
+      prompt: "What do you need to hear more often?"
+    de:
+      prompt: "Was musst du öfter hören?"
+  - key: dt_letting_go
+    kind: write
+    depth: 3
+    en:
+      prompt: "What are you ready to let go of?"
+    de:
+      prompt: "Was bist du bereit loszulassen?"
+  - key: dt_courage_story
+    kind: write
+    depth: 3
+    en:
+      prompt: "When were you braver than you thought you could be?"
+    de:
+      prompt: "Wann warst du mutiger, als du es für möglich gehalten hättest?"
+  - key: dt_perfect_support
+    kind: write
+    depth: 3
+    en:
+      prompt: "What does perfect support from me look like?"
+    de:
+      prompt: "Wie sieht perfekte Unterstützung von mir aus?"
+  - key: dt_regret_lesson
+    kind: write
+    depth: 3
+    en:
+      prompt: "What is a mistake you learned the most from?"
+    de:
+      prompt: "Aus welchem Fehler hast du am meisten gelernt?"
+  - key: dt_meaning
+    kind: write
+    depth: 3
+    en:
+      prompt: "What gives your life meaning?"
+    de:
+      prompt: "Was gibt deinem Leben Sinn?"
+  - key: dt_lonely
+    kind: write
+    depth: 3
+    en:
+      prompt: "When did you last feel lonely, even around people?"
+    de:
+      prompt: "Wann hast du dich zuletzt einsam gefühlt, selbst unter Menschen?"
+  - key: dt_truth_hard
+    kind: write
+    depth: 3
+    en:
+      prompt: "What is a truth about yourself that was hard to accept?"
+    de:
+      prompt: "Welche Wahrheit über dich fiel dir schwer anzunehmen?"
+  - key: dt_be_known
+    kind: write
+    depth: 3
+    en:
+      prompt: "What part of you do you wish more people understood?"
+    de:
+      prompt: "Welchen Teil von dir sollten mehr Menschen verstehen?"
+  - key: dt_one_question
+    kind: write
+    depth: 3
+    en:
+      prompt: "What question would you love to be asked more often?"
+    de:
+      prompt: "Welche Frage würdest du gern öfter gestellt bekommen?"
+  - key: dt_lesson_parent
+    kind: write
+    depth: 3
+    en:
+      prompt: "What is a lesson from a parent that you carry?"
+    de:
+      prompt: "Welche Lehre eines Elternteils trägst du in dir?"
+  - key: dt_peace
+    kind: write
+    depth: 2
+    en:
+      prompt: "What brings you peace when your mind is busy?"
+    de:
+      prompt: "Was bringt dir Ruhe, wenn dein Kopf voll ist?"
+  - key: dt_kind_self
+    kind: write
+    depth: 3
+    en:
+      prompt: "How could you be kinder to yourself?"
+    de:
+      prompt: "Wie könntest du freundlicher zu dir selbst sein?"
+  - key: dt_hope
+    kind: write
+    depth: 3
+    en:
+      prompt: "What gives you hope right now?"
+    de:
+      prompt: "Was gibt dir gerade Hoffnung?"
+  - key: dt_mind_guess
+    kind: guess
+    depth: 3
+    en:
+      prompt: "What does {partner} think about when they cannot sleep?"
+      options: ["Tomorrow", "The past", "Us", "Nothing special"]
+    de:
+      prompt: "Woran denkt {partner}, wenn sie oder er nicht schlafen kann?"
+      options: ["An morgen", "An die Vergangenheit", "An uns", "An nichts Besonderes"]
+  - key: dt_value_guess
+    kind: guess
+    depth: 3
+    en:
+      prompt: "Which value does {partner} live by most?"
+      options: ["Honesty", "Freedom", "Loyalty", "Kindness"]
+    de:
+      prompt: "Nach welchem Wert lebt {partner} am meisten?"
+      options: ["Ehrlichkeit", "Freiheit", "Treue", "Güte"]
+  - key: dt_fear_guess
+    kind: guess
+    depth: 3
+    en:
+      prompt: "What is {partner} most afraid of losing?"
+      options: ["Time", "Health", "A person", "Freedom"]
+    de:
+      prompt: "Was fürchtet {partner} am meisten zu verlieren?"
+      options: ["Zeit", "Gesundheit", "Einen Menschen", "Freiheit"]
+  - key: dt_cope_guess
+    kind: guess
+    depth: 2
+    en:
+      prompt: "How does {partner} cope with a hard day?"
+      options: ["Talks", "Walks", "Sleeps", "Works"]
+    de:
+      prompt: "Wie geht {partner} mit einem schweren Tag um?"
+      options: ["Redet", "Geht spazieren", "Schläft", "Arbeitet"]
+  - key: dt_joy_guess
+    kind: guess
+    depth: 2
+    en:
+      prompt: "What gives {partner} the deepest joy?"
+      options: ["People", "Nature", "Creating", "Learning"]
+    de:
+      prompt: "Was bereitet {partner} die tiefste Freude?"
+      options: ["Menschen", "Natur", "Etwas erschaffen", "Lernen"]
+  - key: dt_need_guess
+    kind: guess
+    depth: 3
+    en:
+      prompt: "What does {partner} need most from me when stressed?"
+      options: ["Listening", "Space", "Humour", "Closeness"]
+    de:
+      prompt: "Was braucht {partner} von mir am meisten, wenn sie oder er gestresst ist?"
+      options: ["Zuhören", "Raum", "Humor", "Nähe"]
+  - key: dt_proud_guess
+    kind: guess
+    depth: 3
+    en:
+      prompt: "What is {partner} proudest of in their life?"
+      options: ["A job", "A choice", "A person", "A skill"]
+    de:
+      prompt: "Worauf ist {partner} im Leben am meisten stolz?"
+      options: ["Eine Arbeit", "Eine Entscheidung", "Einen Menschen", "Eine Fähigkeit"]
+  - key: dt_belief_guess
+    kind: guess
+    depth: 3
+    en:
+      prompt: "What would {partner} say life is mostly about?"
+      options: ["Love", "Growth", "Joy", "Contribution"]
+    de:
+      prompt: "Worum geht es im Leben laut {partner} vor allem?"
+      options: ["Liebe", "Wachstum", "Freude", "Beitrag leisten"]
+  - key: dt_feel_understood
+    kind: yes_no
+    depth: 3
+    en:
+      prompt: "Do you feel truly understood by me?"
+    de:
+      prompt: "Fühlst du dich von mir wirklich verstanden?"
+  - key: dt_cry_easily
+    kind: yes_no
+    depth: 2
+    en:
+      prompt: "Is it easy for you to show strong feelings?"
+    de:
+      prompt: "Fällt es dir leicht, starke Gefühle zu zeigen?"
+  - key: dt_ask_deep
+    kind: yes_no
+    depth: 2
+    en:
+      prompt: "Would you like us to have deeper talks more often?"
+    de:
+      prompt: "Würdest du dir öfter tiefere Gespräche mit mir wünschen?"
+  - key: dt_meaning_work
+    kind: yes_no
+    depth: 3
+    en:
+      prompt: "Does your daily work feel meaningful to you?"
+    de:
+      prompt: "Fühlt sich deine tägliche Arbeit für dich sinnvoll an?"
+  - key: dt_self_trust
+    kind: yes_no
+    depth: 3
+    en:
+      prompt: "Do you trust yourself to make big decisions?"
+    de:
+      prompt: "Vertraust du dir bei großen Entscheidungen?"
+  - key: dt_old_self
+    kind: yes_no
+    depth: 2
+    en:
+      prompt: "Would your younger self be proud of you?"
+    de:
+      prompt: "Wäre dein jüngeres Ich stolz auf dich?"
+  - key: dt_admit_wrong
+    kind: yes_no
+    depth: 2
+    en:
+      prompt: "Is it easy for you to admit when you are wrong?"
+    de:
+      prompt: "Fällt es dir leicht zuzugeben, wenn du falschliegst?"
+  - key: dt_open_book
+    kind: yes_no
+    depth: 3
+    en:
+      prompt: "Are you an open book with me?"
+    de:
+      prompt: "Bist du bei mir ein offenes Buch?"
+  - key: dt_fear_future
+    kind: yes_no
+    depth: 3
+    en:
+      prompt: "Does the future ever worry you?"
+    de:
+      prompt: "Macht dir die Zukunft manchmal Sorgen?"
+  - key: dt_need_alone
+    kind: yes_no
+    depth: 2
+    en:
+      prompt: "Do you need quiet time to recharge after deep talks?"
+    de:
+      prompt: "Brauchst du nach tiefen Gesprächen Ruhe zum Aufladen?"
+  - key: dt_grateful_hardship
+    kind: yes_no
+    depth: 3
+    en:
+      prompt: "Can pain teach us something valuable?"
+    de:
+      prompt: "Kann uns Schmerz etwas Wertvolles lehren?"
+  - key: dt_in_the_moment
+    kind: yes_no
+    depth: 2
+    en:
+      prompt: "Do you live in the moment more than you plan ahead?"
+    de:
+      prompt: "Lebst du eher im Moment, als voraus zu planen?"

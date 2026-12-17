@@ -1,0 +1,402 @@
+category: deep-dreams
+premium: false
+questions:
+  - key: untold_dream
+    kind: write
+    depth: 3
+    en:
+      prompt: "What is a dream you have not told many people about?"
+    de:
+      prompt: "Von welchem Traum hast du bisher nur wenigen erzählt?"
+  - key: most_grateful
+    kind: write
+    depth: 3
+    en:
+      prompt: "What are you most grateful for about us?"
+    de:
+      prompt: "Wofür bist du bei uns am dankbarsten?"
+  - key: need_more_of
+    kind: write
+    depth: 3
+    en:
+      prompt: "What do you need more of in your life right now?"
+    de:
+      prompt: "Wovon brauchst du gerade mehr in deinem Leben?"
+  - key: worry_to_share
+    kind: write
+    depth: 3
+    en:
+      prompt: "What is a worry you would like to share with me?"
+    de:
+      prompt: "Welche Sorge möchtest du gern mit mir teilen?"
+  - key: perfect_ordinary_day
+    kind: write
+    depth: 3
+    en:
+      prompt: "Describe an ordinary, perfect day for us in ten years."
+    de:
+      prompt: "Beschreib einen ganz normalen, perfekten Tag für uns in zehn Jahren."
+  - key: dream_trip
+    kind: pick_one
+    depth: 1
+    en:
+      prompt: "If we could pack a bag tonight, where would we go?"
+      options: ["The beach", "The mountains", "A big city", "Somewhere new"]
+    de:
+      prompt: "Wenn wir heute Abend die Tasche packen könnten, wohin ginge die Reise?"
+      options: ["Ans Meer", "In die Berge", "In eine Großstadt", "Irgendwohin, wo wir noch nie waren"]
+  - key: dream_trip_guess
+    kind: guess
+    depth: 2
+    en:
+      prompt: "Where would {partner} love to wake up tomorrow?"
+      options: ["By the sea", "In a cabin", "In a new city", "At home"]
+    de:
+      prompt: "Wo würde {partner} morgen am liebsten aufwachen?"
+      options: ["Am Meer", "In einer Hütte", "In einer neuen Stadt", "Zu Hause"]
+  - key: dream_job_guess
+    kind: guess
+    depth: 2
+    en:
+      prompt: "What kind of work would {partner} do if nothing held them back?"
+      options: ["Something creative", "Helping people", "Running their own thing", "Working outdoors"]
+    de:
+      prompt: "Welche Arbeit würde {partner} machen, wenn nichts im Weg stünde?"
+      options: ["Etwas Kreatives", "Menschen helfen", "Etwas Eigenes aufbauen", "Draußen arbeiten"]
+  - key: dream_skill_guess
+    kind: guess
+    depth: 1
+    en:
+      prompt: "Which skill would {partner} love to master?"
+      options: ["An instrument", "A language", "Cooking", "A sport"]
+    de:
+      prompt: "Welche Fähigkeit würde {partner} gern meistern?"
+      options: ["Ein Instrument", "Eine Sprache", "Kochen", "Einen Sport"]
+  - key: dream_home_guess
+    kind: guess
+    depth: 2
+    en:
+      prompt: "What would {partner}'s dream home feel like?"
+      options: ["Cozy and warm", "Bright and open", "Quiet and green", "Lively and central"]
+    de:
+      prompt: "Wie würde sich {partner}s Traumzuhause anfühlen?"
+      options: ["Gemütlich und warm", "Hell und offen", "Ruhig und grün", "Lebendig und zentral"]
+  - key: dream_life_guess
+    kind: guess
+    depth: 3
+    en:
+      prompt: "What matters most to {partner} for a happy life?"
+      options: ["Love", "Freedom", "Meaningful work", "Peace of mind"]
+    de:
+      prompt: "Was ist {partner} für ein glückliches Leben am wichtigsten?"
+      options: ["Liebe", "Freiheit", "Sinnvolle Arbeit", "Innere Ruhe"]
+  - key: dream_day_guess
+    kind: guess
+    depth: 1
+    en:
+      prompt: "What would {partner}'s dream day off look like?"
+      options: ["A slow day at home", "An adventure", "Time with friends", "Time with me"]
+    de:
+      prompt: "Wie sähe {partner}s freier Traumtag aus?"
+      options: ["Ein ruhiger Tag zu Hause", "Ein Abenteuer", "Zeit mit Freunden", "Zeit mit mir"]
+  - key: dream_pet_guess
+    kind: guess
+    depth: 1
+    en:
+      prompt: "Which animal would {partner} love to meet in the wild?"
+      options: ["A whale", "An elephant", "A fox", "A bird of paradise"]
+    de:
+      prompt: "Welchem Tier würde {partner} gern in freier Natur begegnen?"
+      options: ["Einem Wal", "Einem Elefanten", "Einem Fuchs", "Einem Paradiesvogel"]
+  - key: dream_landscape
+    kind: pick_one
+    depth: 1
+    en:
+      prompt: "Which landscape would you want to see together?"
+      options: ["Northern lights", "A desert", "A tropical island", "An old forest"]
+    de:
+      prompt: "Welche Landschaft würdest du gern mit mir sehen?"
+      options: ["Nordlichter", "Eine Wüste", "Eine Tropeninsel", "Einen alten Wald"]
+  - key: dream_celebrate
+    kind: pick_one
+    depth: 1
+    en:
+      prompt: "How would you celebrate a big win?"
+      options: ["A trip", "A party", "A quiet dinner", "A gift for us"]
+    de:
+      prompt: "Wie würdest du einen großen Erfolg feiern?"
+      options: ["Mit einer Reise", "Mit einer Party", "Mit einem ruhigen Essen", "Mit einem Geschenk für uns"]
+  - key: dream_time_machine
+    kind: pick_one
+    depth: 2
+    en:
+      prompt: "If you could visit one time, which would it be?"
+      options: ["The past", "The future", "The day we met", "Right now, but slower"]
+    de:
+      prompt: "In welche Zeit würdest du reisen, wenn du könntest?"
+      options: ["In die Vergangenheit", "In die Zukunft", "An den Tag, an dem wir uns trafen", "Ins Jetzt, nur langsamer"]
+  - key: dream_wish_pick
+    kind: pick_one
+    depth: 2
+    en:
+      prompt: "If you had one free year, what would you do with it?"
+      options: ["Travel", "Learn something", "Build something", "Rest"]
+    de:
+      prompt: "Was würdest du mit einem freien Jahr anfangen?"
+      options: ["Reisen", "Etwas lernen", "Etwas aufbauen", "Mich ausruhen"]
+  - key: dream_collab
+    kind: pick_one
+    depth: 2
+    en:
+      prompt: "Which project would you love to do together?"
+      options: ["Renovate a place", "Write a story", "Plant a garden", "Start a small business"]
+    de:
+      prompt: "Welches Projekt würdest du gern mit mir machen?"
+      options: ["Etwas renovieren", "Eine Geschichte schreiben", "Einen Garten anlegen", "Ein kleines Unternehmen gründen"]
+  - key: dream_reward
+    kind: pick_one
+    depth: 1
+    en:
+      prompt: "What would be your reward after a hard year?"
+      options: ["A holiday", "A new hobby", "Time off", "A big dinner"]
+    de:
+      prompt: "Was wäre deine Belohnung nach einem harten Jahr?"
+      options: ["Ein Urlaub", "Ein neues Hobby", "Freie Zeit", "Ein großes Essen"]
+  - key: dream_legacy
+    kind: pick_one
+    depth: 3
+    en:
+      prompt: "What would you like to be remembered for?"
+      options: ["Kindness", "Creativity", "Courage", "Humour"]
+    de:
+      prompt: "Wofür möchtest du in Erinnerung bleiben?"
+      options: ["Güte", "Kreativität", "Mut", "Humor"]
+  - key: dream_big_yes
+    kind: yes_no
+    depth: 1
+    en:
+      prompt: "Do you have a dream you have never said out loud?"
+    de:
+      prompt: "Hast du einen Traum, den du noch nie laut ausgesprochen hast?"
+  - key: dream_move
+    kind: yes_no
+    depth: 2
+    en:
+      prompt: "Would you move abroad for a year if we could do it together?"
+    de:
+      prompt: "Würdest du für ein Jahr ins Ausland ziehen, wenn wir es zusammen machen könnten?"
+  - key: dream_change
+    kind: yes_no
+    depth: 2
+    en:
+      prompt: "Is there a big change you secretly wish for?"
+    de:
+      prompt: "Gibt es eine große Veränderung, die du dir heimlich wünschst?"
+  - key: dream_support
+    kind: yes_no
+    depth: 2
+    en:
+      prompt: "Do you feel I support your dreams?"
+    de:
+      prompt: "Hast du das Gefühl, dass ich deine Träume unterstütze?"
+  - key: dream_start_now
+    kind: yes_no
+    depth: 1
+    en:
+      prompt: "Is there something you want to start this month?"
+    de:
+      prompt: "Gibt es etwas, das du diesen Monat anfangen möchtest?"
+  - key: dream_ten_years
+    kind: yes_no
+    depth: 2
+    en:
+      prompt: "Can you imagine us in ten years without difficulty?"
+    de:
+      prompt: "Kannst du uns dir in zehn Jahren ohne Mühe vorstellen?"
+  - key: dream_adventure
+    kind: yes_no
+    depth: 1
+    en:
+      prompt: "Would you do a spontaneous adventure with me this weekend?"
+    de:
+      prompt: "Würdest du dieses Wochenende ein spontanes Abenteuer mit mir machen?"
+  - key: dream_regret
+    kind: yes_no
+    depth: 3
+    en:
+      prompt: "Is there something you would regret never trying?"
+    de:
+      prompt: "Gibt es etwas, das du bereuen würdest, nie versucht zu haben?"
+  - key: dream_fear_dream
+    kind: yes_no
+    depth: 3
+    en:
+      prompt: "Does fear sometimes stop you from chasing a dream?"
+    de:
+      prompt: "Hält dich Angst manchmal davon ab, einem Traum nachzugehen?"
+  - key: dream_bucket_one
+    kind: write
+    depth: 1
+    en:
+      prompt: "What is one thing on your bucket list?"
+    de:
+      prompt: "Was steht ganz oben auf deiner Löffelliste?"
+  - key: dream_dinner_guest
+    kind: write
+    depth: 1
+    en:
+      prompt: "Which person from history would you invite to dinner, and why?"
+    de:
+      prompt: "Welche historische Person würdest du zum Essen einladen, und warum?"
+  - key: dream_child_self
+    kind: write
+    depth: 2
+    en:
+      prompt: "What did you dream of being as a child?"
+    de:
+      prompt: "Was wolltest du als Kind werden?"
+  - key: dream_next_chapter
+    kind: write
+    depth: 2
+    en:
+      prompt: "What would you like the next chapter of your life to be about?"
+    de:
+      prompt: "Worum soll es im nächsten Kapitel deines Lebens gehen?"
+  - key: dream_perfect_week
+    kind: write
+    depth: 2
+    en:
+      prompt: "Describe your perfect week without any obligations."
+    de:
+      prompt: "Beschreib deine perfekte Woche ohne jede Verpflichtung."
+  - key: dream_wish_for_us
+    kind: write
+    depth: 2
+    en:
+      prompt: "What is one thing you wish for us this year?"
+    de:
+      prompt: "Was wünschst du dir für uns in diesem Jahr?"
+  - key: dream_learn
+    kind: write
+    depth: 1
+    en:
+      prompt: "What would you love to learn if time and money did not matter?"
+    de:
+      prompt: "Was würdest du gern lernen, wenn Zeit und Geld keine Rolle spielten?"
+  - key: dream_home_detail
+    kind: write
+    depth: 2
+    en:
+      prompt: "What is one detail your dream home must have?"
+    de:
+      prompt: "Welches Detail muss dein Traumzuhause unbedingt haben?"
+  - key: dream_unspoken
+    kind: write
+    depth: 3
+    en:
+      prompt: "What is something you want that you find hard to ask for?"
+    de:
+      prompt: "Was wünschst du dir, fällt dir aber schwer zu sagen?"
+  - key: dream_courage
+    kind: write
+    depth: 3
+    en:
+      prompt: "What would you try if you knew you could not fail?"
+    de:
+      prompt: "Was würdest du versuchen, wenn du wüsstest, dass du nicht scheitern kannst?"
+  - key: dream_world_change
+    kind: write
+    depth: 3
+    en:
+      prompt: "If you could change one thing in the world, what would it be?"
+    de:
+      prompt: "Wenn du eine Sache auf der Welt ändern könntest, welche wäre es?"
+  - key: dream_proud_future
+    kind: write
+    depth: 3
+    en:
+      prompt: "What do you hope to be proud of in five years?"
+    de:
+      prompt: "Worauf hoffst du in fünf Jahren stolz zu sein?"
+  - key: dream_together_place
+    kind: write
+    depth: 2
+    en:
+      prompt: "Where do you see us spending quiet Sundays one day?"
+    de:
+      prompt: "Wo siehst du uns eines Tages ruhige Sonntage verbringen?"
+  - key: dream_small_dream
+    kind: write
+    depth: 1
+    en:
+      prompt: "What is a small dream you could make real this month?"
+    de:
+      prompt: "Welchen kleinen Traum könntest du diesen Monat wahr machen?"
+  - key: dream_lottery
+    kind: write
+    depth: 1
+    en:
+      prompt: "If a surprise gift gave us a free month together, what would we do?"
+    de:
+      prompt: "Wenn wir einen freien Monat geschenkt bekämen, was würden wir zusammen machen?"
+  - key: dream_for_you_wish
+    kind: write
+    depth: 3
+    en:
+      prompt: "What is a dream of mine that you would love to help come true?"
+    de:
+      prompt: "Welchen meiner Träume würdest du gern wahr werden lassen helfen?"
+  - key: dream_adventure_type
+    kind: guess
+    depth: 1
+    en:
+      prompt: "What kind of adventure would {partner} sign up for?"
+      options: ["Mountain trek", "Road trip", "Sailing", "City exploring"]
+    de:
+      prompt: "Bei welchem Abenteuer würde {partner} mitmachen?"
+      options: ["Bergtour", "Roadtrip", "Segeln", "Stadtentdeckung"]
+  - key: dream_music_guess
+    kind: guess
+    depth: 1
+    en:
+      prompt: "What would {partner} love to see live?"
+      options: ["A big concert", "A tiny gig", "A musical", "A festival"]
+    de:
+      prompt: "Was würde {partner} gern live erleben?"
+      options: ["Ein großes Konzert", "Ein kleines Konzert", "Ein Musical", "Ein Festival"]
+  - key: dream_garden_guess
+    kind: guess
+    depth: 1
+    en:
+      prompt: "What would {partner} plant in a dream garden?"
+      options: ["Flowers", "Vegetables", "Herbs", "A big tree"]
+    de:
+      prompt: "Was würde {partner} in einen Traumgarten pflanzen?"
+      options: ["Blumen", "Gemüse", "Kräuter", "Einen großen Baum"]
+  - key: dream_goal_guess
+    kind: guess
+    depth: 2
+    en:
+      prompt: "Which goal is {partner} working toward right now?"
+      options: ["A skill", "A habit", "A move", "A project"]
+    de:
+      prompt: "Auf welches Ziel arbeitet {partner} gerade hin?"
+      options: ["Eine Fähigkeit", "Eine Gewohnheit", "Einen Umzug", "Ein Projekt"]
+  - key: dream_stage_guess
+    kind: guess
+    depth: 2
+    en:
+      prompt: "Where would {partner} like to be in five years?"
+      options: ["Same place, better", "A new place", "Abroad", "Close to family"]
+    de:
+      prompt: "Wo möchte {partner} in fünf Jahren sein?"
+      options: ["Am selben Ort, nur besser", "An einem neuen Ort", "Im Ausland", "In der Nähe der Familie"]
+  - key: dream_hobby_guess
+    kind: guess
+    depth: 1
+    en:
+      prompt: "Which hobby would {partner} pick up with unlimited time?"
+      options: ["Painting", "Gardening", "Climbing", "Baking"]
+    de:
+      prompt: "Welches Hobby würde {partner} mit unendlich viel Zeit anfangen?"
+      options: ["Malen", "Gärtnern", "Klettern", "Backen"]

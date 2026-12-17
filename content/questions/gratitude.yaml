@@ -1,0 +1,402 @@
+category: gratitude
+premium: false
+questions:
+  - key: gr_today_thanks
+    kind: write
+    depth: 1
+    en:
+      prompt: "What are you grateful for today?"
+    de:
+      prompt: "Wofür bist du heute dankbar?"
+  - key: gr_person_thanks
+    kind: write
+    depth: 1
+    en:
+      prompt: "Who made your week better, and how?"
+    de:
+      prompt: "Wer hat deine Woche besser gemacht, und wie?"
+  - key: gr_small_things
+    kind: write
+    depth: 1
+    en:
+      prompt: "Name three small things you are thankful for right now."
+    de:
+      prompt: "Nenne drei Kleinigkeiten, für die du gerade dankbar bist."
+  - key: gr_for_me
+    kind: write
+    depth: 2
+    en:
+      prompt: "What are you thankful for about me?"
+    de:
+      prompt: "Wofür bist du mir dankbar?"
+  - key: gr_hard_lesson
+    kind: write
+    depth: 3
+    en:
+      prompt: "What hard time are you now grateful for?"
+    de:
+      prompt: "Für welche schwere Zeit bist du heute dankbar?"
+  - key: gr_old_thanks
+    kind: write
+    depth: 2
+    en:
+      prompt: "Who from your past are you thankful for?"
+    de:
+      prompt: "Wem aus deiner Vergangenheit bist du dankbar?"
+  - key: gr_body_thanks
+    kind: write
+    depth: 2
+    en:
+      prompt: "What are you thankful your body lets you do?"
+    de:
+      prompt: "Wofür bist du deinem Körper dankbar?"
+  - key: gr_place_thanks
+    kind: write
+    depth: 1
+    en:
+      prompt: "Which place are you thankful for?"
+    de:
+      prompt: "Für welchen Ort bist du dankbar?"
+  - key: gr_moment_thanks
+    kind: write
+    depth: 1
+    en:
+      prompt: "Which moment today would you like to keep?"
+    de:
+      prompt: "Welchen Moment von heute möchtest du behalten?"
+  - key: gr_gesture
+    kind: write
+    depth: 2
+    en:
+      prompt: "Which kind gesture from someone did you never forget?"
+    de:
+      prompt: "Welche freundliche Geste hast du nie vergessen?"
+  - key: gr_home_thanks
+    kind: write
+    depth: 1
+    en:
+      prompt: "What do you like most about our home?"
+    de:
+      prompt: "Was gefällt dir an unserem Zuhause am meisten?"
+  - key: gr_teacher
+    kind: write
+    depth: 2
+    en:
+      prompt: "Who taught you something that still helps you?"
+    de:
+      prompt: "Wer hat dir etwas beigebracht, das dir noch heute hilft?"
+  - key: gr_unexpected_good
+    kind: write
+    depth: 1
+    en:
+      prompt: "What good thing happened unexpectedly lately?"
+    de:
+      prompt: "Was Gutes ist zuletzt unerwartet passiert?"
+  - key: gr_us_thanks
+    kind: write
+    depth: 2
+    en:
+      prompt: "What are you thankful for about our relationship?"
+    de:
+      prompt: "Wofür bist du in unserer Beziehung dankbar?"
+  - key: gr_future_thanks
+    kind: write
+    depth: 3
+    en:
+      prompt: "What do you hope to be thankful for next year?"
+    de:
+      prompt: "Wofür möchtest du nächstes Jahr dankbar sein?"
+  - key: gr_simple_joy
+    kind: write
+    depth: 1
+    en:
+      prompt: "What simple thing made today better?"
+    de:
+      prompt: "Was Einfaches hat heute den Tag besser gemacht?"
+  - key: gr_support_thanks
+    kind: write
+    depth: 2
+    en:
+      prompt: "Who supports you when things are hard?"
+    de:
+      prompt: "Wer unterstützt dich, wenn es schwer ist?"
+  - key: gr_my_help
+    kind: write
+    depth: 2
+    en:
+      prompt: "When did I help you without you asking?"
+    de:
+      prompt: "Wann habe ich dir geholfen, ohne dass du gefragt hast?"
+  - key: gr_thanks_letter
+    kind: write
+    depth: 2
+    en:
+      prompt: "If you wrote me a thank-you note, what would it say?"
+    de:
+      prompt: "Wenn du mir einen Dankesbrief schreiben würdest, was stünde darin?"
+  - key: gr_nature_thanks
+    kind: write
+    depth: 1
+    en:
+      prompt: "What in nature are you thankful for?"
+    de:
+      prompt: "Wofür in der Natur bist du dankbar?"
+  - key: gr_food_thanks
+    kind: write
+    depth: 1
+    en:
+      prompt: "Which meal are you thankful for?"
+    de:
+      prompt: "Für welches Essen bist du dankbar?"
+  - key: gr_laugh_thanks
+    kind: write
+    depth: 1
+    en:
+      prompt: "Who makes you laugh, and what are you thankful for?"
+    de:
+      prompt: "Wer bringt dich zum Lachen, und wofür bist du dankbar?"
+  - key: gr_quiet_thanks
+    kind: write
+    depth: 2
+    en:
+      prompt: "What quiet moment are you thankful for?"
+    de:
+      prompt: "Für welchen stillen Moment bist du dankbar?"
+  - key: gr_challenge_thanks
+    kind: write
+    depth: 3
+    en:
+      prompt: "What challenge helped you grow?"
+    de:
+      prompt: "Welche Herausforderung hat dich wachsen lassen?"
+  - key: gr_choice_thanks
+    kind: write
+    depth: 3
+    en:
+      prompt: "Which choice are you thankful you made?"
+    de:
+      prompt: "Für welche Entscheidung bist du dankbar?"
+  - key: gr_pick_thanks
+    kind: pick_one
+    depth: 1
+    en:
+      prompt: "What are you most thankful for today?"
+      options: ["Health", "Love", "Friends", "Rest"]
+    de:
+      prompt: "Wofür bist du heute am dankbarsten?"
+      options: ["Gesundheit", "Liebe", "Freunde", "Ruhe"]
+  - key: gr_thanks_how
+    kind: pick_one
+    depth: 1
+    en:
+      prompt: "How do you like to say thank you?"
+      options: ["Words", "A hug", "A gift", "An act"]
+    de:
+      prompt: "Wie sagst du am liebsten Danke?"
+      options: ["Mit Worten", "Mit einer Umarmung", "Mit einem Geschenk", "Mit einer Tat"]
+  - key: gr_thanks_receive
+    kind: pick_one
+    depth: 2
+    en:
+      prompt: "How do you like to be thanked?"
+      options: ["A message", "Face to face", "A small treat", "Doing it back"]
+    de:
+      prompt: "Wie wirst du am liebsten bedankt?"
+      options: ["Mit einer Nachricht", "Persönlich", "Mit einer Kleinigkeit", "Mit einer Gegengeste"]
+  - key: gr_moment_type
+    kind: pick_one
+    depth: 1
+    en:
+      prompt: "Which kind of moment makes you most thankful?"
+      options: ["Quiet ones", "Funny ones", "Adventurous ones", "Tender ones"]
+    de:
+      prompt: "Welche Art von Moment macht dich am dankbarsten?"
+      options: ["Stille", "Lustige", "Abenteuerliche", "Zärtliche"]
+  - key: gr_daily_thanks
+    kind: pick_one
+    depth: 1
+    en:
+      prompt: "When do you notice gratitude most?"
+      options: ["Morning", "Midday", "Evening", "At night"]
+    de:
+      prompt: "Wann spürst du Dankbarkeit am meisten?"
+      options: ["Morgens", "Mittags", "Abends", "Nachts"]
+  - key: gr_thanks_to_me
+    kind: pick_one
+    depth: 2
+    en:
+      prompt: "What do you most appreciate in how I treat you?"
+      options: ["Patience", "Honesty", "Humour", "Care"]
+    de:
+      prompt: "Was schätzt du daran, wie ich dich behandle, am meisten?"
+      options: ["Geduld", "Ehrlichkeit", "Humor", "Fürsorge"]
+  - key: gr_good_times
+    kind: pick_one
+    depth: 1
+    en:
+      prompt: "Which season of life are you most thankful for?"
+      options: ["Childhood", "Student years", "Now", "The future"]
+    de:
+      prompt: "Für welche Lebensphase bist du am dankbarsten?"
+      options: ["Kindheit", "Studienzeit", "Jetzt", "Die Zukunft"]
+  - key: gr_ritual_thanks
+    kind: pick_one
+    depth: 1
+    en:
+      prompt: "How would you like to practise gratitude together?"
+      options: ["A nightly thank-you", "A weekly list", "A shared jar", "A monthly letter"]
+    de:
+      prompt: "Wie möchtest du Dankbarkeit mit mir üben?"
+      options: ["Ein abendliches Danke", "Eine Wochenliste", "Ein gemeinsames Glas", "Ein Monatsbrief"]
+  - key: gr_thanks_guess
+    kind: guess
+    depth: 1
+    en:
+      prompt: "What would {partner} say they are thankful for today?"
+      options: ["Our time", "Their health", "Friends", "A small win"]
+    de:
+      prompt: "Wofür wäre {partner} heute dankbar?"
+      options: ["Unsere Zeit", "Die Gesundheit", "Freunde", "Ein kleiner Erfolg"]
+  - key: gr_thanks_guess_people
+    kind: guess
+    depth: 2
+    en:
+      prompt: "Whom would {partner} thank first?"
+      options: ["Me", "A parent", "A friend", "A teacher"]
+    de:
+      prompt: "Wem würde {partner} zuerst danken?"
+      options: ["Mir", "Einem Elternteil", "Einer Freundin oder einem Freund", "Einer Lehrkraft"]
+  - key: gr_thanks_guess_small
+    kind: guess
+    depth: 1
+    en:
+      prompt: "Which small thing would {partner} say makes a day better?"
+      options: ["Good coffee", "A kind message", "Sunshine", "Music"]
+    de:
+      prompt: "Was Kleines macht für {partner} einen Tag besser?"
+      options: ["Guter Kaffee", "Eine nette Nachricht", "Sonne", "Musik"]
+  - key: gr_thanks_guess_us
+    kind: guess
+    depth: 2
+    en:
+      prompt: "What would {partner} say they are most thankful for in us?"
+      options: ["Our laughter", "Our trust", "Our adventures", "Our calm"]
+    de:
+      prompt: "Wofür wäre {partner} bei uns am dankbarsten?"
+      options: ["Unser Lachen", "Unser Vertrauen", "Unsere Abenteuer", "Unsere Ruhe"]
+  - key: gr_thanks_guess_home
+    kind: guess
+    depth: 1
+    en:
+      prompt: "What does {partner} appreciate most about home?"
+      options: ["The peace", "The people", "The comfort", "The view"]
+    de:
+      prompt: "Was schätzt {partner} an Zuhause am meisten?"
+      options: ["Die Ruhe", "Die Menschen", "Die Gemütlichkeit", "Den Ausblick"]
+  - key: gr_thanks_guess_past
+    kind: guess
+    depth: 2
+    en:
+      prompt: "Which year was {partner} most thankful for?"
+      options: ["Last year", "This year", "Years ago", "Not sure"]
+    de:
+      prompt: "Für welches Jahr war {partner} am dankbarsten?"
+      options: ["Letztes Jahr", "Dieses Jahr", "Vor Jahren", "Weiß nicht"]
+  - key: gr_thank_you_often
+    kind: yes_no
+    depth: 1
+    en:
+      prompt: "Do you say thank you often?"
+    de:
+      prompt: "Sagst du oft Danke?"
+  - key: gr_feel_appreciated
+    kind: yes_no
+    depth: 2
+    en:
+      prompt: "Do you feel appreciated by me?"
+    de:
+      prompt: "Fühlst du dich von mir wertgeschätzt?"
+  - key: gr_notice_good
+    kind: yes_no
+    depth: 1
+    en:
+      prompt: "Do you notice small good things during the day?"
+    de:
+      prompt: "Bemerkst du tagsüber kleine schöne Dinge?"
+  - key: gr_journal
+    kind: yes_no
+    depth: 1
+    en:
+      prompt: "Would you try a gratitude note every evening?"
+    de:
+      prompt: "Würdest du jeden Abend eine Dankbarkeitsnotiz ausprobieren?"
+  - key: gr_thanks_hard
+    kind: yes_no
+    depth: 2
+    en:
+      prompt: "Is it easy for you to accept a compliment?"
+    de:
+      prompt: "Fällt es dir leicht, ein Kompliment anzunehmen?"
+  - key: gr_unseen_thanks
+    kind: yes_no
+    depth: 2
+    en:
+      prompt: "Are there things I do that you rarely say thank you for?"
+    de:
+      prompt: "Gibt es Dinge, für die du mir selten Danke sagst?"
+  - key: gr_enough
+    kind: yes_no
+    depth: 2
+    en:
+      prompt: "Do you feel you have enough right now?"
+    de:
+      prompt: "Hast du das Gefühl, gerade genug zu haben?"
+  - key: gr_letter_yes
+    kind: yes_no
+    depth: 1
+    en:
+      prompt: "Would you like me to write you a thank-you letter?"
+    de:
+      prompt: "Möchtest du, dass ich dir einen Dankesbrief schreibe?"
+  - key: gr_slow_down
+    kind: yes_no
+    depth: 1
+    en:
+      prompt: "Do you pause to enjoy good moments as they happen?"
+    de:
+      prompt: "Hältst du inne, um schöne Momente zu genießen, während sie passieren?"
+  - key: gr_say_it_out
+    kind: yes_no
+    depth: 2
+    en:
+      prompt: "Do you tell people when they matter to you?"
+    de:
+      prompt: "Sagst du Menschen, wenn sie dir wichtig sind?"
+  - key: gr_thanks_two_things
+    kind: write
+    depth: 2
+    en:
+      prompt: "Name two things about me you are thankful for."
+    de:
+      prompt: "Nenne zwei Dinge an mir, für die du dankbar bist."
+  - key: gr_appreciation_note
+    kind: write
+    depth: 1
+    en:
+      prompt: "Write a one-line thank-you for me."
+    de:
+      prompt: "Schreib mir einen Dank in einer Zeile."
+  - key: gr_proud_thanks
+    kind: write
+    depth: 2
+    en:
+      prompt: "What are you proud of and thankful for today?"
+    de:
+      prompt: "Worauf bist du heute stolz und wofür dankbar?"
+  - key: gr_gift_of_time
+    kind: write
+    depth: 2
+    en:
+      prompt: "Who gave you their time when you needed it?"
+    de:
+      prompt: "Wer hat dir seine Zeit geschenkt, als du sie brauchtest?"

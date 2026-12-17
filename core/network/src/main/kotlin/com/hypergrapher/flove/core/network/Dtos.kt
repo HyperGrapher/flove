@@ -234,3 +234,59 @@ internal data class PostedMessageDto(
     val id: String,
     @SerialName("created_at") val createdAt: String,
 )
+
+@Serializable
+internal data class HistoryAnswerDto(
+    val choice: Int? = null,
+    val text: String? = null,
+)
+
+@Serializable
+internal data class HistoryItemDto(
+    @SerialName("item_id") val itemId: String,
+    @SerialName("question_id") val questionId: String,
+    val key: String,
+    val kind: String,
+    val prompt: String,
+    val options: List<String>? = null,
+    val mine: HistoryAnswerDto = HistoryAnswerDto(),
+    val theirs: HistoryAnswerDto = HistoryAnswerDto(),
+)
+
+@Serializable
+internal data class HistoryDayDto(
+    @SerialName("set_id") val setId: String,
+    val day: String,
+    val items: List<HistoryItemDto> = emptyList(),
+) {
+    fun toModel() =
+        com.hypergrapher.flove.core.model.HistoryDay(
+            setId = setId,
+            day = LocalDate.parse(day),
+            items =
+                items.map {
+                    com.hypergrapher.flove.core.model.HistoryItem(
+                        itemId = it.itemId,
+                        questionId = it.questionId,
+                        key = it.key,
+                        kind =
+                            com.hypergrapher.flove.core.model.QuestionKind
+                                .fromWire(it.kind),
+                        prompt = it.prompt,
+                        options = it.options.orEmpty(),
+                        mine =
+                            com.hypergrapher.flove.core.model
+                                .HistoryAnswer(it.mine.choice, it.mine.text),
+                        theirs =
+                            com.hypergrapher.flove.core.model
+                                .HistoryAnswer(it.theirs.choice, it.theirs.text),
+                    )
+                },
+        )
+}
+
+@Serializable
+internal data class TestPremiumDto(
+    val source: String,
+    val changed: Boolean = false,
+)

@@ -1,0 +1,460 @@
+category: kind-debates
+premium: true
+questions:
+  - key: kd_pineapple
+    kind: yes_no
+    depth: 1
+    en:
+      prompt: "Pineapple on pizza is delicious. Agree?"
+    de:
+      prompt: "Ananas auf Pizza ist köstlich. Stimmst du zu?"
+  - key: kd_cereal_milk
+    kind: pick_one
+    depth: 1
+    en:
+      prompt: "Which goes first in the bowl?"
+      options: ["Cereal first", "Milk first", "Both at once", "I skip cereal"]
+    de:
+      prompt: "Was kommt zuerst in die Schüssel?"
+      options: ["Erst Müsli", "Erst Milch", "Beides gleichzeitig", "Ich esse kein Müsli"]
+  - key: kd_toilet_paper
+    kind: pick_one
+    depth: 1
+    en:
+      prompt: "How should the toilet roll hang?"
+      options: ["Over", "Under", "Whatever", "Spare roll on top"]
+    de:
+      prompt: "Wie soll die Toilettenpapierrolle hängen?"
+      options: ["Von vorn", "Von hinten", "Egal", "Ersatzrolle oben drauf"]
+  - key: kd_socks_sandals
+    kind: yes_no
+    depth: 1
+    en:
+      prompt: "Socks with sandals can be a fashion choice. Agree?"
+    de:
+      prompt: "Socken in Sandalen können Mode sein. Stimmst du zu?"
+  - key: kd_book_movie
+    kind: pick_one
+    depth: 1
+    en:
+      prompt: "Which is usually better?"
+      options: ["The book", "The film", "Both equal", "Depends"]
+    de:
+      prompt: "Was ist meistens besser?"
+      options: ["Das Buch", "Der Film", "Beides gleich", "Kommt darauf an"]
+  - key: kd_morning_night
+    kind: pick_one
+    depth: 1
+    en:
+      prompt: "Which is the better time for ideas?"
+      options: ["Morning", "Afternoon", "Evening", "Late night"]
+    de:
+      prompt: "Welche Zeit ist die beste für Ideen?"
+      options: ["Morgen", "Nachmittag", "Abend", "Spät nachts"]
+  - key: kd_text_call
+    kind: pick_one
+    depth: 1
+    en:
+      prompt: "What is the better way to catch up?"
+      options: ["Text", "Call", "Voice note", "Meet in person"]
+    de:
+      prompt: "Was ist die beste Art, auf dem Laufenden zu bleiben?"
+      options: ["Schreiben", "Anrufen", "Sprachnachricht", "Treffen"]
+  - key: kd_beach_mountain
+    kind: pick_one
+    depth: 1
+    en:
+      prompt: "Which holiday is better?"
+      options: ["Beach", "Mountains", "City", "Countryside"]
+    de:
+      prompt: "Welcher Urlaub ist besser?"
+      options: ["Strand", "Berge", "Stadt", "Land"]
+  - key: kd_cats_dogs
+    kind: pick_one
+    depth: 1
+    en:
+      prompt: "Which pet is the best?"
+      options: ["Dogs", "Cats", "Both", "Neither"]
+    de:
+      prompt: "Welches Haustier ist das beste?"
+      options: ["Hunde", "Katzen", "Beide", "Keines"]
+  - key: kd_winter_summer
+    kind: pick_one
+    depth: 1
+    en:
+      prompt: "Which season is truly the best?"
+      options: ["Winter", "Spring", "Summer", "Autumn"]
+    de:
+      prompt: "Welche Jahreszeit ist wirklich die beste?"
+      options: ["Winter", "Frühling", "Sommer", "Herbst"]
+  - key: kd_spoilers
+    kind: yes_no
+    depth: 1
+    en:
+      prompt: "Are spoilers really that bad?"
+    de:
+      prompt: "Sind Spoiler wirklich so schlimm?"
+  - key: kd_dishwasher
+    kind: pick_one
+    depth: 1
+    en:
+      prompt: "How should the dishwasher be loaded?"
+      options: ["Perfectly organised", "Quickly", "I hand wash", "Whatever fits"]
+    de:
+      prompt: "Wie räumt man die Spülmaschine ein?"
+      options: ["Perfekt sortiert", "Schnell", "Ich spüle von Hand", "Was passt"]
+  - key: kd_alarm_snooze
+    kind: yes_no
+    depth: 1
+    en:
+      prompt: "Is snoozing the alarm a human right?"
+    de:
+      prompt: "Ist Schlummern ein Menschenrecht?"
+  - key: kd_split_bill
+    kind: pick_one
+    depth: 1
+    en:
+      prompt: "How would you split a shared dinner treat?"
+      options: ["Take turns", "Split evenly", "Whoever invited pays", "Surprise the other"]
+    de:
+      prompt: "Wie teilen wir ein gemeinsames Essen auf?"
+      options: ["Abwechselnd zahlen", "Gleichmäßig teilen", "Wer einlädt zahlt", "Den anderen überraschen"]
+  - key: kd_hot_cold
+    kind: pick_one
+    depth: 1
+    en:
+      prompt: "Which is better?"
+      options: ["Hot weather", "Cold weather", "Mild weather", "Seasons mixed"]
+    de:
+      prompt: "Was ist besser?"
+      options: ["Heißes Wetter", "Kaltes Wetter", "Mildes Wetter", "Abwechslung"]
+  - key: kd_crunchy_smooth
+    kind: pick_one
+    depth: 1
+    en:
+      prompt: "Which peanut butter or spread is best?"
+      options: ["Crunchy", "Smooth", "Chocolate", "None"]
+    de:
+      prompt: "Welcher Brotaufstrich ist der beste?"
+      options: ["Knusprig", "Cremig", "Schokolade", "Keiner"]
+  - key: kd_cinema_home
+    kind: pick_one
+    depth: 1
+    en:
+      prompt: "Where is the best place to watch a film?"
+      options: ["Cinema", "Sofa", "Outdoors", "In bed"]
+    de:
+      prompt: "Wo schaut man am besten einen Film?"
+      options: ["Im Kino", "Auf dem Sofa", "Draußen", "Im Bett"]
+  - key: kd_plan_spontaneous
+    kind: pick_one
+    depth: 1
+    en:
+      prompt: "Who has more fun, planners or improvisers?"
+      options: ["Planners", "Improvisers", "Both", "It depends"]
+    de:
+      prompt: "Wer hat mehr Spaß: Planer oder Improvisierer?"
+      options: ["Planer", "Improvisierer", "Beide", "Kommt darauf an"]
+  - key: kd_gift_surprise
+    kind: yes_no
+    depth: 1
+    en:
+      prompt: "Is a surprise gift better than asking what someone wants?"
+    de:
+      prompt: "Ist ein Überraschungsgeschenk besser, als zu fragen, was man sich wünscht?"
+  - key: kd_loud_quiet
+    kind: pick_one
+    depth: 1
+    en:
+      prompt: "Which holiday type is better?"
+      options: ["Lively", "Quiet", "Mixed", "Depends on the mood"]
+    de:
+      prompt: "Welche Urlaubsart ist besser?"
+      options: ["Lebendig", "Ruhig", "Gemischt", "Je nach Laune"]
+  - key: kd_cook_order
+    kind: pick_one
+    depth: 1
+    en:
+      prompt: "What is the best dinner after a long day?"
+      options: ["Cook something simple", "Order in", "Leftovers", "Cereal for dinner"]
+    de:
+      prompt: "Was ist das beste Abendessen nach einem langen Tag?"
+      options: ["Etwas Einfaches kochen", "Bestellen", "Reste", "Müsli zum Abendessen"]
+  - key: kd_bed_side
+    kind: yes_no
+    depth: 1
+    en:
+      prompt: "Does everyone have a \"side\" of the bed?"
+    de:
+      prompt: "Hat jeder eine „eigene“ Bettseite?"
+  - key: kd_sing_loud
+    kind: yes_no
+    depth: 1
+    en:
+      prompt: "Singing loudly in the car is a must. Agree?"
+    de:
+      prompt: "Laut im Auto singen ist Pflicht. Stimmst du zu?"
+  - key: kd_music_decades
+    kind: pick_one
+    depth: 1
+    en:
+      prompt: "Which decade had the best music?"
+      options: ["80s", "90s", "2000s", "Right now"]
+    de:
+      prompt: "Welches Jahrzehnt hatte die beste Musik?"
+      options: ["80er", "90er", "2000er", "Jetzt"]
+  - key: kd_travel_light
+    kind: pick_one
+    depth: 1
+    en:
+      prompt: "How do you pack?"
+      options: ["One small bag", "Just in case everything", "Last minute", "Partner packs for me"]
+    de:
+      prompt: "Wie packst du?"
+      options: ["Ein kleiner Rucksack", "Für alle Fälle alles", "In letzter Minute", "Mein Partner packt für mich"]
+  - key: kd_shower_morning
+    kind: pick_one
+    depth: 1
+    en:
+      prompt: "When is the best time to shower?"
+      options: ["Morning", "Evening", "Both", "Whenever"]
+    de:
+      prompt: "Wann duscht man am besten?"
+      options: ["Morgens", "Abends", "Beides", "Egal"]
+  - key: kd_games_or_cards
+    kind: pick_one
+    depth: 1
+    en:
+      prompt: "What is the better game night?"
+      options: ["Board games", "Card games", "Video games", "Quiz night"]
+    de:
+      prompt: "Was ist der bessere Spieleabend?"
+      options: ["Brettspiele", "Kartenspiele", "Videospiele", "Quizabend"]
+  - key: kd_unpopular_opinion
+    kind: write
+    depth: 2
+    en:
+      prompt: "What is your harmless unpopular opinion?"
+    de:
+      prompt: "Was ist deine harmlose unbeliebte Meinung?"
+  - key: kd_defend_this
+    kind: write
+    depth: 1
+    en:
+      prompt: "Defend your favourite guilty pleasure in two sentences."
+    de:
+      prompt: "Verteidige dein liebstes heimliches Vergnügen in zwei Sätzen."
+  - key: kd_hill_to_die
+    kind: write
+    depth: 2
+    en:
+      prompt: "What is a small hill you would happily argue on?"
+    de:
+      prompt: "Auf welchem kleinen Hügel würdest du gern kämpfen?"
+  - key: kd_better_than
+    kind: write
+    depth: 1
+    en:
+      prompt: "What is overrated and what is underrated?"
+    de:
+      prompt: "Was ist überbewertet und was unterbewertet?"
+  - key: kd_hot_take_food
+    kind: write
+    depth: 1
+    en:
+      prompt: "What is your hot take on food?"
+    de:
+      prompt: "Was ist deine heiße Meinung zum Essen?"
+  - key: kd_hot_take_travel
+    kind: write
+    depth: 1
+    en:
+      prompt: "What is your hot take on travel?"
+    de:
+      prompt: "Was ist deine heiße Meinung zum Reisen?"
+  - key: kd_change_mind
+    kind: write
+    depth: 2
+    en:
+      prompt: "What is something I convinced you of?"
+    de:
+      prompt: "Wovon habe ich dich überzeugt?"
+  - key: kd_change_my_mind
+    kind: write
+    depth: 2
+    en:
+      prompt: "What would you like to convince me of?"
+    de:
+      prompt: "Wovon möchtest du mich überzeugen?"
+  - key: kd_rule_of_home
+    kind: write
+    depth: 1
+    en:
+      prompt: "What is a silly rule you would add to our home?"
+    de:
+      prompt: "Welche alberne Regel würdest du in unserem Zuhause einführen?"
+  - key: kd_perfect_movie
+    kind: write
+    depth: 1
+    en:
+      prompt: "Which film do you think everyone should see?"
+    de:
+      prompt: "Welchen Film sollte jeder sehen?"
+  - key: kd_disagree_nice
+    kind: write
+    depth: 2
+    en:
+      prompt: "What is something we disagree on but still enjoy?"
+    de:
+      prompt: "Worin sind wir uns uneinig, haben aber trotzdem Spaß?"
+  - key: kd_debate_topic
+    kind: write
+    depth: 1
+    en:
+      prompt: "Propose a fun debate topic for the two of us."
+    de:
+      prompt: "Schlag ein lustiges Debattenthema für uns beide vor."
+  - key: kd_best_invention
+    kind: write
+    depth: 1
+    en:
+      prompt: "What is the best invention of all time?"
+    de:
+      prompt: "Was ist die beste Erfindung aller Zeiten?"
+  - key: kd_who_wins_guess
+    kind: guess
+    depth: 1
+    en:
+      prompt: "Who would {partner} say wins our friendly arguments?"
+      options: ["Me", "Themselves", "Draw", "Snacks decide"]
+    de:
+      prompt: "Wer gewinnt laut {partner} unsere freundlichen Streitereien?"
+      options: ["Ich", "Sie oder er selbst", "Unentschieden", "Die Snacks entscheiden"]
+  - key: kd_hot_take_guess
+    kind: guess
+    depth: 1
+    en:
+      prompt: "What kind of food opinion does {partner} have?"
+      options: ["Loves odd combos", "Traditional", "Spicy lover", "Sweet tooth"]
+    de:
+      prompt: "Was für eine Essensmeinung hat {partner}?"
+      options: ["Liebt seltsame Kombis", "Traditionell", "Liebt Scharfes", "Naschkatze"]
+  - key: kd_stubborn_guess
+    kind: guess
+    depth: 2
+    en:
+      prompt: "How stubborn is {partner} in a friendly debate?"
+      options: ["Very", "A bit", "Rarely", "Gives in for snacks"]
+    de:
+      prompt: "Wie sturköpfig ist {partner} in einer freundlichen Debatte?"
+      options: ["Sehr", "Ein bisschen", "Selten", "Gibt für Snacks nach"]
+  - key: kd_pick_side_guess
+    kind: guess
+    depth: 1
+    en:
+      prompt: "Which side of a silly debate would {partner} choose?"
+      options: ["Team sweet", "Team salty", "Team neither", "Team both"]
+    de:
+      prompt: "Auf welcher Seite einer albernen Debatte stünde {partner}?"
+      options: ["Team süß", "Team salzig", "Team keins", "Team beides"]
+  - key: kd_movie_taste_guess
+    kind: guess
+    depth: 1
+    en:
+      prompt: "What would {partner} pick for a debate night film?"
+      options: ["A classic", "A comedy", "An action film", "An animation"]
+    de:
+      prompt: "Welchen Film würde {partner} für einen Debattenabend wählen?"
+      options: ["Einen Klassiker", "Eine Komödie", "Einen Actionfilm", "Einen Animationsfilm"]
+  - key: kd_compromise_guess
+    kind: guess
+    depth: 2
+    en:
+      prompt: "How does {partner} usually compromise?"
+      options: ["Offers a trade", "Lets me win", "Shares both", "Asks for time"]
+    de:
+      prompt: "Wie schließt {partner} meist Kompromisse?"
+      options: ["Bietet einen Tausch an", "Lässt mich gewinnen", "Teilt beides", "Bittet um Zeit"]
+  - key: kd_debate_style
+    kind: pick_one
+    depth: 2
+    en:
+      prompt: "How do you like to disagree?"
+      options: ["Calmly", "With humour", "With examples", "With a snack"]
+    de:
+      prompt: "Wie streitest du am liebsten freundlich?"
+      options: ["Ruhig", "Mit Humor", "Mit Beispielen", "Mit einem Snack"]
+  - key: kd_agree_to_disagree
+    kind: yes_no
+    depth: 2
+    en:
+      prompt: "Can we happily agree to disagree on small things?"
+    de:
+      prompt: "Können wir uns bei Kleinigkeiten gern uneinig sein?"
+  - key: kd_laugh_argument
+    kind: yes_no
+    depth: 1
+    en:
+      prompt: "Do silly arguments make you laugh?"
+    de:
+      prompt: "Bringen dich alberne Diskussionen zum Lachen?"
+  - key: kd_change_opinion
+    kind: yes_no
+    depth: 2
+    en:
+      prompt: "Do you change your mind when shown a good point?"
+    de:
+      prompt: "Änderst du deine Meinung, wenn dir jemand ein gutes Argument zeigt?"
+  - key: kd_last_word
+    kind: yes_no
+    depth: 1
+    en:
+      prompt: "Do you like having the last word?"
+    de:
+      prompt: "Hast du gern das letzte Wort?"
+  - key: kd_play_devil
+    kind: yes_no
+    depth: 2
+    en:
+      prompt: "Do you enjoy playing devil's advocate?"
+    de:
+      prompt: "Spielst du gern den Advocatus Diaboli?"
+  - key: kd_snack_rule
+    kind: yes_no
+    depth: 1
+    en:
+      prompt: "Are shared snacks always half and half?"
+    de:
+      prompt: "Werden geteilte Snacks immer halbiert?"
+  - key: kd_fair_play
+    kind: yes_no
+    depth: 1
+    en:
+      prompt: "Do you play fair in friendly competitions?"
+    de:
+      prompt: "Spielst du bei freundlichen Wettkämpfen fair?"
+  - key: kd_remote_control
+    kind: yes_no
+    depth: 1
+    en:
+      prompt: "Should the remote belong to whoever pays for the sofa time?"
+    de:
+      prompt: "Gehört die Fernbedienung demjenigen, der das Sofa „bezahlt“?"
+  - key: kd_song_vote
+    kind: pick_one
+    depth: 1
+    en:
+      prompt: "Who should choose the music on a road trip?"
+      options: ["Driver", "Passenger", "Taking turns", "Shuffle"]
+    de:
+      prompt: "Wer soll bei einem Roadtrip die Musik aussuchen?"
+      options: ["Fahrer:in", "Beifahrer:in", "Abwechselnd", "Zufallswiedergabe"]
+  - key: kd_movie_vote
+    kind: pick_one
+    depth: 1
+    en:
+      prompt: "How should we choose a film?"
+      options: ["Take turns", "Coin toss", "Debate", "Whoever suggests first"]
+    de:
+      prompt: "Wie wählen wir einen Film aus?"
+      options: ["Abwechselnd", "Münze werfen", "Debattieren", "Wer zuerst vorschlägt"]

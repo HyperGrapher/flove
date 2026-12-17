@@ -32,9 +32,12 @@ jobs:
         if: steps.check.outputs.has_supabase == 'true'
         with:
           version: latest
-      - name: Content compiles to the committed migration (from M06)
+      - name: Content script tests and content check (from M06)
         if: steps.check.outputs.has_supabase == 'true' && hashFiles('tools/content/build_content.py') != ''
-        run: python3 tools/content/build_content.py --check
+        run: |
+          python3 -c "import yaml" 2>/dev/null || pip install pyyaml
+          python3 -m unittest discover -s tools/content
+          python3 tools/content/build_content.py --check
       - name: Start local Supabase and apply migrations
         if: steps.check.outputs.has_supabase == 'true'
         run: |

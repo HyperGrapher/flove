@@ -76,4 +76,38 @@ class SyncDispatcherTest {
             env.dispatcher.catchUp()
             assertEquals(1, env.feedSource.fetchCalls)
         }
+
+    @Test
+    fun premiumChangedRefetchesTheCoupleSoBothPhonesAgree() =
+        runTest(UnconfinedTestDispatcher()) {
+            val env = DataTestEnv(backgroundScope)
+            env.paired()
+            val premium = PremiumSyncAction(env.couples)
+            val dispatcher = SyncDispatcher(mapOf("premium_changed" to premium), env.couples, env.feed)
+            env.coupleSource.snapshot =
+                COUPLE.copy(
+                    couple = COUPLE.couple.copy(premiumSource = com.hypergrapher.flove.core.model.PremiumSource.Test),
+                )
+            dispatcher.dispatch(RealtimeSignal.FeedEventInserted("premium_changed"))
+            val state =
+                PremiumRepository(
+                    env.couples,
+                    com.hypergrapher.flove.core.testing
+                        .FakePremiumDataSource(),
+                    devPartnerFor(env),
+                    env.clock,
+                ).state
+                    .first()
+            assertEquals(true, state.isPremium)
+            env.close()
+        }
+
+    private fun devPartnerFor(env: DataTestEnv) =
+        DevPartnerRepository(
+            env.session,
+            env.couples,
+            env.profiles,
+            com.hypergrapher.flove.core.testing
+                .FakeDevPartnerDataSource(),
+        )
 }

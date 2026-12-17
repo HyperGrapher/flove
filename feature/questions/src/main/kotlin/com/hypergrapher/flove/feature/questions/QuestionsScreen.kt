@@ -29,6 +29,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.hypergrapher.flove.core.designsystem.FloveButton
 import com.hypergrapher.flove.core.designsystem.FloveButtonVariant
 import com.hypergrapher.flove.core.designsystem.FloveCard
+import com.hypergrapher.flove.core.designsystem.FloveIconButton
 import com.hypergrapher.flove.core.designsystem.FloveIcons
 import com.hypergrapher.flove.core.designsystem.FloveTabBarDefaults
 import com.hypergrapher.flove.core.designsystem.FloveTextArea
@@ -57,6 +58,7 @@ class QuestionsActions(
     val onText: (String, String) -> Unit = { _, _ -> },
     val onSubmit: (DailyItem) -> Unit = {},
     val onOpenReveal: (String) -> Unit = {},
+    val onOpenHistory: () -> Unit = {},
 )
 
 @Composable
@@ -75,6 +77,13 @@ fun QuestionsContent(
             subtitle = stringResource(R.string.questions_day_changes, dayStart),
             scrolled = scroll.isScrolledPastTopBarThreshold(),
             onBack = actions.onBack,
+            actions = {
+                FloveIconButton(
+                    FloveIcons.History,
+                    stringResource(R.string.questions_history_cd),
+                    actions.onOpenHistory,
+                )
+            },
         )
         Column(
             Modifier
@@ -374,12 +383,13 @@ private const val MAX_ANSWER_LENGTH = 1000
 fun QuestionsRoute(
     onBack: () -> Unit,
     onOpenReveal: (String) -> Unit,
+    onOpenHistory: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: QuestionsViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val actions =
-        androidx.compose.runtime.remember(viewModel, onBack, onOpenReveal) {
+        androidx.compose.runtime.remember(viewModel, onBack, onOpenReveal, onOpenHistory) {
             QuestionsActions(
                 onBack = onBack,
                 onRetry = viewModel::refresh,
@@ -388,6 +398,7 @@ fun QuestionsRoute(
                 onText = viewModel::onText,
                 onSubmit = viewModel::onSubmit,
                 onOpenReveal = onOpenReveal,
+                onOpenHistory = onOpenHistory,
             )
         }
     QuestionsContent(state, actions, modifier)

@@ -6,8 +6,10 @@ import com.hypergrapher.flove.core.model.DailySet
 import com.hypergrapher.flove.core.model.DevActionResult
 import com.hypergrapher.flove.core.model.DevPartnerStatus
 import com.hypergrapher.flove.core.model.FeedEvent
+import com.hypergrapher.flove.core.model.HistoryDay
 import com.hypergrapher.flove.core.model.Invite
 import com.hypergrapher.flove.core.model.InvitePreview
+import com.hypergrapher.flove.core.model.PremiumSource
 import com.hypergrapher.flove.core.model.Profile
 import com.hypergrapher.flove.core.model.ProfilePatch
 import com.hypergrapher.flove.core.model.SessionState
@@ -193,4 +195,16 @@ interface QuestionsDataSource {
     ): ThreadMessage
 
     suspend fun markRead(itemId: String)
+
+    /** Past days with both answers, newest first (premium; `PREMIUM_REQUIRED` for free couples). */
+    suspend fun history(
+        beforeDay: LocalDate?,
+        maxDays: Int,
+    ): List<HistoryDay>
+}
+
+/** Premium entitlement actions (docs/design/07-premium.md 3). The entitlement itself is read from the couple row. */
+interface PremiumDataSource {
+    /** Tester accounts only (`FORBIDDEN` otherwise): switches test premium for my couple; returns the new source. */
+    suspend fun setTestPremium(enabled: Boolean): PremiumSource
 }

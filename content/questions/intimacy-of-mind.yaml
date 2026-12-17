@@ -1,0 +1,368 @@
+category: intimacy-of-mind
+premium: true
+questions:
+  - key: im_feel_close_pick
+    kind: pick_one
+    depth: 2
+    en:
+      prompt: "What makes you feel closest to me?"
+      options: ["A deep talk", "A shared laugh", "A quiet evening", "Doing something new"]
+    de:
+      prompt: "Was lässt dich mir am nächsten fühlen?"
+      options: ["Ein tiefes Gespräch", "Gemeinsames Lachen", "Ein ruhiger Abend", "Etwas Neues zu tun"]
+  - key: im_be_seen
+    kind: pick_one
+    depth: 3
+    en:
+      prompt: "When do you feel truly seen by me?"
+      options: ["When I listen", "When I remember details", "When I ask", "When I just sit with you"]
+    de:
+      prompt: "Wann fühlst du dich von mir wirklich gesehen?"
+      options: ["Wenn ich zuhöre", "Wenn ich mir Details merke", "Wenn ich nachfrage", "Wenn ich einfach bei dir bin"]
+  - key: im_safe_share
+    kind: pick_one
+    depth: 3
+    en:
+      prompt: "What makes it easier to open up to me?"
+      options: ["My patience", "My humour", "Quiet", "A walk"]
+    de:
+      prompt: "Was macht es dir leichter, dich mir zu öffnen?"
+      options: ["Meine Geduld", "Mein Humor", "Stille", "Ein Spaziergang"]
+  - key: im_shared_silence
+    kind: pick_one
+    depth: 2
+    en:
+      prompt: "What does comfortable silence feel like?"
+      options: ["Peace", "Being close", "Time to think", "A shared breath"]
+    de:
+      prompt: "Wie fühlt sich angenehme Stille an?"
+      options: ["Friede", "Nähe", "Zeit zum Nachdenken", "Ein gemeinsamer Atemzug"]
+  - key: im_trust_signal
+    kind: pick_one
+    depth: 3
+    en:
+      prompt: "What small thing tells you that you can trust me?"
+      options: ["Keeping my word", "Being on time", "Asking how you are", "Staying calm"]
+    de:
+      prompt: "Welche Kleinigkeit zeigt dir, dass du mir vertrauen kannst?"
+      options: ["Mein Wort zu halten", "Pünktlich zu sein", "Nachzufragen, wie es dir geht", "Ruhig zu bleiben"]
+  - key: im_when_hurt
+    kind: pick_one
+    depth: 3
+    en:
+      prompt: "When you feel hurt, what would you like me to do?"
+      options: ["Ask gently", "Wait a bit", "Hold you", "Say sorry"]
+    de:
+      prompt: "Was wünschst du dir von mir, wenn du verletzt bist?"
+      options: ["Sanft nachfragen", "Kurz warten", "Dich halten", "Mich entschuldigen"]
+  - key: im_share_pace
+    kind: pick_one
+    depth: 2
+    en:
+      prompt: "How fast do you open up to people?"
+      options: ["Quickly", "Step by step", "Slowly", "Only with time"]
+    de:
+      prompt: "Wie schnell öffnest du dich Menschen?"
+      options: ["Schnell", "Schritt für Schritt", "Langsam", "Erst mit der Zeit"]
+  - key: im_connection_type
+    kind: pick_one
+    depth: 2
+    en:
+      prompt: "Which kind of connection do you want more of?"
+      options: ["Laughing", "Talking", "Doing", "Resting together"]
+    de:
+      prompt: "Welche Art Verbundenheit wünschst du dir mehr?"
+      options: ["Lachen", "Reden", "Gemeinsam etwas tun", "Zusammen ausruhen"]
+  - key: im_listening_style
+    kind: pick_one
+    depth: 2
+    en:
+      prompt: "How do you like to be listened to?"
+      options: ["Without advice", "With questions", "With a hug", "With a plan"]
+    de:
+      prompt: "Wie möchtest du, dass man dir zuhört?"
+      options: ["Ohne Ratschläge", "Mit Rückfragen", "Mit einer Umarmung", "Mit einem Plan"]
+  - key: im_ideal_checkin
+    kind: pick_one
+    depth: 1
+    en:
+      prompt: "What kind of check-in feels good?"
+      options: ["A text", "A call", "A chat at night", "A hug at the door"]
+    de:
+      prompt: "Welche Art von Nachfragen tut dir gut?"
+      options: ["Eine Nachricht", "Ein Anruf", "Ein Gespräch am Abend", "Eine Umarmung an der Tür"]
+  - key: im_closeness_guess
+    kind: guess
+    depth: 2
+    en:
+      prompt: "What makes {partner} feel closest to me?"
+      options: ["Talking late", "Laughing", "Helping out", "Being together quietly"]
+    de:
+      prompt: "Was lässt {partner} mir am nächsten fühlen?"
+      options: ["Spätes Reden", "Lachen", "Helfen", "Still zusammen sein"]
+  - key: im_seen_guess
+    kind: guess
+    depth: 3
+    en:
+      prompt: "What would {partner} like me to notice more?"
+      options: ["Their effort", "Their mood", "Their ideas", "Small changes"]
+    de:
+      prompt: "Was soll ich bei {partner} öfter bemerken?"
+      options: ["Die Mühe", "Die Stimmung", "Die Ideen", "Kleine Veränderungen"]
+  - key: im_open_guess
+    kind: guess
+    depth: 3
+    en:
+      prompt: "When is {partner} most open?"
+      options: ["Late at night", "On walks", "Over a meal", "In the car"]
+    de:
+      prompt: "Wann ist {partner} am offensten?"
+      options: ["Spät nachts", "Beim Spazieren", "Beim Essen", "Im Auto"]
+  - key: im_comfort_guess
+    kind: guess
+    depth: 2
+    en:
+      prompt: "What comforts {partner} best?"
+      options: ["A hug", "Kind words", "Time alone", "A distraction"]
+    de:
+      prompt: "Was tröstet {partner} am besten?"
+      options: ["Eine Umarmung", "Liebe Worte", "Zeit allein", "Ablenkung"]
+  - key: im_worry_guess
+    kind: guess
+    depth: 3
+    en:
+      prompt: "What does {partner} worry about quietly?"
+      options: ["Work", "Health of loved ones", "The future", "Being enough"]
+    de:
+      prompt: "Worüber macht sich {partner} im Stillen Sorgen?"
+      options: ["Arbeit", "Die Gesundheit anderer", "Die Zukunft", "Nicht zu genügen"]
+  - key: im_happy_guess
+    kind: guess
+    depth: 2
+    en:
+      prompt: "What would make {partner} happy this week?"
+      options: ["A free evening", "A surprise", "A long talk", "A good meal"]
+    de:
+      prompt: "Was würde {partner} diese Woche glücklich machen?"
+      options: ["Ein freier Abend", "Eine Überraschung", "Ein langes Gespräch", "Ein gutes Essen"]
+  - key: im_need_space_guess
+    kind: guess
+    depth: 2
+    en:
+      prompt: "How does {partner} show they need space?"
+      options: ["Gets quiet", "Goes for a walk", "Busy with something", "Tells me"]
+    de:
+      prompt: "Woran erkenne ich, dass {partner} Raum braucht?"
+      options: ["Wird still", "Geht spazieren", "Beschäftigt sich", "Sagt es mir"]
+  - key: im_gentle_guess
+    kind: guess
+    depth: 3
+    en:
+      prompt: "What is the gentlest way to cheer {partner} up?"
+      options: ["A note", "A hug", "A walk", "Their favourite snack"]
+    de:
+      prompt: "Wie kann ich {partner} am sanftesten aufmuntern?"
+      options: ["Ein Zettel", "Eine Umarmung", "Ein Spaziergang", "Der Lieblingssnack"]
+  - key: im_understand_yes
+    kind: yes_no
+    depth: 3
+    en:
+      prompt: "Do you feel I understand your moods?"
+    de:
+      prompt: "Hast du das Gefühl, dass ich deine Stimmungen verstehe?"
+  - key: im_share_fear
+    kind: yes_no
+    depth: 3
+    en:
+      prompt: "Can you tell me about a fear without feeling judged?"
+    de:
+      prompt: "Kannst du mir von einer Angst erzählen, ohne dich bewertet zu fühlen?"
+  - key: im_hold_space
+    kind: yes_no
+    depth: 3
+    en:
+      prompt: "Do you feel I give you space to feel what you feel?"
+    de:
+      prompt: "Gebe ich dir genug Raum für deine Gefühle?"
+  - key: im_remember_detail
+    kind: yes_no
+    depth: 2
+    en:
+      prompt: "Do you feel I remember what matters to you?"
+    de:
+      prompt: "Merke ich mir, was dir wichtig ist?"
+  - key: im_cry_with_me
+    kind: yes_no
+    depth: 3
+    en:
+      prompt: "Could you cry in front of me if you needed to?"
+    de:
+      prompt: "Könntest du vor mir weinen, wenn du es müsstest?"
+  - key: im_ask_for_hug
+    kind: yes_no
+    depth: 2
+    en:
+      prompt: "Is it easy to ask me for a hug?"
+    de:
+      prompt: "Fällt es dir leicht, mich um eine Umarmung zu bitten?"
+  - key: im_feel_heard_today
+    kind: yes_no
+    depth: 2
+    en:
+      prompt: "Did you feel heard by me this week?"
+    de:
+      prompt: "Hast du dich diese Woche von mir gehört gefühlt?"
+  - key: im_safe_mistakes
+    kind: yes_no
+    depth: 3
+    en:
+      prompt: "Do you feel safe making mistakes around me?"
+    de:
+      prompt: "Fühlst du dich sicher, vor mir Fehler zu machen?"
+  - key: im_quiet_company
+    kind: yes_no
+    depth: 2
+    en:
+      prompt: "Do you enjoy quiet company with me?"
+    de:
+      prompt: "Genießt du ruhige Gesellschaft mit mir?"
+  - key: im_check_each_other
+    kind: yes_no
+    depth: 1
+    en:
+      prompt: "Would you like a little daily check-in from me?"
+    de:
+      prompt: "Möchtest du ein kleines tägliches Nachfragen von mir?"
+  - key: im_what_makes_safe
+    kind: write
+    depth: 3
+    en:
+      prompt: "What makes a place or person feel safe to you?"
+    de:
+      prompt: "Was lässt einen Ort oder Menschen für dich sicher wirken?"
+  - key: im_ask_more
+    kind: write
+    depth: 3
+    en:
+      prompt: "What would you like me to ask you more often?"
+    de:
+      prompt: "Was soll ich dich öfter fragen?"
+  - key: im_feelings_words
+    kind: write
+    depth: 2
+    en:
+      prompt: "How do you describe your mood today in colours or weather?"
+    de:
+      prompt: "Wie beschreibst du deine Stimmung heute in Farben oder Wetter?"
+  - key: im_what_i_miss
+    kind: write
+    depth: 2
+    en:
+      prompt: "What do you miss when we are apart?"
+    de:
+      prompt: "Was vermisst du, wenn wir getrennt sind?"
+  - key: im_moment_close
+    kind: write
+    depth: 3
+    en:
+      prompt: "Describe a moment when you felt very close to me."
+    de:
+      prompt: "Beschreib einen Moment, in dem du dich mir sehr nah gefühlt hast."
+  - key: im_hard_to_say
+    kind: write
+    depth: 3
+    en:
+      prompt: "What is hard for you to say out loud?"
+    de:
+      prompt: "Was fällt dir schwer, laut zu sagen?"
+  - key: im_small_kindness
+    kind: write
+    depth: 2
+    en:
+      prompt: "What small kindness from me meant the most?"
+    de:
+      prompt: "Welche kleine Freundlichkeit von mir hat dir am meisten bedeutet?"
+  - key: im_unspoken_need
+    kind: write
+    depth: 3
+    en:
+      prompt: "What do you need from me that you rarely ask for?"
+    de:
+      prompt: "Was brauchst du von mir, bittest aber selten darum?"
+  - key: im_being_you
+    kind: write
+    depth: 3
+    en:
+      prompt: "When do you feel free to be completely yourself?"
+    de:
+      prompt: "Wann fühlst du dich frei, ganz du selbst zu sein?"
+  - key: im_good_listener
+    kind: write
+    depth: 2
+    en:
+      prompt: "What do you notice about how I listen?"
+    de:
+      prompt: "Was fällt dir daran auf, wie ich zuhöre?"
+  - key: im_calm_signal
+    kind: write
+    depth: 2
+    en:
+      prompt: "What words calm you down the most?"
+    de:
+      prompt: "Welche Worte beruhigen dich am meisten?"
+  - key: im_better_talk
+    kind: write
+    depth: 3
+    en:
+      prompt: "What would make our hardest conversations easier?"
+    de:
+      prompt: "Was würde unsere schwierigsten Gespräche leichter machen?"
+  - key: im_gratitude_deep
+    kind: write
+    depth: 3
+    en:
+      prompt: "What do you feel when you think about us being together?"
+    de:
+      prompt: "Was fühlst du, wenn du daran denkst, dass wir zusammen sind?"
+  - key: im_kind_words
+    kind: write
+    depth: 2
+    en:
+      prompt: "Which kind words from me do you replay in your head?"
+    de:
+      prompt: "Welche lieben Worte von mir gehen dir immer wieder durch den Kopf?"
+  - key: im_trust_story
+    kind: write
+    depth: 3
+    en:
+      prompt: "When did I make you feel very safe?"
+    de:
+      prompt: "Wann habe ich dir ein besonders sicheres Gefühl gegeben?"
+  - key: im_small_gesture
+    kind: write
+    depth: 1
+    en:
+      prompt: "What tiny gesture from me makes you feel loved?"
+    de:
+      prompt: "Welche winzige Geste von mir lässt dich Liebe spüren?"
+  - key: im_mind_gift
+    kind: write
+    depth: 2
+    en:
+      prompt: "What thought do you want to give me today?"
+    de:
+      prompt: "Welchen Gedanken möchtest du mir heute schenken?"
+  - key: im_feel_light
+    kind: write
+    depth: 2
+    en:
+      prompt: "When do you feel lightest when you are with me?"
+    de:
+      prompt: "Wann fühlst du dich bei mir am leichtesten?"
+  - key: im_mutual_wish
+    kind: write
+    depth: 3
+    en:
+      prompt: "What do you wish we understood better about each other?"
+    de:
+      prompt: "Was wünschst du dir, dass wir voneinander besser verstehen?"

@@ -42,4 +42,12 @@
   <string name="reveal_thread_hint">Nachricht schreiben</string>
   <string name="reveal_thread_send">Senden</string>
   <string name="reveal_thread_error">Die Nachricht wurde nicht gesendet. Versuch es noch mal.</string>
+  <string name="questions_history_cd">Fragenverlauf</string>
+  <string name="history_title">Fragenverlauf</string>
+  <string name="history_loading">Deine vergangenen Tage werden geladen …</string>
+  <string name="history_load_failed">Wir konnten euren Verlauf nicht laden.</string>
+  <string name="history_empty_title">Noch keine vergangenen Tage</string>
+  <string name="history_empty_body">Sobald ihr beide die täglichen Fragen beantwortet habt, erscheinen die Tage hier.</string>
+  <string name="history_load_more">Ältere Tage anzeigen</string>
+  <string name="history_you">Du</string>
 </resources>

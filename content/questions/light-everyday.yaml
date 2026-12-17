@@ -1,0 +1,484 @@
+category: light-everyday
+premium: false
+questions:
+  - key: breakfast_sunday
+    kind: guess
+    depth: 1
+    en:
+      prompt: "What would {partner} pick for a lazy Sunday breakfast?"
+      options: ["Pancakes", "Eggs and toast", "Fruit and yogurt", "Just coffee"]
+    de:
+      prompt: "Was würde {partner} sich für ein gemütliches Sonntagsfrühstück aussuchen?"
+      options: ["Pfannkuchen", "Eier und Toast", "Obst und Joghurt", "Nur Kaffee"]
+  - key: movie_night
+    kind: guess
+    depth: 1
+    en:
+      prompt: "Which movie night would {partner} choose?"
+      options: ["A comedy", "A thriller", "A romance", "An old favourite"]
+    de:
+      prompt: "Welchen Filmabend würde {partner} wählen?"
+      options: ["Eine Komödie", "Einen Thriller", "Eine Liebesgeschichte", "Einen alten Lieblingsfilm"]
+  - key: free_saturday
+    kind: guess
+    depth: 1
+    en:
+      prompt: "How would {partner} most like to spend a free Saturday?"
+      options: ["Out exploring", "Cozy at home", "With friends", "Doing a hobby"]
+    de:
+      prompt: "Wie würde {partner} einen freien Samstag am liebsten verbringen?"
+      options: ["Unterwegs sein", "Gemütlich zu Hause", "Mit Freunden", "Beim Hobby"]
+  - key: late_snack
+    kind: guess
+    depth: 1
+    en:
+      prompt: "What would {partner} grab as a late-night snack?"
+      options: ["Something sweet", "Something salty", "Leftovers", "Nothing, straight to bed"]
+    de:
+      prompt: "Was würde {partner} sich als Snack spätabends schnappen?"
+      options: ["Etwas Süßes", "Etwas Salziges", "Reste vom Essen", "Nichts, ab ins Bett"]
+  - key: favourite_season
+    kind: guess
+    depth: 1
+    en:
+      prompt: "Which season is {partner}'s favourite?"
+      options: ["Spring", "Summer", "Autumn", "Winter"]
+    de:
+      prompt: "Welche Jahreszeit mag {partner} am liebsten?"
+      options: ["Frühling", "Sommer", "Herbst", "Winter"]
+  - key: mornings
+    kind: guess
+    depth: 1
+    en:
+      prompt: "How is {partner} in the morning?"
+      options: ["Up with the sun", "Needs a slow start", "Snooze, snooze, snooze", "Not a morning person at all"]
+    de:
+      prompt: "Wie ist {partner} morgens drauf?"
+      options: ["Früh und munter", "Braucht einen langsamen Start", "Schlummertaste, immer wieder", "Kein bisschen Morgenmensch"]
+  - key: after_stress
+    kind: guess
+    depth: 2
+    en:
+      prompt: "What helps {partner} most after a stressful day?"
+      options: ["Quiet time alone", "A long talk", "A walk outside", "A hug and a show"]
+    de:
+      prompt: "Was hilft {partner} nach einem stressigen Tag am meisten?"
+      options: ["Ruhe für sich", "Ein langes Gespräch", "Ein Spaziergang", "Eine Umarmung und eine Serie"]
+  - key: proud_of
+    kind: guess
+    depth: 2
+    en:
+      prompt: "What is {partner} most proud of right now?"
+      options: ["Work or studies", "Our relationship", "A personal goal", "Friends and family"]
+    de:
+      prompt: "Worauf ist {partner} gerade am meisten stolz?"
+      options: ["Arbeit oder Studium", "Unsere Beziehung", "Ein persönliches Ziel", "Freunde und Familie"]
+  - key: best_gift
+    kind: guess
+    depth: 2
+    en:
+      prompt: "Which gift would make {partner} happiest?"
+      options: ["Something handmade", "A shared experience", "Something useful", "A surprise note"]
+    de:
+      prompt: "Über welches Geschenk würde sich {partner} am meisten freuen?"
+      options: ["Etwas Selbstgemachtes", "Ein gemeinsames Erlebnis", "Etwas Nützliches", "Ein überraschender Brief"]
+  - key: place_to_live
+    kind: guess
+    depth: 2
+    en:
+      prompt: "Where would {partner} like to live one day?"
+      options: ["A big city", "A small town", "By the sea", "In the countryside"]
+    de:
+      prompt: "Wo würde {partner} eines Tages gern wohnen?"
+      options: ["In einer Großstadt", "In einer Kleinstadt", "Am Meer", "Auf dem Land"]
+  - key: perfect_date
+    kind: pick_one
+    depth: 1
+    en:
+      prompt: "What would be a perfect date night for us?"
+      options: ["Cook together", "Dinner out", "Walk and talk", "Games at home"]
+    de:
+      prompt: "Was wäre ein perfektes Date für uns?"
+      options: ["Zusammen kochen", "Essen gehen", "Spazieren und reden", "Spiele zu Hause"]
+  - key: superpower
+    kind: pick_one
+    depth: 1
+    en:
+      prompt: "Which little superpower would you pick?"
+      options: ["Fly", "Read minds", "Stop time", "Speak every language"]
+    de:
+      prompt: "Welche kleine Superkraft würdest du wählen?"
+      options: ["Fliegen", "Gedanken lesen", "Zeit anhalten", "Jede Sprache sprechen"]
+  - key: pet
+    kind: pick_one
+    depth: 1
+    en:
+      prompt: "Which pet would suit our home best?"
+      options: ["A dog", "A cat", "Fish or birds", "No pets"]
+    de:
+      prompt: "Welches Haustier würde am besten zu uns passen?"
+      options: ["Ein Hund", "Eine Katze", "Fische oder Vögel", "Keine Haustiere"]
+  - key: car_ride
+    kind: pick_one
+    depth: 1
+    en:
+      prompt: "What should be playing on our next car ride?"
+      options: ["Our playlist", "The radio", "A podcast", "Silence"]
+    de:
+      prompt: "Was soll auf unserer nächsten Autofahrt laufen?"
+      options: ["Unsere Playlist", "Das Radio", "Ein Podcast", "Stille"]
+  - key: treat
+    kind: pick_one
+    depth: 1
+    en:
+      prompt: "Pick a treat for today:"
+      options: ["Ice cream", "Chocolate", "Fresh pastry", "Fruit"]
+    de:
+      prompt: "Such dir etwas Leckeres für heute aus:"
+      options: ["Eis", "Schokolade", "Frisches Gebäck", "Obst"]
+  - key: next_trip
+    kind: pick_one
+    depth: 1
+    en:
+      prompt: "What kind of trip should we take next?"
+      options: ["Beach holiday", "City break", "Hiking trip", "Road trip"]
+    de:
+      prompt: "Was für eine Reise sollen wir als Nächstes machen?"
+      options: ["Strandurlaub", "Städtetrip", "Wanderreise", "Roadtrip"]
+  - key: feel_closest
+    kind: pick_one
+    depth: 2
+    en:
+      prompt: "When do you feel closest to me?"
+      options: ["When we talk late", "When we laugh", "When we are quiet together", "When we help each other"]
+    de:
+      prompt: "Wann fühlst du dich mir am nächsten?"
+      options: ["Wenn wir spät noch reden", "Wenn wir zusammen lachen", "Wenn wir still zusammen sind", "Wenn wir uns helfen"]
+  - key: when_down
+    kind: pick_one
+    depth: 2
+    en:
+      prompt: "When you are down, what helps you most?"
+      options: ["Being listened to", "A distraction", "A plan", "Some space"]
+    de:
+      prompt: "Wenn es dir nicht gut geht, was hilft dir am meisten?"
+      options: ["Zuhören", "Ablenkung", "Ein Plan", "Etwas Freiraum"]
+  - key: time_together
+    kind: pick_one
+    depth: 2
+    en:
+      prompt: "What matters most to you in our time together?"
+      options: ["Fun", "Calm", "Adventure", "Deep talks"]
+    de:
+      prompt: "Was ist dir in unserer gemeinsamen Zeit am wichtigsten?"
+      options: ["Spaß", "Ruhe", "Abenteuer", "Tiefe Gespräche"]
+  - key: five_years
+    kind: pick_one
+    depth: 2
+    en:
+      prompt: "Five years from now, what do you want most?"
+      options: ["A home of our own", "Lots of travel", "A growing family", "Work we love"]
+    de:
+      prompt: "Was wünschst du dir in fünf Jahren am meisten?"
+      options: ["Ein eigenes Zuhause", "Viel Reisen", "Eine wachsende Familie", "Arbeit, die wir lieben"]
+  - key: breakfast_for_dinner
+    kind: yes_no
+    depth: 1
+    en:
+      prompt: "Could you eat breakfast for dinner tonight?"
+    de:
+      prompt: "Könntest du heute Abend Frühstück zum Abendessen essen?"
+  - key: kitchen_dance
+    kind: yes_no
+    depth: 1
+    en:
+      prompt: "Would you dance with me in the kitchen right now?"
+    de:
+      prompt: "Würdest du jetzt mit mir in der Küche tanzen?"
+  - key: old_photos
+    kind: yes_no
+    depth: 1
+    en:
+      prompt: "Do you like looking at our old photos?"
+    de:
+      prompt: "Schaust du dir gern unsere alten Fotos an?"
+  - key: surprises
+    kind: yes_no
+    depth: 1
+    en:
+      prompt: "Do you enjoy surprises?"
+    de:
+      prompt: "Magst du Überraschungen?"
+  - key: say_sorry_first
+    kind: yes_no
+    depth: 2
+    en:
+      prompt: "Is it easy for you to say sorry first?"
+    de:
+      prompt: "Fällt es dir leicht, den ersten Schritt zur Entschuldigung zu machen?"
+  - key: time_alone
+    kind: yes_no
+    depth: 2
+    en:
+      prompt: "Do you sometimes need time alone, even when things are good?"
+    de:
+      prompt: "Brauchst du manchmal Zeit für dich, auch wenn alles gut ist?"
+  - key: ask_for_help
+    kind: yes_no
+    depth: 2
+    en:
+      prompt: "Do you ask for help when you need it?"
+    de:
+      prompt: "Bittest du um Hilfe, wenn du sie brauchst?"
+  - key: try_something_new
+    kind: yes_no
+    depth: 2
+    en:
+      prompt: "Would you try something new with me this month?"
+    de:
+      prompt: "Würdest du diesen Monat etwas Neues mit mir ausprobieren?"
+  - key: talk_about_future
+    kind: yes_no
+    depth: 2
+    en:
+      prompt: "Do you like talking about our future?"
+    de:
+      prompt: "Sprichst du gern über unsere Zukunft?"
+  - key: feel_listened_to
+    kind: yes_no
+    depth: 2
+    en:
+      prompt: "Do you feel listened to when we talk?"
+    de:
+      prompt: "Fühlst du dich gehört, wenn wir reden?"
+  - key: made_you_smile
+    kind: write
+    depth: 1
+    en:
+      prompt: "What made you smile today?"
+    de:
+      prompt: "Was hat dich heute zum Lächeln gebracht?"
+  - key: our_song
+    kind: write
+    depth: 1
+    en:
+      prompt: "Which song reminds you of us, and why?"
+    de:
+      prompt: "Welches Lied erinnert dich an uns, und warum?"
+  - key: small_thing_appreciated
+    kind: write
+    depth: 2
+    en:
+      prompt: "What is one small thing I did recently that you appreciated?"
+    de:
+      prompt: "Was habe ich kürzlich Kleines getan, worüber du dich gefreut hast?"
+  - key: relive_memory
+    kind: write
+    depth: 2
+    en:
+      prompt: "Which memory of us would you like to relive?"
+    de:
+      prompt: "Welche Erinnerung an uns würdest du gern noch einmal erleben?"
+  - key: learned_about_self
+    kind: write
+    depth: 2
+    en:
+      prompt: "What have you learned about yourself in this relationship?"
+    de:
+      prompt: "Was hast du in dieser Beziehung über dich gelernt?"
+  - key: coffee_or_tea
+    kind: guess
+    depth: 1
+    en:
+      prompt: "Coffee or tea first thing in the morning for {partner}?"
+      options: ["Coffee", "Tea", "Neither", "Both"]
+    de:
+      prompt: "Morgens zuerst Kaffee oder Tee für {partner}?"
+      options: ["Kaffee", "Tee", "Weder noch", "Beides"]
+  - key: shower_time
+    kind: guess
+    depth: 1
+    en:
+      prompt: "When does {partner} prefer to shower?"
+      options: ["Morning", "Evening", "Whenever", "After sports"]
+    de:
+      prompt: "Wann duscht {partner} am liebsten?"
+      options: ["Morgens", "Abends", "Je nachdem", "Nach dem Sport"]
+  - key: rainy_day
+    kind: guess
+    depth: 1
+    en:
+      prompt: "What would {partner} do on a rainy afternoon?"
+      options: ["Read a book", "Watch something", "Nap", "Cook or bake"]
+    de:
+      prompt: "Was würde {partner} an einem Regennachmittag machen?"
+      options: ["Ein Buch lesen", "Etwas schauen", "Ein Nickerchen", "Kochen oder backen"]
+  - key: pizza_topping
+    kind: guess
+    depth: 1
+    en:
+      prompt: "Which pizza would {partner} order?"
+      options: ["Margherita", "Everything on it", "Veggie", "Spicy"]
+    de:
+      prompt: "Welche Pizza würde {partner} bestellen?"
+      options: ["Margherita", "Alles drauf", "Vegetarisch", "Scharf"]
+  - key: shopping_style
+    kind: guess
+    depth: 1
+    en:
+      prompt: "How does {partner} shop for clothes?"
+      options: ["Quick and done", "Browse for hours", "Online only", "Only when needed"]
+    de:
+      prompt: "Wie kauft {partner} Kleidung ein?"
+      options: ["Schnell erledigt", "Stundenlang stöbern", "Nur online", "Nur wenn nötig"]
+  - key: phone_habit
+    kind: guess
+    depth: 2
+    en:
+      prompt: "What is {partner} most likely to do on the phone while waiting?"
+      options: ["Scroll social media", "Check messages", "Play a game", "Look around instead"]
+    de:
+      prompt: "Was macht {partner} beim Warten am ehesten am Handy?"
+      options: ["Social Media durchscrollen", "Nachrichten checken", "Ein Spiel spielen", "Lieber umherschauen"]
+  - key: weekend_plan
+    kind: guess
+    depth: 1
+    en:
+      prompt: "Does {partner} like a planned weekend or an open one?"
+      options: ["Fully planned", "A rough plan", "Totally open", "Depends on the mood"]
+    de:
+      prompt: "Mag {partner} ein geplantes oder ein offenes Wochenende?"
+      options: ["Komplett geplant", "Grob geplant", "Ganz offen", "Kommt auf die Laune an"]
+  - key: tidy_level
+    kind: guess
+    depth: 2
+    en:
+      prompt: "How tidy is {partner}'s favourite kind of home?"
+      options: ["Spotless", "Lived-in", "Cozy chaos", "Minimal"]
+    de:
+      prompt: "Wie aufgeräumt ist {partner}s Lieblingszuhause?"
+      options: ["Blitzblank", "Wohnlich", "Gemütliches Chaos", "Minimalistisch"]
+  - key: road_trip_seat
+    kind: pick_one
+    depth: 1
+    en:
+      prompt: "On a long drive, what is your role?"
+      options: ["Driver", "Co-pilot with snacks", "DJ", "Sleeping passenger"]
+    de:
+      prompt: "Wie sieht deine Rolle auf einer langen Fahrt aus?"
+      options: ["Fahrer:in", "Beifahrer:in mit Snacks", "DJ", "Schlafende:r Mitfahrer:in"]
+  - key: lazy_evening
+    kind: pick_one
+    depth: 1
+    en:
+      prompt: "What does a perfect lazy evening look like for you?"
+      options: ["Series marathon", "Board game", "Music and candles", "Early to bed"]
+    de:
+      prompt: "Wie sieht dein perfekter fauler Abend aus?"
+      options: ["Serienmarathon", "Brettspiel", "Musik und Kerzen", "Früh ins Bett"]
+  - key: weather_mood
+    kind: pick_one
+    depth: 1
+    en:
+      prompt: "Which weather lifts your mood the most?"
+      options: ["Bright sun", "Soft rain", "Fresh snow", "Crisp autumn air"]
+    de:
+      prompt: "Welches Wetter hebt deine Laune am meisten?"
+      options: ["Strahlende Sonne", "Sanfter Regen", "Frischer Schnee", "Klare Herbstluft"]
+  - key: dessert_choice
+    kind: pick_one
+    depth: 1
+    en:
+      prompt: "Which dessert would you share with me?"
+      options: ["Tiramisu", "Cheesecake", "Ice cream", "Something chocolatey"]
+    de:
+      prompt: "Welches Dessert würdest du mit mir teilen?"
+      options: ["Tiramisu", "Käsekuchen", "Eis", "Etwas Schokoladiges"]
+  - key: travel_pace
+    kind: pick_one
+    depth: 2
+    en:
+      prompt: "How do you like to travel?"
+      options: ["Slow and relaxed", "Packed with sights", "Spontaneous", "Well planned"]
+    de:
+      prompt: "Wie reist du am liebsten?"
+      options: ["Langsam und entspannt", "Voller Sehenswürdigkeiten", "Spontan", "Gut geplant"]
+  - key: home_smell
+    kind: pick_one
+    depth: 1
+    en:
+      prompt: "Which smell makes home feel like home?"
+      options: ["Fresh bread", "Coffee", "Clean laundry", "Candles"]
+    de:
+      prompt: "Welcher Duft lässt ein Zuhause nach Zuhause riechen?"
+      options: ["Frisches Brot", "Kaffee", "Saubere Wäsche", "Kerzen"]
+  - key: coffee_date
+    kind: yes_no
+    depth: 1
+    en:
+      prompt: "Would you skip your plans for a spontaneous coffee with me?"
+    de:
+      prompt: "Würdest du für einen spontanen Kaffee mit mir deine Pläne sausen lassen?"
+  - key: sing_in_car
+    kind: yes_no
+    depth: 1
+    en:
+      prompt: "Do you sing along when your favourite song comes on?"
+    de:
+      prompt: "Singst du mit, wenn dein Lieblingslied läuft?"
+  - key: early_bird
+    kind: yes_no
+    depth: 1
+    en:
+      prompt: "Are you happier on slow mornings than on busy ones?"
+    de:
+      prompt: "Bist du an ruhigen Morgen glücklicher als an hektischen?"
+  - key: leftovers
+    kind: yes_no
+    depth: 1
+    en:
+      prompt: "Is cold pizza a perfectly good breakfast?"
+    de:
+      prompt: "Ist kalte Pizza ein völlig gutes Frühstück?"
+  - key: plan_ahead
+    kind: yes_no
+    depth: 2
+    en:
+      prompt: "Do you feel calmer when you know the plan for the week?"
+    de:
+      prompt: "Fühlst du dich ruhiger, wenn du den Wochenplan kennst?"
+  - key: small_win
+    kind: write
+    depth: 1
+    en:
+      prompt: "What was a small win for you this week?"
+    de:
+      prompt: "Was war diese Woche ein kleiner Erfolg für dich?"
+  - key: comfort_food
+    kind: write
+    depth: 1
+    en:
+      prompt: "What is your ultimate comfort food, and who made it first for you?"
+    de:
+      prompt: "Was ist dein ultimatives Wohlfühlessen, und wer hat es dir zuerst gekocht?"
+  - key: tiny_joy
+    kind: write
+    depth: 1
+    en:
+      prompt: "Name a tiny thing that always makes you happy."
+    de:
+      prompt: "Nenne eine Kleinigkeit, die dich immer glücklich macht."
+  - key: new_habit
+    kind: write
+    depth: 2
+    en:
+      prompt: "Which small habit would you like us to start together?"
+    de:
+      prompt: "Welche kleine Gewohnheit würdest du gern mit mir anfangen?"
+  - key: quiet_moment
+    kind: write
+    depth: 2
+    en:
+      prompt: "When did you last feel really calm, and where were you?"
+    de:
+      prompt: "Wann hast du dich zuletzt richtig ruhig gefühlt, und wo warst du?"

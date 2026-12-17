@@ -33,3 +33,4 @@ Thumbs.db
 
 # Roborazzi comparison output (goldens in */screenshots/ ARE committed)
 **/build/outputs/roborazzi/
+.kotlin/

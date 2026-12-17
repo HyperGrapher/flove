@@ -231,3 +231,35 @@ Why: nobody can browse upcoming questions; the rules live in one place.
 ### D-56: No `reads` table in Room (M05)
 Decision: reads are server-only; the app calls `mark_read` when a thread opens. Room goes to v3 (`MIGRATION_2_3`, new tables for sets, items, answers, messages) without a migration test, like D-46.
 Why: unread counts come with M07; nothing needs reads locally yet.
+
+### D-57: Content as YAML, compiled by `tools/content/build_content.py` (M06)
+Decision: packs live in `content/questions/*.yaml` (EN + DE per question); the script validates them and writes idempotent upserts into a new `*_content_vN.sql` migration, plus `content/.manifest.json`. CI runs the script tests and `--check` (fails on unsynced content or hand-edited migrations). A published key is never deleted, only `active: false`.
+Why: forward-only migrations stay generated, reviewable and repeatable; the M05 starter questions keep their keys.
+
+### D-58: `PremiumRepository` in `core:data`, UI in `core:premium` (M06)
+Decision: the repository needs the couple and dev-partner repositories, and `core:testing` depends on `core:data`; putting it in `core:premium` would create a cycle. `core:premium` holds only `PremiumGate`, `LimitReachedSheet` and the feature list.
+Why: avoids the dependency cycle without a new module for one class.
+
+### D-59: `set_test_premium(enabled)` and `question_history(before_day, max_sets)` (M06)
+Decision: parameter named `enabled` (`on` is reserved in SQL); history returns only past days (before the couple's today) where both answered, newest first, `PREMIUM_REQUIRED` for free couples, limit capped at 60. Test premium never overwrites a Play subscription and emits `premium_changed`.
+Why: matches the premium rules in `07-premium.md` with the server as the only judge.
+
+### D-60: The Dev button opens DevTools (M06, extends D-49)
+Decision: the debug-only Dev button (now top-start, so it does not meet the Home menu) opens DevTools: test premium switch, Test partner, component gallery, app info, logs. Home gets a small overflow menu with "Premium" for everybody until Settings (M16).
+Why: DevTools was the plan for M06; testers keep one entry point.
+
+### D-61: "Show onboarding again" is not in DevTools (M06)
+Decision: omitted. Re-running onboarding for a paired account ends in `ALREADY_PAIRED`; it comes back in M16 together with account tools.
+Why: a button that always fails helps nobody.
+
+### D-62: The bot needs no premium action (M06)
+Decision: premium follows the couple, so the bot has nothing to act. The pgTAP case `060_premium` checks that the partner sees premium after `set_test_premium`.
+Why: matches the M04A note in the M06 plan.
+
+### D-63: No Room schema change for history (M06)
+Decision: the history is fetched on demand through `question_history` and held in the view model, not cached. Room stays at v3.
+Why: it is a premium-only, rarely opened list.
+
+### D-64: Limit sheet content is tested without the dialog (M06)
+Decision: `LimitReachedSheet` wraps `LimitReachedBody`; screenshots and tests use the body, because a dialog window cannot be captured by Roborazzi. The `030_questions` pgTAP catalog checks were loosened to `>= 600` questions.
+Why: content moves with every question pack; exact counts would fail each new migration.
