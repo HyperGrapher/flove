@@ -15,36 +15,60 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import com.hypergrapher.flove.core.model.nav.TopLevelKeys
 import com.hypergrapher.flove.feature.auth.AuthFlow
-import com.hypergrapher.flove.feature.auth.OnboardingSoonRoute
 import com.hypergrapher.flove.feature.explore.exploreEntry
 import com.hypergrapher.flove.feature.feed.feedEntry
 import com.hypergrapher.flove.feature.home.homeEntry
 import com.hypergrapher.flove.feature.memories.memoriesEntry
+import com.hypergrapher.flove.feature.onboarding.OnboardingRoute
+import com.hypergrapher.flove.feature.pairing.PairingRoute
 import com.hypergrapher.flove.feature.us.usEntry
 import com.hypergrapher.flove.shell.MainShell
 import com.hypergrapher.flove.shell.TabNavigator
 import com.hypergrapher.flove.start.AppStartState
 import com.hypergrapher.flove.start.AppStartViewModel
 import com.hypergrapher.flove.start.BackendNotConfiguredScreen
+import com.hypergrapher.flove.start.LoadFailedScreen
 
-/** Root of the app UI: chooses the start route, then the five tabs once signed in. */
+/** Root of the app UI: sign-in, set-up and pairing, then the five tabs. */
 @Composable
 fun FloveApp(startViewModel: AppStartViewModel) {
     val start by startViewModel.state.collectAsStateWithLifecycle()
     when (val route = start) {
-        AppStartState.Loading -> Unit
+        AppStartState.Loading -> {
+            Unit
+        }
 
         // the splash screen is still showing
-        is AppStartState.NotConfigured -> BackendNotConfiguredScreen(route.missing)
+        is AppStartState.NotConfigured -> {
+            BackendNotConfiguredScreen(route.missing)
+        }
 
-        AppStartState.SignedOut -> AuthFlow()
+        AppStartState.SignedOut -> {
+            AuthFlow()
+        }
 
-        // Until M04 adds onboarding and pairing, a signed-in user sees a placeholder with a sign-out button.
-        is AppStartState.SignedIn -> OnboardingSoonRoute()
+        AppStartState.LoadFailed -> {
+            LoadFailedScreen(
+                onRetry = startViewModel::refreshNow,
+                onSignOut = startViewModel::signOut,
+            )
+        }
+
+        AppStartState.Onboarding -> {
+            OnboardingRoute()
+        }
+
+        AppStartState.Pairing -> {
+            PairingRoute()
+        }
+
+        AppStartState.Main -> {
+            MainTabs()
+        }
     }
 }
 
-/** Five tab back stacks in a Navigation 3 host, under the floating tab bar. Shown again once M04 adds pairing. */
+/** Five tab back stacks in a Navigation 3 host, under the floating tab bar. */
 @Composable
 internal fun MainTabs() {
     val stacks = TopLevelKeys.map { key -> rememberNavBackStack(key) }

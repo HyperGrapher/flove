@@ -2,6 +2,8 @@ package com.hypergrapher.flove.core.network
 
 import com.hypergrapher.flove.core.model.CoupleSnapshot
 import com.hypergrapher.flove.core.model.FeedEvent
+import com.hypergrapher.flove.core.model.Invite
+import com.hypergrapher.flove.core.model.InvitePreview
 import com.hypergrapher.flove.core.model.Profile
 import com.hypergrapher.flove.core.model.ProfilePatch
 import com.hypergrapher.flove.core.model.SessionState
@@ -61,6 +63,41 @@ interface ProfileDataSource {
         userId: String,
         patch: ProfilePatch,
     ): Profile
+
+    /** `set_onboarding_step`: only ever moves forward. Returns the stored step. */
+    suspend fun setOnboardingStep(step: Int): Int
+
+    /** `set_together_since`; null clears it. */
+    suspend fun setTogetherSince(day: LocalDate?)
+}
+
+interface PairingDataSource {
+    /** My open, unexpired code, or null. */
+    suspend fun currentInvite(userId: String): Invite?
+
+    /** `create_invite`: replaces any older open code of mine. */
+    suspend fun createInvite(): Invite
+
+    /** `preview_invite`. Throws a `FLOVE:` error for a code that cannot be used. */
+    suspend fun previewInvite(code: String): InvitePreview
+
+    /** `accept_invite`: pairs us. Throws a `FLOVE:` error for a code that cannot be used. */
+    suspend fun acceptInvite(code: String)
+
+    suspend fun unpair()
+}
+
+interface StorageDataSource {
+    /** Uploads [bytes] to the private `avatars` bucket at [path] (`{userId}/{uuid}.webp`). */
+    suspend fun uploadAvatar(
+        path: String,
+        bytes: ByteArray,
+    )
+
+    suspend fun deleteAvatar(path: String)
+
+    /** A signed URL valid for about an hour. */
+    suspend fun signedAvatarUrl(path: String): String
 }
 
 interface CoupleDataSource {
@@ -101,4 +138,7 @@ interface RealtimeDataSource {
      * Throws if the connection drops, so the caller can reconnect with backoff.
      */
     fun coupleSignals(coupleId: String): Flow<RealtimeSignal>
+
+    /** Emits when somebody joins my couple (a row for [userId] appears in `couple_members`); for the pairing screen. */
+    fun partnerJoined(userId: String): Flow<Unit>
 }

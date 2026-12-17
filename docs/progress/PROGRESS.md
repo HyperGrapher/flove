@@ -9,8 +9,8 @@ Status values: `not started`, `in progress`, `in review` (PR ready, waiting for 
 | M00 | Project skeleton and CI | done | [#1](https://github.com/HyperGrapher/flove/pull/1) | Merged |
 | M01 | Design system | done | [#2](https://github.com/HyperGrapher/flove/pull/2) | Merged |
 | M02 | Supabase foundation | done | [#3](https://github.com/HyperGrapher/flove/pull/3) | Merged |
-| M03 | Sign-in | in progress | | Branch `m03-auth` |
-| M04 | Onboarding and pairing | not started | | |
+| M03 | Sign-in | done | [#4](https://github.com/HyperGrapher/flove/pull/4) | Merged |
+| M04 | Onboarding and pairing | in progress | | Branch `m04-onboarding-pairing` |
 | M05 | Daily questions | not started | | |
 | M06 | Question bank and premium foundation | not started | | |
 | M07 | Push notifications | not started | | |
@@ -60,3 +60,8 @@ Status values: `not started`, `in progress`, `in review` (PR ready, waiting for 
 - `AuthRepository` and the extended `AuthDataSource`; errors mapped to friendly EN/DE messages. No schema change; pgTAP test `040_auth_profiles` covers profiles for Google-like and email sign-ups.
 - Needs from Burak for Google: `docs/setup/before-you-start.md` section D (OAuth clients, Supabase Google provider, email templates with `{{ .Token }}`, secret `GOOGLE_WEB_CLIENT_ID`).
 - Decisions D-33 to D-37.
+
+### M04
+- Backend: migration `20261217100000_pairing.sql` (`together_since`, invite attempts, `create_invite`, `preview_invite`, `accept_invite`, `unpair`, `set_onboarding_step`, `set_together_since`, `avatars` and `couple-media` buckets with policies, `couple_members` in realtime). pgTAP `020_pairing` (65 tests).
+- Android: `feature/onboarding` (Name, Photo, Start date, Pair), `feature/pairing` (my code, enter code, preview, errors), avatar processing + upload worker, `flove://invite/{code}` links, routing in `AppStart`, Home with both avatars and days together, heart burst after pairing. Room v2.
+- Decisions D-38 to D-46.

@@ -1,5 +1,9 @@
 package com.hypergrapher.flove.start
 
+import com.hypergrapher.flove.core.model.Couple
+import com.hypergrapher.flove.core.model.CoupleSnapshot
+import com.hypergrapher.flove.core.model.PremiumSource
+import com.hypergrapher.flove.core.model.Profile
 import com.hypergrapher.flove.core.model.SessionState
 import com.hypergrapher.flove.core.network.FloveBackendConfig
 import org.junit.Assert.assertEquals
@@ -25,7 +29,7 @@ class AppStartTest {
     fun configuredFollowsTheSession() {
         assertEquals(AppStartState.Loading, routeFor(configured, SessionState.Unknown))
         assertEquals(AppStartState.SignedOut, routeFor(configured, SessionState.SignedOut))
-        assertEquals(AppStartState.SignedIn("u1"), routeFor(configured, SessionState.SignedIn("u1")))
+        assertEquals(AppStartState.Loading, routeFor(configured, SessionState.SignedIn("u1")))
     }
 
     @Test
@@ -35,8 +39,41 @@ class AppStartTest {
             routeFor(configured, SessionState.SignedIn("u1"), passwordResetInProgress = true),
         )
         assertEquals(
-            AppStartState.SignedIn("u1"),
+            AppStartState.Loading,
             routeFor(configured, SessionState.SignedIn("u1"), passwordResetInProgress = false),
         )
+    }
+
+    private val me = Profile("u1", "Ada", onboardingStep = 1)
+    private val couple =
+        CoupleSnapshot(Couple("c1", "Europe/Berlin", 0, null, true, PremiumSource.None, null), partnerId = "u2")
+    private val signedIn = SessionState.SignedIn("u1")
+
+    private fun route(info: SignedInInfo) = routeFor(configured, signedIn, info = info)
+
+    @Test
+    fun withoutAProfileWeWaitForTheServerThenGiveUp() {
+        assertEquals(AppStartState.Loading, route(SignedInInfo()))
+        assertEquals(AppStartState.LoadFailed, route(SignedInInfo(refreshDone = true)))
+    }
+
+    @Test
+    fun unfinishedSetUpGoesToOnboardingWhateverTheCouple() {
+        assertEquals(AppStartState.Onboarding, route(SignedInInfo(me)))
+        assertEquals(AppStartState.Onboarding, route(SignedInInfo(me.copy(onboardingStep = 3), refreshDone = true)))
+    }
+
+    @Test
+    fun beingPairedEndsOnboardingAndGoesToMain() {
+        assertEquals(AppStartState.Main, route(SignedInInfo(me, couple)))
+        assertEquals(AppStartState.Main, route(SignedInInfo(me.copy(onboardingStep = 4), couple)))
+    }
+
+    @Test
+    fun finishedSetUpWithoutAPartnerGoesToPairingOnlyOnceTheServerSaidSo() {
+        val done = me.copy(onboardingStep = 4)
+        assertEquals(AppStartState.Loading, route(SignedInInfo(done)))
+        assertEquals(AppStartState.LoadFailed, route(SignedInInfo(done, refreshDone = true, coupleRefreshed = false)))
+        assertEquals(AppStartState.Pairing, route(SignedInInfo(done, refreshDone = true, coupleRefreshed = true)))
     }
 }

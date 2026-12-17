@@ -48,7 +48,4 @@
   <string name="auth_field_password_short">Nimm mindestens 8 Zeichen.</string>
   <string name="auth_google_no_account">Auf diesem Handy wurde kein Google-Konto gefunden. Füge eins in den Handy-Einstellungen hinzu oder nutze E-Mail.</string>
   <string name="auth_google_failed">Die Google-Anmeldung hat nicht geklappt. Versuche es noch einmal oder nutze E-Mail.</string>
-  <string name="onboarding_soon_title">Als Nächstes kommt das Einrichten</string>
-  <string name="onboarding_soon_body">Du bist angemeldet. Dein Profil einrichten und dich mit deinem Partner verbinden folgt im nächsten Update.</string>
-  <string name="auth_sign_out">Abmelden</string>
 </resources>

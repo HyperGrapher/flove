@@ -8,5 +8,9 @@
   <string name="tab_us">Us</string>
   <string name="backend_not_configured_title">Backend not configured</string>
   <string name="backend_not_configured_body">This build has no connection to the Flove backend. Add the values below to the build (see docs/setup/before-you-start.md) and install it again.</string>
+  <string name="load_failed_title">Can\'t reach Flove</string>
+  <string name="load_failed_body">We couldn\'t load your account. Check your connection and try again.</string>
+  <string name="load_failed_retry">Try again</string>
+  <string name="load_failed_sign_out">Sign out</string>
   <string name="backend_not_configured_missing">Missing build values</string>
 </resources>

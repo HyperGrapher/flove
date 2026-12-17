@@ -17,6 +17,8 @@ data class Profile(
     val onboardingStep: Int = 0,
     val isTester: Boolean = false,
     val lastActiveAt: Instant? = null,
+    /** When the story started; kept here until pairing copies it to the couple. */
+    val togetherSince: LocalDate? = null,
 )
 
 /** Fields the app may change on its own profile. Null means "leave as it is". */
@@ -31,3 +33,13 @@ data class ProfilePatch(
     val livingSituation: String? = null,
     val onboardingStep: Int? = null,
 )
+
+/** Onboarding: steps are numbered from 0; [DONE] means set-up is finished (paired, or skipped for later). */
+object OnboardingSteps {
+    const val NAME = 0
+    const val PHOTO = 1
+    const val START_DATE = 2
+    const val PAIR = 3
+    const val DONE = 4
+    const val NAME_MAX_LENGTH = 30
+}

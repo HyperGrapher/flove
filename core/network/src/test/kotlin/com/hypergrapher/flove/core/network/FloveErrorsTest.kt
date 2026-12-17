@@ -30,6 +30,12 @@ class FloveErrorsTest {
                 "FLOVE:WEAK_PASSWORD" to FloveError.WeakPassword,
                 "FLOVE:CODE_INVALID" to FloveError.CodeInvalid,
                 "FLOVE:TOO_MANY_REQUESTS" to FloveError.TooManyRequests,
+                "FLOVE:TOO_MANY_ATTEMPTS" to FloveError.TooManyRequests,
+                "FLOVE:INVITE_INVALID" to FloveError.InviteInvalid,
+                "FLOVE:INVITE_EXPIRED" to FloveError.InviteExpired,
+                "FLOVE:INVITE_USED" to FloveError.InviteUsed,
+                "FLOVE:OWN_INVITE" to FloveError.OwnInvite,
+                "FLOVE:ALREADY_PAIRED" to FloveError.AlreadyPaired,
                 "FLOVE:SOMETHING_NEW" to FloveError.Unknown,
             )
         cases.forEach { (message, expected) -> assertEquals(message, expected, floveErrorFromMessage(message)) }

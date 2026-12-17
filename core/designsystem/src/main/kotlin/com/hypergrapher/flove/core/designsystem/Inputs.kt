@@ -52,7 +52,7 @@ private const val RING_ALPHA = 0.18f
 private const val TEXT_AREA_MAX_LINES = 6
 
 @Composable
-private fun inputBorderColor(
+internal fun inputBorderColor(
     focused: Boolean,
     error: Boolean,
 ) = when {

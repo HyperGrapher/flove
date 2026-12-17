@@ -11,8 +11,12 @@ import com.hypergrapher.flove.core.model.SessionState
 import com.hypergrapher.flove.core.testing.FakeAuthDataSource
 import com.hypergrapher.flove.core.testing.FakeCoupleDataSource
 import com.hypergrapher.flove.core.testing.FakeFeedDataSource
+import com.hypergrapher.flove.core.testing.FakePairingDataSource
 import com.hypergrapher.flove.core.testing.FakeProfileDataSource
 import com.hypergrapher.flove.core.testing.FakeRealtimeDataSource
+import com.hypergrapher.flove.core.testing.FakeStorageDataSource
+import com.hypergrapher.flove.core.testing.FakeUserPreferences
+import com.hypergrapher.flove.core.testing.TestClock
 import com.hypergrapher.flove.core.testing.inMemoryFloveDatabase
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -56,10 +60,15 @@ class DataTestEnv(
         FakeProfileDataSource().apply {
             profiles[ME.id] = ME
             profiles[PARTNER.id] = PARTNER
+            me = ME.id
         }
     val coupleSource = FakeCoupleDataSource()
     val feedSource = FakeFeedDataSource()
     val realtimeSource = FakeRealtimeDataSource()
+    val pairingSource = FakePairingDataSource()
+    val storageSource = FakeStorageDataSource()
+    val preferences = FakeUserPreferences()
+    val clock = TestClock()
     val cache = FakeLocalCache(db)
     val foreground = FakeForeground()
 
@@ -68,6 +77,10 @@ class DataTestEnv(
     val profiles = ProfileRepository(session, couples, db.profileDao(), profileSource)
     val feed = FeedRepository(db.feedEventDao(), feedSource)
     val dispatcher = SyncDispatcher(emptyMap(), couples, feed)
+    val celebration = PairingCelebration()
+    val pairing = PairingRepository(session, couples, profiles, pairingSource, realtimeSource, preferences, celebration)
+    val signedUrls = SignedUrls(storageSource, clock)
+    val uploader = AvatarUploader(session, profiles, storageSource)
 
     fun close() {
         db.close()
