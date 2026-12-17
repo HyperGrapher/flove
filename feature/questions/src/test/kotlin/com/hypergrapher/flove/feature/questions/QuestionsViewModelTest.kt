@@ -87,11 +87,13 @@ class QuestionsViewModelTest {
             assertTrue(env.questionsSource.calls.none { it.startsWith("submit:") })
             vm.onText(write.itemId, "Dinner together")
             vm.onSubmit(write)
+            // the call is made after the optimistic write, so wait until the submit has finished
             vm.state.first { s ->
-                s.set
-                    ?.items
-                    ?.last()
-                    ?.mine == true
+                s.submitting.isEmpty() &&
+                    s.set
+                        ?.items
+                        ?.last()
+                        ?.mine == true
             }
             assertTrue(env.questionsSource.calls.contains("submit:q4"))
         }
