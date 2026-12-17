@@ -49,6 +49,7 @@ import com.hypergrapher.flove.core.designsystem.FloveTheme
 import com.hypergrapher.flove.core.designsystem.FloveToastHost
 import com.hypergrapher.flove.core.designsystem.FloveTopBar
 import com.hypergrapher.flove.core.designsystem.ImagePlaceholder
+import com.hypergrapher.flove.core.designsystem.LocalWindowClass
 import com.hypergrapher.flove.core.designsystem.rememberFloveToastState
 import com.hypergrapher.flove.core.designsystem.toAvatarImage
 import com.hypergrapher.flove.core.model.InviteCodes
@@ -68,6 +69,7 @@ data class PairingActions(
  * The pairing screen's body (mockup 03-pairing): my code in big tiles with copy and share, then the entry for my
  * partner's code. It is shown in onboarding step 4 and as the home of an unpaired user.
  */
+@Suppress("LongMethod") // one screen, many states
 @Composable
 fun PairingContent(
     state: PairingUiState,
@@ -81,7 +83,10 @@ fun PairingContent(
         modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        ImagePlaceholder(Modifier.size(96.dp), label = stringResource(R.string.pairing_invite_art))
+        ImagePlaceholder(
+            Modifier.size(96.dp), // token-exception: invite art placeholder
+            label = stringResource(R.string.pairing_invite_art),
+        )
         Text(
             stringResource(R.string.pairing_your_code),
             style = FloveTheme.type.title,
@@ -120,10 +125,7 @@ fun PairingContent(
                     modifier = Modifier.padding(top = spacing.s1),
                 )
                 CodeTiles(invite.code, Modifier.padding(top = spacing.s4))
-                Row(
-                    Modifier.padding(top = spacing.s4),
-                    horizontalArrangement = Arrangement.spacedBy(spacing.s2),
-                ) {
+                val buttons: @Composable () -> Unit = {
                     FloveButton(
                         stringResource(R.string.pairing_copy),
                         actions.onCopy,
@@ -135,6 +137,19 @@ fun PairingContent(
                         actions.onShare,
                         leadingIcon = FloveIcons.Share2,
                     )
+                }
+                // Two buttons side by side fit on normal phones; on small screens (and in German) they stack.
+                if (LocalWindowClass.current.compact) {
+                    Column(
+                        Modifier.padding(top = spacing.s4),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(spacing.s2),
+                    ) { buttons() }
+                } else {
+                    Row(
+                        Modifier.padding(top = spacing.s4),
+                        horizontalArrangement = Arrangement.spacedBy(spacing.s2),
+                    ) { buttons() }
                 }
                 if (waiting) {
                     Text(

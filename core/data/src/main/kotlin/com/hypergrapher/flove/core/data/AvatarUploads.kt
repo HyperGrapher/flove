@@ -44,6 +44,11 @@ sealed interface AvatarPrepareResult {
     data object Unreadable : AvatarPrepareResult
 }
 
+/** What onboarding needs from the avatar pipeline; fakes stand in for it in tests. */
+interface AvatarPhotos {
+    suspend fun prepareAndQueue(uri: Uri): AvatarPrepareResult
+}
+
 /**
  * Photo → small WebP file on the phone → background upload that survives a closed app and a bad connection
  * (WorkManager), then the profile's `avatar_path` points at it and the previous picture is deleted.
@@ -55,8 +60,8 @@ class AvatarUploads
         @ApplicationContext private val context: Context,
         private val processor: AvatarImageProcessor,
         private val workManager: Provider<WorkManager>,
-    ) {
-        suspend fun prepareAndQueue(uri: Uri): AvatarPrepareResult =
+    ) : AvatarPhotos {
+        override suspend fun prepareAndQueue(uri: Uri): AvatarPrepareResult =
             withContext(Dispatchers.IO) {
                 val bytes =
                     runCatching { processor.process(uri) }.getOrNull()
@@ -85,7 +90,8 @@ class AvatarUploader
         private val profiles: ProfileRepository,
         private val storage: StorageDataSource,
     ) {
-        /** Uploads [file] as my avatar. Idempotent: the storage path comes from the file name, so a retry overwrites. */
+        /** Uploads [file] as my avatar. Idempotent: the path comes from the file name, so a retry overwrites. */
+        @Suppress("ReturnCount")
         suspend fun upload(file: File): Outcome<Unit> {
             val userId =
                 (session.state.value as? SessionState.SignedIn)?.userId

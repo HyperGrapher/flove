@@ -243,7 +243,7 @@ fun PhotoStep(
                 Avatar(initial = state.name, size = AvatarSize.Xxl, image = image)
                 Box(
                     Modifier
-                        .size(40.dp)
+                        .size(FloveTheme.spacing.s10)
                         .clip(CircleShape)
                         .background(FloveTheme.colors.rose),
                     contentAlignment = Alignment.Center,
@@ -252,7 +252,7 @@ fun PhotoStep(
                         if (hasPhoto) FloveIcons.Camera else FloveIcons.Plus,
                         contentDescription = stringResource(R.string.onboarding_photo_cd),
                         tint = FloveTheme.colors.onAccent,
-                        modifier = Modifier.size(22.dp),
+                        modifier = Modifier.size(FloveTheme.spacing.s6),
                     )
                 }
             }
@@ -375,7 +375,7 @@ fun DateStep(
                     FloveIcons.Calendar,
                     contentDescription = null,
                     tint = FloveTheme.colors.violet2,
-                    modifier = Modifier.size(24.dp),
+                    modifier = Modifier.size(FloveTheme.spacing.s6),
                 )
                 Text(
                     state.startDate?.format(formatter) ?: stringResource(R.string.onboarding_date_pick),
@@ -395,7 +395,7 @@ fun DateStep(
                         FloveIcons.Heart,
                         contentDescription = null,
                         tint = FloveTheme.colors.rose,
-                        modifier = Modifier.size(24.dp),
+                        modifier = Modifier.size(FloveTheme.spacing.s6),
                     )
                     Text(
                         if (days == 0L) {

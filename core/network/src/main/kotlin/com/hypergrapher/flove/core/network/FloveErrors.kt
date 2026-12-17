@@ -17,6 +17,7 @@ private const val HTTP_TOO_MANY_REQUESTS = 429
 private val floveCode = Regex("FLOVE:([A-Z_]+)(?::([A-Za-z0-9_.-]+))?")
 
 /** Reads the stable `FLOVE:CODE[:detail]` from a server message (docs/design/02-backend.md §2). */
+@Suppress("CyclomaticComplexMethod") // one branch per server error code
 fun floveErrorFromMessage(message: String?): FloveError? {
     val match = message?.let(floveCode::find) ?: return null
     val code = match.groupValues[1]

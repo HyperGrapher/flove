@@ -57,6 +57,9 @@ abstract class DataBindingsModule {
     abstract fun localCache(impl: RoomLocalCache): LocalCache
 
     @Binds
+    abstract fun avatarPhotos(impl: AvatarUploads): AvatarPhotos
+
+    @Binds
     abstract fun foreground(impl: ProcessForegroundState): ForegroundState
 
     companion object {

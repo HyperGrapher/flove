@@ -42,7 +42,7 @@ class ProfileRepository
                 if (partnerId == null) flowOf(null) else dao.observe(partnerId).map { it?.toModel() }
             }
 
-        /** Saves how far onboarding got. Room moves first (the screen follows it), the server only ever moves it forward. */
+        /** Saves how far onboarding got. Room moves first (the screen follows it); the server only moves forward. */
         suspend fun setOnboardingStep(step: Int): Outcome<Unit> {
             val userId =
                 (session.state.value as? SessionState.SignedIn)?.userId

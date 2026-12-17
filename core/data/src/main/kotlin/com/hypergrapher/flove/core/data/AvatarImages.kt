@@ -57,6 +57,7 @@ class AvatarImageProcessor
         @ApplicationContext private val context: Context,
     ) {
         /** Returns WebP bytes, or null when the picked file cannot be read as an image. */
+        @Suppress("ReturnCount")
         fun process(uri: Uri): ByteArray? {
             val resolver = context.contentResolver
             val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }

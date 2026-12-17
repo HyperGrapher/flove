@@ -6,8 +6,8 @@ import androidx.lifecycle.viewModelScope
 import com.hypergrapher.flove.core.common.Clock
 import com.hypergrapher.flove.core.common.FloveError
 import com.hypergrapher.flove.core.common.Outcome
+import com.hypergrapher.flove.core.data.AvatarPhotos
 import com.hypergrapher.flove.core.data.AvatarPrepareResult
-import com.hypergrapher.flove.core.data.AvatarUploads
 import com.hypergrapher.flove.core.data.ProfileRepository
 import com.hypergrapher.flove.core.data.SignedUrls
 import com.hypergrapher.flove.core.model.AvatarLink
@@ -72,7 +72,7 @@ class OnboardingViewModel
     @Inject
     constructor(
         private val profiles: ProfileRepository,
-        private val uploads: AvatarUploads,
+        private val uploads: AvatarPhotos,
         private val signedUrls: SignedUrls,
         private val clock: Clock,
     ) : ViewModel() {
