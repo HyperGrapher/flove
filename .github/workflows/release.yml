@@ -172,7 +172,9 @@ jobs:
                 cat failure/summary.md
               fi
             fi
-            # Screenshots changed in this PR, shown inline (the repo is public, so raw links render).
+            # Screenshots changed in this PR, as links. The repo is private: GitHub's image proxy fetches
+            # images without a login, so inline <img> tags for private repo files do not load. Links open
+            # for anyone signed in to GitHub with access to the repo.
             gh api "repos/$repo/pulls/$PR/files?per_page=100" --jq '.[] | select(.status != "removed") | .filename' > files.txt || true
             grep -E '/screenshots/.*\.png$' files.txt | head -40 > shots.txt || true
             if [ -s shots.txt ]; then
@@ -182,7 +184,7 @@ jobs:
               while read -r f; do
                 echo "**$(basename "$f" .png)**"
                 echo
-                echo "<img src=\"https://raw.githubusercontent.com/$repo/$SHA/$f\" width=\"260\">"
+                echo "- [Open on GitHub](https://github.com/$repo/blob/$SHA/$f)"
                 echo
               done < shots.txt
               echo "</details>"

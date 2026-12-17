@@ -25,7 +25,7 @@ Claude Code runs the same `./gradlew ciCheck` in its sandbox before every push.
 ## 3. What Burak gets on his phone
 
 1. Claude Code opens a PR for a milestone.
-2. Within about 10–20 minutes the PR gets a comment: "✅ Build passed" with a link to the pre-release, plus the screenshots changed in the PR shown inline.
+2. Within about 10–20 minutes the PR gets a comment: "✅ Build passed" with a link to the pre-release, plus links to the screenshots changed in the PR (the repo is private, so images cannot be embedded).
 3. On the phone: open the link, download `Flove-dev-pr-N.apk` (and `Flove-B-dev-pr-N.apk` if you want to be partner B on the same phone, `docs/setup/testing-alone.md`), install (allow "install unknown apps" for the browser once).
 4. Every push to the PR replaces the pre-release with a newer APK (same tag). The app updates in place because every build has the same app id and the same signing key.
 5. When the PR is merged, `master` builds `v0.1.n` as a normal release, and the dev pre-release is deleted.
@@ -62,7 +62,7 @@ A Claude Code web session may not be able to read Actions logs through its netwo
 | `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET` | M20 (optional) | |
 | `PLAY_SERVICE_ACCOUNT_JSON` | M23 | Play Developer API access |
 
-**Never commit** any of these, a keystore, `google-services.json` or `local.properties`. `.gitignore` covers them (M00). The repo is public.
+**Never commit** any of these, a keystore, `google-services.json` or `local.properties`. `.gitignore` covers them (M00). Keep it that way even though the repo is private now.
 
 Local builds read the same values from `local.properties` or environment variables (`FLOVE_SUPABASE_URL` etc.). Missing values compile to empty strings; the app then shows a "Backend not configured" screen rather than crashing.
 

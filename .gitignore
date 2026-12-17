@@ -9,7 +9,7 @@ captures/
 .externalNativeBuild
 .cxx
 
-# Signing and secrets (the repo is public)
+# Signing and secrets (never commit them, even though the repo is private)
 *.jks
 *.keystore
 app/google-services.json
