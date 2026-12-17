@@ -6,8 +6,8 @@ Adapted from the phone-webcam repo's `release.yml` + `android.yml` (Android only
 
 | File | Runs on | Does |
 |---|---|---|
-| `release.yml` | PR to `master` (opened, pushed, reopened, closed), push to `master`, manual | Calls `android.yml`; publishes a **pre-release `dev-pr-N`** with `Flove-dev-pr-N.apk` for a PR, or a **release `v0.1.n`** for `master`; posts a PR comment with the result; deletes the dev build when the PR closes. Skips everything until `./gradlew` exists. |
-| `android.yml` | Called by `release.yml` | JDK 21, Gradle cache, decodes the keystore, writes `google-services.json` from a secret, runs `./gradlew ciCheck`, assembles the signed release APK (debug APK if signing secrets are missing), uploads the APK, reports and a failure summary. |
+| `release.yml` | PR to `master` (opened, pushed, reopened, closed), push to `master`, manual | Calls `android.yml`; publishes a **pre-release `dev-pr-N`** with `Flove-dev-pr-N.apk` and `Flove-B-dev-pr-N.apk` (Flove B, see M04A) for a PR, or a **release `v0.1.n`** for `master`; posts a PR comment with the result; deletes the dev build when the PR closes. Skips everything until `./gradlew` exists. |
+| `android.yml` | Called by `release.yml` | JDK 21, Gradle cache, decodes the keystore, writes `google-services.json` from a secret, runs `./gradlew ciCheck`, assembles the signed release APK (debug APK if signing secrets are missing) and the Flove B APK (`assemblePartnerB`, same key), uploads both APKs, reports and a failure summary. |
 | `supabase.yml` | PR / push touching `supabase/**`, `content/**`, `tools/content/**` | Local Supabase in Docker: content check, `db reset`, `test db` (pgTAP), `db lint`, Deno tests. Then deploys migrations, functions and function secrets to **flove-dev**. Skips until `supabase/config.toml` exists; deploy skips until secrets exist. |
 | `.github/scripts/junit_failures.py` | Helper | Lists failing tests for the PR comment. |
 
@@ -26,7 +26,7 @@ Claude Code runs the same `./gradlew ciCheck` in its sandbox before every push.
 
 1. Claude Code opens a PR for a milestone.
 2. Within about 10–20 minutes the PR gets a comment: "✅ Build passed" with a link to the pre-release, plus the screenshots changed in the PR shown inline.
-3. On the phone: open the link, download `Flove-dev-pr-N.apk`, install (allow "install unknown apps" for the browser once).
+3. On the phone: open the link, download `Flove-dev-pr-N.apk` (and `Flove-B-dev-pr-N.apk` if you want to be partner B on the same phone, `docs/setup/testing-alone.md`), install (allow "install unknown apps" for the browser once).
 4. Every push to the PR replaces the pre-release with a newer APK (same tag). The app updates in place because every build has the same app id and the same signing key.
 5. When the PR is merged, `master` builds `v0.1.n` as a normal release, and the dev pre-release is deleted.
 

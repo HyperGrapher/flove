@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Builds Flove's launcher and splash icons from art/source/flove-app-icon.png.
 
-Needs Pillow and NumPy. Run from the repo root:  python3 tools/icons/make_icons.py [--debug]
+Needs Pillow and NumPy. Run from the repo root:  python3 tools/icons/make_icons.py [--debug | --partner-b]
 
 The source is a heart on a gradient (no transparency). We cut the heart out with a hand-fitted
 silhouette (HEART below, in source pixels), because the source has a soft shadow that makes a
@@ -10,6 +10,8 @@ colour-key cut-out ragged. Outputs under app/src/main/res/:
   drawable/ic_launcher_background.xml         `warm` gradient
   drawable/ic_launcher_monochrome.xml         white heart vector (themed icons)
   mipmap-<dpi>/ic_launcher(.png|_round.png)   legacy fallbacks
+With --partner-b only the legacy icons for the "Flove B" build are written to app/src/partnerB/res/: a violet
+gradient tile and a rose disc with a white "B" at the lower right, so the two apps differ at a glance.
 """
 import sys
 from pathlib import Path
@@ -20,6 +22,10 @@ from PIL import Image, ImageDraw
 ROOT = Path(__file__).resolve().parents[2]
 SRC = ROOT / "art/source/flove-app-icon.png"
 RES = ROOT / "app/src/main/res"
+RES_B = ROOT / "app/src/partnerB/res"
+FONT_B = ROOT / "core/designsystem/src/main/res/font/plus_jakarta_sans_800.ttf"
+VIOLET = [(0.0, "#A78BFA"), (0.6, "#7C5CE6"), (1.0, "#5B3FC4")]
+ROSE = (232, 69, 122)
 
 # Silhouette of the heart in the 1254 x 1254 source: start point + cubic segments (c1, c2, end).
 START = (665, 318)
@@ -62,12 +68,13 @@ def heart_mask(size, scale, offset, supersample=4, shrink=0):
     return big.resize((size, size), Image.LANCZOS)
 
 
-def gradient_image(size):
-    """`warm` gradient at 135 degrees (top-left to bottom-right)."""
+def gradient_image(size, palette=None):
+    """`warm` gradient (or `palette`) at 135 degrees (top-left to bottom-right)."""
+    palette = palette or WARM
     ys, xs = np.mgrid[0:size, 0:size]
     t = (xs + ys) / (2.0 * (size - 1))
-    stops = np.array([s[0] for s in WARM])
-    cols = np.array([[int(h[i:i + 2], 16) for i in (1, 3, 5)] for _, h in WARM], dtype=float)
+    stops = np.array([s[0] for s in palette])
+    cols = np.array([[int(h[i:i + 2], 16) for i in (1, 3, 5)] for _, h in palette], dtype=float)
     out = np.stack([np.interp(t, stops, cols[:, c]) for c in range(3)], -1)
     return Image.fromarray(out.astype("uint8"), "RGB")
 
@@ -140,12 +147,26 @@ def write_vector_assets():
     )
 
 
-def legacy(px, round_shape):
+def badge(tile, big):
+    """Rose disc with a white B at the lower right (Flove B)."""
+    from PIL import ImageFont
+    r = int(big * 0.21)
+    cx, cy = int(big * 0.72), int(big * 0.72)
+    d = ImageDraw.Draw(tile)
+    d.ellipse((cx - r - big // 40, cy - r - big // 40, cx + r + big // 40, cy + r + big // 40), fill=(255, 255, 255, 255))
+    d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=ROSE + (255,))
+    font = ImageFont.truetype(str(FONT_B), int(r * 1.35))
+    d.text((cx, cy), "B", font=font, fill=(255, 255, 255, 255), anchor="mm")
+
+
+def legacy(px, round_shape, partner_b=False):
     """Legacy launcher icon: gradient tile (squircle or circle) with the heart."""
     big = px * 4
-    tile = gradient_image(big).convert("RGBA")
-    fg = foreground(big, heart_dp=78).resize((big, big), Image.LANCZOS)
+    tile = gradient_image(big, VIOLET if partner_b else None).convert("RGBA")
+    fg = foreground(big, heart_dp=70 if partner_b else 78).resize((big, big), Image.LANCZOS)
     tile.alpha_composite(fg)
+    if partner_b:
+        badge(tile, big)
     mask = Image.new("L", (big, big), 0)
     d = ImageDraw.Draw(mask)
     if round_shape:
@@ -156,7 +177,17 @@ def legacy(px, round_shape):
     return tile.resize((px, px), Image.LANCZOS)
 
 
+def main_partner_b():
+    for dpi, px in {"mdpi": 48, "hdpi": 72, "xhdpi": 96, "xxhdpi": 144, "xxxhdpi": 192}.items():
+        d = RES_B / f"mipmap-{dpi}"
+        d.mkdir(parents=True, exist_ok=True)
+        legacy(px, False, True).save(d / "ic_launcher.png", optimize=True)
+        legacy(px, True, True).save(d / "ic_launcher_round.png", optimize=True)
+
+
 def main():
+    if "--partner-b" in sys.argv:
+        return main_partner_b()
     write_vector_assets()
     (RES / "drawable-nodpi").mkdir(parents=True, exist_ok=True)
     foreground(432).save(RES / "drawable-nodpi/ic_launcher_foreground.png", optimize=True)

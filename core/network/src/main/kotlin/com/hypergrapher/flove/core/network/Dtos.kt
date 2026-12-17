@@ -137,3 +137,22 @@ internal data class InviteReplyDto(
     @SerialName("avatar_path") val avatarPath: String? = null,
     @SerialName("couple_id") val coupleId: String? = null,
 )
+
+@Serializable
+internal data class DevPartnerStatusDto(
+    val exists: Boolean = false,
+    val paired: Boolean = false,
+    val real: Boolean = false,
+    val pending: List<String> = emptyList(),
+)
+
+@Serializable
+internal data class DevActionDto(
+    val action: String = "",
+    val result: String = "",
+)
+
+@Serializable
+internal data class DevEverythingDto(
+    val done: List<DevActionDto> = emptyList(),
+)

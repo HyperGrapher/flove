@@ -196,3 +196,22 @@ Why: Burak tests alone with one phone and no emulator, and M05 onward is where t
 ### D-48: Bot logic runs in Postgres, not in an Edge Function (M04A plan, 2026-12-17)
 Decision: the test partner functions are `security definer` SQL functions gated by `private.require_tester()`; they act as the bot by setting the request identity and calling the same public functions the app calls. No service role key reaches the app, and nothing new is deployed besides migrations.
 Why: smallest trusted surface, same RLS and validation as a real partner, covered by pgTAP.
+
+### D-49: One global Dev button instead of a Home overflow menu (M04A, 2026-12-17)
+Decision: the entry to the Test partner screen is a small "Dev" button drawn over every screen of dev builds (via the `DevToolsEntry` multibinding), shown only when the server accepts the account as a tester. The plan said "Home overflow", but an unpaired tester never sees Home, and creating the pairing is the bot's first job.
+Why: it must be reachable from onboarding and pairing too. M06 moves the screen into DevTools, M16 into Settings.
+
+### D-50: Tester check is the server's answer (M04A, 2026-12-17)
+Decision: the app does not store `is_tester`; it asks `dev_partner_status` once per sign-in and shows the Dev button only when the call succeeds. A refusal hides everything, a network error keeps it hidden until the next try.
+Why: no Room schema change, and the server stays the only judge of who is a tester.
+
+### D-51: Flove B is a build type, not a flavor (M04A, 2026-12-17)
+Decision: `partnerB` (`initWith(release)`, `matchingFallbacks release`) in `:app`, so library modules, tests and `ciCheck` are unchanged. The gallery's launcher label is a manifest placeholder (`Flove Gallery` / `Flove B Gallery`). Only legacy PNG launcher icons exist in the project (no adaptive icon since M00), so Flove B ships the same kind.
+Why: smallest change; no flavor dimension to touch every task name.
+
+### D-52: The test partner can be a real tester account
+
+Two registered accounts that are both testers and paired with each other can run the bot actions on each other. The
+server picks the actor with `private.dev_actor`: my active partner when that account is a tester, else my bot.
+"Remove" unpairs a real partner (both accounts stay) and deletes only a bot. Found in the first phone test, where the
+two accounts could not use the screen because it only knew bot accounts. Migration `20261217120000`.

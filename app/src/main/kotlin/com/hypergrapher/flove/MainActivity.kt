@@ -10,14 +10,19 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import com.hypergrapher.flove.core.designsystem.FloveTheme
 import com.hypergrapher.flove.core.model.InviteCodes
+import com.hypergrapher.flove.core.ui.DevToolsEntry
 import com.hypergrapher.flove.start.AppStartState
 import com.hypergrapher.flove.start.AppStartViewModel
 import dagger.hilt.android.AndroidEntryPoint
+import javax.inject.Inject
 
 // AppCompatActivity (not ComponentActivity) so per-app languages work on API 26-32 (M16 adds the switch).
 @AndroidEntryPoint
 class MainActivity : AppCompatActivity() {
     private val startViewModel: AppStartViewModel by viewModels()
+
+    /** Empty in a build without `feature:devtools` (the Play build). */
+    @Inject lateinit var devTools: Set<@JvmSuppressWildcards DevToolsEntry>
 
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen().setKeepOnScreenCondition { startViewModel.state.value is AppStartState.Loading }
@@ -30,7 +35,7 @@ class MainActivity : AppCompatActivity() {
         handleInviteLink(intent)
         setContent {
             FloveTheme {
-                FloveApp(startViewModel)
+                FloveApp(startViewModel, devTools)
             }
         }
     }

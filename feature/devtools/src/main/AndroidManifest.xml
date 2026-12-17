@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application>
-        <!-- Debug builds only (the app pulls this module in with debugImplementation): a second launcher icon. -->
+        <!-- Dev builds only (debug, and release/Flove B with FLOVE_DEV_TOOLS): a second launcher icon. The app sets the label. -->
         <activity
             android:name=".GalleryActivity"
             android:exported="true"
-            android:label="Flove Gallery"
+            android:label="${galleryLabel}"
             android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

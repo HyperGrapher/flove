@@ -183,6 +183,6 @@ object AppConfigModule {
         FloveBackendConfig(
             url = BuildConfig.SUPABASE_URL,
             publishableKey = BuildConfig.SUPABASE_PUBLISHABLE_KEY,
-            googleWebClientId = BuildConfig.GOOGLE_WEB_CLIENT_ID,
+            googleWebClientId = if (BuildConfig.GOOGLE_SIGN_IN_ENABLED) BuildConfig.GOOGLE_WEB_CLIENT_ID else "",
         )
 }

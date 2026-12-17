@@ -4,6 +4,8 @@ import android.content.Context
 import androidx.room.Room
 import com.hypergrapher.flove.core.database.FloveDatabase
 import com.hypergrapher.flove.core.model.CoupleSnapshot
+import com.hypergrapher.flove.core.model.DevActionResult
+import com.hypergrapher.flove.core.model.DevPartnerStatus
 import com.hypergrapher.flove.core.model.FeedEvent
 import com.hypergrapher.flove.core.model.Invite
 import com.hypergrapher.flove.core.model.InvitePreview
@@ -12,6 +14,7 @@ import com.hypergrapher.flove.core.model.ProfilePatch
 import com.hypergrapher.flove.core.model.SessionState
 import com.hypergrapher.flove.core.network.AuthDataSource
 import com.hypergrapher.flove.core.network.CoupleDataSource
+import com.hypergrapher.flove.core.network.DevPartnerDataSource
 import com.hypergrapher.flove.core.network.EmailCodePurpose
 import com.hypergrapher.flove.core.network.FeedDataSource
 import com.hypergrapher.flove.core.network.FloveServerException
@@ -280,5 +283,62 @@ class FakeRealtimeDataSource : RealtimeDataSource {
 
     fun emit(signal: RealtimeSignal) {
         check(signals.tryEmit(signal)) { "no collector or buffer full" }
+    }
+}
+
+/** The test partner bot on the fake backend; [onCreate] / [onRemove] let a test change the couple the fakes return. */
+class FakeDevPartnerDataSource : DevPartnerDataSource {
+    var tester = true
+    var exists = false
+    var paired = false
+    var real = false
+    var pending: List<String> = emptyList()
+    var error: Throwable? = null
+    var onCreate: () -> Unit = {}
+    var onRemove: () -> Unit = {}
+    val calls = mutableListOf<String>()
+
+    private fun check(call: String) {
+        calls += call
+        error?.let { throw it }
+        if (!tester) throw FloveServerException("FORBIDDEN")
+    }
+
+    override suspend fun status(): DevPartnerStatus {
+        check("status")
+        return DevPartnerStatus(exists, paired, if (paired) pending else emptyList(), real)
+    }
+
+    override suspend fun create() {
+        check("create")
+        if (paired) throw FloveServerException("ALREADY_PAIRED")
+        exists = true
+        paired = true
+        onCreate()
+    }
+
+    override suspend fun remove() {
+        check("remove")
+        if (!exists) throw FloveServerException("NOT_FOUND")
+        exists = false
+        paired = false
+        real = false
+        onRemove()
+    }
+
+    override suspend fun act(
+        action: String,
+        args: String,
+    ): DevActionResult {
+        check("act:$action")
+        if (!paired) throw FloveServerException("NOT_FOUND")
+        if (action != "ping") throw FloveServerException("INVALID:action")
+        return DevActionResult(action, "ok")
+    }
+
+    override suspend fun doEverything(): List<DevActionResult> {
+        check("doEverything")
+        if (!paired) throw FloveServerException("NOT_FOUND")
+        return pending.map { DevActionResult(it, "ok") }
     }
 }

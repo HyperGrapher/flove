@@ -14,7 +14,7 @@ If a tapped invite link offers both apps, pick Flove B. You can always type the 
 
 ## 2. The test partner bot: a fake partner who acts for you
 
-In the dev APK: Home → overflow → Developer → **Test partner** (needs section E of `before-you-start.md`, so your account is a tester). **Create and pair test partner** makes a fake account and pairs it with you. Then one button per action makes it answer the daily question, react, send a letter, add a memory, send a feeling, or respond to anything waiting (**Do everything pending**). **Unpair and delete** removes it. It runs on the server, only for tester accounts, and uses the same rules as a real partner. Buttons appear as the milestones that add the features land.
+In the dev APK: the small **Dev** button at the top right (on every screen, also while unpaired) → **Test partner** (needs section E of `before-you-start.md`, so your account is a tester). **Create and pair test partner** makes a fake account and pairs it with you. Then one button per action makes it answer the daily question, react, send a letter, add a memory, send a feeling, or respond to anything waiting (**Do everything pending**). **Unpair and delete** removes it. It runs on the server, only for tester accounts, and uses the same rules as a real partner. Buttons appear as the milestones that add the features land.
 
 Good for: seeing what a partner's action does to your screen (reveal, feed, "Needs you", notifications you receive), without switching apps. You do not need a second email.
 
@@ -41,3 +41,10 @@ Email sign-in works in Flove B with no setup. For the rest:
 **Google sign-in in Flove B** (at the M03 section D setup, or any time later): in Google Cloud → Credentials create one more **Android OAuth client** for package `com.hypergrapher.flove.b` with the SHA-1 of the release key (same SHA-1 as for the main app, shown in the keystore secrets setup or by `keytool -list -v`). The web client ID and Supabase settings stay the same. Then set the repository **variable** (not secret) `FLOVE_B_GOOGLE` = `true` (Settings → Secrets and variables → Actions → Variables). Until then the Google button in Flove B is greyed out with a note.
 
 **Push in Flove B** (at the M07 section F setup): in the Firebase console, add a second Android app with package `com.hypergrapher.flove.b` to the same project, download the new `google-services.json` (it now contains both apps) and replace the `GOOGLE_SERVICES_JSON` secret with it. Without that, push in Flove B shows "not configured".
+
+## Two real accounts as each other's test partner
+
+If you registered two accounts yourself, mark both as testers (section E), pair them normally with an invite code, then
+open **Dev → Test partner** in either app. The screen shows "Your tester partner is paired with you" and the actions
+run as the other account. "Unpair" only ends the pairing; both accounts stay. You do not need "Create and pair test
+partner" (it makes a fake account you cannot sign in to).

@@ -32,21 +32,21 @@
 
 ## 3. Test partner bot (dev builds only)
 
-**Entry:** `feature/devtools` gets a "Test partner" screen. It is reachable when `BuildConfig.DEV_TOOLS` is true (never in a Play build) **and** `profiles.is_tester` is true. Until M06 builds the DevTools screen, the entry is a temporary "Developer" item in a small overflow menu on Home; M06 moves it into DevTools and M16 into Settings → Developer.
+**Entry:** `feature/devtools` gets a "Test partner" screen. A small **Dev** button (top right, over every signed-in screen, including onboarding and pairing, because an unpaired tester never sees Home) opens it. The button only exists when `feature:devtools` is in the build (debug, or CI dev APKs with `FLOVE_DEV_TOOLS=true`; never in a Play build) **and** the server accepts the account as a tester (`dev_partner_status` does not refuse it). The app finds the entry through a Hilt multibinding (`DevToolsEntry` in `core:ui`, an empty set when the module is absent). M06 moves the screen into DevTools and M16 into Settings → Developer.
 
 **Server side, no service role key in the app.** All bot logic is SQL functions in the `public` schema that call helpers in `private`. They run `security definer`, and the first line of each is `private.require_tester()` which raises `FLOVE:FORBIDDEN` unless the caller has `profiles.is_tester`. The app only ever uses its normal user session.
 
 | Function | What it does |
 |---|---|
-| `dev_create_partner()` | Creates a fake auth user (`bot-<random>@bot.invalid`, no password, confirmed, so nobody can sign in as it) and its profile "Test Partner", marks it in `private.dev_bots`, then pairs it with the caller through the normal `accept_invite` path (the bot accepts the caller's open code). Raises if the caller is already paired, or already has a bot. |
+| `dev_create_partner()` | Creates a fake auth user (`bot-<random>@bot.invalid`, no password, confirmed, so nobody can sign in as it) and its profile "Test Partner", marks it in `private.dev_bots`, then pairs it with the caller through the normal `accept_invite` path (the bot accepts the caller's open code). Raises `ALREADY_PAIRED` if the caller is paired. A bot that was left unpaired (the caller unpaired by hand) is paired again, not duplicated. |
 | `dev_remove_partner()` | Unpairs (same path as `unpair()`) and deletes the bot user and its data. Only works on a user listed in `private.dev_bots` and only if it is the caller's partner. |
 | `dev_partner_status()` | Whether a bot partner exists and what is pending for it (counts only). |
-| `dev_partner_act(action text, args jsonb)` | Runs one action as the bot. In M04A: `ping` (a no-op that proves the wiring). Later milestones register handlers: `answer_daily`, `react`, `send_letter`, `add_memory`, `send_feeling`, `respond_pending`, ... |
-| `dev_partner_do_everything()` | Runs every registered handler that has something pending, in order, and returns what it did. |
+| `dev_partner_act(action text, args jsonb)` | Runs one action as the bot through `private.dev_run_action` (a `case` per action; later milestones `create or replace` it and keep every earlier branch). In M04A: `ping` (a no-op that proves the wiring). Later milestones add: `answer_daily`, `react`, `send_letter`, `add_memory`, `send_feeling`, `respond_pending`, ... |
+| `dev_partner_do_everything()` | Runs every action listed by `private.dev_pending_actions` (later milestones replace it), in order, and returns what it did. Empty in M04A. |
 
 How the bot acts: a handler sets the request's identity to the bot user for the duration of the call (`set_config('request.jwt.claim.sub', bot_id, true)` and the matching `role` and `claims`), then calls the **same public functions the app calls** (`submit_answer`, `post_thread_message`, ...). So RLS, validation and feed events run exactly as for a real partner, and the bot cannot do anything a real partner cannot. A handler that is registered but has nothing to do returns `nothing_pending`.
 
-**Guard rails** (pgTAP, `050_dev_partner.test.sql`): non-testers get `FORBIDDEN` from every function; a tester cannot act as or delete a user who is not in `private.dev_bots`, nor a bot that belongs to another couple; `dev_create_partner` twice is refused; unpair and remove leave no profile, couple or member row behind; the bot has no password and no identities; RLS on `private.dev_bots` (no policy: nobody reads it through the API); bot actions emit the normal feed events.
+**Guard rails** (pgTAP, `050_dev_partner.test.sql`): non-testers get `FORBIDDEN` from every function; a tester cannot act as or delete a user who is not in `private.dev_bots`, nor a bot that belongs to another couple; `dev_create_partner` while paired is refused (and an unpaired bot is reused); unpair and remove leave no profile, couple or member row behind; the bot has no password and no identities; RLS on `private.dev_bots` (no policy: nobody reads it through the API); bot actions emit the normal feed events.
 
 **Screen:** `Test partner` shows the partner state (none / paired as "Test Partner"), a **Create and pair test partner** button, then one button per action (disabled with "available from M05" until the milestone that adds it exists), **Do everything pending**, a result line per press ("Answered 3 questions", "Nothing pending"), and **Unpair and delete test partner** behind a confirmation. Errors use the normal error messages. The partner's name is shown as "Test Partner" everywhere in the app.
 
@@ -59,7 +59,7 @@ How the bot acts: a handler sets the request's identity to the bot user for the 
 ## Android
 
 1. `app/build.gradle.kts` build type `partnerB`, resources for label and icon, `BuildConfig` fields, manifest placeholders. Icon generation in `tools/icons/`.
-2. `feature/devtools`: `TestPartnerScreen`, `TestPartnerViewModel`, `DevPartnerRepository` and data source (RPC calls only), temporary Home overflow entry (visible only when `DEV_TOOLS && is_tester`).
+2. `feature/devtools`: `TestPartnerContent`, `TestPartnerViewModel`, the Dev button overlay; `core:data` `DevPartnerRepository` and a `DevPartnerDataSource` (RPC calls only); `core:ui` `DevToolsEntry`.
 3. Auth: `GOOGLE_SIGN_IN_ENABLED` handled like the existing "not configured" state.
 4. Fakes in `core/testing` for the new data source.
 
@@ -69,8 +69,8 @@ English and German for the Test partner screen, the Flove B Google note and the 
 
 ## Tests
 
-- pgTAP as above. Unit: `TestPartnerViewModel` (create, act, do everything, remove, errors, tester gating), variant config test, Home overflow visibility.
-- Screenshots (modern-en, small-de): Test partner (no partner, paired with actions disabled, result line, confirmation, error), Login screen with disabled Google button in B.
+- pgTAP as above. Unit: `TestPartnerViewModel` (create, act, do everything, remove with confirmation, errors, tester gating, offline start). Variant config: the `partnerBVariantCheck` Gradle task in `ciCheck` (suffix, label, icons, authorities).
+- Screenshots (modern-en, small-de): Test partner (no partner, checking, paired with actions disabled, result line, unpaired, confirmation, error). The disabled Google button in Flove B reuses the existing "not configured" state of the Welcome screen (its screenshots exist since M03).
 
 ## Acceptance criteria
 
@@ -85,10 +85,10 @@ English and German for the Test partner screen, the Flove B Google note and the 
 1. Install Flove and Flove B from the PR (two APKs on the release page). Two icons with different badges appear.
 2. In Flove, sign in as account A. In Flove B, sign up or sign in with a second email as account B. Each keeps its own session after killing the apps.
 3. In Flove: copy the invite code, in Flove B enter it: both pair. (This repeats the M04 pairing on one phone.)
-4. Unpair, then in Flove open Home → overflow → Developer → Test partner (needs setup E): **Create and pair test partner**. Home now shows you and "Test Partner".
+4. Unpair (or use a fresh account), then tap **Dev** at the top right in Flove (needs setup E) → Test partner → **Create and pair test partner**. Home now shows you and "Test Partner".
 5. Press the `ping` action: "Done". Other actions say "available from M05".
 6. **Unpair and delete test partner**: back to the Pairing screen.
-7. With an account that is not a tester, the Developer item is not there.
+7. With an account that is not a tester, the Dev button is not there.
 
 ## Setup by Burak
 

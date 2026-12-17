@@ -2,6 +2,7 @@ package com.hypergrapher.flove.core.testing
 
 import android.content.Context
 import com.hypergrapher.flove.core.data.CoupleRepository
+import com.hypergrapher.flove.core.data.DevPartnerRepository
 import com.hypergrapher.flove.core.data.LocalCache
 import com.hypergrapher.flove.core.data.PairingCelebration
 import com.hypergrapher.flove.core.data.PairingRepository
@@ -43,6 +44,7 @@ class FeatureEnv(
     val coupleSource = FakeCoupleDataSource()
     val pairingSource = FakePairingDataSource()
     val storageSource = FakeStorageDataSource()
+    val devPartnerSource = FakeDevPartnerDataSource()
     val realtimeSource = FakeRealtimeDataSource()
     val preferences = FakeUserPreferences()
     val clock = TestClock()
@@ -57,6 +59,7 @@ class FeatureEnv(
     val celebration = PairingCelebration()
     val pairing = PairingRepository(session, couples, profiles, pairingSource, realtimeSource, preferences, celebration)
     val signedUrls = SignedUrls(storageSource, clock)
+    val devPartner = DevPartnerRepository(session, couples, profiles, devPartnerSource)
 
     fun close() {
         db.close()

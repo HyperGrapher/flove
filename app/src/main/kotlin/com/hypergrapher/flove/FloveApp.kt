@@ -1,11 +1,14 @@
 package com.hypergrapher.flove
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavKey
@@ -14,6 +17,7 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import com.hypergrapher.flove.core.model.nav.TopLevelKeys
+import com.hypergrapher.flove.core.ui.DevToolsEntry
 import com.hypergrapher.flove.feature.auth.AuthFlow
 import com.hypergrapher.flove.feature.explore.exploreEntry
 import com.hypergrapher.flove.feature.feed.feedEntry
@@ -31,8 +35,23 @@ import com.hypergrapher.flove.start.LoadFailedScreen
 
 /** Root of the app UI: sign-in, set-up and pairing, then the five tabs. */
 @Composable
-fun FloveApp(startViewModel: AppStartViewModel) {
+fun FloveApp(
+    startViewModel: AppStartViewModel,
+    devTools: Set<DevToolsEntry> = emptySet(),
+) {
     val start by startViewModel.state.collectAsStateWithLifecycle()
+    Box(Modifier.fillMaxSize()) {
+        AppRoute(start, startViewModel)
+        // Dev builds only: the Dev button and the Test partner screen (docs/plan/M04a-solo-testing.md).
+        if (start !is AppStartState.Loading) devTools.forEach { it.Overlay() }
+    }
+}
+
+@Composable
+private fun AppRoute(
+    start: AppStartState,
+    startViewModel: AppStartViewModel,
+) {
     when (val route = start) {
         AppStartState.Loading -> {
             Unit

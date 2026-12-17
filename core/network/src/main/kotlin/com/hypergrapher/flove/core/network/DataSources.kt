@@ -1,6 +1,8 @@
 package com.hypergrapher.flove.core.network
 
 import com.hypergrapher.flove.core.model.CoupleSnapshot
+import com.hypergrapher.flove.core.model.DevActionResult
+import com.hypergrapher.flove.core.model.DevPartnerStatus
 import com.hypergrapher.flove.core.model.FeedEvent
 import com.hypergrapher.flove.core.model.Invite
 import com.hypergrapher.flove.core.model.InvitePreview
@@ -141,4 +143,22 @@ interface RealtimeDataSource {
 
     /** Emits when somebody joins my couple (a row for [userId] appears in `couple_members`); for the pairing screen. */
     fun partnerJoined(userId: String): Flow<Unit>
+}
+
+/** The test partner bot (dev builds, tester accounts; every call raises `FLOVE:FORBIDDEN` for everybody else). */
+interface DevPartnerDataSource {
+    suspend fun status(): DevPartnerStatus
+
+    /** Creates the fake partner and pairs it with me. */
+    suspend fun create()
+
+    /** Unpairs and deletes the fake partner. */
+    suspend fun remove()
+
+    suspend fun act(
+        action: String,
+        args: String = "{}",
+    ): DevActionResult
+
+    suspend fun doEverything(): List<DevActionResult>
 }

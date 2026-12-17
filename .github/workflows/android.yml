@@ -31,6 +31,9 @@ jobs:
       APP_VERSION_NAME: ${{ inputs.version_name }}
       # Dev APKs include the component gallery (second launcher icon "Flove Gallery"). Remove before the Play build (M22).
       FLOVE_DEV_TOOLS: "true"
+      # Flove B (docs/plan/M04a-solo-testing.md): Google sign-in there needs its own Android OAuth client; set the
+      # repository variable FLOVE_B_GOOGLE to "true" once that exists.
+      FLOVE_B_GOOGLE: ${{ vars.FLOVE_B_GOOGLE }}
       # Public client values, read by the Gradle build into BuildConfig. Missing values build an app
       # that shows "backend not configured" instead of failing.
       FLOVE_SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
@@ -87,7 +90,14 @@ jobs:
           set -o pipefail
           ./gradlew :app:assembleDebug --no-daemon 2>&1 | tee "$RUNNER_TEMP/assemble.log"
 
-      - name: Collect APK
+      # Flove B: the same code under com.hypergrapher.flove.b, so partner B can run on the same phone. Signed with the
+      # same key (or the debug key when the secrets are missing, like the main APK).
+      - name: Assemble Flove B APK
+        run: |
+          set -o pipefail
+          ./gradlew :app:assemblePartnerB --no-daemon 2>&1 | tee -a "$RUNNER_TEMP/assemble.log"
+
+      - name: Collect APKs
         run: |
           mkdir -p "$RUNNER_TEMP/out"
           if [ "${{ steps.signing.outputs.signed }}" = "true" ]; then
@@ -95,6 +105,7 @@ jobs:
           else
             cp app/build/outputs/apk/debug/*.apk "$RUNNER_TEMP/out/Flove.apk"
           fi
+          cp app/build/outputs/apk/partnerB/*.apk "$RUNNER_TEMP/out/Flove-B.apk"
           ls -la "$RUNNER_TEMP/out"
           echo "APK_DIR=$RUNNER_TEMP/out" >> "$GITHUB_ENV"
 
@@ -102,7 +113,9 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: Flove-apk
-          path: ${{ env.APK_DIR }}/Flove.apk
+          path: |
+            ${{ env.APK_DIR }}/Flove.apk
+            ${{ env.APK_DIR }}/Flove-B.apk
           retention-days: 7
 
       - name: Summarize the failure for the PR comment
