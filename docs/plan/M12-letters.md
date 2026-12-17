@@ -48,3 +48,7 @@ Occasion names and descriptions, countdown texts with plurals, letter screens: E
 2. Girlfriend sets her mood to "Can't sleep" in Tonight → notification "A letter from Burak is ready" → open with the animation.
 3. Burak writes a date letter for 10 minutes from now → it appears as "Opens in 10 minutes", then becomes openable.
 4. Without test premium, try to seal a 4th waiting letter → limit message.
+
+## Test partner bot (from M04A)
+
+Extend the bot (`docs/plan/M04a-solo-testing.md`): send a letter (sealed, timed or mood delivery). Register the handler in `dev_partner_act` and `dev_partner_do_everything`, add the button to the Test partner screen (enable the one marked "available from M12"), add a pgTAP case, and mention it in the PR.

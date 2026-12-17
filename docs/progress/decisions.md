@@ -159,3 +159,11 @@ Why: avoids a silent dead end after "Create account".
 ### D-37: Placeholder after sign-in replaces the M02 placeholder (M03, 2026-12-16)
 Decision: signed-in users see "Onboarding comes next" with a sign-out button until M04; `MainTabs` stays in the app but is not shown. The "Sign-in comes next" screen, its strings and screenshots are removed.
 Why: M04 adds onboarding and pairing; the five tabs are only for paired users.
+
+### D-47: M04A inserted after M04 (2026-12-17)
+Decision: a new milestone **M04A** (solo testing: Flove B and the test partner bot) comes right after M04. It is lettered, not numbered, so M05 to M23 and every cross-reference keep their numbers. Setup section E (testers) is needed from M04A instead of M06; the later milestones that add partner features each get a "Test partner bot" note.
+Why: Burak tests alone with one phone and no emulator, and M05 onward is where two-person features start.
+
+### D-48: Bot logic runs in Postgres, not in an Edge Function (M04A plan, 2026-12-17)
+Decision: the test partner functions are `security definer` SQL functions gated by `private.require_tester()`; they act as the bot by setting the request identity and calling the same public functions the app calls. No service role key reaches the app, and nothing new is deployed besides migrations.
+Why: smallest trusted surface, same RLS and validation as a real partner, covered by pgTAP.

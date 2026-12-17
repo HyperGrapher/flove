@@ -48,3 +48,7 @@ Calendar texts, kinds, recurrence, reminder offsets ("1 hour before" with plural
 2. Create "Dinner" in 15 minutes, "We'll be together" on, reminder 10 minutes → Home shows "Next together: 15 min"; 10 minutes before it starts, both phones get a reminder.
 3. Partner opens the Feed → "Burak planned Dinner" with "Respond" → Yes → Burak sees the response.
 4. Check that the month grid starts on Monday in German.
+
+## Test partner bot (from M04A)
+
+Extend the bot (`docs/plan/M04a-solo-testing.md`): add a calendar event, birthday and next-together date. Register the handler in `dev_partner_act` and `dev_partner_do_everything`, add the button to the Test partner screen (enable the one marked "available from M13"), add a pgTAP case, and mention it in the PR.

@@ -48,3 +48,7 @@ Feed row templates for existing types, filter names, time ranges, empty texts, d
 3. Toggle "Include mine": your own answers appear.
 4. Filter sheet → only Questions → only question rows. Clear filters.
 5. Scroll down quickly: a date pill floats under the top bar and fades after you stop (more visible after a few days of use).
+
+## Test partner bot (from M04A)
+
+Extend the bot (`docs/plan/M04a-solo-testing.md`): `respond_pending` for everything in "Needs you". Register the handler in `dev_partner_act` and `dev_partner_do_everything`, add the button to the Test partner screen (enable the one marked "available from M08"), add a pgTAP case, and mention it in the PR.

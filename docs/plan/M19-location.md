@@ -57,3 +57,7 @@ All location texts and permission explainers: EN/DE.
 ## Setup by Burak
 
 Section H of `docs/setup/before-you-start.md`: Google Maps API key restricted to the app.
+
+## Test partner bot (from M04A)
+
+Extend the bot (`docs/plan/M04a-solo-testing.md`): consent, start/stop sharing, On my way (canned positions). Live location itself still needs two real phones (`docs/setup/testing-alone.md`). Register the handler in `dev_partner_act` and `dev_partner_do_everything`, add the button to the Test partner screen (enable the one marked "available from M19"), add a pgTAP case, and mention it in the PR.

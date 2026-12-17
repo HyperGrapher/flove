@@ -59,3 +59,7 @@ All `notif_*_title`/`notif_*_body` keys for current types, channel names and des
 ## Setup by Burak
 
 Section F of `docs/setup/before-you-start.md`: Firebase project, `GOOGLE_SERVICES_JSON`, `FCM_SERVICE_ACCOUNT_JSON`, `PUSH_HOOK_SECRET`, and the two Vault secrets.
+
+## Test partner bot (from M04A)
+
+Extend the bot (`docs/plan/M04a-solo-testing.md`): the push for the caller's device is sent by the real functions; add a bot action `new_day_ping` only if needed to trigger it. Add the `.b` app to Firebase for Flove B push (setup F). Register the handler in `dev_partner_act` and `dev_partner_do_everything`, add the button to the Test partner screen (enable the one marked "available from M07"), add a pgTAP case, and mention it in the PR.

@@ -55,4 +55,8 @@
 
 ## Setup by Burak
 
-Section E of `docs/setup/before-you-start.md`: mark both accounts as testers in the SQL editor (after both signed up).
+Section E of `docs/setup/before-you-start.md` (needed since M04A; if not yet done, do it now): mark both accounts as testers in the SQL editor.
+
+## Test partner bot (from M04A)
+
+Extend the bot (`docs/plan/M04a-solo-testing.md`): nothing to act (premium follows the couple); the Test partner screen moves into DevTools here, and setup section E is no longer first needed here (it is needed from M04A). Register the handler in `dev_partner_act` and `dev_partner_do_everything`, add the button to the Test partner screen (enable the one marked "available from M06"), add a pgTAP case, and mention it in the PR.

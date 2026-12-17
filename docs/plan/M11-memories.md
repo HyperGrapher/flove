@@ -48,3 +48,7 @@ All memory texts EN/DE (plurals for photo counts), upload notifications, limit t
 3. Turn on airplane mode during an upload, then off → the upload finishes.
 4. Try to add an 11th photo without test premium → limit message; with test premium it works.
 5. Open a photo full screen and swipe between photos.
+
+## Test partner bot (from M04A)
+
+Extend the bot (`docs/plan/M04a-solo-testing.md`): add a memory (with a sample photo) and react to a memory. Register the handler in `dev_partner_act` and `dev_partner_do_everything`, add the button to the Test partner screen (enable the one marked "available from M11"), add a pgTAP case, and mention it in the PR.

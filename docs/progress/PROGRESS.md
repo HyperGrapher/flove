@@ -11,6 +11,7 @@ Status values: `not started`, `in progress`, `in review` (PR ready, waiting for 
 | M02 | Supabase foundation | done | [#3](https://github.com/HyperGrapher/flove/pull/3) | Merged |
 | M03 | Sign-in | in progress | | Branch `m03-auth` |
 | M04 | Onboarding and pairing | not started | | |
+| M04A | Solo testing (Flove B, test partner bot) | planned | | Plan in `docs/plan/M04a-solo-testing.md`; branch `m04a-solo-testing` after M04 is merged |
 | M05 | Daily questions | not started | | |
 | M06 | Question bank and premium foundation | not started | | |
 | M07 | Push notifications | not started | | |
@@ -60,3 +61,6 @@ Status values: `not started`, `in progress`, `in review` (PR ready, waiting for 
 - `AuthRepository` and the extended `AuthDataSource`; errors mapped to friendly EN/DE messages. No schema change; pgTAP test `040_auth_profiles` covers profiles for Google-like and email sign-ups.
 - Needs from Burak for Google: `docs/setup/before-you-start.md` section D (OAuth clients, Supabase Google provider, email templates with `{{ .Token }}`, secret `GOOGLE_WEB_CLIENT_ID`).
 - Decisions D-33 to D-37.
+
+### M04A
+- Plan written (docs only): Flove B build type, two APKs per PR, dev-only Test partner bot on the server, "Testing alone" guide, Google/Firebase notes for Flove B. Decision D-47. Implementation starts after M04 is merged.
