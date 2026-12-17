@@ -19,7 +19,7 @@ import org.robolectric.RobolectricTestRunner
 class AuthRepositoryTest {
     private fun TestScope.env() = DataTestEnv(backgroundScope, signedIn = false)
 
-    private fun DataTestEnv.repo() = AuthRepository(auth, session, FakeDeviceSettings())
+    private fun DataTestEnv.repo() = AuthRepository(auth, session, FakeDeviceSettings(), preferences, scope)
 
     @Test
     fun emailIsTrimmedAndLowerCasedBeforeItIsSent() =
@@ -78,6 +78,19 @@ class AuthRepositoryTest {
             assertFalse(repo.passwordResetInProgress.value)
             assertEquals(1, env.auth.signOutCalls)
             assertTrue(env.cache.clearCalls >= 1)
+            env.close()
+        }
+
+    @Test
+    fun theResetFlagSurvivesARestart_M18() =
+        runTest(UnconfinedTestDispatcher()) {
+            val env = env()
+            env.repo().verifyCode("a@b.de", "123456", EmailCodePurpose.Recovery)
+            // a new process: a new repository reads the persisted flag
+            val restarted = env.repo()
+            assertTrue(restarted.passwordResetInProgress.value)
+            restarted.updatePassword("new-secret-pass")
+            assertFalse(env.repo().passwordResetInProgress.value)
             env.close()
         }
 

@@ -24,6 +24,13 @@ class FakeUserPreferences : UserPreferences {
         owner.value = userId
     }
 
+    private val resetPending = MutableStateFlow(false)
+    override val passwordResetPending: Flow<Boolean> = resetPending
+
+    override suspend fun setPasswordResetPending(pending: Boolean) {
+        resetPending.value = pending
+    }
+
     override val lastSeenVersionCode: Flow<Int> = version
     override val introSeen: Flow<Boolean> = intro
     override val pendingInviteCode: Flow<String?> = invite
@@ -44,6 +51,7 @@ class FakeUserPreferences : UserPreferences {
         version.value = 0
         invite.value = null
         celebrated.value = emptySet()
+        resetPending.value = false
     }
 }
 

@@ -88,7 +88,13 @@ class DeviceSettingsSyncTest {
     fun signUpSendsTheAppLanguage() =
         runTest(UnconfinedTestDispatcher()) {
             val env = DataTestEnv(backgroundScope, signedIn = false)
-            AuthRepository(env.auth, env.session, FakeDeviceSettings("de")).signUp("ada@example.com", "secret-pass")
+            AuthRepository(
+                env.auth,
+                env.session,
+                FakeDeviceSettings("de"),
+                env.preferences,
+                this,
+            ).signUp("ada@example.com", "secret-pass")
             assertEquals(listOf("signUp:ada@example.com:de"), env.auth.calls)
         }
 }

@@ -50,7 +50,7 @@ val COUPLE =
 
 /** Everything a data-layer test needs, wired with fakes and an in-memory Room. */
 class DataTestEnv(
-    scope: CoroutineScope,
+    val scope: CoroutineScope,
     signedIn: Boolean = true,
 ) {
     val context: Context = ApplicationProvider.getApplicationContext()

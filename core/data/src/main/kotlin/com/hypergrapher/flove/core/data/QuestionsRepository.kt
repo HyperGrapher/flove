@@ -31,6 +31,8 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 private const val ROLLOVER_GRACE_MS = 1_000L
+private const val RETRY_START_MS = 5_000L
+private const val RETRY_MAX_MS = 300_000L
 
 /** How many past days one history request returns. */
 const val HISTORY_PAGE = 14
@@ -156,9 +158,27 @@ class QuestionsRepository
                 .collectLatest { next ->
                     if (next != null) {
                         delay(millisUntil(next, clock.now()) + ROLLOVER_GRACE_MS)
-                        refreshToday()
+                        refreshWithRetry()
                     }
                 }
+        }
+
+        /** M13: a failed refresh at the rollover is retried with a growing pause instead of being forgotten. */
+        private suspend fun refreshWithRetry() {
+            var pause = RETRY_START_MS
+            while (refreshToday() is Outcome.Failure) {
+                delay(pause)
+                pause = (pause * 2).coerceAtMost(RETRY_MAX_MS)
+            }
+        }
+
+        /**
+         * M13: `delay` stops while the phone sleeps, so the app asks again whenever it comes to the foreground:
+         * if the cached set belongs to a day that has ended, the new one is fetched (with retries).
+         */
+        suspend fun refreshIfDayEnded(clock: Clock) {
+            val next = observeToday().first()?.nextDayStart ?: return
+            if (!next.isAfter(clock.now())) refreshWithRetry()
         }
 
         /** The sync action for question events: a new answer or message may have arrived. */

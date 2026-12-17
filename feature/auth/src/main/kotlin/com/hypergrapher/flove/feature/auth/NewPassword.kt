@@ -150,5 +150,7 @@ fun NewPasswordRoute(
         viewModel.abandon()
         onAbandoned()
     }
+    // M18: Back must not leave the user signed in by the recovery code without a new password.
+    androidx.activity.compose.BackHandler(onBack = leave)
     NewPasswordScreen(state, viewModel::onEvent, onBack = leave)
 }

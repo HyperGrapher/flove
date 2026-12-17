@@ -23,6 +23,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
@@ -137,11 +138,18 @@ class RevealViewModel
                 )
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), RevealUiState())
 
+        private val visible = MutableStateFlow(true)
+
         init {
             viewModelScope.launch {
-                load()
-                // a new answer or message of my partner arrives while the screen is open
-                questions.changes.collect { load() }
+                // M17: reload and mark messages read only while the screen is on show; coming back catches up.
+                visible.collectLatest { shown ->
+                    if (shown) {
+                        load()
+                        // a new answer or message of my partner arrives while the screen is open
+                        questions.changes.collect { load() }
+                    }
+                }
             }
             viewModelScope.launch {
                 // the heart burst plays the first time a match is on screen, never again for this question
@@ -155,6 +163,11 @@ class RevealViewModel
             questions.refreshAnswers(item.setId, item.questionId)
             questions.refreshThread(itemId)
             questions.markRead(itemId)
+        }
+
+        /** The screen reports whether it is STARTED (review M17). */
+        fun setVisible(shown: Boolean) {
+            visible.value = shown
         }
 
         fun onDraft(text: String) = compose.update { it.copy(draft = text.take(MAX_MESSAGE_LENGTH), error = null) }

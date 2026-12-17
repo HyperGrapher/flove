@@ -5,9 +5,12 @@ import com.hypergrapher.flove.core.common.Outcome
 import com.hypergrapher.flove.core.database.toEntity
 import com.hypergrapher.flove.core.model.ProfilePatch
 import com.hypergrapher.flove.core.model.SessionState
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.yield
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -17,6 +20,20 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import java.io.IOException
+
+/** The wipe runs on Room's own threads, so the assertions poll (real time) until it has finished. */
+private suspend fun eventually(check: suspend () -> Unit) =
+    withContext(Dispatchers.Default) {
+        val deadline = System.nanoTime() + 5_000_000_000L
+        while (true) {
+            try {
+                return@withContext check()
+            } catch (e: AssertionError) {
+                if (System.nanoTime() > deadline) throw e
+                delay(20)
+            }
+        }
+    }
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
@@ -85,13 +102,15 @@ class SessionRepositoryTest {
             env.auth.state.value = SessionState.SignedOut
             yield() // lets the session collector run
 
-            assertNull(env.couples.observe().first())
-            assertNull(
-                env.db
-                    .profileDao()
-                    .observe("me")
-                    .first(),
-            )
+            eventually {
+                assertNull(env.couples.observe().first())
+                assertNull(
+                    env.db
+                        .profileDao()
+                        .observe("me")
+                        .first(),
+                )
+            }
         }
 
     @Test
@@ -110,13 +129,15 @@ class SessionRepositoryTest {
             env.auth.state.value = SessionState.SignedIn("somebody-else")
             yield()
 
-            assertNull("no couple of the previous user", env.couples.observe().first())
-            assertNull(
-                env.db
-                    .profileDao()
-                    .observe("me")
-                    .first(),
-            )
+            eventually {
+                assertNull("no couple of the previous user", env.couples.observe().first())
+                assertNull(
+                    env.db
+                        .profileDao()
+                        .observe("me")
+                        .first(),
+                )
+            }
         }
 
     @Test
@@ -145,7 +166,10 @@ class SessionRepositoryTest {
             env.auth.state.value = SessionState.Unknown
             env.auth.state.value = SessionState.SignedOut
             yield()
-            assertEquals("ABC234", env.preferences.pendingInviteCode.first())
+
+            eventually {
+                assertEquals("ABC234", env.preferences.pendingInviteCode.first())
+            }
         }
 
     @Test
@@ -169,9 +193,11 @@ class SessionRepositoryTest {
             env.auth.state.value = SessionState.SignedIn("other")
             yield()
 
-            assertNull(env.couples.observe().first())
-            assertNull(env.profiles.observeMe().first())
-            assertNull(env.profiles.observePartner().first())
+            eventually {
+                assertNull(env.couples.observe().first())
+                assertNull(env.profiles.observeMe().first())
+                assertNull(env.profiles.observePartner().first())
+            }
         }
 }
 

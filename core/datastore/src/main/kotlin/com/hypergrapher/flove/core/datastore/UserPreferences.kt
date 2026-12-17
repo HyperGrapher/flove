@@ -47,6 +47,11 @@ interface UserPreferences {
 
     suspend fun setCacheOwner(userId: String)
 
+    /** M18: a password-reset code signed the user in, but the new password isn't saved yet (survives a restart). */
+    val passwordResetPending: Flow<Boolean>
+
+    suspend fun setPasswordResetPending(pending: Boolean)
+
     /** Removes everything that belongs to the signed-in user, keeps device-level flags like [introSeen]. */
     suspend fun clearUserData()
 }
@@ -56,6 +61,7 @@ internal object PreferenceKeys {
     val introSeen = booleanPreferencesKey("intro_seen")
     val pendingInviteCode = stringPreferencesKey("pending_invite_code")
     val cacheOwner = stringPreferencesKey("cache_owner")
+    val passwordResetPending = booleanPreferencesKey("password_reset_pending")
     val celebratedReveals =
         androidx.datastore.preferences.core
             .stringSetPreferencesKey("celebrated_reveals")
@@ -105,11 +111,19 @@ class DataStoreUserPreferences(
         store.edit { it[PreferenceKeys.cacheOwner] = userId }
     }
 
+    override val passwordResetPending: Flow<Boolean> =
+        store.data.map { it[PreferenceKeys.passwordResetPending] ?: false }
+
+    override suspend fun setPasswordResetPending(pending: Boolean) {
+        store.edit { it[PreferenceKeys.passwordResetPending] = pending }
+    }
+
     override suspend fun clearUserData() {
         store.edit {
             it.remove(PreferenceKeys.celebratedReveals)
             it.remove(PreferenceKeys.lastSeenVersionCode)
             it.remove(PreferenceKeys.pendingInviteCode)
+            it.remove(PreferenceKeys.passwordResetPending)
         }
     }
 }

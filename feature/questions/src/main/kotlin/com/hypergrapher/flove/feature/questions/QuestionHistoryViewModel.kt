@@ -11,6 +11,7 @@ import com.hypergrapher.flove.core.data.QuestionsRepository
 import com.hypergrapher.flove.core.model.HistoryDay
 import com.hypergrapher.flove.core.model.PremiumState
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -75,43 +76,50 @@ class QuestionHistoryViewModel
             }
         }
 
-        fun refresh() {
-            viewModelScope.launch {
-                local.update { it.copy(loading = it.days.isEmpty(), error = null) }
-                when (val result = questions.history()) {
-                    is Outcome.Success -> {
-                        local.value =
-                            Local(result.value, loading = false, canLoadMore = result.value.size >= HISTORY_PAGE)
-                    }
+        /** M16: only one load runs at a time, so a refresh and a "load more" can't duplicate days. */
+        private var loadJob: Job? = null
 
-                    is Outcome.Failure -> {
-                        local.update { it.copy(loading = false, error = result.error) }
+        fun refresh() {
+            loadJob?.cancel()
+            loadJob =
+                viewModelScope.launch {
+                    local.update { it.copy(loading = it.days.isEmpty(), error = null) }
+                    when (val result = questions.history()) {
+                        is Outcome.Success -> {
+                            local.value =
+                                Local(result.value, loading = false, canLoadMore = result.value.size >= HISTORY_PAGE)
+                        }
+
+                        is Outcome.Failure -> {
+                            local.update { it.copy(loading = false, error = result.error) }
+                        }
                     }
                 }
-            }
         }
 
         fun loadMore() {
             val current = local.value
             if (current.loadingMore || !current.canLoadMore) return
             val last = current.days.lastOrNull()?.day ?: return
+            if (loadJob?.isActive == true) return
             local.update { it.copy(loadingMore = true) }
-            viewModelScope.launch {
-                when (val result = questions.history(beforeDay = last)) {
-                    is Outcome.Success -> {
-                        local.update {
-                            it.copy(
-                                days = it.days + result.value,
-                                loadingMore = false,
-                                canLoadMore = result.value.size >= HISTORY_PAGE,
-                            )
+            loadJob =
+                viewModelScope.launch {
+                    when (val result = questions.history(beforeDay = last)) {
+                        is Outcome.Success -> {
+                            local.update {
+                                it.copy(
+                                    days = (it.days + result.value).distinctBy { day -> day.day },
+                                    loadingMore = false,
+                                    canLoadMore = result.value.size >= HISTORY_PAGE,
+                                )
+                            }
+                        }
+
+                        is Outcome.Failure -> {
+                            local.update { it.copy(loadingMore = false, error = result.error) }
                         }
                     }
-
-                    is Outcome.Failure -> {
-                        local.update { it.copy(loadingMore = false, error = result.error) }
-                    }
                 }
-            }
         }
     }

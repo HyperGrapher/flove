@@ -119,6 +119,7 @@ class AppStartViewModel
         private val pairing: PairingRepository,
         private val deviceSync: DeviceSettingsSync,
         private val questions: QuestionsRepository,
+        private val clock: com.hypergrapher.flove.core.common.Clock,
         realtime: RealtimeManager,
     ) : ViewModel() {
         private val refresh = MutableStateFlow(RefreshProgress())
@@ -211,7 +212,10 @@ class AppStartViewModel
         /** The app came to the foreground: the phone's language or time zone may have changed meanwhile (H1). */
         fun onAppStart() {
             viewModelScope.launch {
-                if (session.state.value is SessionState.SignedIn && refresh.value.done) syncDeviceSettings()
+                if (session.state.value is SessionState.SignedIn && refresh.value.done) {
+                    syncDeviceSettings()
+                    questions.refreshIfDayEnded(clock)
+                }
             }
         }
 

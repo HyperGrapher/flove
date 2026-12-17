@@ -33,7 +33,7 @@ class WelcomeViewModelTest {
             val env = AuthTestEnv(backgroundScope)
             val config = FloveBackendConfig("https://x.test", "k", googleWebClientId = "web-id")
             val vm = WelcomeViewModel(env.repository, providerOf(GoogleResult.Cancelled), config)
-            vm.onEvent(WelcomeEvent.GoogleClicked(context))
+            vm.signInWithGoogle(context)
             assertNull(vm.state.value.googleProblem)
             assertFalse(vm.state.value.googleLoading)
             assertEquals(emptyList<String>(), env.source.calls)
@@ -45,7 +45,7 @@ class WelcomeViewModelTest {
             val env = AuthTestEnv(backgroundScope)
             val config = FloveBackendConfig("https://x.test", "k", googleWebClientId = "web-id")
             val vm = WelcomeViewModel(env.repository, providerOf(GoogleResult.NoAccount), config)
-            vm.onEvent(WelcomeEvent.GoogleClicked(context))
+            vm.signInWithGoogle(context)
             assertEquals(GoogleProblem.NoAccount, vm.state.value.googleProblem)
         }
 
@@ -55,7 +55,7 @@ class WelcomeViewModelTest {
             val env = AuthTestEnv(backgroundScope)
             val config = FloveBackendConfig("https://x.test", "k", googleWebClientId = "web-id")
             val vm = WelcomeViewModel(env.repository, providerOf(GoogleResult.Success("tok", "raw")), config)
-            vm.onEvent(WelcomeEvent.GoogleClicked(context))
+            vm.signInWithGoogle(context)
             assertEquals(listOf("google:tok:raw"), env.source.calls)
         }
 
@@ -70,7 +70,7 @@ class WelcomeViewModelTest {
                     FloveBackendConfig("https://x.test", "k"),
                 )
             assertFalse(vm.state.value.googleAvailable)
-            vm.onEvent(WelcomeEvent.GoogleClicked(context))
+            vm.signInWithGoogle(context)
             assertEquals(emptyList<String>(), env.source.calls)
         }
 }
