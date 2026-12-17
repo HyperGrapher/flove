@@ -3,10 +3,12 @@ package com.hypergrapher.flove.core.notifications
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import androidx.compose.ui.graphics.toArgb
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
+import androidx.core.content.ContextCompat
 import com.hypergrapher.flove.core.designsystem.color
 import com.hypergrapher.flove.core.model.ActivityType
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -24,6 +26,13 @@ class NotificationPresenter
         /** Posts the notification. Does nothing when the user has turned notifications off for the app. */
         fun show(message: PushMessage) {
             if (!NotificationPermissions.allowed(context)) return
+            // Android 13 and later: a revoked runtime permission means nothing may be posted.
+            if (ContextCompat.checkSelfPermission(context, NotificationPermissions.RUNTIME_PERMISSION) !=
+                PackageManager.PERMISSION_GRANTED &&
+                NotificationPermissions.needsRuntimeRequest
+            ) {
+                return
+            }
             val tag = message.collapseKey ?: message.type
             val notification =
                 NotificationCompat
@@ -44,7 +53,6 @@ class NotificationPresenter
                             NotificationCompat.PRIORITY_DEFAULT
                         },
                     ).build()
-            // A revoked permission between the check and the post throws; then there is nothing to show.
             runCatching { NotificationManagerCompat.from(context).notify(tag, NOTIFICATION_ID, notification) }
         }
 
