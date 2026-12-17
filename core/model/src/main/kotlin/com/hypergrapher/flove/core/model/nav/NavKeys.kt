@@ -41,3 +41,6 @@ data class PremiumKey(
 /** Past days of questions with both answers (premium). Pushed from the Questions top bar. */
 @Serializable
 data object QuestionHistoryKey : NavKey
+
+/** Notification settings, reached from the Home menu (temporary until Settings, M16). */
+data object NotificationSettingsKey : NavKey

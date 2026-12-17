@@ -10,6 +10,7 @@ import com.hypergrapher.flove.core.model.FeedEvent
 import com.hypergrapher.flove.core.model.HistoryDay
 import com.hypergrapher.flove.core.model.Invite
 import com.hypergrapher.flove.core.model.InvitePreview
+import com.hypergrapher.flove.core.model.NotificationPrefs
 import com.hypergrapher.flove.core.model.PremiumSource
 import com.hypergrapher.flove.core.model.Profile
 import com.hypergrapher.flove.core.model.ProfilePatch
@@ -228,4 +229,25 @@ interface QuestionsDataSource {
 interface PremiumDataSource {
     /** Tester accounts only (`FORBIDDEN` otherwise): switches test premium for my couple; returns the new source. */
     suspend fun setTestPremium(enabled: Boolean): PremiumSource
+}
+
+/** Device tokens, notification preferences and the test push (docs/design/09-notifications.md). */
+interface PushDataSource {
+    /** `register_push_token`: this phone's FCM token, for the signed-in account. */
+    suspend fun registerToken(
+        token: String,
+        label: String,
+    )
+
+    /** `unregister_push_token`: called on sign-out, before the session ends. */
+    suspend fun unregisterToken(token: String)
+
+    /** `get_notification_prefs`. */
+    suspend fun fetchPrefs(): NotificationPrefs
+
+    /** `set_notification_prefs`: replaces all preferences of the account. */
+    suspend fun savePrefs(prefs: NotificationPrefs)
+
+    /** `send_test_push`: queues a push to my own devices and returns how many devices are registered. */
+    suspend fun sendTestPush(): Int
 }

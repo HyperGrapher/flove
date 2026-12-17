@@ -14,6 +14,7 @@ import com.hypergrapher.flove.core.model.FeedEvent
 import com.hypergrapher.flove.core.model.HistoryDay
 import com.hypergrapher.flove.core.model.Invite
 import com.hypergrapher.flove.core.model.InvitePreview
+import com.hypergrapher.flove.core.model.NotificationPrefs
 import com.hypergrapher.flove.core.model.PremiumSource
 import com.hypergrapher.flove.core.model.Profile
 import com.hypergrapher.flove.core.model.ProfilePatch
@@ -30,6 +31,7 @@ import com.hypergrapher.flove.core.network.MyCouple
 import com.hypergrapher.flove.core.network.PairingDataSource
 import com.hypergrapher.flove.core.network.PremiumDataSource
 import com.hypergrapher.flove.core.network.ProfileDataSource
+import com.hypergrapher.flove.core.network.PushDataSource
 import com.hypergrapher.flove.core.network.QuestionsDataSource
 import com.hypergrapher.flove.core.network.RealtimeDataSource
 import com.hypergrapher.flove.core.network.RealtimeSignal
@@ -537,5 +539,53 @@ class FakePremiumDataSource : PremiumDataSource {
         if (!tester) throw FloveServerException("FORBIDDEN")
         if (source != PremiumSource.Play) source = if (enabled) PremiumSource.Test else PremiumSource.None
         return source
+    }
+}
+
+/** Device tokens and preferences in memory; [nextError] is thrown by the next call (then cleared). */
+class FakePushDataSource : PushDataSource {
+    /** Token to device label, for the devices registered to the signed-in account. */
+    val registered = mutableMapOf<String, String>()
+    var prefs = NotificationPrefs()
+    var devices = 1
+    var nextError: Throwable? = null
+
+    /** Every call, as "name:args", so tests can assert what was sent. */
+    val calls = mutableListOf<String>()
+
+    private fun step(name: String) {
+        calls += name
+        nextError?.let {
+            nextError = null
+            throw it
+        }
+    }
+
+    override suspend fun registerToken(
+        token: String,
+        label: String,
+    ) {
+        step("register:$token")
+        registered[token] = label
+    }
+
+    override suspend fun unregisterToken(token: String) {
+        step("unregister:$token")
+        registered.remove(token)
+    }
+
+    override suspend fun fetchPrefs(): NotificationPrefs {
+        step("prefs")
+        return prefs
+    }
+
+    override suspend fun savePrefs(prefs: NotificationPrefs) {
+        step("savePrefs")
+        this.prefs = prefs
+    }
+
+    override suspend fun sendTestPush(): Int {
+        step("testPush")
+        return devices
     }
 }

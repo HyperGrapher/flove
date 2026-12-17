@@ -292,3 +292,16 @@ internal data class TestPremiumDto(
     val source: String,
     val changed: Boolean = false,
 )
+
+@Serializable
+internal data class NotificationPrefsDto(
+    val types: Map<String, Boolean> = emptyMap(),
+    @SerialName("quiet_start") val quietStart: Int? = null,
+    @SerialName("quiet_end") val quietEnd: Int? = null,
+    @SerialName("ritual_reminder") val ritualReminder: Int? = null,
+)
+
+@Serializable
+internal data class TestPushDto(
+    val devices: Int = 0,
+)

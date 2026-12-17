@@ -1,0 +1,30 @@
+package com.hypergrapher.flove.core.data
+
+import com.hypergrapher.flove.core.common.Outcome
+import com.hypergrapher.flove.core.model.NotificationPrefs
+import com.hypergrapher.flove.core.network.PushDataSource
+import com.hypergrapher.flove.core.network.runCatchingFlove
+import javax.inject.Inject
+import javax.inject.Singleton
+
+/** This phone's push token, the notification preferences and the test push (docs/design/09-notifications.md). */
+@Singleton
+class PushRepository
+    @Inject
+    constructor(
+        private val source: PushDataSource,
+    ) {
+        suspend fun registerToken(
+            token: String,
+            label: String,
+        ): Outcome<Unit> = runCatchingFlove { source.registerToken(token, label) }
+
+        suspend fun unregisterToken(token: String): Outcome<Unit> = runCatchingFlove { source.unregisterToken(token) }
+
+        suspend fun prefs(): Outcome<NotificationPrefs> = runCatchingFlove { source.fetchPrefs() }
+
+        suspend fun savePrefs(prefs: NotificationPrefs): Outcome<Unit> = runCatchingFlove { source.savePrefs(prefs) }
+
+        /** Devices registered for the caller; the push itself goes out a moment later, from the server. */
+        suspend fun sendTestPush(): Outcome<Int> = runCatchingFlove { source.sendTestPush() }
+    }

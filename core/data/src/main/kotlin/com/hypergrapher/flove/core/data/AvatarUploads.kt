@@ -179,14 +179,15 @@ class FloveWorkerFactory
     @Inject
     constructor(
         private val uploader: Provider<AvatarUploader>,
+        private val sync: Provider<SyncDispatcher>,
     ) : WorkerFactory() {
         override fun createWorker(
             appContext: Context,
             workerClassName: String,
             workerParameters: WorkerParameters,
-        ) = if (workerClassName == UploadAvatarWorker::class.java.name) {
-            UploadAvatarWorker(appContext, workerParameters, uploader.get())
-        } else {
-            null
+        ) = when (workerClassName) {
+            UploadAvatarWorker::class.java.name -> UploadAvatarWorker(appContext, workerParameters, uploader.get())
+            SyncWorker::class.java.name -> SyncWorker(appContext, workerParameters, sync.get())
+            else -> null
         }
     }
