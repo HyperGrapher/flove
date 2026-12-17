@@ -69,5 +69,11 @@ sealed interface FloveError {
 
     data object AlreadyPaired : FloveError
 
+    /** My partner already answered, so my answer is locked (M05). */
+    data object AlreadyAnswered : FloveError
+
+    /** The set is older than yesterday and closed (M05). */
+    data object Expired : FloveError
+
     data object Unknown : FloveError
 }

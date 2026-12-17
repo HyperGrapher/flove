@@ -1,6 +1,8 @@
 package com.hypergrapher.flove.core.network
 
+import com.hypergrapher.flove.core.model.Answer
 import com.hypergrapher.flove.core.model.CoupleSnapshot
+import com.hypergrapher.flove.core.model.DailySet
 import com.hypergrapher.flove.core.model.DevActionResult
 import com.hypergrapher.flove.core.model.DevPartnerStatus
 import com.hypergrapher.flove.core.model.FeedEvent
@@ -9,6 +11,7 @@ import com.hypergrapher.flove.core.model.InvitePreview
 import com.hypergrapher.flove.core.model.Profile
 import com.hypergrapher.flove.core.model.ProfilePatch
 import com.hypergrapher.flove.core.model.SessionState
+import com.hypergrapher.flove.core.model.ThreadMessage
 import kotlinx.coroutines.flow.Flow
 import java.time.Instant
 import java.time.LocalDate
@@ -161,4 +164,33 @@ interface DevPartnerDataSource {
     ): DevActionResult
 
     suspend fun doEverything(): List<DevActionResult>
+}
+
+/** Daily questions, answers and threads (docs/design/02-backend.md 4.2 and 4.3). */
+interface QuestionsDataSource {
+    /** Today's set for my couple, created on first call; the same for both partners. */
+    suspend fun todaySet(): DailySet
+
+    suspend fun submitAnswer(
+        setId: String,
+        questionId: String,
+        choice: Int?,
+        text: String?,
+    )
+
+    /** Answers the reveal rule shows me for one question: mine, and my partner's once I answered. */
+    suspend fun answers(
+        setId: String,
+        questionId: String,
+    ): List<Answer>
+
+    suspend fun thread(itemId: String): List<ThreadMessage>
+
+    suspend fun postMessage(
+        itemId: String,
+        authorId: String,
+        body: String,
+    ): ThreadMessage
+
+    suspend fun markRead(itemId: String)
 }

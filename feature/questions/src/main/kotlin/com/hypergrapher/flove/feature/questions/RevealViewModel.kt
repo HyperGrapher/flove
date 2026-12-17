@@ -1,0 +1,181 @@
+package com.hypergrapher.flove.feature.questions
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.hypergrapher.flove.core.common.FloveError
+import com.hypergrapher.flove.core.common.Outcome
+import com.hypergrapher.flove.core.data.ProfileRepository
+import com.hypergrapher.flove.core.data.QuestionsRepository
+import com.hypergrapher.flove.core.data.SessionRepository
+import com.hypergrapher.flove.core.data.SignedUrls
+import com.hypergrapher.flove.core.model.Answer
+import com.hypergrapher.flove.core.model.AvatarLink
+import com.hypergrapher.flove.core.model.DailyItem
+import com.hypergrapher.flove.core.model.SessionState
+import com.hypergrapher.flove.core.model.ThreadMessage
+import com.hypergrapher.flove.core.model.answersMatch
+import dagger.assisted.Assisted
+import dagger.assisted.AssistedFactory
+import dagger.assisted.AssistedInject
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+data class RevealUiState(
+    val item: DailyItem? = null,
+    val myId: String = "",
+    val myName: String = "",
+    val partnerName: String = "",
+    val myAvatar: AvatarLink? = null,
+    val partnerAvatar: AvatarLink? = null,
+    val mine: Answer? = null,
+    val theirs: Answer? = null,
+    /** Null for write questions and while one answer is missing. */
+    val matched: Boolean? = null,
+    val messages: List<ThreadMessage> = emptyList(),
+    val draft: String = "",
+    val sending: Boolean = false,
+    val sendError: FloveError? = null,
+    /** Counts up when the match hearts should burst (once per question, ever). */
+    val burst: Int = 0,
+)
+
+private data class Compose(
+    val draft: String = "",
+    val sending: Boolean = false,
+    val error: FloveError? = null,
+    val burst: Int = 0,
+)
+
+@OptIn(ExperimentalCoroutinesApi::class)
+@HiltViewModel(assistedFactory = RevealViewModel.Factory::class)
+class RevealViewModel
+    @AssistedInject
+    constructor(
+        @Assisted private val itemId: String,
+        private val questions: QuestionsRepository,
+        profiles: ProfileRepository,
+        private val session: SessionRepository,
+        private val signedUrls: SignedUrls,
+    ) : ViewModel() {
+        @AssistedFactory
+        interface Factory {
+            fun create(itemId: String): RevealViewModel
+        }
+
+        private val compose = MutableStateFlow(Compose())
+
+        private val item: Flow<DailyItem> = questions.observeItem(itemId).filterNotNull()
+
+        private fun avatar(path: Flow<String?>) =
+            path.distinctUntilChanged().flatMapLatest { p ->
+                flow {
+                    emit(signedUrls.link(p))
+                }
+            }
+
+        private val people =
+            combine(
+                profiles.observeMe(),
+                profiles.observePartner(),
+                avatar(profiles.observeMe().map { it?.avatarPath }),
+                avatar(profiles.observePartner().map { it?.avatarPath }),
+            ) { me, partner, myAvatar, partnerAvatar ->
+                RevealUiState(
+                    myName = me?.displayName.orEmpty(),
+                    partnerName = partner?.displayName.orEmpty(),
+                    myAvatar = myAvatar,
+                    partnerAvatar = partnerAvatar,
+                )
+            }
+
+        private val answers: Flow<List<Answer>> =
+            item.flatMapLatest { questions.observeAnswers(it.setId, it.questionId) }
+
+        val state: StateFlow<RevealUiState> =
+            combine(
+                item,
+                people,
+                answers,
+                questions.observeThread(itemId),
+                compose,
+            ) { item, people, answers, messages, compose ->
+                val myId = (session.state.value as? SessionState.SignedIn)?.userId.orEmpty()
+                val mine = answers.firstOrNull { it.userId == myId }
+                val theirs = answers.firstOrNull { it.userId != myId }
+                people.copy(
+                    item = item,
+                    myId = myId,
+                    mine = mine,
+                    theirs = theirs,
+                    matched =
+                        if (mine != null && theirs != null &&
+                            item.kind.isChoice
+                        ) {
+                            answersMatch(item.kind, mine, theirs)
+                        } else {
+                            null
+                        },
+                    messages = messages,
+                    draft = compose.draft,
+                    sending = compose.sending,
+                    sendError = compose.error,
+                    burst = compose.burst,
+                )
+            }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), RevealUiState())
+
+        init {
+            viewModelScope.launch {
+                load()
+                // a new answer or message of my partner arrives while the screen is open
+                questions.changes.collect { load() }
+            }
+            viewModelScope.launch {
+                // the heart burst plays the first time a match is on screen, never again for this question
+                state.first { it.matched == true }
+                if (questions.claimCelebration(itemId)) compose.update { it.copy(burst = it.burst + 1) }
+            }
+        }
+
+        private suspend fun load() {
+            val item = questions.observeItem(itemId).filterNotNull().first()
+            questions.refreshAnswers(item.setId, item.questionId)
+            questions.refreshThread(itemId)
+            questions.markRead(itemId)
+        }
+
+        fun onDraft(text: String) = compose.update { it.copy(draft = text.take(MAX_MESSAGE_LENGTH), error = null) }
+
+        fun onSend() {
+            val body = compose.value.draft.trim()
+            if (body.isEmpty() || compose.value.sending) return
+            compose.update { it.copy(sending = true, error = null) }
+            viewModelScope.launch {
+                val result = questions.post(itemId, body)
+                compose.update {
+                    when (result) {
+                        is Outcome.Success -> it.copy(sending = false, draft = "")
+                        is Outcome.Failure -> it.copy(sending = false, error = result.error)
+                    }
+                }
+            }
+        }
+
+        private companion object {
+            const val STOP_TIMEOUT_MS = 5_000L
+            const val MAX_MESSAGE_LENGTH = 1000
+        }
+    }

@@ -11,8 +11,8 @@ Status values: `not started`, `in progress`, `in review` (PR ready, waiting for 
 | M02 | Supabase foundation | done | [#3](https://github.com/HyperGrapher/flove/pull/3) | Merged |
 | M03 | Sign-in | done | [#4](https://github.com/HyperGrapher/flove/pull/4) | Merged |
 | M04 | Onboarding and pairing | done | [#5](https://github.com/HyperGrapher/flove/pull/5) | Merged |
-| M04A | Solo testing (Flove B, test partner bot) | in progress | | Branch `m04a-solo-testing` |
-| M05 | Daily questions | not started | | |
+| M04A | Solo testing (Flove B, test partner bot) | done | [#7](https://github.com/HyperGrapher/flove/pull/7) | Merged |
+| M05 | Daily questions | in progress | [#8](https://github.com/HyperGrapher/flove/pull/8) | Branch `m05-daily-questions` |
 | M06 | Question bank and premium foundation | not started | | |
 | M07 | Push notifications | not started | | |
 | M08 | Partner feed | not started | | |

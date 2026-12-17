@@ -10,6 +10,13 @@ class FakeUserPreferences : UserPreferences {
     private val intro = MutableStateFlow(false)
     private val invite = MutableStateFlow<String?>(null)
 
+    private val celebrated = MutableStateFlow<Set<String>>(emptySet())
+    override val celebratedReveals: Flow<Set<String>> = celebrated
+
+    override suspend fun markRevealCelebrated(itemId: String) {
+        celebrated.value += itemId
+    }
+
     override val lastSeenVersionCode: Flow<Int> = version
     override val introSeen: Flow<Boolean> = intro
     override val pendingInviteCode: Flow<String?> = invite
@@ -29,5 +36,6 @@ class FakeUserPreferences : UserPreferences {
     override suspend fun clearUserData() {
         version.value = 0
         invite.value = null
+        celebrated.value = emptySet()
     }
 }

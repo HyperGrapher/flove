@@ -3,7 +3,10 @@ package com.hypergrapher.flove.core.testing
 import android.content.Context
 import androidx.room.Room
 import com.hypergrapher.flove.core.database.FloveDatabase
+import com.hypergrapher.flove.core.model.Answer
 import com.hypergrapher.flove.core.model.CoupleSnapshot
+import com.hypergrapher.flove.core.model.DailyItem
+import com.hypergrapher.flove.core.model.DailySet
 import com.hypergrapher.flove.core.model.DevActionResult
 import com.hypergrapher.flove.core.model.DevPartnerStatus
 import com.hypergrapher.flove.core.model.FeedEvent
@@ -11,7 +14,9 @@ import com.hypergrapher.flove.core.model.Invite
 import com.hypergrapher.flove.core.model.InvitePreview
 import com.hypergrapher.flove.core.model.Profile
 import com.hypergrapher.flove.core.model.ProfilePatch
+import com.hypergrapher.flove.core.model.QuestionKind
 import com.hypergrapher.flove.core.model.SessionState
+import com.hypergrapher.flove.core.model.ThreadMessage
 import com.hypergrapher.flove.core.network.AuthDataSource
 import com.hypergrapher.flove.core.network.CoupleDataSource
 import com.hypergrapher.flove.core.network.DevPartnerDataSource
@@ -20,6 +25,7 @@ import com.hypergrapher.flove.core.network.FeedDataSource
 import com.hypergrapher.flove.core.network.FloveServerException
 import com.hypergrapher.flove.core.network.PairingDataSource
 import com.hypergrapher.flove.core.network.ProfileDataSource
+import com.hypergrapher.flove.core.network.QuestionsDataSource
 import com.hypergrapher.flove.core.network.RealtimeDataSource
 import com.hypergrapher.flove.core.network.RealtimeSignal
 import com.hypergrapher.flove.core.network.StorageDataSource
@@ -340,5 +346,134 @@ class FakeDevPartnerDataSource : DevPartnerDataSource {
         check("doEverything")
         if (!paired) throw FloveServerException("NOT_FOUND")
         return pending.map { DevActionResult(it, "ok") }
+    }
+}
+
+/** Four questions, one of each kind, as the server would hand them out. */
+@Suppress("MagicNumber") // sample data
+fun sampleDailySet(
+    id: String = "set1",
+    day: LocalDate = LocalDate.of(2026, 12, 18),
+    nextDayStart: java.time.Instant = java.time.Instant.parse("2026-12-18T23:00:00Z"),
+): DailySet {
+    fun item(
+        position: Int,
+        kind: QuestionKind,
+        prompt: String,
+        options: List<String> = emptyList(),
+    ) = DailyItem(
+        "item$position",
+        id,
+        position,
+        "q$position",
+        "key$position",
+        kind,
+        prompt,
+        options,
+        mine = false,
+        theirs = false,
+    )
+    return DailySet(
+        id,
+        day,
+        nextDayStart,
+        listOf(
+            item(1, QuestionKind.Guess, "What would {partner} pick?", listOf("Tea", "Coffee", "Juice")),
+            item(2, QuestionKind.PickOne, "Pick a trip", listOf("Beach", "City", "Hiking")),
+            item(3, QuestionKind.YesNo, "Do you like surprises?"),
+            item(4, QuestionKind.Write, "What made you smile today?"),
+        ),
+    )
+}
+
+/**
+ * The questions backend in memory, with the reveal rule: the partner's answers are only returned once I answered the
+ * same question. Tests drive the partner through [partnerAnswers] and [partnerMessages].
+ */
+class FakeQuestionsDataSource(
+    private val me: String = "me",
+    private val partner: String = "partner",
+) : QuestionsDataSource {
+    var set: DailySet = sampleDailySet()
+    val partnerAnswers = mutableMapOf<String, Answer>()
+    private val myAnswers = mutableMapOf<String, Answer>()
+    val messages = mutableListOf<ThreadMessage>()
+    var error: Throwable? = null
+    var submitError: Throwable? = null
+    val calls = mutableListOf<String>()
+
+    private fun check(call: String) {
+        calls += call
+        error?.let { throw it }
+    }
+
+    override suspend fun todaySet(): DailySet {
+        check("todaySet")
+        return set.copy(
+            items =
+                set.items.map {
+                    it.copy(
+                        mine = it.questionId in myAnswers,
+                        theirs = it.questionId in partnerAnswers,
+                    )
+                },
+        )
+    }
+
+    override suspend fun submitAnswer(
+        setId: String,
+        questionId: String,
+        choice: Int?,
+        text: String?,
+    ) {
+        check("submit:$questionId")
+        submitError?.let { throw it }
+        myAnswers[questionId] = Answer(setId, questionId, me, choice, text)
+    }
+
+    override suspend fun answers(
+        setId: String,
+        questionId: String,
+    ): List<Answer> {
+        check("answers:$questionId")
+        val mine = myAnswers[questionId] ?: return emptyList()
+        return listOfNotNull(mine, partnerAnswers[questionId])
+    }
+
+    override suspend fun thread(itemId: String): List<ThreadMessage> {
+        check("thread:$itemId")
+        val item = set.items.first { it.itemId == itemId }
+        if (item.questionId !in myAnswers) return emptyList()
+        return messages.filter { it.subjectId == itemId }
+    }
+
+    override suspend fun postMessage(
+        itemId: String,
+        authorId: String,
+        body: String,
+    ): ThreadMessage {
+        check("post:$itemId")
+        return ThreadMessage(
+            "m${messages.size + 1}",
+            itemId,
+            authorId,
+            body,
+            java.time.Instant
+                .parse("2026-12-18T10:00:00Z")
+                .plusSeconds(messages.size.toLong()),
+        ).also { messages += it }
+    }
+
+    override suspend fun markRead(itemId: String) {
+        check("markRead:$itemId")
+    }
+
+    /** What the partner does: answer a question (index for choice kinds, text for write). */
+    fun partnerAnswers(
+        questionId: String,
+        choice: Int? = null,
+        text: String? = null,
+    ) {
+        partnerAnswers[questionId] = Answer(set.id, questionId, partner, choice, text)
     }
 }

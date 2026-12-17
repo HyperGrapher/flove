@@ -38,6 +38,7 @@ fun HomeContent(
     state: HomeUiState,
     modifier: Modifier = Modifier,
     burstTrigger: Int = 0,
+    onOpenQuestions: () -> Unit = {},
 ) {
     val spacing = FloveTheme.spacing
     val colors = FloveTheme.colors
@@ -83,6 +84,7 @@ fun HomeContent(
                     textAlign = TextAlign.Center,
                 )
             }
+            TodayCard(state.today, state.partnerName, onOpenQuestions)
             Text(
                 stringResource(R.string.home_coming_soon_hint),
                 style = FloveTheme.type.small,
@@ -97,15 +99,16 @@ fun HomeContent(
 
 @Composable
 fun HomeRoute(
+    onOpenQuestions: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val burst by viewModel.burst.collectAsStateWithLifecycle()
-    HomeContent(state, modifier, burstTrigger = burst)
+    HomeContent(state, modifier, burstTrigger = burst, onOpenQuestions = onOpenQuestions)
 }
 
 /** Registers this tab's root destination with the app's Navigation 3 host. */
-fun EntryProviderScope<NavKey>.homeEntry() {
-    entry<HomeKey> { HomeRoute() }
+fun EntryProviderScope<NavKey>.homeEntry(onOpenQuestions: () -> Unit) {
+    entry<HomeKey> { HomeRoute(onOpenQuestions = onOpenQuestions) }
 }

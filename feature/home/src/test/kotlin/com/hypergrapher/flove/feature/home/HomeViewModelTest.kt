@@ -25,7 +25,7 @@ class HomeViewModelTest {
             env.coupleSource.snapshot = TEST_COUPLE
             env.profiles.refreshMe()
             env.couples.refresh()
-            val vm = HomeViewModel(env.profiles, env.couples, env.celebration, env.signedUrls, env.clock)
+            val vm = HomeViewModel(env.profiles, env.couples, env.celebration, env.signedUrls, env.questions, env.clock)
             val state =
                 vm.state.first {
                     it.myName.isNotEmpty() && it.partnerName.isNotEmpty() &&
@@ -34,6 +34,35 @@ class HomeViewModelTest {
             assertEquals("Ada", state.myName)
             assertEquals("Deniz", state.partnerName)
             assertEquals(TEST_COUPLE.couple.togetherSince, state.togetherSince)
-            env.close()
+        }
+
+    @Test
+    fun todayCardFollowsTheProgressOfBoth() =
+        runTest(main.dispatcher) {
+            val env = FeatureEnv(context, backgroundScope)
+            env.coupleSource.snapshot = TEST_COUPLE
+            env.profiles.refreshMe()
+            env.couples.refresh()
+            env.questionsSource.partnerAnswers("q1", choice = 0)
+            val vm = HomeViewModel(env.profiles, env.couples, env.celebration, env.signedUrls, env.questions, env.clock)
+            val today = vm.state.first { it.today != null }.today!!
+            assertEquals(com.hypergrapher.flove.core.model.TodayCardState.Start, today.state)
+            assertEquals(1, today.partnerCount)
+            assertEquals(4, today.total)
+
+            env.questions.submit(
+                env.questions
+                    .observeToday()
+                    .first()!!
+                    .items[0],
+                1,
+                null,
+            )
+            val after = vm.state.first { it.today?.myCount == 1 }.today!!
+            assertEquals(
+                com.hypergrapher.flove.core.model.TodayCardState
+                    .Continue(1, 4),
+                after.state,
+            )
         }
 }

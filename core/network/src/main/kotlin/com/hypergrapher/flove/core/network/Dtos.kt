@@ -156,3 +156,81 @@ internal data class DevActionDto(
 internal data class DevEverythingDto(
     val done: List<DevActionDto> = emptyList(),
 )
+
+@Serializable
+internal data class DailyItemDto(
+    @SerialName("item_id") val itemId: String,
+    val position: Int,
+    @SerialName("question_id") val questionId: String,
+    val key: String,
+    val kind: String,
+    val prompt: String,
+    val options: List<String>? = null,
+    val mine: Boolean = false,
+    val theirs: Boolean = false,
+)
+
+@Serializable
+internal data class DailySetDto(
+    @SerialName("set_id") val setId: String,
+    val day: String,
+    @SerialName("next_day_start") val nextDayStart: String,
+    val items: List<DailyItemDto> = emptyList(),
+) {
+    fun toModel() =
+        com.hypergrapher.flove.core.model.DailySet(
+            id = setId,
+            day = LocalDate.parse(day),
+            nextDayStart = parseInstant(nextDayStart),
+            items =
+                items.map {
+                    com.hypergrapher.flove.core.model.DailyItem(
+                        itemId = it.itemId,
+                        setId = setId,
+                        position = it.position,
+                        questionId = it.questionId,
+                        key = it.key,
+                        kind =
+                            com.hypergrapher.flove.core.model.QuestionKind
+                                .fromWire(it.kind),
+                        prompt = it.prompt,
+                        options = it.options.orEmpty(),
+                        mine = it.mine,
+                        theirs = it.theirs,
+                    )
+                },
+        )
+}
+
+@Serializable
+internal data class AnswerDto(
+    @SerialName("set_id") val setId: String,
+    @SerialName("question_id") val questionId: String,
+    @SerialName("user_id") val userId: String,
+    val choice: Int? = null,
+    @SerialName("text_value") val textValue: String? = null,
+) {
+    fun toModel() =
+        com.hypergrapher.flove.core.model
+            .Answer(setId, questionId, userId, choice, textValue)
+}
+
+@Serializable
+internal data class ThreadMessageDto(
+    val id: String,
+    @SerialName("subject_id") val subjectId: String,
+    @SerialName("author_id") val authorId: String,
+    val body: String,
+    @SerialName("created_at") val createdAt: String,
+) {
+    fun toModel() =
+        com.hypergrapher.flove.core.model
+            .ThreadMessage(id, subjectId, authorId, body, parseInstant(createdAt))
+}
+
+/** Reply of `post_thread_message`. */
+@Serializable
+internal data class PostedMessageDto(
+    val id: String,
+    @SerialName("created_at") val createdAt: String,
+)

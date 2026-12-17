@@ -21,3 +21,13 @@ data object UsKey : NavKey
 
 /** Tab order in the tab bar. Home is first and is where Back goes from any other tab. */
 val TopLevelKeys: List<NavKey> = listOf(HomeKey, ExploreKey, FeedKey, MemoriesKey, UsKey)
+
+/** Today's four questions (pushed on top of Home). */
+@Serializable
+data object QuestionsKey : NavKey
+
+/** The reveal of one question: both answers and the thread. [itemId] is the daily set item. */
+@Serializable
+data class RevealKey(
+    val itemId: String,
+) : NavKey

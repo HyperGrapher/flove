@@ -41,6 +41,8 @@ fun floveErrorFromMessage(message: String?): FloveError? {
         "INVITE_USED" -> FloveError.InviteUsed
         "OWN_INVITE" -> FloveError.OwnInvite
         "ALREADY_PAIRED" -> FloveError.AlreadyPaired
+        "ALREADY_ANSWERED" -> FloveError.AlreadyAnswered
+        "EXPIRED" -> FloveError.Expired
         else -> FloveError.Unknown
     }
 }
