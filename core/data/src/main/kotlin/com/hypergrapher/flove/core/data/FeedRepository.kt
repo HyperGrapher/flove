@@ -36,13 +36,15 @@ class FeedRepository
                 val hadEvents = dao.count(coupleId) > 0
                 var cursor: FeedCursor? = null
                 var fetched = 0
-                for (page in 1..MAX_CATCH_UP_PAGES) {
+                repeat(MAX_CATCH_UP_PAGES) {
                     val events = source.fetchEvents(coupleId, FeedDataSource.FEED_PAGE_SIZE, cursor)
                     val known = dao.countCached(events.map { it.id })
                     dao.upsertAll(events.map { it.toEntity() })
                     fetched += events.size
-                    val last = events.lastOrNull()
-                    if (!hadEvents || known > 0 || last == null || events.size < FeedDataSource.FEED_PAGE_SIZE) break
+                    val last = events.lastOrNull() ?: return@runCatchingFlove fetched
+                    val reachedCache = !hadEvents || known > 0
+                    val lastPage = events.size < FeedDataSource.FEED_PAGE_SIZE
+                    if (reachedCache || lastPage) return@runCatchingFlove fetched
                     cursor = FeedCursor(last.createdAt, last.id)
                 }
                 fetched

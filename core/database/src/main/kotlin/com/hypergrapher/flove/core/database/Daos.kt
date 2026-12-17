@@ -17,6 +17,7 @@ interface ProfileDao {
 }
 
 @Dao
+@Suppress("TooManyFunctions") // the couple-scoped cache is wiped and replaced in one place (review M8)
 interface CoupleDao {
     /** The couple rows (at most one). Use [currentFor] to pick the signed-in user's couple. */
     @Query("SELECT * FROM couples")
