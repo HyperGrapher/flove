@@ -147,15 +147,4 @@ class AuthScreenshotTest {
         shoot("NewPasswordError", FloveDevice.Small, FloveLocale.De) {
             NewPasswordScreen(NewPasswordState(password = "kurz", problem = PasswordProblem.TooShort), none, {})
         }
-
-    // Placeholder after sign-in
-    @Test fun onboardingSoon_modern_en() =
-        shoot("OnboardingSoon", FloveDevice.Modern, FloveLocale.En) {
-            OnboardingSoonScreen({})
-        }
-
-    @Test fun onboardingSoon_small_de() =
-        shoot("OnboardingSoon", FloveDevice.Small, FloveLocale.De) {
-            OnboardingSoonScreen({})
-        }
 }

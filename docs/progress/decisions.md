@@ -160,6 +160,35 @@ Why: avoids a silent dead end after "Create account".
 Decision: signed-in users see "Onboarding comes next" with a sign-out button until M04; `MainTabs` stays in the app but is not shown. The "Sign-in comes next" screen, its strings and screenshots are removed.
 Why: M04 adds onboarding and pairing; the five tabs are only for paired users.
 
+### D-38: Invite failures are returned, not raised (M04, 2026-12-17)
+Decision: `preview_invite` / `accept_invite` return `{"error": "INVITE_INVALID|INVITE_EXPIRED|INVITE_USED"}` for wrong codes; `TOO_MANY_ATTEMPTS`, `OWN_INVITE` and `ALREADY_PAIRED` are raised as `FLOVE:` errors. Ten failed tries per user and hour.
+Why: a raised error rolls back the transaction, which would also roll back the failed-attempt row and make the rate limit useless.
+
+### D-39: Separate `avatars` bucket (M04, 2026-12-17)
+Decision: avatars live in `avatars` (2 MiB, `{user_id}/{uuid}.webp`), shared media in `couple-media` (20 MiB), as the milestone file says (the architecture doc mentions one bucket). An avatar is readable by its owner, the partner, and anyone while the owner has an open invite (`private.has_open_invite`), so the joiner sees the inviter's photo in the preview.
+
+### D-40: `onboarding_step` is the step to show (M04, 2026-12-17)
+Decision: 0 Name, 1 Photo, 2 Start date, 3 Pair, 4 done. The server only moves it forward (`greatest`); `accept_invite` sets both users to at least 4. Step 4 embeds the pairing pane and has no "later" button: an unpaired user lands on pairing anyway.
+
+### D-41: Routing order (M04, 2026-12-17)
+Decision: paired goes to Main; no profile yet shows Loading or a retry screen; step below 4 shows Onboarding; otherwise Pairing, but only once the server confirmed there is no couple (avoids flashing Pairing for a paired user on a cold start).
+
+### D-42: Deferred from the milestone (M04, 2026-12-17)
+Decision: no camera button (Photo Picker only) and no birthday field; both go to M13/M16 where they have a use.
+
+### D-43: Invite link is a custom scheme (M04, 2026-12-17)
+Decision: `flove://invite/{code}`. Some messengers do not make it tappable; the code can always be typed. An https link comes with M22.
+
+### D-44: New dependencies (M04, 2026-12-17)
+Decision: Coil 3.7.0 (image loading for avatars, signed URLs cached by storage path) and `androidx.exifinterface` 1.4.2 (rotate photos before cropping). WorkManager 2.12.0 (already in the design) uploads the avatar with a manual worker factory, no hilt-work.
+Why: avatars need an image loader and EXIF handling; the upload must survive process death.
+
+### D-45: Avatar pipeline (M04, 2026-12-17)
+Decision: downsample, EXIF-rotate, centre-crop square, at most 1024 px, WebP quality 80. The upload is idempotent (path from the file name) and deletes the old object after the profile update. Robolectric has no WebP encoder, so tests see PNG bytes.
+
+### D-46: Room v2 without a migration test (M04, 2026-12-17)
+Decision: `profiles.togetherSince` is added by `MIGRATION_1_2` (`ALTER TABLE ... ADD COLUMN`); the v2 schema is committed. There is no automated migration test yet; it is a single nullable column.
+
 ### D-47: M04A inserted after M04 (2026-12-17)
 Decision: a new milestone **M04A** (solo testing: Flove B and the test partner bot) comes right after M04. It is lettered, not numbered, so M05 to M23 and every cross-reference keep their numbers. Setup section E (testers) is needed from M04A instead of M06; the later milestones that add partner features each get a "Test partner bot" note.
 Why: Burak tests alone with one phone and no emulator, and M05 onward is where two-person features start.

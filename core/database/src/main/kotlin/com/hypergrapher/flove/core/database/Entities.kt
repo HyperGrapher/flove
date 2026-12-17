@@ -25,6 +25,7 @@ data class ProfileEntity(
     val onboardingStep: Int,
     val isTester: Boolean,
     val lastActiveAt: Long?,
+    val togetherSince: String?,
 )
 
 @Entity(tableName = "couples")
@@ -70,6 +71,7 @@ fun Profile.toEntity() =
         onboardingStep = onboardingStep,
         isTester = isTester,
         lastActiveAt = lastActiveAt?.toEpochMilli(),
+        togetherSince = togetherSince?.toString(),
     )
 
 fun ProfileEntity.toModel() =
@@ -86,6 +88,7 @@ fun ProfileEntity.toModel() =
         onboardingStep = onboardingStep,
         isTester = isTester,
         lastActiveAt = lastActiveAt?.let(Instant::ofEpochMilli),
+        togetherSince = togetherSince?.let(LocalDate::parse),
     )
 
 fun CoupleSnapshot.toEntity() =

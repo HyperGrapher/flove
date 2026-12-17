@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="pairing_title">Pair with your partner</string>
+  <string name="pairing_your_code">Your invite code</string>
+  <string name="pairing_valid_hours">Valid for %1$d h. Anyone with it can pair with you.</string>
+  <string name="pairing_code_loading">Getting your code…</string>
+  <string name="pairing_code_failed">We couldn\'t get your code.</string>
+  <string name="pairing_copy">Copy</string>
+  <string name="pairing_copied">Code copied</string>
+  <string name="pairing_send_link">Send invite link</string>
+  <string name="pairing_share_text">Join me on Flove: tap the link or enter code %1$s.</string>
+  <string name="pairing_share_chooser">Send invite link</string>
+  <string name="pairing_or">OR</string>
+  <string name="pairing_have_code">Got your partner\'s code?</string>
+  <string name="pairing_looking_up">Checking the code…</string>
+  <string name="pairing_unpair_note">You can unpair any time in Settings. Both of you get a copy of your shared data first.</string>
+  <string name="pairing_sign_out">Sign out</string>
+  <string name="pairing_waiting">Waiting for your partner. This screen moves on by itself.</string>
+  <string name="pairing_sheet_title">Pair with %1$s?</string>
+  <string name="pairing_sheet_body">You two will share your answers, memories and plans in Flove.</string>
+  <string name="pairing_sheet_confirm">Pair</string>
+  <string name="pairing_sheet_cancel">Not now</string>
+  <string name="pairing_error_invalid">That code doesn\'t exist. Check it and try again.</string>
+  <string name="pairing_error_expired">That code has expired. Ask your partner for a new one.</string>
+  <string name="pairing_error_used">That code was already used. Ask your partner for a new one.</string>
+  <string name="pairing_error_own">That\'s your own code. Send it to your partner instead.</string>
+  <string name="pairing_error_already_paired">You\'re already paired.</string>
+  <string name="pairing_error_too_many">Too many tries. Please wait an hour and try again.</string>
+  <string name="pairing_invite_art">Invite</string>
+</resources>

@@ -2,6 +2,8 @@ package com.hypergrapher.flove.core.network
 
 import com.hypergrapher.flove.core.model.CoupleSnapshot
 import com.hypergrapher.flove.core.model.FeedEvent
+import com.hypergrapher.flove.core.model.Invite
+import com.hypergrapher.flove.core.model.InvitePreview
 import com.hypergrapher.flove.core.model.Profile
 import com.hypergrapher.flove.core.model.ProfilePatch
 import com.hypergrapher.flove.core.model.SessionState
@@ -20,6 +22,7 @@ import io.github.jan.supabase.realtime.PostgresAction
 import io.github.jan.supabase.realtime.channel
 import io.github.jan.supabase.realtime.postgresChangeFlow
 import io.github.jan.supabase.realtime.realtime
+import io.github.jan.supabase.storage.storage
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.channels.awaitClose
@@ -41,6 +44,7 @@ import java.time.Instant
 import java.time.LocalDate
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlin.time.Duration.Companion.hours
 
 private fun FloveSupabase.requireClient(): SupabaseClient = checkNotNull(client) { "Backend not configured" }
 
@@ -178,6 +182,121 @@ class SupabaseProfileDataSource
                     filter { eq("id", userId) }
                 }.decodeSingle<ProfileDto>()
                 .toModel()
+
+        override suspend fun setOnboardingStep(step: Int): Int =
+            supabase
+                .requireClient()
+                .postgrest
+                .rpc("set_onboarding_step", buildJsonObject { put("step", step) })
+                .decodeAs<Int>()
+
+        override suspend fun setTogetherSince(day: LocalDate?) {
+            supabase
+                .requireClient()
+                .postgrest
+                .rpc("set_together_since", buildJsonObject { put("day", day?.toString()) })
+        }
+    }
+
+@Singleton
+class SupabasePairingDataSource
+    @Inject
+    constructor(
+        private val supabase: FloveSupabase,
+    ) : PairingDataSource {
+        override suspend fun currentInvite(userId: String): Invite? =
+            supabase
+                .requireClient()
+                .from("pair_invites")
+                .select {
+                    filter {
+                        eq("created_by", userId)
+                        exact("used_by", null)
+                        gt("expires_at", Instant.now().toString())
+                    }
+                    order("created_at", Order.DESCENDING)
+                    limit(1)
+                }.decodeList<InviteDto>()
+                .firstOrNull()
+                ?.let { Invite(it.code, parseInstant(it.expiresAt)) }
+
+        override suspend fun createInvite(): Invite {
+            val dto =
+                supabase
+                    .requireClient()
+                    .postgrest
+                    .rpc("create_invite")
+                    .decodeAs<InviteDto>()
+            return Invite(dto.code, parseInstant(dto.expiresAt))
+        }
+
+        override suspend fun previewInvite(code: String): InvitePreview {
+            val reply =
+                supabase
+                    .requireClient()
+                    .postgrest
+                    .rpc("preview_invite", buildJsonObject { put("code", code) })
+                    .decodeAs<InviteReplyDto>()
+            reply.error?.let { throw FloveServerException(it) }
+            return InvitePreview(checkNotNull(reply.displayName), reply.avatarPath)
+        }
+
+        override suspend fun acceptInvite(code: String) {
+            val reply =
+                supabase
+                    .requireClient()
+                    .postgrest
+                    .rpc("accept_invite", buildJsonObject { put("code", code) })
+                    .decodeAs<InviteReplyDto>()
+            reply.error?.let { throw FloveServerException(it) }
+        }
+
+        override suspend fun unpair() {
+            supabase.requireClient().postgrest.rpc("unpair")
+        }
+    }
+
+/** An error the server returned as data (a counted failed try), in the same `FLOVE:CODE` form as raised errors. */
+class FloveServerException(
+    code: String,
+) : RuntimeException("FLOVE:$code")
+
+@Singleton
+class SupabaseStorageDataSource
+    @Inject
+    constructor(
+        private val supabase: FloveSupabase,
+    ) : StorageDataSource {
+        override suspend fun uploadAvatar(
+            path: String,
+            bytes: ByteArray,
+        ) {
+            supabase
+                .requireClient()
+                .storage
+                .from(AVATARS)
+                .upload(path, bytes) { upsert = false }
+        }
+
+        override suspend fun deleteAvatar(path: String) {
+            supabase
+                .requireClient()
+                .storage
+                .from(AVATARS)
+                .delete(path)
+        }
+
+        override suspend fun signedAvatarUrl(path: String): String =
+            supabase
+                .requireClient()
+                .storage
+                .from(AVATARS)
+                .createSignedUrl(path, SIGNED_URL_LIFETIME)
+
+        private companion object {
+            const val AVATARS = "avatars"
+            val SIGNED_URL_LIFETIME = 1.hours
+        }
     }
 
 @Singleton
@@ -294,6 +413,26 @@ class SupabaseRealtimeDataSource
                 } finally {
                     feedJob.cancel()
                     couplesJob.cancel()
+                    withContext(NonCancellable) { runCatching { client.realtime.removeChannel(channel) } }
+                }
+            }
+        }
+
+        override fun partnerJoined(userId: String): Flow<Unit> {
+            val client = supabase.client ?: return emptyFlow()
+            return callbackFlow {
+                val channel = client.channel("pairing-$userId")
+                val inserts =
+                    channel.postgresChangeFlow<PostgresAction.Insert>(schema = "public") {
+                        table = "couple_members"
+                        filter("user_id", io.github.jan.supabase.postgrest.query.filter.FilterOperator.EQ, userId)
+                    }
+                val job = launch { inserts.collect { trySend(Unit) } }
+                channel.subscribe(blockUntilSubscribed = true)
+                try {
+                    awaitClose()
+                } finally {
+                    job.cancel()
                     withContext(NonCancellable) { runCatching { client.realtime.removeChannel(channel) } }
                 }
             }

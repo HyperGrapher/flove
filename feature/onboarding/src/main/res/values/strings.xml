@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="onboarding_step_of">Step %1$d of %2$d</string>
+  <string name="onboarding_name_title">What should your partner see you as?</string>
+  <string name="onboarding_name_body">Your first name or a nickname. You can change it later.</string>
+  <string name="onboarding_name_label">Your name</string>
+  <string name="onboarding_name_placeholder">What should we call you?</string>
+  <string name="onboarding_name_empty">Please enter a name.</string>
+  <string name="onboarding_name_long">Names can have up to %1$d characters.</string>
+  <string name="onboarding_photo_title">Add a photo</string>
+  <string name="onboarding_photo_body">It shows on Home, in the feed and on your partner\'s widget.</string>
+  <string name="onboarding_photo_choose">Choose a photo</string>
+  <string name="onboarding_photo_change">Choose another photo</string>
+  <string name="onboarding_photo_uploading">Your photo uploads in the background.</string>
+  <string name="onboarding_photo_unreadable">We couldn\'t read that photo. Please pick another one.</string>
+  <string name="onboarding_photo_skip">Skip for now</string>
+  <string name="onboarding_photo_cd">Your profile photo</string>
+  <string name="onboarding_date_title">When did your story start?</string>
+  <string name="onboarding_date_body">We count your days together from here, and remind you both on anniversaries.</string>
+  <string name="onboarding_date_pick">Pick a date</string>
+  <string name="onboarding_date_skip">Skip for now</string>
+  <string name="onboarding_date_ok">OK</string>
+  <string name="onboarding_date_today">Your story starts today. Welcome!</string>
+  <plurals name="onboarding_days_together">
+    <item quantity="one">That\'s %1$d day together. Nice.</item>
+    <item quantity="other">That\'s %1$d days together. Nice.</item>
+  </plurals>
+  <string name="onboarding_pair_title">Last step: invite your partner</string>
+  <string name="onboarding_pair_body">Flove works for two. Share your code, or enter theirs.</string>
+  <string name="onboarding_continue">Continue</string>
+  <string name="onboarding_saving_failed">We couldn\'t save that. Check your connection and try again.</string>
+</resources>

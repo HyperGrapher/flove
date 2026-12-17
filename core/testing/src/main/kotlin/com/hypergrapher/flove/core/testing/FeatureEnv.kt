@@ -1,0 +1,64 @@
+package com.hypergrapher.flove.core.testing
+
+import android.content.Context
+import com.hypergrapher.flove.core.data.CoupleRepository
+import com.hypergrapher.flove.core.data.LocalCache
+import com.hypergrapher.flove.core.data.PairingCelebration
+import com.hypergrapher.flove.core.data.PairingRepository
+import com.hypergrapher.flove.core.data.ProfileRepository
+import com.hypergrapher.flove.core.data.SessionRepository
+import com.hypergrapher.flove.core.data.SignedUrls
+import com.hypergrapher.flove.core.model.Couple
+import com.hypergrapher.flove.core.model.CoupleSnapshot
+import com.hypergrapher.flove.core.model.PremiumSource
+import com.hypergrapher.flove.core.model.Profile
+import com.hypergrapher.flove.core.model.SessionState
+import kotlinx.coroutines.CoroutineScope
+import java.time.LocalDate
+
+/** Me and my partner as the feature tests know them. */
+val TEST_ME = Profile(id = "me", displayName = "Ada")
+val TEST_PARTNER = Profile(id = "partner", displayName = "Deniz")
+val TEST_COUPLE =
+    CoupleSnapshot(
+        Couple("couple1", "Europe/Berlin", 0, LocalDate.of(2025, 10, 30), true, PremiumSource.None, null),
+        partnerId = TEST_PARTNER.id,
+    )
+
+/** Repositories on fakes and an in-memory Room, for view model tests of the features. */
+class FeatureEnv(
+    context: Context,
+    scope: CoroutineScope,
+    me: Profile = TEST_ME,
+    signedIn: Boolean = true,
+) {
+    val db = inMemoryFloveDatabase(context)
+    val auth = FakeAuthDataSource(if (signedIn) SessionState.SignedIn(me.id) else SessionState.SignedOut)
+    val profileSource =
+        FakeProfileDataSource().apply {
+            profiles[me.id] = me
+            profiles[TEST_PARTNER.id] = TEST_PARTNER
+            this.me = me.id
+        }
+    val coupleSource = FakeCoupleDataSource()
+    val pairingSource = FakePairingDataSource()
+    val storageSource = FakeStorageDataSource()
+    val realtimeSource = FakeRealtimeDataSource()
+    val preferences = FakeUserPreferences()
+    val clock = TestClock()
+    private val cache =
+        object : LocalCache {
+            override suspend fun clear() = db.wipe()
+        }
+
+    val session = SessionRepository(auth, cache, scope)
+    val couples = CoupleRepository(session, db.coupleDao(), db.profileDao(), coupleSource, profileSource)
+    val profiles = ProfileRepository(session, couples, db.profileDao(), profileSource)
+    val celebration = PairingCelebration()
+    val pairing = PairingRepository(session, couples, profiles, pairingSource, realtimeSource, preferences, celebration)
+    val signedUrls = SignedUrls(storageSource, clock)
+
+    fun close() {
+        db.close()
+    }
+}

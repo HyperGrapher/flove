@@ -32,6 +32,17 @@ class UserPreferencesTest {
         }
 
     @Test
+    fun pendingInviteCodeIsStoredAndClearedWithUserData() =
+        runTest {
+            val p = prefs()
+            assertEquals(null, p.pendingInviteCode.first())
+            p.setPendingInviteCode("ABC234")
+            assertEquals("ABC234", p.pendingInviteCode.first())
+            p.clearUserData()
+            assertEquals(null, p.pendingInviteCode.first())
+        }
+
+    @Test
     fun clearUserDataKeepsDeviceFlags() =
         runTest {
             val p = prefs()

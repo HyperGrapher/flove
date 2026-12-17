@@ -21,6 +21,8 @@ dependencies {
     api(project(":core:model"))
     api(project(":core:network"))
     api(project(":core:database"))
+    api(project(":core:datastore"))
+    api(project(":core:data"))
     implementation(project(":core:designsystem"))
     implementation(libs.androidx.compose.ui.test.junit4)
     implementation(libs.robolectric)

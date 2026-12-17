@@ -57,5 +57,17 @@ sealed interface FloveError {
 
     data object TooManyRequests : FloveError
 
+    /** No such invite code. */
+    data object InviteInvalid : FloveError
+
+    data object InviteExpired : FloveError
+
+    data object InviteUsed : FloveError
+
+    /** The person typed their own code. */
+    data object OwnInvite : FloveError
+
+    data object AlreadyPaired : FloveError
+
     data object Unknown : FloveError
 }

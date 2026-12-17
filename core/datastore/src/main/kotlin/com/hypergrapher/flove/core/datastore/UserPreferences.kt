@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import dagger.Module
 import dagger.Provides
@@ -28,6 +29,11 @@ interface UserPreferences {
 
     suspend fun setIntroSeen(seen: Boolean)
 
+    /** An invite code from a tapped `flove://invite/{code}` link, kept until the user is signed in and set up. */
+    val pendingInviteCode: Flow<String?>
+
+    suspend fun setPendingInviteCode(code: String?)
+
     /** Removes everything that belongs to the signed-in user, keeps device-level flags like [introSeen]. */
     suspend fun clearUserData()
 }
@@ -35,6 +41,7 @@ interface UserPreferences {
 internal object PreferenceKeys {
     val lastSeenVersionCode = intPreferencesKey("last_seen_version_code")
     val introSeen = booleanPreferencesKey("intro_seen")
+    val pendingInviteCode = stringPreferencesKey("pending_invite_code")
 }
 
 class DataStoreUserPreferences(
@@ -52,8 +59,25 @@ class DataStoreUserPreferences(
         store.edit { it[PreferenceKeys.introSeen] = seen }
     }
 
+    override val pendingInviteCode: Flow<String?> = store.data.map { it[PreferenceKeys.pendingInviteCode] }
+
+    override suspend fun setPendingInviteCode(code: String?) {
+        store.edit {
+            if (code ==
+                null
+            ) {
+                it.remove(PreferenceKeys.pendingInviteCode)
+            } else {
+                it[PreferenceKeys.pendingInviteCode] = code
+            }
+        }
+    }
+
     override suspend fun clearUserData() {
-        store.edit { it.remove(PreferenceKeys.lastSeenVersionCode) }
+        store.edit {
+            it.remove(PreferenceKeys.lastSeenVersionCode)
+            it.remove(PreferenceKeys.pendingInviteCode)
+        }
     }
 }
 

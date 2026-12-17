@@ -5,6 +5,8 @@ import androidx.room.Room
 import com.hypergrapher.flove.core.database.FloveDatabase
 import com.hypergrapher.flove.core.model.CoupleSnapshot
 import com.hypergrapher.flove.core.model.FeedEvent
+import com.hypergrapher.flove.core.model.Invite
+import com.hypergrapher.flove.core.model.InvitePreview
 import com.hypergrapher.flove.core.model.Profile
 import com.hypergrapher.flove.core.model.ProfilePatch
 import com.hypergrapher.flove.core.model.SessionState
@@ -12,9 +14,12 @@ import com.hypergrapher.flove.core.network.AuthDataSource
 import com.hypergrapher.flove.core.network.CoupleDataSource
 import com.hypergrapher.flove.core.network.EmailCodePurpose
 import com.hypergrapher.flove.core.network.FeedDataSource
+import com.hypergrapher.flove.core.network.FloveServerException
+import com.hypergrapher.flove.core.network.PairingDataSource
 import com.hypergrapher.flove.core.network.ProfileDataSource
 import com.hypergrapher.flove.core.network.RealtimeDataSource
 import com.hypergrapher.flove.core.network.RealtimeSignal
+import com.hypergrapher.flove.core.network.StorageDataSource
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -116,9 +121,96 @@ class FakeProfileDataSource : ProfileDataSource {
                 displayName = patch.displayName ?: current.displayName,
                 locale = patch.locale ?: current.locale,
                 onboardingStep = patch.onboardingStep ?: current.onboardingStep,
+                avatarPath = patch.avatarPath ?: current.avatarPath,
             )
         profiles[userId] = updated
         return updated
+    }
+
+    /** The user the next [setOnboardingStep] / [setTogetherSince] calls act on (the signed-in user). */
+    var me: String = "user-1"
+    val stepCalls = mutableListOf<Int>()
+
+    override suspend fun setOnboardingStep(step: Int): Int {
+        error?.let { throw it }
+        stepCalls += step
+        val current = profiles[me] ?: return step
+        val stored = maxOf(current.onboardingStep, step)
+        profiles[me] = current.copy(onboardingStep = stored)
+        return stored
+    }
+
+    override suspend fun setTogetherSince(day: LocalDate?) {
+        error?.let { throw it }
+        profiles[me]?.let { profiles[me] = it.copy(togetherSince = day) }
+    }
+}
+
+class FakePairingDataSource : PairingDataSource {
+    var invite: Invite? = null
+    var nextCode = "ABC234"
+    var error: Throwable? = null
+    val calls = mutableListOf<String>()
+
+    /** What `previewInvite` returns for a code; unknown codes fail with [FloveServerException] INVITE_INVALID. */
+    val previews = mutableMapOf<String, InvitePreview>()
+
+    /** Called when `acceptInvite` succeeds, so a test can change the couple the fake backend returns. */
+    var onAccepted: (String) -> Unit = {}
+
+    override suspend fun currentInvite(userId: String): Invite? {
+        calls += "current"
+        error?.let { throw it }
+        return invite
+    }
+
+    override suspend fun createInvite(): Invite {
+        calls += "create"
+        error?.let { throw it }
+        return Invite(nextCode, Instant.parse("2026-12-17T10:00:00Z")).also { invite = it }
+    }
+
+    override suspend fun previewInvite(code: String): InvitePreview {
+        calls += "preview:$code"
+        error?.let { throw it }
+        return previews[code] ?: throw FloveServerException("INVITE_INVALID")
+    }
+
+    override suspend fun acceptInvite(code: String) {
+        calls += "accept:$code"
+        error?.let { throw it }
+        if (code !in previews) throw FloveServerException("INVITE_INVALID")
+        onAccepted(code)
+    }
+
+    override suspend fun unpair() {
+        calls += "unpair"
+        error?.let { throw it }
+    }
+}
+
+class FakeStorageDataSource : StorageDataSource {
+    val uploaded = mutableMapOf<String, ByteArray>()
+    val deleted = mutableListOf<String>()
+    var uploadError: Throwable? = null
+    var signCalls = 0
+
+    override suspend fun uploadAvatar(
+        path: String,
+        bytes: ByteArray,
+    ) {
+        uploadError?.let { throw it }
+        uploaded[path] = bytes
+    }
+
+    override suspend fun deleteAvatar(path: String) {
+        deleted += path
+        uploaded.remove(path)
+    }
+
+    override suspend fun signedAvatarUrl(path: String): String {
+        signCalls++
+        return "https://example.test/sign/$path?token=$signCalls"
     }
 }
 
@@ -165,6 +257,14 @@ class FakeRealtimeDataSource : RealtimeDataSource {
 
     /** The next collection fails with this error once (to test reconnecting). */
     var failNextOpen: Throwable? = null
+
+    private val joined = MutableSharedFlow<Unit>(extraBufferCapacity = 4)
+
+    override fun partnerJoined(userId: String): Flow<Unit> = joined
+
+    fun emitPartnerJoined() {
+        check(joined.tryEmit(Unit)) { "no collector or buffer full" }
+    }
 
     override fun coupleSignals(coupleId: String): Flow<RealtimeSignal> =
         flow {

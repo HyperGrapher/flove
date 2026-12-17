@@ -42,5 +42,6 @@
     <string name="cd_online">Online</string>
     <string name="cd_sheet_handle">Drag handle</string>
     <string name="char_counter">%1$d / %2$d</string>
+    <string name="code_box">Code character %1$d of %2$d</string>
     <string name="otp_box">Code digit %1$d of %2$d</string>
 </resources>

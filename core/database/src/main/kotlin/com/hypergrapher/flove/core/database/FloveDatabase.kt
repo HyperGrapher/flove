@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
+import androidx.sqlite.execSQL
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -13,13 +14,21 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import javax.inject.Singleton
 
+/** M04: the start date lives on the profile until pairing. */
+val MIGRATION_1_2 =
+    object : androidx.room.migration.Migration(1, 2) {
+        override fun migrate(connection: androidx.sqlite.SQLiteConnection) {
+            connection.execSQL("ALTER TABLE profiles ADD COLUMN togetherSince TEXT")
+        }
+    }
+
 /**
  * Room is the screens' source of truth (docs/design/01-architecture.md §4.1). Every schema change needs a
  * migration; destructive fallback is never allowed (it would silently wipe the local cache of a live app).
  */
 @Database(
     entities = [ProfileEntity::class, CoupleEntity::class, FeedEventEntity::class],
-    version = 1,
+    version = 2,
     exportSchema = true,
 )
 abstract class FloveDatabase : RoomDatabase() {
@@ -36,7 +45,7 @@ abstract class FloveDatabase : RoomDatabase() {
         const val NAME = "flove.db"
 
         /** Add each new migration here, in order. */
-        val MIGRATIONS = emptyArray<androidx.room.migration.Migration>()
+        val MIGRATIONS = arrayOf(MIGRATION_1_2)
     }
 }
 

@@ -3,9 +3,16 @@ package com.hypergrapher.flove.start
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.hypergrapher.flove.BuildConfig
+import com.hypergrapher.flove.core.common.Outcome
 import com.hypergrapher.flove.core.data.AuthRepository
+import com.hypergrapher.flove.core.data.CoupleRepository
+import com.hypergrapher.flove.core.data.PairingRepository
+import com.hypergrapher.flove.core.data.ProfileRepository
 import com.hypergrapher.flove.core.data.RealtimeManager
 import com.hypergrapher.flove.core.data.SessionRepository
+import com.hypergrapher.flove.core.model.CoupleSnapshot
+import com.hypergrapher.flove.core.model.OnboardingSteps
+import com.hypergrapher.flove.core.model.Profile
 import com.hypergrapher.flove.core.model.SessionState
 import com.hypergrapher.flove.core.network.FloveBackendConfig
 import dagger.Module
@@ -13,16 +20,19 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.components.SingletonComponent
+import kotlinx.coroutines.async
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 import javax.inject.Singleton
 
-/** Where the app starts (docs/design/01-architecture.md §5). Pairing and onboarding routes arrive with M04. */
+/** Where the app starts (docs/design/01-architecture.md §5). */
 sealed interface AppStartState {
-    /** Reading the stored session: the splash stays on screen. */
+    /** Reading the stored session or the profile: the splash stays on screen. */
     data object Loading : AppStartState
 
     data class NotConfigured(
@@ -31,15 +41,33 @@ sealed interface AppStartState {
 
     data object SignedOut : AppStartState
 
-    data class SignedIn(
-        val userId: String,
-    ) : AppStartState
+    /** Signed in, but neither the cache nor the server could tell us who this is (offline on first start). */
+    data object LoadFailed : AppStartState
+
+    /** Profile set-up (name, photo, start date, then pairing). */
+    data object Onboarding : AppStartState
+
+    /** Set-up is done but there is no partner (yet, or any more): the pairing screen. */
+    data object Pairing : AppStartState
+
+    /** Paired: the five tabs. */
+    data object Main : AppStartState
 }
+
+/** What the app knows about the signed-in person: the cache, and whether the first server check has finished. */
+data class SignedInInfo(
+    val profile: Profile? = null,
+    val couple: CoupleSnapshot? = null,
+    /** The first refresh of profile and couple has finished (successfully or not). */
+    val refreshDone: Boolean = false,
+    val coupleRefreshed: Boolean = false,
+)
 
 fun routeFor(
     config: FloveBackendConfig,
     session: SessionState,
     passwordResetInProgress: Boolean = false,
+    info: SignedInInfo = SignedInInfo(),
 ): AppStartState =
     when {
         !config.isConfigured -> AppStartState.NotConfigured(config.missing)
@@ -51,7 +79,24 @@ fun routeFor(
         // A verified recovery code signs the user in, but they still have to choose a new password.
         session is SessionState.SignedIn && passwordResetInProgress -> AppStartState.SignedOut
 
-        session is SessionState.SignedIn -> AppStartState.SignedIn(session.userId)
+        session is SessionState.SignedIn -> routeSignedIn(info)
+
+        else -> AppStartState.Loading
+    }
+
+/** Being paired beats everything else: a partner who joined while we were still setting up ends set-up. */
+private fun routeSignedIn(info: SignedInInfo): AppStartState =
+    when {
+        info.profile == null -> if (info.refreshDone) AppStartState.LoadFailed else AppStartState.Loading
+
+        info.couple != null -> AppStartState.Main
+
+        info.profile.onboardingStep < OnboardingSteps.DONE -> AppStartState.Onboarding
+
+        // Set-up is done, so "no couple" is only true once the server confirmed it.
+        info.coupleRefreshed -> AppStartState.Pairing
+
+        info.refreshDone -> AppStartState.LoadFailed
 
         else -> AppStartState.Loading
     }
@@ -60,22 +105,74 @@ fun routeFor(
 class AppStartViewModel
     @Inject
     constructor(
-        config: FloveBackendConfig,
-        session: SessionRepository,
+        private val config: FloveBackendConfig,
+        private val session: SessionRepository,
         auth: AuthRepository,
+        private val profiles: ProfileRepository,
+        private val couples: CoupleRepository,
+        private val pairing: PairingRepository,
         realtime: RealtimeManager,
     ) : ViewModel() {
+        private val refresh = MutableStateFlow(RefreshProgress())
+
         val state: StateFlow<AppStartState> =
-            combine(session.state, auth.passwordResetInProgress) { sessionState, reset ->
-                routeFor(config, sessionState, reset)
+            combine(
+                session.state,
+                auth.passwordResetInProgress,
+                profiles.observeMe(),
+                couples.observe(),
+                refresh,
+            ) { sessionState, reset, profile, couple, progress ->
+                routeFor(
+                    config,
+                    sessionState,
+                    reset,
+                    SignedInInfo(profile, couple, progress.done, progress.coupleOk),
+                )
             }.stateIn(viewModelScope, SharingStarted.Eagerly, routeFor(config, SessionState.Unknown))
 
         init {
             // Not in Application.onCreate: cold start stays fast. The manager only opens a channel when
             // signed in, paired and in the foreground, so starting it unconfigured is harmless.
             if (config.isConfigured) realtime.start()
+            viewModelScope.launch {
+                session.state.collect { sessionState ->
+                    refresh.value = RefreshProgress()
+                    if (sessionState is SessionState.SignedIn) refreshNow()
+                }
+            }
+            viewModelScope.launch {
+                // A tapped invite link is only for people without a partner.
+                state.collect { if (it == AppStartState.Main) pairing.forgetInviteCode() }
+            }
+        }
+
+        /** Asks the server who I am and whether I am paired; the cache answers meanwhile. */
+        fun refreshNow() {
+            viewModelScope.launch {
+                refresh.value = RefreshProgress()
+                val profile = async { profiles.refreshMe() }
+                val couple = async { couples.refresh() }
+                val coupleOk = couple.await() is Outcome.Success
+                profile.await()
+                refresh.value = RefreshProgress(done = true, coupleOk = coupleOk)
+            }
+        }
+
+        fun signOut() {
+            viewModelScope.launch { session.signOut() }
+        }
+
+        /** An `flove://invite/{code}` link was tapped: keep the code until the person can use it. */
+        fun onInviteLink(code: String) {
+            viewModelScope.launch { pairing.rememberInviteCode(code) }
         }
     }
+
+private data class RefreshProgress(
+    val done: Boolean = false,
+    val coupleOk: Boolean = false,
+)
 
 @Module
 @InstallIn(SingletonComponent::class)

@@ -28,6 +28,7 @@ internal data class ProfileDto(
     @SerialName("onboarding_step") val onboardingStep: Int = 0,
     @SerialName("is_tester") val isTester: Boolean = false,
     @SerialName("last_active_at") val lastActiveAt: String? = null,
+    @SerialName("together_since") val togetherSince: String? = null,
 ) {
     fun toModel() =
         Profile(
@@ -43,6 +44,7 @@ internal data class ProfileDto(
             onboardingStep = onboardingStep,
             isTester = isTester,
             lastActiveAt = lastActiveAt?.let(::parseInstant),
+            togetherSince = togetherSince?.let(LocalDate::parse),
         )
 }
 
@@ -120,3 +122,18 @@ internal data class FeedEventDto(
             createdAt = parseInstant(createdAt),
         )
 }
+
+@Serializable
+internal data class InviteDto(
+    val code: String,
+    @SerialName("expires_at") val expiresAt: String,
+)
+
+/** Result of `preview_invite` / `accept_invite`: either the data, or an `error` that counted as a failed try. */
+@Serializable
+internal data class InviteReplyDto(
+    val error: String? = null,
+    @SerialName("display_name") val displayName: String? = null,
+    @SerialName("avatar_path") val avatarPath: String? = null,
+    @SerialName("couple_id") val coupleId: String? = null,
+)

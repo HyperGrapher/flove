@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="pairing_title">Verbinde dich mit deinem Partner</string>
+  <string name="pairing_your_code">Dein Einladungscode</string>
+  <string name="pairing_valid_hours">%1$d Std. gültig. Jeder mit dem Code kann sich mit dir verbinden.</string>
+  <string name="pairing_code_loading">Dein Code wird geholt …</string>
+  <string name="pairing_code_failed">Wir konnten deinen Code nicht holen.</string>
+  <string name="pairing_copy">Kopieren</string>
+  <string name="pairing_copied">Code kopiert</string>
+  <string name="pairing_send_link">Einladungslink senden</string>
+  <string name="pairing_share_text">Komm zu mir auf Flove: Tippe auf den Link oder gib den Code %1$s ein.</string>
+  <string name="pairing_share_chooser">Einladungslink senden</string>
+  <string name="pairing_or">ODER</string>
+  <string name="pairing_have_code">Hast du den Code deines Partners?</string>
+  <string name="pairing_looking_up">Code wird geprüft …</string>
+  <string name="pairing_unpair_note">Du kannst die Verbindung jederzeit in den Einstellungen lösen. Vorher bekommt ihr beide eine Kopie eurer gemeinsamen Daten.</string>
+  <string name="pairing_sign_out">Abmelden</string>
+  <string name="pairing_waiting">Wir warten auf deinen Partner. Dieser Bildschirm geht von selbst weiter.</string>
+  <string name="pairing_sheet_title">Mit %1$s verbinden?</string>
+  <string name="pairing_sheet_body">Ihr teilt dann eure Antworten, Erinnerungen und Pläne in Flove.</string>
+  <string name="pairing_sheet_confirm">Verbinden</string>
+  <string name="pairing_sheet_cancel">Nicht jetzt</string>
+  <string name="pairing_error_invalid">Diesen Code gibt es nicht. Prüfe ihn und versuche es noch einmal.</string>
+  <string name="pairing_error_expired">Der Code ist abgelaufen. Bitte deinen Partner um einen neuen.</string>
+  <string name="pairing_error_used">Der Code wurde schon benutzt. Bitte deinen Partner um einen neuen.</string>
+  <string name="pairing_error_own">Das ist dein eigener Code. Schick ihn stattdessen deinem Partner.</string>
+  <string name="pairing_error_already_paired">Du bist schon verbunden.</string>
+  <string name="pairing_error_too_many">Zu viele Versuche. Bitte warte eine Stunde und versuche es erneut.</string>
+  <string name="pairing_invite_art">Einladung</string>
+</resources>
