@@ -9,9 +9,9 @@ select tests.make_couple(:'a', :'b') as cpl \gset
 update public.profiles set locale = 'de' where id = :'b';
 
 -- Catalog ----------------------------------------------------------------------------------------------------------
-select is((select count(*)::int from public.questions where active), 40, 'the starter set has 40 questions');
+select cmp_ok((select count(*)::int from public.questions where active), '>=', 600, 'the catalog has 600+ questions');
 select is((select count(distinct kind)::int from public.questions), 4, 'with all four kinds');
-select is((select count(*)::int from public.question_texts where locale in ('en', 'de')), 80, 'each in English and German');
+select is((select count(*)::int from public.question_texts where locale in ('en', 'de')), (select count(*)::int * 2 from public.questions), 'each in English and German');
 select is((select count(*)::int from public.question_texts t join public.questions q on q.id = t.question_id
            where q.kind in ('guess', 'pick_one') and array_length(t.options, 1) not between 2 and 4), 0, 'choice questions have 2 to 4 options');
 select tests.authenticate_as(:'a');

@@ -1,0 +1,394 @@
+category: family-friends
+premium: false
+questions:
+  - key: ff_family_gathering
+    kind: guess
+    depth: 1
+    en:
+      prompt: "What does {partner} enjoy most at a family gathering?"
+      options: ["The food", "The talks", "The games", "The quiet corner"]
+    de:
+      prompt: "Was gefällt {partner} bei einem Familientreffen am meisten?"
+      options: ["Das Essen", "Die Gespräche", "Die Spiele", "Die ruhige Ecke"]
+  - key: ff_call_who
+    kind: guess
+    depth: 1
+    en:
+      prompt: "Who does {partner} call first with good news?"
+      options: ["Me", "A parent", "A sibling", "A close friend"]
+    de:
+      prompt: "Wen ruft {partner} bei guten Neuigkeiten zuerst an?"
+      options: ["Mich", "Ein Elternteil", "Ein Geschwister", "Eine enge Freundschaft"]
+  - key: ff_friend_night
+    kind: guess
+    depth: 1
+    en:
+      prompt: "What would {partner} do on a night out with friends?"
+      options: ["Dinner", "Games", "Dancing", "A long talk"]
+    de:
+      prompt: "Was würde {partner} bei einem Abend mit Freunden machen?"
+      options: ["Essen gehen", "Spielen", "Tanzen", "Lange reden"]
+  - key: ff_childhood_home
+    kind: guess
+    depth: 2
+    en:
+      prompt: "What does {partner} miss most about childhood?"
+      options: ["The holidays", "The freedom", "The family meals", "The friends"]
+    de:
+      prompt: "Was vermisst {partner} an der Kindheit am meisten?"
+      options: ["Die Ferien", "Die Freiheit", "Die Familienessen", "Die Freunde"]
+  - key: ff_group_role
+    kind: guess
+    depth: 1
+    en:
+      prompt: "What role does {partner} play in a friend group?"
+      options: ["The planner", "The listener", "The joker", "The calm one"]
+    de:
+      prompt: "Welche Rolle hat {partner} in einer Freundesgruppe?"
+      options: ["Plant alles", "Hört zu", "Macht die Witze", "Bleibt ruhig"]
+  - key: ff_visit_style
+    kind: guess
+    depth: 1
+    en:
+      prompt: "How does {partner} like visits at home?"
+      options: ["Planned ahead", "Spontaneous", "Short", "Long and relaxed"]
+    de:
+      prompt: "Wie hat {partner} Besuch zu Hause am liebsten?"
+      options: ["Gut geplant", "Spontan", "Kurz", "Lang und entspannt"]
+  - key: ff_gift_for_mum
+    kind: guess
+    depth: 1
+    en:
+      prompt: "What would {partner} give a parent for their birthday?"
+      options: ["Something handmade", "Flowers", "An experience", "A good meal"]
+    de:
+      prompt: "Was würde {partner} einem Elternteil zum Geburtstag schenken?"
+      options: ["Etwas Selbstgemachtes", "Blumen", "Ein Erlebnis", "Ein gutes Essen"]
+  - key: ff_holiday_with_family
+    kind: guess
+    depth: 2
+    en:
+      prompt: "How does {partner} feel about long family holidays?"
+      options: ["Love them", "Need breaks", "Prefer short", "Mixed feelings"]
+    de:
+      prompt: "Wie findet {partner} lange Familienurlaube?"
+      options: ["Liebt sie", "Braucht Pausen", "Lieber kurz", "Gemischt"]
+  - key: ff_advice_who
+    kind: guess
+    depth: 2
+    en:
+      prompt: "Whose advice does {partner} trust most?"
+      options: ["Mine", "A parent", "A friend", "Their own gut"]
+    de:
+      prompt: "Wessen Rat vertraut {partner} am meisten?"
+      options: ["Meinen", "Den eines Elternteils", "Den einer Freundin oder eines Freundes", "Den eigenen Bauch"]
+  - key: ff_meet_friends
+    kind: guess
+    depth: 1
+    en:
+      prompt: "How does {partner} feel about meeting new people?"
+      options: ["Excited", "A bit shy", "Selective", "Depends on the day"]
+    de:
+      prompt: "Wie geht es {partner}, wenn es um neue Leute geht?"
+      options: ["Aufgeregt", "Etwas schüchtern", "Wählerisch", "Kommt auf den Tag an"]
+  - key: ff_party_exit
+    kind: guess
+    depth: 1
+    en:
+      prompt: "When does {partner} usually leave a party?"
+      options: ["Early", "When it ends", "Late", "Never first"]
+    de:
+      prompt: "Wann geht {partner} meist von einer Party?"
+      options: ["Früh", "Wenn sie endet", "Spät", "Nie als Erste:r"]
+  - key: ff_help_friends
+    kind: guess
+    depth: 2
+    en:
+      prompt: "How does {partner} help a friend in need?"
+      options: ["Listens", "Acts", "Gives space", "Brings food"]
+    de:
+      prompt: "Wie hilft {partner} einer Freundin oder einem Freund in Not?"
+      options: ["Hört zu", "Packt an", "Lässt Raum", "Bringt Essen"]
+  - key: ff_holiday_tradition
+    kind: pick_one
+    depth: 1
+    en:
+      prompt: "Which family tradition would you like us to keep?"
+      options: ["A special dinner", "A walk", "A game night", "A trip"]
+    de:
+      prompt: "Welche Familientradition möchtest du mit uns weiterführen?"
+      options: ["Ein besonderes Essen", "Einen Spaziergang", "Einen Spieleabend", "Eine Reise"]
+  - key: ff_weekend_visit
+    kind: pick_one
+    depth: 1
+    en:
+      prompt: "Which visit would you enjoy this weekend?"
+      options: ["Friends over", "A family lunch", "A quiet one for two", "A trip to see someone"]
+    de:
+      prompt: "Welchen Besuch würdest du dieses Wochenende genießen?"
+      options: ["Freunde zu Besuch", "Ein Familienessen", "Ein ruhiges Wochenende zu zweit", "Eine Reise zu jemandem"]
+  - key: ff_friend_gift
+    kind: pick_one
+    depth: 1
+    en:
+      prompt: "What is a lovely thank-you for a friend?"
+      options: ["A card", "Flowers", "A shared meal", "A playlist"]
+    de:
+      prompt: "Was ist ein schönes Dankeschön für Freunde?"
+      options: ["Eine Karte", "Blumen", "Ein gemeinsames Essen", "Eine Playlist"]
+  - key: ff_party_style
+    kind: pick_one
+    depth: 1
+    en:
+      prompt: "What kind of party do you like best?"
+      options: ["House party", "Restaurant", "Outdoors", "Tiny dinner"]
+    de:
+      prompt: "Welche Art Feier magst du am liebsten?"
+      options: ["Hausparty", "Restaurant", "Draußen", "Kleines Abendessen"]
+  - key: ff_phone_calls
+    kind: pick_one
+    depth: 2
+    en:
+      prompt: "How do you keep in touch with people you love?"
+      options: ["Calls", "Messages", "Voice notes", "Visits"]
+    de:
+      prompt: "Wie hältst du Kontakt zu Menschen, die du liebst?"
+      options: ["Anrufe", "Nachrichten", "Sprachnachrichten", "Besuche"]
+  - key: ff_new_friends
+    kind: pick_one
+    depth: 1
+    en:
+      prompt: "Where would you like to meet new friends as a couple?"
+      options: ["A class", "A club", "Neighbours", "Through friends"]
+    de:
+      prompt: "Wo würdest du als Paar gern neue Freunde treffen?"
+      options: ["In einem Kurs", "In einem Verein", "Bei den Nachbarn", "Über Freunde"]
+  - key: ff_family_meal
+    kind: pick_one
+    depth: 1
+    en:
+      prompt: "Which family meal do you remember best?"
+      options: ["Sunday lunch", "A holiday feast", "A birthday cake", "A picnic"]
+    de:
+      prompt: "An welches Familienessen erinnerst du dich am besten?"
+      options: ["Sonntagsessen", "Ein Festessen", "Eine Geburtstagstorte", "Ein Picknick"]
+  - key: ff_big_talk
+    kind: pick_one
+    depth: 2
+    en:
+      prompt: "Whom would you call after a hard day?"
+      options: ["Me", "Family", "A friend", "Nobody, I need quiet"]
+    de:
+      prompt: "Wen würdest du nach einem harten Tag anrufen?"
+      options: ["Mich", "Die Familie", "Eine Freundin oder einen Freund", "Niemanden, ich brauche Ruhe"]
+  - key: ff_friends_time
+    kind: yes_no
+    depth: 1
+    en:
+      prompt: "Do you need regular time with friends to feel good?"
+    de:
+      prompt: "Brauchst du regelmäßig Zeit mit Freunden, um dich gut zu fühlen?"
+  - key: ff_family_call_weekly
+    kind: yes_no
+    depth: 1
+    en:
+      prompt: "Do you like talking to family often?"
+    de:
+      prompt: "Sprichst du gern oft mit deiner Familie?"
+  - key: ff_feel_welcome
+    kind: yes_no
+    depth: 2
+    en:
+      prompt: "Do you feel welcome in the circles I belong to?"
+    de:
+      prompt: "Fühlst du dich in meinem Freundes- und Familienkreis willkommen?"
+  - key: ff_host
+    kind: yes_no
+    depth: 1
+    en:
+      prompt: "Do you enjoy hosting people at home?"
+    de:
+      prompt: "Gastgeber:in zu sein, macht dir das Spaß?"
+  - key: ff_friend_disagree
+    kind: yes_no
+    depth: 2
+    en:
+      prompt: "Do you find it easy to tell a friend something hard?"
+    de:
+      prompt: "Fällt es dir leicht, einer Freundin oder einem Freund etwas Schwieriges zu sagen?"
+  - key: ff_miss_someone
+    kind: yes_no
+    depth: 1
+    en:
+      prompt: "Is there someone you miss seeing more often?"
+    de:
+      prompt: "Gibt es jemanden, den du gern öfter sehen würdest?"
+  - key: ff_group_chat
+    kind: yes_no
+    depth: 1
+    en:
+      prompt: "Are group chats your happy place?"
+    de:
+      prompt: "Sind Gruppenchats dein Wohlfühlort?"
+  - key: ff_family_advice
+    kind: yes_no
+    depth: 2
+    en:
+      prompt: "Does your family's opinion matter a lot to you?"
+    de:
+      prompt: "Ist dir die Meinung deiner Familie sehr wichtig?"
+  - key: ff_share_secret
+    kind: yes_no
+    depth: 2
+    en:
+      prompt: "Is there a friend who knows almost everything about you?"
+    de:
+      prompt: "Gibt es eine Freundin oder einen Freund, der fast alles über dich weiß?"
+  - key: ff_visit_us
+    kind: yes_no
+    depth: 1
+    en:
+      prompt: "Would you like to invite people over more often?"
+    de:
+      prompt: "Würdest du gern öfter Leute zu uns einladen?"
+  - key: ff_childhood_best
+    kind: write
+    depth: 1
+    en:
+      prompt: "What is your happiest childhood memory with family?"
+    de:
+      prompt: "Was ist deine glücklichste Kindheitserinnerung mit der Familie?"
+  - key: ff_family_learned
+    kind: write
+    depth: 2
+    en:
+      prompt: "What did you learn from your family that you want to keep?"
+    de:
+      prompt: "Was hast du von deiner Familie gelernt, das du behalten willst?"
+  - key: ff_friend_story
+    kind: write
+    depth: 1
+    en:
+      prompt: "Which friend story always makes you laugh?"
+    de:
+      prompt: "Welche Geschichte mit Freunden bringt dich immer zum Lachen?"
+  - key: ff_family_different
+    kind: write
+    depth: 2
+    en:
+      prompt: "What would you do differently from how you grew up?"
+    de:
+      prompt: "Was würdest du anders machen, als du es zu Hause erlebt hast?"
+  - key: ff_friend_value
+    kind: write
+    depth: 2
+    en:
+      prompt: "What do you value most in a friend?"
+    de:
+      prompt: "Was schätzt du an Freunden am meisten?"
+  - key: ff_my_family_like
+    kind: write
+    depth: 1
+    en:
+      prompt: "What do you like about my family or friends?"
+    de:
+      prompt: "Was magst du an meiner Familie oder meinen Freunden?"
+  - key: ff_tradition_new
+    kind: write
+    depth: 2
+    en:
+      prompt: "Which new tradition would you like us to start?"
+    de:
+      prompt: "Welche neue Tradition möchtest du mit mir beginnen?"
+  - key: ff_person_to_thank
+    kind: write
+    depth: 2
+    en:
+      prompt: "Who in your life deserves a thank-you right now?"
+    de:
+      prompt: "Wer in deinem Leben verdient gerade ein Dankeschön?"
+  - key: ff_distance
+    kind: write
+    depth: 2
+    en:
+      prompt: "How do you keep people close who live far away?"
+    de:
+      prompt: "Wie hältst du Menschen nah, die weit weg wohnen?"
+  - key: ff_grandparent
+    kind: write
+    depth: 2
+    en:
+      prompt: "What is a story from a grandparent or older relative you love?"
+    de:
+      prompt: "Welche Geschichte von Großeltern oder älteren Verwandten magst du?"
+  - key: ff_gathering_wish
+    kind: write
+    depth: 1
+    en:
+      prompt: "What would your ideal gathering with our people look like?"
+    de:
+      prompt: "Wie sähe dein ideales Treffen mit unseren Leuten aus?"
+  - key: ff_friendship_us
+    kind: write
+    depth: 2
+    en:
+      prompt: "What do our friends think is special about us?"
+    de:
+      prompt: "Was finden unsere Freunde an uns besonders?"
+  - key: ff_support_i_need
+    kind: write
+    depth: 3
+    en:
+      prompt: "How can I support you better with family or friends?"
+    de:
+      prompt: "Wie kann ich dich bei Familie oder Freunden besser unterstützen?"
+  - key: ff_family_role
+    kind: write
+    depth: 2
+    en:
+      prompt: "What role did you have in your family growing up?"
+    de:
+      prompt: "Welche Rolle hattest du als Kind in deiner Familie?"
+  - key: ff_growing_family
+    kind: write
+    depth: 3
+    en:
+      prompt: "How do you picture our own little traditions in the future?"
+    de:
+      prompt: "Wie stellst du dir unsere eigenen kleinen Traditionen in Zukunft vor?"
+  - key: ff_pets_family
+    kind: guess
+    depth: 1
+    en:
+      prompt: "Does {partner} consider pets part of the family?"
+      options: ["Absolutely", "Sort of", "Not really", "Depends on the pet"]
+    de:
+      prompt: "Zählt {partner} Haustiere zur Familie?"
+      options: ["Unbedingt", "Ein bisschen", "Eher nicht", "Kommt aufs Tier an"]
+  - key: ff_friend_travel
+    kind: guess
+    depth: 1
+    en:
+      prompt: "Who would {partner} love to travel with besides me?"
+      options: ["A best friend", "A sibling", "Parents", "Nobody"]
+    de:
+      prompt: "Mit wem würde {partner} außer mir gern verreisen?"
+      options: ["Mit der besten Freundschaft", "Mit Geschwistern", "Mit den Eltern", "Mit niemandem"]
+  - key: ff_birthday_guess
+    kind: guess
+    depth: 1
+    en:
+      prompt: "How does {partner} like to spend their birthday?"
+      options: ["With family", "With friends", "With me", "Quietly"]
+    de:
+      prompt: "Wie verbringt {partner} den Geburtstag am liebsten?"
+      options: ["Mit der Familie", "Mit Freunden", "Mit mir", "Ruhig"]
+  - key: ff_party_dish
+    kind: guess
+    depth: 1
+    en:
+      prompt: "What would {partner} bring to a shared dinner?"
+      options: ["A salad", "A dessert", "Drinks", "A main dish"]
+    de:
+      prompt: "Was würde {partner} zu einem gemeinsamen Essen mitbringen?"
+      options: ["Einen Salat", "Ein Dessert", "Getränke", "Ein Hauptgericht"]

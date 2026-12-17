@@ -1,0 +1,464 @@
+category: big-plans
+premium: true
+questions:
+  - key: bp_home_type
+    kind: pick_one
+    depth: 2
+    en:
+      prompt: "What kind of home do we want one day?"
+      options: ["A flat in the city", "A house with a garden", "A small cottage", "A place by the water"]
+    de:
+      prompt: "Was für ein Zuhause wünschen wir uns eines Tages?"
+      options: ["Eine Stadtwohnung", "Ein Haus mit Garten", "Ein kleines Häuschen", "Ein Ort am Wasser"]
+  - key: bp_five_year_focus
+    kind: pick_one
+    depth: 2
+    en:
+      prompt: "What should our next five years focus on?"
+      options: ["Travel", "A home", "Careers", "Family and friends"]
+    de:
+      prompt: "Worauf sollen sich unsere nächsten fünf Jahre konzentrieren?"
+      options: ["Reisen", "Ein Zuhause", "Beruf", "Familie und Freunde"]
+  - key: bp_savings_dream
+    kind: pick_one
+    depth: 2
+    en:
+      prompt: "What would you most like us to plan for together?"
+      options: ["A big trip", "A home", "A project", "A rainy-day safety net"]
+    de:
+      prompt: "Wofür würdest du am liebsten gemeinsam planen?"
+      options: ["Eine große Reise", "Ein Zuhause", "Ein Projekt", "Ein Polster für schlechte Zeiten"]
+  - key: bp_where_live
+    kind: pick_one
+    depth: 2
+    en:
+      prompt: "Where could you picture us living in ten years?"
+      options: ["Here", "Another city", "Another country", "Close to family"]
+    de:
+      prompt: "Wo kannst du uns in zehn Jahren wohnen sehen?"
+      options: ["Hier", "In einer anderen Stadt", "In einem anderen Land", "In der Nähe der Familie"]
+  - key: bp_work_life
+    kind: pick_one
+    depth: 2
+    en:
+      prompt: "What is your ideal balance of work and life?"
+      options: ["Work is a passion", "A balance", "Life comes first", "It changes with seasons"]
+    de:
+      prompt: "Wie sieht deine ideale Balance aus Arbeit und Leben aus?"
+      options: ["Arbeit ist Leidenschaft", "Ausgewogen", "Das Leben zuerst", "Es wechselt mit den Phasen"]
+  - key: bp_decision_style
+    kind: pick_one
+    depth: 2
+    en:
+      prompt: "How do you like making big decisions?"
+      options: ["Slowly", "Together", "With research", "By gut feeling"]
+    de:
+      prompt: "Wie triffst du große Entscheidungen am liebsten?"
+      options: ["Langsam", "Gemeinsam", "Nach Recherche", "Aus dem Bauch"]
+  - key: bp_celebrate_goal
+    kind: pick_one
+    depth: 1
+    en:
+      prompt: "How should we celebrate when we reach a goal?"
+      options: ["A trip", "A special dinner", "A party", "A quiet day"]
+    de:
+      prompt: "Wie sollen wir feiern, wenn wir ein Ziel erreichen?"
+      options: ["Mit einer Reise", "Mit einem besonderen Essen", "Mit einer Party", "Mit einem ruhigen Tag"]
+  - key: bp_learn_together
+    kind: pick_one
+    depth: 1
+    en:
+      prompt: "What would you like us to learn together?"
+      options: ["A language", "An instrument", "Dancing", "Cooking"]
+    de:
+      prompt: "Was würdest du gern gemeinsam mit mir lernen?"
+      options: ["Eine Sprache", "Ein Instrument", "Tanzen", "Kochen"]
+  - key: bp_adventure_year
+    kind: pick_one
+    depth: 1
+    en:
+      prompt: "What would be our adventure of the year?"
+      options: ["Road trip", "Backpacking", "A new city", "A big hike"]
+    de:
+      prompt: "Was wäre unser Abenteuer des Jahres?"
+      options: ["Roadtrip", "Rucksackreise", "Eine neue Stadt", "Eine große Wanderung"]
+  - key: bp_future_pace
+    kind: pick_one
+    depth: 2
+    en:
+      prompt: "How do you want our life to feel?"
+      options: ["Calm and steady", "Full of adventure", "Creative", "Busy but joyful"]
+    de:
+      prompt: "Wie soll sich unser Leben anfühlen?"
+      options: ["Ruhig und beständig", "Voller Abenteuer", "Kreativ", "Voll, aber glücklich"]
+  - key: bp_dream_guess
+    kind: guess
+    depth: 2
+    en:
+      prompt: "What is {partner}'s biggest plan for the next year?"
+      options: ["A career step", "A trip", "A skill", "Time for us"]
+    de:
+      prompt: "Was ist {partner}s größter Plan für das nächste Jahr?"
+      options: ["Ein Karriereschritt", "Eine Reise", "Eine Fähigkeit", "Zeit für uns"]
+  - key: bp_home_guess
+    kind: guess
+    depth: 2
+    en:
+      prompt: "Where would {partner} like us to live?"
+      options: ["City", "Suburbs", "Countryside", "Near the sea"]
+    de:
+      prompt: "Wo würde {partner} gern mit uns wohnen?"
+      options: ["In der Stadt", "Am Stadtrand", "Auf dem Land", "Am Meer"]
+  - key: bp_big_trip_guess
+    kind: guess
+    depth: 1
+    en:
+      prompt: "Which dream trip would {partner} pick?"
+      options: ["Japan", "Iceland", "A road trip across a country", "A sunny island"]
+    de:
+      prompt: "Welche Traumreise würde {partner} wählen?"
+      options: ["Japan", "Island", "Ein Roadtrip durch ein Land", "Eine Sonneninsel"]
+  - key: bp_career_guess
+    kind: guess
+    depth: 2
+    en:
+      prompt: "What matters most to {partner} in work?"
+      options: ["Meaning", "Flexibility", "Growth", "Good people"]
+    de:
+      prompt: "Was ist {partner} bei der Arbeit am wichtigsten?"
+      options: ["Sinn", "Flexibilität", "Entwicklung", "Gute Menschen"]
+  - key: bp_goal_guess
+    kind: guess
+    depth: 2
+    en:
+      prompt: "Which goal would {partner} love to reach first?"
+      options: ["A promotion", "A travel goal", "A home goal", "A personal goal"]
+    de:
+      prompt: "Welches Ziel möchte {partner} als Erstes erreichen?"
+      options: ["Eine Beförderung", "Ein Reiseziel", "Ein Wohnziel", "Ein persönliches Ziel"]
+  - key: bp_decision_guess
+    kind: guess
+    depth: 2
+    en:
+      prompt: "How does {partner} make big decisions?"
+      options: ["Slowly", "Together", "Researches", "Trusts gut feeling"]
+    de:
+      prompt: "Wie trifft {partner} große Entscheidungen?"
+      options: ["Langsam", "Gemeinsam", "Mit Recherche", "Nach Bauchgefühl"]
+  - key: bp_family_guess
+    kind: guess
+    depth: 3
+    en:
+      prompt: "How does {partner} imagine our family life?"
+      options: ["Just us", "Close friends around", "Big family", "Open to what comes"]
+    de:
+      prompt: "Wie stellt sich {partner} unser Familienleben vor?"
+      options: ["Nur wir zwei", "Enge Freunde um uns", "Eine große Familie", "Offen für das, was kommt"]
+  - key: bp_retire_guess
+    kind: guess
+    depth: 2
+    en:
+      prompt: "What would {partner} love to do in retirement?"
+      options: ["Travel", "Garden", "Create", "Volunteer"]
+    de:
+      prompt: "Was würde {partner} im Ruhestand am liebsten tun?"
+      options: ["Reisen", "Gärtnern", "Etwas erschaffen", "Sich engagieren"]
+  - key: bp_plan_together
+    kind: yes_no
+    depth: 1
+    en:
+      prompt: "Do you like making plans together?"
+    de:
+      prompt: "Machst du gern gemeinsam Pläne mit mir?"
+  - key: bp_big_move_yes
+    kind: yes_no
+    depth: 2
+    en:
+      prompt: "Would you consider moving for a great opportunity?"
+    de:
+      prompt: "Würdest du für eine große Chance einen Umzug in Betracht ziehen?"
+  - key: bp_sabbatical
+    kind: yes_no
+    depth: 2
+    en:
+      prompt: "Would you like a long break for travel one day?"
+    de:
+      prompt: "Würdest du eines Tages gern eine lange Auszeit zum Reisen nehmen?"
+  - key: bp_start_project
+    kind: yes_no
+    depth: 1
+    en:
+      prompt: "Would you start a joint project with me?"
+    de:
+      prompt: "Würdest du ein gemeinsames Projekt mit mir starten?"
+  - key: bp_open_future
+    kind: yes_no
+    depth: 3
+    en:
+      prompt: "Do you feel we are on the same page about the future?"
+    de:
+      prompt: "Habt ihr das Gefühl, bei der Zukunft auf einer Linie zu sein?"
+  - key: bp_let_plans_change
+    kind: yes_no
+    depth: 2
+    en:
+      prompt: "Are you comfortable when plans change?"
+    de:
+      prompt: "Kommst du gut damit klar, wenn sich Pläne ändern?"
+  - key: bp_write_goals
+    kind: yes_no
+    depth: 1
+    en:
+      prompt: "Do you like writing down goals?"
+    de:
+      prompt: "Schreibst du gern Ziele auf?"
+  - key: bp_year_theme
+    kind: yes_no
+    depth: 1
+    en:
+      prompt: "Would you like us to pick a theme for next year?"
+    de:
+      prompt: "Möchtest du, dass wir ein Motto für das nächste Jahr wählen?"
+  - key: bp_spontaneous_trip
+    kind: yes_no
+    depth: 1
+    en:
+      prompt: "Would you book a spontaneous trip with me?"
+    de:
+      prompt: "Würdest du spontan eine Reise mit mir buchen?"
+  - key: bp_long_term
+    kind: yes_no
+    depth: 3
+    en:
+      prompt: "Do you imagine us together in the long term?"
+    de:
+      prompt: "Stellst du dir uns langfristig zusammen vor?"
+  - key: bp_goals_year
+    kind: write
+    depth: 2
+    en:
+      prompt: "What are your top three goals for next year?"
+    de:
+      prompt: "Was sind deine drei wichtigsten Ziele für nächstes Jahr?"
+  - key: bp_our_goal
+    kind: write
+    depth: 2
+    en:
+      prompt: "What is one goal we could work on together?"
+    de:
+      prompt: "Woran könnten wir gemeinsam arbeiten?"
+  - key: bp_dream_home
+    kind: write
+    depth: 2
+    en:
+      prompt: "Describe our dream home in a few lines."
+    de:
+      prompt: "Beschreib unser Traumzuhause in ein paar Zeilen."
+  - key: bp_ten_year
+    kind: write
+    depth: 3
+    en:
+      prompt: "What does a good ordinary day for us look like in ten years?"
+    de:
+      prompt: "Wie sieht ein guter normaler Tag für uns in zehn Jahren aus?"
+  - key: bp_first_step
+    kind: write
+    depth: 2
+    en:
+      prompt: "What is the first small step toward a big dream of yours?"
+    de:
+      prompt: "Was ist der erste kleine Schritt zu einem deiner großen Träume?"
+  - key: bp_rules_for_life
+    kind: write
+    depth: 3
+    en:
+      prompt: "What three things do you want to be true of our life?"
+    de:
+      prompt: "Welche drei Dinge sollen für unser Leben gelten?"
+  - key: bp_trip_plan
+    kind: write
+    depth: 1
+    en:
+      prompt: "Plan a three-day trip for us in two sentences."
+    de:
+      prompt: "Plane einen Dreitagetrip für uns in zwei Sätzen."
+  - key: bp_adventure_list
+    kind: write
+    depth: 2
+    en:
+      prompt: "Which three adventures should we have by next summer?"
+    de:
+      prompt: "Welche drei Abenteuer sollten wir bis nächsten Sommer erlebt haben?"
+  - key: bp_changes_wish
+    kind: write
+    depth: 3
+    en:
+      prompt: "What would you like to change about how we plan?"
+    de:
+      prompt: "Was würdest du an unserer Art zu planen gern ändern?"
+  - key: bp_skills_wish
+    kind: write
+    depth: 2
+    en:
+      prompt: "What skill would help us the most as a team?"
+    de:
+      prompt: "Welche Fähigkeit würde uns als Team am meisten helfen?"
+  - key: bp_bucket_pair
+    kind: write
+    depth: 2
+    en:
+      prompt: "What belongs on our shared bucket list?"
+    de:
+      prompt: "Was gehört auf unsere gemeinsame Löffelliste?"
+  - key: bp_dream_room
+    kind: write
+    depth: 1
+    en:
+      prompt: "What would you put in our dream living room?"
+    de:
+      prompt: "Was würdest du in unser Traumwohnzimmer stellen?"
+  - key: bp_new_home_first
+    kind: write
+    depth: 2
+    en:
+      prompt: "What is the first thing you would do in a new home?"
+    de:
+      prompt: "Was würdest du in einem neuen Zuhause als Erstes tun?"
+  - key: bp_year_wish
+    kind: write
+    depth: 2
+    en:
+      prompt: "What do you hope the next year will bring for us?"
+    de:
+      prompt: "Was soll uns das nächste Jahr bringen?"
+  - key: bp_dream_job_us
+    kind: write
+    depth: 3
+    en:
+      prompt: "How could our work lives support each other better?"
+    de:
+      prompt: "Wie könnten sich unsere Arbeitsleben besser ergänzen?"
+  - key: bp_weekend_ideal
+    kind: write
+    depth: 1
+    en:
+      prompt: "Plan our ideal long weekend in three words."
+    de:
+      prompt: "Plane unser ideales langes Wochenende in drei Wörtern."
+  - key: bp_dream_garden
+    kind: guess
+    depth: 1
+    en:
+      prompt: "What would {partner} grow in a shared garden?"
+      options: ["Flowers", "Herbs", "Vegetables", "A tree"]
+    de:
+      prompt: "Was würde {partner} in einem gemeinsamen Garten anbauen?"
+      options: ["Blumen", "Kräuter", "Gemüse", "Einen Baum"]
+  - key: bp_pet_future
+    kind: guess
+    depth: 1
+    en:
+      prompt: "Which pet would {partner} like to have one day?"
+      options: ["A dog", "A cat", "Something small", "No pets"]
+    de:
+      prompt: "Welches Haustier hätte {partner} eines Tages gern?"
+      options: ["Einen Hund", "Eine Katze", "Etwas Kleines", "Keines"]
+  - key: bp_hobby_future
+    kind: guess
+    depth: 1
+    en:
+      prompt: "Which hobby would {partner} do with us in the future?"
+      options: ["Hiking", "Cooking", "Dancing", "Crafting"]
+    de:
+      prompt: "Welches Hobby würde {partner} künftig mit uns teilen?"
+      options: ["Wandern", "Kochen", "Tanzen", "Basteln"]
+  - key: bp_cities_guess
+    kind: guess
+    depth: 1
+    en:
+      prompt: "Which city would {partner} like to explore with me next?"
+      options: ["Lisbon", "Tokyo", "Rome", "A hidden gem"]
+    de:
+      prompt: "Welche Stadt würde {partner} als Nächstes mit mir erkunden?"
+      options: ["Lissabon", "Tokio", "Rom", "Eine versteckte Perle"]
+  - key: bp_milestone_guess
+    kind: guess
+    depth: 2
+    en:
+      prompt: "Which milestone would {partner} look forward to most?"
+      options: ["A move", "A trip", "A project", "A celebration"]
+    de:
+      prompt: "Auf welchen Meilenstein freut sich {partner} am meisten?"
+      options: ["Einen Umzug", "Eine Reise", "Ein Projekt", "Eine Feier"]
+  - key: bp_future_values
+    kind: guess
+    depth: 3
+    en:
+      prompt: "What would {partner} want our future to protect?"
+      options: ["Our time", "Our freedom", "Our friends", "Our health"]
+    de:
+      prompt: "Was soll unsere Zukunft laut {partner} schützen?"
+      options: ["Unsere Zeit", "Unsere Freiheit", "Unsere Freunde", "Unsere Gesundheit"]
+  - key: bp_season_move
+    kind: guess
+    depth: 1
+    en:
+      prompt: "In which season would {partner} like to start something new?"
+      options: ["Spring", "Summer", "Autumn", "Winter"]
+    de:
+      prompt: "In welcher Jahreszeit würde {partner} gern etwas Neues beginnen?"
+      options: ["Frühling", "Sommer", "Herbst", "Winter"]
+  - key: bp_birthday_plan
+    kind: pick_one
+    depth: 1
+    en:
+      prompt: "How should we celebrate our next big birthday?"
+      options: ["A trip", "A dinner", "A party", "A surprise day"]
+    de:
+      prompt: "Wie sollen wir unseren nächsten runden Geburtstag feiern?"
+      options: ["Mit einer Reise", "Mit einem Essen", "Mit einer Party", "Mit einem Überraschungstag"]
+  - key: bp_next_year_word
+    kind: pick_one
+    depth: 1
+    en:
+      prompt: "Which word should guide our next year?"
+      options: ["Adventure", "Calm", "Growth", "Joy"]
+    de:
+      prompt: "Welches Wort soll unser nächstes Jahr leiten?"
+      options: ["Abenteuer", "Ruhe", "Wachstum", "Freude"]
+  - key: bp_shared_hobby_pick
+    kind: pick_one
+    depth: 1
+    en:
+      prompt: "Which shared hobby would you love?"
+      options: ["Dancing", "Hiking", "Pottery", "Cooking classes"]
+    de:
+      prompt: "Welches gemeinsame Hobby würde dir gefallen?"
+      options: ["Tanzen", "Wandern", "Töpfern", "Kochkurse"]
+  - key: bp_home_style
+    kind: pick_one
+    depth: 1
+    en:
+      prompt: "How should our home look?"
+      options: ["Warm and cosy", "Bright and minimal", "Colourful", "Natural"]
+    de:
+      prompt: "Wie soll unser Zuhause aussehen?"
+      options: ["Warm und gemütlich", "Hell und schlicht", "Bunt", "Naturnah"]
+  - key: bp_holiday_type
+    kind: pick_one
+    depth: 1
+    en:
+      prompt: "Which holiday would you book tomorrow?"
+      options: ["Sun and sea", "Mountains", "City break", "Road trip"]
+    de:
+      prompt: "Welchen Urlaub würdest du morgen buchen?"
+      options: ["Sonne und Meer", "Berge", "Städtetrip", "Roadtrip"]
+  - key: bp_dream_big_small
+    kind: pick_one
+    depth: 2
+    en:
+      prompt: "Would you rather dream big or build small?"
+      options: ["Dream big", "Build small", "Both", "Depends on the day"]
+    de:
+      prompt: "Träumst du lieber groß oder baust du lieber klein?"
+      options: ["Groß träumen", "Klein bauen", "Beides", "Je nach Tag"]

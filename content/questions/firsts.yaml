@@ -1,0 +1,376 @@
+category: firsts
+premium: false
+questions:
+  - key: first_impression
+    kind: write
+    depth: 2
+    en:
+      prompt: "What was your very first impression of me?"
+    de:
+      prompt: "Was war dein allererster Eindruck von mir?"
+  - key: first_message
+    kind: write
+    depth: 1
+    en:
+      prompt: "What do you remember about our first conversation?"
+    de:
+      prompt: "Woran erinnerst du dich von unserem ersten Gespräch?"
+  - key: first_smile
+    kind: write
+    depth: 1
+    en:
+      prompt: "When did you first think \"I really like this person\"?"
+    de:
+      prompt: "Wann hast du zum ersten Mal gedacht: „Den Menschen mag ich wirklich“?"
+  - key: first_date_memory
+    kind: write
+    depth: 1
+    en:
+      prompt: "What is your favourite detail from our first date?"
+    de:
+      prompt: "Was ist dein liebstes Detail von unserem ersten Date?"
+  - key: first_nervous
+    kind: write
+    depth: 2
+    en:
+      prompt: "What made you most nervous at the beginning?"
+    de:
+      prompt: "Was hat dich am Anfang am nervösesten gemacht?"
+  - key: first_laugh
+    kind: write
+    depth: 1
+    en:
+      prompt: "What is the first thing we laughed about together?"
+    de:
+      prompt: "Worüber haben wir zum ersten Mal zusammen gelacht?"
+  - key: first_hug
+    kind: write
+    depth: 2
+    en:
+      prompt: "Do you remember our first real hug? What was it like?"
+    de:
+      prompt: "Erinnerst du dich an unsere erste richtige Umarmung? Wie war sie?"
+  - key: first_trip
+    kind: write
+    depth: 1
+    en:
+      prompt: "What do you remember best about our first trip together?"
+    de:
+      prompt: "Woran erinnerst du dich bei unserer ersten gemeinsamen Reise am besten?"
+  - key: first_meal
+    kind: write
+    depth: 1
+    en:
+      prompt: "What did we eat on one of our first dates?"
+    de:
+      prompt: "Was haben wir bei einem unserer ersten Dates gegessen?"
+  - key: first_thought
+    kind: write
+    depth: 2
+    en:
+      prompt: "What did you tell your friends about me at first?"
+    de:
+      prompt: "Was hast du am Anfang deinen Freunden über mich erzählt?"
+  - key: first_gift
+    kind: write
+    depth: 1
+    en:
+      prompt: "What was the first gift you gave or got from me?"
+    de:
+      prompt: "Was war das erste Geschenk, das du mir gemacht oder von mir bekommen hast?"
+  - key: first_song
+    kind: write
+    depth: 1
+    en:
+      prompt: "Which song was playing in the background when we were new?"
+    de:
+      prompt: "Welches Lied lief im Hintergrund, als wir noch ganz neu waren?"
+  - key: first_inside_joke
+    kind: write
+    depth: 1
+    en:
+      prompt: "How did our first inside joke start?"
+    de:
+      prompt: "Wie hat unser erster Insider-Witz angefangen?"
+  - key: first_surprise
+    kind: write
+    depth: 2
+    en:
+      prompt: "What surprised you most about me when we got to know each other?"
+    de:
+      prompt: "Was hat dich an mir am meisten überrascht, als wir uns kennenlernten?"
+  - key: first_knew
+    kind: write
+    depth: 3
+    en:
+      prompt: "When did you first feel that this could be something special?"
+    de:
+      prompt: "Wann hast du zum ersten Mal gespürt, dass das etwas Besonderes werden könnte?"
+  - key: first_home_visit
+    kind: write
+    depth: 2
+    en:
+      prompt: "What did you notice when you first came to my place?"
+    de:
+      prompt: "Was ist dir aufgefallen, als du zum ersten Mal bei mir warst?"
+  - key: first_photo
+    kind: write
+    depth: 1
+    en:
+      prompt: "What is the first photo of us you remember?"
+    de:
+      prompt: "An welches erste Foto von uns erinnerst du dich?"
+  - key: first_meet_friends
+    kind: write
+    depth: 2
+    en:
+      prompt: "How did it feel to meet each other's friends for the first time?"
+    de:
+      prompt: "Wie war es, die Freunde des anderen zum ersten Mal zu treffen?"
+  - key: first_message_guess
+    kind: guess
+    depth: 1
+    en:
+      prompt: "Who does {partner} think wrote more messages at the very start?"
+      options: ["Me", "Themselves", "About equal", "Nobody remembers"]
+    de:
+      prompt: "Wer hat laut {partner} ganz am Anfang mehr Nachrichten geschrieben?"
+      options: ["Ich", "Sie oder er selbst", "Etwa gleich viel", "Das weiß niemand mehr"]
+  - key: first_date_idea
+    kind: guess
+    depth: 1
+    en:
+      prompt: "What would {partner} say our first date was?"
+      options: ["Coffee", "Dinner", "A walk", "Something active"]
+    de:
+      prompt: "Was würde {partner} als unser erstes Date nennen?"
+      options: ["Kaffee", "Abendessen", "Ein Spaziergang", "Etwas Aktives"]
+  - key: first_notice
+    kind: guess
+    depth: 1
+    en:
+      prompt: "What did {partner} notice first about me?"
+      options: ["My smile", "My eyes", "My voice", "My humour"]
+    de:
+      prompt: "Was ist {partner} an mir zuerst aufgefallen?"
+      options: ["Mein Lächeln", "Meine Augen", "Meine Stimme", "Mein Humor"]
+  - key: first_season
+    kind: guess
+    depth: 1
+    en:
+      prompt: "In which season did we meet, according to {partner}?"
+      options: ["Spring", "Summer", "Autumn", "Winter"]
+    de:
+      prompt: "In welcher Jahreszeit haben wir uns laut {partner} kennengelernt?"
+      options: ["Frühling", "Sommer", "Herbst", "Winter"]
+  - key: first_weekend
+    kind: guess
+    depth: 2
+    en:
+      prompt: "What would {partner} pick as our best \"first weekend\" together?"
+      options: ["Staying in", "A short trip", "Visiting friends", "Outdoors"]
+    de:
+      prompt: "Was würde {partner} als unser bestes „erstes Wochenende“ wählen?"
+      options: ["Zu Hause bleiben", "Ein Kurztrip", "Freunde besuchen", "Draußen sein"]
+  - key: first_nickname
+    kind: guess
+    depth: 1
+    en:
+      prompt: "How did {partner} first call me?"
+      options: ["My name", "A nickname", "A funny word", "Something sweet"]
+    de:
+      prompt: "Wie hat {partner} mich zuerst genannt?"
+      options: ["Meinen Namen", "Einen Spitznamen", "Ein witziges Wort", "Etwas Süßes"]
+  - key: first_worry
+    kind: guess
+    depth: 2
+    en:
+      prompt: "What was {partner} most unsure about at the start?"
+      options: ["If I liked them", "Timing", "Distance", "Nothing really"]
+    de:
+      prompt: "Wobei war sich {partner} am Anfang am unsichersten?"
+      options: ["Ob ich sie oder ihn mag", "Dem Zeitpunkt", "Der Entfernung", "Eigentlich bei nichts"]
+  - key: first_text_wait
+    kind: guess
+    depth: 1
+    en:
+      prompt: "How long did {partner} wait before answering my first message?"
+      options: ["Seconds", "A few minutes", "A while on purpose", "Hours"]
+    de:
+      prompt: "Wie lange hat {partner} auf meine erste Nachricht gewartet?"
+      options: ["Sekunden", "Ein paar Minuten", "Absichtlich eine Weile", "Stunden"]
+  - key: first_date_outfit
+    kind: pick_one
+    depth: 1
+    en:
+      prompt: "What did you worry about most before our first date?"
+      options: ["What to wear", "What to say", "Being on time", "Nothing at all"]
+    de:
+      prompt: "Worüber hast du dir vor unserem ersten Date am meisten Gedanken gemacht?"
+      options: ["Was ich anziehe", "Was ich sage", "Pünktlich zu sein", "Über gar nichts"]
+  - key: first_kiss_place
+    kind: pick_one
+    depth: 2
+    en:
+      prompt: "Where would you re-live a first moment together?"
+      options: ["At home", "Outdoors", "In a café", "At a party"]
+    de:
+      prompt: "Wo würdest du einen ersten gemeinsamen Moment noch einmal erleben?"
+      options: ["Zu Hause", "Draußen", "In einem Café", "Auf einer Party"]
+  - key: first_new_thing
+    kind: pick_one
+    depth: 1
+    en:
+      prompt: "What new thing would you like us to try for the first time?"
+      options: ["A cooking class", "A dance lesson", "A hike", "An escape room"]
+    de:
+      prompt: "Was würdest du gern zum ersten Mal mit mir ausprobieren?"
+      options: ["Einen Kochkurs", "Einen Tanzkurs", "Eine Wanderung", "Einen Escape Room"]
+  - key: first_meeting_spot
+    kind: pick_one
+    depth: 1
+    en:
+      prompt: "Where should we go to feel like the beginning again?"
+      options: ["Our first café", "A new city", "The place we met", "Home with candles"]
+    de:
+      prompt: "Wohin sollen wir, um uns wieder wie am Anfang zu fühlen?"
+      options: ["In unser erstes Café", "In eine neue Stadt", "An den Ort, wo wir uns trafen", "Nach Hause mit Kerzen"]
+  - key: first_snack_together
+    kind: pick_one
+    depth: 1
+    en:
+      prompt: "What should be our \"first\" snack on a new adventure?"
+      options: ["Fresh fruit", "Chips", "Sandwiches", "Something sweet"]
+    de:
+      prompt: "Was soll unser Snack bei einem neuen Abenteuer sein?"
+      options: ["Frisches Obst", "Chips", "Sandwiches", "Etwas Süßes"]
+  - key: first_planned_trip
+    kind: pick_one
+    depth: 2
+    en:
+      prompt: "What is the first trip we should still make?"
+      options: ["A city", "The sea", "The mountains", "Somewhere far away"]
+    de:
+      prompt: "Welche Reise sollten wir unbedingt noch als Erstes machen?"
+      options: ["In eine Stadt", "Ans Meer", "In die Berge", "Weit weg"]
+  - key: first_try_hobby
+    kind: pick_one
+    depth: 1
+    en:
+      prompt: "Which of my hobbies would you try first?"
+      options: ["Sports", "Music", "Cooking", "Crafts"]
+    de:
+      prompt: "Welches meiner Hobbys würdest du zuerst ausprobieren?"
+      options: ["Sport", "Musik", "Kochen", "Basteln"]
+  - key: first_remember_yes
+    kind: yes_no
+    depth: 1
+    en:
+      prompt: "Do you remember what you wore on our first date?"
+    de:
+      prompt: "Weißt du noch, was du bei unserem ersten Date getragen hast?"
+  - key: first_butterflies
+    kind: yes_no
+    depth: 1
+    en:
+      prompt: "Do you still get butterflies sometimes when you see me?"
+    de:
+      prompt: "Hast du manchmal immer noch Schmetterlinge im Bauch, wenn du mich siehst?"
+  - key: first_miss_beginning
+    kind: yes_no
+    depth: 2
+    en:
+      prompt: "Do you sometimes miss the excitement of the beginning?"
+    de:
+      prompt: "Vermisst du manchmal die Aufregung vom Anfang?"
+  - key: first_story_tell
+    kind: yes_no
+    depth: 1
+    en:
+      prompt: "Do you like telling the story of how we met?"
+    de:
+      prompt: "Erzählst du gern, wie wir uns kennengelernt haben?"
+  - key: first_keep_things
+    kind: yes_no
+    depth: 1
+    en:
+      prompt: "Did you keep something small from our early days?"
+    de:
+      prompt: "Hast du etwas Kleines aus unserer Anfangszeit aufbewahrt?"
+  - key: first_hold_hands
+    kind: yes_no
+    depth: 1
+    en:
+      prompt: "Do you remember who reached for whose hand first?"
+    de:
+      prompt: "Weißt du noch, wer zuerst nach wessen Hand gegriffen hat?"
+  - key: first_would_repeat
+    kind: yes_no
+    depth: 2
+    en:
+      prompt: "Would you want to relive our first date exactly as it was?"
+    de:
+      prompt: "Würdest du unser erstes Date genau so noch einmal erleben wollen?"
+  - key: first_new_year
+    kind: yes_no
+    depth: 1
+    en:
+      prompt: "Do you like starting something new together, like a project or a challenge?"
+    de:
+      prompt: "Magst du es, gemeinsam etwas Neues anzufangen, etwa ein Projekt oder eine Challenge?"
+  - key: first_proud_step
+    kind: write
+    depth: 2
+    en:
+      prompt: "What is a first you are proud of from this year?"
+    de:
+      prompt: "Auf welche Premiere in diesem Jahr bist du stolz?"
+  - key: first_for_us
+    kind: write
+    depth: 2
+    en:
+      prompt: "What is a first we have not done yet but should?"
+    de:
+      prompt: "Was haben wir noch nie gemacht, sollten es aber?"
+  - key: first_courage
+    kind: write
+    depth: 3
+    en:
+      prompt: "When did you do something for the first time because of me?"
+    de:
+      prompt: "Wann hast du wegen mir zum ersten Mal etwas getan?"
+  - key: first_comfort
+    kind: write
+    depth: 3
+    en:
+      prompt: "When did you first feel fully at ease with me?"
+    de:
+      prompt: "Wann hast du dich bei mir zum ersten Mal ganz wohlgefühlt?"
+  - key: first_unexpected
+    kind: write
+    depth: 2
+    en:
+      prompt: "What was the most unexpected first we shared?"
+    de:
+      prompt: "Was war die unerwartetste Premiere, die wir geteilt haben?"
+  - key: first_message_today
+    kind: write
+    depth: 1
+    en:
+      prompt: "What would you write to the \"first us\" in a short message?"
+    de:
+      prompt: "Was würdest du dem „ersten Wir“ in einer kurzen Nachricht schreiben?"
+  - key: first_ritual
+    kind: write
+    depth: 2
+    en:
+      prompt: "Which of our little rituals started by accident?"
+    de:
+      prompt: "Welches unserer kleinen Rituale ist aus Versehen entstanden?"
+  - key: first_future_first
+    kind: write
+    depth: 2
+    en:
+      prompt: "Which first would you love to share with me next year?"
+    de:
+      prompt: "Welche Premiere würdest du nächstes Jahr gern mit mir erleben?"

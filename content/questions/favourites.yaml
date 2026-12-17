@@ -1,0 +1,396 @@
+category: favourites
+premium: false
+questions:
+  - key: fav_colour_guess
+    kind: guess
+    depth: 1
+    en:
+      prompt: "Which colour is {partner}'s favourite?"
+      options: ["Blue", "Green", "Red", "Yellow"]
+    de:
+      prompt: "Welche Farbe ist {partner}s Lieblingsfarbe?"
+      options: ["Blau", "Grün", "Rot", "Gelb"]
+  - key: fav_movie_genre
+    kind: guess
+    depth: 1
+    en:
+      prompt: "Which film genre does {partner} love the most?"
+      options: ["Comedy", "Drama", "Fantasy", "Thriller"]
+    de:
+      prompt: "Welches Filmgenre mag {partner} am liebsten?"
+      options: ["Komödie", "Drama", "Fantasy", "Thriller"]
+  - key: fav_dinner_guess
+    kind: guess
+    depth: 1
+    en:
+      prompt: "What is {partner}'s favourite dinner?"
+      options: ["Pasta", "Something grilled", "Soup", "Sushi"]
+    de:
+      prompt: "Was ist {partner}s Lieblingsessen am Abend?"
+      options: ["Pasta", "Etwas vom Grill", "Suppe", "Sushi"]
+  - key: fav_drink_guess
+    kind: guess
+    depth: 1
+    en:
+      prompt: "What does {partner} order when out?"
+      options: ["Water", "Coffee", "Something fruity", "Something classic"]
+    de:
+      prompt: "Was bestellt {partner} unterwegs?"
+      options: ["Wasser", "Kaffee", "Etwas Fruchtiges", "Etwas Klassisches"]
+  - key: fav_animal_guess
+    kind: guess
+    depth: 1
+    en:
+      prompt: "Which animal is {partner}'s favourite?"
+      options: ["Dog", "Cat", "Horse", "Something wild"]
+    de:
+      prompt: "Welches Tier ist {partner}s Lieblingstier?"
+      options: ["Hund", "Katze", "Pferd", "Ein Wildtier"]
+  - key: fav_sweet_guess
+    kind: guess
+    depth: 1
+    en:
+      prompt: "Which sweet treat is {partner}'s favourite?"
+      options: ["Chocolate", "Gummy sweets", "Cake", "Ice cream"]
+    de:
+      prompt: "Was ist {partner}s liebste Süßigkeit?"
+      options: ["Schokolade", "Gummibärchen", "Kuchen", "Eis"]
+  - key: fav_holiday_guess
+    kind: guess
+    depth: 1
+    en:
+      prompt: "Which holiday does {partner} love most?"
+      options: ["Birthday", "Winter holidays", "Summer break", "New Year"]
+    de:
+      prompt: "Welchen Feiertag mag {partner} am meisten?"
+      options: ["Geburtstag", "Weihnachtszeit", "Sommerferien", "Silvester"]
+  - key: fav_book_guess
+    kind: guess
+    depth: 1
+    en:
+      prompt: "What does {partner} like to read?"
+      options: ["Novels", "Non-fiction", "Comics", "Magazines"]
+    de:
+      prompt: "Was liest {partner} gern?"
+      options: ["Romane", "Sachbücher", "Comics", "Zeitschriften"]
+  - key: fav_sound_guess
+    kind: guess
+    depth: 1
+    en:
+      prompt: "Which sound does {partner} find the most relaxing?"
+      options: ["Rain", "Waves", "A crackling fire", "Soft music"]
+    de:
+      prompt: "Welches Geräusch findet {partner} am entspannendsten?"
+      options: ["Regen", "Wellen", "Ein knisterndes Feuer", "Leise Musik"]
+  - key: fav_place_in_home
+    kind: guess
+    depth: 1
+    en:
+      prompt: "Where is {partner}'s favourite spot at home?"
+      options: ["The sofa", "The kitchen", "The bed", "The balcony"]
+    de:
+      prompt: "Was ist {partner}s Lieblingsplatz zu Hause?"
+      options: ["Das Sofa", "Die Küche", "Das Bett", "Der Balkon"]
+  - key: fav_snack_movie
+    kind: guess
+    depth: 1
+    en:
+      prompt: "Which movie snack would {partner} pick?"
+      options: ["Popcorn", "Chips", "Candy", "Nothing"]
+    de:
+      prompt: "Welchen Kino-Snack würde {partner} nehmen?"
+      options: ["Popcorn", "Chips", "Süßes", "Nichts"]
+  - key: fav_gift_wrap
+    kind: guess
+    depth: 1
+    en:
+      prompt: "How does {partner} like to receive a gift?"
+      options: ["Wrapped nicely", "In a bag", "Surprise unwrapped", "Delivered"]
+    de:
+      prompt: "Wie bekommt {partner} ein Geschenk am liebsten?"
+      options: ["Schön eingepackt", "In einer Tüte", "Überraschend ohne Papier", "Geliefert"]
+  - key: fav_outfit_guess
+    kind: guess
+    depth: 1
+    en:
+      prompt: "What is {partner}'s comfiest outfit?"
+      options: ["Hoodie and joggers", "Soft shirt and jeans", "Pyjamas", "A dress or shirt"]
+    de:
+      prompt: "Was ist {partner}s bequemstes Outfit?"
+      options: ["Hoodie und Jogginghose", "Weiches Shirt und Jeans", "Schlafanzug", "Kleid oder Hemd"]
+  - key: fav_memory_guess
+    kind: guess
+    depth: 2
+    en:
+      prompt: "What kind of memory does {partner} treasure most?"
+      options: ["A trip", "A quiet night", "A big party", "A small gesture"]
+    de:
+      prompt: "Welche Art von Erinnerung schätzt {partner} am meisten?"
+      options: ["Eine Reise", "Ein ruhiger Abend", "Eine große Feier", "Eine kleine Geste"]
+  - key: fav_fruit
+    kind: pick_one
+    depth: 1
+    en:
+      prompt: "Which fruit would you pick for a summer day?"
+      options: ["Strawberries", "Watermelon", "Mango", "Peaches"]
+    de:
+      prompt: "Welches Obst würdest du für einen Sommertag wählen?"
+      options: ["Erdbeeren", "Wassermelone", "Mango", "Pfirsiche"]
+  - key: fav_meal_of_day
+    kind: pick_one
+    depth: 1
+    en:
+      prompt: "Which meal of the day do you enjoy most?"
+      options: ["Breakfast", "Lunch", "Dinner", "Snacks"]
+    de:
+      prompt: "Welche Mahlzeit magst du am liebsten?"
+      options: ["Frühstück", "Mittagessen", "Abendessen", "Snacks"]
+  - key: fav_music_type
+    kind: pick_one
+    depth: 1
+    en:
+      prompt: "Which music fits your mood most days?"
+      options: ["Pop", "Rock", "Calm acoustic", "Dance"]
+    de:
+      prompt: "Welche Musik passt an den meisten Tagen zu dir?"
+      options: ["Pop", "Rock", "Ruhig und akustisch", "Tanzmusik"]
+  - key: fav_cuisine
+    kind: pick_one
+    depth: 1
+    en:
+      prompt: "Which cuisine could you eat all month?"
+      options: ["Italian", "Asian", "Turkish", "Mexican"]
+    de:
+      prompt: "Welche Küche könntest du einen ganzen Monat essen?"
+      options: ["Italienisch", "Asiatisch", "Türkisch", "Mexikanisch"]
+  - key: fav_cosy
+    kind: pick_one
+    depth: 1
+    en:
+      prompt: "What is the coziest thing for you?"
+      options: ["A thick blanket", "A hot drink", "A good book", "A hug"]
+    de:
+      prompt: "Was ist für dich das Gemütlichste?"
+      options: ["Eine dicke Decke", "Ein heißes Getränk", "Ein gutes Buch", "Eine Umarmung"]
+  - key: fav_time_of_day
+    kind: pick_one
+    depth: 1
+    en:
+      prompt: "Which time of day feels best to you?"
+      options: ["Early morning", "Midday", "Golden hour", "Late night"]
+    de:
+      prompt: "Welche Tageszeit fühlt sich für dich am besten an?"
+      options: ["Früher Morgen", "Mittag", "Goldene Stunde", "Spätabend"]
+  - key: fav_celebration
+    kind: pick_one
+    depth: 2
+    en:
+      prompt: "What is your favourite kind of celebration?"
+      options: ["Big and loud", "Small and close", "With a trip", "Just us"]
+    de:
+      prompt: "Welche Art zu feiern magst du am liebsten?"
+      options: ["Groß und laut", "Klein und vertraut", "Mit einer Reise", "Nur wir zwei"]
+  - key: fav_pet_name
+    kind: pick_one
+    depth: 1
+    en:
+      prompt: "Which sweet name sounds best from me?"
+      options: ["My love", "Sweetheart", "Darling", "Just my name"]
+    de:
+      prompt: "Welcher liebevolle Name klingt von mir am schönsten?"
+      options: ["Mein Schatz", "Süße oder Süßer", "Liebling", "Einfach mein Name"]
+  - key: fav_texture
+    kind: pick_one
+    depth: 1
+    en:
+      prompt: "Which soft thing do you love touching?"
+      options: ["A fuzzy blanket", "A cat", "Warm sand", "Clean sheets"]
+    de:
+      prompt: "Welche weiche Sache fasst du am liebsten an?"
+      options: ["Eine flauschige Decke", "Eine Katze", "Warmen Sand", "Frische Bettwäsche"]
+  - key: fav_walks
+    kind: pick_one
+    depth: 1
+    en:
+      prompt: "Where do you most like walking with me?"
+      options: ["Forest", "Beach", "City streets", "A park"]
+    de:
+      prompt: "Wo gehst du am liebsten mit mir spazieren?"
+      options: ["Im Wald", "Am Strand", "Durch die Stadt", "Im Park"]
+  - key: fav_game_type
+    kind: pick_one
+    depth: 1
+    en:
+      prompt: "Which kind of game would you play with me tonight?"
+      options: ["Cards", "Board game", "Video game", "Quiz"]
+    de:
+      prompt: "Welches Spiel würdest du heute Abend mit mir spielen?"
+      options: ["Karten", "Brettspiel", "Videospiel", "Quiz"]
+  - key: fav_movie_rewatch
+    kind: yes_no
+    depth: 1
+    en:
+      prompt: "Do you have a movie you can watch again and again?"
+    de:
+      prompt: "Gibt es einen Film, den du immer wieder schauen kannst?"
+  - key: fav_song_repeat
+    kind: yes_no
+    depth: 1
+    en:
+      prompt: "Do you sometimes play one song on repeat all day?"
+    de:
+      prompt: "Hörst du manchmal einen ganzen Tag lang ein einziges Lied in Dauerschleife?"
+  - key: fav_sweet_over_salty
+    kind: yes_no
+    depth: 1
+    en:
+      prompt: "Do you prefer sweet over salty snacks?"
+    de:
+      prompt: "Magst du Süßes lieber als Salziges?"
+  - key: fav_summer
+    kind: yes_no
+    depth: 1
+    en:
+      prompt: "Is summer your favourite season?"
+    de:
+      prompt: "Ist der Sommer deine liebste Jahreszeit?"
+  - key: fav_pineapple
+    kind: yes_no
+    depth: 1
+    en:
+      prompt: "Does pineapple belong on pizza?"
+    de:
+      prompt: "Gehört Ananas auf die Pizza?"
+  - key: fav_dancing
+    kind: yes_no
+    depth: 1
+    en:
+      prompt: "Do you love dancing at home?"
+    de:
+      prompt: "Tanzt du gern zu Hause?"
+  - key: fav_window_seat
+    kind: yes_no
+    depth: 1
+    en:
+      prompt: "Do you always want the window seat when travelling?"
+    de:
+      prompt: "Willst du auf Reisen immer den Fensterplatz?"
+  - key: fav_bath
+    kind: yes_no
+    depth: 1
+    en:
+      prompt: "Is a long bath or shower a favourite way to relax for you?"
+    de:
+      prompt: "Ist ein langes Bad oder eine lange Dusche für dich Entspannung pur?"
+  - key: fav_old_songs
+    kind: yes_no
+    depth: 2
+    en:
+      prompt: "Do old songs take you straight back to a moment?"
+    de:
+      prompt: "Bringen dich alte Lieder sofort in einen bestimmten Moment zurück?"
+  - key: fav_book_comfort
+    kind: yes_no
+    depth: 2
+    en:
+      prompt: "Do you have a book or film that feels like a hug?"
+    de:
+      prompt: "Gibt es ein Buch oder einen Film, der sich wie eine Umarmung anfühlt?"
+  - key: fav_scent
+    kind: write
+    depth: 1
+    en:
+      prompt: "Which scent do you love and why?"
+    de:
+      prompt: "Welchen Duft magst du und warum?"
+  - key: fav_movie_scene
+    kind: write
+    depth: 1
+    en:
+      prompt: "Which movie scene stays with you?"
+    de:
+      prompt: "Welche Filmszene bleibt dir im Kopf?"
+  - key: fav_lyric
+    kind: write
+    depth: 1
+    en:
+      prompt: "What is a song lyric that fits us?"
+    de:
+      prompt: "Welche Liedzeile passt zu uns?"
+  - key: fav_place_world
+    kind: write
+    depth: 2
+    en:
+      prompt: "What is your favourite place in the world?"
+    de:
+      prompt: "Was ist dein Lieblingsort auf der Welt?"
+  - key: fav_meal_memory
+    kind: write
+    depth: 2
+    en:
+      prompt: "What is the best meal you have ever had?"
+    de:
+      prompt: "Was war das beste Essen, das du je hattest?"
+  - key: fav_thing_about_you
+    kind: write
+    depth: 2
+    en:
+      prompt: "What is your favourite thing about yourself?"
+    de:
+      prompt: "Was gefällt dir an dir selbst am besten?"
+  - key: fav_thing_we_do
+    kind: write
+    depth: 1
+    en:
+      prompt: "What is your favourite thing we do together?"
+    de:
+      prompt: "Was machst du am liebsten mit mir?"
+  - key: fav_gift_received
+    kind: write
+    depth: 2
+    en:
+      prompt: "What is the best gift you have ever received?"
+    de:
+      prompt: "Was ist das schönste Geschenk, das du je bekommen hast?"
+  - key: fav_childhood_toy
+    kind: write
+    depth: 1
+    en:
+      prompt: "What was your favourite toy or game as a child?"
+    de:
+      prompt: "Was war als Kind dein Lieblingsspielzeug oder -spiel?"
+  - key: fav_quote
+    kind: write
+    depth: 2
+    en:
+      prompt: "Is there a saying or quote you like to live by?"
+    de:
+      prompt: "Gibt es einen Spruch, nach dem du gern lebst?"
+  - key: fav_dish_to_cook
+    kind: write
+    depth: 1
+    en:
+      prompt: "What is a dish you would love to cook for me?"
+    de:
+      prompt: "Welches Gericht würdest du gern für mich kochen?"
+  - key: fav_hobby_joy
+    kind: write
+    depth: 1
+    en:
+      prompt: "What hobby makes you lose track of time?"
+    de:
+      prompt: "Bei welchem Hobby vergisst du die Zeit?"
+  - key: fav_ritual
+    kind: write
+    depth: 2
+    en:
+      prompt: "What is a small ritual that makes your day better?"
+    de:
+      prompt: "Welches kleine Ritual macht deinen Tag besser?"
+  - key: fav_in_me
+    kind: write
+    depth: 3
+    en:
+      prompt: "What is your favourite thing about us as a pair?"
+    de:
+      prompt: "Was gefällt dir an uns als Paar am besten?"

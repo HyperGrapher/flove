@@ -1,0 +1,414 @@
+category: little-habits
+premium: false
+questions:
+  - key: lh_toothpaste
+    kind: guess
+    depth: 1
+    en:
+      prompt: "How does {partner} squeeze the toothpaste?"
+      options: ["From the end", "From the middle", "Whatever", "Rolls it up"]
+    de:
+      prompt: "Wie drückt {partner} die Zahnpasta aus?"
+      options: ["Vom Ende", "In der Mitte", "Egal", "Rollt sie auf"]
+  - key: lh_sleep_position
+    kind: guess
+    depth: 1
+    en:
+      prompt: "How does {partner} fall asleep?"
+      options: ["On their side", "On their back", "On their stomach", "Curled up"]
+    de:
+      prompt: "Wie schläft {partner} ein?"
+      options: ["Auf der Seite", "Auf dem Rücken", "Auf dem Bauch", "Zusammengerollt"]
+  - key: lh_alarm
+    kind: guess
+    depth: 1
+    en:
+      prompt: "How many alarms does {partner} set?"
+      options: ["One", "Two or three", "A whole row", "None"]
+    de:
+      prompt: "Wie viele Wecker stellt {partner}?"
+      options: ["Einen", "Zwei bis drei", "Eine ganze Reihe", "Keinen"]
+  - key: lh_dishes
+    kind: guess
+    depth: 1
+    en:
+      prompt: "What does {partner} do with dishes after dinner?"
+      options: ["Wash right away", "Leave until morning", "Dishwasher", "Pretend not to see"]
+    de:
+      prompt: "Was macht {partner} nach dem Essen mit dem Geschirr?"
+      options: ["Sofort spülen", "Bis morgen stehen lassen", "Spülmaschine", "Wegschauen"]
+  - key: lh_water_bottle
+    kind: guess
+    depth: 1
+    en:
+      prompt: "Does {partner} drink enough water?"
+      options: ["Always", "Mostly", "Rarely", "Only with a reminder"]
+    de:
+      prompt: "Trinkt {partner} genug Wasser?"
+      options: ["Immer", "Meistens", "Selten", "Nur mit Erinnerung"]
+  - key: lh_music_cooking
+    kind: guess
+    depth: 1
+    en:
+      prompt: "What does {partner} listen to while cooking?"
+      options: ["Music", "A podcast", "Nothing", "The TV"]
+    de:
+      prompt: "Was hört {partner} beim Kochen?"
+      options: ["Musik", "Einen Podcast", "Nichts", "Den Fernseher"]
+  - key: lh_phone_charge
+    kind: guess
+    depth: 1
+    en:
+      prompt: "How does {partner} treat the phone battery?"
+      options: ["Always charged", "Charges at 20 percent", "At 1 percent", "Never looks"]
+    de:
+      prompt: "Wie geht {partner} mit dem Handyakku um?"
+      options: ["Immer voll", "Bei 20 Prozent", "Bei 1 Prozent", "Schaut nie hin"]
+  - key: lh_laundry
+    kind: guess
+    depth: 2
+    en:
+      prompt: "When does {partner} fold laundry?"
+      options: ["Right away", "After a week", "When asked", "Never fully"]
+    de:
+      prompt: "Wann legt {partner} Wäsche zusammen?"
+      options: ["Sofort", "Nach einer Woche", "Wenn man fragt", "Nie ganz"]
+  - key: lh_morning_routine
+    kind: guess
+    depth: 1
+    en:
+      prompt: "What is the first thing {partner} does after waking up?"
+      options: ["Check the phone", "Drink water", "Stretch", "Make coffee"]
+    de:
+      prompt: "Was macht {partner} nach dem Aufwachen zuerst?"
+      options: ["Handy checken", "Wasser trinken", "Strecken", "Kaffee machen"]
+  - key: lh_bedtime
+    kind: guess
+    depth: 1
+    en:
+      prompt: "When does {partner} usually go to sleep?"
+      options: ["Before 10", "Around midnight", "After midnight", "It varies"]
+    de:
+      prompt: "Wann geht {partner} meist schlafen?"
+      options: ["Vor 22 Uhr", "Gegen Mitternacht", "Nach Mitternacht", "Unterschiedlich"]
+  - key: lh_cleaning_mood
+    kind: guess
+    depth: 2
+    en:
+      prompt: "When does {partner} clean the most?"
+      options: ["When stressed", "Before guests", "On Saturdays", "On a whim"]
+    de:
+      prompt: "Wann putzt {partner} am meisten?"
+      options: ["Bei Stress", "Vor Besuch", "Samstags", "Spontan"]
+  - key: lh_driving
+    kind: guess
+    depth: 1
+    en:
+      prompt: "How does {partner} drive?"
+      options: ["Calm", "Quick", "Cautious", "With lots of music"]
+    de:
+      prompt: "Wie fährt {partner}?"
+      options: ["Ruhig", "Zügig", "Vorsichtig", "Mit viel Musik"]
+  - key: lh_late_or_early
+    kind: guess
+    depth: 1
+    en:
+      prompt: "Is {partner} usually early or late?"
+      options: ["Early", "On time", "Late", "Depends"]
+    de:
+      prompt: "Ist {partner} meist früh oder spät dran?"
+      options: ["Früh", "Pünktlich", "Spät", "Kommt darauf an"]
+  - key: lh_screen_time
+    kind: pick_one
+    depth: 1
+    en:
+      prompt: "Where do you want less screen time?"
+      options: ["At the table", "In bed", "On weekends", "Nowhere"]
+    de:
+      prompt: "Wo wünschst du dir weniger Bildschirmzeit?"
+      options: ["Am Tisch", "Im Bett", "Am Wochenende", "Nirgends"]
+  - key: lh_morning_start
+    kind: pick_one
+    depth: 1
+    en:
+      prompt: "How do you like to start a calm morning?"
+      options: ["Coffee in silence", "A slow walk", "Music", "A chat with me"]
+    de:
+      prompt: "Wie startest du am liebsten in einen ruhigen Morgen?"
+      options: ["Kaffee in Ruhe", "Ein langsamer Spaziergang", "Musik", "Ein Gespräch mit mir"]
+  - key: lh_evening_wind
+    kind: pick_one
+    depth: 1
+    en:
+      prompt: "How do you wind down in the evening?"
+      options: ["A shower", "A show", "Reading", "Stretching"]
+    de:
+      prompt: "Wie kommst du abends zur Ruhe?"
+      options: ["Duschen", "Eine Serie", "Lesen", "Dehnen"]
+  - key: lh_tidy_trigger
+    kind: pick_one
+    depth: 2
+    en:
+      prompt: "What would make our home feel better?"
+      options: ["A tidy kitchen", "Fresh air", "More plants", "Softer light"]
+    de:
+      prompt: "Was würde sich in unserem Zuhause besser anfühlen?"
+      options: ["Eine aufgeräumte Küche", "Frische Luft", "Mehr Pflanzen", "Weicheres Licht"]
+  - key: lh_energy_boost
+    kind: pick_one
+    depth: 1
+    en:
+      prompt: "What gives you the best energy boost?"
+      options: ["Fresh air", "A snack", "Music", "A short nap"]
+    de:
+      prompt: "Was gibt dir den besten Energieschub?"
+      options: ["Frische Luft", "Ein Snack", "Musik", "Ein kurzes Nickerchen"]
+  - key: lh_shared_chore
+    kind: pick_one
+    depth: 1
+    en:
+      prompt: "Which chore would you gladly do together?"
+      options: ["Cooking", "Cleaning", "Grocery shopping", "Gardening"]
+    de:
+      prompt: "Welche Hausarbeit würdest du gern gemeinsam machen?"
+      options: ["Kochen", "Putzen", "Einkaufen", "Gärtnern"]
+  - key: lh_week_start
+    kind: pick_one
+    depth: 2
+    en:
+      prompt: "How do you like to begin a new week?"
+      options: ["A plan", "A walk", "A good breakfast", "Doing nothing"]
+    de:
+      prompt: "Wie beginnst du am liebsten eine neue Woche?"
+      options: ["Mit einem Plan", "Mit einem Spaziergang", "Mit einem guten Frühstück", "Mit Nichtstun"]
+  - key: lh_nighttime_snack
+    kind: pick_one
+    depth: 1
+    en:
+      prompt: "What is your late-night snack?"
+      options: ["Cereal", "Toast", "Fruit", "Nothing"]
+    de:
+      prompt: "Was ist dein Mitternachtssnack?"
+      options: ["Müsli", "Toast", "Obst", "Nichts"]
+  - key: lh_morning_person
+    kind: yes_no
+    depth: 1
+    en:
+      prompt: "Are you a morning person?"
+    de:
+      prompt: "Bist du ein Morgenmensch?"
+  - key: lh_make_bed
+    kind: yes_no
+    depth: 1
+    en:
+      prompt: "Do you make the bed most mornings?"
+    de:
+      prompt: "Machst du morgens meistens das Bett?"
+  - key: lh_list_maker
+    kind: yes_no
+    depth: 1
+    en:
+      prompt: "Do you love making lists?"
+    de:
+      prompt: "Machst du gern Listen?"
+  - key: lh_sing_shower
+    kind: yes_no
+    depth: 1
+    en:
+      prompt: "Do you sing in the shower?"
+    de:
+      prompt: "Singst du unter der Dusche?"
+  - key: lh_talk_to_self
+    kind: yes_no
+    depth: 1
+    en:
+      prompt: "Do you sometimes talk to yourself?"
+    de:
+      prompt: "Redest du manchmal mit dir selbst?"
+  - key: lh_fidget
+    kind: yes_no
+    depth: 1
+    en:
+      prompt: "Do you have a little habit you do without noticing?"
+    de:
+      prompt: "Hast du eine kleine Angewohnheit, die du gar nicht bemerkst?"
+  - key: lh_cold_feet
+    kind: yes_no
+    depth: 1
+    en:
+      prompt: "Are your feet always cold at night?"
+    de:
+      prompt: "Hast du nachts immer kalte Füße?"
+  - key: lh_notes
+    kind: yes_no
+    depth: 1
+    en:
+      prompt: "Do you write yourself little reminders?"
+    de:
+      prompt: "Schreibst du dir kleine Erinnerungen auf?"
+  - key: lh_routine_love
+    kind: yes_no
+    depth: 2
+    en:
+      prompt: "Do routines make you feel safe?"
+    de:
+      prompt: "Geben dir feste Routinen Sicherheit?"
+  - key: lh_habit_change
+    kind: yes_no
+    depth: 2
+    en:
+      prompt: "Is there a habit of yours you would like to change?"
+    de:
+      prompt: "Gibt es eine Angewohnheit, die du ändern möchtest?"
+  - key: lh_quirk
+    kind: write
+    depth: 1
+    en:
+      prompt: "What is your funniest little quirk?"
+    de:
+      prompt: "Was ist deine lustigste kleine Macke?"
+  - key: lh_my_quirk_love
+    kind: write
+    depth: 1
+    en:
+      prompt: "Which of my little habits do you secretly find sweet?"
+    de:
+      prompt: "Welche meiner kleinen Gewohnheiten findest du heimlich süß?"
+  - key: lh_perfect_morning
+    kind: write
+    depth: 1
+    en:
+      prompt: "Describe your perfect ordinary morning."
+    de:
+      prompt: "Beschreib deinen perfekten ganz normalen Morgen."
+  - key: lh_self_care
+    kind: write
+    depth: 2
+    en:
+      prompt: "What is your favourite way to look after yourself?"
+    de:
+      prompt: "Wie sorgst du am liebsten für dich selbst?"
+  - key: lh_habit_proud
+    kind: write
+    depth: 2
+    en:
+      prompt: "Which good habit are you proud of?"
+    de:
+      prompt: "Auf welche gute Gewohnheit bist du stolz?"
+  - key: lh_together_habit
+    kind: write
+    depth: 1
+    en:
+      prompt: "What small thing do we do together every day that you love?"
+    de:
+      prompt: "Welche Kleinigkeit machen wir jeden Tag zusammen, die du liebst?"
+  - key: lh_evening_ritual
+    kind: write
+    depth: 2
+    en:
+      prompt: "What evening ritual would you like for us?"
+    de:
+      prompt: "Welches Abendritual wünschst du dir für uns?"
+  - key: lh_sleep_dream
+    kind: write
+    depth: 1
+    en:
+      prompt: "Do you remember a dream you had recently?"
+    de:
+      prompt: "Erinnerst du dich an einen Traum, den du kürzlich hattest?"
+  - key: lh_pet_peeve
+    kind: write
+    depth: 2
+    en:
+      prompt: "What is a harmless pet peeve of yours?"
+    de:
+      prompt: "Was ist dein harmloser Spleen?"
+  - key: lh_cozy_corner
+    kind: write
+    depth: 1
+    en:
+      prompt: "Describe your coziest corner at home."
+    de:
+      prompt: "Beschreib deine gemütlichste Ecke zu Hause."
+  - key: lh_morning_text
+    kind: write
+    depth: 1
+    en:
+      prompt: "What is a good-morning message that would make you smile?"
+    de:
+      prompt: "Welche Guten-Morgen-Nachricht würde dich zum Lächeln bringen?"
+  - key: lh_habit_love
+    kind: write
+    depth: 2
+    en:
+      prompt: "What routine of ours would you never want to lose?"
+    de:
+      prompt: "Welche Routine von uns möchtest du nie verlieren?"
+  - key: lh_small_change
+    kind: write
+    depth: 2
+    en:
+      prompt: "What small change in our week would make a big difference?"
+    de:
+      prompt: "Welche kleine Änderung in unserer Woche würde viel bewirken?"
+  - key: lh_dream_nap
+    kind: write
+    depth: 1
+    en:
+      prompt: "Where is your favourite place to nap?"
+    de:
+      prompt: "Wo schläfst du am liebsten ein Nickerchen?"
+  - key: lh_coffee_order
+    kind: guess
+    depth: 1
+    en:
+      prompt: "How does {partner} take their coffee or tea?"
+      options: ["Black", "With milk", "With sugar", "Both"]
+    de:
+      prompt: "Wie trinkt {partner} Kaffee oder Tee?"
+      options: ["Schwarz", "Mit Milch", "Mit Zucker", "Mit beidem"]
+  - key: lh_shoes_door
+    kind: guess
+    depth: 1
+    en:
+      prompt: "Where do {partner}'s shoes end up at home?"
+      options: ["By the door", "Anywhere", "On the shelf", "Under the sofa"]
+    de:
+      prompt: "Wo landen {partner}s Schuhe zu Hause?"
+      options: ["An der Tür", "Irgendwo", "Im Regal", "Unter dem Sofa"]
+  - key: lh_lights
+    kind: guess
+    depth: 1
+    en:
+      prompt: "Does {partner} remember to turn off the lights?"
+      options: ["Always", "Mostly", "Sometimes", "Never"]
+    de:
+      prompt: "Denkt {partner} daran, das Licht auszumachen?"
+      options: ["Immer", "Meistens", "Manchmal", "Nie"]
+  - key: lh_tv_volume
+    kind: guess
+    depth: 1
+    en:
+      prompt: "What is {partner}'s taste in TV volume?"
+      options: ["Quiet", "Medium", "Loud", "Subtitles on"]
+    de:
+      prompt: "Wie laut stellt {partner} den Fernseher?"
+      options: ["Leise", "Mittel", "Laut", "Mit Untertiteln"]
+  - key: lh_shopping_list
+    kind: guess
+    depth: 1
+    en:
+      prompt: "How does {partner} shop for groceries?"
+      options: ["With a list", "By memory", "By mood", "Online"]
+    de:
+      prompt: "Wie kauft {partner} Lebensmittel ein?"
+      options: ["Mit Liste", "Aus dem Kopf", "Nach Laune", "Online"]
+  - key: lh_birthday_remember
+    kind: guess
+    depth: 2
+    en:
+      prompt: "How does {partner} remember birthdays?"
+      options: ["Calendar", "Memory", "Reminders from me", "Hmm, rarely"]
+    de:
+      prompt: "Wie merkt sich {partner} Geburtstage?"
+      options: ["Kalender", "Gedächtnis", "Erinnerung von mir", "Hmm, eher selten"]
