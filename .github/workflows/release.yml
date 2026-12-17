@@ -81,10 +81,11 @@ jobs:
         with:
           name: Flove-apk
           path: apk
-      - name: Name the APK
+      - name: Name the APKs
         run: |
           mkdir out
           cp apk/Flove.apk "out/Flove-${TAG}.apk"
+          cp apk/Flove-B.apk "out/Flove-B-${TAG}.apk"
           ls -la out
       - name: Publish
         env:
@@ -104,6 +105,8 @@ jobs:
             fi
             echo
             echo "**Install:** open this page on the phone, download \`Flove-${TAG}.apk\` and open it."
+            echo
+            echo "**Flove B** (\`Flove-B-${TAG}.apk\`) is the same app as a second install (\`com.hypergrapher.flove.b\`) so you can be partner B on the same phone. It keeps its own sign-in."
             if [ "$SIGNED" != "true" ]; then
               echo
               echo "> This APK is signed with a temporary debug key because the release signing secrets are not set up. Android will not update an app signed with another key: uninstall the old Flove first."
@@ -155,7 +158,10 @@ jobs:
               echo "### ✅ Build passed for \`${SHA:0:7}\`"
               if [ "$PUBLISHED" = "success" ]; then
                 echo
-                echo "**Dev APK:** https://github.com/$repo/releases/tag/$TAG (open on the phone, download the .apk, install)"
+                echo "**Dev APKs:** https://github.com/$repo/releases/tag/$TAG (open on the phone, download and install)"
+                echo
+                echo "- \`Flove-$TAG.apk\`: Flove (partner A)"
+                echo "- \`Flove-B-$TAG.apk\`: Flove B (partner B, installs next to Flove)"
               fi
             else
               echo "### ❌ Build failed for \`${SHA:0:7}\` ($BUILD)"
