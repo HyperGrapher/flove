@@ -60,16 +60,17 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-/** 40 dp (52 dp large) rounded tile tinted with an accent: 16% fill, 32% border. */
+/** 40 dp (52 dp large, 30 dp compact) rounded tile tinted with an accent: 16% fill, 32% border. */
 @Composable
 fun IconTile(
     icon: ImageVector,
     modifier: Modifier = Modifier,
     tint: Color = FloveTheme.colors.violet2,
     large: Boolean = false,
+    compact: Boolean = false,
 ) {
-    val shape = RoundedCornerShape(FloveTheme.radii.tile)
-    val side = if (large) 52.dp else 40.dp
+    val shape = RoundedCornerShape(if (compact) FloveTheme.radii.md else FloveTheme.radii.tile)
+    val side = if (large) 52.dp else if (compact) 30.dp else 40.dp
     Box(
         modifier =
             modifier
@@ -79,7 +80,7 @@ fun IconTile(
                 .border(1.dp, tint.copy(alpha = 0.32f), shape),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(icon, contentDescription = null, modifier = Modifier.size(if (large) 26.dp else 20.dp), tint = tint)
+        Icon(icon, contentDescription = null, modifier = Modifier.size(if (large) 26.dp else if (compact) 15.dp else 20.dp), tint = tint)
     }
 }
 
@@ -442,6 +443,65 @@ fun DateDivider(
         Box(Modifier.weight(1f).height(1.dp).background(FloveTheme.colors.line))
         Text(text, style = FloveTheme.type.caption, color = FloveTheme.colors.text3)
         Box(Modifier.weight(1f).height(1.dp).background(FloveTheme.colors.line))
+    }
+}
+
+/**
+ * Day header of a timeline: a bold [label], a quieter [secondary] date and a line that runs to the right edge
+ * (the feed's day groups, docs/mockups/08-feed.html).
+ */
+@Composable
+fun DayDivider(
+    label: String,
+    modifier: Modifier = Modifier,
+    secondary: String? = null,
+) {
+    Row(
+        modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(FloveTheme.spacing.s3),
+    ) {
+        Text(
+            label,
+            style = FloveTheme.type.label.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold),
+            color = FloveTheme.colors.text,
+            maxLines = 1,
+        )
+        if (secondary != null) Text(secondary, style = FloveTheme.type.caption, color = FloveTheme.colors.text3, maxLines = 1)
+        Box(Modifier.weight(1f).height(1.dp).background(FloveTheme.colors.line))
+    }
+}
+
+/**
+ * Dashed violet strip for hidden content ("Answer to see theirs"): the feed shows that something is there without
+ * spoiling it (docs/design/05-feed.md §2).
+ */
+@Composable
+fun LockedStrip(
+    text: String,
+    modifier: Modifier = Modifier,
+    icon: androidx.compose.ui.graphics.vector.ImageVector = FloveIcons.Lock,
+) {
+    val c = FloveTheme.colors
+    val radius = FloveTheme.radii.md
+    val dash = PathEffect.dashPathEffect(floatArrayOf(DASH / 2, DASH / 2))
+    Row(
+        modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(radius))
+            .background(c.violetSoft)
+            .drawBehind {
+                drawRoundRect(
+                    color = c.violetLine,
+                    cornerRadius = androidx.compose.ui.geometry.CornerRadius(radius.toPx()),
+                    style = Stroke(1.dp.toPx(), pathEffect = dash),
+                )
+            }.padding(horizontal = FloveTheme.spacing.s3, vertical = FloveTheme.spacing.s2),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(FloveTheme.spacing.s2),
+    ) {
+        Icon(icon, null, Modifier.size(16.dp), tint = c.violetText)
+        Text(text, style = FloveTheme.type.small, color = c.violetText)
     }
 }
 

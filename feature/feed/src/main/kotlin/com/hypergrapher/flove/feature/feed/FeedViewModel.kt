@@ -3,33 +3,30 @@ package com.hypergrapher.flove.feature.feed
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.hypergrapher.flove.core.common.Clock
-import com.hypergrapher.flove.core.data.CoupleRepository
 import com.hypergrapher.flove.core.data.FeedFiltersRepository
 import com.hypergrapher.flove.core.data.FeedRepository
+import com.hypergrapher.flove.core.data.FeedSnapshot
 import com.hypergrapher.flove.core.data.ProfileRepository
 import com.hypergrapher.flove.core.model.ActivityType
 import com.hypergrapher.flove.core.model.feed.FeedBuilder
 import com.hypergrapher.flove.core.model.feed.FeedChip
 import com.hypergrapher.flove.core.model.feed.FeedDaySection
 import com.hypergrapher.flove.core.model.feed.FeedFilters
-import com.hypergrapher.flove.core.model.feed.FeedItem
 import com.hypergrapher.flove.core.model.feed.FeedRange
 import com.hypergrapher.flove.core.model.feed.FeedRow
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import java.time.Instant
 import java.time.LocalDate
-import java.time.ZoneId
 import javax.inject.Inject
 
 data class FeedUiState(
@@ -38,27 +35,26 @@ data class FeedUiState(
     val filters: FeedFilters = FeedFilters(),
     val needsYouCount: Int = 0,
     val unreadCount: Int = 0,
-    /** True once the feed has any event at all; tells "no events" from "filters hide everything". */
+    /**
+     * True when the default filters (everything of my partner) would show at least one row; tells "nothing yet" from
+     * "my filters hide everything" (review M08 M7).
+     */
     val hasEvents: Boolean = false,
     val me: String = "",
     val partnerName: String = "",
     val today: LocalDate = LocalDate.now(),
+    /** What the relative times are measured against. */
+    val now: Instant = Instant.now(),
+    /** "Mark all read" was just pressed and can still be undone (review M08 L7). */
+    val undoVisible: Boolean = false,
 )
 
-private data class Who(
-    val me: String,
-    val partnerName: String,
-    val coupleId: String,
-)
-
-@OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class FeedViewModel
     @Inject
     constructor(
         private val feed: FeedRepository,
-        private val profiles: ProfileRepository,
-        couples: CoupleRepository,
+        profiles: ProfileRepository,
         private val clock: Clock,
         private val filterStore: FeedFiltersRepository,
     ) : ViewModel() {
@@ -66,53 +62,47 @@ class FeedViewModel
         private val filters: StateFlow<FeedFilters> =
             filterStore.filters.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), FeedFilters())
 
-        private val who: Flow<Who?> =
-            combine(profiles.observeMe(), profiles.observePartner(), couples.observe()) { me, partner, couple ->
-                val meId = me?.id
-                val coupleId = couple?.couple?.id
-                if (meId == null || coupleId == null) {
-                    null
-                } else {
-                    Who(meId, partner?.displayName.orEmpty(), coupleId)
-                }
-            }
+        private val undoIds = MutableStateFlow<List<String>>(emptyList())
+        private var commitJob: Job? = null
 
         val state: StateFlow<FeedUiState> =
-            who
-                .flatMapLatest { w ->
-                    if (w == null) {
-                        flowOf(FeedUiState())
-                    } else {
-                        combine(feed.observeItems(w.me, w.coupleId), filters) { items, f -> build(w, items, f) }
-                    }
-                }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), FeedUiState())
-
-        private val coupleId: Flow<String> = who.filterNotNull().map { it.coupleId }
+            combine(feed.feed, profiles.observePartner(), filters, undoIds) { snapshot, partner, f, undo ->
+                if (snapshot == null) {
+                    FeedUiState()
+                } else {
+                    build(snapshot, partner?.displayName.orEmpty(), f, undo.isNotEmpty())
+                }
+            }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), FeedUiState())
 
         init {
             viewModelScope.launch {
                 // Pulls the newest events once per open; the cache answers in the meantime.
-                feed.refreshLatest(coupleId.first())
+                val snapshot = feed.feed.filterNotNull().first()
+                feed.refreshLatest(snapshot.coupleId)
+                feed.fetchMissingQuestionItems(snapshot.coupleId, snapshot.today)
             }
         }
 
         private fun build(
-            w: Who,
-            items: List<FeedItem>,
+            snapshot: FeedSnapshot,
+            partnerName: String,
             f: FeedFilters,
+            undoVisible: Boolean,
         ): FeedUiState {
-            val today = clock.now().atZone(ZoneId.systemDefault()).toLocalDate()
-            val visible = FeedBuilder.filter(items, f, w.me, today)
+            val items = snapshot.items
+            val visible = FeedBuilder.filter(items, f, snapshot.me, snapshot.today)
             return FeedUiState(
                 loaded = true,
                 sections = FeedBuilder.days(FeedBuilder.rows(visible)),
                 filters = f,
                 needsYouCount = FeedBuilder.needsYouCount(items),
                 unreadCount = FeedBuilder.unreadCount(items),
-                hasEvents = items.isNotEmpty(),
-                me = w.me,
-                partnerName = w.partnerName,
-                today = today,
+                hasEvents = FeedBuilder.filter(items, FeedFilters(), snapshot.me, snapshot.today).isNotEmpty(),
+                me = snapshot.me,
+                partnerName = partnerName,
+                today = snapshot.today,
+                now = clock.now(),
+                undoVisible = undoVisible,
             )
         }
 
@@ -142,13 +132,36 @@ class FeedViewModel
             viewModelScope.launch { feed.markRead(row.eventIds) }
         }
 
+        /**
+         * Marks everything read here at once and keeps the server call back for [UNDO_WINDOW_MS], so "Undo" only has
+         * to remove local marks (review M08 L7).
+         */
         fun markAllRead() {
             viewModelScope.launch {
-                feed.markAllRead(coupleId.first())
+                val coupleId = feed.feed.value?.coupleId ?: return@launch
+                commitJob?.cancel()
+                val ids = feed.markAllReadLocally(coupleId)
+                if (ids.isEmpty()) return@launch
+                undoIds.value = ids
+                commitJob =
+                    launch {
+                        delay(UNDO_WINDOW_MS)
+                        undoIds.value = emptyList()
+                        feed.commitMarkAll()
+                    }
             }
+        }
+
+        fun undoMarkAllRead() {
+            val ids = undoIds.value
+            if (ids.isEmpty()) return
+            commitJob?.cancel()
+            undoIds.value = emptyList()
+            viewModelScope.launch { feed.undoMarkRead(ids) }
         }
 
         private companion object {
             const val STOP_TIMEOUT_MS = 5_000L
+            const val UNDO_WINDOW_MS = 6_000L
         }
     }

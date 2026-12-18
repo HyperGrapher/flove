@@ -157,6 +157,7 @@ fun BoxScope.DatePill(
     text: String,
     visible: Boolean,
     modifier: Modifier = Modifier,
+    icon: ImageVector? = null,
 ) {
     val animated = rememberAnimationsEnabled()
     AnimatedVisibility(
@@ -166,13 +167,14 @@ fun BoxScope.DatePill(
         exit = if (animated) fadeOut() else ExitTransition.None,
     ) {
         GlassSurface(shape = RoundedCornerShape(FloveTheme.radii.full)) {
-            Text(
-                text,
-                style = FloveTheme.type.pill,
-                color = FloveTheme.colors.text,
-                maxLines = 1,
-                modifier = Modifier.padding(horizontal = FloveTheme.spacing.s3, vertical = FloveTheme.spacing.s2),
-            )
+            Row(
+                Modifier.padding(horizontal = FloveTheme.spacing.s3, vertical = FloveTheme.spacing.s2),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                if (icon != null) Icon(icon, null, Modifier.size(14.dp), tint = FloveTheme.colors.violet2)
+                Text(text, style = FloveTheme.type.pill, color = FloveTheme.colors.text, maxLines = 1)
+            }
         }
     }
 }

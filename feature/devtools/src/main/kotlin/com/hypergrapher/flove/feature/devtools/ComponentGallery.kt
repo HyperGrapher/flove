@@ -41,6 +41,7 @@ import com.hypergrapher.flove.core.designsystem.CodeField
 import com.hypergrapher.flove.core.designsystem.CodeTiles
 import com.hypergrapher.flove.core.designsystem.DateDivider
 import com.hypergrapher.flove.core.designsystem.DatePill
+import com.hypergrapher.flove.core.designsystem.DayDivider
 import com.hypergrapher.flove.core.designsystem.Dot
 import com.hypergrapher.flove.core.designsystem.DotTone
 import com.hypergrapher.flove.core.designsystem.EmptyState
@@ -72,6 +73,7 @@ import com.hypergrapher.flove.core.designsystem.HeartBurst
 import com.hypergrapher.flove.core.designsystem.HeartRating
 import com.hypergrapher.flove.core.designsystem.HeroBackground
 import com.hypergrapher.flove.core.designsystem.IconTile
+import com.hypergrapher.flove.core.designsystem.LockedStrip
 import com.hypergrapher.flove.core.designsystem.ImagePlaceholder
 import com.hypergrapher.flove.core.designsystem.ListGroup
 import com.hypergrapher.flove.core.designsystem.ListRow
@@ -394,6 +396,8 @@ private fun Lists() {
         ListRow("Unpair", icon = FloveIcons.UserMinus, danger = true, divider = false, onClick = {})
     }
     DateDivider("Yesterday")
+    DayDivider("Today", secondary = "Wed, Dec 16")
+    LockedStrip("Deniz’s answers stay hidden until you answer")
 }
 
 @Composable
