@@ -342,4 +342,3 @@ The "New activity" pill appears above the tab bar (bottom centre), not under the
 
 ### D-85: M08 items deferred to a follow-up PR
 Paging 3 with a RemoteMediator, and read state synced from the server to other phones, are not in this PR. The feed shows the newest 200 events cached on this phone, and read marks stay on this phone (the RPCs exist, but nothing pulls them back). Both change how the data is loaded, so they get their own PR and their own review. The screenshot and ViewModel tests for the feed are also still to do.
-

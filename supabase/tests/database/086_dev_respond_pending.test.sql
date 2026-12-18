@@ -23,13 +23,13 @@ select id as item1 from public.daily_set_items where set_id = :'set_id' and posi
 select tests.authenticate_as(:'t');
 select ok((public.dev_partner_status() -> 'pending') ? 'answer_daily', 'the bot has open questions to answer');
 select is((public.dev_partner_act('respond_pending') ->> 'answered')::int, 2, 'the bot answers both open questions');
-select is((select count(*)::int from public.answers where set_id = :'set_id' and user_id = :'bot'), 2,
-          'the bot has two answers in the set');
 select is((public.dev_partner_act('respond_pending') ->> 'answered')::int, 0, 'a second run answers nothing new');
 select ok(not ((public.dev_partner_status() -> 'pending') ? 'answer_daily'), 'nothing is left to answer');
 select is((public.dev_partner_act('respond_pending') ->> 'replied')::int, 0,
           'the bot does not reply before I have answered too');
 select tests.clear_auth();
+select is((select count(*)::int from public.answers where set_id = :'set_id' and user_id = :'bot'), 2,
+          'the bot has two answers in the set');
 
 -- I answer both questions too (as the database owner: the answer rows are what the app writes).
 insert into public.answers (couple_id, set_id, question_id, user_id, choice, text_value)
