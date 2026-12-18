@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="tonight_title">Heute Abend</string>
+  <string name="tonight_eyebrow">Abendritual · 2 Minuten</string>
+  <string name="tonight_headline">Wie war der Tag wirklich?</string>
+  <string name="tonight_intro">Drei kleine Schritte. %1$s sieht deine, wenn du seine siehst.</string>
+  <string name="tonight_step_mood">Wie fühlst du dich?</string>
+  <string name="tonight_step_mood_shared">Mit %1$s geteilt</string>
+  <string name="tonight_step_rate">Bewerte den Tag</string>
+  <string name="tonight_step_line">Ein Satz zu heute</string>
+  <string name="tonight_optional">Optional</string>
+  <string name="tonight_line_hint">Langer Tag, aber der Spaziergang nach Hause hat alles aufgewogen.</string>
+  <string name="tonight_starter_best">Das Beste war…</string>
+  <string name="tonight_starter_needed">Ich brauchte…</string>
+  <string name="tonight_starter_tomorrow">Morgen bin ich…</string>
+  <string name="tonight_partner_waiting">%1$s hat noch nicht bewertet.</string>
+  <string name="tonight_partner_locked">%1$s hat um %2$s bewertet. Bewerte, um es zu sehen.</string>
+  <string name="tonight_partner_revealed">Der Tag von %1$s</string>
+  <string name="tonight_locked_note">Ihr habt beide bewertet. Die Bewertungen von heute sind festgelegt.</string>
+  <string name="tonight_save">Heute Abend speichern</string>
+  <string name="tonight_error">Speichern hat nicht geklappt. Versuch es nochmal.</string>
+  <string name="tonight_art_label">Mond mit Herz</string>
+  <string name="appreciation_title">Eine Anerkennung schicken</string>
+  <string name="appreciation_hint">Etwas, das dir an %1$s aufgefallen ist.</string>
+  <string name="appreciation_field">Schreib es auf</string>
+  <string name="appreciation_send">Senden</string>
+  <string name="appreciation_error">Konnte nicht gesendet werden. Versuch es nochmal.</string>
+  <string name="appreciation_limit_title">Die fünf für heute sind verbraucht</string>
+  <string name="appreciation_limit_body">Kostenlose Konten schicken fünf Anerkennungen am Tag. Mit Premium sind sie unbegrenzt.</string>
+  <string name="appreciation_limit_premium">Premium ansehen</string>
+  <string name="appreciation_limit_later">Nicht jetzt</string>
+</resources>
