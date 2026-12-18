@@ -40,6 +40,7 @@ import com.hypergrapher.flove.core.designsystem.ListRow
 import com.hypergrapher.flove.core.model.NotificationPrefs
 import com.hypergrapher.flove.core.model.PushTypes
 import com.hypergrapher.flove.core.model.nav.NotificationSettingsKey
+import com.hypergrapher.flove.core.model.rituals.RitualLimits
 import com.hypergrapher.flove.core.notifications.NotificationPermissions
 import java.util.Date
 import java.util.TimeZone
@@ -66,6 +67,7 @@ fun NotificationSettingsScreen(
         onBack = onBack,
         onSetType = viewModel::setType,
         onSetQuietHours = viewModel::setQuietHours,
+        onSetRitualReminder = viewModel::setRitualReminder,
     )
 }
 
@@ -77,9 +79,11 @@ fun NotificationSettingsContent(
     onBack: () -> Unit,
     onSetType: (String, Boolean) -> Unit,
     onSetQuietHours: (Int?, Int?) -> Unit,
+    onSetRitualReminder: (Int?) -> Unit,
 ) {
     val context = LocalContext.current
     var editingQuiet by remember { mutableStateOf<QuietEdit?>(null) }
+    var editingRitual by remember { mutableStateOf(false) }
 
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
         FloveTopBar(title = stringResource(R.string.notif_settings_title), onBack = onBack)
@@ -101,14 +105,24 @@ fun NotificationSettingsContent(
             }
             TypeSwitches(state.prefs, state.loaded, onSetType)
             QuietHoursGroup(state.prefs, state.loaded, onSetQuietHours) { editingQuiet = it }
-            ListGroup {
-                ListRow(
-                    title = stringResource(R.string.notif_settings_ritual),
-                    subtitle = stringResource(R.string.notif_settings_coming_soon),
-                    divider = false,
-                )
-            }
+            RitualReminderGroup(
+                minute = state.prefs.ritualReminder,
+                loaded = state.loaded,
+                onChange = onSetRitualReminder,
+                onEdit = { editingRitual = true },
+            )
         }
+    }
+
+    if (editingRitual) {
+        TimeSheet(
+            initialMinutes = state.prefs.ritualReminder ?: RitualLimits.DEFAULT_REMINDER_MINUTE,
+            onConfirm = { chosen ->
+                onSetRitualReminder(chosen)
+                editingRitual = false
+            },
+            onDismiss = { editingRitual = false },
+        )
     }
 
     editingQuiet?.let { edit ->
@@ -193,6 +207,38 @@ private fun QuietHoursGroup(
     }
 }
 
+/** The ritual reminder: a switch, and a time once it is on (default 21:00, design 09-notifications §6). */
+@Composable
+private fun RitualReminderGroup(
+    minute: Int?,
+    loaded: Boolean,
+    onChange: (Int?) -> Unit,
+    onEdit: () -> Unit,
+) {
+    ListGroup {
+        ListRow(
+            title = stringResource(R.string.notif_settings_ritual),
+            subtitle = stringResource(R.string.notif_settings_ritual_hint),
+            divider = minute != null,
+            trailing = {
+                FloveSwitch(
+                    checked = minute != null,
+                    onCheckedChange = { on -> onChange(if (on) RitualLimits.DEFAULT_REMINDER_MINUTE else null) },
+                    enabled = loaded,
+                )
+            },
+        )
+        if (minute != null) {
+            ListRow(
+                title = stringResource(R.string.notif_settings_ritual_time),
+                subtitle = formatMinutes(minute),
+                divider = false,
+                onClick = onEdit,
+            )
+        }
+    }
+}
+
 @Composable
 private fun DeniedBanner(context: Context) {
     FloveCard(Modifier.fillMaxWidth()) {
@@ -245,6 +291,10 @@ private fun typeLabel(type: String): Int =
         PushTypes.THREAD_MESSAGE -> R.string.notif_settings_type_thread_message
         PushTypes.NEW_DAY -> R.string.notif_settings_type_new_day
         PushTypes.PAIRED -> R.string.notif_settings_type_paired
+        PushTypes.MOOD_SET -> R.string.notif_settings_type_mood_set
+        PushTypes.DAY_RATED -> R.string.notif_settings_type_day_rated
+        PushTypes.APPRECIATION_SENT -> R.string.notif_settings_type_appreciation_sent
+        PushTypes.NUDGE_SENT -> R.string.notif_settings_type_nudge_sent
         else -> R.string.notif_settings_type_premium_changed
     }
 

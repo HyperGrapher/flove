@@ -29,6 +29,7 @@ class NotificationScreenshotTest {
             types = mapOf("thread_message" to false),
             quietStart = 22 * 60,
             quietEnd = 7 * 60,
+            ritualReminder = 21 * 60,
         )
 
     private fun shootSettings(
@@ -44,6 +45,7 @@ class NotificationScreenshotTest {
                 onBack = {},
                 onSetType = { _, _ -> },
                 onSetQuietHours = { _, _ -> },
+                onSetRitualReminder = {},
             )
         }
     }

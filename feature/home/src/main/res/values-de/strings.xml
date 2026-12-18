@@ -31,6 +31,10 @@
     <string name="notif_settings_type_thread_message">Nachrichten von deinem Partner</string>
     <string name="notif_settings_type_new_day">Neue tägliche Fragen</string>
     <string name="notif_settings_type_paired">Wenn ihr verbunden seid</string>
+    <string name="notif_settings_type_mood_set">Wenn dein Partner seine Stimmung teilt</string>
+    <string name="notif_settings_type_day_rated">Wenn dein Partner den Tag bewertet</string>
+    <string name="notif_settings_type_appreciation_sent">Anerkennungen von deinem Partner</string>
+    <string name="notif_settings_type_nudge_sent">Ich denke an dich, von deinem Partner</string>
     <string name="notif_settings_type_premium_changed">Änderungen bei Premium</string>
     <string name="notif_settings_quiet_title">Ruhezeiten</string>
     <string name="notif_settings_quiet_hint">In dieser Zeit kommen Pushes lautlos an.</string>
@@ -38,7 +42,8 @@
     <string name="notif_settings_quiet_until">Bis</string>
     <string name="notif_settings_done">Fertig</string>
     <string name="notif_settings_ritual">Ritual-Erinnerung</string>
-    <string name="notif_settings_coming_soon">Bald verfügbar</string>
+    <string name="notif_settings_ritual_hint">Nur, wenn du den Tag noch nicht bewertet hast.</string>
+    <string name="notif_settings_ritual_time">Erinnerungszeit</string>
     <string name="home_mood_title">%1$s fühlt sich</string>
     <string name="home_mood_none">Noch keine Stimmung</string>
     <string name="home_mood_ask">Frag, wie es geht</string>
