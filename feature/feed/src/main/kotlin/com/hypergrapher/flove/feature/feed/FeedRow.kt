@@ -43,8 +43,10 @@ import com.hypergrapher.flove.core.designsystem.FloveIcons
 import com.hypergrapher.flove.core.designsystem.FloveTheme
 import com.hypergrapher.flove.core.designsystem.IconTile
 import com.hypergrapher.flove.core.designsystem.LockedStrip
+import com.hypergrapher.flove.core.designsystem.TimelineRail
 import com.hypergrapher.flove.core.designsystem.color
 import com.hypergrapher.flove.core.designsystem.icon
+import com.hypergrapher.flove.core.designsystem.needsYouRow
 import com.hypergrapher.flove.core.model.ActivityType
 import com.hypergrapher.flove.core.model.feed.FeedActivity
 import com.hypergrapher.flove.core.model.feed.FeedRow
@@ -56,10 +58,6 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Date
 import java.util.Locale
-
-private val EdgeWidth = 3.dp
-private val RailWidth = 2.dp
-private const val TINT_ALPHA = 0.08f
 
 /**
  * One row of the timeline (docs/design/05-feed.md §2, mockup 08-feed.html): the type's tile on a thin rail, a line of
@@ -81,18 +79,12 @@ internal fun FeedRowView(
     val needsYou = item.needsYou
     val activity = FeedActivity.of(item.event.type, item.event.subjectType)
     val who = partner.ifBlank { stringResource(R.string.feed_partner_fallback) }
-    val edge = FloveBrushes.love
-    val tint = remember(c.rose) { Brush.horizontalGradient(listOf(c.rose.copy(alpha = TINT_ALPHA), Color.Transparent)) }
     val unread = row.hasUnread
     Box(
         Modifier
             .fillMaxWidth()
-            .drawBehind {
-                if (needsYou) {
-                    drawRect(tint)
-                    drawRect(edge, size = Size(EdgeWidth.toPx(), size.height))
-                }
-            }.clickable(role = Role.Button, onClick = onOpen),
+            .needsYouRow(needsYou)
+            .clickable(role = Role.Button, onClick = onOpen),
     ) {
         Row(
             Modifier
@@ -103,54 +95,11 @@ internal fun FeedRowView(
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 IconTile(activity.icon, tint = activity.color)
                 if (!lastInDay) {
-                    Box(
-                        Modifier
-                            .padding(top = s.s2)
-                            .width(RailWidth)
-                            .weight(1f)
-                            .background(Brush.verticalGradient(listOf(c.line2, Color.Transparent))),
-                    )
+                    TimelineRail(Modifier.padding(top = s.s2).weight(1f))
                 }
             }
             Spacer(Modifier.width(s.s3))
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(s.s1)) {
-                Text(
-                    rowText(row, me, who),
-                    style = FloveTheme.type.body,
-                    color = c.text2,
-                    maxLines = ROW_TEXT_LINES,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(end = s.s5),
-                )
-                Text(
-                    stringResource(
-                        R.string.feed_meta,
-                        relativeLabel(now, item.event.createdAt),
-                        stringResource(activityLabel(activity)),
-                    ),
-                    style = FloveTheme.type.caption,
-                    color = c.text3,
-                )
-                if (needsYou && item.event.type == FeedTypes.QUESTION_ANSWERED) {
-                    Spacer(Modifier.size(s.s1))
-                    LockedStrip(stringResource(R.string.feed_locked_answers, who))
-                }
-                if (needsYou) {
-                    Spacer(Modifier.size(s.s1))
-                    FloveButton(
-                        text =
-                            stringResource(
-                                if (item.event.type == FeedTypes.QUESTION_ANSWERED) {
-                                    R.string.feed_action_answer
-                                } else {
-                                    R.string.feed_action_open
-                                },
-                            ),
-                        onClick = onOpen,
-                        size = FloveButtonSize.Small,
-                    )
-                }
-            }
+            RowBody(row, me, who, now, Modifier.weight(1f), onOpen)
         }
         if (unread) {
             Dot(Modifier.align(Alignment.TopEnd).padding(top = s.s4, end = s.s4), tone = DotTone.Rose)
@@ -159,13 +108,59 @@ internal fun FeedRowView(
             FloveIcons.ChevronRight,
             contentDescription = null,
             tint = c.text3,
-            modifier = Modifier.align(Alignment.CenterEnd).padding(end = s.s2).size(CHEVRON_SIZE),
+            modifier = Modifier.align(Alignment.CenterEnd).padding(end = s.s2).size(s.s4),
         )
     }
 }
 
+@Composable
+private fun RowBody(
+    row: FeedRow,
+    me: String,
+    who: String,
+    now: Instant,
+    modifier: Modifier,
+    onOpen: () -> Unit,
+) {
+    val s = FloveTheme.spacing
+    val c = FloveTheme.colors
+    val item = row.first
+    val activity = FeedActivity.of(item.event.type, item.event.subjectType)
+    val answerRow = item.event.type == FeedTypes.QUESTION_ANSWERED
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(s.s1)) {
+        Text(
+            rowText(row, me, who),
+            style = FloveTheme.type.body,
+            color = c.text2,
+            maxLines = ROW_TEXT_LINES,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.padding(end = s.s5),
+        )
+        Text(
+            stringResource(
+                R.string.feed_meta,
+                relativeLabel(now, item.event.createdAt),
+                stringResource(activityLabel(activity)),
+            ),
+            style = FloveTheme.type.caption,
+            color = c.text3,
+        )
+        if (item.needsYou) {
+            if (answerRow) {
+                Spacer(Modifier.size(s.s1))
+                LockedStrip(stringResource(R.string.feed_locked_answers, who))
+            }
+            Spacer(Modifier.size(s.s1))
+            FloveButton(
+                text = stringResource(if (answerRow) R.string.feed_action_answer else R.string.feed_action_open),
+                onClick = onOpen,
+                size = FloveButtonSize.Small,
+            )
+        }
+    }
+}
+
 private const val ROW_TEXT_LINES = 3
-private val CHEVRON_SIZE = 16.dp
 
 /** A collapsed run is unread while any of its messages is. */
 private val FeedRow.hasUnread: Boolean
@@ -205,57 +200,80 @@ private fun rowText(
     who: String,
 ): AnnotatedString {
     val context = LocalContext.current
-    val c = FloveTheme.colors
     val first = row.first.event
     val mine = first.actorId == me
-    val title = row.first.title?.takeIf { it.isNotBlank() }
     val name = mark(who)
-    val quoted = title?.let(::mark)
-    val resources = context.resources
+    val quoted =
+        row.first.title
+            ?.takeIf { it.isNotBlank() }
+            ?.let(::mark)
     val raw =
-        when {
-            row is FeedRow.ThreadRun -> {
-                val n = row.items.size
-                when {
-                    mine && quoted != null ->
-                        resources.getQuantityString(R.plurals.feed_thread_run_mine, n, n, quoted)
-
-                    mine -> resources.getQuantityString(R.plurals.feed_thread_run_mine_untitled, n, n)
-
-                    quoted != null -> resources.getQuantityString(R.plurals.feed_thread_run, n, name, n, quoted)
-
-                    else -> resources.getQuantityString(R.plurals.feed_thread_run_untitled, n, name, n)
-                }
-            }
-
-            first.type == FeedTypes.QUESTION_ANSWERED -> {
-                when {
-                    mine && quoted != null -> context.getString(R.string.feed_question_answered_mine, quoted)
-                    mine -> context.getString(R.string.feed_question_answered_mine_untitled)
-                    quoted != null -> context.getString(R.string.feed_question_answered, name, quoted)
-                    else -> context.getString(R.string.feed_question_answered_untitled, name)
-                }
-            }
-
-            first.type == FeedTypes.THREAD_MESSAGE -> {
-                when {
-                    mine && quoted != null -> context.getString(R.string.feed_thread_message_mine, quoted)
-                    mine -> context.getString(R.string.feed_thread_message_mine_untitled)
-                    quoted != null -> context.getString(R.string.feed_thread_message, name, quoted)
-                    else -> context.getString(R.string.feed_thread_message_untitled, name)
-                }
-            }
-
-            first.type == FeedTypes.QUESTIONS_COMPLETED -> context.getString(R.string.feed_questions_completed)
-
-            first.type == FeedTypes.PAIRED -> context.getString(R.string.feed_paired, name)
-
-            first.type == FeedTypes.PREMIUM_CHANGED -> context.getString(R.string.feed_premium_changed)
-
-            else -> context.getString(R.string.feed_generic)
+        if (row is FeedRow.ThreadRun) {
+            threadRunText(context, row.items.size, mine, name, quoted)
+        } else {
+            singleText(context, first.type, mine, name, quoted)
         }
-    return styled(raw, c.text)
+    return styled(raw, FloveTheme.colors.text)
 }
+
+private fun threadRunText(
+    context: android.content.Context,
+    count: Int,
+    mine: Boolean,
+    name: String,
+    quoted: String?,
+): String {
+    val resources = context.resources
+    return when {
+        mine && quoted != null -> resources.getQuantityString(R.plurals.feed_thread_run_mine, count, count, quoted)
+        mine -> resources.getQuantityString(R.plurals.feed_thread_run_mine_untitled, count, count)
+        quoted != null -> resources.getQuantityString(R.plurals.feed_thread_run, count, name, count, quoted)
+        else -> resources.getQuantityString(R.plurals.feed_thread_run_untitled, count, name, count)
+    }
+}
+
+private fun singleText(
+    context: android.content.Context,
+    type: String,
+    mine: Boolean,
+    name: String,
+    quoted: String?,
+): String =
+    when (type) {
+        FeedTypes.QUESTION_ANSWERED -> {
+            when {
+                mine && quoted != null -> context.getString(R.string.feed_question_answered_mine, quoted)
+                mine -> context.getString(R.string.feed_question_answered_mine_untitled)
+                quoted != null -> context.getString(R.string.feed_question_answered, name, quoted)
+                else -> context.getString(R.string.feed_question_answered_untitled, name)
+            }
+        }
+
+        FeedTypes.THREAD_MESSAGE -> {
+            when {
+                mine && quoted != null -> context.getString(R.string.feed_thread_message_mine, quoted)
+                mine -> context.getString(R.string.feed_thread_message_mine_untitled)
+                quoted != null -> context.getString(R.string.feed_thread_message, name, quoted)
+                else -> context.getString(R.string.feed_thread_message_untitled, name)
+            }
+        }
+
+        FeedTypes.QUESTIONS_COMPLETED -> {
+            context.getString(R.string.feed_questions_completed)
+        }
+
+        FeedTypes.PAIRED -> {
+            context.getString(R.string.feed_paired, name)
+        }
+
+        FeedTypes.PREMIUM_CHANGED -> {
+            context.getString(R.string.feed_premium_changed)
+        }
+
+        else -> {
+            context.getString(R.string.feed_generic)
+        }
+    }
 
 /** The label of an [ActivityType] in the row's meta line and the filter sheet. */
 internal fun activityLabel(activity: ActivityType): Int =
@@ -293,10 +311,22 @@ internal fun relativeText(
     zone: ZoneId = ZoneId.systemDefault(),
 ): String =
     when (time) {
-        RelativeTime.Now -> context.getString(R.string.feed_time_now)
-        is RelativeTime.Minutes -> context.getString(R.string.feed_time_minutes, time.count)
-        is RelativeTime.Hours -> context.getString(R.string.feed_time_hours, time.count)
-        is RelativeTime.Yesterday -> context.getString(R.string.feed_time_yesterday, clock(context, time.time, zone))
+        RelativeTime.Now -> {
+            context.getString(R.string.feed_time_now)
+        }
+
+        is RelativeTime.Minutes -> {
+            context.getString(R.string.feed_time_minutes, time.count)
+        }
+
+        is RelativeTime.Hours -> {
+            context.getString(R.string.feed_time_hours, time.count)
+        }
+
+        is RelativeTime.Yesterday -> {
+            context.getString(R.string.feed_time_yesterday, clock(context, time.time, zone))
+        }
+
         is RelativeTime.OnDate -> {
             val locale = context.resources.configuration.locales[0] ?: Locale.getDefault()
             val pattern = DateFormat.getBestDateTimePattern(locale, "EEEdMMM")

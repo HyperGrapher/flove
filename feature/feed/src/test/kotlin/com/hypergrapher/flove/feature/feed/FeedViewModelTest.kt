@@ -22,6 +22,7 @@ import java.time.LocalDate
 
 /** The feed's view model on fakes and an in-memory Room (review M08 L3: the tests that were deferred). */
 @RunWith(RobolectricTestRunner::class)
+@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 class FeedViewModelTest {
     @get:Rule val main = MainDispatcherRule()
 
@@ -106,7 +107,13 @@ class FeedViewModelTest {
         runTest(main.dispatcher) {
             val env = env(listOf(event("a1")))
             val vm = vm(env)
-            val row = vm.state.first { it.sections.isNotEmpty() }.sections.first().rows.first()
+            val row =
+                vm.state
+                    .first { it.sections.isNotEmpty() }
+                    .sections
+                    .first()
+                    .rows
+                    .first()
             vm.open(row)
             assertEquals(0, vm.state.first { it.unreadCount == 0 && it.loaded }.unreadCount)
             assertEquals(listOf("a1"), env.feedSource.markedRead)
@@ -120,7 +127,13 @@ class FeedViewModelTest {
             val vm = vm(env)
             vm.selectChip(FeedChip.NeedsYou)
             val state = vm.state.first { it.filters.chip == FeedChip.NeedsYou && it.sections.isNotEmpty() }
-            assertEquals(listOf("a1"), state.sections.single().rows.map { it.first.event.id })
+            assertEquals(
+                listOf("a1"),
+                state.sections
+                    .single()
+                    .rows
+                    .map { it.first.event.id },
+            )
             env.close()
         }
 

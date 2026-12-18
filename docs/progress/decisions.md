@@ -366,4 +366,3 @@ Room `feed_reads` has a `synced` column (migration 5 to 6; marks written before 
 
 ### D-93: Infinite transitions off screen (review M08 L5) move to M18
 `floaty` and `SkeletonBox` keep their transitions while composed; they stand still with animations off. Stopping them off screen belongs with the motion work in M18, where they are used for real art.
-

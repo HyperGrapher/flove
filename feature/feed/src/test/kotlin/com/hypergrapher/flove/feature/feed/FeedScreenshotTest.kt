@@ -164,10 +164,20 @@ class FeedScreenshotTest {
     @Test fun mixed_small_de() = shoot("Feed_Mixed", FloveDevice.Small, FloveLocale.De, state(sample()))
 
     @Test fun needsYou_modern_en() =
-        shoot("Feed_NeedsYou", FloveDevice.Modern, FloveLocale.En, state(sample(), FeedFilters(chip = FeedChip.NeedsYou)))
+        shoot(
+            "Feed_NeedsYou",
+            FloveDevice.Modern,
+            FloveLocale.En,
+            state(sample(), FeedFilters(chip = FeedChip.NeedsYou)),
+        )
 
     @Test fun needsYou_small_de() =
-        shoot("Feed_NeedsYou", FloveDevice.Small, FloveLocale.De, state(sample(), FeedFilters(chip = FeedChip.NeedsYou)))
+        shoot(
+            "Feed_NeedsYou",
+            FloveDevice.Small,
+            FloveLocale.De,
+            state(sample(), FeedFilters(chip = FeedChip.NeedsYou)),
+        )
 
     @Test fun unread_modern_en() =
         shoot("Feed_Unread", FloveDevice.Modern, FloveLocale.En, state(sample(), FeedFilters(chip = FeedChip.Unread)))
@@ -185,10 +195,22 @@ class FeedScreenshotTest {
         shoot("Feed_FilterSheet", FloveDevice.Small, FloveLocale.De, state(sample()), sheetOpen = true)
 
     @Test fun datePill_modern_en() =
-        shoot("Feed_DatePill", FloveDevice.Modern, FloveLocale.En, state(sample()), preview = FeedPreview(datePill = true))
+        shoot(
+            "Feed_DatePill",
+            FloveDevice.Modern,
+            FloveLocale.En,
+            state(sample()),
+            preview = FeedPreview(datePill = true),
+        )
 
     @Test fun datePill_small_de() =
-        shoot("Feed_DatePill", FloveDevice.Small, FloveLocale.De, state(sample()), preview = FeedPreview(datePill = true))
+        shoot(
+            "Feed_DatePill",
+            FloveDevice.Small,
+            FloveLocale.De,
+            state(sample()),
+            preview = FeedPreview(datePill = true),
+        )
 
     // Review M08 H4: the last row and the "New activity" pill must clear the tab bar's space.
     @Test fun scrolledToEnd_modern_en() =
@@ -210,7 +232,12 @@ class FeedScreenshotTest {
         )
 
     @Test fun undo_modern_en() =
-        shoot("Feed_Undo", FloveDevice.Modern, FloveLocale.En, state(sample(), undoVisible = true))
+        shoot(
+            "Feed_Undo",
+            FloveDevice.Modern,
+            FloveLocale.En,
+            state(sample(), undoVisible = true),
+        )
 
     @Test fun empty_modern_en() =
         shoot("Feed_Empty", FloveDevice.Modern, FloveLocale.En, FeedUiState(loaded = true, today = today, now = now))

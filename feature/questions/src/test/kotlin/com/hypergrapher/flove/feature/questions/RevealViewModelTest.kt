@@ -33,7 +33,8 @@ class RevealViewModelTest {
         return env
     }
 
-    private fun vm(env: FeatureEnv) = RevealViewModel("item1", env.questions, env.profiles, env.session, env.signedUrls, env.feed)
+    private fun vm(env: FeatureEnv) =
+        RevealViewModel("item1", env.questions, env.profiles, env.session, env.signedUrls, env.feed)
 
     @Test
     fun showsBothAnswersAndAMatchWhenTheyAreTheSame() =
@@ -156,7 +157,13 @@ class RevealViewModelTest {
             assertTrue(vm.state.first { it.loadFailed }.loadFailed)
             env.questionsSource.error = null
             vm.retry()
-            assertEquals("item1", vm.state.first { it.item != null }.item?.itemId)
+            assertEquals(
+                "item1",
+                vm.state
+                    .first { it.item != null }
+                    .item
+                    ?.itemId,
+            )
             env.close()
         }
 }

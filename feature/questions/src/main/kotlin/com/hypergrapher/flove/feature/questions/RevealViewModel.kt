@@ -69,6 +69,16 @@ private data class Compose(
     val loadFailed: Boolean = false,
 )
 
+/** Null for write questions and while one answer is missing. */
+private fun matchOf(
+    item: DailyItem?,
+    mine: Answer?,
+    theirs: Answer?,
+): Boolean? {
+    if (item == null || mine == null || theirs == null) return null
+    return if (item.kind.isChoice) answersMatch(item.kind, mine, theirs) else null
+}
+
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel(assistedFactory = RevealViewModel.Factory::class)
 class RevealViewModel
@@ -134,14 +144,7 @@ class RevealViewModel
                     myId = myId,
                     mine = mine,
                     theirs = theirs,
-                    matched =
-                        if (item != null && mine != null && theirs != null &&
-                            item.kind.isChoice
-                        ) {
-                            answersMatch(item.kind, mine, theirs)
-                        } else {
-                            null
-                        },
+                    matched = matchOf(item, mine, theirs),
                     messages = messages,
                     draft = compose.draft,
                     sending = compose.sending,

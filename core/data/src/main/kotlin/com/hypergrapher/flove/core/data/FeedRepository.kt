@@ -139,7 +139,12 @@ class FeedRepository
 
         /** Reading a subject (the Reveal screen) reads every feed row about it (review M08 M1). */
         suspend fun markSubjectRead(subjectId: String): Outcome<Unit> {
-            val coupleId = couples.observe().first()?.couple?.id ?: return Outcome.Success(Unit)
+            val coupleId =
+                couples
+                    .observe()
+                    .first()
+                    ?.couple
+                    ?.id ?: return Outcome.Success(Unit)
             return markRead(state.eventIdsOfSubject(coupleId, subjectId))
         }
 

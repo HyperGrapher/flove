@@ -71,7 +71,8 @@ class FeatureEnv(
     val premium = PremiumRepository(couples, premiumSource, devPartner, clock)
     val push = PushRepository(pushSource)
     val questions = QuestionsRepository(db.questionsDao(), questionsSource, session, preferences)
-    val feed = FeedRepository(db.feedEventDao(), db.feedStateDao(), feedSource, questions, session, couples, clock, scope)
+    val feed =
+        FeedRepository(db.feedEventDao(), db.feedStateDao(), feedSource, questions, session, couples, clock, scope)
 
     fun close() {
         db.close()

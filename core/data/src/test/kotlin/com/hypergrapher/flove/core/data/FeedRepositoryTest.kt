@@ -62,7 +62,10 @@ class FeedRepositoryTest {
             val env = env()
             env.feedSource.events = listOf(event("n1", FeedTypes.NEW_DAY, actor = null, subject = null, silent = true))
             env.feed.refreshLatest("couple1")
-            val snapshot = env.feed.feed.filterNotNull().first()
+            val snapshot =
+                env.feed.feed
+                    .filterNotNull()
+                    .first()
             assertTrue(snapshot.items.isEmpty())
             env.close()
         }
@@ -73,11 +76,25 @@ class FeedRepositoryTest {
             val env = env()
             env.feedSource.events = listOf(event("a1"))
             env.feed.refreshLatest("couple1")
-            assertTrue(env.feed.feed.filterNotNull().first().items.single().needsYou)
+            assertTrue(
+                env.feed.feed
+                    .filterNotNull()
+                    .first()
+                    .items
+                    .single()
+                    .needsYou,
+            )
 
             env.questionsSource.submitAnswer("set1", "q1", 1, null)
             env.questions.refreshToday()
-            assertFalse(env.feed.feed.filterNotNull().first { it.items.isNotEmpty() }.items.single().needsYou)
+            assertFalse(
+                env.feed.feed
+                    .filterNotNull()
+                    .first { it.items.isNotEmpty() }
+                    .items
+                    .single()
+                    .needsYou,
+            )
             env.close()
         }
 
@@ -91,7 +108,11 @@ class FeedRepositoryTest {
                     event("unknown", subject = "item-gone", at = 2_000),
                 )
             env.feed.refreshLatest("couple1")
-            val items = env.feed.feed.filterNotNull().first { it.items.size == 2 }.items
+            val items =
+                env.feed.feed
+                    .filterNotNull()
+                    .first { it.items.size == 2 }
+                    .items
             assertTrue(items.none { it.needsYou })
             env.close()
         }
@@ -101,12 +122,27 @@ class FeedRepositoryTest {
         runTest(UnconfinedTestDispatcher()) {
             val env = env()
             val yesterday = sampleDailySet(id = "set0", day = today.minusDays(1))
-            env.questionsSource.olderSets += yesterday.copy(items = yesterday.items.map { it.copy(itemId = "old-${it.itemId}") })
+            env.questionsSource.olderSets +=
+                yesterday.copy(items = yesterday.items.map { it.copy(itemId = "old-${it.itemId}") })
             env.feedSource.events = listOf(event("y1", subject = "old-item1", day = today.minusDays(1)))
             env.feed.refreshLatest("couple1")
-            assertFalse(env.feed.feed.filterNotNull().first().items.single().needsYou) // unknown item
+            assertFalse(
+                env.feed.feed
+                    .filterNotNull()
+                    .first()
+                    .items
+                    .single()
+                    .needsYou,
+            ) // unknown item
             env.feed.fetchMissingQuestionItems("couple1", today)
-            assertTrue(env.feed.feed.filterNotNull().first { it.items.single().needsYou }.items.single().needsYou)
+            assertTrue(
+                env.feed.feed
+                    .filterNotNull()
+                    .first { it.items.single().needsYou }
+                    .items
+                    .single()
+                    .needsYou,
+            )
             env.close()
         }
 
@@ -152,10 +188,21 @@ class FeedRepositoryTest {
                     event("other", subject = "item2", at = 3_000),
                 )
             env.feed.refreshLatest("couple1")
-            assertEquals(3, env.feed.feed.filterNotNull().first { it.items.size == 3 }.items.count { it.unread })
+            assertEquals(
+                3,
+                env.feed.feed
+                    .filterNotNull()
+                    .first { it.items.size == 3 }
+                    .items
+                    .count { it.unread },
+            )
 
             env.feed.markSubjectRead("item1")
-            val items = env.feed.feed.filterNotNull().first { s -> s.items.count { it.unread } == 1 }.items
+            val items =
+                env.feed.feed
+                    .filterNotNull()
+                    .first { s -> s.items.count { it.unread } == 1 }
+                    .items
             assertEquals(listOf("other"), items.filter { it.unread }.map { it.event.id })
             env.close()
         }
@@ -168,9 +215,25 @@ class FeedRepositoryTest {
             env.feed.refreshLatest("couple1")
             val ids = env.feed.markAllReadLocally("couple1")
             assertEquals(setOf("a1", "a2"), ids.toSet())
-            assertEquals(0, env.feed.feed.filterNotNull().first { s -> s.items.none { it.unread } }.items.count { it.unread })
+            assertEquals(
+                0,
+                env.feed.feed
+                    .filterNotNull()
+                    .first { s ->
+                        s.items.none { it.unread }
+                    }.items
+                    .count { it.unread },
+            )
             env.feed.undoMarkRead(ids)
-            assertEquals(2, env.feed.feed.filterNotNull().first { s -> s.items.all { it.unread } }.items.count { it.unread })
+            assertEquals(
+                2,
+                env.feed.feed
+                    .filterNotNull()
+                    .first { s ->
+                        s.items.all { it.unread }
+                    }.items
+                    .count { it.unread },
+            )
             assertEquals(0, env.feedSource.markedAllRead)
 
             env.feed.markAllReadLocally("couple1")

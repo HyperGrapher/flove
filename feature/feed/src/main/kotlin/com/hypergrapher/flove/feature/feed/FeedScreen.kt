@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -21,6 +22,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -285,47 +289,8 @@ private fun Timeline(
 ) {
     val s = FloveTheme.spacing
     val listState = rememberLazyListState()
-    val pillDay by remember(state.sections) {
-        derivedStateOf { FeedBuilder.dayAtListIndex(state.sections, listState.firstVisibleItemIndex) }
-    }
-    val scrolling by remember { derivedStateOf { listState.isScrollInProgress } }
-    var pillShown by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
-    val topEventId =
-        state.sections
-            .firstOrNull()
-            ?.rows
-            ?.firstOrNull()
-            ?.first
-            ?.event
-            ?.id
-    var lastTopEventId by remember { mutableStateOf<String?>(null) }
-    var newActivity by remember { mutableStateOf(preview.newActivity) }
-    LaunchedEffect(preview.scrollToEnd) {
-        if (preview.scrollToEnd) listState.scrollToItem(Int.MAX_VALUE)
-    }
-    // New rows at the top while the list is scrolled down: offer a pill instead of moving the list. The newest event
-    // is compared, not the row key: a message that joins an existing thread row also counts (review M08 L4).
-    LaunchedEffect(state.sections) {
-        val previous = lastTopEventId
-        lastTopEventId = topEventId
-        val known = state.sections.flatMap { section -> section.rows.flatMap { it.eventIds } }.toSet()
-        val insertedAtTop = previous != null && topEventId != previous && previous in known
-        if (insertedAtTop && listState.firstVisibleItemIndex > 0) {
-            newActivity = true
-        }
-    }
-    LaunchedEffect(listState.firstVisibleItemIndex) {
-        if (listState.firstVisibleItemIndex == 0) newActivity = false
-    }
-    LaunchedEffect(scrolling) {
-        if (scrolling) {
-            pillShown = true
-        } else {
-            delay(PILL_HOLD_MS)
-            pillShown = false
-        }
-    }
+    val pills = rememberTimelinePills(state, listState, preview)
     val tabBarPadding = FloveTabBarDefaults.contentBottomPadding
     Box(Modifier.fillMaxSize()) {
         LazyColumn(
@@ -350,33 +315,95 @@ private fun Timeline(
                 }
             }
         }
-        pillDay?.let { day ->
+        pills.day?.let { day ->
             val (label, secondary) = dayLabels(day, state.today)
             DatePill(
                 text = listOfNotNull(label, secondary).joinToString(" · "),
-                visible = pillShown || preview.datePill,
+                visible = pills.dateShown || preview.datePill,
                 icon = FloveIcons.Calendar,
                 modifier = Modifier.align(Alignment.TopCenter).padding(top = s.s2),
             )
         }
-        if (newActivity) {
+        if (pills.newActivity) {
             FloveButton(
                 text = stringResource(R.string.feed_new_activity),
                 onClick = {
-                    newActivity = false
+                    pills.newActivity = false
                     scope.launch { listState.animateScrollToItem(0) }
                 },
                 size = FloveButtonSize.Small,
                 modifier =
                     Modifier
                         .align(Alignment.BottomCenter)
-                        .padding(bottom = tabBarPadding + if (state.undoVisible) UNDO_BAR_SPACE else 0.dp),
+                        .padding(bottom = tabBarPadding + if (state.undoVisible) s.s10 + s.s6 else 0.dp),
             )
         }
     }
 }
 
-private val UNDO_BAR_SPACE = 64.dp
+/** What the floating pills show: the day under the top edge, and "New activity" while scrolled down. */
+@Stable
+private class TimelinePills(
+    dayState: State<LocalDate?>,
+    dateShownState: State<Boolean>,
+    private val newActivityState: MutableState<Boolean>,
+) {
+    val day by dayState
+    val dateShown by dateShownState
+    var newActivity: Boolean
+        get() = newActivityState.value
+        set(value) {
+            newActivityState.value = value
+        }
+}
+
+@Composable
+private fun rememberTimelinePills(
+    state: FeedUiState,
+    listState: LazyListState,
+    preview: FeedPreview,
+): TimelinePills {
+    val day =
+        remember(state.sections) {
+            derivedStateOf { FeedBuilder.dayAtListIndex(state.sections, listState.firstVisibleItemIndex) }
+        }
+    val scrolling by remember { derivedStateOf { listState.isScrollInProgress } }
+    val dateShown = remember { mutableStateOf(false) }
+    val newActivity = remember { mutableStateOf(preview.newActivity) }
+    val topEventId =
+        state.sections
+            .firstOrNull()
+            ?.rows
+            ?.firstOrNull()
+            ?.first
+            ?.event
+            ?.id
+    var lastTopEventId by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(preview.scrollToEnd) {
+        if (preview.scrollToEnd) listState.scrollToItem(Int.MAX_VALUE)
+    }
+    // New rows at the top while the list is scrolled down: offer a pill instead of moving the list. The newest event
+    // is compared, not the row key: a message that joins an existing thread row also counts (review M08 L4).
+    LaunchedEffect(state.sections) {
+        val previous = lastTopEventId
+        lastTopEventId = topEventId
+        val known = state.sections.flatMap { section -> section.rows.flatMap { it.eventIds } }.toSet()
+        val insertedAtTop = previous != null && topEventId != previous && previous in known
+        if (insertedAtTop && listState.firstVisibleItemIndex > 0) newActivity.value = true
+    }
+    LaunchedEffect(listState.firstVisibleItemIndex) {
+        if (listState.firstVisibleItemIndex == 0) newActivity.value = false
+    }
+    LaunchedEffect(scrolling) {
+        if (scrolling) {
+            dateShown.value = true
+        } else {
+            delay(PILL_HOLD_MS)
+            dateShown.value = false
+        }
+    }
+    return remember { TimelinePills(day, dateShown, newActivity) }
+}
 
 /** "Marked as read" with an Undo button, above the tab bar. */
 @Composable

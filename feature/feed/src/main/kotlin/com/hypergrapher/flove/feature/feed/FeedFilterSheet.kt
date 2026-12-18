@@ -22,8 +22,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.hypergrapher.flove.core.designsystem.FloveBottomSheet
@@ -32,8 +32,8 @@ import com.hypergrapher.flove.core.designsystem.FloveButtonSize
 import com.hypergrapher.flove.core.designsystem.FloveButtonVariant
 import com.hypergrapher.flove.core.designsystem.FloveIcons
 import com.hypergrapher.flove.core.designsystem.FloveTheme
-import com.hypergrapher.flove.core.designsystem.IconTile
 import com.hypergrapher.flove.core.designsystem.SegmentedControl
+import com.hypergrapher.flove.core.designsystem.SelectTile
 import com.hypergrapher.flove.core.designsystem.color
 import com.hypergrapher.flove.core.designsystem.icon
 import com.hypergrapher.flove.core.model.ActivityType
@@ -117,8 +117,10 @@ private fun TypeGrid(
         ActivityType.entries.chunked(GRID_COLUMNS).forEach { rowTypes ->
             Row(horizontalArrangement = Arrangement.spacedBy(s.s2)) {
                 rowTypes.forEach { activity ->
-                    TypeTile(
-                        activity = activity,
+                    SelectTile(
+                        label = stringResource(activityLabel(activity)),
+                        icon = activity.icon,
+                        tint = activity.color,
                         selected = activity in filters.activities,
                         onClick = { onToggle(activity) },
                         modifier = Modifier.weight(1f),
@@ -127,53 +129,5 @@ private fun TypeGrid(
                 if (rowTypes.size < GRID_COLUMNS) Spacer(Modifier.weight(1f))
             }
         }
-    }
-}
-
-@Composable
-private fun TypeTile(
-    activity: ActivityType,
-    selected: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val c = FloveTheme.colors
-    val shape = RoundedCornerShape(FloveTheme.radii.lg)
-    Row(
-        modifier
-            .height(50.dp)
-            .background(if (selected) c.violetSoft else c.fillFaint, shape)
-            .border(1.dp, if (selected) c.violet else c.line, shape)
-            .clickable(role = Role.Checkbox, onClick = onClick)
-            .semantics { this.selected = selected }
-            .padding(horizontal = FloveTheme.spacing.s3),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(FloveTheme.spacing.s2),
-    ) {
-        IconTile(activity.icon, tint = activity.color, compact = true)
-        Text(
-            stringResource(activityLabel(activity)),
-            style = FloveTheme.type.small.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold),
-            color = if (selected) c.text else c.text2,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f),
-        )
-        Checkbox(selected)
-    }
-}
-
-@Composable
-private fun Checkbox(checked: Boolean) {
-    val c = FloveTheme.colors
-    val shape = RoundedCornerShape(6.dp)
-    Box(
-        Modifier
-            .size(18.dp)
-            .background(if (checked) c.violet else androidx.compose.ui.graphics.Color.Transparent, shape)
-            .border(2.dp, if (checked) c.violet else c.text3, shape),
-        contentAlignment = Alignment.Center,
-    ) {
-        if (checked) Icon(FloveIcons.Check, null, Modifier.size(12.dp), tint = c.onAccent)
     }
 }

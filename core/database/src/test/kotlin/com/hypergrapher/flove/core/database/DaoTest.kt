@@ -180,7 +180,14 @@ class DaoTest {
     fun silentEventsAreNotInTheFeedQueries() =
         runTest {
             db.feedEventDao().upsertAll(listOf(feedEvent("a", 1), feedEvent("quiet", 2, silent = true)))
-            assertEquals(listOf("a"), db.feedEventDao().observeRecent("c1", 10).first().map { it.id })
+            assertEquals(
+                listOf("a"),
+                db
+                    .feedEventDao()
+                    .observeRecent("c1", 10)
+                    .first()
+                    .map { it.id },
+            )
         }
 
     // Review M08 M8: only the read marks of events in the window are loaded
@@ -188,7 +195,9 @@ class DaoTest {
     fun readIdsAreLimitedToTheEventsInTheWindow() =
         runTest {
             db.feedEventDao().upsertAll(listOf(feedEvent("old", 1), feedEvent("new", 3), feedEvent("mid", 2)))
-            db.feedStateDao().markRead(listOf(FeedReadEntity("old", 1), FeedReadEntity("new", 1), FeedReadEntity("gone", 1)))
+            db.feedStateDao().markRead(
+                listOf(FeedReadEntity("old", 1), FeedReadEntity("new", 1), FeedReadEntity("gone", 1)),
+            )
             assertEquals(listOf("new"), db.feedStateDao().observeReadIds("c1", 2).first())
         }
 
@@ -208,12 +217,18 @@ class DaoTest {
     fun feedItemInfoSaysWhichItemsStillWaitForMe() =
         runTest {
             db.feedEventDao().upsertAll(listOf(feedEvent("e1", 1, subject = "i1"), feedEvent("e2", 2, subject = "i2")))
+
             fun item(
                 id: String,
                 mine: Boolean,
             ) = DailyItemEntity(id, "s1", 1, "q-$id", "k", "yes_no", "Prompt $id", "", mine, false)
             db.questionsDao().upsertItems(listOf(item("i1", mine = false), item("i2", mine = true)))
-            val info = db.feedStateDao().observeItemInfo("u1", "c1", 10).first().associateBy { it.itemId }
+            val info =
+                db
+                    .feedStateDao()
+                    .observeItemInfo("u1", "c1", 10)
+                    .first()
+                    .associateBy { it.itemId }
             assertEquals(true, info.getValue("i1").open)
             assertEquals(false, info.getValue("i2").open)
             assertEquals("Prompt i1", info.getValue("i1").prompt)

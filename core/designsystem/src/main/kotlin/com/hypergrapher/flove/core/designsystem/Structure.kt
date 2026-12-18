@@ -70,7 +70,14 @@ fun IconTile(
     compact: Boolean = false,
 ) {
     val shape = RoundedCornerShape(if (compact) FloveTheme.radii.md else FloveTheme.radii.tile)
-    val side = if (large) 52.dp else if (compact) 30.dp else 40.dp
+    val side =
+        if (large) {
+            52.dp
+        } else if (compact) {
+            30.dp
+        } else {
+            40.dp
+        }
     Box(
         modifier =
             modifier
@@ -80,7 +87,21 @@ fun IconTile(
                 .border(1.dp, tint.copy(alpha = 0.32f), shape),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(icon, contentDescription = null, modifier = Modifier.size(if (large) 26.dp else if (compact) 15.dp else 20.dp), tint = tint)
+        Icon(
+            icon,
+            contentDescription = null,
+            modifier =
+                Modifier.size(
+                    if (large) {
+                        26.dp
+                    } else if (compact) {
+                        15.dp
+                    } else {
+                        20.dp
+                    },
+                ),
+            tint = tint,
+        )
     }
 }
 
@@ -467,7 +488,11 @@ fun DayDivider(
             color = FloveTheme.colors.text,
             maxLines = 1,
         )
-        if (secondary != null) Text(secondary, style = FloveTheme.type.caption, color = FloveTheme.colors.text3, maxLines = 1)
+        if (secondary !=
+            null
+        ) {
+            Text(secondary, style = FloveTheme.type.caption, color = FloveTheme.colors.text3, maxLines = 1)
+        }
         Box(Modifier.weight(1f).height(1.dp).background(FloveTheme.colors.line))
     }
 }
@@ -493,7 +518,9 @@ fun LockedStrip(
             .drawBehind {
                 drawRoundRect(
                     color = c.violetLine,
-                    cornerRadius = androidx.compose.ui.geometry.CornerRadius(radius.toPx()),
+                    cornerRadius =
+                        androidx.compose.ui.geometry
+                            .CornerRadius(radius.toPx()),
                     style = Stroke(1.dp.toPx(), pathEffect = dash),
                 )
             }.padding(horizontal = FloveTheme.spacing.s3, vertical = FloveTheme.spacing.s2),

@@ -106,7 +106,12 @@ fun RevealContent(
                 EmptyState(
                     title = stringResource(R.string.reveal_load_failed_title),
                     body = stringResource(R.string.reveal_load_failed_body),
-                    action = { FloveButton(stringResource(R.string.reveal_load_failed_retry), onClick = actions.onRetry) },
+                    action = {
+                        FloveButton(
+                            stringResource(R.string.reveal_load_failed_retry),
+                            onClick = actions.onRetry,
+                        )
+                    },
                 )
             }
         }
@@ -276,6 +281,7 @@ fun RevealRoute(
         viewModel.setVisible(true)
         onStopOrDispose { viewModel.setVisible(false) }
     }
-    val actions = remember(viewModel, onBack) { RevealActions(onBack, viewModel::onDraft, viewModel::onSend, viewModel::retry) }
+    val actions =
+        remember(viewModel, onBack) { RevealActions(onBack, viewModel::onDraft, viewModel::onSend, viewModel::retry) }
     RevealContent(state, actions, modifier)
 }
