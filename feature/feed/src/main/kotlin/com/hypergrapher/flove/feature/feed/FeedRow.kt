@@ -270,6 +270,38 @@ private fun singleText(
             context.getString(R.string.feed_premium_changed)
         }
 
+        FeedTypes.MOOD_SET -> {
+            if (mine) context.getString(R.string.feed_mood_set_mine) else context.getString(R.string.feed_mood_set, name)
+        }
+
+        FeedTypes.DAY_RATED -> {
+            if (mine) context.getString(R.string.feed_day_rated_mine) else context.getString(R.string.feed_day_rated, name)
+        }
+
+        FeedTypes.RITUAL_COMPLETED -> {
+            context.getString(R.string.feed_ritual_completed)
+        }
+
+        FeedTypes.APPRECIATION_SENT -> {
+            if (mine) {
+                context.getString(R.string.feed_appreciation_sent_mine)
+            } else {
+                context.getString(R.string.feed_appreciation_sent, name)
+            }
+        }
+
+        FeedTypes.APPRECIATION_HEARTED -> {
+            if (mine) {
+                context.getString(R.string.feed_appreciation_hearted_mine)
+            } else {
+                context.getString(R.string.feed_appreciation_hearted, name)
+            }
+        }
+
+        FeedTypes.NUDGE_SENT -> {
+            if (mine) context.getString(R.string.feed_nudge_sent_mine) else context.getString(R.string.feed_nudge_sent, name)
+        }
+
         else -> {
             context.getString(R.string.feed_generic)
         }

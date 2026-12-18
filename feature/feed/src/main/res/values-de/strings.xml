@@ -79,4 +79,15 @@
   <string name="feed_filter_title">Feed filtern</string>
   <string name="feed_filter_activities">Aktivitätstyp</string>
   <string name="feed_filter_show_results">Ergebnisse zeigen</string>
+  <string name="feed_mood_set">%1$s hat eine Stimmung geteilt</string>
+  <string name="feed_mood_set_mine">Du hast eine Stimmung geteilt</string>
+  <string name="feed_day_rated">%1$s hat den Tag bewertet</string>
+  <string name="feed_day_rated_mine">Du hast den Tag bewertet</string>
+  <string name="feed_ritual_completed">Ihr habt beide den Tag bewertet</string>
+  <string name="feed_appreciation_sent">%1$s hat dir eine Anerkennung geschickt</string>
+  <string name="feed_appreciation_sent_mine">Du hast eine Anerkennung geschickt</string>
+  <string name="feed_appreciation_hearted">%1$s hat deine Anerkennung geherzt</string>
+  <string name="feed_appreciation_hearted_mine">Du hast eine Anerkennung geherzt</string>
+  <string name="feed_nudge_sent">%1$s denkt an dich</string>
+  <string name="feed_nudge_sent_mine">Du hast angestupst</string>
 </resources>
