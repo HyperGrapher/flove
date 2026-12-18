@@ -17,6 +17,7 @@ object FeedTypes {
     const val QUESTIONS_COMPLETED = "questions_completed"
     const val THREAD_MESSAGE = "thread_message"
     const val NEW_DAY = "new_day"
+    const val PREMIUM_CHANGED = "premium_changed"
 }
 
 /** Activity type of a feed event: the colour and icon of its row (docs/design/05-feed.md §1). */
@@ -60,6 +61,15 @@ data class FeedContext(
     val me: String,
     val readEventIds: Set<String>,
     val myAnswers: Set<AnsweredQuestion>,
+    /** The couple's today ([CoupleDay]); "Needs you" for partner answers ends after yesterday (review M08 H2). */
+    val today: LocalDate = LocalDate.MIN,
+    /**
+     * Daily items the phone knows I have not answered (the item's own `mine` flag). An item that is not here is
+     * unknown, and an unknown row is never Needs you.
+     */
+    val openItemIds: Set<String> = emptySet(),
+    /** Question text by daily item id, for the row's title. */
+    val titles: Map<String, String> = emptyMap(),
 )
 
 /** A feed event with its computed state. Needs you and unread are never stored (they can never go stale). */
@@ -67,6 +77,8 @@ data class FeedItem(
     val event: FeedEvent,
     val unread: Boolean,
     val needsYou: Boolean,
+    /** The question's text for answer and thread rows, when the phone has it. */
+    val title: String? = null,
 )
 
 /** Rows the list shows: one event, or consecutive thread messages on one subject collapsed into one row. */
@@ -164,7 +176,13 @@ object NeedsYouRules {
     fun unread(
         item: FeedEvent,
         context: FeedContext,
-    ): Boolean = item.actorId != context.me && item.id !in context.readEventIds
+    ): Boolean = !item.silent && item.actorId != context.me && item.id !in context.readEventIds
+
+    /** The server refuses answers older than yesterday (`FLOVE:EXPIRED`), so Needs you ends there too (H2). */
+    fun withinAnswerWindow(
+        day: LocalDate,
+        today: LocalDate,
+    ): Boolean = !day.isBefore(today.minusDays(1))
 
     /**
      * Needs you, per type (the "Needs you?" column of 05-feed.md §1). Only the types the feed knows yet are covered:
@@ -174,11 +192,13 @@ object NeedsYouRules {
         item: FeedEvent,
         context: FeedContext,
     ): Boolean {
-        if (item.actorId == context.me) return false
+        if (item.actorId == context.me || item.silent) return false
         return when (item.type) {
             FeedTypes.QUESTION_ANSWERED -> {
                 val answered = questionOf(item) ?: return false
-                answered !in context.myAnswers
+                withinAnswerWindow(item.day, context.today) &&
+                    item.subjectId in context.openItemIds &&
+                    answered !in context.myAnswers
             }
 
             FeedTypes.THREAD_MESSAGE -> {
@@ -213,11 +233,12 @@ object FeedBuilder {
         events: List<FeedEvent>,
         context: FeedContext,
     ): List<FeedItem> =
-        events.map { event ->
+        events.filterNot { it.silent }.map { event ->
             FeedItem(
                 event = event,
                 unread = NeedsYouRules.unread(event, context),
                 needsYou = NeedsYouRules.needsYou(event, context),
+                title = event.subjectId?.let { context.titles[it] },
             )
         }
 
@@ -298,7 +319,7 @@ object FeedBuilder {
         items.filter { item ->
             val event = item.event
             val mine = event.actorId == me
-            (filters.includeMine || !mine) &&
+            (filters.includeMine || !mine || event.type == FeedTypes.QUESTIONS_COMPLETED) &&
                 when (filters.chip) {
                     FeedChip.All -> true
                     FeedChip.NeedsYou -> item.needsYou

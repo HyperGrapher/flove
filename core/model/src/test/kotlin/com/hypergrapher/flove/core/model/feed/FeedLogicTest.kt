@@ -60,7 +60,8 @@ class FeedLogicTest {
     private fun context(
         read: Set<String> = emptySet(),
         answers: Set<AnsweredQuestion> = emptySet(),
-    ) = FeedContext(me = me, readEventIds = read, myAnswers = answers)
+        open: Set<String> = setOf("item-e1", "item-e2", "item-a", "item-b", "item-q", "item-theirs"),
+    ) = FeedContext(me = me, readEventIds = read, myAnswers = answers, today = today, openItemIds = open)
 
     @Test
     fun partnersAnswerIsNeedsYouUntilIAnswerThatQuestion() {
@@ -354,5 +355,47 @@ class FeedLogicTest {
         assertEquals(yesterday, FeedBuilder.dayAtListIndex(sections, 4))
         assertEquals(yesterday, FeedBuilder.dayAtListIndex(sections, 99))
         assertNull(FeedBuilder.dayAtListIndex(emptyList(), 0))
+    }
+
+    // Review M08 H1: silent events (new_day) are never rows, unread or counted.
+    @Test
+    fun h1SilentEventsNeverBecomeRowsOrUnread() {
+        val silent = event("n1", FeedTypes.NEW_DAY, actor = null).copy(silent = true)
+        assertFalse(NeedsYouRules.unread(silent, context()))
+        val items = FeedBuilder.items(listOf(silent, answered("e1")), context())
+        assertEquals(listOf("e1"), items.map { it.event.id })
+        assertEquals(1, FeedBuilder.unreadCount(items))
+        assertEquals(1, FeedBuilder.needsYouCount(items))
+    }
+
+    // Review M08 H2: Needs you for a partner's answer ends after yesterday and needs a known open item.
+    @Test
+    fun h2OldPartnerAnswerIsNotNeedsYou() {
+        val old = answered("e1", day = today.minusDays(2))
+        assertFalse(NeedsYouRules.needsYou(old, context()))
+        assertTrue(NeedsYouRules.needsYou(answered("e1", day = today.minusDays(1)), context()))
+        assertTrue(NeedsYouRules.needsYou(answered("e1"), context()))
+    }
+
+    @Test
+    fun h2AnsweredOrUnknownItemIsNotNeedsYou() {
+        // the daily item says "mine" (not in the open set), though the answers table is empty
+        assertFalse(NeedsYouRules.needsYou(answered("e1"), context(open = emptySet())))
+        // the item is unknown to this phone
+        assertFalse(NeedsYouRules.needsYou(answered("e9"), context()))
+    }
+
+    // Review M08 L1: "both finished" is about both of us, so Include mine does not hide it.
+    @Test
+    fun l1CompletedRowShowsEvenWithoutIncludeMine() {
+        val done = FeedBuilder.items(listOf(event("c1", FeedTypes.QUESTIONS_COMPLETED, actor = me)), context())
+        assertEquals(1, FeedBuilder.filter(done, FeedFilters(), me, today).size)
+        assertFalse(done.single().unread)
+    }
+
+    @Test
+    fun titleComesFromTheQuestionOfTheRow() {
+        val ctx = context().copy(titles = mapOf("item-e1" to "Dream trip?"))
+        assertEquals("Dream trip?", FeedBuilder.items(listOf(answered("e1")), ctx).single().title)
     }
 }
