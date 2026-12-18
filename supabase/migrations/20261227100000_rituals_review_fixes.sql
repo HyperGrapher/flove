@@ -3,7 +3,7 @@
 -- Forward-only: the functions of 20261226100000_rituals.sql are replaced, signatures stay.
 
 -- L1: a mood given with a rating is stored and shown in the feed, but only the rating pushes.
-create or replace function private.set_mood(p_mood text, p_note text, p_with_rating boolean) returns uuid
+create or replace function private.set_mood(p_mood text, p_note text, p_with_day boolean) returns uuid
 language plpgsql security definer set search_path = ''
 as $$
 declare
@@ -25,7 +25,7 @@ begin
   values (v_couple, v_me, p_mood, nullif(btrim(p_note), ''))
   returning id into v_id;
   perform private.emit(v_couple, v_me, 'mood_set', 'mood', v_id,
-                       case when p_with_rating then jsonb_build_object('mood', p_mood, 'with_rating', true)
+                       case when p_with_day then jsonb_build_object('mood', p_mood, 'with_day', true)
                             else jsonb_build_object('mood', p_mood) end);
   return v_id;
 end
@@ -55,7 +55,7 @@ begin
   if not found then
     return new;
   end if;
-  if new.type = 'mood_set' and new.payload ? 'with_rating' then
+  if new.type = 'mood_set' and new.payload ? 'with_day' then
     return new;
   end if;
 
