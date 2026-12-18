@@ -40,6 +40,7 @@ import com.hypergrapher.flove.core.designsystem.BrandMark
 import com.hypergrapher.flove.core.designsystem.CodeField
 import com.hypergrapher.flove.core.designsystem.CodeTiles
 import com.hypergrapher.flove.core.designsystem.DateDivider
+import com.hypergrapher.flove.core.designsystem.DatePill
 import com.hypergrapher.flove.core.designsystem.Dot
 import com.hypergrapher.flove.core.designsystem.DotTone
 import com.hypergrapher.flove.core.designsystem.EmptyState
@@ -298,6 +299,9 @@ private fun CardsAndPills() {
         FloveBadge(24)
         FloveBadge(120)
         DotTone.entries.forEach { Dot(tone = it) }
+    }
+    Box(Modifier.fillMaxWidth().height(44.dp)) {
+        DatePill("Today", visible = true, modifier = Modifier.align(Alignment.Center))
     }
 }
 

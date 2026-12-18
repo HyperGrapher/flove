@@ -4,13 +4,20 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -139,4 +146,33 @@ fun Dot(
             DotTone.Dim -> c.text3
         }
     Box(modifier.size(8.dp).background(color, CircleShape))
+}
+
+/**
+ * Floating glass pill for a day or section label. Fades in and out with [visible];
+ * place it inside a [BoxScope] and align it with the modifier.
+ */
+@Composable
+fun BoxScope.DatePill(
+    text: String,
+    visible: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    val animated = rememberAnimationsEnabled()
+    AnimatedVisibility(
+        visible = visible,
+        modifier = modifier,
+        enter = if (animated) fadeIn() else EnterTransition.None,
+        exit = if (animated) fadeOut() else ExitTransition.None,
+    ) {
+        GlassSurface(shape = RoundedCornerShape(FloveTheme.radii.full)) {
+            Text(
+                text,
+                style = FloveTheme.type.pill,
+                color = FloveTheme.colors.text,
+                maxLines = 1,
+                modifier = Modifier.padding(horizontal = FloveTheme.spacing.s3, vertical = FloveTheme.spacing.s2),
+            )
+        }
+    }
 }
