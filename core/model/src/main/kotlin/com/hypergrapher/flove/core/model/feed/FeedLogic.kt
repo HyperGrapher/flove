@@ -93,6 +93,12 @@ data class FeedItem(
     val needsYou: Boolean,
     /** The question's text for answer and thread rows, when the phone has it. */
     val title: String? = null,
+    /** An appreciation's text, carried in the event payload (review M09 M4). */
+    val body: String? = null,
+    /** An appreciation that was hearted (an `appreciation_hearted` event for the same subject exists). */
+    val hearted: Boolean = false,
+    /** The mood key of a `mood_set` event (`miss_you`), so the row can name it. */
+    val mood: String? = null,
 )
 
 /** Rows the list shows: one event, or consecutive thread messages on one subject collapsed into one row. */
@@ -230,6 +236,26 @@ object NeedsYouRules {
         }
     }
 
+    /** The mood key in a `mood_set` payload. */
+    fun moodOf(item: FeedEvent): String? =
+        runCatching {
+            json
+                .parseToJsonElement(item.payloadJson)
+                .jsonObject["mood"]
+                ?.jsonPrimitive
+                ?.content
+        }.getOrNull()?.takeIf { it.isNotBlank() }
+
+    /** The text of an appreciation event, or null for events from before the text was added. */
+    fun bodyOf(item: FeedEvent): String? =
+        runCatching {
+            json
+                .parseToJsonElement(item.payloadJson)
+                .jsonObject["body"]
+                ?.jsonPrimitive
+                ?.content
+        }.getOrNull()?.takeIf { it.isNotBlank() }
+
     /** The set and question key an answer event points at, or null when the payload does not hold them. */
     fun questionOf(item: FeedEvent): AnsweredQuestion? =
         runCatching {
@@ -251,15 +277,23 @@ object FeedBuilder {
     fun items(
         events: List<FeedEvent>,
         context: FeedContext,
-    ): List<FeedItem> =
-        events.filterNot { it.silent }.map { event ->
+    ): List<FeedItem> {
+        val hearted =
+            events.filter { it.type == FeedTypes.APPRECIATION_HEARTED }.mapNotNullTo(
+                mutableSetOf(),
+            ) { it.subjectId }
+        return events.filterNot { it.silent }.map { event ->
             FeedItem(
                 event = event,
                 unread = NeedsYouRules.unread(event, context),
                 needsYou = NeedsYouRules.needsYou(event, context),
                 title = event.subjectId?.let { context.titles[it] },
+                body = if (event.type == FeedTypes.APPRECIATION_SENT) NeedsYouRules.bodyOf(event) else null,
+                hearted = event.type == FeedTypes.APPRECIATION_SENT && event.subjectId in hearted,
+                mood = if (event.type == FeedTypes.MOOD_SET) NeedsYouRules.moodOf(event) else null,
             )
         }
+    }
 
     /** Newest first in, newest first out. Thread messages collapse only within one day. */
     fun rows(items: List<FeedItem>): List<FeedRow> {

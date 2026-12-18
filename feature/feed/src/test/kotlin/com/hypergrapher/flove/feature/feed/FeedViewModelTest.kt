@@ -172,4 +172,40 @@ class FeedViewModelTest {
             withContext(Dispatchers.Default) { delay(10) }
         }
     }
+
+    // review M09 M4: the text is on the row, and "Heart it" shows Hearted at once and tells the server
+    @Test
+    fun anAppreciationShowsItsTextAndCanBeHearted() =
+        runTest(main.dispatcher) {
+            val appreciation =
+                FeedEvent(
+                    "ap1",
+                    "couple1",
+                    "partner",
+                    FeedTypes.APPRECIATION_SENT,
+                    "appreciation",
+                    "appr1",
+                    today,
+                    """{"body":"You made my day"}""",
+                    false,
+                    Instant.ofEpochSecond(2_000),
+                )
+            val env = env(listOf(appreciation))
+            val vm = vm(env)
+            backgroundScope.launch { vm.state.collect {} }
+            val row =
+                vm.state
+                    .first { it.sections.isNotEmpty() }
+                    .sections
+                    .first()
+                    .rows
+                    .first()
+            assertEquals("You made my day", row.first.body)
+            assertFalse(row.first.hearted)
+            vm.heart("appr1")
+            assertTrue("appr1" in vm.state.first { "appr1" in it.heartedNow }.heartedNow)
+            awaitReal("server told") { env.ritualsSource.hearted.isNotEmpty() }
+            assertEquals(listOf("appr1"), env.ritualsSource.hearted)
+            env.close()
+        }
 }

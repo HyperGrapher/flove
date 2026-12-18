@@ -203,6 +203,13 @@ class FeedRepository
             limit: Int = FeedDataSource.FEED_PAGE_SIZE,
         ): Flow<List<FeedEvent>> = dao.observeRecent(coupleId, limit).map { rows -> rows.map { it.toModel() } }
 
+        /** Hearts an appreciation (the recipient only), then pulls the new `appreciation_hearted` event. */
+        suspend fun heartAppreciation(id: String): Outcome<Boolean> {
+            val result = rituals.heartAppreciation(id)
+            if (result is Outcome.Success) feed.value?.coupleId?.let { refreshLatest(it) }
+            return result
+        }
+
         /**
          * Brings the cache up to date: fetches the newest page and keeps paging backwards until a page contains an
          * event the phone already has (or [MAX_CATCH_UP_PAGES] pages), so a long gap leaves no hole (review M11).

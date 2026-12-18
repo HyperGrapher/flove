@@ -15,6 +15,11 @@
   <string name="feed_paired">You are paired with %1$s</string>
   <string name="feed_action_answer">Answer</string>
   <string name="feed_action_open">Open</string>
+  <string name="feed_action_rate">Rate your day</string>
+  <string name="feed_locked_rating">%1$s’s rating stays hidden until you rate</string>
+  <string name="feed_quote">“%1$s”</string>
+  <string name="feed_heart_it">Heart it</string>
+  <string name="feed_hearted">Hearted</string>
   <string name="feed_partner_fallback">Your partner</string>
   <string name="feed_filters">Filters</string>
   <string name="feed_filter_time">Time</string>
@@ -81,6 +86,8 @@
   <string name="feed_filter_show_results">Show results</string>
   <string name="feed_mood_set">%1$s shared a mood</string>
   <string name="feed_mood_set_mine">You shared a mood</string>
+  <string name="feed_mood_set_named">%1$s shared a mood: %2$s</string>
+  <string name="feed_mood_set_named_mine">You shared a mood: %1$s</string>
   <string name="feed_day_rated">%1$s rated the day</string>
   <string name="feed_day_rated_mine">You rated the day</string>
   <string name="feed_ritual_completed">You both rated today</string>

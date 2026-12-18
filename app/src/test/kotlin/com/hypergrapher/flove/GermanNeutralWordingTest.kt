@@ -23,7 +23,12 @@ class GermanNeutralWordingTest {
             mapOf(
                 "feature/rituals/src/main/res/values-de/strings.xml" to null,
                 "core/notifications/src/main/res/values-de/strings.xml" to
-                    setOf("notif_mood_set_body", "notif_day_rated_body", "notif_appreciation_sent_body", "notif_nudge_sent_body"),
+                    setOf(
+                        "notif_mood_set_body",
+                        "notif_day_rated_body",
+                        "notif_appreciation_sent_body",
+                        "notif_nudge_sent_body",
+                    ),
                 "feature/home/src/main/res/values-de/strings.xml" to
                     setOf(
                         "notif_settings_type_mood_set",

@@ -671,8 +671,11 @@ class FakeRitualsDataSource(
         failWith?.let { throw it }
     }
 
+    val hearted = mutableListOf<String>()
+
     override suspend fun heartAppreciation(id: String): Boolean {
         failWith?.let { throw it }
+        hearted += id
         return true
     }
 

@@ -81,6 +81,29 @@ class FeedLogicTest {
         assertFalse(NeedsYouRules.unread(mine, context()))
     }
 
+    // review M09 M4: the appreciation text and its hearted state; the mood key of a mood event
+    @Test
+    fun appreciationCarriesItsTextAndKnowsWhenItWasHearted() {
+        val sent =
+            event(
+                "a1",
+                FeedTypes.APPRECIATION_SENT,
+                subjectType = "appreciation",
+                subjectId = "ap",
+                payload = """{"body":"Thanks"}""",
+            )
+        val old = event("a0", FeedTypes.APPRECIATION_SENT, subjectType = "appreciation", subjectId = "ap0")
+        val heart =
+            event("h1", FeedTypes.APPRECIATION_HEARTED, actor = me, subjectType = "appreciation", subjectId = "ap")
+        val mood = event("m1", FeedTypes.MOOD_SET, payload = """{"mood":"miss_you"}""")
+        val items = FeedBuilder.items(listOf(sent, old, heart, mood), context()).associateBy { it.event.id }
+        assertEquals("Thanks", items.getValue("a1").body)
+        assertTrue(items.getValue("a1").hearted)
+        assertNull(items.getValue("a0").body)
+        assertFalse(items.getValue("a0").hearted)
+        assertEquals("miss_you", items.getValue("m1").mood)
+    }
+
     @Test
     fun answerPayloadWithoutTheKeysIsNotNeedsYou() {
         val broken = event("e3", FeedTypes.QUESTION_ANSWERED, subjectType = "question", payload = "{}")
