@@ -3,8 +3,8 @@ package com.hypergrapher.flove.feature.rituals
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material3.Text
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -17,8 +17,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewModelScope
 import com.hypergrapher.flove.core.common.FloveError
 import com.hypergrapher.flove.core.common.Outcome
 import com.hypergrapher.flove.core.data.ProfileRepository
@@ -88,13 +88,17 @@ class AppreciationViewModel
 
         private fun resultOf(outcome: Outcome<Unit>): AppreciationResult =
             when (outcome) {
-                is Outcome.Success -> AppreciationResult.Sent
-                is Outcome.Failure ->
+                is Outcome.Success -> {
+                    AppreciationResult.Sent
+                }
+
+                is Outcome.Failure -> {
                     if (outcome.error == FloveError.LimitReached("appreciations")) {
                         AppreciationResult.LimitReached
                     } else {
                         AppreciationResult.Failed
                     }
+                }
             }
 
         private companion object {
@@ -117,16 +121,21 @@ fun AppreciationSheet(
     var text by rememberSaveable { mutableStateOf("") }
     DisposableEffect(Unit) { onDispose { viewModel.reset() } }
     when (state.result) {
-        AppreciationResult.LimitReached -> LimitSheet(onDismiss = onDismiss, onOpenPremium = onOpenPremium)
-        else -> ComposerSheet(
-            state = state,
-            text = text,
-            onText = { text = it },
-            onSend = {
-                viewModel.send(text) { ended -> if (ended == AppreciationResult.Sent) onSent() }
-            },
-            onDismiss = onDismiss,
-        )
+        AppreciationResult.LimitReached -> {
+            LimitSheet(onDismiss = onDismiss, onOpenPremium = onOpenPremium)
+        }
+
+        else -> {
+            ComposerSheet(
+                state = state,
+                text = text,
+                onText = { text = it },
+                onSend = {
+                    viewModel.send(text) { ended -> if (ended == AppreciationResult.Sent) onSent() }
+                },
+                onDismiss = onDismiss,
+            )
+        }
     }
 }
 

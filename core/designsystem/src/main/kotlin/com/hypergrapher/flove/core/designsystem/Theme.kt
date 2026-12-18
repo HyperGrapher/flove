@@ -38,6 +38,7 @@ fun FloveTheme(content: @Composable () -> Unit) {
         LocalWindowClass provides windowClass,
         LocalFloveSpacing provides if (windowClass.compact) FloveSpacing.compact() else FloveSpacing(),
         LocalFloveRadii provides FloveRadii(),
+        LocalFloveSizes provides FloveSizes(),
     ) {
         MaterialTheme(
             colorScheme = scheme,
@@ -76,4 +77,7 @@ object FloveTheme {
     val radii: FloveRadii
         @Composable @ReadOnlyComposable
         get() = LocalFloveRadii.current
+    val sizes: FloveSizes
+        @Composable @ReadOnlyComposable
+        get() = LocalFloveSizes.current
 }

@@ -100,7 +100,12 @@ class HomeViewModel
             }
 
         val state: StateFlow<HomeUiState> =
-            combine(base, questions.observeToday(), rituals.tonight, rituals.nudgesToday) { base, set, tonight, nudges ->
+            combine(
+                base,
+                questions.observeToday(),
+                rituals.tonight,
+                rituals.nudgesToday,
+            ) { base, set, tonight, nudges ->
                 base.copy(
                     today =
                         set?.let {

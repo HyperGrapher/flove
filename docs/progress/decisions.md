@@ -390,4 +390,3 @@ The server withholds the partner's rating until both have rated, so the locked p
 
 ### D-101: Tonight is an entry above Home and Needs-you (M09)
 Tonight opens from the Home card, the hero heart's notifications, and the `flove://open/tonight` link. It is a pushed screen with a back button, not a tab.
-

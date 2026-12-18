@@ -53,11 +53,9 @@ class HomeRitualsScreenshotTest {
     private val partnerMoodOnly =
         TonightState(LocalDate.of(2026, 12, 18), null, false, null, null, null, MoodEntry("tired", moodAt))
 
-    @Test fun rituals_modern_en() =
-        shoot("Home_Rituals", FloveDevice.Modern, FloveLocale.En, home(partnerMoodOnly))
+    @Test fun rituals_modern_en() = shoot("Home_Rituals", FloveDevice.Modern, FloveLocale.En, home(partnerMoodOnly))
 
-    @Test fun rituals_small_de() =
-        shoot("Home_Rituals", FloveDevice.Small, FloveLocale.De, home(partnerMoodOnly))
+    @Test fun rituals_small_de() = shoot("Home_Rituals", FloveDevice.Small, FloveLocale.De, home(partnerMoodOnly))
 
     @Test fun ritualsNothingYet_small_de() =
         shoot(

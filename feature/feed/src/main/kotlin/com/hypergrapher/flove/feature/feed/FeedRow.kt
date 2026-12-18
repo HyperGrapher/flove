@@ -270,12 +270,37 @@ private fun singleText(
             context.getString(R.string.feed_premium_changed)
         }
 
+        else -> {
+            ritualText(context, type, mine, name) ?: context.getString(R.string.feed_generic)
+        }
+    }
+
+/** Rows for the M09 rituals: mood, day rating, appreciations and nudges. Null for every other type. */
+private fun ritualText(
+    context: android.content.Context,
+    type: String,
+    mine: Boolean,
+    name: String,
+): String? =
+    when (type) {
         FeedTypes.MOOD_SET -> {
-            if (mine) context.getString(R.string.feed_mood_set_mine) else context.getString(R.string.feed_mood_set, name)
+            if (mine) {
+                context.getString(
+                    R.string.feed_mood_set_mine,
+                )
+            } else {
+                context.getString(R.string.feed_mood_set, name)
+            }
         }
 
         FeedTypes.DAY_RATED -> {
-            if (mine) context.getString(R.string.feed_day_rated_mine) else context.getString(R.string.feed_day_rated, name)
+            if (mine) {
+                context.getString(
+                    R.string.feed_day_rated_mine,
+                )
+            } else {
+                context.getString(R.string.feed_day_rated, name)
+            }
         }
 
         FeedTypes.RITUAL_COMPLETED -> {
@@ -299,11 +324,17 @@ private fun singleText(
         }
 
         FeedTypes.NUDGE_SENT -> {
-            if (mine) context.getString(R.string.feed_nudge_sent_mine) else context.getString(R.string.feed_nudge_sent, name)
+            if (mine) {
+                context.getString(
+                    R.string.feed_nudge_sent_mine,
+                )
+            } else {
+                context.getString(R.string.feed_nudge_sent, name)
+            }
         }
 
         else -> {
-            context.getString(R.string.feed_generic)
+            null
         }
     }
 

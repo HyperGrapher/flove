@@ -45,8 +45,7 @@ private data class Draft(
 )
 
 /** The mood a stored key names; the keys are the server's (`miss_you`), the enum names are Kotlin's. */
-fun moodOfKey(key: String?): Mood? =
-    key?.let { k -> Mood.entries.firstOrNull { MoodKeys.fromEnumName(it.name) == k } }
+fun moodOfKey(key: String?): Mood? = key?.let { k -> Mood.entries.firstOrNull { MoodKeys.fromEnumName(it.name) == k } }
 
 @HiltViewModel
 class TonightViewModel

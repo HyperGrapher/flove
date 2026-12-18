@@ -1,9 +1,9 @@
 package com.hypergrapher.flove.feature.home
 
 import android.app.Activity
-import android.widget.Toast
 import android.content.Context
 import android.content.ContextWrapper
+import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -22,9 +22,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -87,44 +87,7 @@ fun HomeContent(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(spacing.s3),
         ) {
-            AvatarPair(
-                myInitial = state.myName,
-                partnerInitial = state.partnerName,
-                size = AvatarSize.Xl,
-                myImage = state.myAvatar.toAvatarImage(),
-                partnerImage = state.partnerAvatar.toAvatarImage(),
-            )
-            // the hero heart: one tap buzzes the partner (M09)
-            FloveIconButton(
-                icon = FloveIcons.Heart,
-                contentDescription = stringResource(R.string.home_thinking_action, state.partnerName),
-                onClick = onNudge,
-                filled = true,
-                tint = colors.rose,
-            )
-            Text(
-                stringResource(R.string.home_together_names, state.myName, state.partnerName),
-                style = FloveTheme.type.title,
-                color = colors.text,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth().padding(top = spacing.s3),
-            )
-            state.togetherSince?.let { since ->
-                Text(
-                    stringResource(R.string.home_together_since, since.format(dateFormat)),
-                    style = FloveTheme.type.body,
-                    color = colors.text2,
-                    textAlign = TextAlign.Center,
-                )
-            }
-            state.daysTogether?.let { days ->
-                Text(
-                    pluralStringResource(R.plurals.home_days_together, days.toInt(), days.toInt()),
-                    style = FloveTheme.type.label,
-                    color = colors.roseText,
-                    textAlign = TextAlign.Center,
-                )
-            }
+            HomeHero(state = state, dateFormat = dateFormat, onNudge = onNudge)
             TodayCard(state.today, state.partnerName, onOpenQuestions)
             RitualCards(
                 state = state,
@@ -211,6 +174,63 @@ private fun HomeMenu(
     }
 }
 
+/** The couple's header: both avatars, the hero heart that nudges the partner, names and days together. */
+@Composable
+private fun HomeHero(
+    state: HomeUiState,
+    dateFormat: DateTimeFormatter,
+    onNudge: () -> Unit,
+) {
+    val colors = FloveTheme.colors
+    val spacing = FloveTheme.spacing
+    AvatarPair(
+        myInitial = state.myName,
+        partnerInitial = state.partnerName,
+        size = AvatarSize.Xl,
+        myImage = state.myAvatar.toAvatarImage(),
+        partnerImage = state.partnerAvatar.toAvatarImage(),
+    )
+    // the hero heart: one tap buzzes the partner (M09)
+    FloveIconButton(
+        icon = FloveIcons.Heart,
+        contentDescription = stringResource(R.string.home_thinking_action, state.partnerName),
+        onClick = onNudge,
+        filled = true,
+        tint = colors.rose,
+    )
+    Text(
+        stringResource(R.string.home_together_names, state.myName, state.partnerName),
+        style = FloveTheme.type.title,
+        color = colors.text,
+        textAlign = TextAlign.Center,
+        modifier = Modifier.fillMaxWidth().padding(top = spacing.s3),
+    )
+    state.togetherSince?.let { since ->
+        Text(
+            stringResource(R.string.home_together_since, since.format(dateFormat)),
+            style = FloveTheme.type.body,
+            color = colors.text2,
+            textAlign = TextAlign.Center,
+        )
+    }
+    state.daysTogether?.let { days ->
+        Text(
+            pluralStringResource(R.plurals.home_days_together, days.toInt(), days.toInt()),
+            style = FloveTheme.type.label,
+            color = colors.roseText,
+            textAlign = TextAlign.Center,
+        )
+    }
+}
+
+/** The nudge toast texts, read in composition so the effect never looks up resources itself. */
+private data class NudgeTexts(
+    val sent: String,
+    val tooSoon: String,
+    val limit: String,
+    val failed: String,
+)
+
 @Composable
 fun HomeRoute(
     onOpenQuestions: () -> Unit,
@@ -224,26 +244,34 @@ fun HomeRoute(
     val burst by viewModel.burst.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val haptic = LocalHapticFeedback.current
-    val partnerName by rememberUpdatedState(state.partnerName)
+    val appreciationSentText = stringResource(R.string.home_appreciation_sent, state.partnerName)
+    val nudgeTexts =
+        NudgeTexts(
+            sent = stringResource(R.string.home_nudge_sent, state.partnerName),
+            tooSoon = stringResource(R.string.home_nudge_too_soon),
+            limit = stringResource(R.string.home_nudge_limit),
+            failed = stringResource(R.string.home_nudge_failed),
+        )
+    val currentNudgeTexts by rememberUpdatedState(nudgeTexts)
     LaunchedEffect(viewModel) {
         viewModel.nudgeFeedback.collect { feedback ->
             val text =
                 when (feedback) {
                     NudgeFeedback.Sent -> {
                         haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                        context.getString(R.string.home_nudge_sent, partnerName)
+                        currentNudgeTexts.sent
                     }
 
                     NudgeFeedback.TooSoon -> {
-                        context.getString(R.string.home_nudge_too_soon)
+                        currentNudgeTexts.tooSoon
                     }
 
                     NudgeFeedback.DailyLimit -> {
-                        context.getString(R.string.home_nudge_limit)
+                        currentNudgeTexts.limit
                     }
 
                     NudgeFeedback.Failed -> {
-                        context.getString(R.string.home_nudge_failed)
+                        currentNudgeTexts.failed
                     }
                 }
             Toast.makeText(context, text, Toast.LENGTH_SHORT).show()
@@ -286,7 +314,12 @@ fun HomeRoute(
         onOpenTonight = onOpenTonight,
         onNudge = viewModel::sendNudge,
         onAppreciationSent = {
-            Toast.makeText(context, context.getString(R.string.home_appreciation_sent, partnerName), Toast.LENGTH_SHORT).show()
+            Toast
+                .makeText(
+                    context,
+                    appreciationSentText,
+                    Toast.LENGTH_SHORT,
+                ).show()
         },
     )
 }

@@ -12,16 +12,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import com.hypergrapher.flove.core.designsystem.LocalWindowClass
 import com.hypergrapher.flove.core.designsystem.FloveButton
 import com.hypergrapher.flove.core.designsystem.FloveButtonSize
 import com.hypergrapher.flove.core.designsystem.FloveButtonVariant
 import com.hypergrapher.flove.core.designsystem.FloveCard
 import com.hypergrapher.flove.core.designsystem.FloveCardVariant
-import com.hypergrapher.flove.core.designsystem.FloveIcons
 import com.hypergrapher.flove.core.designsystem.FloveIconButton
+import com.hypergrapher.flove.core.designsystem.FloveIcons
 import com.hypergrapher.flove.core.designsystem.FloveTheme
 import com.hypergrapher.flove.core.designsystem.IconTile
+import com.hypergrapher.flove.core.designsystem.LocalWindowClass
 import com.hypergrapher.flove.core.designsystem.Mood
 import com.hypergrapher.flove.core.model.rituals.MoodEntry
 import com.hypergrapher.flove.core.model.rituals.TonightState
@@ -91,7 +91,11 @@ private fun PartnerMoodCard(
                     )
                 }
             }
-            Text(stringResource(R.string.home_mood_title, partnerName), style = FloveTheme.type.caption, color = c.text3)
+            Text(
+                stringResource(R.string.home_mood_title, partnerName),
+                style = FloveTheme.type.caption,
+                color = c.text3,
+            )
             Text(
                 picked?.let { stringResource(it.label) } ?: stringResource(R.string.home_mood_none),
                 style = FloveTheme.type.heading,
@@ -158,7 +162,10 @@ private fun ThinkingOfYouCard(
     val c = FloveTheme.colors
     FloveCard(modifier = Modifier.fillMaxWidth()) {
         Column(verticalArrangement = Arrangement.spacedBy(spacing.s3)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(spacing.s3)) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(spacing.s3),
+            ) {
                 FloveIconButton(
                     icon = FloveIcons.Heart,
                     contentDescription = stringResource(R.string.home_thinking_action, partnerName),

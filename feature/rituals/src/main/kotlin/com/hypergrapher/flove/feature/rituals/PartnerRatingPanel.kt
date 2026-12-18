@@ -19,8 +19,8 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
 /**
- * The partner's rating (docs/design/04-screens.md, Tonight): blurred and locked until I rate, then revealed. Their value
- * is never drawn while it is locked: on API 30 and below a lock strip stands in for the blurred hearts.
+ * The partner's rating (docs/design/04-screens.md, Tonight): blurred and locked until I rate, then revealed.
+ * Their value is never drawn while it is locked: on API 30 and below a lock strip stands in for the blurred hearts.
  */
 @Composable
 fun PartnerRatingPanel(

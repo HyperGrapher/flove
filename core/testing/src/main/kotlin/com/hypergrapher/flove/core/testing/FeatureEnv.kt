@@ -75,7 +75,17 @@ class FeatureEnv(
     val ritualsSource = FakeRitualsDataSource()
     val rituals = RitualsRepository(ritualsSource, db.ritualsDao(), session, scope)
     val feed =
-        FeedRepository(db.feedEventDao(), db.feedStateDao(), feedSource, questions, rituals, session, couples, clock, scope)
+        FeedRepository(
+            db.feedEventDao(),
+            db.feedStateDao(),
+            feedSource,
+            questions,
+            rituals,
+            session,
+            couples,
+            clock,
+            scope,
+        )
 
     fun close() {
         // Stops the app-scoped flows (feed snapshot). The in-memory database is not closed: ViewModel scopes of the

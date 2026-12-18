@@ -7,8 +7,8 @@ import com.hypergrapher.flove.core.model.rituals.OwnDayRating
 import com.hypergrapher.flove.core.model.rituals.PartnerRating
 import com.hypergrapher.flove.core.model.rituals.TonightState
 import io.github.jan.supabase.postgrest.from
-import io.github.jan.supabase.postgrest.query.Columns
 import io.github.jan.supabase.postgrest.postgrest
+import io.github.jan.supabase.postgrest.query.Columns
 import io.github.jan.supabase.postgrest.rpc
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -65,8 +65,7 @@ class SupabaseRitualsDataSource
         override suspend fun heartAppreciation(id: String): Boolean =
             postgrest.rpc("heart_appreciation", buildJsonObject { put("p_id", id) }).decodeAs<Boolean>()
 
-        override suspend fun sendNudge(): NudgeResult =
-            postgrest.rpc("send_nudge").decodeAs<NudgeResultDto>().toModel()
+        override suspend fun sendNudge(): NudgeResult = postgrest.rpc("send_nudge").decodeAs<NudgeResultDto>().toModel()
 
         override suspend fun nudgesSentToday(
             userId: String,

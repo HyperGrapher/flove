@@ -237,7 +237,6 @@ interface QuestionsDataSource {
     ): List<HistoryDay>
 }
 
-/** Premium entitlement actions (docs/design/07-premium.md 3). The entitlement itself is read from the couple row. */
 /**
  * The evening ritual: Tonight's state, the day rating and mood, appreciations and nudges (docs/design/02-backend.md
  * §4.5). Writes raise `FLOVE:` errors, which the repository maps with [runCatchingFlove].
@@ -281,6 +280,7 @@ interface RitualsDataSource {
     ): List<OwnDayRating>
 }
 
+/** Premium entitlement actions (docs/design/07-premium.md 3). The entitlement itself is read from the couple row. */
 interface PremiumDataSource {
     /** Tester accounts only (`FORBIDDEN` otherwise): switches test premium for my couple; returns the new source. */
     suspend fun setTestPremium(enabled: Boolean): PremiumSource

@@ -25,15 +25,16 @@ class HomeViewModelTest {
             env.coupleSource.snapshot = TEST_COUPLE
             env.profiles.refreshMe()
             env.couples.refresh()
-            val vm = HomeViewModel(
-                env.profiles,
-                env.couples,
-                env.celebration,
-                env.signedUrls,
-                env.questions,
-                env.clock,
-                env.rituals,
-            )
+            val vm =
+                HomeViewModel(
+                    env.profiles,
+                    env.couples,
+                    env.celebration,
+                    env.signedUrls,
+                    env.questions,
+                    env.clock,
+                    env.rituals,
+                )
             val state =
                 vm.state.first {
                     it.myName.isNotEmpty() && it.partnerName.isNotEmpty() &&
@@ -52,15 +53,16 @@ class HomeViewModelTest {
             env.profiles.refreshMe()
             env.couples.refresh()
             env.questionsSource.partnerAnswers("q1", choice = 0)
-            val vm = HomeViewModel(
-                env.profiles,
-                env.couples,
-                env.celebration,
-                env.signedUrls,
-                env.questions,
-                env.clock,
-                env.rituals,
-            )
+            val vm =
+                HomeViewModel(
+                    env.profiles,
+                    env.couples,
+                    env.celebration,
+                    env.signedUrls,
+                    env.questions,
+                    env.clock,
+                    env.rituals,
+                )
             val today = vm.state.first { it.today != null }.today!!
             assertEquals(com.hypergrapher.flove.core.model.TodayCardState.Start, today.state)
             assertEquals(1, today.partnerCount)

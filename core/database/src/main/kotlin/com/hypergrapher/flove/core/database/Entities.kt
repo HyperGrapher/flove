@@ -289,4 +289,3 @@ data class MyDayRatingEntity(
     val line: String?,
     val mood: String?,
 )
-

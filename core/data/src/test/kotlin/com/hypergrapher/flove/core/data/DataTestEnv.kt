@@ -11,11 +11,11 @@ import com.hypergrapher.flove.core.model.SessionState
 import com.hypergrapher.flove.core.testing.FakeAuthDataSource
 import com.hypergrapher.flove.core.testing.FakeCoupleDataSource
 import com.hypergrapher.flove.core.testing.FakeFeedDataSource
-import com.hypergrapher.flove.core.testing.FakeRitualsDataSource
 import com.hypergrapher.flove.core.testing.FakePairingDataSource
 import com.hypergrapher.flove.core.testing.FakeProfileDataSource
 import com.hypergrapher.flove.core.testing.FakeQuestionsDataSource
 import com.hypergrapher.flove.core.testing.FakeRealtimeDataSource
+import com.hypergrapher.flove.core.testing.FakeRitualsDataSource
 import com.hypergrapher.flove.core.testing.FakeStorageDataSource
 import com.hypergrapher.flove.core.testing.FakeUserPreferences
 import com.hypergrapher.flove.core.testing.TestClock
@@ -82,7 +82,17 @@ class DataTestEnv(
     val ritualsSource = FakeRitualsDataSource()
     val rituals = RitualsRepository(ritualsSource, db.ritualsDao(), session, scope)
     val feed =
-        FeedRepository(db.feedEventDao(), db.feedStateDao(), feedSource, questions, rituals, session, couples, clock, scope)
+        FeedRepository(
+            db.feedEventDao(),
+            db.feedStateDao(),
+            feedSource,
+            questions,
+            rituals,
+            session,
+            couples,
+            clock,
+            scope,
+        )
     val dispatcher = SyncDispatcher(emptyMap(), couples, feed)
     val celebration = PairingCelebration()
     val pairing = PairingRepository(session, couples, profiles, pairingSource, realtimeSource, preferences, celebration)

@@ -631,7 +631,7 @@ class FakePushDataSource : PushDataSource {
 
 /** M09: a fake `tonight_state` source. Set [state] and [failWith] to script what the server answers. */
 class FakeRitualsDataSource(
-    var state: TonightState = TonightState(LocalDate.of(2026, 12, 18), null, false, null, null, null, null),
+    var state: TonightState = TonightState(LocalDate.parse("2026-12-18"), null, false, null, null, null, null),
 ) : RitualsDataSource {
     var failWith: Throwable? = null
     var nudgeAnswer: NudgeResult = NudgeResult(sentToday = 1, limit = 20)

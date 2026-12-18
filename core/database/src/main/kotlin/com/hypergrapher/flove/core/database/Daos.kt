@@ -254,4 +254,3 @@ interface RitualsDao {
         before: String,
     )
 }
-

@@ -58,7 +58,16 @@ class TonightScreenshotTest {
             FloveLocale.De,
             TonightUi(
                 partnerName = "Deniz",
-                state = TonightState(day, MyRating(4, "Long walk and good talks", "calm"), false, null, null, null, null),
+                state =
+                    TonightState(
+                        day,
+                        MyRating(4, "Long walk and good talks", "calm"),
+                        false,
+                        null,
+                        null,
+                        null,
+                        null,
+                    ),
                 mood = null,
                 rating = 4,
                 line = "Long walk and good talks",

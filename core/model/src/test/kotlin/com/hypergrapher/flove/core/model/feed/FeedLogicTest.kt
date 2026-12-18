@@ -100,7 +100,12 @@ class FeedLogicTest {
 
     @Test
     fun otherTypesAreNeverNeedsYou() {
-        listOf(FeedTypes.PAIRED, FeedTypes.QUESTIONS_COMPLETED, FeedTypes.MOOD_SET, FeedTypes.NUDGE_SENT).forEach { type ->
+        listOf(
+            FeedTypes.PAIRED,
+            FeedTypes.QUESTIONS_COMPLETED,
+            FeedTypes.MOOD_SET,
+            FeedTypes.NUDGE_SENT,
+        ).forEach { type ->
             assertFalse(type, NeedsYouRules.needsYou(event("x", type), context()))
         }
     }

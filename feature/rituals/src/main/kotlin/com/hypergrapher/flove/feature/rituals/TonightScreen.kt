@@ -25,25 +25,24 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
+import com.hypergrapher.flove.core.designsystem.FloveBrushes
 import com.hypergrapher.flove.core.designsystem.FloveButton
+import com.hypergrapher.flove.core.designsystem.FloveButtonSize
 import com.hypergrapher.flove.core.designsystem.FloveButtonVariant
 import com.hypergrapher.flove.core.designsystem.FloveCard
-import com.hypergrapher.flove.core.designsystem.FloveButtonSize
 import com.hypergrapher.flove.core.designsystem.FloveCardVariant
 import com.hypergrapher.flove.core.designsystem.FloveTextArea
 import com.hypergrapher.flove.core.designsystem.FloveTheme
 import com.hypergrapher.flove.core.designsystem.FloveTopBar
 import com.hypergrapher.flove.core.designsystem.HeartRating
+import com.hypergrapher.flove.core.designsystem.HeartRow
 import com.hypergrapher.flove.core.designsystem.ImagePlaceholder
 import com.hypergrapher.flove.core.designsystem.Mood
-import com.hypergrapher.flove.core.designsystem.HeartRow
 import com.hypergrapher.flove.core.designsystem.MoodGrid
-import com.hypergrapher.flove.core.designsystem.FloveBrushes
 import com.hypergrapher.flove.core.model.nav.TonightKey
 import com.hypergrapher.flove.core.model.rituals.RitualLimits
 
@@ -92,29 +91,7 @@ fun TonightContent(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(spacing.s4),
             ) {
-                Text(
-                    stringResource(R.string.tonight_eyebrow),
-                    style = FloveTheme.type.eyebrow,
-                    color = c.indigo,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.padding(top = spacing.s2),
-                )
-                ImagePlaceholder(
-                    modifier = Modifier.size(MOON_SIZE).clip(CircleShape),
-                    label = stringResource(R.string.tonight_art_label),
-                )
-                Text(
-                    stringResource(R.string.tonight_headline),
-                    style = FloveTheme.type.title,
-                    color = c.text,
-                    textAlign = TextAlign.Center,
-                )
-                Text(
-                    stringResource(R.string.tonight_intro, state.partnerName),
-                    style = FloveTheme.type.small,
-                    color = c.text2,
-                    textAlign = TextAlign.Center,
-                )
+                TonightIntro(partnerName = state.partnerName)
                 MoodStep(state, onSelectMood)
                 RatingStep(state, onSelectRating)
                 LineStep(state, onLine, onStarter)
@@ -255,7 +232,10 @@ private fun StepCard(
     val c = FloveTheme.colors
     FloveCard(modifier = Modifier.fillMaxWidth(), variant = FloveCardVariant.Large) {
         Column(verticalArrangement = Arrangement.spacedBy(spacing.s3)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(spacing.s3)) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(spacing.s3),
+            ) {
                 StepNumber(number, done)
                 Text(title, style = FloveTheme.type.section, color = c.text, modifier = Modifier.weight(1f))
                 trailing?.let { Text(it, style = FloveTheme.type.caption, color = c.text3) }
@@ -273,7 +253,7 @@ private fun StepNumber(
     val c = FloveTheme.colors
     Box(
         Modifier
-            .size(STEP_SIZE)
+            .size(FloveTheme.sizes.stepMark)
             .clip(CircleShape)
             .background(if (done) c.mint else c.violetSoft),
         contentAlignment = Alignment.Center,
@@ -286,10 +266,37 @@ private fun StepNumber(
     }
 }
 
+/** The top of Tonight: the eyebrow, the moon art and the headline with who it is shared with. */
+@Composable
+private fun TonightIntro(partnerName: String) {
+    val spacing = FloveTheme.spacing
+    val c = FloveTheme.colors
+    Text(
+        stringResource(R.string.tonight_eyebrow),
+        style = FloveTheme.type.eyebrow,
+        color = c.indigo,
+        textAlign = TextAlign.Center,
+        modifier = Modifier.padding(top = spacing.s2),
+    )
+    ImagePlaceholder(
+        modifier = Modifier.size(FloveTheme.sizes.art).clip(CircleShape),
+        label = stringResource(R.string.tonight_art_label),
+    )
+    Text(
+        stringResource(R.string.tonight_headline),
+        style = FloveTheme.type.title,
+        color = c.text,
+        textAlign = TextAlign.Center,
+    )
+    Text(
+        stringResource(R.string.tonight_intro, partnerName),
+        style = FloveTheme.type.small,
+        color = c.text2,
+        textAlign = TextAlign.Center,
+    )
+}
+
 /** Entry for the Tonight route; the app adds it to the tab's entries. */
 fun EntryProviderScope<NavKey>.tonightEntry(onBack: () -> Unit) {
     entry<TonightKey> { TonightScreen(onBack = onBack) }
 }
-
-private val MOON_SIZE = 112.dp
-private val STEP_SIZE = 26.dp

@@ -107,4 +107,3 @@ Fix PR against `m08-feed` (decisions D-86 to D-93): H1 to H4, M1 to M8, L1 to L8
 - **Decisions:** D-94 to D-101.
 - **Not verified on device:** the ritual reminder arrives at its time, the partner's blur on Android 12 and up, and nudges on the phone.
 - **Open for Burak:** whether the ritual reminder should default on (D-94).
-
