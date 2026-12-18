@@ -332,3 +332,6 @@ A refreshed FCM token is registered in the application scope, because Firebase s
 
 ### D-82: dev "New questions are here" button and the server device count (review M07 L10, M6)
 `dev_new_day_now()` is tester-only and dev-only (`private.require_tester`, the `environment = dev` setting), and emits the same `new_day` event the daily job emits, at most once per couple day. DevTools shows the device count from `push_tokens` (RLS, own rows) next to the phone's own token row.
+
+### D-83: `tests-only` PR label skips the APK build during a milestone
+A pull request with the label `tests-only` runs the checks (`ciCheck`, screenshot tests) but builds, collects and publishes no APK, and the report says so. This keeps small steps fast. Removing the label on the final push builds the dev APK for the phone test, which the milestone's definition of done still requires. The label is read in `release.yml` (`meta`), passed to `android.yml` as the input `build_apk`, and `labeled`/`unlabeled` events re-run the PR. Source: Burak, on PR #15.

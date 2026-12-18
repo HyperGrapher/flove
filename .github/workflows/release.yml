@@ -5,9 +5,11 @@ name: release
 # Push / merge to master  -> a versioned release v<VERSION file>.<n>, for example v0.1.7.
 # Every build is signed with the same release key (GitHub secrets), so each APK installs over the last one.
 # Until the Android project exists (no ./gradlew), the build jobs are skipped and nothing is published.
+# A pull request with the label `tests-only` runs the checks but builds and publishes no APK. Use it for
+# milestone steps; remove the label on the final push so the APK for the phone test is built.
 on:
   pull_request:
-    types: [opened, synchronize, reopened, closed]
+    types: [opened, synchronize, reopened, closed, labeled, unlabeled]
     branches: [master]
   push:
     branches: [master]
@@ -30,13 +32,22 @@ jobs:
       dev: ${{ steps.m.outputs.dev }}
       publish: ${{ steps.m.outputs.publish }}
       has_android: ${{ steps.m.outputs.has_android }}
+      build_apk: ${{ steps.m.outputs.build_apk }}
     steps:
       - uses: actions/checkout@v4
       - id: m
         env:
           PR: ${{ github.event.pull_request.number }}
           HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          TESTS_ONLY: ${{ contains(github.event.pull_request.labels.*.name, 'tests-only') }}
         run: |
+          # The checks always run. The APK is built and published unless the PR carries the tests-only label.
+          if [ "$GITHUB_EVENT_NAME" = "pull_request" ] && [ "$TESTS_ONLY" = "true" ]; then
+            echo "build_apk=false" >> "$GITHUB_OUTPUT"
+            echo "PR has the tests-only label: running the checks without building an APK."
+          else
+            echo "build_apk=true" >> "$GITHUB_OUTPUT"
+          fi
           if [ -f gradlew ] && [ -f settings.gradle.kts ]; then
             echo "has_android=true" >> "$GITHUB_OUTPUT"
           else
@@ -65,11 +76,12 @@ jobs:
     uses: ./.github/workflows/android.yml
     with:
       version_name: ${{ needs.meta.outputs.version }}
+      build_apk: ${{ needs.meta.outputs.build_apk == 'true' }}
     secrets: inherit
 
   publish:
     needs: [meta, android]
-    if: needs.meta.outputs.publish == 'true' && needs.android.result == 'success'
+    if: needs.meta.outputs.publish == 'true' && needs.meta.outputs.build_apk == 'true' && needs.android.result == 'success'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -139,6 +151,7 @@ jobs:
       SHA: ${{ github.event.pull_request.head.sha }}
       TAG: ${{ needs.meta.outputs.tag }}
       BUILD: ${{ needs.android.result }}
+      BUILD_APK: ${{ needs.meta.outputs.build_apk }}
       PUBLISHED: ${{ needs.publish.result }}
       RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
     steps:
@@ -154,7 +167,11 @@ jobs:
           marker="<!-- flove-ci-report -->"
           {
             echo "$marker"
-            if [ "$BUILD" = "success" ]; then
+            if [ "$BUILD" = "success" ] && [ "$BUILD_APK" = "false" ]; then
+              echo "### ✅ Checks passed for \`${SHA:0:7}\` (tests-only: no APK)"
+              echo
+              echo "The \`tests-only\` label is on this PR, so no APK was built. Remove the label and push to build the dev APK for the phone test."
+            elif [ "$BUILD" = "success" ]; then
               echo "### ✅ Build passed for \`${SHA:0:7}\`"
               if [ "$PUBLISHED" = "success" ]; then
                 echo
