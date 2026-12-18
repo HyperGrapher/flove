@@ -1,5 +1,6 @@
 plugins {
     id("flove.android.feature")
+    id("flove.screenshot")
 }
 
 dependencies {
