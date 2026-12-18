@@ -48,7 +48,7 @@ class MainShellScreenshotTest {
     ) {
         val (name, screen) = tabs[index]
         composeRule.captureScreen("MainShell_$name", device, locale) {
-            MainShell(selectedIndex = index, onTabSelected = {}) { screen() }
+            MainShell(selectedIndex = index, onTabSelected = {}, feedBadgeCount = 0) { screen() }
         }
     }
 

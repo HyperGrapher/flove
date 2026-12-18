@@ -15,6 +15,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavKey
@@ -35,6 +36,7 @@ import com.hypergrapher.flove.core.notifications.VisibleScreens
 import com.hypergrapher.flove.core.ui.DevToolsEntry
 import com.hypergrapher.flove.feature.auth.AuthFlow
 import com.hypergrapher.flove.feature.explore.exploreEntry
+import com.hypergrapher.flove.feature.feed.FeedBadgeViewModel
 import com.hypergrapher.flove.feature.feed.feedEntry
 import com.hypergrapher.flove.feature.home.homeEntry
 import com.hypergrapher.flove.feature.home.notificationSettingsEntry
@@ -146,7 +148,8 @@ internal fun MainTabs(
     LaunchedEffect(top) { visibleScreens.show(top.toOpenTarget()) }
     DisposableEffect(Unit) { onDispose { visibleScreens.show(null) } }
 
-    MainShell(selectedIndex = navigator.selectedIndex, onTabSelected = navigator::select) {
+    val feedBadge by hiltViewModel<FeedBadgeViewModel>().needsYouCount.collectAsStateWithLifecycle()
+    MainShell(selectedIndex = navigator.selectedIndex, onTabSelected = navigator::select, feedBadgeCount = feedBadge) {
         NavDisplay(
             backStack = navigator.displayStack,
             onBack = { navigator.back() },

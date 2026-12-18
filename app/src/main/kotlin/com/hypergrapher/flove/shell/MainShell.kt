@@ -21,6 +21,7 @@ import com.hypergrapher.flove.core.designsystem.FloveTheme
 fun MainShell(
     selectedIndex: Int,
     onTabSelected: (Int) -> Unit,
+    feedBadgeCount: Int,
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
@@ -28,7 +29,7 @@ fun MainShell(
         listOf(
             FloveTabItem(FloveIcons.House, stringResource(R.string.tab_home)),
             FloveTabItem(FloveIcons.Compass, stringResource(R.string.tab_explore)),
-            FloveTabItem(FloveIcons.Activity, stringResource(R.string.tab_feed)),
+            FloveTabItem(FloveIcons.Activity, stringResource(R.string.tab_feed), badgeCount = feedBadgeCount),
             FloveTabItem(FloveIcons.Images, stringResource(R.string.tab_memories)),
             FloveTabItem(FloveIcons.HeartHandshake, stringResource(R.string.tab_us)),
         )
