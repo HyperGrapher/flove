@@ -15,7 +15,7 @@ Status values: `not started`, `in progress`, `in review` (PR ready, waiting for 
 | M05 | Daily questions | done | [#8](https://github.com/HyperGrapher/flove/pull/8) | Branch `m05-daily-questions` |
 | M06 | Question bank and premium foundation | done | [#9](https://github.com/HyperGrapher/flove/pull/9) | Branch `m06-content-premium`. 625 questions (414 free, 211 premium) in YAML, `build_content.py` and tests, `set_test_premium`, `question_history`, premium UI, DevTools. Decisions D-57 to D-64. |
 | M07 | Push notifications | in review | [#12](https://github.com/HyperGrapher/flove/pull/12) | Branch `m07-push`. Backend (outbox, `send-push`, cron, pgTAP and Deno tests), data layer, `core:notifications` (FCM service, token registrar, channels, deep links), Home pre-prompt, notification settings, DevTools push rows. Decisions D-77 to D-79. Sandbox Maven Central mirror: see D-79 and the note under M07. |
-| M08 | Partner feed | not started | | |
+| M08 | Partner feed | in review | [#15](https://github.com/HyperGrapher/flove/pull/15) | Branch `m08-feed`. Feed screen with chips, Needs-you rules, filter sheet with saved filters, date pill, New activity pill, tab badge, row navigation, read marks (Room + `mark_feed_read` RPCs), Test partner `respond_pending`. Decisions D-83 to D-85. Paging with RemoteMediator and server read sync are in the follow-up PR (D-85). |
 | M09 | Tonight ritual, appreciations, nudges | not started | | |
 | M10 | Streak and Us tab | not started | | |
 | M11 | Memories | not started | | |
@@ -89,3 +89,9 @@ Fix PR: `fix-review-2026-12-17` (decisions D-65 to D-76). Not changed in that PR
 - **L26:** infinite transitions with animations off. M08.
 - **L34, L35:** release APK settings and R8 keep rules / HTTP engine; check a minified build before M22.
 - **L36:** `hiltViewModel` deprecation (`hilt-navigation-compose`). Own PR.
+
+### M08
+- **Done:** feed screen and chips, Needs-you rules (`NeedsYouRules`, unit tests), couple-day grouping and thread collapse, filter sheet with type multi-select and time range, filters saved per user, date pill (design system, in the gallery), New activity pill, Feed tab badge, row navigation through `openTarget`, read marks on this phone and `mark_feed_read` / `mark_all_feed_read` (pgTAP `085_feed`), Test partner `respond_pending` (pgTAP `086_dev_respond_pending`, CI only), feed screenshots.
+- **Left out, in the follow-up PR (D-85):** Paging 3 with RemoteMediator, server read state pulled back to other phones, feed ViewModel tests (the `runTest` setup hung and was replaced with filter-store tests).
+- **Known:** the onboarding date-picker screenshot was removed because its golden changes daily (the picker marks the system's today).
+- **CI:** `tests-only` label on PR #15 while the milestone is in progress (D-83). Remove it on the final push to build the dev APK.
