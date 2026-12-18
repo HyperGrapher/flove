@@ -59,6 +59,9 @@ abstract class DataSourceBindingsModule {
     abstract fun questions(impl: SupabaseQuestionsDataSource): QuestionsDataSource
 
     @dagger.Binds
+    abstract fun rituals(impl: SupabaseRitualsDataSource): RitualsDataSource
+
+    @dagger.Binds
     abstract fun premium(impl: SupabasePremiumDataSource): PremiumDataSource
 
     @dagger.Binds

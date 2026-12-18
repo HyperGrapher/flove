@@ -59,6 +59,18 @@ val MIGRATION_5_6 =
         }
     }
 
+/** M09: my day ratings, for "Needs you" on the partner's rating. */
+val MIGRATION_6_7 =
+    object : androidx.room.migration.Migration(6, 7) {
+        override fun migrate(connection: androidx.sqlite.SQLiteConnection) {
+            connection.execSQL(
+                "CREATE TABLE IF NOT EXISTS `my_day_ratings` " +
+                    "(`userId` TEXT NOT NULL, `day` TEXT NOT NULL, `rating` INTEGER NOT NULL, " +
+                    "`line` TEXT, `mood` TEXT, PRIMARY KEY(`userId`, `day`))",
+            )
+        }
+    }
+
 /** M08: the partner feed's read marks. */
 val MIGRATION_4_5 =
     object : androidx.room.migration.Migration(4, 5) {
@@ -95,8 +107,9 @@ val MIGRATION_3_4 =
         AnswerEntity::class,
         ThreadMessageEntity::class,
         FeedReadEntity::class,
+        MyDayRatingEntity::class,
     ],
-    version = 6,
+    version = 7,
     exportSchema = true,
 )
 abstract class FloveDatabase : RoomDatabase() {
@@ -110,6 +123,8 @@ abstract class FloveDatabase : RoomDatabase() {
 
     abstract fun questionsDao(): QuestionsDao
 
+    abstract fun ritualsDao(): RitualsDao
+
     /** Deletes every row (sign-out). `clearAllTables` must not run on the main thread. */
     suspend fun wipe() = withContext(Dispatchers.IO) { clearAllTables() }
 
@@ -117,7 +132,8 @@ abstract class FloveDatabase : RoomDatabase() {
         const val NAME = "flove.db"
 
         /** Add each new migration here, in order. */
-        val MIGRATIONS = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6)
+        val MIGRATIONS =
+            arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7)
     }
 }
 

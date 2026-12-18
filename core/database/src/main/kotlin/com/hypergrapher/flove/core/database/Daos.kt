@@ -238,3 +238,23 @@ interface QuestionsDao {
  * changes; this is the second line of defence.
  */
 fun List<CoupleEntity>.currentFor(me: String): CoupleEntity? = firstOrNull { it.partnerId != me }
+
+/** M09: my day ratings on this phone. Rows are replaced as a set per refresh, and old days are pruned. */
+@Dao
+interface RitualsDao {
+    @Query("SELECT * FROM my_day_ratings WHERE userId = :userId AND day >= :from ORDER BY day DESC")
+    fun observeSince(
+        userId: String,
+        from: String,
+    ): Flow<List<MyDayRatingEntity>>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsert(rows: List<MyDayRatingEntity>)
+
+    @Query("DELETE FROM my_day_ratings WHERE userId = :userId AND day < :before")
+    suspend fun pruneBefore(
+        userId: String,
+        before: String,
+    )
+}
+

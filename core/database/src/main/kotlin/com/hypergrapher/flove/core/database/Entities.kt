@@ -275,3 +275,18 @@ data class FeedReadEntity(
     /** False until the server has been told (review M08 M6); unsent marks are retried with the next call. */
     @ColumnInfo(defaultValue = "0") val synced: Boolean = false,
 )
+
+/**
+ * M09: my own day ratings for the last days, so "Needs you" for the partner's rating knows which days I rated on this
+ * phone. Kept per signed-in user; the repository refreshes today and yesterday from the server.
+ */
+@Entity(tableName = "my_day_ratings", primaryKeys = ["userId", "day"])
+data class MyDayRatingEntity(
+    val userId: String,
+    /** The couple day as `yyyy-MM-dd`. */
+    val day: String,
+    val rating: Int,
+    val line: String?,
+    val mood: String?,
+)
+

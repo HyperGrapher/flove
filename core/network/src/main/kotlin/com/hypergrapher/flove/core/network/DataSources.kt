@@ -16,6 +16,9 @@ import com.hypergrapher.flove.core.model.Profile
 import com.hypergrapher.flove.core.model.ProfilePatch
 import com.hypergrapher.flove.core.model.SessionState
 import com.hypergrapher.flove.core.model.ThreadMessage
+import com.hypergrapher.flove.core.model.rituals.NudgeResult
+import com.hypergrapher.flove.core.model.rituals.OwnDayRating
+import com.hypergrapher.flove.core.model.rituals.TonightState
 import kotlinx.coroutines.flow.Flow
 import java.time.Instant
 import java.time.LocalDate
@@ -235,6 +238,43 @@ interface QuestionsDataSource {
 }
 
 /** Premium entitlement actions (docs/design/07-premium.md 3). The entitlement itself is read from the couple row. */
+/**
+ * The evening ritual: Tonight's state, the day rating and mood, appreciations and nudges (docs/design/02-backend.md
+ * §4.5). Writes raise `FLOVE:` errors, which the repository maps with [runCatchingFlove].
+ */
+interface RitualsDataSource {
+    /** `tonight_state`: today's couple day with the reveal rule applied. */
+    suspend fun tonight(): TonightState
+
+    /** `rate_day`: one rating per user per day (locked once the partner rated). Returns the new state. */
+    suspend fun rateDay(
+        rating: Int,
+        line: String?,
+        mood: String?,
+    ): TonightState
+
+    /** `set_mood`: a mood on its own, with an optional note. */
+    suspend fun setMood(
+        mood: String,
+        note: String?,
+    )
+
+    /** `send_appreciation`: free accounts get five per couple day (`LIMIT_REACHED:appreciations`). */
+    suspend fun sendAppreciation(body: String)
+
+    /** `heart_appreciation`: only the recipient can heart it. Returns false when it was already hearted. */
+    suspend fun heartAppreciation(id: String): Boolean
+
+    /** `send_nudge`: refused as `LIMIT_REACHED:nudge_pace` or `LIMIT_REACHED:nudges`. */
+    suspend fun sendNudge(): NudgeResult
+
+    /** My own ratings on or after [from] (RLS: my rows only), so "Needs you" knows what I have rated. */
+    suspend fun myRatings(
+        userId: String,
+        from: LocalDate,
+    ): List<OwnDayRating>
+}
+
 interface PremiumDataSource {
     /** Tester accounts only (`FORBIDDEN` otherwise): switches test premium for my couple; returns the new source. */
     suspend fun setTestPremium(enabled: Boolean): PremiumSource
