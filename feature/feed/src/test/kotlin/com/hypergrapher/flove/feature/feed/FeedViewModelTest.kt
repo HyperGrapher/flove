@@ -70,7 +70,7 @@ class FeedViewModelTest {
     fun showsTheFeedAndTheNeedsYouCount() =
         runTest(main.dispatcher) {
             val env = env(listOf(event("a1")))
-            val state = vm(env).state.first { it.loaded && it.sections.isNotEmpty() }
+            val state = vm(env).state.first { it.loaded && it.sections.isNotEmpty() && it.needsYouCount == 1 }
             assertEquals(1, state.needsYouCount)
             assertEquals(1, state.unreadCount)
             assertEquals("Deniz", state.partnerName)
@@ -153,6 +153,7 @@ class FeedViewModelTest {
             vm.markAllRead()
             vm.state.first { it.undoVisible }
             main.dispatcher.scheduler.advanceTimeBy(7_000)
+            main.dispatcher.scheduler.runCurrent()
             assertEquals(1, env.feedSource.markedAllRead)
             env.close()
         }

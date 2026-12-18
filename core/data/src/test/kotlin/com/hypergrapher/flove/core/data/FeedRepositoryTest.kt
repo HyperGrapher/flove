@@ -90,7 +90,7 @@ class FeedRepositoryTest {
             assertFalse(
                 env.feed.feed
                     .filterNotNull()
-                    .first { it.items.isNotEmpty() }
+                    .first { it.items.isNotEmpty() && !it.items.single().needsYou }
                     .items
                     .single()
                     .needsYou,

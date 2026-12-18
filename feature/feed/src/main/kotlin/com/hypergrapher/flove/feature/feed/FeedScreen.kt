@@ -34,6 +34,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -442,7 +443,7 @@ private fun dayLabels(
     day: LocalDate,
     today: LocalDate,
 ): Pair<String, String?> {
-    val locale = LocalContext.current.resources.configuration.locales[0] ?: Locale.getDefault()
+    val locale = LocalConfiguration.current.locales[0] ?: Locale.getDefault()
     val today0 = stringResource(R.string.feed_day_today)
     val yesterday0 = stringResource(R.string.feed_day_yesterday)
     return remember(day, today, locale, today0, yesterday0) {

@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -316,7 +317,7 @@ fun SelectTile(
     val shape = RoundedCornerShape(FloveTheme.radii.lg)
     Row(
         modifier
-            .height(50.dp)
+            .heightIn(min = 50.dp)
             .background(if (selected) c.violetSoft else c.fillFaint, shape)
             .border(1.dp, if (selected) c.violet else c.line, shape)
             .toggleable(value = selected, role = Role.Checkbox, onValueChange = { onClick() })
@@ -327,11 +328,17 @@ fun SelectTile(
         IconTile(icon, tint = tint, compact = true)
         Text(
             label,
-            style = FloveTheme.type.small.copy(fontWeight = FontWeight.SemiBold),
+            // two lines with hyphenation: "Stimmungen" must not be cut on a 360 dp German screen
+            style =
+                FloveTheme.type.small.copy(
+                    fontWeight = FontWeight.SemiBold,
+                    hyphens = androidx.compose.ui.text.style.Hyphens.Auto,
+                    lineBreak = androidx.compose.ui.text.style.LineBreak.Paragraph,
+                ),
             color = if (selected) c.text else c.text2,
-            maxLines = 1,
+            maxLines = 2,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f),
+            modifier = Modifier.weight(1f).padding(vertical = FloveTheme.spacing.s2),
         )
         FloveCheckbox(selected)
     }
