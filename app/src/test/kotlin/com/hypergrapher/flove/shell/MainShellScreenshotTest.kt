@@ -27,7 +27,7 @@ class MainShellScreenshotTest {
 
     private val tabs: List<Pair<String, @androidx.compose.runtime.Composable () -> Unit>> =
         listOf(
-            "home" to { HomeContent(homeSample) },
+            "home" to { HomeContent(homeSample, animate = false) },
             "explore" to { ExploreScreen() },
             "feed" to { FeedContent(FeedUiState(loaded = true, today = java.time.LocalDate.of(2026, 12, 17))) },
             "memories" to { MemoriesScreen() },

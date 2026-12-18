@@ -310,8 +310,11 @@ fun FloveBottomSheet(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val c = FloveTheme.colors
+    // Fully expanded as far as the content needs, so a send button is never hidden below a half-height sheet
+    // (review M09 M6, S7 Edge).
     ModalBottomSheet(
         onDismissRequest = onDismiss,
+        sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true),
         containerColor = c.surface,
         scrimColor = c.scrim,
         shape = RoundedCornerShape(topStart = FloveTheme.radii.x2l, topEnd = FloveTheme.radii.x2l),

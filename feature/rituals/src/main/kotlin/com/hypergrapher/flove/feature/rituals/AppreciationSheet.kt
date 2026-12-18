@@ -120,21 +120,33 @@ fun AppreciationSheet(
     val state by viewModel.state.collectAsStateWithLifecycle()
     var text by rememberSaveable { mutableStateOf("") }
     DisposableEffect(Unit) { onDispose { viewModel.reset() } }
+    AppreciationSheetContent(
+        state = state,
+        text = text,
+        onText = { text = it },
+        onSend = { viewModel.send(text) { ended -> if (ended == AppreciationResult.Sent) onSent() } },
+        onDismiss = onDismiss,
+        onOpenPremium = onOpenPremium,
+    )
+}
+
+/** The sheet without its view model, for screenshot tests (review M09 M6): the composer, or the limit sheet. */
+@Composable
+fun AppreciationSheetContent(
+    state: AppreciationUi,
+    text: String,
+    onText: (String) -> Unit,
+    onSend: () -> Unit,
+    onDismiss: () -> Unit,
+    onOpenPremium: () -> Unit,
+) {
     when (state.result) {
         AppreciationResult.LimitReached -> {
             LimitSheet(onDismiss = onDismiss, onOpenPremium = onOpenPremium)
         }
 
         else -> {
-            ComposerSheet(
-                state = state,
-                text = text,
-                onText = { text = it },
-                onSend = {
-                    viewModel.send(text) { ended -> if (ended == AppreciationResult.Sent) onSent() }
-                },
-                onDismiss = onDismiss,
-            )
+            ComposerSheet(state = state, text = text, onText = onText, onSend = onSend, onDismiss = onDismiss)
         }
     }
 }

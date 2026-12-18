@@ -66,6 +66,7 @@ class NotificationScreenshotTest {
                         today = TodayCardUi(TodayCardState.Start, 0, 0, 4),
                     ),
                     showNotificationPrompt = true,
+                    animate = false,
                 )
             }
         }
@@ -80,6 +81,7 @@ class NotificationScreenshotTest {
                         today = TodayCardUi(TodayCardState.Start, 0, 0, 4),
                     ),
                     showNotificationPrompt = true,
+                    animate = false,
                 )
             }
         }

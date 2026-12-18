@@ -47,7 +47,7 @@ class HomeRitualsScreenshotTest {
         locale: FloveLocale,
         state: HomeUiState,
     ) = rule.captureScreen(name, device, locale) {
-        Box(Modifier.fillMaxSize().background(FloveTheme.colors.bg)) { HomeContent(state) }
+        Box(Modifier.fillMaxSize().background(FloveTheme.colors.bg)) { HomeContent(state, animate = false) }
     }
 
     private val partnerMoodOnly =

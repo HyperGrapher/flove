@@ -12,12 +12,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import com.hypergrapher.flove.core.designsystem.BigLoveButton
 import com.hypergrapher.flove.core.designsystem.FloveButton
 import com.hypergrapher.flove.core.designsystem.FloveButtonSize
 import com.hypergrapher.flove.core.designsystem.FloveButtonVariant
 import com.hypergrapher.flove.core.designsystem.FloveCard
 import com.hypergrapher.flove.core.designsystem.FloveCardVariant
-import com.hypergrapher.flove.core.designsystem.FloveIconButton
 import com.hypergrapher.flove.core.designsystem.FloveIcons
 import com.hypergrapher.flove.core.designsystem.FloveTheme
 import com.hypergrapher.flove.core.designsystem.IconTile
@@ -39,6 +39,7 @@ fun RitualCards(
     onNudge: () -> Unit,
     onAppreciate: () -> Unit,
     modifier: Modifier = Modifier,
+    animate: Boolean = true,
 ) {
     val spacing = FloveTheme.spacing
     val compact = LocalWindowClass.current.compact
@@ -59,6 +60,7 @@ fun RitualCards(
             nudgesToday = state.nudgesToday,
             onNudge = onNudge,
             onAppreciate = onAppreciate,
+            animate = animate,
         )
     }
 }
@@ -76,7 +78,18 @@ private fun PartnerMoodCard(
     FloveCard(modifier = modifier, variant = FloveCardVariant.Default) {
         Column(verticalArrangement = Arrangement.spacedBy(spacing.s2)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                IconTile(icon = picked?.icon ?: FloveIcons.Heart, compact = true)
+                IconTile(
+                    icon = picked?.icon ?: FloveIcons.Heart,
+                    tint =
+                        if (picked !=
+                            null
+                        ) {
+                            c.amber
+                        } else {
+                            c.violet2
+                        },
+                    compact = true,
+                )
                 Spacer(Modifier.weight(1f))
                 mood?.let {
                     Text(
@@ -122,9 +135,9 @@ private fun TonightCard(
     val spacing = FloveTheme.spacing
     val c = FloveTheme.colors
     val status = tonight?.status ?: TonightStatus.NotRated
-    FloveCard(modifier = modifier, variant = FloveCardVariant.Violet, onClick = onOpen) {
+    FloveCard(modifier = modifier, variant = FloveCardVariant.Indigo, onClick = onOpen) {
         Column(verticalArrangement = Arrangement.spacedBy(spacing.s2)) {
-            IconTile(icon = FloveIcons.Moon, compact = true)
+            IconTile(icon = FloveIcons.Moon, tint = c.indigo, compact = true)
             Text(stringResource(R.string.home_tonight_title), style = FloveTheme.type.caption, color = c.text3)
             Text(stringResource(headlineOf(status)), style = FloveTheme.type.heading, color = c.text)
             Text(detailOf(status, partnerName), style = FloveTheme.type.caption, color = c.text2)
@@ -157,6 +170,7 @@ private fun ThinkingOfYouCard(
     nudgesToday: Int,
     onNudge: () -> Unit,
     onAppreciate: () -> Unit,
+    animate: Boolean,
 ) {
     val spacing = FloveTheme.spacing
     val c = FloveTheme.colors
@@ -166,12 +180,10 @@ private fun ThinkingOfYouCard(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(spacing.s3),
             ) {
-                FloveIconButton(
-                    icon = FloveIcons.Heart,
+                BigLoveButton(
                     contentDescription = stringResource(R.string.home_thinking_action, partnerName),
                     onClick = onNudge,
-                    filled = true,
-                    tint = c.rose,
+                    pulse = animate,
                 )
                 Column(Modifier.weight(1f)) {
                     Text(stringResource(R.string.home_thinking_title), style = FloveTheme.type.label, color = c.text)

@@ -236,7 +236,7 @@ class DetailInShellScreenshotTest {
                 daysTogether = 412,
             )
         rule.captureScreen("DetailRoot_Home", FloveDevice.Small, FloveLocale.De, scrollToEnd = true) {
-            MainShell(0, {}, 0, showTabBar = navigator.showsTabBar) { HomeContent(home) }
+            MainShell(0, {}, 0, showTabBar = navigator.showsTabBar) { HomeContent(home, animate = false) }
         }
         rule.assertLastContentClearOfTabBar()
     }

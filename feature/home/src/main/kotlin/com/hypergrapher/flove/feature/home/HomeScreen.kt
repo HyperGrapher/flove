@@ -3,12 +3,12 @@ package com.hypergrapher.flove.feature.home
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
-import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -24,34 +24,44 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
-import com.hypergrapher.flove.core.designsystem.AvatarPair
+import com.hypergrapher.flove.core.designsystem.Avatar
 import com.hypergrapher.flove.core.designsystem.AvatarSize
+import com.hypergrapher.flove.core.designsystem.AvatarTone
 import com.hypergrapher.flove.core.designsystem.FloveIconButton
 import com.hypergrapher.flove.core.designsystem.FloveIcons
 import com.hypergrapher.flove.core.designsystem.FloveTabBarDefaults
 import com.hypergrapher.flove.core.designsystem.FloveTheme
+import com.hypergrapher.flove.core.designsystem.FloveToastHost
 import com.hypergrapher.flove.core.designsystem.HeartBurst
+import com.hypergrapher.flove.core.designsystem.HeroHeart
+import com.hypergrapher.flove.core.designsystem.rememberFloveToastState
 import com.hypergrapher.flove.core.designsystem.toAvatarImage
 import com.hypergrapher.flove.core.model.nav.HomeKey
 import com.hypergrapher.flove.core.notifications.NotificationPermissions
 import com.hypergrapher.flove.feature.rituals.AppreciationSheet
+import kotlinx.coroutines.launch
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 
@@ -70,30 +80,39 @@ fun HomeContent(
     onOpenNotifications: () -> Unit = {},
     onOpenTonight: () -> Unit = {},
     onNudge: () -> Unit = {},
-    onAppreciationSent: () -> Unit = {},
+    onAppreciate: () -> Unit = {},
+    /** False in screenshot tests: the hearts stand still. */
+    animate: Boolean = true,
 ) {
     val spacing = FloveTheme.spacing
     val colors = FloveTheme.colors
     val dateFormat = remember { DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG) }
-    var appreciating by rememberSaveable { mutableStateOf(false) }
+    val scroll = rememberScrollState()
     Box(modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
         Column(
             Modifier
                 .fillMaxSize()
                 .statusBarsPadding()
-                .verticalScroll(rememberScrollState())
+                .verticalScroll(scroll)
                 .padding(horizontal = spacing.screen)
                 .padding(top = spacing.s8, bottom = FloveTabBarDefaults.contentBottomPadding),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(spacing.s3),
         ) {
-            HomeHero(state = state, dateFormat = dateFormat, onNudge = onNudge)
+            HomeHero(
+                state = state,
+                dateFormat = dateFormat,
+                onNudge = onNudge,
+                pulse =
+                    animate && scroll.value < PULSE_SCROLL_LIMIT,
+            )
             TodayCard(state.today, state.partnerName, onOpenQuestions)
             RitualCards(
                 state = state,
                 onOpenTonight = onOpenTonight,
                 onNudge = onNudge,
-                onAppreciate = { appreciating = true },
+                onAppreciate = onAppreciate,
+                animate = animate,
             )
             if (showNotificationPrompt) {
                 NotificationPromptCard(
@@ -109,16 +128,6 @@ fun HomeContent(
                 color = colors.text3,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.padding(top = spacing.s6),
-            )
-        }
-        if (appreciating) {
-            AppreciationSheet(
-                onDismiss = { appreciating = false },
-                onSent = {
-                    appreciating = false
-                    onAppreciationSent()
-                },
-                onOpenPremium = onOpenPremium,
             )
         }
         HomeMenu(onOpenPremium, onOpenNotifications, Modifier.align(Alignment.TopEnd).statusBarsPadding())
@@ -180,24 +189,44 @@ private fun HomeHero(
     state: HomeUiState,
     dateFormat: DateTimeFormatter,
     onNudge: () -> Unit,
+    pulse: Boolean,
 ) {
     val colors = FloveTheme.colors
     val spacing = FloveTheme.spacing
-    AvatarPair(
-        myInitial = state.myName,
-        partnerInitial = state.partnerName,
-        size = AvatarSize.Xl,
-        myImage = state.myAvatar.toAvatarImage(),
-        partnerImage = state.partnerAvatar.toAvatarImage(),
-    )
-    // the hero heart: one tap buzzes the partner (M09)
-    FloveIconButton(
-        icon = FloveIcons.Heart,
-        contentDescription = stringResource(R.string.home_thinking_action, state.partnerName),
-        onClick = onNudge,
-        filled = true,
-        tint = colors.rose,
-    )
+    // the hero heart sits between the avatars, joined by a line; one tap buzzes the partner (M09, review M7)
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .padding(top = spacing.s4)
+            .drawBehind {
+                val inset = AvatarSize.Xl.size.toPx() / 2
+                val y = size.height / 2
+                drawLine(
+                    brush =
+                        Brush.horizontalGradient(
+                            listOf(colors.indigo.copy(alpha = 0.8f), colors.rose.copy(alpha = 0.8f)),
+                        ),
+                    start = Offset(inset, y),
+                    end = Offset(size.width - inset, y),
+                    strokeWidth = 2.dp.toPx(),
+                )
+            },
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Avatar(state.myName, size = AvatarSize.Xl, tone = AvatarTone.Me, image = state.myAvatar.toAvatarImage())
+        HeroHeart(
+            contentDescription = stringResource(R.string.home_thinking_action, state.partnerName),
+            onClick = onNudge,
+            pulse = pulse,
+        )
+        Avatar(
+            state.partnerName,
+            size = AvatarSize.Xl,
+            tone = AvatarTone.Partner,
+            image = state.partnerAvatar.toAvatarImage(),
+        )
+    }
     Text(
         stringResource(R.string.home_together_names, state.myName, state.partnerName),
         style = FloveTheme.type.title,
@@ -224,6 +253,8 @@ private fun HomeHero(
 }
 
 /** The nudge toast texts, read in composition so the effect never looks up resources itself. */
+private const val PULSE_SCROLL_LIMIT = 500
+
 private data class NudgeTexts(
     val sent: String,
     val tooSoon: String,
@@ -243,6 +274,9 @@ fun HomeRoute(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val burst by viewModel.burst.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val toast = rememberFloveToastState()
+    val scope = rememberCoroutineScope()
+    var appreciating by rememberSaveable { mutableStateOf(false) }
     val haptic = LocalHapticFeedback.current
     LifecycleEventEffect(Lifecycle.Event.ON_START) { viewModel.onStart() }
     val appreciationSentText = stringResource(R.string.home_appreciation_sent, state.partnerName)
@@ -275,7 +309,7 @@ fun HomeRoute(
                         currentNudgeTexts.failed
                     }
                 }
-            Toast.makeText(context, text, Toast.LENGTH_SHORT).show()
+            toast.show(text)
         }
     }
     var allowed by remember { mutableStateOf(NotificationPermissions.allowed(context)) }
@@ -294,35 +328,41 @@ fun HomeRoute(
                 deniedForGood = true
             }
         }
-    HomeContent(
-        state,
-        modifier,
-        burstTrigger = burst,
-        onOpenQuestions = onOpenQuestions,
-        onOpenPremium = onOpenPremium,
-        showNotificationPrompt =
-            NotificationPermissions.needsRuntimeRequest && !allowed && !dismissed && state.partnerName.isNotBlank(),
-        notificationDeniedForGood = deniedForGood,
-        onAllowNotifications = {
-            if (deniedForGood) {
-                context.startActivity(NotificationPermissions.settingsIntent(context))
-            } else {
-                askPermission.launch(NotificationPermissions.RUNTIME_PERMISSION)
-            }
-        },
-        onLaterNotifications = { dismissed = true },
-        onOpenNotifications = onOpenNotifications,
-        onOpenTonight = onOpenTonight,
-        onNudge = viewModel::sendNudge,
-        onAppreciationSent = {
-            Toast
-                .makeText(
-                    context,
-                    appreciationSentText,
-                    Toast.LENGTH_SHORT,
-                ).show()
-        },
-    )
+    Box(modifier.fillMaxSize()) {
+        HomeContent(
+            state,
+            Modifier,
+            burstTrigger = burst,
+            onOpenQuestions = onOpenQuestions,
+            onOpenPremium = onOpenPremium,
+            showNotificationPrompt =
+                NotificationPermissions.needsRuntimeRequest && !allowed && !dismissed && state.partnerName.isNotBlank(),
+            notificationDeniedForGood = deniedForGood,
+            onAllowNotifications = {
+                if (deniedForGood) {
+                    context.startActivity(NotificationPermissions.settingsIntent(context))
+                } else {
+                    askPermission.launch(NotificationPermissions.RUNTIME_PERMISSION)
+                }
+            },
+            onLaterNotifications = { dismissed = true },
+            onOpenNotifications = onOpenNotifications,
+            onOpenTonight = onOpenTonight,
+            onNudge = viewModel::sendNudge,
+            onAppreciate = { appreciating = true },
+        )
+        if (appreciating) {
+            AppreciationSheet(
+                onDismiss = { appreciating = false },
+                onSent = {
+                    appreciating = false
+                    scope.launch { toast.show(appreciationSentText) }
+                },
+                onOpenPremium = onOpenPremium,
+            )
+        }
+        FloveToastHost(toast)
+    }
 }
 
 /** Registers this tab's root destination with the app's Navigation 3 host. */
