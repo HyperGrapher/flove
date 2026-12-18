@@ -3,6 +3,7 @@ package com.hypergrapher.flove.core.model.feed
 import com.hypergrapher.flove.core.model.ActivityType
 import com.hypergrapher.flove.core.model.FeedEvent
 import com.hypergrapher.flove.core.model.OpenTarget
+import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -109,17 +110,34 @@ object FeedTargets {
 /** One couple day of rows, newest first. */
 data class FeedDaySection(val day: LocalDate, val rows: List<FeedRow>)
 
+@Serializable
 enum class FeedChip { All, NeedsYou, Unread }
 
+@Serializable
 enum class FeedRange { Today, ThisWeek, ThisMonth, All }
 
+@Serializable
 data class FeedFilters(
     val chip: FeedChip = FeedChip.All,
     val includeMine: Boolean = false,
     val activities: Set<ActivityType> = emptySet(),
     val range: FeedRange = FeedRange.All,
 ) {
+    /** Activities or a time range narrow the list (the sheet's dot). The chips are not counted: they are the list's own tabs. */
     val isActive: Boolean get() = activities.isNotEmpty() || range != FeedRange.All
+
+    /** The sheet's "Clear": back to everything, keeping the chip and "Include mine". */
+    fun cleared(): FeedFilters = copy(activities = emptySet(), range = FeedRange.All)
+}
+
+/** Filters are stored per user as JSON; a missing or damaged value reads as the defaults. */
+object FeedFilterCodec {
+    private val json = Json { ignoreUnknownKeys = true }
+
+    fun encode(filters: FeedFilters): String = json.encodeToString(FeedFilters.serializer(), filters)
+
+    fun decode(stored: String?): FeedFilters =
+        stored?.let { runCatching { json.decodeFromString(FeedFilters.serializer(), it) }.getOrNull() } ?: FeedFilters()
 }
 
 object NeedsYouRules {

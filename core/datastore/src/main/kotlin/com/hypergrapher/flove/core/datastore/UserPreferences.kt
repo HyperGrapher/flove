@@ -54,6 +54,11 @@ interface UserPreferences {
 
     suspend fun setPasswordResetPending(pending: Boolean)
 
+    /** The feed's filters as stored JSON (per user: cleared on sign-out). */
+    val feedFilters: Flow<String?>
+
+    suspend fun setFeedFilters(json: String)
+
     /** Removes everything that belongs to the signed-in user, keeps device-level flags like [introSeen]. */
     suspend fun clearUserData()
 }
@@ -64,6 +69,7 @@ internal object PreferenceKeys {
     val pendingInviteCode = stringPreferencesKey("pending_invite_code")
     val cacheOwner = stringPreferencesKey("cache_owner")
     val passwordResetPending = booleanPreferencesKey("password_reset_pending")
+    val feedFilters = stringPreferencesKey("feed_filters")
     val celebratedReveals =
         androidx.datastore.preferences.core
             .stringSetPreferencesKey("celebrated_reveals")
@@ -124,8 +130,15 @@ class DataStoreUserPreferences(
         store.edit { it[PreferenceKeys.passwordResetPending] = pending }
     }
 
+    override val feedFilters: Flow<String?> = data.map { it[PreferenceKeys.feedFilters] }
+
+    override suspend fun setFeedFilters(json: String) {
+        store.edit { it[PreferenceKeys.feedFilters] = json }
+    }
+
     override suspend fun clearUserData() {
         store.edit {
+            it.remove(PreferenceKeys.feedFilters)
             it.remove(PreferenceKeys.celebratedReveals)
             it.remove(PreferenceKeys.lastSeenVersionCode)
             it.remove(PreferenceKeys.pendingInviteCode)

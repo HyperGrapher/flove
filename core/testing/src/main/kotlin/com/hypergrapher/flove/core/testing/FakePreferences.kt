@@ -24,6 +24,13 @@ class FakeUserPreferences : UserPreferences {
         owner.value = userId
     }
 
+    private val filters = MutableStateFlow<String?>(null)
+    override val feedFilters: Flow<String?> = filters
+
+    override suspend fun setFeedFilters(json: String) {
+        filters.value = json
+    }
+
     private val resetPending = MutableStateFlow(false)
     override val passwordResetPending: Flow<Boolean> = resetPending
 
@@ -51,6 +58,7 @@ class FakeUserPreferences : UserPreferences {
         version.value = 0
         invite.value = null
         celebrated.value = emptySet()
+        filters.value = null
         resetPending.value = false
     }
 }

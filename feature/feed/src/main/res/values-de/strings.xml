@@ -27,4 +27,23 @@
   <string name="feed_action_answer">Antworten</string>
   <string name="feed_action_open">Öffnen</string>
   <string name="feed_partner_fallback">Dein Partner</string>
+  <string name="feed_filters">Filter</string>
+  <string name="feed_filter_activities">Aktivitäten</string>
+  <string name="feed_filter_time">Zeitraum</string>
+  <string name="feed_sheet_clear">Zurücksetzen</string>
+  <string name="feed_range_today">Heute</string>
+  <string name="feed_range_week">Diese Woche</string>
+  <string name="feed_range_month">Dieser Monat</string>
+  <string name="feed_range_all">Alle</string>
+  <string name="feed_activity_question">Fragen</string>
+  <string name="feed_activity_ritual">Rituale</string>
+  <string name="feed_activity_mood">Stimmungen</string>
+  <string name="feed_activity_appreciation">Wertschätzung</string>
+  <string name="feed_activity_memory">Erinnerungen</string>
+  <string name="feed_activity_letter">Briefe</string>
+  <string name="feed_activity_game">Spiele</string>
+  <string name="feed_activity_calendar">Kalender</string>
+  <string name="feed_activity_location">Standort</string>
+  <string name="feed_activity_music">Musik</string>
+  <string name="feed_activity_nudge">Anstupser</string>
 </resources>

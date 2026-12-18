@@ -4,18 +4,20 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.hypergrapher.flove.core.common.Clock
 import com.hypergrapher.flove.core.data.CoupleRepository
+import com.hypergrapher.flove.core.data.FeedFiltersRepository
 import com.hypergrapher.flove.core.data.FeedRepository
 import com.hypergrapher.flove.core.data.ProfileRepository
+import com.hypergrapher.flove.core.model.ActivityType
 import com.hypergrapher.flove.core.model.feed.FeedBuilder
 import com.hypergrapher.flove.core.model.feed.FeedChip
 import com.hypergrapher.flove.core.model.feed.FeedDaySection
 import com.hypergrapher.flove.core.model.feed.FeedFilters
 import com.hypergrapher.flove.core.model.feed.FeedItem
+import com.hypergrapher.flove.core.model.feed.FeedRange
 import com.hypergrapher.flove.core.model.feed.FeedRow
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -25,7 +27,6 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.ZoneId
@@ -59,8 +60,11 @@ class FeedViewModel
         private val profiles: ProfileRepository,
         couples: CoupleRepository,
         private val clock: Clock,
+        private val filterStore: FeedFiltersRepository,
     ) : ViewModel() {
-        private val filters = MutableStateFlow(FeedFilters())
+        /** The stored filters; the list updates as soon as a change is saved. */
+        private val filters: StateFlow<FeedFilters> =
+            filterStore.filters.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), FeedFilters())
 
         private val who: Flow<Who?> =
             combine(profiles.observeMe(), profiles.observePartner(), couples.observe()) { me, partner, couple ->
@@ -112,16 +116,25 @@ class FeedViewModel
             )
         }
 
-        fun selectChip(chip: FeedChip) {
-            filters.update { it.copy(chip = chip) }
+        fun selectChip(chip: FeedChip) = save(filters.value.copy(chip = chip))
+
+        fun toggleIncludeMine() = save(filters.value.copy(includeMine = !filters.value.includeMine))
+
+        /** The empty state's "Clear filters": everything back to the defaults. */
+        fun clearFilters() = save(FeedFilters())
+
+        /** The sheet's "Clear": activities and time range; the chip and "Include mine" stay. */
+        fun clearSheet() = save(filters.value.cleared())
+
+        fun toggleActivity(activity: ActivityType) {
+            val current = filters.value.activities
+            save(filters.value.copy(activities = if (activity in current) current - activity else current + activity))
         }
 
-        fun toggleIncludeMine() {
-            filters.update { it.copy(includeMine = !it.includeMine) }
-        }
+        fun selectRange(range: FeedRange) = save(filters.value.copy(range = range))
 
-        fun clearFilters() {
-            filters.update { FeedFilters() }
+        private fun save(next: FeedFilters) {
+            viewModelScope.launch { filterStore.save(next) }
         }
 
         /** Opening a row marks it read on this phone. */

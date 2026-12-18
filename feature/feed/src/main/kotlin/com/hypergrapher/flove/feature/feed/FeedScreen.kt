@@ -20,7 +20,10 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -48,10 +51,12 @@ import com.hypergrapher.flove.core.designsystem.IconTile
 import com.hypergrapher.flove.core.designsystem.color
 import com.hypergrapher.flove.core.designsystem.icon
 import com.hypergrapher.flove.core.model.OpenTarget
+import com.hypergrapher.flove.core.model.ActivityType
 import com.hypergrapher.flove.core.model.feed.FeedActivity
 import com.hypergrapher.flove.core.model.feed.FeedChip
 import com.hypergrapher.flove.core.model.feed.FeedDaySection
 import com.hypergrapher.flove.core.model.feed.FeedItem
+import com.hypergrapher.flove.core.model.feed.FeedRange
 import com.hypergrapher.flove.core.model.feed.FeedRow
 import com.hypergrapher.flove.core.model.feed.FeedTargets
 import com.hypergrapher.flove.core.model.feed.FeedTypes
@@ -75,6 +80,9 @@ fun FeedScreen(
         onChip = viewModel::selectChip,
         onIncludeMine = viewModel::toggleIncludeMine,
         onClearFilters = viewModel::clearFilters,
+        onToggleActivity = viewModel::toggleActivity,
+        onSelectRange = viewModel::selectRange,
+        onClearSheet = viewModel::clearSheet,
         onOpen = { row ->
             viewModel.open(row)
             onOpenTarget(FeedTargets.of(row.first.event))
@@ -90,11 +98,15 @@ internal fun FeedContent(
     onChip: (FeedChip) -> Unit,
     onIncludeMine: () -> Unit,
     onClearFilters: () -> Unit,
+    onToggleActivity: (ActivityType) -> Unit,
+    onSelectRange: (FeedRange) -> Unit,
+    onClearSheet: () -> Unit,
     onOpen: (FeedRow) -> Unit,
     onMarkAllRead: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val s = FloveTheme.spacing
+    var sheetOpen by rememberSaveable { mutableStateOf(false) }
     Column(modifier.fillMaxSize().background(FloveTheme.colors.bg)) {
         FloveTopBar(
             title = stringResource(R.string.feed_title),
@@ -104,9 +116,28 @@ internal fun FeedContent(
                     contentDescription = stringResource(R.string.feed_mark_all_read),
                     onClick = onMarkAllRead,
                 )
+                Box {
+                    FloveIconButton(
+                        icon = FloveIcons.SlidersHorizontal,
+                        contentDescription = stringResource(R.string.feed_filters),
+                        onClick = { sheetOpen = true },
+                    )
+                    if (state.filters.isActive) {
+                        Dot(Modifier.align(Alignment.TopEnd).padding(top = s.s2, end = s.s2))
+                    }
+                }
             },
         )
         ChipRow(state, onChip, onIncludeMine)
+        if (sheetOpen) {
+            FeedFilterSheet(
+                filters = state.filters,
+                onToggleActivity = onToggleActivity,
+                onSelectRange = onSelectRange,
+                onClear = onClearSheet,
+                onDismiss = { sheetOpen = false },
+            )
+        }
         Spacer(Modifier.size(s.s2))
         when {
             !state.loaded -> Unit

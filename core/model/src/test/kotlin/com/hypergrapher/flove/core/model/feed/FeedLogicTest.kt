@@ -242,4 +242,23 @@ class FeedLogicTest {
         )
         assertEquals(OpenTarget.Home, FeedTargets.of(event("q", FeedTypes.QUESTION_ANSWERED, subjectId = null)))
     }
+
+    @Test
+    fun filtersSurviveAStoredRoundTrip() {
+        val filters = FeedFilters(chip = FeedChip.Unread, includeMine = true, activities = setOf(ActivityType.Memory), range = FeedRange.ThisWeek)
+        assertEquals(filters, FeedFilterCodec.decode(FeedFilterCodec.encode(filters)))
+    }
+
+    @Test
+    fun aMissingOrDamagedStoredFilterReadsAsTheDefaults() {
+        assertEquals(FeedFilters(), FeedFilterCodec.decode(null))
+        assertEquals(FeedFilters(), FeedFilterCodec.decode("not json"))
+    }
+
+    @Test
+    fun clearingKeepsTheChipAndIncludeMine() {
+        val cleared = FeedFilters(chip = FeedChip.NeedsYou, includeMine = true, activities = setOf(ActivityType.Game), range = FeedRange.Today).cleared()
+        assertEquals(FeedFilters(chip = FeedChip.NeedsYou, includeMine = true), cleared)
+        assertFalse(cleared.isActive)
+    }
 }
