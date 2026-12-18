@@ -40,6 +40,10 @@ object FloveBrushes {
     /** Hero backdrops. */
     val night: Brush = Brush.verticalGradient(listOf(Color(0xFF1B1430), Color(0xFF0B0A10)))
 
+    /** Tonight: an indigo glow from the top, laid over [night]. */
+    val tonightGlow: Brush =
+        Brush.verticalGradient(listOf(Color(0xFF818CF8).copy(alpha = 0.35f), Color.Transparent))
+
     /** Default avatar fill for "me". */
     val avatarMe: Brush = DiagonalGradient(listOf(0f to Color(0xFFA78BFA), 1f to Color(0xFF6D3FD6)))
 

@@ -205,6 +205,26 @@ fun HeartRating(
 
 private const val HEART_COUNT = 5
 
+/** The same five hearts, read only: the partner's rating once it is revealed. */
+@Composable
+fun HeartRow(
+    rating: Int,
+    modifier: Modifier = Modifier,
+) {
+    val c = FloveTheme.colors
+    Row(modifier, horizontalArrangement = Arrangement.spacedBy(FloveTheme.spacing.s1)) {
+        for (n in 1..HEART_COUNT) {
+            val on = n <= rating
+            Icon(
+                imageVector = if (on) FloveIcons.HeartFilled else FloveIcons.Heart,
+                contentDescription = null,
+                modifier = Modifier.size(24.dp),
+                tint = if (on) c.rose else c.text3,
+            )
+        }
+    }
+}
+
 /** 50 x 30 switch, rose when on. */
 @Composable
 fun FloveSwitch(

@@ -43,6 +43,10 @@ data class FloveColors(
     /** Light rose and violet used for text on the soft button fills. */
     val roseText: Color = Color(0xFFFFB3CC),
     val violetText: Color = Color(0xFFD6C8FF),
+
+    /** Tonight only: the evening accent (docs/design/03-design-system.md, the night palette). */
+    val indigo: Color = Color(0xFF818CF8),
+    val indigoSoft: Color = Color(0xFF818CF8).copy(alpha = 0.16f),
 )
 
 val LocalFloveColors = staticCompositionLocalOf { FloveColors() }

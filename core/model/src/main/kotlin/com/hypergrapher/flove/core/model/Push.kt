@@ -13,6 +13,9 @@ object PushTypes {
     const val APPRECIATION_SENT = "appreciation_sent"
     const val NUDGE_SENT = "nudge_sent"
 
+    /** Sent by the server's ritual reminder job (not a feed type, so no switch: its time is the setting). */
+    const val RITUAL_REMINDER = "ritual_reminder"
+
     /** Types the Settings screen switches, in the order it shows them. The ritual reminder has its own time setting. */
     val switchable: List<String> =
         listOf(

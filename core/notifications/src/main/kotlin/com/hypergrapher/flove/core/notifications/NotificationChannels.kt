@@ -14,12 +14,15 @@ object NotificationChannels {
     const val PARTNER = "partner"
     const val REMINDERS = "reminders"
     const val ACCOUNT = "account"
+    const val NUDGES = "nudges"
 
     /** The channel a push type is shown in. Anything unknown goes to Account. */
     fun channelFor(type: String): String =
         when (type) {
             PushTypes.QUESTION_ANSWERED, PushTypes.QUESTIONS_COMPLETED, PushTypes.THREAD_MESSAGE -> PARTNER
-            PushTypes.NEW_DAY -> REMINDERS
+            PushTypes.MOOD_SET, PushTypes.DAY_RATED, PushTypes.APPRECIATION_SENT -> PARTNER
+            PushTypes.NUDGE_SENT -> NUDGES
+            PushTypes.NEW_DAY, PushTypes.RITUAL_REMINDER -> REMINDERS
             else -> ACCOUNT
         }
 
@@ -47,6 +50,18 @@ object NotificationChannels {
         manager.createNotificationChannel(
             channel(
                 context,
+                NUDGES,
+                R.string.notif_channel_nudges_name,
+                R.string.notif_channel_nudges_description,
+                NotificationManager.IMPORTANCE_HIGH,
+            ).apply {
+                enableVibration(true)
+                vibrationPattern = NUDGE_VIBRATION
+            },
+        )
+        manager.createNotificationChannel(
+            channel(
+                context,
                 ACCOUNT,
                 R.string.notif_channel_account_name,
                 R.string.notif_channel_account_description,
@@ -54,6 +69,9 @@ object NotificationChannels {
             ),
         )
     }
+
+    /** docs/design/09-notifications.md §4: a short double buzz, so a nudge can be felt in a pocket. */
+    private val NUDGE_VIBRATION = longArrayOf(0, 180, 120, 180)
 
     private fun channel(
         context: Context,
