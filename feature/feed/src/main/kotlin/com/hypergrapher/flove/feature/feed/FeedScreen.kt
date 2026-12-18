@@ -252,7 +252,8 @@ private fun Timeline(
         val previous = lastTopKey
         lastTopKey = topKey
         val keys = state.sections.flatMap { section -> section.rows.map { it.key } }.toSet()
-        if (previous != null && topKey != previous && previous in keys && listState.firstVisibleItemIndex > 0) {
+        val insertedAtTop = previous != null && topKey != previous && previous in keys
+        if (insertedAtTop && listState.firstVisibleItemIndex > 0) {
             newActivity = true
         }
     }
