@@ -5,7 +5,8 @@ import com.hypergrapher.flove.core.testing.FloveDevice
 import com.hypergrapher.flove.core.testing.FloveLocale
 import com.hypergrapher.flove.core.testing.captureScreen
 import com.hypergrapher.flove.feature.explore.ExploreScreen
-import com.hypergrapher.flove.feature.feed.FeedScreen
+import com.hypergrapher.flove.feature.feed.FeedContent
+import com.hypergrapher.flove.feature.feed.FeedUiState
 import com.hypergrapher.flove.feature.home.HomeContent
 import com.hypergrapher.flove.feature.home.HomeUiState
 import com.hypergrapher.flove.feature.memories.MemoriesScreen
@@ -28,7 +29,7 @@ class MainShellScreenshotTest {
         listOf(
             "home" to { HomeContent(homeSample) },
             "explore" to { ExploreScreen() },
-            "feed" to { FeedScreen() },
+            "feed" to { FeedContent(FeedUiState(loaded = true, today = java.time.LocalDate.of(2026, 12, 17))) },
             "memories" to { MemoriesScreen() },
             "us" to { UsScreen() },
         )
@@ -48,7 +49,7 @@ class MainShellScreenshotTest {
     ) {
         val (name, screen) = tabs[index]
         composeRule.captureScreen("MainShell_$name", device, locale) {
-            MainShell(selectedIndex = index, onTabSelected = {}) { screen() }
+            MainShell(selectedIndex = index, onTabSelected = {}, feedBadgeCount = 0) { screen() }
         }
     }
 

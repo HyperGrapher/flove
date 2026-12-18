@@ -33,7 +33,8 @@ class RevealViewModelTest {
         return env
     }
 
-    private fun vm(env: FeatureEnv) = RevealViewModel("item1", env.questions, env.profiles, env.session, env.signedUrls)
+    private fun vm(env: FeatureEnv) =
+        RevealViewModel("item1", env.questions, env.profiles, env.session, env.signedUrls, env.feed)
 
     @Test
     fun showsBothAnswersAndAMatchWhenTheyAreTheSame() =
@@ -63,7 +64,7 @@ class RevealViewModelTest {
             env.questionsSource.submitAnswer("set1", "q4", null, "my words")
             env.questionsSource.partnerAnswers("q4", text = "your words")
             env.questions.refreshToday()
-            val vm = RevealViewModel("item4", env.questions, env.profiles, env.session, env.signedUrls)
+            val vm = RevealViewModel("item4", env.questions, env.profiles, env.session, env.signedUrls, env.feed)
             val state = vm.state.first { it.theirs != null && it.mine != null }
             assertNull(state.matched)
             assertEquals("your words", state.theirs?.text)
@@ -86,7 +87,7 @@ class RevealViewModelTest {
             vm.state.first { it.item != null }
             vm.onDraft("  Same here!  ")
             vm.onSend()
-            val state = vm.state.first { it.messages.isNotEmpty() }
+            val state = vm.state.first { it.messages.isNotEmpty() && it.draft.isEmpty() }
             assertEquals("Same here!", state.messages.single().body)
             assertEquals("", state.draft)
             assertEquals(state.myId, state.messages.single().authorId)
@@ -114,5 +115,55 @@ class RevealViewModelTest {
             val second = vm(env)
             second.state.first { it.matched == true }
             assertFalse(second.state.value.burst > 0)
+        }
+
+    // Review M08 H3: a question this phone never loaded is fetched by id instead of leaving a blank screen.
+    @Test
+    fun anItemThatIsNotCachedIsFetchedById() =
+        runTest(main.dispatcher) {
+            val env = FeatureEnv(context, backgroundScope)
+            env.coupleSource.snapshot = TEST_COUPLE
+            env.profiles.refreshMe()
+            env.couples.refresh()
+            val state = vm(env).state.first { it.item != null }
+            assertEquals("item1", state.item?.itemId)
+            assertFalse(state.unavailable)
+            env.close()
+        }
+
+    @Test
+    fun anItemTheServerDoesNotKnowIsUnavailableNotBlank() =
+        runTest(main.dispatcher) {
+            val env = FeatureEnv(context, backgroundScope)
+            env.coupleSource.snapshot = TEST_COUPLE
+            env.profiles.refreshMe()
+            env.couples.refresh()
+            val vm = RevealViewModel("gone", env.questions, env.profiles, env.session, env.signedUrls, env.feed)
+            val state = vm.state.first { it.unavailable }
+            assertNull(state.item)
+            assertFalse(state.loadFailed)
+            env.close()
+        }
+
+    @Test
+    fun anOfflinePhoneCanTryAgain() =
+        runTest(main.dispatcher) {
+            val env = FeatureEnv(context, backgroundScope)
+            env.coupleSource.snapshot = TEST_COUPLE
+            env.profiles.refreshMe()
+            env.couples.refresh()
+            env.questionsSource.error = java.io.IOException("offline")
+            val vm = vm(env)
+            assertTrue(vm.state.first { it.loadFailed }.loadFailed)
+            env.questionsSource.error = null
+            vm.retry()
+            assertEquals(
+                "item1",
+                vm.state
+                    .first { it.item != null }
+                    .item
+                    ?.itemId,
+            )
+            env.close()
         }
 }

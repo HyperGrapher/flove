@@ -1,5 +1,82 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="feed_coming_soon">Der Feed kommt bald</string>
-  <string name="feed_coming_soon_hint">Hier siehst du bald alles, was bei euch passiert.</string>
+  <string name="feed_title">Feed</string>
+  <string name="feed_mark_all_read">Alle als gelesen markieren</string>
+  <string name="feed_chip_all">Alle</string>
+  <string name="feed_chip_needs_you">Wartet auf dich</string>
+  <string name="feed_chip_unread">Ungelesen</string>
+  <string name="feed_chip_include_mine">Meine einbeziehen</string>
+  <string name="feed_clear_filters">Filter zurücksetzen</string>
+  <string name="feed_empty_title">Hier ist noch nichts</string>
+  <string name="feed_filtered_empty_title">Nichts mit diesen Filtern</string>
+  <string name="feed_filtered_empty_body">Probier andere Filter oder setz sie zurück.</string>
+  <string name="feed_day_today">Heute</string>
+  <string name="feed_day_yesterday">Gestern</string>
+  <string name="feed_paired">Du bist mit %1$s verbunden</string>
+  <string name="feed_action_answer">Antworten</string>
+  <string name="feed_action_open">Öffnen</string>
+  <string name="feed_partner_fallback">Dein Partner</string>
+  <string name="feed_filters">Filter</string>
+  <string name="feed_filter_time">Zeitraum</string>
+  <string name="feed_sheet_clear">Zurücksetzen</string>
+  <string name="feed_range_today">Heute</string>
+  <string name="feed_range_week">Diese Woche</string>
+  <string name="feed_range_month">Dieser Monat</string>
+  <string name="feed_range_all">Alle</string>
+  <string name="feed_activity_question">Fragen</string>
+  <string name="feed_activity_ritual">Rituale</string>
+  <string name="feed_activity_mood">Stimmungen</string>
+  <string name="feed_activity_appreciation">Wertschätzung</string>
+  <string name="feed_activity_memory">Erinnerungen</string>
+  <string name="feed_activity_letter">Briefe</string>
+  <string name="feed_activity_game">Spiele</string>
+  <string name="feed_activity_calendar">Kalender</string>
+  <string name="feed_activity_location">Standort</string>
+  <string name="feed_activity_music">Musik</string>
+  <string name="feed_activity_nudge">Anstupser</string>
+  <string name="feed_new_activity">Neue Aktivität</string>
+  <string name="feed_subtitle">Was %1$s so macht</string>
+  <string name="feed_subtitle_fallback">Was dein Partner so macht</string>
+  <string name="feed_mark_all_read_short">Alle gelesen</string>
+  <string name="feed_marked_read">Als gelesen markiert</string>
+  <string name="feed_undo">Rückgängig</string>
+  <string name="feed_empty_body">Hier erscheinen eure Momente. Starte mit den heutigen Fragen.</string>
+  <string name="feed_empty_action">Zu den heutigen Fragen</string>
+  <string name="feed_question_answered">%1$s hat „%2$s“ beantwortet</string>
+  <string name="feed_question_answered_untitled">%1$s hat eine Frage beantwortet</string>
+  <string name="feed_question_answered_mine">Du hast „%1$s“ beantwortet</string>
+  <string name="feed_question_answered_mine_untitled">Du hast eine Frage beantwortet</string>
+  <string name="feed_questions_completed">Ihr habt beide die Tagesfragen beantwortet</string>
+  <string name="feed_thread_message">%1$s hat etwas zu „%2$s“ geschrieben</string>
+  <string name="feed_thread_message_untitled">%1$s hat eine Nachricht geschickt</string>
+  <string name="feed_thread_message_mine">Du hast etwas zu „%1$s“ geschrieben</string>
+  <string name="feed_thread_message_mine_untitled">Du hast eine Nachricht geschickt</string>
+  <plurals name="feed_thread_run">
+    <item quantity="one">%1$s hat eine Nachricht zu „%3$s“ geschickt</item>
+    <item quantity="other">%1$s hat %2$d Nachrichten zu „%3$s“ geschickt</item>
+  </plurals>
+  <plurals name="feed_thread_run_untitled">
+    <item quantity="one">%1$s hat eine Nachricht geschickt</item>
+    <item quantity="other">%1$s hat %2$d Nachrichten geschickt</item>
+  </plurals>
+  <plurals name="feed_thread_run_mine">
+    <item quantity="one">Du hast etwas zu „%2$s“ geschrieben</item>
+    <item quantity="other">Du hast %1$d Nachrichten zu „%2$s“ geschickt</item>
+  </plurals>
+  <plurals name="feed_thread_run_mine_untitled">
+    <item quantity="one">Du hast eine Nachricht geschickt</item>
+    <item quantity="other">Du hast %1$d Nachrichten geschickt</item>
+  </plurals>
+  <string name="feed_premium_changed">Dein Premium-Plan hat sich geändert</string>
+  <string name="feed_generic">Neue Aktivität</string>
+  <string name="feed_locked_answers">Die Antworten von %1$s bleiben verborgen, bis du antwortest</string>
+  <string name="feed_meta">%1$s · %2$s</string>
+  <string name="feed_time_now">jetzt</string>
+  <string name="feed_time_minutes">vor %1$d Min.</string>
+  <string name="feed_time_hours">vor %1$d Std.</string>
+  <string name="feed_time_yesterday">Gestern %1$s</string>
+  <string name="feed_time_on_date">%1$s %2$s</string>
+  <string name="feed_filter_title">Feed filtern</string>
+  <string name="feed_filter_activities">Aktivitätstyp</string>
+  <string name="feed_filter_show_results">Ergebnisse zeigen</string>
 </resources>

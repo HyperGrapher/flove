@@ -144,6 +144,12 @@ interface FeedDataSource {
         before: FeedCursor? = null,
     ): List<FeedEvent>
 
+    /** Marks these events read for the signed-in user (the server ignores events of other couples). */
+    suspend fun markRead(ids: List<String>)
+
+    /** Marks every event of my couple read for me. */
+    suspend fun markAllRead()
+
     companion object {
         const val FEED_PAGE_SIZE = 50
     }
@@ -194,6 +200,9 @@ interface DevPartnerDataSource {
 interface QuestionsDataSource {
     /** Today's set for my couple, created on first call; the same for both partners. */
     suspend fun todaySet(): DailySet
+
+    /** The set that holds one daily item (any day of my couple); `NOT_FOUND` when there is none (review M08 H3). */
+    suspend fun setOfItem(itemId: String): DailySet
 
     suspend fun submitAnswer(
         setId: String,

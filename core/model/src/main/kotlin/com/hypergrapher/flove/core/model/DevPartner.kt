@@ -29,5 +29,5 @@ enum class DevPartnerActions(
     SendFeeling("send_feeling", "M09", false),
     AddMemory("add_memory", "M11", false),
     SendLetter("send_letter", "M12", false),
-    RespondPending("respond_pending", "M08", false),
+    RespondPending("respond_pending", "M08", true),
 }

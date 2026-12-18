@@ -55,6 +55,7 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
+import kotlinx.serialization.json.putJsonArray
 import java.time.Instant
 import java.time.LocalDate
 import javax.inject.Inject
@@ -409,6 +410,26 @@ class SupabaseFeedDataSource
                     },
                 ).decodeList<FeedEventDto>()
                 .map { it.toModel() }
+
+        override suspend fun markRead(ids: List<String>) {
+            if (ids.isEmpty()) return
+            supabase
+                .requireClient()
+                .postgrest
+                .rpc(
+                    "mark_feed_read",
+                    buildJsonObject {
+                        putJsonArray("p_ids") { ids.forEach { add(JsonPrimitive(it)) } }
+                    },
+                )
+        }
+
+        override suspend fun markAllRead() {
+            supabase
+                .requireClient()
+                .postgrest
+                .rpc("mark_all_feed_read", buildJsonObject {})
+        }
     }
 
 @Singleton
@@ -535,6 +556,14 @@ class SupabaseQuestionsDataSource
         private val postgrest get() = supabase.requireClient().postgrest
 
         override suspend fun todaySet(): DailySet = postgrest.rpc("get_today_set").decodeAs<DailySetDto>().toModel()
+
+        override suspend fun setOfItem(itemId: String): DailySet =
+            postgrest
+                .rpc(
+                    "get_daily_set_of_item",
+                    buildJsonObject { put("p_item", itemId) },
+                ).decodeAs<DailySetDto>()
+                .toModel()
 
         override suspend fun submitAnswer(
             setId: String,

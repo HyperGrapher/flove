@@ -15,7 +15,7 @@ Status values: `not started`, `in progress`, `in review` (PR ready, waiting for 
 | M05 | Daily questions | done | [#8](https://github.com/HyperGrapher/flove/pull/8) | Branch `m05-daily-questions` |
 | M06 | Question bank and premium foundation | done | [#9](https://github.com/HyperGrapher/flove/pull/9) | Branch `m06-content-premium`. 625 questions (414 free, 211 premium) in YAML, `build_content.py` and tests, `set_test_premium`, `question_history`, premium UI, DevTools. Decisions D-57 to D-64. |
 | M07 | Push notifications | in review | [#12](https://github.com/HyperGrapher/flove/pull/12) | Branch `m07-push`. Backend (outbox, `send-push`, cron, pgTAP and Deno tests), data layer, `core:notifications` (FCM service, token registrar, channels, deep links), Home pre-prompt, notification settings, DevTools push rows. Decisions D-77 to D-79. Sandbox Maven Central mirror: see D-79 and the note under M07. |
-| M08 | Partner feed | not started | | |
+| M08 | Partner feed | in review | [#15](https://github.com/HyperGrapher/flove/pull/15) | Branch `m08-feed`. Feed screen with chips, Needs-you rules, filter sheet with saved filters, date pill, New activity pill, tab badge, row navigation, read marks (Room + `mark_feed_read` RPCs), Test partner `respond_pending`. Decisions D-83 to D-85. Paging with RemoteMediator and server read sync are in the follow-up PR (D-85). |
 | M09 | Tonight ritual, appreciations, nudges | not started | | |
 | M10 | Streak and Us tab | not started | | |
 | M11 | Memories | not started | | |
@@ -86,6 +86,18 @@ Fix PR: `fix-review-2026-12-17` (decisions D-65 to D-76). Not changed in that PR
 - **L6, L18, L24, L25, L27, L28, L29, L30, L31:** screens and design-system polish (date formats keyed on locale, animation read in `graphicsLayer`, accessibility targets, `designTokenCheck` for `CONST.dp`). With the next milestone that touches those screens.
 - **L9, L12, L13, L16, L17, L19:** data-layer details (optimistic rollback, signed-URL mutex, server-side invite check, fakes that hide failures, error logging, bitmap recycling). M08/M09.
 - **L22:** onboarding Back handling and offline start. M16.
-- **L26:** infinite transitions with animations off. M08.
+- **L26:** infinite transitions with animations off. Moved from M08 to M18 (D-93).
 - **L34, L35:** release APK settings and R8 keep rules / HTTP engine; check a minified build before M22.
 - **L36:** `hiltViewModel` deprecation (`hilt-navigation-compose`). Own PR.
+
+### M08
+- **Done:** feed screen and chips, Needs-you rules (`NeedsYouRules`, unit tests), couple-day grouping and thread collapse, filter sheet with type multi-select and time range, filters saved per user, date pill (design system, in the gallery), New activity pill, Feed tab badge, row navigation through `openTarget`, read marks on this phone and `mark_feed_read` / `mark_all_feed_read` (pgTAP `085_feed`), Test partner `respond_pending` (pgTAP `086_dev_respond_pending`, CI only), feed screenshots.
+- **Left out, in the follow-up PR (D-85):** Paging 3 with RemoteMediator, server read state pulled back to other phones, feed ViewModel tests (the `runTest` setup hung and was replaced with filter-store tests).
+- **Known:** the onboarding date-picker screenshot was removed because its golden changes daily (the picker marks the system's today).
+- **CI:** `tests-only` was on PR #15 while the milestone was in progress (D-83). Removed on the final push, which builds the dev APK for the phone test.
+
+### Review M08 2026-12-18
+Fix PR against `m08-feed` (decisions D-86 to D-93): H1 to H4, M1 to M8, L1 to L8 and the visual differences V1 to V12 of `docs/reviews/review-M08-2026-12-18.md`. Backend: migration 20261225100000 (`get_daily_set_of_item`, `mark_read` also reads feed rows), pgTAP `087_feed_review`. Room 5 to 6 (`feed_reads.synced`).
+
+- **Not done:** L3 `env.close()` stays out of `PremiumViewModelTest` and `DevToolsViewModelTest`: commit 4829a54 removed it on purpose to fix a race, and it could not be re-verified here. The feed ViewModel tests are back (`FeedViewModelTest`). L5 moved to M18 (D-93). The Unread chip uses the eye icon (the mockup's dot has no icon in the design system). Relative times update on the next list change, not on a timer.
+- **Not verified in the sandbox:** Robolectric tests, the screenshots and `supabase test db` could not run here (Maven Central answered 429 for `nativeruntime-dist-compat`, and Docker is not available); CI runs them.

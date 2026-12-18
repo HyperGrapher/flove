@@ -1,0 +1,263 @@
+package com.hypergrapher.flove.feature.feed
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import com.hypergrapher.flove.core.designsystem.FloveTheme
+import com.hypergrapher.flove.core.model.FeedEvent
+import com.hypergrapher.flove.core.model.feed.FeedBuilder
+import com.hypergrapher.flove.core.model.feed.FeedChip
+import com.hypergrapher.flove.core.model.feed.FeedContext
+import com.hypergrapher.flove.core.model.feed.FeedFilters
+import com.hypergrapher.flove.core.model.feed.FeedTypes
+import com.hypergrapher.flove.core.testing.FloveDevice
+import com.hypergrapher.flove.core.testing.FloveLocale
+import com.hypergrapher.flove.core.testing.captureScreen
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import java.time.Instant
+import java.time.LocalDate
+
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [35])
+class FeedScreenshotTest {
+    @get:Rule val rule = createComposeRule()
+
+    private val me = "me-id"
+    private val partner = "partner-id"
+    private val today = LocalDate.of(2026, 12, 17)
+    private val now = Instant.parse("2026-12-17T12:00:00Z")
+
+    private fun event(
+        id: String,
+        type: String,
+        actor: String? = partner,
+        subjectType: String? = null,
+        subjectId: String? = null,
+        payload: String = "{}",
+        daysAgo: Long = 0,
+        minutesAgo: Long = 0,
+    ) = FeedEvent(
+        id = id,
+        coupleId = "couple",
+        actorId = actor,
+        type = type,
+        subjectType = subjectType,
+        subjectId = subjectId,
+        day = today.minusDays(daysAgo),
+        payloadJson = payload,
+        silent = false,
+        createdAt = now.minusSeconds(minutesAgo * 60 + daysAgo * 86_400),
+    )
+
+    private fun answer(
+        id: String,
+        item: String,
+        actor: String? = partner,
+        daysAgo: Long = 0,
+        minutesAgo: Long = 0,
+    ) = event(
+        id,
+        FeedTypes.QUESTION_ANSWERED,
+        actor = actor,
+        subjectType = "question",
+        subjectId = item,
+        payload = """{"set_id":"set-1","question_key":"$item"}""",
+        daysAgo = daysAgo,
+        minutesAgo = minutesAgo,
+    )
+
+    private fun message(
+        id: String,
+        item: String,
+        minutesAgo: Long,
+        actor: String? = partner,
+        daysAgo: Long = 0,
+    ) = event(
+        id,
+        FeedTypes.THREAD_MESSAGE,
+        actor = actor,
+        subjectType = "question",
+        subjectId = item,
+        daysAgo = daysAgo,
+        minutesAgo = minutesAgo,
+    )
+
+    // newest first, like the list (review M08 L6)
+    private fun sample(): List<FeedEvent> =
+        listOf(
+            answer("partner-answer", "item-dream", minutesAgo = 14),
+            message("msg-2", "item-morning", minutesAgo = 55),
+            message("msg-1", "item-morning", minutesAgo = 58),
+            answer("my-answer", "item-morning", actor = me, minutesAgo = 120),
+            event("done", FeedTypes.QUESTIONS_COMPLETED, actor = me, daysAgo = 1, minutesAgo = 40),
+            event("plan", FeedTypes.PREMIUM_CHANGED, actor = null, daysAgo = 1, minutesAgo = 300),
+            answer("old-answer", "item-old", daysAgo = 3, minutesAgo = 20),
+            event("paired", FeedTypes.PAIRED, actor = null, daysAgo = 9, minutesAgo = 10),
+        )
+
+    private fun longSample(): List<FeedEvent> =
+        sample() +
+            (1..10).map { n -> message("more-$n", "item-morning", minutesAgo = n * 20L, daysAgo = 12L + n / 4) }
+
+    private val titles =
+        mapOf(
+            "item-dream" to "Where would our dream trip go?",
+            "item-morning" to "What makes your morning better?",
+            "item-old" to "Which song is ours?",
+        )
+
+    private fun state(
+        events: List<FeedEvent>,
+        filters: FeedFilters = FeedFilters(),
+        read: Set<String> = setOf("paired", "done", "plan"),
+        undoVisible: Boolean = false,
+    ): FeedUiState {
+        val context =
+            FeedContext(
+                me = me,
+                readEventIds = read,
+                myAnswers = emptySet(),
+                today = today,
+                openItemIds = setOf("item-dream", "item-old"),
+                titles = titles,
+            )
+        val items = FeedBuilder.items(events, context)
+        val visible = FeedBuilder.filter(items, filters, me, today)
+        return FeedUiState(
+            loaded = true,
+            sections = FeedBuilder.days(FeedBuilder.rows(visible)),
+            filters = filters,
+            needsYouCount = FeedBuilder.needsYouCount(items),
+            unreadCount = FeedBuilder.unreadCount(items),
+            hasEvents = FeedBuilder.filter(items, FeedFilters(), me, today).isNotEmpty(),
+            me = me,
+            partnerName = "Deniz",
+            today = today,
+            now = now,
+            undoVisible = undoVisible,
+        )
+    }
+
+    private fun shoot(
+        name: String,
+        device: FloveDevice,
+        locale: FloveLocale,
+        state: FeedUiState,
+        sheetOpen: Boolean = false,
+        preview: FeedPreview = FeedPreview(),
+    ) = rule.captureScreen(name, device, locale) {
+        Box(Modifier.fillMaxSize().background(FloveTheme.colors.bg)) {
+            FeedContent(state, initialSheetOpen = sheetOpen, preview = preview)
+        }
+    }
+
+    @Test fun mixed_modern_en() = shoot("Feed_Mixed", FloveDevice.Modern, FloveLocale.En, state(sample()))
+
+    @Test fun mixed_small_de() = shoot("Feed_Mixed", FloveDevice.Small, FloveLocale.De, state(sample()))
+
+    @Test fun needsYou_modern_en() =
+        shoot(
+            "Feed_NeedsYou",
+            FloveDevice.Modern,
+            FloveLocale.En,
+            state(sample(), FeedFilters(chip = FeedChip.NeedsYou)),
+        )
+
+    @Test fun needsYou_small_de() =
+        shoot(
+            "Feed_NeedsYou",
+            FloveDevice.Small,
+            FloveLocale.De,
+            state(sample(), FeedFilters(chip = FeedChip.NeedsYou)),
+        )
+
+    @Test fun unread_modern_en() =
+        shoot("Feed_Unread", FloveDevice.Modern, FloveLocale.En, state(sample(), FeedFilters(chip = FeedChip.Unread)))
+
+    @Test fun unread_small_de() =
+        shoot("Feed_Unread", FloveDevice.Small, FloveLocale.De, state(sample(), FeedFilters(chip = FeedChip.Unread)))
+
+    @Test fun includeMine_modern_en() =
+        shoot("Feed_IncludeMine", FloveDevice.Modern, FloveLocale.En, state(sample(), FeedFilters(includeMine = true)))
+
+    @Test fun filterSheet_modern_en() =
+        shoot("Feed_FilterSheet", FloveDevice.Modern, FloveLocale.En, state(sample()), sheetOpen = true)
+
+    @Test fun filterSheet_small_de() =
+        shoot("Feed_FilterSheet", FloveDevice.Small, FloveLocale.De, state(sample()), sheetOpen = true)
+
+    @Test fun datePill_modern_en() =
+        shoot(
+            "Feed_DatePill",
+            FloveDevice.Modern,
+            FloveLocale.En,
+            state(sample()),
+            preview = FeedPreview(datePill = true),
+        )
+
+    @Test fun datePill_small_de() =
+        shoot(
+            "Feed_DatePill",
+            FloveDevice.Small,
+            FloveLocale.De,
+            state(sample()),
+            preview = FeedPreview(datePill = true),
+        )
+
+    // Review M08 H4: the last row and the "New activity" pill must clear the tab bar's space.
+    @Test fun scrolledToEnd_modern_en() =
+        shoot(
+            "Feed_ScrolledToEnd",
+            FloveDevice.Modern,
+            FloveLocale.En,
+            state(longSample()),
+            preview = FeedPreview(newActivity = true, scrollToEnd = true),
+        )
+
+    @Test fun scrolledToEnd_small_de() =
+        shoot(
+            "Feed_ScrolledToEnd",
+            FloveDevice.Small,
+            FloveLocale.De,
+            state(longSample()),
+            preview = FeedPreview(newActivity = true, scrollToEnd = true),
+        )
+
+    @Test fun undo_modern_en() =
+        shoot(
+            "Feed_Undo",
+            FloveDevice.Modern,
+            FloveLocale.En,
+            state(sample(), undoVisible = true),
+        )
+
+    @Test fun empty_modern_en() =
+        shoot("Feed_Empty", FloveDevice.Modern, FloveLocale.En, FeedUiState(loaded = true, today = today, now = now))
+
+    @Test fun empty_small_de() =
+        shoot("Feed_Empty", FloveDevice.Small, FloveLocale.De, FeedUiState(loaded = true, today = today, now = now))
+
+    @Test fun filteredEmpty_modern_en() =
+        shoot(
+            "Feed_FilteredEmpty",
+            FloveDevice.Modern,
+            FloveLocale.En,
+            state(sample(), FeedFilters(chip = FeedChip.NeedsYou)).copy(sections = emptyList(), hasEvents = true),
+        )
+
+    @Test fun filteredEmpty_small_de() =
+        shoot(
+            "Feed_FilteredEmpty",
+            FloveDevice.Small,
+            FloveLocale.De,
+            state(sample(), FeedFilters(chip = FeedChip.NeedsYou)).copy(sections = emptyList(), hasEvents = true),
+        )
+}

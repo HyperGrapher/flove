@@ -206,6 +206,13 @@ class QuestionsScreenshotTest {
     @Test fun revealMatch_small_de() =
         shootReveal("Reveal_Match", FloveDevice.Small, FloveLocale.De, reveal(1, answer(1), answer(1), true, thread))
 
+    // Review M08 H3
+    @Test fun revealUnavailable_modern_en() =
+        shootReveal("Reveal_Unavailable", FloveDevice.Modern, FloveLocale.En, RevealUiState(unavailable = true))
+
+    @Test fun revealUnavailable_small_de() =
+        shootReveal("Reveal_Unavailable", FloveDevice.Small, FloveLocale.De, RevealUiState(unavailable = true))
+
     @Test fun revealNoMatch_modern_en() =
         shootReveal("Reveal_NoMatch", FloveDevice.Modern, FloveLocale.En, reveal(2, answer(0), answer(2), false))
 

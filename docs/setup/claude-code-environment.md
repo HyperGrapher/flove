@@ -109,3 +109,7 @@ So Claude Code is not coding blind: it sees every screen as an image and runs hu
 - "Could not resolve com.android..." or a 403 from a host: a domain is missing from the network list. Claude Code reports the host; add it.
 - Out of memory during Gradle: lower `-Xmx4g` to `-Xmx3g` in `GRADLE_OPTS`.
 - Gradle is slow on the first build of a session (downloads); later builds in the same session are fast.
+
+## Maven Central mirror (Robolectric)
+
+Maven Central answers HTTP 429 for some Robolectric artifacts in the sandbox. The environment's setup script writes `/root/.gradle/init.d/maven-mirror.gradle`, which points Gradle at `maven-central.storage.googleapis.com/maven2` (D-79). It lives outside the repository; CI still uses Maven Central. In a session without it, create the same init script before running Robolectric or screenshot tests.

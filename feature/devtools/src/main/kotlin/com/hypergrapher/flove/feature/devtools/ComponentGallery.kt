@@ -40,6 +40,8 @@ import com.hypergrapher.flove.core.designsystem.BrandMark
 import com.hypergrapher.flove.core.designsystem.CodeField
 import com.hypergrapher.flove.core.designsystem.CodeTiles
 import com.hypergrapher.flove.core.designsystem.DateDivider
+import com.hypergrapher.flove.core.designsystem.DatePill
+import com.hypergrapher.flove.core.designsystem.DayDivider
 import com.hypergrapher.flove.core.designsystem.Dot
 import com.hypergrapher.flove.core.designsystem.DotTone
 import com.hypergrapher.flove.core.designsystem.EmptyState
@@ -74,6 +76,7 @@ import com.hypergrapher.flove.core.designsystem.IconTile
 import com.hypergrapher.flove.core.designsystem.ImagePlaceholder
 import com.hypergrapher.flove.core.designsystem.ListGroup
 import com.hypergrapher.flove.core.designsystem.ListRow
+import com.hypergrapher.flove.core.designsystem.LockedStrip
 import com.hypergrapher.flove.core.designsystem.Mood
 import com.hypergrapher.flove.core.designsystem.MoodGrid
 import com.hypergrapher.flove.core.designsystem.OptionRow
@@ -299,6 +302,9 @@ private fun CardsAndPills() {
         FloveBadge(120)
         DotTone.entries.forEach { Dot(tone = it) }
     }
+    Box(Modifier.fillMaxWidth().height(44.dp)) {
+        DatePill("Today", visible = true, modifier = Modifier.align(Alignment.Center))
+    }
 }
 
 @Composable
@@ -390,6 +396,8 @@ private fun Lists() {
         ListRow("Unpair", icon = FloveIcons.UserMinus, danger = true, divider = false, onClick = {})
     }
     DateDivider("Yesterday")
+    DayDivider("Today", secondary = "Wed, Dec 16")
+    LockedStrip("Deniz’s answers stay hidden until you answer")
 }
 
 @Composable

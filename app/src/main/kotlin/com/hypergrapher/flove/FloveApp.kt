@@ -13,6 +13,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -35,6 +36,7 @@ import com.hypergrapher.flove.core.notifications.VisibleScreens
 import com.hypergrapher.flove.core.ui.DevToolsEntry
 import com.hypergrapher.flove.feature.auth.AuthFlow
 import com.hypergrapher.flove.feature.explore.exploreEntry
+import com.hypergrapher.flove.feature.feed.FeedBadgeViewModel
 import com.hypergrapher.flove.feature.feed.feedEntry
 import com.hypergrapher.flove.feature.home.homeEntry
 import com.hypergrapher.flove.feature.home.notificationSettingsEntry
@@ -138,12 +140,7 @@ internal fun MainTabs(
         val target = pending ?: return@LaunchedEffect
         pendingOpen.consume()
         navigator.select(0) // the Home tab
-        when (target) {
-            OpenTarget.Home -> Unit
-            OpenTarget.Questions -> navigator.push(QuestionsKey)
-            is OpenTarget.Question -> navigator.push(RevealKey(target.itemId))
-            OpenTarget.Premium -> navigator.push(PremiumKey())
-        }
+        navigator.openTarget(target)
     }
 
     // The screen on top is what a push for it would duplicate; notifications skip it while the app is in front.
@@ -151,7 +148,8 @@ internal fun MainTabs(
     LaunchedEffect(top) { visibleScreens.show(top.toOpenTarget()) }
     DisposableEffect(Unit) { onDispose { visibleScreens.show(null) } }
 
-    MainShell(selectedIndex = navigator.selectedIndex, onTabSelected = navigator::select) {
+    val feedBadge by hiltViewModel<FeedBadgeViewModel>().needsYouCount.collectAsStateWithLifecycle()
+    MainShell(selectedIndex = navigator.selectedIndex, onTabSelected = navigator::select, feedBadgeCount = feedBadge) {
         NavDisplay(
             backStack = navigator.displayStack,
             onBack = { navigator.back() },
@@ -176,11 +174,21 @@ internal fun MainTabs(
                     )
                     premiumEntry(onBack = { navigator.back() })
                     exploreEntry()
-                    feedEntry()
+                    feedEntry(onOpenTarget = { target -> navigator.openTarget(target) })
                     memoriesEntry()
                     usEntry()
                 },
         )
+    }
+}
+
+/** Pushes the screen a target names on the selected tab; Home just selects the Home tab. */
+private fun TabNavigator.openTarget(target: OpenTarget) {
+    when (target) {
+        OpenTarget.Home -> select(0)
+        OpenTarget.Questions -> push(QuestionsKey)
+        is OpenTarget.Question -> push(RevealKey(target.itemId))
+        OpenTarget.Premium -> push(PremiumKey())
     }
 }
 

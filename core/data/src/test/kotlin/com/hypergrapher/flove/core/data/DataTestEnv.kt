@@ -13,6 +13,7 @@ import com.hypergrapher.flove.core.testing.FakeCoupleDataSource
 import com.hypergrapher.flove.core.testing.FakeFeedDataSource
 import com.hypergrapher.flove.core.testing.FakePairingDataSource
 import com.hypergrapher.flove.core.testing.FakeProfileDataSource
+import com.hypergrapher.flove.core.testing.FakeQuestionsDataSource
 import com.hypergrapher.flove.core.testing.FakeRealtimeDataSource
 import com.hypergrapher.flove.core.testing.FakeStorageDataSource
 import com.hypergrapher.flove.core.testing.FakeUserPreferences
@@ -75,7 +76,10 @@ class DataTestEnv(
     val session = SessionRepository(auth, cache, preferences, scope)
     val couples = CoupleRepository(session, db.coupleDao(), db.profileDao(), coupleSource, profileSource)
     val profiles = ProfileRepository(session, couples, db.profileDao(), profileSource)
-    val feed = FeedRepository(db.feedEventDao(), feedSource)
+    val questionsSource = FakeQuestionsDataSource(ME.id, PARTNER.id)
+    val questions = QuestionsRepository(db.questionsDao(), questionsSource, session, preferences)
+    val feed =
+        FeedRepository(db.feedEventDao(), db.feedStateDao(), feedSource, questions, session, couples, clock, scope)
     val dispatcher = SyncDispatcher(emptyMap(), couples, feed)
     val celebration = PairingCelebration()
     val pairing = PairingRepository(session, couples, profiles, pairingSource, realtimeSource, preferences, celebration)
@@ -83,6 +87,8 @@ class DataTestEnv(
     val uploader = AvatarUploader(session, profiles, storageSource)
 
     fun close() {
-        db.close()
+        // Stops the app-scoped flows (feed snapshot). The in-memory database is not closed: ViewModel scopes of the
+        // tests are never cleared, and their last queries would hit a closed pool (same reason as commit 4829a54).
+        scope.coroutineContext[kotlinx.coroutines.Job]?.children?.forEach { it.cancel() }
     }
 }

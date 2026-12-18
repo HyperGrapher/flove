@@ -1,0 +1,353 @@
+package com.hypergrapher.flove.core.model.feed
+
+import com.hypergrapher.flove.core.model.ActivityType
+import com.hypergrapher.flove.core.model.FeedEvent
+import com.hypergrapher.flove.core.model.OpenTarget
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import java.time.Duration
+import java.time.LocalDate
+
+/** Event types the feed knows about so far (docs/design/05-feed.md §1). Later milestones add theirs here. */
+object FeedTypes {
+    const val PAIRED = "paired"
+    const val QUESTION_ANSWERED = "question_answered"
+    const val QUESTIONS_COMPLETED = "questions_completed"
+    const val THREAD_MESSAGE = "thread_message"
+    const val NEW_DAY = "new_day"
+    const val PREMIUM_CHANGED = "premium_changed"
+}
+
+/** Activity type of a feed event: the colour and icon of its row (docs/design/05-feed.md §1). */
+object FeedActivity {
+    /**
+     * Thread messages take the activity of their subject ("question", "ritual", ...);
+     * unknown types are [ActivityType.Nudge].
+     */
+    fun of(
+        type: String,
+        subjectType: String?,
+    ): ActivityType =
+        when (type) {
+            FeedTypes.QUESTION_ANSWERED, FeedTypes.QUESTIONS_COMPLETED, FeedTypes.NEW_DAY -> ActivityType.Question
+            FeedTypes.THREAD_MESSAGE -> bySubject(subjectType)
+            else -> ActivityType.Nudge
+        }
+
+    private fun bySubject(subjectType: String?): ActivityType =
+        when (subjectType) {
+            "question" -> ActivityType.Question
+            "ritual" -> ActivityType.Ritual
+            "memory" -> ActivityType.Memory
+            "letter" -> ActivityType.Letter
+            "game" -> ActivityType.Game
+            else -> ActivityType.Nudge
+        }
+}
+
+/** One question of a set that the phone's own answers cover: the set and the question key from the payload. */
+data class AnsweredQuestion(
+    val setId: String,
+    val questionKey: String,
+)
+
+/**
+ * What the phone knows about itself, needed for "Needs you" and unread. Built from Room;
+ * kept as plain data so the rules stay pure and unit-testable.
+ */
+data class FeedContext(
+    val me: String,
+    val readEventIds: Set<String>,
+    val myAnswers: Set<AnsweredQuestion>,
+    /** The couple's today ([CoupleDay]); "Needs you" for partner answers ends after yesterday (review M08 H2). */
+    val today: LocalDate = LocalDate.MIN,
+    /**
+     * Daily items the phone knows I have not answered (the item's own `mine` flag). An item that is not here is
+     * unknown, and an unknown row is never Needs you.
+     */
+    val openItemIds: Set<String> = emptySet(),
+    /** Question text by daily item id, for the row's title. */
+    val titles: Map<String, String> = emptyMap(),
+)
+
+/** A feed event with its computed state. Needs you and unread are never stored (they can never go stale). */
+data class FeedItem(
+    val event: FeedEvent,
+    val unread: Boolean,
+    val needsYou: Boolean,
+    /** The question's text for answer and thread rows, when the phone has it. */
+    val title: String? = null,
+)
+
+/** Rows the list shows: one event, or consecutive thread messages on one subject collapsed into one row. */
+sealed interface FeedRow {
+    val day: LocalDate
+    val key: String
+
+    /** The first (newest) item: the row's time, actor and type. */
+    val first: FeedItem
+
+    /** Every event the row stands for, so opening it can mark them all read. */
+    val eventIds: List<String>
+
+    data class Single(
+        val item: FeedItem,
+    ) : FeedRow {
+        override val day: LocalDate get() = item.event.day
+        override val key: String get() = item.event.id
+        override val first: FeedItem get() = item
+        override val eventIds: List<String> get() = listOf(item.event.id)
+    }
+
+    data class ThreadRun(
+        val subjectId: String,
+        val items: List<FeedItem>,
+    ) : FeedRow {
+        override val day: LocalDate get() = items.first().event.day
+        override val key: String get() = "thread:${items.first().event.id}"
+        override val first: FeedItem get() = items.first()
+        override val eventIds: List<String> get() = items.map { it.event.id }
+    }
+}
+
+/**
+ * Where opening a row leads (the same targets as a notification tap). Answers and their threads open the question;
+ * completed questions open the list; the other types have no screen of their own yet, so they open Home.
+ */
+object FeedTargets {
+    fun of(event: FeedEvent): OpenTarget {
+        val subject = event.subjectId
+        val aboutQuestion =
+            event.type == FeedTypes.QUESTION_ANSWERED ||
+                (event.type == FeedTypes.THREAD_MESSAGE && event.subjectType == "question")
+        return when {
+            aboutQuestion && subject != null -> OpenTarget.Question(subject)
+            event.type == FeedTypes.QUESTIONS_COMPLETED -> OpenTarget.Questions
+            else -> OpenTarget.Home
+        }
+    }
+}
+
+/** One couple day of rows, newest first. */
+data class FeedDaySection(
+    val day: LocalDate,
+    val rows: List<FeedRow>,
+)
+
+@Serializable
+enum class FeedChip { All, NeedsYou, Unread }
+
+@Serializable
+enum class FeedRange { Today, ThisWeek, ThisMonth, All }
+
+@Serializable
+data class FeedFilters(
+    val chip: FeedChip = FeedChip.All,
+    val includeMine: Boolean = false,
+    val activities: Set<ActivityType> = emptySet(),
+    val range: FeedRange = FeedRange.All,
+) {
+    /**
+     * Activities or a time range narrow the list (the sheet's dot). The chips are not counted:
+     * they are the list's own tabs.
+     */
+    val isActive: Boolean get() = activities.isNotEmpty() || range != FeedRange.All
+
+    /** The sheet's "Clear": back to everything, keeping the chip and "Include mine". */
+    fun cleared(): FeedFilters = copy(activities = emptySet(), range = FeedRange.All)
+}
+
+/** Filters are stored per user as JSON; a missing or damaged value reads as the defaults. */
+object FeedFilterCodec {
+    private val json = Json { ignoreUnknownKeys = true }
+
+    fun encode(filters: FeedFilters): String = json.encodeToString(FeedFilters.serializer(), filters)
+
+    fun decode(stored: String?): FeedFilters =
+        stored?.let { runCatching { json.decodeFromString(FeedFilters.serializer(), it) }.getOrNull() } ?: FeedFilters()
+}
+
+object NeedsYouRules {
+    private val json = Json { ignoreUnknownKeys = true }
+
+    /** Events the phone's own user created are never unread and never Needs you (docs/design/05-feed.md §5). */
+    fun unread(
+        item: FeedEvent,
+        context: FeedContext,
+    ): Boolean = !item.silent && item.actorId != context.me && item.id !in context.readEventIds
+
+    /** The server refuses answers older than yesterday (`FLOVE:EXPIRED`), so Needs you ends there too (H2). */
+    fun withinAnswerWindow(
+        day: LocalDate,
+        today: LocalDate,
+    ): Boolean = !day.isBefore(today.minusDays(1))
+
+    /**
+     * Needs you, per type (the "Needs you?" column of 05-feed.md §1). Only the types the feed knows yet are covered:
+     * a partner's answer I have not given, and an unread thread message.
+     */
+    fun needsYou(
+        item: FeedEvent,
+        context: FeedContext,
+    ): Boolean {
+        if (item.actorId == context.me || item.silent) return false
+        return when (item.type) {
+            FeedTypes.QUESTION_ANSWERED -> {
+                val answered = questionOf(item) ?: return false
+                withinAnswerWindow(item.day, context.today) &&
+                    item.subjectId in context.openItemIds &&
+                    answered !in context.myAnswers
+            }
+
+            FeedTypes.THREAD_MESSAGE -> {
+                unread(item, context)
+            }
+
+            else -> {
+                false
+            }
+        }
+    }
+
+    /** The set and question key an answer event points at, or null when the payload does not hold them. */
+    fun questionOf(item: FeedEvent): AnsweredQuestion? =
+        runCatching {
+            val payload = json.parseToJsonElement(item.payloadJson).jsonObject
+            val setId = payload["set_id"]?.jsonPrimitive?.content ?: return null
+            val key = payload["question_key"]?.jsonPrimitive?.content ?: return null
+            AnsweredQuestion(setId, key)
+        }.getOrNull()
+}
+
+/** Turns the raw events into the feed's state: unread, Needs you, rows grouped by couple day. */
+object FeedBuilder {
+    /** Consecutive thread messages on one subject, at most this far apart, collapse into one row (05-feed.md §4). */
+    val THREAD_COLLAPSE_GAP: Duration = Duration.ofMinutes(30)
+
+    /** "This week" is today and the six days before it. */
+    private const val WEEK_LOOKBACK_DAYS = 6L
+
+    fun items(
+        events: List<FeedEvent>,
+        context: FeedContext,
+    ): List<FeedItem> =
+        events.filterNot { it.silent }.map { event ->
+            FeedItem(
+                event = event,
+                unread = NeedsYouRules.unread(event, context),
+                needsYou = NeedsYouRules.needsYou(event, context),
+                title = event.subjectId?.let { context.titles[it] },
+            )
+        }
+
+    /** Newest first in, newest first out. Thread messages collapse only within one day. */
+    fun rows(items: List<FeedItem>): List<FeedRow> {
+        val rows = mutableListOf<FeedRow>()
+        var run: MutableList<FeedItem>? = null
+        for (item in items) {
+            val current = run
+            val last = current?.lastOrNull()
+            if (current != null && last != null && joins(last, item)) {
+                current.add(item)
+                continue
+            }
+            run?.let { rows.add(toRow(it)) }
+            if (item.event.type == FeedTypes.THREAD_MESSAGE) {
+                run = mutableListOf(item)
+            } else {
+                run = null
+                rows.add(FeedRow.Single(item))
+            }
+        }
+        run?.let { rows.add(toRow(it)) }
+        return rows
+    }
+
+    /** [next] is older than [last] (newest first); they join when both are thread messages of one subject and day. */
+    private fun joins(
+        last: FeedItem,
+        next: FeedItem,
+    ): Boolean =
+        next.event.type == FeedTypes.THREAD_MESSAGE && last.event.type == FeedTypes.THREAD_MESSAGE &&
+            next.event.subjectId == last.event.subjectId && next.event.day == last.event.day &&
+            Duration.between(next.event.createdAt, last.event.createdAt).abs() <= THREAD_COLLAPSE_GAP
+
+    private fun toRow(run: List<FeedItem>): FeedRow =
+        if (run.size == 1) {
+            FeedRow.Single(run.first())
+        } else {
+            FeedRow.ThreadRun(run.first().event.subjectId ?: "", run)
+        }
+
+    fun days(rows: List<FeedRow>): List<FeedDaySection> =
+        rows.fold(mutableListOf<FeedDaySection>()) { sections, row ->
+            val last = sections.lastOrNull()
+            if (last != null && last.day == row.day) {
+                sections[sections.lastIndex] = last.copy(rows = last.rows + row)
+            } else {
+                sections.add(FeedDaySection(row.day, listOf(row)))
+            }
+            sections
+        }
+
+    /**
+     * The couple day of the list item at [index]. The list holds, per section, one day divider followed by its rows, so
+     * a section takes `1 + rows.size` items. Past the end it is the last day; null when the list is empty.
+     */
+    fun dayAtListIndex(
+        sections: List<FeedDaySection>,
+        index: Int,
+    ): LocalDate? {
+        var start = 0
+        for (section in sections) {
+            val count = 1 + section.rows.size
+            if (index < start + count) return section.day
+            start += count
+        }
+        return sections.lastOrNull()?.day
+    }
+
+    /** Applies the chip, "Include mine", activities and time range. [today] is the couple's today. */
+    fun filter(
+        items: List<FeedItem>,
+        filters: FeedFilters,
+        me: String,
+        today: LocalDate,
+    ): List<FeedItem> =
+        items.filter { item ->
+            val event = item.event
+            val mine = event.actorId == me
+            (filters.includeMine || !mine || event.type == FeedTypes.QUESTIONS_COMPLETED) &&
+                when (filters.chip) {
+                    FeedChip.All -> true
+                    FeedChip.NeedsYou -> item.needsYou
+                    FeedChip.Unread -> item.unread
+                } &&
+                (
+                    filters.activities.isEmpty() || FeedActivity.of(
+                        event.type,
+                        event.subjectType,
+                    ) in filters.activities
+                ) &&
+                inRange(event.day, filters.range, today)
+        }
+
+    fun inRange(
+        day: LocalDate,
+        range: FeedRange,
+        today: LocalDate,
+    ): Boolean =
+        when (range) {
+            FeedRange.All -> true
+            FeedRange.Today -> day == today
+            FeedRange.ThisWeek -> !day.isBefore(today.minusDays(WEEK_LOOKBACK_DAYS))
+            FeedRange.ThisMonth -> !day.isBefore(today.minusMonths(1))
+        }
+
+    /** The Needs you count for the tab badge: partners' items, regardless of filters. */
+    fun needsYouCount(items: List<FeedItem>): Int = items.count { it.needsYou }
+
+    fun unreadCount(items: List<FeedItem>): Int = items.count { it.unread }
+}

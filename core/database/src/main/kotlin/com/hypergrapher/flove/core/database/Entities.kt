@@ -1,5 +1,6 @@
 package com.hypergrapher.flove.core.database
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
@@ -265,3 +266,12 @@ fun instantOfEpochMicros(micros: Long): Instant =
         Math.floorDiv(micros, MICROS_PER_SECOND),
         Math.floorMod(micros, MICROS_PER_SECOND) * NANOS_PER_MICRO,
     )
+
+/** M08: this phone's read marks for feed events (per user; the server keeps the same rows in `feed_reads`). */
+@Entity(tableName = "feed_reads")
+data class FeedReadEntity(
+    @PrimaryKey val eventId: String,
+    val readAt: Long,
+    /** False until the server has been told (review M08 M6); unsent marks are retried with the next call. */
+    @ColumnInfo(defaultValue = "0") val synced: Boolean = false,
+)

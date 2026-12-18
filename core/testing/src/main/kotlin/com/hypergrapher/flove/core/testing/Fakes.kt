@@ -265,6 +265,20 @@ class FakeFeedDataSource : FeedDataSource {
     var events: List<FeedEvent> = emptyList()
     var error: Throwable? = null
     var fetchCalls = 0
+    val markedRead = mutableListOf<String>()
+    val markReadBatches = mutableListOf<List<String>>()
+    var markedAllRead = 0
+
+    override suspend fun markRead(ids: List<String>) {
+        error?.let { throw it }
+        markedRead += ids
+        markReadBatches += ids
+    }
+
+    override suspend fun markAllRead() {
+        error?.let { throw it }
+        markedAllRead++
+    }
 
     override suspend fun fetchEvents(
         coupleId: String,
@@ -451,6 +465,15 @@ class FakeQuestionsDataSource(
                     )
                 },
         )
+    }
+
+    /** Past sets the server still knows, by [setOfItem]. */
+    val olderSets = mutableListOf<DailySet>()
+
+    override suspend fun setOfItem(itemId: String): DailySet {
+        check("setOfItem:$itemId")
+        return (listOf(set) + olderSets).firstOrNull { s -> s.items.any { it.itemId == itemId } }
+            ?: throw FloveServerException("NOT_FOUND")
     }
 
     override suspend fun submitAnswer(
