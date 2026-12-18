@@ -3,19 +3,27 @@ package com.hypergrapher.flove.feature.home
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.hypergrapher.flove.core.common.Clock
+import com.hypergrapher.flove.core.common.FloveError
+import com.hypergrapher.flove.core.common.Outcome
 import com.hypergrapher.flove.core.data.CoupleRepository
 import com.hypergrapher.flove.core.data.PairingCelebration
 import com.hypergrapher.flove.core.data.ProfileRepository
 import com.hypergrapher.flove.core.data.QuestionsRepository
+import com.hypergrapher.flove.core.data.RitualsRepository
 import com.hypergrapher.flove.core.data.SignedUrls
 import com.hypergrapher.flove.core.model.AvatarLink
 import com.hypergrapher.flove.core.model.TodayCardState
+import com.hypergrapher.flove.core.model.rituals.NudgeRefusal
+import com.hypergrapher.flove.core.model.rituals.TonightState
 import com.hypergrapher.flove.core.model.todayCardState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
@@ -45,7 +53,14 @@ data class HomeUiState(
     val togetherSince: LocalDate? = null,
     val daysTogether: Long? = null,
     val today: TodayCardUi? = null,
+    /** Tonight's state for the couple; null until the first fetch. */
+    val tonight: TonightState? = null,
+    /** Nudges I sent today (couple day), for the "Thinking of you" row. */
+    val nudgesToday: Int = 0,
 )
+
+/** What a nudge came back as, for the toast and the haptic (the server's `LIMIT_REACHED` kinds). */
+enum class NudgeFeedback { Sent, TooSoon, DailyLimit, Failed }
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
@@ -58,6 +73,7 @@ class HomeViewModel
         private val signedUrls: SignedUrls,
         private val questions: QuestionsRepository,
         private val clock: Clock,
+        private val rituals: RitualsRepository,
     ) : ViewModel() {
         /** Avatar links change when a path changes; the signed URL is looked up (and cached) per path. */
         private fun avatars(path: kotlinx.coroutines.flow.Flow<String?>) =
@@ -84,7 +100,7 @@ class HomeViewModel
             }
 
         val state: StateFlow<HomeUiState> =
-            combine(base, questions.observeToday()) { base, set ->
+            combine(base, questions.observeToday(), rituals.tonight, rituals.nudgesToday) { base, set, tonight, nudges ->
                 base.copy(
                     today =
                         set?.let {
@@ -97,8 +113,34 @@ class HomeViewModel
                                 it.items.size,
                             )
                         },
+                    tonight = tonight,
+                    nudgesToday = nudges,
                 )
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), HomeUiState())
+
+        private val feedback = MutableSharedFlow<NudgeFeedback>(extraBufferCapacity = 1)
+
+        /** One item per nudge attempt: the toast and the haptic react to it. */
+        val nudgeFeedback: SharedFlow<NudgeFeedback> = feedback.asSharedFlow()
+
+        /** One tap: the partner's phone buzzes. Also "Ask how they are" on the partner's mood card. */
+        fun sendNudge() {
+            viewModelScope.launch {
+                feedback.emit(
+                    when (val result = rituals.sendNudge()) {
+                        is Outcome.Success -> NudgeFeedback.Sent
+                        is Outcome.Failure -> nudgeFailure(result.error)
+                    },
+                )
+            }
+        }
+
+        private fun nudgeFailure(error: FloveError): NudgeFeedback =
+            when ((error as? FloveError.LimitReached)?.kind?.let(NudgeRefusal::fromKind)) {
+                NudgeRefusal.TooSoon -> NudgeFeedback.TooSoon
+                NudgeRefusal.DailyLimit -> NudgeFeedback.DailyLimit
+                null -> NudgeFeedback.Failed
+            }
 
         private val _burst = MutableStateFlow(0)
 
@@ -110,6 +152,7 @@ class HomeViewModel
                 questions.refreshToday()
                 questions.keepFresh(clock)
             }
+            viewModelScope.launch { rituals.refresh() }
             viewModelScope.launch {
                 celebration.isPending.collect { pending ->
                     if (pending) {

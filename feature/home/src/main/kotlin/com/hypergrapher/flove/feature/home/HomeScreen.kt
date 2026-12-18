@@ -1,6 +1,7 @@
 package com.hypergrapher.flove.feature.home
 
 import android.app.Activity
+import android.widget.Toast
 import android.content.Context
 import android.content.ContextWrapper
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -19,14 +20,18 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -46,6 +51,7 @@ import com.hypergrapher.flove.core.designsystem.HeartBurst
 import com.hypergrapher.flove.core.designsystem.toAvatarImage
 import com.hypergrapher.flove.core.model.nav.HomeKey
 import com.hypergrapher.flove.core.notifications.NotificationPermissions
+import com.hypergrapher.flove.feature.rituals.AppreciationSheet
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 
@@ -62,10 +68,14 @@ fun HomeContent(
     onAllowNotifications: () -> Unit = {},
     onLaterNotifications: () -> Unit = {},
     onOpenNotifications: () -> Unit = {},
+    onOpenTonight: () -> Unit = {},
+    onNudge: () -> Unit = {},
+    onAppreciationSent: () -> Unit = {},
 ) {
     val spacing = FloveTheme.spacing
     val colors = FloveTheme.colors
     val dateFormat = remember { DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG) }
+    var appreciating by rememberSaveable { mutableStateOf(false) }
     Box(modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
         Column(
             Modifier
@@ -83,6 +93,14 @@ fun HomeContent(
                 size = AvatarSize.Xl,
                 myImage = state.myAvatar.toAvatarImage(),
                 partnerImage = state.partnerAvatar.toAvatarImage(),
+            )
+            // the hero heart: one tap buzzes the partner (M09)
+            FloveIconButton(
+                icon = FloveIcons.Heart,
+                contentDescription = stringResource(R.string.home_thinking_action, state.partnerName),
+                onClick = onNudge,
+                filled = true,
+                tint = colors.rose,
             )
             Text(
                 stringResource(R.string.home_together_names, state.myName, state.partnerName),
@@ -108,6 +126,12 @@ fun HomeContent(
                 )
             }
             TodayCard(state.today, state.partnerName, onOpenQuestions)
+            RitualCards(
+                state = state,
+                onOpenTonight = onOpenTonight,
+                onNudge = onNudge,
+                onAppreciate = { appreciating = true },
+            )
             if (showNotificationPrompt) {
                 NotificationPromptCard(
                     partnerName = state.partnerName,
@@ -122,6 +146,16 @@ fun HomeContent(
                 color = colors.text3,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.padding(top = spacing.s6),
+            )
+        }
+        if (appreciating) {
+            AppreciationSheet(
+                onDismiss = { appreciating = false },
+                onSent = {
+                    appreciating = false
+                    onAppreciationSent()
+                },
+                onOpenPremium = onOpenPremium,
             )
         }
         HomeMenu(onOpenPremium, onOpenNotifications, Modifier.align(Alignment.TopEnd).statusBarsPadding())
@@ -182,12 +216,39 @@ fun HomeRoute(
     onOpenQuestions: () -> Unit,
     onOpenPremium: () -> Unit,
     onOpenNotifications: () -> Unit,
+    onOpenTonight: () -> Unit = {},
     modifier: Modifier = Modifier,
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val burst by viewModel.burst.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val haptic = LocalHapticFeedback.current
+    val partnerName by rememberUpdatedState(state.partnerName)
+    LaunchedEffect(viewModel) {
+        viewModel.nudgeFeedback.collect { feedback ->
+            val text =
+                when (feedback) {
+                    NudgeFeedback.Sent -> {
+                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                        context.getString(R.string.home_nudge_sent, partnerName)
+                    }
+
+                    NudgeFeedback.TooSoon -> {
+                        context.getString(R.string.home_nudge_too_soon)
+                    }
+
+                    NudgeFeedback.DailyLimit -> {
+                        context.getString(R.string.home_nudge_limit)
+                    }
+
+                    NudgeFeedback.Failed -> {
+                        context.getString(R.string.home_nudge_failed)
+                    }
+                }
+            Toast.makeText(context, text, Toast.LENGTH_SHORT).show()
+        }
+    }
     var allowed by remember { mutableStateOf(NotificationPermissions.allowed(context)) }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { allowed = NotificationPermissions.allowed(context) }
     // The pre-prompt is asked once per session: "Not now" hides it until the app restarts.
@@ -222,6 +283,11 @@ fun HomeRoute(
         },
         onLaterNotifications = { dismissed = true },
         onOpenNotifications = onOpenNotifications,
+        onOpenTonight = onOpenTonight,
+        onNudge = viewModel::sendNudge,
+        onAppreciationSent = {
+            Toast.makeText(context, context.getString(R.string.home_appreciation_sent, partnerName), Toast.LENGTH_SHORT).show()
+        },
     )
 }
 
@@ -230,12 +296,14 @@ fun EntryProviderScope<NavKey>.homeEntry(
     onOpenQuestions: () -> Unit,
     onOpenPremium: () -> Unit,
     onOpenNotifications: () -> Unit,
+    onOpenTonight: () -> Unit = {},
 ) {
     entry<HomeKey> {
         HomeRoute(
             onOpenQuestions = onOpenQuestions,
             onOpenPremium = onOpenPremium,
             onOpenNotifications = onOpenNotifications,
+            onOpenTonight = onOpenTonight,
         )
     }
 }

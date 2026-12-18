@@ -39,4 +39,25 @@
     <string name="notif_settings_done">Fertig</string>
     <string name="notif_settings_ritual">Ritual-Erinnerung</string>
     <string name="notif_settings_coming_soon">Bald verfügbar</string>
+    <string name="home_mood_title">%1$s fühlt sich</string>
+    <string name="home_mood_none">Noch keine Stimmung</string>
+    <string name="home_mood_ask">Frag, wie es geht</string>
+    <string name="home_tonight_title">Abendritual</string>
+    <string name="home_tonight_rate">Bewerte den Tag</string>
+    <string name="home_tonight_not_rated">Zwei Minuten, auf einem Bildschirm.</string>
+    <string name="home_tonight_partner_first">%1$s hat schon bewertet. Du siehst es nach deiner Bewertung.</string>
+    <string name="home_tonight_waiting_title">Du hast bewertet</string>
+    <string name="home_tonight_waiting_detail">Warten auf %1$s.</string>
+    <string name="home_tonight_both_title">Ihr habt beide bewertet</string>
+    <string name="home_tonight_both_detail">Die Bewertungen von heute sind da.</string>
+    <string name="home_thinking_title">Ich denke an dich</string>
+    <string name="home_thinking_body">Ein Tipp lässt das Handy von %1$s vibrieren.</string>
+    <string name="home_thinking_count">%1$d heute</string>
+    <string name="home_thinking_action">An %1$s denken</string>
+    <string name="home_appreciate">Eine Anerkennung schicken</string>
+    <string name="home_nudge_sent">%1$s wird das spüren</string>
+    <string name="home_nudge_too_soon">Kurz warten, dann die nächste.</string>
+    <string name="home_nudge_limit">Die 20 für heute sind schon raus. Schön.</string>
+    <string name="home_nudge_failed">Konnte nicht gesendet werden. Versuch es nochmal.</string>
+    <string name="home_appreciation_sent">An %1$s geschickt</string>
 </resources>
