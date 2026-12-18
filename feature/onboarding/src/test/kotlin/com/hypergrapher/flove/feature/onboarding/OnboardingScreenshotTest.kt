@@ -77,8 +77,7 @@ class OnboardingScreenshotTest {
             DateStep(base.copy(startDate = today.minusDays(412)), none)
         }
 
-    @Test fun datePicker_modern_en() =
-        shoot("Onboarding_DatePicker", FloveDevice.Modern, FloveLocale.En) { DateStep(base, none, pickerOpen = true) }
+    // The open date picker is not screenshot-tested: it marks the system's today, so its golden changes every day.
 
     // Step 4: pair (the pane of the pairing screen, without its view model)
     private val samplePane: @Composable (Modifier) -> Unit = { modifier ->
