@@ -46,4 +46,5 @@
   <string name="feed_activity_location">Location</string>
   <string name="feed_activity_music">Music</string>
   <string name="feed_activity_nudge">Nudges</string>
+  <string name="feed_new_activity">New activity</string>
 </resources>

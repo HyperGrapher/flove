@@ -26,6 +26,7 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -69,6 +70,7 @@ import com.hypergrapher.flove.core.model.feed.FeedTargets
 import com.hypergrapher.flove.core.model.feed.FeedTypes
 import com.hypergrapher.flove.core.model.nav.FeedKey
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Date
@@ -236,6 +238,27 @@ private fun Timeline(
     }
     val scrolling by remember { derivedStateOf { listState.isScrollInProgress } }
     var pillShown by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    val topKey =
+        state.sections
+            .firstOrNull()
+            ?.rows
+            ?.firstOrNull()
+            ?.key
+    var lastTopKey by remember { mutableStateOf<String?>(null) }
+    var newActivity by remember { mutableStateOf(false) }
+    // New rows at the top while the list is scrolled down: offer a pill instead of moving the list.
+    LaunchedEffect(state.sections) {
+        val previous = lastTopKey
+        lastTopKey = topKey
+        val keys = state.sections.flatMap { section -> section.rows.map { it.key } }.toSet()
+        if (previous != null && topKey != previous && previous in keys && listState.firstVisibleItemIndex > 0) {
+            newActivity = true
+        }
+    }
+    LaunchedEffect(listState.firstVisibleItemIndex) {
+        if (listState.firstVisibleItemIndex == 0) newActivity = false
+    }
     LaunchedEffect(scrolling) {
         if (scrolling) {
             pillShown = true
@@ -268,6 +291,17 @@ private fun Timeline(
                 text = dayLabel(day, state.today),
                 visible = pillShown,
                 modifier = Modifier.align(Alignment.TopCenter).padding(top = s.s2),
+            )
+        }
+        if (newActivity) {
+            FloveButton(
+                text = stringResource(R.string.feed_new_activity),
+                onClick = {
+                    newActivity = false
+                    scope.launch { listState.animateScrollToItem(0) }
+                },
+                size = FloveButtonSize.Small,
+                modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = s.s4),
             )
         }
     }
