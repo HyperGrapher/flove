@@ -144,6 +144,12 @@ interface FeedDataSource {
         before: FeedCursor? = null,
     ): List<FeedEvent>
 
+    /** Marks these events read for the signed-in user (the server ignores events of other couples). */
+    suspend fun markRead(ids: List<String>)
+
+    /** Marks every event of my couple read for me. */
+    suspend fun markAllRead()
+
     companion object {
         const val FEED_PAGE_SIZE = 50
     }

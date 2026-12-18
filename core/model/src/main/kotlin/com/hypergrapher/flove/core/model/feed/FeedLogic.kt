@@ -1,5 +1,6 @@
 package com.hypergrapher.flove.core.model.feed
 
+import com.hypergrapher.flove.core.model.ActivityType
 import com.hypergrapher.flove.core.model.FeedEvent
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
@@ -16,35 +17,28 @@ object FeedTypes {
     const val NEW_DAY = "new_day"
 }
 
-/** The 11 activity types of the filter sheet; each event type belongs to exactly one (docs/design/05-feed.md §1). */
-enum class FeedCategory {
-    Question, Mood, Ritual, Appreciation, Nudge, Memory, Letter, Calendar, Game, Location, Music;
+/** Activity type of a feed event: the colour and icon of its row (docs/design/05-feed.md §1). */
+object FeedActivity {
+    /** Thread messages take the activity of their subject ("question", "ritual", ...); unknown types are [ActivityType.Nudge]. */
+    fun of(
+        type: String,
+        subjectType: String?,
+    ): ActivityType =
+        when (type) {
+            FeedTypes.QUESTION_ANSWERED, FeedTypes.QUESTIONS_COMPLETED, FeedTypes.NEW_DAY -> ActivityType.Question
+            FeedTypes.THREAD_MESSAGE -> bySubject(subjectType)
+            else -> ActivityType.Nudge
+        }
 
-    companion object {
-        /**
-         * Thread messages take the category of their subject ("question", "ritual", ...). Types the feed does not know
-         * yet fall back to [Nudge], the neutral activity.
-         */
-        fun of(
-            type: String,
-            subjectType: String?,
-        ): FeedCategory =
-            when (type) {
-                FeedTypes.QUESTION_ANSWERED, FeedTypes.QUESTIONS_COMPLETED, FeedTypes.NEW_DAY -> Question
-                FeedTypes.THREAD_MESSAGE -> bySubject(subjectType)
-                else -> Nudge
-            }
-
-        private fun bySubject(subjectType: String?): FeedCategory =
-            when (subjectType) {
-                "question" -> Question
-                "ritual" -> Ritual
-                "memory" -> Memory
-                "letter" -> Letter
-                "game" -> Game
-                else -> Nudge
-            }
-    }
+    private fun bySubject(subjectType: String?): ActivityType =
+        when (subjectType) {
+            "question" -> ActivityType.Question
+            "ritual" -> ActivityType.Ritual
+            "memory" -> ActivityType.Memory
+            "letter" -> ActivityType.Letter
+            "game" -> ActivityType.Game
+            else -> ActivityType.Nudge
+        }
 }
 
 /** One question of a set that the phone's own answers cover: the set and the question key from the payload. */
@@ -72,14 +66,24 @@ sealed interface FeedRow {
     val day: LocalDate
     val key: String
 
+    /** The first (newest) item: the row's time, actor and type. */
+    val first: FeedItem
+
+    /** Every event the row stands for, so opening it can mark them all read. */
+    val eventIds: List<String>
+
     data class Single(val item: FeedItem) : FeedRow {
         override val day: LocalDate get() = item.event.day
         override val key: String get() = item.event.id
+        override val first: FeedItem get() = item
+        override val eventIds: List<String> get() = listOf(item.event.id)
     }
 
     data class ThreadRun(val subjectId: String, val items: List<FeedItem>) : FeedRow {
         override val day: LocalDate get() = items.first().event.day
         override val key: String get() = "thread:${items.first().event.id}"
+        override val first: FeedItem get() = items.first()
+        override val eventIds: List<String> get() = items.map { it.event.id }
     }
 }
 
@@ -93,10 +97,10 @@ enum class FeedRange { Today, ThisWeek, ThisMonth, All }
 data class FeedFilters(
     val chip: FeedChip = FeedChip.All,
     val includeMine: Boolean = false,
-    val categories: Set<FeedCategory> = emptySet(),
+    val activities: Set<ActivityType> = emptySet(),
     val range: FeedRange = FeedRange.All,
 ) {
-    val isActive: Boolean get() = categories.isNotEmpty() || range != FeedRange.All
+    val isActive: Boolean get() = activities.isNotEmpty() || range != FeedRange.All
 }
 
 object NeedsYouRules {
@@ -204,23 +208,23 @@ object FeedBuilder {
             sections
         }
 
-    /** Applies the chip, "Include mine", categories and time range. [today] is the couple's today. */
+    /** Applies the chip, "Include mine", activities and time range. [today] is the couple's today. */
     fun filter(
         items: List<FeedItem>,
         filters: FeedFilters,
-        context: FeedContext,
+        me: String,
         today: LocalDate,
     ): List<FeedItem> =
         items.filter { item ->
             val event = item.event
-            val mine = event.actorId == context.me
+            val mine = event.actorId == me
             (filters.includeMine || !mine) &&
                 when (filters.chip) {
                     FeedChip.All -> true
                     FeedChip.NeedsYou -> item.needsYou
                     FeedChip.Unread -> item.unread
                 } &&
-                (filters.categories.isEmpty() || FeedCategory.of(event.type, event.subjectType) in filters.categories) &&
+                (filters.activities.isEmpty() || FeedActivity.of(event.type, event.subjectType) in filters.activities) &&
                 inRange(event.day, filters.range, today)
         }
 

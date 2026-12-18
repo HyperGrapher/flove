@@ -51,6 +51,16 @@ val MIGRATION_2_3 =
         }
     }
 
+/** M08: the partner feed's read marks. */
+val MIGRATION_4_5 =
+    object : androidx.room.migration.Migration(4, 5) {
+        override fun migrate(connection: androidx.sqlite.SQLiteConnection) {
+            connection.execSQL(
+                "CREATE TABLE IF NOT EXISTS `feed_reads` (`eventId` TEXT NOT NULL, `readAt` INTEGER NOT NULL, PRIMARY KEY(`eventId`))",
+            )
+        }
+    }
+
 /**
  * Review M11: `feed_events.createdAt` now holds epoch microseconds (it was milliseconds), so paging by
  * (created_at, id) keeps the server's full precision. The feed is only a cache; the rows come back from the server.
@@ -75,8 +85,9 @@ val MIGRATION_3_4 =
         DailyItemEntity::class,
         AnswerEntity::class,
         ThreadMessageEntity::class,
+        FeedReadEntity::class,
     ],
-    version = 4,
+    version = 5,
     exportSchema = true,
 )
 abstract class FloveDatabase : RoomDatabase() {
@@ -85,6 +96,8 @@ abstract class FloveDatabase : RoomDatabase() {
     abstract fun coupleDao(): CoupleDao
 
     abstract fun feedEventDao(): FeedEventDao
+
+    abstract fun feedStateDao(): FeedStateDao
 
     abstract fun questionsDao(): QuestionsDao
 
@@ -95,7 +108,7 @@ abstract class FloveDatabase : RoomDatabase() {
         const val NAME = "flove.db"
 
         /** Add each new migration here, in order. */
-        val MIGRATIONS = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
+        val MIGRATIONS = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
     }
 }
 
@@ -123,4 +136,7 @@ object DatabaseModule {
 
     @Provides
     fun provideQuestionsDao(db: FloveDatabase): QuestionsDao = db.questionsDao()
+
+    @Provides
+    fun provideFeedStateDao(db: FloveDatabase): FeedStateDao = db.feedStateDao()
 }

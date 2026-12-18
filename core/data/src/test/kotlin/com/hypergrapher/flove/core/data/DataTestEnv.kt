@@ -75,7 +75,7 @@ class DataTestEnv(
     val session = SessionRepository(auth, cache, preferences, scope)
     val couples = CoupleRepository(session, db.coupleDao(), db.profileDao(), coupleSource, profileSource)
     val profiles = ProfileRepository(session, couples, db.profileDao(), profileSource)
-    val feed = FeedRepository(db.feedEventDao(), feedSource)
+    val feed = FeedRepository(db.feedEventDao(), db.feedStateDao(), feedSource)
     val dispatcher = SyncDispatcher(emptyMap(), couples, feed)
     val celebration = PairingCelebration()
     val pairing = PairingRepository(session, couples, profiles, pairingSource, realtimeSource, preferences, celebration)

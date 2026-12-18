@@ -1,5 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="feed_coming_soon">The feed is coming soon</string>
-  <string name="feed_coming_soon_hint">Everything that happens between you will show up here.</string>
+  <string name="feed_title">Feed</string>
+  <string name="feed_mark_all_read">Mark all as read</string>
+  <string name="feed_chip_all">All</string>
+  <string name="feed_chip_needs_you">Needs you</string>
+  <string name="feed_chip_unread">Unread</string>
+  <string name="feed_chip_include_mine">Include mine</string>
+  <string name="feed_clear_filters">Clear filters</string>
+  <string name="feed_empty_title">Nothing here yet</string>
+  <string name="feed_empty_body">This is where your moments show up. Start with today’s questions.</string>
+  <string name="feed_filtered_empty_title">Nothing here with these filters</string>
+  <string name="feed_filtered_empty_body">Try other filters, or clear them.</string>
+  <string name="feed_day_today">Today</string>
+  <string name="feed_day_yesterday">Yesterday</string>
+  <string name="feed_question_answered">%1$s answered today’s question</string>
+  <string name="feed_question_answered_mine">You answered today’s question</string>
+  <string name="feed_questions_completed">You both finished today’s questions</string>
+  <string name="feed_paired">You are paired with %1$s</string>
+  <string name="feed_thread_message">%1$s sent a message</string>
+  <string name="feed_thread_message_mine">You sent a message</string>
+  <plurals name="feed_thread_run">
+    <item quantity="one">%1$s sent a message</item>
+    <item quantity="other">%1$s sent %2$d messages</item>
+  </plurals>
+  <string name="feed_generic">New activity</string>
+  <string name="feed_action_answer">Answer</string>
+  <string name="feed_action_open">Open</string>
+  <string name="feed_partner_fallback">Your partner</string>
 </resources>

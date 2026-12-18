@@ -69,6 +69,35 @@ interface CoupleDao {
     suspend fun deleteOtherProfiles(me: String)
 }
 
+/** A question of one set the phone's user answered: what the feed's "Needs you" rule compares with. */
+data class AnsweredRow(
+    val setId: String,
+    val questionKey: String,
+)
+
+@Dao
+interface FeedStateDao {
+    @Query("SELECT eventId FROM feed_reads")
+    fun observeReadIds(): Flow<List<String>>
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun markRead(rows: List<FeedReadEntity>)
+
+    /** Every event of the couple that is not read yet is marked read (the top bar's "Mark all as read"). */
+    @Query("INSERT OR IGNORE INTO feed_reads (eventId, readAt) SELECT id, :readAt FROM feed_events WHERE coupleId = :coupleId")
+    suspend fun markAllRead(
+        coupleId: String,
+        readAt: Long,
+    )
+
+    /** The questions I have answered, by set and question key (the key is what feed payloads carry). */
+    @Query(
+        "SELECT a.setId AS setId, i.key AS questionKey FROM answers a " +
+            "INNER JOIN daily_items i ON i.setId = a.setId AND i.questionId = a.questionId WHERE a.userId = :me",
+    )
+    fun observeAnswered(me: String): Flow<List<AnsweredRow>>
+}
+
 @Dao
 interface FeedEventDao {
     @Query("SELECT * FROM feed_events WHERE coupleId = :coupleId ORDER BY createdAt DESC, id DESC LIMIT :limit")

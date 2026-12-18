@@ -265,3 +265,10 @@ fun instantOfEpochMicros(micros: Long): Instant =
         Math.floorDiv(micros, MICROS_PER_SECOND),
         Math.floorMod(micros, MICROS_PER_SECOND) * NANOS_PER_MICRO,
     )
+
+/** M08: this phone's read marks for feed events (per user; the server keeps the same rows in `feed_reads`). */
+@Entity(tableName = "feed_reads")
+data class FeedReadEntity(
+    @PrimaryKey val eventId: String,
+    val readAt: Long,
+)

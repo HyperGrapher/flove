@@ -1,5 +1,6 @@
 package com.hypergrapher.flove.core.model.feed
 
+import com.hypergrapher.flove.core.model.ActivityType
 import com.hypergrapher.flove.core.model.FeedEvent
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -14,6 +15,7 @@ class FeedLogicTest {
     private val partner = "partner"
     private val today = LocalDate.of(2026, 12, 17)
     private val noon = Instant.parse("2026-12-17T12:00:00Z")
+
 
     private fun event(
         id: String,
@@ -106,8 +108,8 @@ class FeedLogicTest {
     @Test
     fun filtersHideMyEventsUnlessIncludeMineIsOn() {
         val items = FeedBuilder.items(listOf(answered("theirs"), answered("mine", actor = me)), context())
-        val hidden = FeedBuilder.filter(items, FeedFilters(), context(), today).map { it.event.id }
-        val shown = FeedBuilder.filter(items, FeedFilters(includeMine = true), context(), today).map { it.event.id }
+        val hidden = FeedBuilder.filter(items, FeedFilters(), me, today).map { it.event.id }
+        val shown = FeedBuilder.filter(items, FeedFilters(includeMine = true), me, today).map { it.event.id }
         assertEquals(listOf("theirs"), hidden)
         assertEquals(listOf("theirs", "mine"), shown)
     }
@@ -116,11 +118,11 @@ class FeedLogicTest {
     fun chipsAndCategoriesCombine() {
         val message = event("t", FeedTypes.THREAD_MESSAGE, subjectType = "ritual", subjectId = "r")
         val items = FeedBuilder.items(listOf(answered("q"), message, event("p", FeedTypes.PAIRED)), context(read = setOf("t")))
-        val needs = FeedBuilder.filter(items, FeedFilters(chip = FeedChip.NeedsYou), context(read = setOf("t")), today)
+        val needs = FeedBuilder.filter(items, FeedFilters(chip = FeedChip.NeedsYou), me, today)
         assertEquals(listOf("q"), needs.map { it.event.id })
-        val rituals = FeedBuilder.filter(items, FeedFilters(categories = setOf(FeedCategory.Ritual), includeMine = true), context(read = setOf("t")), today)
+        val rituals = FeedBuilder.filter(items, FeedFilters(activities = setOf(ActivityType.Ritual), includeMine = true), me, today)
         assertEquals(listOf("t"), rituals.map { it.event.id })
-        val unread = FeedBuilder.filter(items, FeedFilters(chip = FeedChip.Unread), context(read = setOf("t")), today)
+        val unread = FeedBuilder.filter(items, FeedFilters(chip = FeedChip.Unread), me, today)
         assertEquals(listOf("q", "p"), unread.map { it.event.id })
     }
 
@@ -136,11 +138,11 @@ class FeedLogicTest {
     }
 
     @Test
-    fun categoriesFollowTheSubjectOfThreadMessages() {
-        assertEquals(FeedCategory.Question, FeedCategory.of(FeedTypes.QUESTION_ANSWERED, "question"))
-        assertEquals(FeedCategory.Memory, FeedCategory.of(FeedTypes.THREAD_MESSAGE, "memory"))
-        assertEquals(FeedCategory.Game, FeedCategory.of(FeedTypes.THREAD_MESSAGE, "game"))
-        assertEquals(FeedCategory.Nudge, FeedCategory.of("future_type", null))
+    fun activitiesFollowTheSubjectOfThreadMessages() {
+        assertEquals(ActivityType.Question, FeedActivity.of(FeedTypes.QUESTION_ANSWERED, "question"))
+        assertEquals(ActivityType.Memory, FeedActivity.of(FeedTypes.THREAD_MESSAGE, "memory"))
+        assertEquals(ActivityType.Game, FeedActivity.of(FeedTypes.THREAD_MESSAGE, "game"))
+        assertEquals(ActivityType.Nudge, FeedActivity.of("future_type", null))
     }
 
     @Test

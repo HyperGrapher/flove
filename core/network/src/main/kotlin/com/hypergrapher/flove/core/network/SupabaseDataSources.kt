@@ -52,6 +52,7 @@ import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.putJsonArray
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
@@ -409,6 +410,26 @@ class SupabaseFeedDataSource
                     },
                 ).decodeList<FeedEventDto>()
                 .map { it.toModel() }
+
+        override suspend fun markRead(ids: List<String>) {
+            if (ids.isEmpty()) return
+            supabase
+                .requireClient()
+                .postgrest
+                .rpc(
+                    "mark_feed_read",
+                    buildJsonObject {
+                        putJsonArray("p_ids") { ids.forEach { add(JsonPrimitive(it)) } }
+                    },
+                )
+        }
+
+        override suspend fun markAllRead() {
+            supabase
+                .requireClient()
+                .postgrest
+                .rpc("mark_all_feed_read", buildJsonObject {})
+        }
     }
 
 @Singleton

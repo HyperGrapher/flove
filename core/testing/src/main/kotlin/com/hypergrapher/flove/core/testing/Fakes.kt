@@ -265,6 +265,18 @@ class FakeFeedDataSource : FeedDataSource {
     var events: List<FeedEvent> = emptyList()
     var error: Throwable? = null
     var fetchCalls = 0
+    val markedRead = mutableListOf<String>()
+    var markedAllRead = 0
+
+    override suspend fun markRead(ids: List<String>) {
+        error?.let { throw it }
+        markedRead += ids
+    }
+
+    override suspend fun markAllRead() {
+        error?.let { throw it }
+        markedAllRead++
+    }
 
     override suspend fun fetchEvents(
         coupleId: String,
