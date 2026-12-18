@@ -2,6 +2,7 @@ package com.hypergrapher.flove.core.model.feed
 
 import com.hypergrapher.flove.core.model.ActivityType
 import com.hypergrapher.flove.core.model.FeedEvent
+import com.hypergrapher.flove.core.model.OpenTarget
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -84,6 +85,24 @@ sealed interface FeedRow {
         override val key: String get() = "thread:${items.first().event.id}"
         override val first: FeedItem get() = items.first()
         override val eventIds: List<String> get() = items.map { it.event.id }
+    }
+}
+
+/**
+ * Where opening a row leads (the same targets as a notification tap). Answers and their threads open the question;
+ * completed questions open the list; the other types have no screen of their own yet, so they open Home.
+ */
+object FeedTargets {
+    fun of(event: FeedEvent): OpenTarget {
+        val subject = event.subjectId
+        val aboutQuestion =
+            event.type == FeedTypes.QUESTION_ANSWERED ||
+                (event.type == FeedTypes.THREAD_MESSAGE && event.subjectType == "question")
+        return when {
+            aboutQuestion && subject != null -> OpenTarget.Question(subject)
+            event.type == FeedTypes.QUESTIONS_COMPLETED -> OpenTarget.Questions
+            else -> OpenTarget.Home
+        }
     }
 }
 

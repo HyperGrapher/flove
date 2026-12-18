@@ -47,11 +47,13 @@ import com.hypergrapher.flove.core.designsystem.FloveTopBar
 import com.hypergrapher.flove.core.designsystem.IconTile
 import com.hypergrapher.flove.core.designsystem.color
 import com.hypergrapher.flove.core.designsystem.icon
+import com.hypergrapher.flove.core.model.OpenTarget
 import com.hypergrapher.flove.core.model.feed.FeedActivity
 import com.hypergrapher.flove.core.model.feed.FeedChip
 import com.hypergrapher.flove.core.model.feed.FeedDaySection
 import com.hypergrapher.flove.core.model.feed.FeedItem
 import com.hypergrapher.flove.core.model.feed.FeedRow
+import com.hypergrapher.flove.core.model.feed.FeedTargets
 import com.hypergrapher.flove.core.model.feed.FeedTypes
 import com.hypergrapher.flove.core.model.nav.FeedKey
 import java.time.LocalDate
@@ -60,10 +62,12 @@ import java.util.Date
 import java.util.Locale
 
 /** The Feed tab: one timeline of what the partner does, with Needs you, unread and "Include mine". */
+/** [onOpenTarget] opens where a tapped row leads; the row is marked read first. */
 @Composable
 fun FeedScreen(
     modifier: Modifier = Modifier,
     viewModel: FeedViewModel = hiltViewModel(),
+    onOpenTarget: (OpenTarget) -> Unit = {},
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     FeedContent(
@@ -71,7 +75,10 @@ fun FeedScreen(
         onChip = viewModel::selectChip,
         onIncludeMine = viewModel::toggleIncludeMine,
         onClearFilters = viewModel::clearFilters,
-        onOpen = viewModel::open,
+        onOpen = { row ->
+            viewModel.open(row)
+            onOpenTarget(FeedTargets.of(row.first.event))
+        },
         onMarkAllRead = viewModel::markAllRead,
         modifier = modifier,
     )
@@ -291,6 +298,6 @@ private fun timeLabel(item: FeedItem): String {
 }
 
 /** Registers this tab's root destination with the app's Navigation 3 host. */
-fun EntryProviderScope<NavKey>.feedEntry() {
-    entry<FeedKey> { FeedScreen() }
+fun EntryProviderScope<NavKey>.feedEntry(onOpenTarget: (OpenTarget) -> Unit = {}) {
+    entry<FeedKey> { FeedScreen(onOpenTarget = onOpenTarget) }
 }

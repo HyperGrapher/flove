@@ -138,12 +138,7 @@ internal fun MainTabs(
         val target = pending ?: return@LaunchedEffect
         pendingOpen.consume()
         navigator.select(0) // the Home tab
-        when (target) {
-            OpenTarget.Home -> Unit
-            OpenTarget.Questions -> navigator.push(QuestionsKey)
-            is OpenTarget.Question -> navigator.push(RevealKey(target.itemId))
-            OpenTarget.Premium -> navigator.push(PremiumKey())
-        }
+        navigator.openTarget(target)
     }
 
     // The screen on top is what a push for it would duplicate; notifications skip it while the app is in front.
@@ -176,11 +171,21 @@ internal fun MainTabs(
                     )
                     premiumEntry(onBack = { navigator.back() })
                     exploreEntry()
-                    feedEntry()
+                    feedEntry(onOpenTarget = { target -> navigator.openTarget(target) })
                     memoriesEntry()
                     usEntry()
                 },
         )
+    }
+}
+
+/** Pushes the screen a target names on the selected tab; Home just selects the Home tab. */
+private fun TabNavigator.openTarget(target: OpenTarget) {
+    when (target) {
+        OpenTarget.Home -> select(0)
+        OpenTarget.Questions -> push(QuestionsKey)
+        is OpenTarget.Question -> push(RevealKey(target.itemId))
+        OpenTarget.Premium -> push(PremiumKey())
     }
 }
 

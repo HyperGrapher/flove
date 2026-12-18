@@ -2,6 +2,7 @@ package com.hypergrapher.flove.core.model.feed
 
 import com.hypergrapher.flove.core.model.ActivityType
 import com.hypergrapher.flove.core.model.FeedEvent
+import com.hypergrapher.flove.core.model.OpenTarget
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -220,5 +221,25 @@ class FeedLogicTest {
     fun aRowKeyIsStableForItsFirstEvent() {
         val items = FeedBuilder.items(listOf(answered("first")), context())
         assertEquals("first", FeedBuilder.rows(items).single().key)
+    }
+
+    @Test
+    fun rowsOpenTheQuestionTheyAreAbout() {
+        assertEquals(OpenTarget.Question("item-a"), FeedTargets.of(answered("a")))
+        assertEquals(
+            OpenTarget.Question("item-2"),
+            FeedTargets.of(event("t", FeedTypes.THREAD_MESSAGE, subjectType = "question", subjectId = "item-2")),
+        )
+    }
+
+    @Test
+    fun otherRowsOpenTheirListOrHome() {
+        assertEquals(OpenTarget.Questions, FeedTargets.of(event("c", FeedTypes.QUESTIONS_COMPLETED)))
+        assertEquals(OpenTarget.Home, FeedTargets.of(event("p", FeedTypes.PAIRED)))
+        assertEquals(
+            OpenTarget.Home,
+            FeedTargets.of(event("m", FeedTypes.THREAD_MESSAGE, subjectType = "memory", subjectId = "x")),
+        )
+        assertEquals(OpenTarget.Home, FeedTargets.of(event("q", FeedTypes.QUESTION_ANSWERED, subjectId = null)))
     }
 }
