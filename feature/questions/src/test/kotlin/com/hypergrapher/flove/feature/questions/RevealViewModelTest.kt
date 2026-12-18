@@ -87,7 +87,7 @@ class RevealViewModelTest {
             vm.state.first { it.item != null }
             vm.onDraft("  Same here!  ")
             vm.onSend()
-            val state = vm.state.first { it.messages.isNotEmpty() }
+            val state = vm.state.first { it.messages.isNotEmpty() && it.draft.isEmpty() }
             assertEquals("Same here!", state.messages.single().body)
             assertEquals("", state.draft)
             assertEquals(state.myId, state.messages.single().authorId)

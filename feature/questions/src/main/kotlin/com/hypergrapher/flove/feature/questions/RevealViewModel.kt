@@ -209,13 +209,13 @@ class RevealViewModel
             compose.update { it.copy(sending = true, error = null) }
             viewModelScope.launch {
                 val result = questions.post(itemId, body)
-                if (result is Outcome.Success) feed.markSubjectRead(itemId)
                 compose.update {
                     when (result) {
                         is Outcome.Success -> it.copy(sending = false, draft = "")
                         is Outcome.Failure -> it.copy(sending = false, error = result.error)
                     }
                 }
+                if (result is Outcome.Success) feed.markSubjectRead(itemId)
             }
         }
 
