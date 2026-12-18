@@ -36,11 +36,11 @@ class DevToolsViewModelTest {
             env.coupleSource.snapshot =
                 TEST_COUPLE.copy(couple = TEST_COUPLE.couple.copy(premiumSource = PremiumSource.Test))
             vm.setTestPremium(true)
-            val state = vm.state.first { it.premium.isPremium }
+            // Wait until the switch has finished (busy clears after the premium flag flips).
+            val state = vm.state.first { it.premium.isPremium && !it.busy }
             assertEquals(PremiumSource.Test, state.premium.source)
             assertEquals(listOf(true), env.premiumSource.calls)
             assertFalse(state.busy)
-            env.close()
         }
 
     @Test
@@ -55,7 +55,6 @@ class DevToolsViewModelTest {
             assertFalse(state.premium.isPremium)
             vm.dismissError()
             assertEquals(null, vm.state.first { it.error == null }.error)
-            env.close()
         }
 
     @Test
@@ -70,7 +69,6 @@ class DevToolsViewModelTest {
             assertEquals(2, state.testPushDevices)
             assertTrue(state.pushConfigured)
             assertEquals(listOf("testPush"), env.pushSource.calls)
-            env.close()
         }
 
     @Test
@@ -82,7 +80,6 @@ class DevToolsViewModelTest {
             val vm = DevToolsViewModel(env.premium, config, env.push, FakeTokenStatus())
             assertEquals(2, vm.state.first { it.serverDevices != null }.serverDevices)
             assertEquals(emptyList<String>(), env.pushSource.calls)
-            env.close()
         }
 }
 

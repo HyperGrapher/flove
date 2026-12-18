@@ -40,7 +40,6 @@ class PremiumViewModelTest {
             val state = vm.state.first { it.partnerName.isNotEmpty() }
             assertFalse(state.premium.isPremium)
             assertEquals(PremiumSource.None, state.premium.source)
-            env.close()
         }
 
     @Test
@@ -55,7 +54,6 @@ class PremiumViewModelTest {
             assertEquals(PremiumSource.Test, state.premium.source)
             assertEquals(listOf(true), env.premiumSource.calls)
             assertFalse(state.busy)
-            env.close()
         }
 
     @Test
@@ -63,10 +61,8 @@ class PremiumViewModelTest {
         runTest(main.dispatcher) {
             val (vm, env) = setUp(tester = false)
             assertFalse(vm.state.value.isTester)
-            env.close()
             val (vm2, env2) = setUp(tester = true)
             assertTrue(vm2.state.first { it.isTester }.isTester)
-            env2.close()
         }
 
     @Test
@@ -79,6 +75,5 @@ class PremiumViewModelTest {
             assertFalse(state.premium.isPremium)
             vm.dismissError()
             assertNull(vm.state.first { it.error == null }.error)
-            env.close()
         }
 }
