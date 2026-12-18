@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
@@ -37,7 +38,6 @@ import com.hypergrapher.flove.core.designsystem.FloveBrushes
 import com.hypergrapher.flove.core.designsystem.FloveButton
 import com.hypergrapher.flove.core.designsystem.FloveButtonSize
 import com.hypergrapher.flove.core.designsystem.FloveIcons
-import com.hypergrapher.flove.core.designsystem.FloveTabBarDefaults
 import com.hypergrapher.flove.core.designsystem.FloveTextField
 import com.hypergrapher.flove.core.designsystem.FloveTheme
 import com.hypergrapher.flove.core.designsystem.FloveTopBar
@@ -82,7 +82,8 @@ fun RevealContent(
                         .weight(1f)
                         .verticalScroll(scroll)
                         .padding(horizontal = spacing.screen)
-                        .padding(bottom = FloveTabBarDefaults.contentBottomPadding),
+                        .navigationBarsPadding()
+                        .padding(bottom = spacing.s8),
                     verticalArrangement = Arrangement.spacedBy(spacing.s3),
                 ) {
                     MatchHeader(state.matched)

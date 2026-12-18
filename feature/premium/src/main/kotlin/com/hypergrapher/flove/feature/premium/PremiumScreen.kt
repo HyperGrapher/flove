@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -38,7 +39,6 @@ import com.hypergrapher.flove.core.designsystem.FloveCardVariant
 import com.hypergrapher.flove.core.designsystem.FloveIcons
 import com.hypergrapher.flove.core.designsystem.FlovePill
 import com.hypergrapher.flove.core.designsystem.FlovePillTone
-import com.hypergrapher.flove.core.designsystem.FloveTabBarDefaults
 import com.hypergrapher.flove.core.designsystem.FloveTheme
 import com.hypergrapher.flove.core.designsystem.FloveTopBar
 import com.hypergrapher.flove.core.designsystem.IconTile
@@ -82,7 +82,8 @@ fun PremiumContent(
                 .weight(1f)
                 .verticalScroll(scroll)
                 .padding(horizontal = spacing.screen)
-                .padding(bottom = FloveTabBarDefaults.contentBottomPadding),
+                .navigationBarsPadding()
+                .padding(bottom = spacing.s8),
             verticalArrangement = Arrangement.spacedBy(spacing.s4),
         ) {
             Hero(state)

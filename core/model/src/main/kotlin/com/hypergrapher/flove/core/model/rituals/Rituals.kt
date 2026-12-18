@@ -1,7 +1,9 @@
 package com.hypergrapher.flove.core.model.rituals
 
+import com.hypergrapher.flove.core.model.feed.CoupleDay
 import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneId
 
 /**
  * Limits from docs/design/02-backend.md §4.5 and 04-screens.md. The server enforces them; the phone uses the same
@@ -70,6 +72,17 @@ data class TonightState(
     val myMood: MoodEntry?,
     val partnerMood: MoodEntry?,
 ) {
+    /**
+     * The mood key Tonight may pre-select: the one saved with today's rating, or my latest mood when it was set on
+     * the couple's [day]. An older mood is never offered again, or Save would share it as today's (review M09 H4).
+     */
+    fun moodOfToday(
+        zone: ZoneId,
+        dayStartMinutes: Int,
+    ): String? =
+        myRating?.mood
+            ?: myMood?.takeIf { CoupleDay.today(it.createdAt, zone, dayStartMinutes) == day }?.mood
+
     /** The partner's rating is visible (both rated). */
     val revealed: Boolean get() = myRating != null && partnerRating != null
 

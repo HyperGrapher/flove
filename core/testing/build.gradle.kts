@@ -28,6 +28,7 @@ dependencies {
     implementation(libs.robolectric)
     implementation(libs.roborazzi)
     implementation(libs.roborazzi.compose)
+    implementation(libs.androidx.core.ktx)
     implementation(libs.junit)
     implementation(libs.kotlinx.coroutines.core)
 }

@@ -151,7 +151,12 @@ internal fun MainTabs(
     DisposableEffect(Unit) { onDispose { visibleScreens.show(null) } }
 
     val feedBadge by hiltViewModel<FeedBadgeViewModel>().needsYouCount.collectAsStateWithLifecycle()
-    MainShell(selectedIndex = navigator.selectedIndex, onTabSelected = navigator::select, feedBadgeCount = feedBadge) {
+    MainShell(
+        selectedIndex = navigator.selectedIndex,
+        onTabSelected = navigator::select,
+        feedBadgeCount = feedBadge,
+        showTabBar = navigator.showsTabBar,
+    ) {
         NavDisplay(
             backStack = navigator.displayStack,
             onBack = { navigator.back() },

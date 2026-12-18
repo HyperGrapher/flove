@@ -4,9 +4,11 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.hypergrapher.flove.core.common.FloveError
 import com.hypergrapher.flove.core.common.Outcome
+import com.hypergrapher.flove.core.data.CoupleRepository
 import com.hypergrapher.flove.core.data.ProfileRepository
 import com.hypergrapher.flove.core.data.RitualsRepository
 import com.hypergrapher.flove.core.designsystem.Mood
+import com.hypergrapher.flove.core.model.feed.CoupleDay
 import com.hypergrapher.flove.core.model.rituals.MoodKeys
 import com.hypergrapher.flove.core.model.rituals.RitualLimits
 import com.hypergrapher.flove.core.model.rituals.TonightState
@@ -53,16 +55,25 @@ class TonightViewModel
     constructor(
         private val rituals: RitualsRepository,
         profiles: ProfileRepository,
+        couples: CoupleRepository,
     ) : ViewModel() {
         private val draft = MutableStateFlow(Draft())
 
         val state: StateFlow<TonightUi> =
-            combine(rituals.tonight, profiles.observePartner(), draft) { tonight, partner, d ->
+            combine(
+                rituals.tonight,
+                profiles.observePartner(),
+                couples.observe(),
+                draft,
+            ) { tonight, partner, couple, d ->
                 val mine = tonight?.myRating
+                val c = couple?.couple
+                val todaysMood =
+                    c?.let { tonight?.moodOfToday(CoupleDay.zoneOf(it.timezone), it.dayStart) } ?: mine?.mood
                 TonightUi(
                     partnerName = partner?.displayName.orEmpty(),
                     state = tonight,
-                    mood = d.mood ?: moodOfKey(mine?.mood ?: tonight?.myMood?.mood),
+                    mood = d.mood ?: moodOfKey(todaysMood),
                     rating = d.rating ?: mine?.rating,
                     line = d.line ?: mine?.line.orEmpty(),
                     saving = d.saving,
