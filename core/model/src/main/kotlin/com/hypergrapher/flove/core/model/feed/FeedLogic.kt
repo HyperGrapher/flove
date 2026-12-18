@@ -21,7 +21,10 @@ object FeedTypes {
 
 /** Activity type of a feed event: the colour and icon of its row (docs/design/05-feed.md §1). */
 object FeedActivity {
-    /** Thread messages take the activity of their subject ("question", "ritual", ...); unknown types are [ActivityType.Nudge]. */
+    /**
+     * Thread messages take the activity of their subject ("question", "ritual", ...);
+     * unknown types are [ActivityType.Nudge].
+     */
     fun of(
         type: String,
         subjectType: String?,
@@ -44,11 +47,14 @@ object FeedActivity {
 }
 
 /** One question of a set that the phone's own answers cover: the set and the question key from the payload. */
-data class AnsweredQuestion(val setId: String, val questionKey: String)
+data class AnsweredQuestion(
+    val setId: String,
+    val questionKey: String,
+)
 
 /**
- * What the phone knows about itself, needed for "Needs you" and unread. Built from Room; kept as plain data so the rules
- * stay pure and unit-testable.
+ * What the phone knows about itself, needed for "Needs you" and unread. Built from Room;
+ * kept as plain data so the rules stay pure and unit-testable.
  */
 data class FeedContext(
     val me: String,
@@ -74,14 +80,19 @@ sealed interface FeedRow {
     /** Every event the row stands for, so opening it can mark them all read. */
     val eventIds: List<String>
 
-    data class Single(val item: FeedItem) : FeedRow {
+    data class Single(
+        val item: FeedItem,
+    ) : FeedRow {
         override val day: LocalDate get() = item.event.day
         override val key: String get() = item.event.id
         override val first: FeedItem get() = item
         override val eventIds: List<String> get() = listOf(item.event.id)
     }
 
-    data class ThreadRun(val subjectId: String, val items: List<FeedItem>) : FeedRow {
+    data class ThreadRun(
+        val subjectId: String,
+        val items: List<FeedItem>,
+    ) : FeedRow {
         override val day: LocalDate get() = items.first().event.day
         override val key: String get() = "thread:${items.first().event.id}"
         override val first: FeedItem get() = items.first()
@@ -108,7 +119,10 @@ object FeedTargets {
 }
 
 /** One couple day of rows, newest first. */
-data class FeedDaySection(val day: LocalDate, val rows: List<FeedRow>)
+data class FeedDaySection(
+    val day: LocalDate,
+    val rows: List<FeedRow>,
+)
 
 @Serializable
 enum class FeedChip { All, NeedsYou, Unread }
@@ -123,7 +137,10 @@ data class FeedFilters(
     val activities: Set<ActivityType> = emptySet(),
     val range: FeedRange = FeedRange.All,
 ) {
-    /** Activities or a time range narrow the list (the sheet's dot). The chips are not counted: they are the list's own tabs. */
+    /**
+     * Activities or a time range narrow the list (the sheet's dot). The chips are not counted:
+     * they are the list's own tabs.
+     */
     val isActive: Boolean get() = activities.isNotEmpty() || range != FeedRange.All
 
     /** The sheet's "Clear": back to everything, keeping the chip and "Include mine". */
@@ -163,8 +180,14 @@ object NeedsYouRules {
                 val answered = questionOf(item) ?: return false
                 answered !in context.myAnswers
             }
-            FeedTypes.THREAD_MESSAGE -> unread(item, context)
-            else -> false
+
+            FeedTypes.THREAD_MESSAGE -> {
+                unread(item, context)
+            }
+
+            else -> {
+                false
+            }
         }
     }
 
@@ -182,6 +205,9 @@ object NeedsYouRules {
 object FeedBuilder {
     /** Consecutive thread messages on one subject, at most this far apart, collapse into one row (05-feed.md §4). */
     val THREAD_COLLAPSE_GAP: Duration = Duration.ofMinutes(30)
+
+    /** "This week" is today and the six days before it. */
+    private const val WEEK_LOOKBACK_DAYS = 6L
 
     fun items(
         events: List<FeedEvent>,
@@ -278,7 +304,12 @@ object FeedBuilder {
                     FeedChip.NeedsYou -> item.needsYou
                     FeedChip.Unread -> item.unread
                 } &&
-                (filters.activities.isEmpty() || FeedActivity.of(event.type, event.subjectType) in filters.activities) &&
+                (
+                    filters.activities.isEmpty() || FeedActivity.of(
+                        event.type,
+                        event.subjectType,
+                    ) in filters.activities
+                ) &&
                 inRange(event.day, filters.range, today)
         }
 
@@ -290,7 +321,7 @@ object FeedBuilder {
         when (range) {
             FeedRange.All -> true
             FeedRange.Today -> day == today
-            FeedRange.ThisWeek -> !day.isBefore(today.minusDays(6))
+            FeedRange.ThisWeek -> !day.isBefore(today.minusDays(WEEK_LOOKBACK_DAYS))
             FeedRange.ThisMonth -> !day.isBefore(today.minusMonths(1))
         }
 

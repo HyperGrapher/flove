@@ -4,6 +4,7 @@ import android.text.format.DateFormat
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -16,20 +17,19 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -38,7 +38,9 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
+import com.hypergrapher.flove.core.designsystem.CardEdge
 import com.hypergrapher.flove.core.designsystem.DateDivider
+import com.hypergrapher.flove.core.designsystem.DatePill
 import com.hypergrapher.flove.core.designsystem.Dot
 import com.hypergrapher.flove.core.designsystem.DotTone
 import com.hypergrapher.flove.core.designsystem.EmptyState
@@ -49,14 +51,13 @@ import com.hypergrapher.flove.core.designsystem.FloveCard
 import com.hypergrapher.flove.core.designsystem.FloveChip
 import com.hypergrapher.flove.core.designsystem.FloveIconButton
 import com.hypergrapher.flove.core.designsystem.FloveIcons
-import com.hypergrapher.flove.core.designsystem.DatePill
 import com.hypergrapher.flove.core.designsystem.FloveTheme
 import com.hypergrapher.flove.core.designsystem.FloveTopBar
 import com.hypergrapher.flove.core.designsystem.IconTile
 import com.hypergrapher.flove.core.designsystem.color
 import com.hypergrapher.flove.core.designsystem.icon
-import com.hypergrapher.flove.core.model.OpenTarget
 import com.hypergrapher.flove.core.model.ActivityType
+import com.hypergrapher.flove.core.model.OpenTarget
 import com.hypergrapher.flove.core.model.feed.FeedActivity
 import com.hypergrapher.flove.core.model.feed.FeedBuilder
 import com.hypergrapher.flove.core.model.feed.FeedChip
@@ -67,16 +68,18 @@ import com.hypergrapher.flove.core.model.feed.FeedRow
 import com.hypergrapher.flove.core.model.feed.FeedTargets
 import com.hypergrapher.flove.core.model.feed.FeedTypes
 import com.hypergrapher.flove.core.model.nav.FeedKey
+import kotlinx.coroutines.delay
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Date
-import kotlinx.coroutines.delay
 import java.util.Locale
 
 private const val PILL_HOLD_MS = 1_200L
 
-/** The Feed tab: one timeline of what the partner does, with Needs you, unread and "Include mine". */
-/** [onOpenTarget] opens where a tapped row leads; the row is marked read first. */
+/**
+ * The Feed tab: one timeline of what the partner does, with Needs you, unread and "Include mine".
+ * [onOpenTarget] opens where a tapped row leads; the row is marked read first.
+ */
 @Composable
 fun FeedScreen(
     modifier: Modifier = Modifier,
@@ -101,17 +104,18 @@ fun FeedScreen(
     )
 }
 
+/** The feed without its ViewModel, so screenshot tests can render any [FeedUiState] (as HomeContent does). */
 @Composable
-internal fun FeedContent(
+fun FeedContent(
     state: FeedUiState,
-    onChip: (FeedChip) -> Unit,
-    onIncludeMine: () -> Unit,
-    onClearFilters: () -> Unit,
-    onToggleActivity: (ActivityType) -> Unit,
-    onSelectRange: (FeedRange) -> Unit,
-    onClearSheet: () -> Unit,
-    onOpen: (FeedRow) -> Unit,
-    onMarkAllRead: () -> Unit,
+    onChip: (FeedChip) -> Unit = {},
+    onIncludeMine: () -> Unit = {},
+    onClearFilters: () -> Unit = {},
+    onToggleActivity: (ActivityType) -> Unit = {},
+    onSelectRange: (FeedRange) -> Unit = {},
+    onClearSheet: () -> Unit = {},
+    onOpen: (FeedRow) -> Unit = {},
+    onMarkAllRead: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val s = FloveTheme.spacing
@@ -149,19 +153,28 @@ internal fun FeedContent(
         }
         Spacer(Modifier.size(s.s2))
         when {
-            !state.loaded -> Unit
-            state.sections.isEmpty() && state.hasEvents ->
+            !state.loaded -> {
+                Unit
+            }
+
+            state.sections.isEmpty() && state.hasEvents -> {
                 EmptyState(
                     title = stringResource(R.string.feed_filtered_empty_title),
                     body = stringResource(R.string.feed_filtered_empty_body),
                     action = { FloveButton(stringResource(R.string.feed_clear_filters), onClick = onClearFilters) },
                 )
-            state.sections.isEmpty() ->
+            }
+
+            state.sections.isEmpty() -> {
                 EmptyState(
                     title = stringResource(R.string.feed_empty_title),
                     body = stringResource(R.string.feed_empty_body),
                 )
-            else -> Timeline(state, onOpen)
+            }
+
+            else -> {
+                Timeline(state, onOpen)
+            }
         }
     }
 }
@@ -179,7 +192,11 @@ private fun ChipRow(
         horizontalArrangement = Arrangement.spacedBy(s.s2),
     ) {
         item {
-            FloveChip(stringResource(R.string.feed_chip_all), selected = f.chip == FeedChip.All, onClick = { onChip(FeedChip.All) })
+            FloveChip(
+                stringResource(R.string.feed_chip_all),
+                selected = f.chip == FeedChip.All,
+                onClick = { onChip(FeedChip.All) },
+            )
         }
         item {
             FloveChip(
@@ -262,13 +279,21 @@ private fun dayLabel(
     today: LocalDate,
 ): String =
     when (day) {
-        today -> stringResource(R.string.feed_day_today)
-        today.minusDays(1) -> stringResource(R.string.feed_day_yesterday)
-        else ->
+        today -> {
+            stringResource(R.string.feed_day_today)
+        }
+
+        today.minusDays(1) -> {
+            stringResource(R.string.feed_day_yesterday)
+        }
+
+        else -> {
             remember(day) {
-                day.format(DateTimeFormatter.ofPattern("EEEE d MMMM", Locale.getDefault()))
+                day
+                    .format(DateTimeFormatter.ofPattern("EEEE d MMMM", Locale.getDefault()))
                     .replaceFirstChar { it.titlecase(Locale.getDefault()) }
             }
+        }
     }
 
 @Composable
@@ -287,10 +312,15 @@ private fun FeedRowView(
         onClick = onOpen,
     ) {
         if (needsYou) {
-            Box(Modifier.align(Alignment.CenterStart).width(3.dp).fillMaxHeight().background(FloveBrushes.love))
+            CardEdge(FloveBrushes.love)
         }
         Row(
-            Modifier.fillMaxWidth().padding(start = if (needsYou) s.s4 else s.s3, end = s.s3, top = s.s3, bottom = s.s3),
+            Modifier.fillMaxWidth().padding(
+                start = if (needsYou) s.s4 else s.s3,
+                end = s.s3,
+                top = s.s3,
+                bottom = s.s3,
+            ),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             IconTile(activity.icon, tint = activity.color)
@@ -314,7 +344,11 @@ private fun FeedRowView(
                 FloveButton(
                     text =
                         stringResource(
-                            if (item.event.type == FeedTypes.QUESTION_ANSWERED) R.string.feed_action_answer else R.string.feed_action_open,
+                            if (item.event.type == FeedTypes.QUESTION_ANSWERED) {
+                                R.string.feed_action_answer
+                            } else {
+                                R.string.feed_action_open
+                            },
                         ),
                     onClick = onOpen,
                     size = FloveButtonSize.Small,
@@ -337,22 +371,45 @@ private fun rowTitle(
     val who = partner.ifBlank { stringResource(R.string.feed_partner_fallback) }
     val context = LocalContext.current
     return when (row) {
-        is FeedRow.ThreadRun ->
+        is FeedRow.ThreadRun -> {
             if (mine) {
                 stringResource(R.string.feed_thread_message_mine)
             } else {
                 context.resources.getQuantityString(R.plurals.feed_thread_run, row.items.size, who, row.items.size)
             }
-        is FeedRow.Single ->
+        }
+
+        is FeedRow.Single -> {
             when (first.type) {
-                FeedTypes.QUESTION_ANSWERED ->
-                    if (mine) stringResource(R.string.feed_question_answered_mine) else stringResource(R.string.feed_question_answered, who)
-                FeedTypes.QUESTIONS_COMPLETED -> stringResource(R.string.feed_questions_completed)
-                FeedTypes.PAIRED -> stringResource(R.string.feed_paired, who)
-                FeedTypes.THREAD_MESSAGE ->
-                    if (mine) stringResource(R.string.feed_thread_message_mine) else stringResource(R.string.feed_thread_message, who)
-                else -> stringResource(R.string.feed_generic)
+                FeedTypes.QUESTION_ANSWERED -> {
+                    if (mine) {
+                        stringResource(R.string.feed_question_answered_mine)
+                    } else {
+                        stringResource(R.string.feed_question_answered, who)
+                    }
+                }
+
+                FeedTypes.QUESTIONS_COMPLETED -> {
+                    stringResource(R.string.feed_questions_completed)
+                }
+
+                FeedTypes.PAIRED -> {
+                    stringResource(R.string.feed_paired, who)
+                }
+
+                FeedTypes.THREAD_MESSAGE -> {
+                    if (mine) {
+                        stringResource(R.string.feed_thread_message_mine)
+                    } else {
+                        stringResource(R.string.feed_thread_message, who)
+                    }
+                }
+
+                else -> {
+                    stringResource(R.string.feed_generic)
+                }
             }
+        }
     }
 }
 

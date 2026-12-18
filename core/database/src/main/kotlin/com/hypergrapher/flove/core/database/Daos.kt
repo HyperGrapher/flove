@@ -84,7 +84,10 @@ interface FeedStateDao {
     suspend fun markRead(rows: List<FeedReadEntity>)
 
     /** Every event of the couple that is not read yet is marked read (the top bar's "Mark all as read"). */
-    @Query("INSERT OR IGNORE INTO feed_reads (eventId, readAt) SELECT id, :readAt FROM feed_events WHERE coupleId = :coupleId")
+    @Query(
+        "INSERT OR IGNORE INTO feed_reads (eventId, readAt) " +
+            "SELECT id, :readAt FROM feed_events WHERE coupleId = :coupleId",
+    )
     suspend fun markAllRead(
         coupleId: String,
         readAt: Long,

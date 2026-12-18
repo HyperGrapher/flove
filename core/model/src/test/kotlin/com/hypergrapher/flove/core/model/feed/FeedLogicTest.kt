@@ -17,7 +17,6 @@ class FeedLogicTest {
     private val today = LocalDate.of(2026, 12, 17)
     private val noon = Instant.parse("2026-12-17T12:00:00Z")
 
-
     private fun event(
         id: String,
         type: String,
@@ -47,7 +46,16 @@ class FeedLogicTest {
         actor: String? = partner,
         day: LocalDate = today,
         at: Instant = noon,
-    ) = event(id, FeedTypes.QUESTION_ANSWERED, actor, "question", "item-$id", """{"set_id":"$set","question_key":"$key","kind":"guess"}""", day = day, at = at)
+    ) = event(
+        id,
+        FeedTypes.QUESTION_ANSWERED,
+        actor,
+        "question",
+        "item-$id",
+        """{"set_id":"$set","question_key":"$key","kind":"guess"}""",
+        day = day,
+        at = at,
+    )
 
     private fun context(
         read: Set<String> = emptySet(),
@@ -58,7 +66,9 @@ class FeedLogicTest {
     fun partnersAnswerIsNeedsYouUntilIAnswerThatQuestion() {
         val event = answered("e1")
         assertTrue(NeedsYouRules.needsYou(event, context()))
-        assertFalse(NeedsYouRules.needsYou(event, context(answers = setOf(AnsweredQuestion("set-1", "q.en.dream_trip")))))
+        assertFalse(
+            NeedsYouRules.needsYou(event, context(answers = setOf(AnsweredQuestion("set-1", "q.en.dream_trip")))),
+        )
         // a different question of the same set still needs me
         assertTrue(NeedsYouRules.needsYou(event, context(answers = setOf(AnsweredQuestion("set-1", "q.en.other")))))
     }
@@ -98,7 +108,12 @@ class FeedLogicTest {
     fun needsYouCountIgnoresFiltersAndMyOwnItems() {
         val items =
             FeedBuilder.items(
-                listOf(answered("a"), answered("b", key = "q.en.2"), answered("mine", actor = me), event("p", FeedTypes.PAIRED)),
+                listOf(
+                    answered("a"),
+                    answered("b", key = "q.en.2"),
+                    answered("mine", actor = me),
+                    event("p", FeedTypes.PAIRED),
+                ),
                 context(),
             )
         assertEquals(2, FeedBuilder.needsYouCount(items))
@@ -118,10 +133,20 @@ class FeedLogicTest {
     @Test
     fun chipsAndCategoriesCombine() {
         val message = event("t", FeedTypes.THREAD_MESSAGE, subjectType = "ritual", subjectId = "r")
-        val items = FeedBuilder.items(listOf(answered("q"), message, event("p", FeedTypes.PAIRED)), context(read = setOf("t")))
+        val items =
+            FeedBuilder.items(
+                listOf(answered("q"), message, event("p", FeedTypes.PAIRED)),
+                context(read = setOf("t")),
+            )
         val needs = FeedBuilder.filter(items, FeedFilters(chip = FeedChip.NeedsYou), me, today)
         assertEquals(listOf("q"), needs.map { it.event.id })
-        val rituals = FeedBuilder.filter(items, FeedFilters(activities = setOf(ActivityType.Ritual), includeMine = true), me, today)
+        val rituals =
+            FeedBuilder.filter(
+                items,
+                FeedFilters(activities = setOf(ActivityType.Ritual), includeMine = true),
+                me,
+                today,
+            )
         assertEquals(listOf("t"), rituals.map { it.event.id })
         val unread = FeedBuilder.filter(items, FeedFilters(chip = FeedChip.Unread), me, today)
         assertEquals(listOf("q", "p"), unread.map { it.event.id })
@@ -152,8 +177,20 @@ class FeedLogicTest {
         val items =
             FeedBuilder.items(
                 listOf(
-                    event("m3", FeedTypes.THREAD_MESSAGE, subjectType = "question", subjectId = "s1", at = base.plusSeconds(600)),
-                    event("m2", FeedTypes.THREAD_MESSAGE, subjectType = "question", subjectId = "s1", at = base.plusSeconds(300)),
+                    event(
+                        "m3",
+                        FeedTypes.THREAD_MESSAGE,
+                        subjectType = "question",
+                        subjectId = "s1",
+                        at = base.plusSeconds(600),
+                    ),
+                    event(
+                        "m2",
+                        FeedTypes.THREAD_MESSAGE,
+                        subjectType = "question",
+                        subjectId = "s1",
+                        at = base.plusSeconds(300),
+                    ),
                     event("m1", FeedTypes.THREAD_MESSAGE, subjectType = "question", subjectId = "s1", at = base),
                     event("other", FeedTypes.THREAD_MESSAGE, subjectType = "question", subjectId = "s2", at = base),
                 ),
@@ -172,7 +209,13 @@ class FeedLogicTest {
         val items =
             FeedBuilder.items(
                 listOf(
-                    event("late", FeedTypes.THREAD_MESSAGE, subjectType = "question", subjectId = "s1", at = noon.plusSeconds(3600)),
+                    event(
+                        "late",
+                        FeedTypes.THREAD_MESSAGE,
+                        subjectType = "question",
+                        subjectId = "s1",
+                        at = noon.plusSeconds(3600),
+                    ),
                     event("early", FeedTypes.THREAD_MESSAGE, subjectType = "question", subjectId = "s1", at = noon),
                 ),
                 context(),
@@ -182,7 +225,11 @@ class FeedLogicTest {
 
     @Test
     fun aSingleThreadMessageIsASingleRow() {
-        val items = FeedBuilder.items(listOf(event("only", FeedTypes.THREAD_MESSAGE, subjectType = "question", subjectId = "s1")), context())
+        val items =
+            FeedBuilder.items(
+                listOf(event("only", FeedTypes.THREAD_MESSAGE, subjectType = "question", subjectId = "s1")),
+                context(),
+            )
         assertTrue(FeedBuilder.rows(items).single() is FeedRow.Single)
     }
 
@@ -209,8 +256,21 @@ class FeedLogicTest {
         val items =
             FeedBuilder.items(
                 listOf(
-                    event("new", FeedTypes.THREAD_MESSAGE, subjectType = "question", subjectId = "s1", at = noon.plusSeconds(60)),
-                    event("old", FeedTypes.THREAD_MESSAGE, subjectType = "question", subjectId = "s1", day = today.minusDays(1), at = noon),
+                    event(
+                        "new",
+                        FeedTypes.THREAD_MESSAGE,
+                        subjectType = "question",
+                        subjectId = "s1",
+                        at = noon.plusSeconds(60),
+                    ),
+                    event(
+                        "old",
+                        FeedTypes.THREAD_MESSAGE,
+                        subjectType = "question",
+                        subjectId = "s1",
+                        day = today.minusDays(1),
+                        at = noon,
+                    ),
                 ),
                 context(),
             )
@@ -245,7 +305,13 @@ class FeedLogicTest {
 
     @Test
     fun filtersSurviveAStoredRoundTrip() {
-        val filters = FeedFilters(chip = FeedChip.Unread, includeMine = true, activities = setOf(ActivityType.Memory), range = FeedRange.ThisWeek)
+        val filters =
+            FeedFilters(
+                chip = FeedChip.Unread,
+                includeMine = true,
+                activities = setOf(ActivityType.Memory),
+                range = FeedRange.ThisWeek,
+            )
         assertEquals(filters, FeedFilterCodec.decode(FeedFilterCodec.encode(filters)))
     }
 
@@ -257,7 +323,13 @@ class FeedLogicTest {
 
     @Test
     fun clearingKeepsTheChipAndIncludeMine() {
-        val cleared = FeedFilters(chip = FeedChip.NeedsYou, includeMine = true, activities = setOf(ActivityType.Game), range = FeedRange.Today).cleared()
+        val cleared =
+            FeedFilters(
+                chip = FeedChip.NeedsYou,
+                includeMine = true,
+                activities = setOf(ActivityType.Game),
+                range = FeedRange.Today,
+            ).cleared()
         assertEquals(FeedFilters(chip = FeedChip.NeedsYou, includeMine = true), cleared)
         assertFalse(cleared.isActive)
     }

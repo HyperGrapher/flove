@@ -56,7 +56,8 @@ val MIGRATION_4_5 =
     object : androidx.room.migration.Migration(4, 5) {
         override fun migrate(connection: androidx.sqlite.SQLiteConnection) {
             connection.execSQL(
-                "CREATE TABLE IF NOT EXISTS `feed_reads` (`eventId` TEXT NOT NULL, `readAt` INTEGER NOT NULL, PRIMARY KEY(`eventId`))",
+                "CREATE TABLE IF NOT EXISTS `feed_reads` " +
+                    "(`eventId` TEXT NOT NULL, `readAt` INTEGER NOT NULL, PRIMARY KEY(`eventId`))",
             )
         }
     }

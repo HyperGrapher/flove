@@ -1,13 +1,13 @@
 package com.hypergrapher.flove.feature.feed
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -24,7 +24,10 @@ import com.hypergrapher.flove.core.model.ActivityType
 import com.hypergrapher.flove.core.model.feed.FeedFilters
 import com.hypergrapher.flove.core.model.feed.FeedRange
 
-/** The filter sheet: activity types (multi-select) and a time range. Changes apply at once (docs/design/05-feed.md §3). */
+/**
+ * The filter sheet: activity types (multi-select) and a time range.
+ * Changes apply at once (docs/design/05-feed.md §3).
+ */
 @Composable
 fun FeedFilterSheet(
     filters: FeedFilters,

@@ -70,7 +70,8 @@ class FeedRepository
             return runCatchingFlove { source.markAllRead() }
         }
 
-        private fun nowMicros(): Long = Instant.now().let { it.epochSecond * 1_000_000L + it.nano / 1_000L }
+        private fun nowMicros(): Long =
+            Instant.now().let { it.epochSecond * MICROS_PER_SECOND + it.nano / NANOS_PER_MICRO }
 
         fun observeRecent(
             coupleId: String,
@@ -108,3 +109,6 @@ class FeedRepository
             const val FEED_WINDOW = 200
         }
     }
+
+private const val MICROS_PER_SECOND = 1_000_000L
+private const val NANOS_PER_MICRO = 1_000L
