@@ -16,7 +16,7 @@ Status values: `not started`, `in progress`, `in review` (PR ready, waiting for 
 | M06 | Question bank and premium foundation | done | [#9](https://github.com/HyperGrapher/flove/pull/9) | Branch `m06-content-premium`. 625 questions (414 free, 211 premium) in YAML, `build_content.py` and tests, `set_test_premium`, `question_history`, premium UI, DevTools. Decisions D-57 to D-64. |
 | M07 | Push notifications | in review | [#12](https://github.com/HyperGrapher/flove/pull/12) | Branch `m07-push`. Backend (outbox, `send-push`, cron, pgTAP and Deno tests), data layer, `core:notifications` (FCM service, token registrar, channels, deep links), Home pre-prompt, notification settings, DevTools push rows. Decisions D-77 to D-79. Sandbox Maven Central mirror: see D-79 and the note under M07. |
 | M08 | Partner feed | in review | [#15](https://github.com/HyperGrapher/flove/pull/15) | Branch `m08-feed`. Feed screen with chips, Needs-you rules, filter sheet with saved filters, date pill, New activity pill, tab badge, row navigation, read marks (Room + `mark_feed_read` RPCs), Test partner `respond_pending`. Decisions D-83 to D-85. Paging with RemoteMediator and server read sync are in the follow-up PR (D-85). |
-| M09 | Tonight ritual, appreciations, nudges | not started | | |
+| M09 | Tonight ritual, appreciations, nudges | in review | | PR #17 (tests-only until final push) |
 | M10 | Streak and Us tab | not started | | |
 | M11 | Memories | not started | | |
 | M12 | Open When letters | not started | | |
@@ -101,3 +101,10 @@ Fix PR against `m08-feed` (decisions D-86 to D-93): H1 to H4, M1 to M8, L1 to L8
 
 - **Not done:** L3 `env.close()` stays out of `PremiumViewModelTest` and `DevToolsViewModelTest`: commit 4829a54 removed it on purpose to fix a race, and it could not be re-verified here. The feed ViewModel tests are back (`FeedViewModelTest`). L5 moved to M18 (D-93). The Unread chip uses the eye icon (the mockup's dot has no icon in the design system). Relative times update on the next list change, not on a timer.
 - **Not verified in the sandbox:** Robolectric tests, the screenshots and `supabase test db` could not run here (Maven Central answered 429 for `nativeruntime-dist-compat`, and Docker is not available); CI runs them.
+
+### M09 notes
+- **Done:** backend (rituals, appreciations, nudges, reminder cron, dev bot actions), model and feed rules, data layer and day-rating cache, Tonight screen, partner rating panel with blur, appreciation composer and limit sheet, Home cards (partner mood, Tonight, Thinking of you, hero heart with toast and haptic), feed rows, push channel, notification settings with the ritual reminder, and screenshots.
+- **Decisions:** D-94 to D-101.
+- **Not verified on device:** the ritual reminder arrives at its time, the partner's blur on Android 12 and up, and nudges on the phone.
+- **Open for Burak:** whether the ritual reminder should default on (D-94).
+

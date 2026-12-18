@@ -366,3 +366,28 @@ Room `feed_reads` has a `synced` column (migration 5 to 6; marks written before 
 
 ### D-93: Infinite transitions off screen (review M08 L5) move to M18
 `floaty` and `SkeletonBox` keep their transitions while composed; they stand still with animations off. Stopping them off screen belongs with the motion work in M18, where they are used for real art.
+
+### D-94: Ritual reminder is off until the user switches it on (M09)
+The milestone asks for a default of 21:00 and an off option. The server only sends reminders for a saved time, and existing rows have none, so a 21:00 default would need a backfill. Instead the switch starts off, and switching it on saves 21:00, which the user can change. New users get no reminder unless they opt in. Asked in the PR whether the default should be on for everyone.
+
+### D-95: Partner mood card uses "Ask how they are" (M09)
+The milestone names this button, which sends a nudge. The mockup shows Hug and Mine, which need the Jar (M10) and are not in M09.
+
+### D-96: Mood note is not shown in the UI (M09)
+The mockup has no note field. The backend accepts a note up to 280 characters, the UI limit is 140 (`RitualLimits.MOOD_NOTE_MAX`), and nothing in M09 sends one.
+
+### D-97: Appreciations and nudges count per couple day (M09)
+Both are counted by the couple's day in the profile time zone, the same day the ritual uses. Limits are 5 free appreciations and 20 nudges a day, with a 30-second gap between nudges (`nudge_pace`).
+
+### D-98: Appreciation push opens Home until the Jar exists (M09)
+`appreciation_sent` links to Home. It moves to the Jar in M10.
+
+### D-99: Ritual reminder ignores the type switches (M09)
+The reminder is opt-in through its own time setting, so the "reminders" type switch does not control it. It is sent only when the user has not rated the couple's day yet.
+
+### D-100: Partner rating blur uses empty hearts while locked (M09)
+The server withholds the partner's rating until both have rated, so the locked panel draws empty hearts and blurs them. Android below 12 (API 31) has no blur, so it shows a locked strip with the time instead.
+
+### D-101: Tonight is an entry above Home and Needs-you (M09)
+Tonight opens from the Home card, the hero heart's notifications, and the `flove://open/tonight` link. It is a pushed screen with a back button, not a tab.
+
