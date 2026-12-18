@@ -122,8 +122,8 @@ select is((select count(*)::int from public.feed_events where couple_id = :'cpl'
 select is((select count(*)::int from public.feed_events where couple_id = :'cpl' and type = 'day_rated'), 2, 'both day_rated events are in the feed');
 select is((select count(*)::int from public.feed_events where couple_id = :'cpl' and payload::text like '%rating%'), 0,
   'no feed payload carries a rating (hidden values never leave the server)');
-select is((select count(*)::int from public.notification_outbox where kind = 'mood_set' and user_id = :'b'), 1,
-  'Ben gets a push row for Ada''s mood');
+select is((select count(*)::int from public.notification_outbox where kind = 'mood_set' and user_id = :'b'), 0,
+  'a mood given with a rating sends no mood push, the day_rated push covers it (review L1)');
 
 -- Strangers see nothing and cannot act.
 select tests.authenticate_as(:'x');
