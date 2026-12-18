@@ -201,6 +201,9 @@ interface QuestionsDataSource {
     /** Today's set for my couple, created on first call; the same for both partners. */
     suspend fun todaySet(): DailySet
 
+    /** The set that holds one daily item (any day of my couple); `NOT_FOUND` when there is none (review M08 H3). */
+    suspend fun setOfItem(itemId: String): DailySet
+
     suspend fun submitAnswer(
         setId: String,
         questionId: String,

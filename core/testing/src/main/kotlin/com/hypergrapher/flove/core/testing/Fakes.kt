@@ -465,6 +465,15 @@ class FakeQuestionsDataSource(
         )
     }
 
+    /** Past sets the server still knows, by [setOfItem]. */
+    val olderSets = mutableListOf<DailySet>()
+
+    override suspend fun setOfItem(itemId: String): DailySet {
+        check("setOfItem:$itemId")
+        return (listOf(set) + olderSets).firstOrNull { s -> s.items.any { it.itemId == itemId } }
+            ?: throw FloveServerException("NOT_FOUND")
+    }
+
     override suspend fun submitAnswer(
         setId: String,
         questionId: String,

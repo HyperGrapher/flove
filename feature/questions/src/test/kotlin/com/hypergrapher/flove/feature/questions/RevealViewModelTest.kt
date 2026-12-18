@@ -33,7 +33,7 @@ class RevealViewModelTest {
         return env
     }
 
-    private fun vm(env: FeatureEnv) = RevealViewModel("item1", env.questions, env.profiles, env.session, env.signedUrls)
+    private fun vm(env: FeatureEnv) = RevealViewModel("item1", env.questions, env.profiles, env.session, env.signedUrls, env.feed)
 
     @Test
     fun showsBothAnswersAndAMatchWhenTheyAreTheSame() =
@@ -63,7 +63,7 @@ class RevealViewModelTest {
             env.questionsSource.submitAnswer("set1", "q4", null, "my words")
             env.questionsSource.partnerAnswers("q4", text = "your words")
             env.questions.refreshToday()
-            val vm = RevealViewModel("item4", env.questions, env.profiles, env.session, env.signedUrls)
+            val vm = RevealViewModel("item4", env.questions, env.profiles, env.session, env.signedUrls, env.feed)
             val state = vm.state.first { it.theirs != null && it.mine != null }
             assertNull(state.matched)
             assertEquals("your words", state.theirs?.text)

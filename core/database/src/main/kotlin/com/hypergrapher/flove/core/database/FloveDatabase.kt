@@ -51,6 +51,14 @@ val MIGRATION_2_3 =
         }
     }
 
+/** Review M08 M6: read marks remember whether the server has them, so a failed call is retried. */
+val MIGRATION_5_6 =
+    object : androidx.room.migration.Migration(5, 6) {
+        override fun migrate(connection: androidx.sqlite.SQLiteConnection) {
+            connection.execSQL("ALTER TABLE `feed_reads` ADD COLUMN `synced` INTEGER NOT NULL DEFAULT 0")
+        }
+    }
+
 /** M08: the partner feed's read marks. */
 val MIGRATION_4_5 =
     object : androidx.room.migration.Migration(4, 5) {
@@ -88,7 +96,7 @@ val MIGRATION_3_4 =
         ThreadMessageEntity::class,
         FeedReadEntity::class,
     ],
-    version = 5,
+    version = 6,
     exportSchema = true,
 )
 abstract class FloveDatabase : RoomDatabase() {
@@ -109,7 +117,7 @@ abstract class FloveDatabase : RoomDatabase() {
         const val NAME = "flove.db"
 
         /** Add each new migration here, in order. */
-        val MIGRATIONS = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
+        val MIGRATIONS = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6)
     }
 }
 

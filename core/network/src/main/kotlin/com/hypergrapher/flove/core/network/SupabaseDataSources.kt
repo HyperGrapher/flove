@@ -557,6 +557,14 @@ class SupabaseQuestionsDataSource
 
         override suspend fun todaySet(): DailySet = postgrest.rpc("get_today_set").decodeAs<DailySetDto>().toModel()
 
+        override suspend fun setOfItem(itemId: String): DailySet =
+            postgrest
+                .rpc(
+                    "get_daily_set_of_item",
+                    buildJsonObject { put("p_item", itemId) },
+                ).decodeAs<DailySetDto>()
+                .toModel()
+
         override suspend fun submitAnswer(
             setId: String,
             questionId: String,

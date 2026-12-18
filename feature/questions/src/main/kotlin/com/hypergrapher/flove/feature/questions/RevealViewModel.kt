@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.hypergrapher.flove.core.common.FloveError
 import com.hypergrapher.flove.core.common.Outcome
+import com.hypergrapher.flove.core.data.FeedRepository
 import com.hypergrapher.flove.core.data.ProfileRepository
 import com.hypergrapher.flove.core.data.QuestionsRepository
 import com.hypergrapher.flove.core.data.SessionRepository
@@ -30,6 +31,7 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -52,6 +54,10 @@ data class RevealUiState(
     val sendError: FloveError? = null,
     /** Counts up when the match hearts should burst (once per question, ever). */
     val burst: Int = 0,
+    /** The server has no such question for my couple (review M08 H3): the screen says so instead of staying blank. */
+    val unavailable: Boolean = false,
+    /** The question could not be loaded (offline); the screen offers to try again. */
+    val loadFailed: Boolean = false,
 )
 
 private data class Compose(
@@ -59,6 +65,8 @@ private data class Compose(
     val sending: Boolean = false,
     val error: FloveError? = null,
     val burst: Int = 0,
+    val unavailable: Boolean = false,
+    val loadFailed: Boolean = false,
 )
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -71,6 +79,7 @@ class RevealViewModel
         profiles: ProfileRepository,
         private val session: SessionRepository,
         private val signedUrls: SignedUrls,
+        private val feed: FeedRepository,
     ) : ViewModel() {
         @AssistedFactory
         interface Factory {
@@ -80,6 +89,7 @@ class RevealViewModel
         private val compose = MutableStateFlow(Compose())
 
         private val item: Flow<DailyItem> = questions.observeItem(itemId).filterNotNull()
+        private val itemOrNull: Flow<DailyItem?> = questions.observeItem(itemId)
 
         private fun avatar(path: Flow<String?>) =
             path.distinctUntilChanged().flatMapLatest { p ->
@@ -104,11 +114,13 @@ class RevealViewModel
             }
 
         private val answers: Flow<List<Answer>> =
-            item.flatMapLatest { questions.observeAnswers(it.setId, it.questionId) }
+            itemOrNull.flatMapLatest { item ->
+                if (item == null) flowOf(emptyList()) else questions.observeAnswers(item.setId, item.questionId)
+            }
 
         val state: StateFlow<RevealUiState> =
             combine(
-                item,
+                itemOrNull,
                 people,
                 answers,
                 questions.observeThread(itemId),
@@ -123,7 +135,7 @@ class RevealViewModel
                     mine = mine,
                     theirs = theirs,
                     matched =
-                        if (mine != null && theirs != null &&
+                        if (item != null && mine != null && theirs != null &&
                             item.kind.isChoice
                         ) {
                             answersMatch(item.kind, mine, theirs)
@@ -135,6 +147,8 @@ class RevealViewModel
                     sending = compose.sending,
                     sendError = compose.error,
                     burst = compose.burst,
+                    unavailable = compose.unavailable,
+                    loadFailed = compose.loadFailed,
                 )
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), RevealUiState())
 
@@ -159,10 +173,24 @@ class RevealViewModel
         }
 
         private suspend fun load() {
+            // review M08 H3: a question this phone never loaded is fetched by id; the server may not know it either
+            val ensured = questions.ensureItem(itemId)
+            if (ensured is Outcome.Failure) {
+                val gone = ensured.error == FloveError.NotFound
+                compose.update { it.copy(unavailable = gone, loadFailed = !gone) }
+                return
+            }
+            compose.update { it.copy(unavailable = false, loadFailed = false) }
             val item = questions.observeItem(itemId).filterNotNull().first()
             questions.refreshAnswers(item.setId, item.questionId)
             questions.refreshThread(itemId)
             questions.markRead(itemId)
+            // review M08 M1: the feed rows about this question are read too
+            feed.markSubjectRead(itemId)
+        }
+
+        fun retry() {
+            viewModelScope.launch { load() }
         }
 
         /** The screen reports whether it is STARTED (review M17). */
@@ -178,6 +206,7 @@ class RevealViewModel
             compose.update { it.copy(sending = true, error = null) }
             viewModelScope.launch {
                 val result = questions.post(itemId, body)
+                if (result is Outcome.Success) feed.markSubjectRead(itemId)
                 compose.update {
                     when (result) {
                         is Outcome.Success -> it.copy(sending = false, draft = "")

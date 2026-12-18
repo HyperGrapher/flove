@@ -50,4 +50,10 @@
   <string name="history_empty_body">Sobald ihr beide die täglichen Fragen beantwortet habt, erscheinen die Tage hier.</string>
   <string name="history_load_more">Ältere Tage anzeigen</string>
   <string name="history_you">Du</string>
+  <string name="reveal_unavailable_title">Diese Frage ist nicht mehr verfügbar</string>
+  <string name="reveal_unavailable_body">Sie ist nicht mehr in eurem Verlauf oder gehört zu einem Tag, der aufgeräumt wurde.</string>
+  <string name="reveal_unavailable_back">Zurück</string>
+  <string name="reveal_load_failed_title">Die Frage konnte nicht geladen werden</string>
+  <string name="reveal_load_failed_body">Prüfe deine Verbindung und versuche es noch einmal.</string>
+  <string name="reveal_load_failed_retry">Erneut versuchen</string>
 </resources>

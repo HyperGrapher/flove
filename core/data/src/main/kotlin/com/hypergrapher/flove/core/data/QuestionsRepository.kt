@@ -80,6 +80,18 @@ class QuestionsRepository
                 set
             }
 
+        /**
+         * Makes sure a daily item is on this phone (review M08 H3): the feed and notifications can point at a question
+         * from a day the phone never loaded. `NotFound` means the server has no such item for my couple.
+         */
+        suspend fun ensureItem(itemId: String): Outcome<Unit> {
+            if (dao.hasItem(itemId)) return Outcome.Success(Unit)
+            return runCatchingFlove {
+                val set = source.setOfItem(itemId)
+                dao.replaceSet(set.toEntity(), set.items.map { it.toEntity() })
+            }
+        }
+
         suspend fun refreshAnswers(
             setId: String,
             questionId: String,

@@ -69,41 +69,92 @@ interface CoupleDao {
     suspend fun deleteOtherProfiles(me: String)
 }
 
-/** A question of one set the phone's user answered: what the feed's "Needs you" rule compares with. */
-data class AnsweredRow(
-    val setId: String,
-    val questionKey: String,
+/** A daily item a feed row points at: its text and whether it still waits for my answer (review M08 H2, M3). */
+data class FeedItemInfo(
+    val itemId: String,
+    val prompt: String,
+    val open: Boolean,
 )
 
 @Dao
 interface FeedStateDao {
-    @Query("SELECT eventId FROM feed_reads")
-    fun observeReadIds(): Flow<List<String>>
+    /** Read marks of the events in the feed window only (review M08 M8): the table can hold every event ever read. */
+    @Query(
+        "SELECT eventId FROM feed_reads WHERE eventId IN " +
+            "(SELECT id FROM feed_events WHERE coupleId = :coupleId AND silent = 0 " +
+            "ORDER BY createdAt DESC, id DESC LIMIT :limit)",
+    )
+    fun observeReadIds(
+        coupleId: String,
+        limit: Int,
+    ): Flow<List<String>>
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun markRead(rows: List<FeedReadEntity>)
 
-    /** Every event of the couple that is not read yet is marked read (the top bar's "Mark all as read"). */
+    /** Cached events of the couple that are not read yet (what "Mark all as read" is about to mark). */
     @Query(
-        "INSERT OR IGNORE INTO feed_reads (eventId, readAt) " +
-            "SELECT id, :readAt FROM feed_events WHERE coupleId = :coupleId",
+        "SELECT id FROM feed_events WHERE coupleId = :coupleId AND id NOT IN (SELECT eventId FROM feed_reads)",
     )
-    suspend fun markAllRead(
-        coupleId: String,
-        readAt: Long,
-    )
+    suspend fun unreadIds(coupleId: String): List<String>
 
-    /** The questions I have answered, by set and question key (the key is what feed payloads carry). */
+    @Query("DELETE FROM feed_reads WHERE eventId IN (:ids)")
+    suspend fun unmarkRead(ids: List<String>)
+
+    /** Marks sent to the server are remembered, so they are not sent twice. */
+    @Query("UPDATE feed_reads SET synced = 1 WHERE eventId IN (:ids)")
+    suspend fun setSynced(ids: List<String>)
+
+    @Query("UPDATE feed_reads SET synced = 1")
+    suspend fun setAllSynced()
+
+    /** Marks the server does not know yet, oldest first, in the size one RPC takes. */
+    @Query("SELECT eventId FROM feed_reads WHERE synced = 0 ORDER BY readAt LIMIT :limit")
+    suspend fun unsynced(limit: Int): List<String>
+
+    /** Local read marks of every event about one subject (opening its question reads them all). */
+    @Query("SELECT id FROM feed_events WHERE coupleId = :coupleId AND subjectId = :subjectId")
+    suspend fun eventIdsOfSubject(
+        coupleId: String,
+        subjectId: String,
+    ): List<String>
+
+    /**
+     * The daily items the feed's rows are about, with their text and whether I still owe an answer: the item's own
+     * `mine` flag and my stored answers both count.
+     */
     @Query(
-        "SELECT a.setId AS setId, i.key AS questionKey FROM answers a " +
-            "INNER JOIN daily_items i ON i.setId = a.setId AND i.questionId = a.questionId WHERE a.userId = :me",
+        "SELECT i.itemId AS itemId, i.prompt AS prompt, " +
+            "(i.mine = 0 AND NOT EXISTS (SELECT 1 FROM answers a WHERE a.setId = i.setId " +
+            "AND a.questionId = i.questionId AND a.userId = :me)) AS open " +
+            "FROM daily_items i WHERE i.itemId IN (SELECT subjectId FROM feed_events " +
+            "WHERE coupleId = :coupleId AND silent = 0 AND subjectId IS NOT NULL " +
+            "ORDER BY createdAt DESC, id DESC LIMIT :limit)",
     )
-    fun observeAnswered(me: String): Flow<List<AnsweredRow>>
+    fun observeItemInfo(
+        me: String,
+        coupleId: String,
+        limit: Int,
+    ): Flow<List<FeedItemInfo>>
+
+    /** Subjects of recent answer events that have no cached daily item (their set must be fetched). */
+    @Query(
+        "SELECT DISTINCT subjectId FROM feed_events WHERE coupleId = :coupleId AND type = 'question_answered' " +
+            "AND silent = 0 AND day >= :sinceDay AND subjectId IS NOT NULL " +
+            "AND subjectId NOT IN (SELECT itemId FROM daily_items)",
+    )
+    suspend fun uncachedAnswerSubjects(
+        coupleId: String,
+        sinceDay: String,
+    ): List<String>
 }
 
 @Dao
 interface FeedEventDao {
-    @Query("SELECT * FROM feed_events WHERE coupleId = :coupleId ORDER BY createdAt DESC, id DESC LIMIT :limit")
+    @Query(
+        "SELECT * FROM feed_events WHERE coupleId = :coupleId AND silent = 0 " +
+            "ORDER BY createdAt DESC, id DESC LIMIT :limit",
+    )
     fun observeRecent(
         coupleId: String,
         limit: Int,
@@ -129,6 +180,9 @@ interface QuestionsDao {
 
     @Query("SELECT * FROM daily_items WHERE setId = :setId ORDER BY position")
     fun observeItems(setId: String): Flow<List<DailyItemEntity>>
+
+    @Query("SELECT COUNT(*) > 0 FROM daily_items WHERE itemId = :itemId")
+    suspend fun hasItem(itemId: String): Boolean
 
     @Query("SELECT * FROM daily_items WHERE itemId = :itemId")
     fun observeItem(itemId: String): Flow<DailyItemEntity?>

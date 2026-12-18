@@ -1,77 +1,193 @@
 package com.hypergrapher.flove.core.data
 
+import com.hypergrapher.flove.core.common.Clock
 import com.hypergrapher.flove.core.common.Outcome
 import com.hypergrapher.flove.core.database.FeedEventDao
+import com.hypergrapher.flove.core.database.FeedItemInfo
 import com.hypergrapher.flove.core.database.FeedReadEntity
 import com.hypergrapher.flove.core.database.FeedStateDao
 import com.hypergrapher.flove.core.database.toEntity
 import com.hypergrapher.flove.core.database.toModel
 import com.hypergrapher.flove.core.model.FeedCursor
 import com.hypergrapher.flove.core.model.FeedEvent
-import com.hypergrapher.flove.core.model.feed.AnsweredQuestion
+import com.hypergrapher.flove.core.model.SessionState
+import com.hypergrapher.flove.core.model.feed.CoupleDay
 import com.hypergrapher.flove.core.model.feed.FeedBuilder
 import com.hypergrapher.flove.core.model.feed.FeedContext
 import com.hypergrapher.flove.core.model.feed.FeedItem
 import com.hypergrapher.flove.core.network.FeedDataSource
 import com.hypergrapher.flove.core.network.runCatchingFlove
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
 import javax.inject.Inject
 import javax.inject.Singleton
 
-/** The change signal's local copy. M08 builds the feed screen and the "Needs you" query on top of it. */
+/** The feed as the screens show it: everything the phone knows about me, my couple's today and the rows' state. */
+data class FeedSnapshot(
+    val me: String,
+    val coupleId: String,
+    val today: LocalDate,
+    val items: List<FeedItem>,
+)
+
+private data class FeedKey(
+    val me: String,
+    val coupleId: String,
+    val zone: ZoneId,
+    val dayStartMinutes: Int,
+)
+
+/**
+ * The change signal's local copy and the feed built from it. [feed] is one shared flow: the Feed screen and the tab
+ * badge read the same snapshot, so the 200-event pipeline runs once (review M08 M8).
+ */
 @Singleton
+@Suppress("LongParameterList")
 class FeedRepository
     @Inject
     constructor(
         private val dao: FeedEventDao,
         private val state: FeedStateDao,
         private val source: FeedDataSource,
+        private val questions: QuestionsRepository,
+        private val session: SessionRepository,
+        private val couples: CoupleRepository,
+        private val clock: Clock,
+        @ApplicationScope scope: CoroutineScope,
     ) {
-        /**
-         * The feed as the screen shows it: the newest [limit] cached events with their unread and Needs-you state for
-         * [me]. Read marks and my answers come from Room, so the state updates the moment a row is opened.
-         */
-        fun observeItems(
-            me: String,
-            coupleId: String,
-            limit: Int = FEED_WINDOW,
-        ): Flow<List<FeedItem>> =
+        /** Null until the first snapshot (or while signed out / unpaired). */
+        @OptIn(ExperimentalCoroutinesApi::class)
+        val feed: StateFlow<FeedSnapshot?> =
+            combine(session.state, couples.observe()) { sessionState, snapshot ->
+                val me = (sessionState as? SessionState.SignedIn)?.userId
+                val couple = snapshot?.couple
+                if (me == null || couple == null) {
+                    null
+                } else {
+                    FeedKey(me, couple.id, CoupleDay.zoneOf(couple.timezone), couple.dayStart)
+                }
+            }.distinctUntilChanged()
+                .flatMapLatest { key -> if (key == null) flowOf(null) else observe(key) }
+                .stateIn(scope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), null)
+
+        private fun observe(key: FeedKey): Flow<FeedSnapshot> =
             combine(
-                dao.observeRecent(coupleId, limit),
-                state.observeReadIds(),
-                state.observeAnswered(me),
-            ) { events, reads, answered ->
-                FeedBuilder.items(
-                    events = events.map { it.toModel() },
-                    context =
-                        FeedContext(
-                            me = me,
-                            readEventIds = reads.toSet(),
-                            myAnswers = answered.map { AnsweredQuestion(it.setId, it.questionKey) }.toSet(),
+                dao.observeRecent(key.coupleId, FEED_WINDOW),
+                state.observeReadIds(key.coupleId, FEED_WINDOW),
+                state.observeItemInfo(key.me, key.coupleId, FEED_WINDOW),
+                todayOf(key),
+            ) { events, reads, infos, today ->
+                FeedSnapshot(
+                    me = key.me,
+                    coupleId = key.coupleId,
+                    today = today,
+                    items =
+                        FeedBuilder.items(
+                            events = events.map { it.toModel() },
+                            context = context(key.me, reads, infos, today),
                         ),
                 )
             }
 
+        /** The couple's today, looked at again every minute so the day changes while the screen is open. */
+        private fun todayOf(key: FeedKey): Flow<LocalDate> =
+            flow {
+                while (true) {
+                    emit(CoupleDay.today(clock.now(), key.zone, key.dayStartMinutes))
+                    delay(TODAY_CHECK_MS)
+                }
+            }.distinctUntilChanged()
+
+        private fun context(
+            me: String,
+            reads: List<String>,
+            infos: List<FeedItemInfo>,
+            today: LocalDate,
+        ) = FeedContext(
+            me = me,
+            readEventIds = reads.toSet(),
+            myAnswers = emptySet(),
+            today = today,
+            openItemIds = infos.filter { it.open }.map { it.itemId }.toSet(),
+            titles = infos.associate { it.itemId to it.prompt },
+        )
+
         /**
          * Opening rows marks them read at once on this phone; the server is told afterwards. A failed call keeps the
-         * local marks, so the phone never shows a row as unread again because the network dropped.
+         * marks as unsent and the next call sends them again (review M08 M6).
          */
         suspend fun markRead(ids: List<String>): Outcome<Unit> {
-            if (ids.isEmpty()) return Outcome.Success(Unit)
+            if (ids.isEmpty()) return flushUnsynced()
             state.markRead(ids.map { FeedReadEntity(it, readAt = nowMicros()) })
-            return runCatchingFlove { source.markRead(ids) }
+            return flushUnsynced()
         }
 
-        suspend fun markAllRead(coupleId: String): Outcome<Unit> {
-            state.markAllRead(coupleId, nowMicros())
-            return runCatchingFlove { source.markAllRead() }
+        /** Reading a subject (the Reveal screen) reads every feed row about it (review M08 M1). */
+        suspend fun markSubjectRead(subjectId: String): Outcome<Unit> {
+            val coupleId = couples.observe().first()?.couple?.id ?: return Outcome.Success(Unit)
+            return markRead(state.eventIdsOfSubject(coupleId, subjectId))
+        }
+
+        /**
+         * Marks everything read on this phone and returns the ids it newly marked, so the screen can offer Undo. The
+         * server is told by [commitMarkAll] once the undo window is over.
+         */
+        suspend fun markAllReadLocally(coupleId: String): List<String> {
+            val ids = state.unreadIds(coupleId)
+            state.markRead(ids.map { FeedReadEntity(it, readAt = nowMicros()) })
+            return ids
+        }
+
+        suspend fun undoMarkRead(ids: List<String>) = state.unmarkRead(ids)
+
+        suspend fun commitMarkAll(): Outcome<Unit> {
+            val result = runCatchingFlove { source.markAllRead() }
+            if (result is Outcome.Success) state.setAllSynced()
+            return result
+        }
+
+        /** Sends every unsent mark to the server in batches of [MAX_IDS_PER_CALL]; stops at the first failure. */
+        suspend fun flushUnsynced(): Outcome<Unit> {
+            while (true) {
+                val batch = state.unsynced(MAX_IDS_PER_CALL)
+                if (batch.isEmpty()) return Outcome.Success(Unit)
+                val result = runCatchingFlove { source.markRead(batch) }
+                if (result is Outcome.Failure) return result
+                state.setSynced(batch)
+            }
         }
 
         private fun nowMicros(): Long =
             Instant.now().let { it.epochSecond * MICROS_PER_SECOND + it.nano / NANOS_PER_MICRO }
+
+        /**
+         * A partner's answer row of today or yesterday can only be judged ("Needs you") when its daily item is on this
+         * phone, so missing items are fetched by id (one request per missing set; review M08 H2).
+         */
+        suspend fun fetchMissingQuestionItems(
+            coupleId: String,
+            today: LocalDate,
+        ) {
+            repeat(MAX_SET_FETCHES) {
+                val missing = state.uncachedAnswerSubjects(coupleId, today.minusDays(1).toString()).firstOrNull()
+                if (missing == null || questions.ensureItem(missing) is Outcome.Failure) return
+            }
+        }
 
         fun observeRecent(
             coupleId: String,
@@ -96,7 +212,10 @@ class FeedRepository
                     val last = events.lastOrNull() ?: return@runCatchingFlove fetched
                     val reachedCache = !hadEvents || known > 0
                     val lastPage = events.size < FeedDataSource.FEED_PAGE_SIZE
-                    if (reachedCache || lastPage) return@runCatchingFlove fetched
+                    if (reachedCache || lastPage) {
+                        flushUnsynced()
+                        return@runCatchingFlove fetched
+                    }
                     cursor = FeedCursor(last.createdAt, last.id)
                 }
                 fetched
@@ -107,6 +226,10 @@ class FeedRepository
 
             /** Events the feed keeps in view: the first screens. Older pages arrive with the Paging work. */
             const val FEED_WINDOW = 200
+            const val MAX_IDS_PER_CALL = 500
+            const val MAX_SET_FETCHES = 4
+            const val STOP_TIMEOUT_MS = 5_000L
+            const val TODAY_CHECK_MS = 60_000L
         }
     }
 

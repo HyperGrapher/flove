@@ -32,6 +32,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.hypergrapher.flove.core.designsystem.Avatar
 import com.hypergrapher.flove.core.designsystem.AvatarSize
 import com.hypergrapher.flove.core.designsystem.AvatarTone
+import com.hypergrapher.flove.core.designsystem.EmptyState
 import com.hypergrapher.flove.core.designsystem.FloveBrushes
 import com.hypergrapher.flove.core.designsystem.FloveButton
 import com.hypergrapher.flove.core.designsystem.FloveButtonSize
@@ -53,6 +54,7 @@ class RevealActions(
     val onBack: () -> Unit = {},
     val onDraft: (String) -> Unit = {},
     val onSend: () -> Unit = {},
+    val onRetry: () -> Unit = {},
 )
 
 @Composable
@@ -92,6 +94,20 @@ fun RevealContent(
                     AnswerCards(state, item)
                     Thread(state, actions)
                 }
+            } else if (state.unavailable) {
+                EmptyState(
+                    title = stringResource(R.string.reveal_unavailable_title),
+                    body = stringResource(R.string.reveal_unavailable_body),
+                    action = {
+                        FloveButton(stringResource(R.string.reveal_unavailable_back), onClick = actions.onBack)
+                    },
+                )
+            } else if (state.loadFailed) {
+                EmptyState(
+                    title = stringResource(R.string.reveal_load_failed_title),
+                    body = stringResource(R.string.reveal_load_failed_body),
+                    action = { FloveButton(stringResource(R.string.reveal_load_failed_retry), onClick = actions.onRetry) },
+                )
             }
         }
         HeartBurst(
@@ -260,6 +276,6 @@ fun RevealRoute(
         viewModel.setVisible(true)
         onStopOrDispose { viewModel.setVisible(false) }
     }
-    val actions = remember(viewModel, onBack) { RevealActions(onBack, viewModel::onDraft, viewModel::onSend) }
+    val actions = remember(viewModel, onBack) { RevealActions(onBack, viewModel::onDraft, viewModel::onSend, viewModel::retry) }
     RevealContent(state, actions, modifier)
 }

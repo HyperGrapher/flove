@@ -22,6 +22,21 @@ class MigrationTest {
     @Test
     fun everyVersionUpgradesToTheLatest() {
         helper.createDatabase("migration-test", 1).close()
-        helper.runMigrationsAndValidate("migration-test", 4, true, *FloveDatabase.MIGRATIONS).close()
+        helper.runMigrationsAndValidate("migration-test", 6, true, *FloveDatabase.MIGRATIONS).close()
+    }
+
+    /** Review M08 M6: marks written before the upgrade are unsent, so they go to the server with the next call. */
+    @Test
+    fun readMarksOfVersion5AreUnsyncedAfterTheUpgrade() {
+        helper.createDatabase("migration-test-5", 5).apply {
+            execSQL("INSERT INTO feed_reads (eventId, readAt) VALUES ('e1', 1)")
+            close()
+        }
+        val db = helper.runMigrationsAndValidate("migration-test-5", 6, true, *FloveDatabase.MIGRATIONS)
+        db.query("SELECT synced FROM feed_reads WHERE eventId = 'e1'").use {
+            it.moveToFirst()
+            org.junit.Assert.assertEquals(0, it.getInt(0))
+        }
+        db.close()
     }
 }

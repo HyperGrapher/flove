@@ -50,4 +50,10 @@
   <string name="history_empty_body">When you both answer the daily questions, the days show up here.</string>
   <string name="history_load_more">Show older days</string>
   <string name="history_you">You</string>
+  <string name="reveal_unavailable_title">This question is no longer available</string>
+  <string name="reveal_unavailable_body">It is not in your history any more, or it belongs to a day that has been cleaned up.</string>
+  <string name="reveal_unavailable_back">Back</string>
+  <string name="reveal_load_failed_title">Couldn’t load this question</string>
+  <string name="reveal_load_failed_body">Check your connection and try again.</string>
+  <string name="reveal_load_failed_retry">Try again</string>
 </resources>
