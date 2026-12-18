@@ -146,6 +146,7 @@ dependencies {
     implementation(project(":feature:home"))
     implementation(project(":core:premium"))
     implementation(project(":feature:questions"))
+    implementation(project(":feature:rituals"))
     implementation(project(":feature:premium"))
     implementation(project(":feature:explore"))
     implementation(project(":feature:feed"))

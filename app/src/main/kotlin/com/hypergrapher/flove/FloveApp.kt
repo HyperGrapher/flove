@@ -30,6 +30,7 @@ import com.hypergrapher.flove.core.model.nav.PremiumKey
 import com.hypergrapher.flove.core.model.nav.QuestionHistoryKey
 import com.hypergrapher.flove.core.model.nav.QuestionsKey
 import com.hypergrapher.flove.core.model.nav.RevealKey
+import com.hypergrapher.flove.core.model.nav.TonightKey
 import com.hypergrapher.flove.core.model.nav.TopLevelKeys
 import com.hypergrapher.flove.core.notifications.PendingOpen
 import com.hypergrapher.flove.core.notifications.VisibleScreens
@@ -45,6 +46,7 @@ import com.hypergrapher.flove.feature.onboarding.OnboardingRoute
 import com.hypergrapher.flove.feature.pairing.PairingRoute
 import com.hypergrapher.flove.feature.premium.premiumEntry
 import com.hypergrapher.flove.feature.questions.questionsEntries
+import com.hypergrapher.flove.feature.rituals.tonightEntry
 import com.hypergrapher.flove.feature.us.usEntry
 import com.hypergrapher.flove.shell.MainShell
 import com.hypergrapher.flove.shell.TabNavigator
@@ -164,7 +166,9 @@ internal fun MainTabs(
                         onOpenQuestions = { navigator.push(QuestionsKey) },
                         onOpenPremium = { navigator.push(PremiumKey()) },
                         onOpenNotifications = { navigator.push(NotificationSettingsKey) },
+                        onOpenTonight = { navigator.push(TonightKey) },
                     )
+                    tonightEntry(onBack = { navigator.back() })
                     notificationSettingsEntry(onBack = { navigator.back() })
                     questionsEntries(
                         onBack = { navigator.back() },
@@ -189,6 +193,7 @@ private fun TabNavigator.openTarget(target: OpenTarget) {
         OpenTarget.Questions -> push(QuestionsKey)
         is OpenTarget.Question -> push(RevealKey(target.itemId))
         OpenTarget.Premium -> push(PremiumKey())
+        OpenTarget.Tonight -> push(TonightKey)
     }
 }
 
@@ -199,5 +204,6 @@ private fun NavKey?.toOpenTarget(): OpenTarget? =
         QuestionsKey -> OpenTarget.Questions
         is RevealKey -> OpenTarget.Question(itemId)
         is PremiumKey -> OpenTarget.Premium
+        TonightKey -> OpenTarget.Tonight
         else -> null
     }
