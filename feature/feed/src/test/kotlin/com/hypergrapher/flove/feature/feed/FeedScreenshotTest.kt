@@ -129,11 +129,9 @@ class FeedScreenshotTest {
         Box(Modifier.fillMaxSize().background(FloveTheme.colors.bg)) { FeedContent(state) }
     }
 
-    @Test fun mixed_modern_en() =
-        shoot("Feed_Mixed", FloveDevice.Modern, FloveLocale.En, state(sample()))
+    @Test fun mixed_modern_en() = shoot("Feed_Mixed", FloveDevice.Modern, FloveLocale.En, state(sample()))
 
-    @Test fun mixed_small_de() =
-        shoot("Feed_Mixed", FloveDevice.Small, FloveLocale.De, state(sample()))
+    @Test fun mixed_small_de() = shoot("Feed_Mixed", FloveDevice.Small, FloveLocale.De, state(sample()))
 
     @Test fun needsYou_modern_en() =
         shoot(
