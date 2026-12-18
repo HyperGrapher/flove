@@ -116,3 +116,17 @@ enum class NudgeRefusal {
             }
     }
 }
+
+/** One of my own ratings, for "Needs you" on this phone (the last two days are kept current). */
+data class OwnDayRating(
+    val day: LocalDate,
+    val rating: Int,
+    val line: String?,
+    val mood: String?,
+)
+
+/** What `send_nudge` returns: today's count after this nudge, and the daily limit. */
+data class NudgeResult(
+    val sentToday: Int,
+    val limit: Int,
+)

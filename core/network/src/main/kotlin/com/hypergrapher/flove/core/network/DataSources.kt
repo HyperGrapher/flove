@@ -268,6 +268,12 @@ interface RitualsDataSource {
     /** `send_nudge`: refused as `LIMIT_REACHED:nudge_pace` or `LIMIT_REACHED:nudges`. */
     suspend fun sendNudge(): NudgeResult
 
+    /** How many nudges I sent on [day] (RLS: the couple's rows; counted for my own user id). */
+    suspend fun nudgesSentToday(
+        userId: String,
+        day: LocalDate,
+    ): Int
+
     /** My own ratings on or after [from] (RLS: my rows only), so "Needs you" knows what I have rated. */
     suspend fun myRatings(
         userId: String,

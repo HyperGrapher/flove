@@ -65,6 +65,7 @@ class FeedRepository
         private val state: FeedStateDao,
         private val source: FeedDataSource,
         private val questions: QuestionsRepository,
+        private val rituals: RitualsRepository,
         private val session: SessionRepository,
         private val couples: CoupleRepository,
         private val clock: Clock,
@@ -91,7 +92,8 @@ class FeedRepository
                 state.observeReadIds(key.coupleId, FEED_WINDOW),
                 state.observeItemInfo(key.me, key.coupleId, FEED_WINDOW),
                 todayOf(key),
-            ) { events, reads, infos, today ->
+                rituals.observeMyRatedDays(key.me),
+            ) { events, reads, infos, today, ratedDays ->
                 FeedSnapshot(
                     me = key.me,
                     coupleId = key.coupleId,
@@ -99,7 +101,7 @@ class FeedRepository
                     items =
                         FeedBuilder.items(
                             events = events.map { it.toModel() },
-                            context = context(key.me, reads, infos, today),
+                            context = context(key.me, reads, infos, today, ratedDays),
                         ),
                 )
             }
@@ -118,6 +120,7 @@ class FeedRepository
             reads: List<String>,
             infos: List<FeedItemInfo>,
             today: LocalDate,
+            ratedDays: Set<LocalDate>,
         ) = FeedContext(
             me = me,
             readEventIds = reads.toSet(),
@@ -125,6 +128,7 @@ class FeedRepository
             today = today,
             openItemIds = infos.filter { it.open }.map { it.itemId }.toSet(),
             titles = infos.associate { it.itemId to it.prompt },
+            myRatedDays = ratedDays,
         )
 
         /**

@@ -7,6 +7,7 @@ import com.hypergrapher.flove.core.model.rituals.OwnDayRating
 import com.hypergrapher.flove.core.model.rituals.PartnerRating
 import com.hypergrapher.flove.core.model.rituals.TonightState
 import io.github.jan.supabase.postgrest.from
+import io.github.jan.supabase.postgrest.query.Columns
 import io.github.jan.supabase.postgrest.postgrest
 import io.github.jan.supabase.postgrest.rpc
 import kotlinx.serialization.SerialName
@@ -23,7 +24,7 @@ class SupabaseRitualsDataSource
     constructor(
         private val supabase: FloveSupabase,
     ) : RitualsDataSource {
-        private val postgrest get() = supabase.requireClient().postgrest
+        private val postgrest get() = checkNotNull(supabase.client) { "Backend not configured" }.postgrest
 
         override suspend fun tonight(): TonightState =
             postgrest.rpc("tonight_state").decodeAs<TonightStateDto>().toModel()
@@ -66,6 +67,20 @@ class SupabaseRitualsDataSource
 
         override suspend fun sendNudge(): NudgeResult =
             postgrest.rpc("send_nudge").decodeAs<NudgeResultDto>().toModel()
+
+        override suspend fun nudgesSentToday(
+            userId: String,
+            day: LocalDate,
+        ): Int =
+            postgrest
+                .from("nudges")
+                .select(Columns.list("id")) {
+                    filter {
+                        eq("from_user", userId)
+                        eq("day", day.toString())
+                    }
+                }.decodeList<IdOnlyDto>()
+                .size
 
         override suspend fun myRatings(
             userId: String,
@@ -124,6 +139,11 @@ internal data class TonightStateDto(
 }
 
 internal fun MoodEntryDto.toModel() = MoodEntry(mood = mood, createdAt = parseInstant(createdAt))
+
+@Serializable
+internal data class IdOnlyDto(
+    val id: String,
+)
 
 @Serializable
 internal data class NudgeResultDto(

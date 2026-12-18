@@ -164,4 +164,7 @@ object DatabaseModule {
 
     @Provides
     fun provideFeedStateDao(db: FloveDatabase): FeedStateDao = db.feedStateDao()
+
+    @Provides
+    fun provideRitualsDao(db: FloveDatabase): RitualsDao = db.ritualsDao()
 }

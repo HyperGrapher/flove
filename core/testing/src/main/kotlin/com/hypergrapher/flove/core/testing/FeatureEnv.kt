@@ -11,6 +11,7 @@ import com.hypergrapher.flove.core.data.PremiumRepository
 import com.hypergrapher.flove.core.data.ProfileRepository
 import com.hypergrapher.flove.core.data.PushRepository
 import com.hypergrapher.flove.core.data.QuestionsRepository
+import com.hypergrapher.flove.core.data.RitualsRepository
 import com.hypergrapher.flove.core.data.SessionRepository
 import com.hypergrapher.flove.core.data.SignedUrls
 import com.hypergrapher.flove.core.model.Couple
@@ -71,8 +72,10 @@ class FeatureEnv(
     val premium = PremiumRepository(couples, premiumSource, devPartner, clock)
     val push = PushRepository(pushSource)
     val questions = QuestionsRepository(db.questionsDao(), questionsSource, session, preferences)
+    val ritualsSource = FakeRitualsDataSource()
+    val rituals = RitualsRepository(ritualsSource, db.ritualsDao(), session, scope)
     val feed =
-        FeedRepository(db.feedEventDao(), db.feedStateDao(), feedSource, questions, session, couples, clock, scope)
+        FeedRepository(db.feedEventDao(), db.feedStateDao(), feedSource, questions, rituals, session, couples, clock, scope)
 
     fun close() {
         // Stops the app-scoped flows (feed snapshot). The in-memory database is not closed: ViewModel scopes of the
