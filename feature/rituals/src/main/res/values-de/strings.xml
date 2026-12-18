@@ -3,7 +3,7 @@
   <string name="tonight_title">Heute Abend</string>
   <string name="tonight_eyebrow">Abendritual · 2 Minuten</string>
   <string name="tonight_headline">Wie war der Tag wirklich?</string>
-  <string name="tonight_intro">Drei kleine Schritte. %1$s sieht deine, wenn du seine siehst.</string>
+  <string name="tonight_intro">Drei kleine Schritte. Ihr seht eure Bewertungen, sobald ihr beide bewertet habt.</string>
   <string name="tonight_step_mood">Wie fühlst du dich?</string>
   <string name="tonight_step_mood_shared">Mit %1$s geteilt</string>
   <string name="tonight_step_rate">Bewerte den Tag</string>

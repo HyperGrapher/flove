@@ -54,12 +54,21 @@ class RitualsRepository
             }
         }
 
+        private var lastRefreshNanos = 0L
+
+        /** Tonight opens right after Home refreshed: asks again only when the last refresh is older than a few seconds. */
+        suspend fun refreshUnlessFresh() {
+            val age = System.nanoTime() - lastRefreshNanos
+            if (lastRefreshNanos == 0L || age > FRESH_NANOS) refresh()
+        }
+
         /** The couple days I have rated on this phone, for [userId]. */
         fun observeMyRatedDays(userId: String): Flow<Set<LocalDate>> =
             dao.observeAll(userId).map { rows -> rows.mapTo(mutableSetOf()) { LocalDate.parse(it.day) } }
 
         /** Fetches Tonight's state, then my ratings of yesterday and today and today's nudge count. */
         suspend fun refresh(): Outcome<TonightState> {
+            lastRefreshNanos = System.nanoTime()
             val userId = me() ?: return Outcome.Failure(FloveError.Unauthorized)
             return when (val result = runCatchingFlove { source.tonight() }) {
                 is Outcome.Failure -> {
@@ -90,6 +99,9 @@ class RitualsRepository
                     val day = result.value.day.toString()
                     dao.upsert(listOf(MyDayRatingEntity(userId, day, mine.rating, mine.line, mine.mood)))
                 }
+            } else if ((result as? Outcome.Failure)?.error == FloveError.Conflict) {
+                // review M09 L2: the partner rated meanwhile and today's ratings are set; show the real state
+                refresh()
             }
             return result
         }
@@ -146,6 +158,7 @@ class RitualsRepository
         private companion object {
             /** Yesterday and today are the window "Needs you" covers. */
             const val RECENT_DAYS = 1L
+            const val FRESH_NANOS = 5_000_000_000L
         }
     }
 

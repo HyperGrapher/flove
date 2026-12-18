@@ -2,9 +2,12 @@ package com.hypergrapher.flove.feature.home
 
 import com.hypergrapher.flove.core.testing.FeatureEnv
 import com.hypergrapher.flove.core.testing.TEST_COUPLE
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -82,5 +85,55 @@ class HomeViewModelTest {
                     .Continue(1, 4),
                 after.state,
             )
+        }
+
+    /** Review M09 M3: the couple day starts at midnight in Berlin; one minute before it, Home asks again at the boundary. */
+    @Test
+    fun ritualsAreFetchedAgainWhenTheCoupleDayChanges() =
+        runTest(main.dispatcher) {
+            val env = FeatureEnv(context, backgroundScope)
+            env.coupleSource.snapshot = TEST_COUPLE
+            env.profiles.refreshMe()
+            env.couples.refresh()
+            env.clock.current = java.time.Instant.parse("2026-12-18T22:59:00Z")
+            val vm =
+                HomeViewModel(
+                    env.profiles,
+                    env.couples,
+                    env.celebration,
+                    env.signedUrls,
+                    env.questions,
+                    env.clock,
+                    env.rituals,
+                )
+            backgroundScope.launch { vm.state.collect {} }
+            delay(30_000)
+            val before = env.ritualsSource.tonightCalls
+            delay(40_000)
+            env.rituals.tonight.first { it != null }
+            assertTrue(env.ritualsSource.tonightCalls > before)
+        }
+
+    @Test
+    fun onStartFetchesRitualsAgain() =
+        runTest(main.dispatcher) {
+            val env = FeatureEnv(context, backgroundScope)
+            env.coupleSource.snapshot = TEST_COUPLE
+            env.profiles.refreshMe()
+            env.couples.refresh()
+            val vm =
+                HomeViewModel(
+                    env.profiles,
+                    env.couples,
+                    env.celebration,
+                    env.signedUrls,
+                    env.questions,
+                    env.clock,
+                    env.rituals,
+                )
+            val before = env.ritualsSource.tonightCalls
+            vm.onStart()
+            env.rituals.tonight.first { it != null }
+            assertEquals(before + 1, env.ritualsSource.tonightCalls)
         }
 }

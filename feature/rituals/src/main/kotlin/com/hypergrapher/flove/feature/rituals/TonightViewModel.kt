@@ -82,7 +82,7 @@ class TonightViewModel
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), TonightUi())
 
         init {
-            viewModelScope.launch { rituals.refresh() }
+            viewModelScope.launch { rituals.refreshUnlessFresh() }
         }
 
         fun selectMood(mood: Mood) {

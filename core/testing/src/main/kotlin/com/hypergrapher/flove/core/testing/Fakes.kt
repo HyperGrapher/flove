@@ -640,8 +640,10 @@ class FakeRitualsDataSource(
     val rated = mutableListOf<Triple<Int, String?, String?>>()
     val moods = mutableListOf<String>()
     var nudges = 0
+    var tonightCalls = 0
 
     override suspend fun tonight(): TonightState {
+        tonightCalls++
         failWith?.let { throw it }
         return state
     }

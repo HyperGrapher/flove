@@ -31,7 +31,7 @@
     <string name="notif_day_rated_title">%1$s rated the day</string>
     <string name="notif_day_rated_body">Rate your day to see theirs.</string>
     <string name="notif_appreciation_sent_title">%1$s sent you an appreciation</string>
-    <string name="notif_appreciation_sent_body">Open Home to read it.</string>
+    <string name="notif_appreciation_sent_body">Open your feed to read it.</string>
     <string name="notif_nudge_sent_title">%1$s is thinking of you</string>
     <string name="notif_nudge_sent_body">Tap to open Home.</string>
     <string name="notif_ritual_reminder_title">How was your day?</string>

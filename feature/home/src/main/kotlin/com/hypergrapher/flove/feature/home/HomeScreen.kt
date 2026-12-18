@@ -244,6 +244,7 @@ fun HomeRoute(
     val burst by viewModel.burst.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val haptic = LocalHapticFeedback.current
+    LifecycleEventEffect(Lifecycle.Event.ON_START) { viewModel.onStart() }
     val appreciationSentText = stringResource(R.string.home_appreciation_sent, state.partnerName)
     val nudgeTexts =
         NudgeTexts(

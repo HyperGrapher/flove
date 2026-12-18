@@ -13,17 +13,21 @@ import com.hypergrapher.flove.core.data.RitualsRepository
 import com.hypergrapher.flove.core.data.SignedUrls
 import com.hypergrapher.flove.core.model.AvatarLink
 import com.hypergrapher.flove.core.model.TodayCardState
+import com.hypergrapher.flove.core.model.feed.CoupleDay
+import com.hypergrapher.flove.core.model.millisUntil
 import com.hypergrapher.flove.core.model.rituals.NudgeRefusal
 import com.hypergrapher.flove.core.model.rituals.TonightState
 import com.hypergrapher.flove.core.model.todayCardState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
@@ -68,7 +72,7 @@ class HomeViewModel
     @Inject
     constructor(
         profiles: ProfileRepository,
-        couples: CoupleRepository,
+        private val couples: CoupleRepository,
         private val celebration: PairingCelebration,
         private val signedUrls: SignedUrls,
         private val questions: QuestionsRepository,
@@ -157,7 +161,7 @@ class HomeViewModel
                 questions.refreshToday()
                 questions.keepFresh(clock)
             }
-            viewModelScope.launch { rituals.refresh() }
+            viewModelScope.launch { keepRitualsFresh() }
             viewModelScope.launch {
                 celebration.isPending.collect { pending ->
                     if (pending) {
@@ -168,7 +172,39 @@ class HomeViewModel
             }
         }
 
+        /** Review M09 M3: Home came to the foreground (also the first time), so Tonight's state is fetched again. */
+        fun onStart() {
+            viewModelScope.launch { rituals.refresh() }
+        }
+
+        /** Refreshes Tonight when the couple's day changes, so "You both rated" is not shown for yesterday. */
+        private suspend fun keepRitualsFresh() {
+            couples
+                .observe()
+                .map { it?.couple?.let { c -> CoupleDay.zoneOf(c.timezone) to c.dayStart } }
+                .distinctUntilChanged()
+                .collectLatest { rule ->
+                    if (rule != null) {
+                        while (true) {
+                            val now = clock.now()
+                            val (zone, dayStart) = rule
+                            val next =
+                                CoupleDay
+                                    .today(now, zone, dayStart)
+                                    .plusDays(1)
+                                    .atStartOfDay(zone)
+                                    .plusMinutes(dayStart.toLong())
+                                    .toInstant()
+                            delay(millisUntil(next, now).coerceAtLeast(MIN_ROLLOVER_WAIT_MS) + ROLLOVER_GRACE_MS)
+                            rituals.refresh()
+                        }
+                    }
+                }
+        }
+
         private companion object {
+            const val MIN_ROLLOVER_WAIT_MS = 1_000L
+            const val ROLLOVER_GRACE_MS = 1_000L
             const val STOP_TIMEOUT_MS = 5_000L
         }
     }
