@@ -17,6 +17,7 @@ import com.hypergrapher.flove.core.designsystem.revealBlur
 import com.hypergrapher.flove.core.designsystem.revealBlurSupported
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
 
 /**
  * The partner's rating (docs/design/04-screens.md, Tonight): blurred and locked until I rate, then revealed.
@@ -73,4 +74,4 @@ fun PartnerRatingPanel(
     }
 }
 
-private val TIME: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm")
+private val TIME: DateTimeFormatter = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)

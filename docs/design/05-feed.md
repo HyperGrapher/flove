@@ -16,7 +16,7 @@ Each event has a `type`, an `ActivityType` (colour and icon from `03-design-syst
 | `mood_set` | mood | yes | yes | no | Home | M09 |
 | `day_rated` | ritual | yes | yes | yes, if I have not rated that day | Tonight | M09 |
 | `ritual_completed` | ritual | yes | no | no | Tonight | M09 |
-| `appreciation_sent` | appreciation | yes | yes | no | Jar | M09 |
+| `appreciation_sent` (payload `body`: the text, shown as a quote with "Heart it" for the recipient) | appreciation | yes | yes | no | Feed until the Jar (M10) | M09 |
 | `appreciation_hearted` | appreciation | yes | no | no | Jar | M09 |
 | `nudge_sent` | nudge | yes | yes (vibrate) | no | Home | M09 |
 | `streak_milestone` | ritual | yes | yes | no | Us | M10 |

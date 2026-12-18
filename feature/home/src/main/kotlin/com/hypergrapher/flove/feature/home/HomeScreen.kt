@@ -54,6 +54,7 @@ import com.hypergrapher.flove.core.designsystem.FloveIcons
 import com.hypergrapher.flove.core.designsystem.FloveTabBarDefaults
 import com.hypergrapher.flove.core.designsystem.FloveTheme
 import com.hypergrapher.flove.core.designsystem.FloveToastHost
+import com.hypergrapher.flove.core.designsystem.FloveToastState
 import com.hypergrapher.flove.core.designsystem.HeartBurst
 import com.hypergrapher.flove.core.designsystem.HeroHeart
 import com.hypergrapher.flove.core.designsystem.rememberFloveToastState
@@ -277,41 +278,9 @@ fun HomeRoute(
     val toast = rememberFloveToastState()
     val scope = rememberCoroutineScope()
     var appreciating by rememberSaveable { mutableStateOf(false) }
-    val haptic = LocalHapticFeedback.current
     LifecycleEventEffect(Lifecycle.Event.ON_START) { viewModel.onStart() }
     val appreciationSentText = stringResource(R.string.home_appreciation_sent, state.partnerName)
-    val nudgeTexts =
-        NudgeTexts(
-            sent = stringResource(R.string.home_nudge_sent, state.partnerName),
-            tooSoon = stringResource(R.string.home_nudge_too_soon),
-            limit = stringResource(R.string.home_nudge_limit),
-            failed = stringResource(R.string.home_nudge_failed),
-        )
-    val currentNudgeTexts by rememberUpdatedState(nudgeTexts)
-    LaunchedEffect(viewModel) {
-        viewModel.nudgeFeedback.collect { feedback ->
-            val text =
-                when (feedback) {
-                    NudgeFeedback.Sent -> {
-                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                        currentNudgeTexts.sent
-                    }
-
-                    NudgeFeedback.TooSoon -> {
-                        currentNudgeTexts.tooSoon
-                    }
-
-                    NudgeFeedback.DailyLimit -> {
-                        currentNudgeTexts.limit
-                    }
-
-                    NudgeFeedback.Failed -> {
-                        currentNudgeTexts.failed
-                    }
-                }
-            toast.show(text)
-        }
-    }
+    NudgeToasts(viewModel, state.partnerName, toast)
     var allowed by remember { mutableStateOf(NotificationPermissions.allowed(context)) }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { allowed = NotificationPermissions.allowed(context) }
     // The pre-prompt is asked once per session: "Not now" hides it until the app restarts.
@@ -362,6 +331,48 @@ fun HomeRoute(
             )
         }
         FloveToastHost(toast)
+    }
+}
+
+/** Shows the result of a nudge as a toast; a sent nudge also vibrates the phone briefly. */
+@Composable
+private fun NudgeToasts(
+    viewModel: HomeViewModel,
+    partnerName: String,
+    toast: FloveToastState,
+) {
+    val haptic = LocalHapticFeedback.current
+    val texts =
+        NudgeTexts(
+            sent = stringResource(R.string.home_nudge_sent, partnerName),
+            tooSoon = stringResource(R.string.home_nudge_too_soon),
+            limit = stringResource(R.string.home_nudge_limit),
+            failed = stringResource(R.string.home_nudge_failed),
+        )
+    val current by rememberUpdatedState(texts)
+    LaunchedEffect(viewModel) {
+        viewModel.nudgeFeedback.collect { feedback ->
+            val text =
+                when (feedback) {
+                    NudgeFeedback.Sent -> {
+                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                        current.sent
+                    }
+
+                    NudgeFeedback.TooSoon -> {
+                        current.tooSoon
+                    }
+
+                    NudgeFeedback.DailyLimit -> {
+                        current.limit
+                    }
+
+                    NudgeFeedback.Failed -> {
+                        current.failed
+                    }
+                }
+            toast.show(text)
+        }
     }
 }
 

@@ -56,7 +56,7 @@ class RitualsRepository
 
         private var lastRefreshNanos = 0L
 
-        /** Tonight opens right after Home refreshed: asks again only when the last refresh is older than a few seconds. */
+        /** Tonight opens right after Home refreshed: asks again only when the last refresh is a few seconds old. */
         suspend fun refreshUnlessFresh() {
             val age = System.nanoTime() - lastRefreshNanos
             if (lastRefreshNanos == 0L || age > FRESH_NANOS) refresh()

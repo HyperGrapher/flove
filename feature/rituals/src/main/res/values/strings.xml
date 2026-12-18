@@ -3,7 +3,7 @@
   <string name="tonight_title">Tonight</string>
   <string name="tonight_eyebrow">Tonight\'s ritual · 2 minutes</string>
   <string name="tonight_headline">How was today, really?</string>
-  <string name="tonight_intro">Three small steps. %1$s sees yours when you see theirs.</string>
+  <string name="tonight_intro">Three small steps. You both see each other\'s rating once you have both rated.</string>
   <string name="tonight_step_mood">How do you feel?</string>
   <string name="tonight_step_mood_shared">Shared with %1$s</string>
   <string name="tonight_step_rate">Rate the day</string>
@@ -17,6 +17,8 @@
   <string name="tonight_partner_locked">%1$s rated at %2$s. Rate to see it.</string>
   <string name="tonight_partner_revealed">%1$s\'s day</string>
   <string name="tonight_locked_note">You both rated. Today\'s ratings are locked.</string>
+  <string name="tonight_saved">Saved</string>
+  <string name="tonight_conflict">%1$s rated in the meantime, so today\'s ratings are set.</string>
   <string name="tonight_save">Save tonight</string>
   <string name="tonight_error">Couldn\'t save. Try again.</string>
   <string name="tonight_art_label">Moon with a heart</string>

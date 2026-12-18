@@ -4,21 +4,28 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -30,6 +37,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
+import com.hypergrapher.flove.core.common.FloveError
 import com.hypergrapher.flove.core.designsystem.FloveBrushes
 import com.hypergrapher.flove.core.designsystem.FloveButton
 import com.hypergrapher.flove.core.designsystem.FloveButtonSize
@@ -38,12 +46,14 @@ import com.hypergrapher.flove.core.designsystem.FloveCard
 import com.hypergrapher.flove.core.designsystem.FloveCardVariant
 import com.hypergrapher.flove.core.designsystem.FloveTextArea
 import com.hypergrapher.flove.core.designsystem.FloveTheme
+import com.hypergrapher.flove.core.designsystem.FloveToastHost
 import com.hypergrapher.flove.core.designsystem.FloveTopBar
 import com.hypergrapher.flove.core.designsystem.HeartRating
 import com.hypergrapher.flove.core.designsystem.HeartRow
 import com.hypergrapher.flove.core.designsystem.ImagePlaceholder
 import com.hypergrapher.flove.core.designsystem.Mood
 import com.hypergrapher.flove.core.designsystem.MoodGrid
+import com.hypergrapher.flove.core.designsystem.rememberFloveToastState
 import com.hypergrapher.flove.core.model.nav.TonightKey
 import com.hypergrapher.flove.core.model.rituals.RitualLimits
 
@@ -55,16 +65,21 @@ fun TonightScreen(
     onBack: () -> Unit = {},
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    TonightContent(
-        state = state,
-        onBack = onBack,
-        onSelectMood = viewModel::selectMood,
-        onSelectRating = viewModel::selectRating,
-        onLine = viewModel::setLine,
-        onStarter = viewModel::addStarter,
-        onSave = viewModel::save,
-        modifier = modifier,
-    )
+    val toast = rememberFloveToastState()
+    val savedText = stringResource(R.string.tonight_saved)
+    LaunchedEffect(viewModel) { viewModel.saved.collect { toast.show(savedText) } }
+    Box(modifier.fillMaxSize()) {
+        TonightContent(
+            state = state,
+            onBack = onBack,
+            onSelectMood = viewModel::selectMood,
+            onSelectRating = viewModel::selectRating,
+            onLine = viewModel::setLine,
+            onStarter = viewModel::addStarter,
+            onSave = viewModel::save,
+        )
+        FloveToastHost(toast)
+    }
 }
 
 /** Test tag of the Save button: the layout check keeps it clear of the tab bar (review M09 H3). */
@@ -85,7 +100,7 @@ fun TonightContent(
     val c = FloveTheme.colors
     Box(modifier.fillMaxSize().background(FloveBrushes.night)) {
         Box(Modifier.fillMaxSize().background(FloveBrushes.tonightGlow))
-        Column(Modifier.fillMaxSize().statusBarsPadding().imePadding()) {
+        Column(Modifier.fillMaxSize().statusBarsPadding()) {
             FloveTopBar(title = stringResource(R.string.tonight_title), onBack = onBack)
             Column(
                 Modifier
@@ -95,7 +110,7 @@ fun TonightContent(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(spacing.s4),
             ) {
-                TonightIntro(partnerName = state.partnerName)
+                TonightIntro()
                 MoodStep(state, onSelectMood)
                 RatingStep(state, onSelectRating)
                 LineStep(state, onLine, onStarter)
@@ -104,14 +119,18 @@ fun TonightContent(
             Column(
                 Modifier
                     .fillMaxWidth()
-                    .navigationBarsPadding()
+                    .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom))
                     .padding(horizontal = spacing.screen)
                     .padding(bottom = spacing.s4),
                 verticalArrangement = Arrangement.spacedBy(spacing.s2),
             ) {
                 if (state.error != null) {
                     Text(
-                        stringResource(R.string.tonight_error),
+                        if (state.error == FloveError.Conflict) {
+                            stringResource(R.string.tonight_conflict, state.partnerName)
+                        } else {
+                            stringResource(R.string.tonight_error)
+                        },
                         style = FloveTheme.type.small,
                         color = c.error,
                         textAlign = TextAlign.Center,
@@ -127,14 +146,16 @@ fun TonightContent(
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }
-                FloveButton(
-                    text = stringResource(R.string.tonight_save),
-                    onClick = onSave,
-                    variant = FloveButtonVariant.Violet,
-                    enabled = state.canSave,
-                    loading = state.saving,
-                    modifier = Modifier.fillMaxWidth().testTag(TONIGHT_SAVE_TAG),
-                )
+                if (!state.locked) {
+                    FloveButton(
+                        text = stringResource(R.string.tonight_save),
+                        onClick = onSave,
+                        variant = FloveButtonVariant.Violet,
+                        enabled = state.canSave,
+                        loading = state.saving,
+                        modifier = Modifier.fillMaxWidth().testTag(TONIGHT_SAVE_TAG),
+                    )
+                }
             }
         }
     }
@@ -175,6 +196,7 @@ private fun RatingStep(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun LineStep(
     state: TonightUi,
@@ -196,13 +218,15 @@ private fun LineStep(
             maxLength = RitualLimits.LINE_MAX,
             modifier = Modifier.fillMaxWidth(),
         )
-        Row(
+        // wraps onto a second row when a language needs the room (small_de), instead of squeezing the labels
+        FlowRow(
             Modifier.fillMaxWidth().padding(top = spacing.s2),
             horizontalArrangement = Arrangement.spacedBy(spacing.s2),
+            verticalArrangement = Arrangement.spacedBy(spacing.s2),
         ) {
-            StarterChip(R.string.tonight_starter_best, onStarter, Modifier.weight(1f))
-            StarterChip(R.string.tonight_starter_needed, onStarter, Modifier.weight(1f))
-            StarterChip(R.string.tonight_starter_tomorrow, onStarter, Modifier.weight(1f))
+            StarterChip(R.string.tonight_starter_best, onStarter)
+            StarterChip(R.string.tonight_starter_needed, onStarter)
+            StarterChip(R.string.tonight_starter_tomorrow, onStarter)
         }
     }
 }
@@ -272,7 +296,7 @@ private fun StepNumber(
 
 /** The top of Tonight: the eyebrow, the moon art and the headline with who it is shared with. */
 @Composable
-private fun TonightIntro(partnerName: String) {
+private fun TonightIntro() {
     val spacing = FloveTheme.spacing
     val c = FloveTheme.colors
     Text(
@@ -283,8 +307,9 @@ private fun TonightIntro(partnerName: String) {
         modifier = Modifier.padding(top = spacing.s2),
     )
     ImagePlaceholder(
-        modifier = Modifier.size(FloveTheme.sizes.art).clip(CircleShape),
+        modifier = Modifier.size(FloveTheme.sizes.art),
         label = stringResource(R.string.tonight_art_label),
+        shape = CircleShape,
     )
     Text(
         stringResource(R.string.tonight_headline),
@@ -293,7 +318,7 @@ private fun TonightIntro(partnerName: String) {
         textAlign = TextAlign.Center,
     )
     Text(
-        stringResource(R.string.tonight_intro, partnerName),
+        stringResource(R.string.tonight_intro),
         style = FloveTheme.type.small,
         color = c.text2,
         textAlign = TextAlign.Center,

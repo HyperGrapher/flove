@@ -377,7 +377,7 @@ The milestone names this button, which sends a nudge. The mockup shows Hug and M
 The mockup has no note field. The backend accepts a note up to 280 characters, the UI limit is 140 (`RitualLimits.MOOD_NOTE_MAX`), and nothing in M09 sends one.
 
 ### D-97: Appreciations and nudges count per couple day (M09)
-Both are counted by the couple's day in the profile time zone, the same day the ritual uses. Limits are 5 free appreciations and 20 nudges a day, with a 30-second gap between nudges (`nudge_pace`).
+Both are counted by the couple's day (the couple's time zone and day start, `private.couple_day_at`), the same day the ritual uses. Limits are 5 free appreciations and 20 nudges a day, with a 30-second gap between nudges (`nudge_pace`).
 
 ### D-98: Appreciation push opens Home until the Jar exists (M09)
 `appreciation_sent` links to Home. It moves to the Jar in M10.
@@ -390,3 +390,12 @@ The server withholds the partner's rating until both have rated, so the locked p
 
 ### D-101: Tonight is an entry above Home and Needs-you (M09)
 Tonight opens from the Home card, the hero heart's notifications, and the `flove://open/tonight` link. It is a pushed screen with a back button, not a tab.
+
+### D-102: The tab bar is hidden on pushed screens (M09 review H1)
+`docs/design/04-screens.md` §1 says the tab bar shows only on the four tab roots. `TabNavigator.showsTabBar` is true while the current tab's stack has one entry; `MainShell` slides the bar out otherwise. Pushed screens (Tonight, Reveal, Questions, Premium, Notification settings, History) use `navigationBarsPadding()` plus `s8` at the bottom, not `FloveTabBarDefaults.contentBottomPadding`. Reason: every pushed screen had a sticky action or last row under the bar, which the isolated screenshots could not show. Shell screenshots (`DetailInShellScreenshotTest`) with system-bar insets and a layout check (`assertNotUnderTabBar`, `assertLastContentClearOfTabBar`) now guard it. Robolectric did apply the insets (status 24 dp, navigation 48 dp), so the check is meaningful.
+
+### D-103: The ritual reminder window is 60 minutes after the reminder moment (M09 review M2)
+`private.send_ritual_reminders(p_now)` sends when the latest occurrence of the user's reminder time (in the user's time zone) has passed and is less than 60 minutes old, once per user and couple day (dedupe key). The old 15-minute window skipped reminders after 23:45 and after a late cron run. A reminder therefore arrives within 15 minutes of its time on the normal schedule, and up to 60 minutes late after an outage. The filter is in the SQL query.
+
+### D-104: The appreciation text travels in the feed payload (M09 review M4)
+`appreciation_sent` events carry `{"body": ...}` so the recipient reads it in the feed, where "Heart it" calls `heart_appreciation`. Both partners can read the event anyway (RLS is per couple), so this exposes nothing new. The push says "Open your feed to read it" until the Jar (M10) exists. `mood_set` events created by `rate_day` carry `with_rating` and send no push of their own (the `day_rated` push covers it).

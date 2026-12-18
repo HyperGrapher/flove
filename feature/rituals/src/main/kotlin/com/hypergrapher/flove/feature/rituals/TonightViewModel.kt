@@ -13,9 +13,12 @@ import com.hypergrapher.flove.core.model.rituals.MoodKeys
 import com.hypergrapher.flove.core.model.rituals.RitualLimits
 import com.hypergrapher.flove.core.model.rituals.TonightState
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -58,6 +61,10 @@ class TonightViewModel
         couples: CoupleRepository,
     ) : ViewModel() {
         private val draft = MutableStateFlow(Draft())
+        private val _saved = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+
+        /** Emits once after each successful save, so the screen can confirm it (review M09 L3). */
+        val saved: SharedFlow<Unit> = _saved.asSharedFlow()
 
         val state: StateFlow<TonightUi> =
             combine(
@@ -119,6 +126,7 @@ class TonightViewModel
                         mood = ui.mood?.let { MoodKeys.fromEnumName(it.name) },
                     )
                 draft.update { it.copy(saving = false, error = (result as? Outcome.Failure)?.error) }
+                if (result is Outcome.Success) _saved.tryEmit(Unit)
             }
         }
 

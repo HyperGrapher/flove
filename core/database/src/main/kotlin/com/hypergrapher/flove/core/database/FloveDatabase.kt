@@ -93,6 +93,9 @@ val MIGRATION_3_4 =
         }
     }
 
+/** The Room schema version; the migration test upgrades to this one (review M09 L6). */
+const val FLOVE_DB_VERSION = 7
+
 /**
  * Room is the screens' source of truth (docs/design/01-architecture.md §4.1). Every schema change needs a
  * migration; destructive fallback is never allowed (it would silently wipe the local cache of a live app).
@@ -109,7 +112,7 @@ val MIGRATION_3_4 =
         FeedReadEntity::class,
         MyDayRatingEntity::class,
     ],
-    version = 7,
+    version = FLOVE_DB_VERSION,
     exportSchema = true,
 )
 abstract class FloveDatabase : RoomDatabase() {

@@ -28,7 +28,7 @@ class AuthScreenshotTest {
         locale: FloveLocale,
         fontScale: Float = 1f,
         content: @androidx.compose.runtime.Composable () -> Unit,
-    ) = rule.captureScreen(name, device, locale, fontScale, content)
+    ) = rule.captureScreen(name, device, locale, fontScale, content = content)
 
     // Welcome
     @Test fun welcome_modern_en() =

@@ -105,7 +105,8 @@ class DetailInShellScreenshotTest {
         shoot(name, device, locale, TonightKey, scrollToEnd) {
             TonightContent(state, {}, {}, {}, {}, {}, {})
         }
-        rule.assertNotUnderTabBar(TONIGHT_SAVE_TAG)
+        // locked days have no Save button (review M09 L3); the page end must still clear the bar
+        if (state.locked) rule.assertLastContentClearOfTabBar() else rule.assertNotUnderTabBar(TONIGHT_SAVE_TAG)
     }
 
     private val empty = TonightUi(partnerName = "Deniz", state = TonightState(day, null, false, null, null, null, null))

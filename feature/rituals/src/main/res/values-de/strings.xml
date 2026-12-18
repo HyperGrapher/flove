@@ -17,6 +17,8 @@
   <string name="tonight_partner_locked">%1$s hat um %2$s bewertet. Bewerte, um es zu sehen.</string>
   <string name="tonight_partner_revealed">Der Tag von %1$s</string>
   <string name="tonight_locked_note">Ihr habt beide bewertet. Die Bewertungen von heute sind festgelegt.</string>
+  <string name="tonight_saved">Gespeichert</string>
+  <string name="tonight_conflict">%1$s hat zwischenzeitlich bewertet, die Bewertungen von heute stehen jetzt fest.</string>
   <string name="tonight_save">Heute Abend speichern</string>
   <string name="tonight_error">Speichern hat nicht geklappt. Versuch es nochmal.</string>
   <string name="tonight_art_label">Mond mit Herz</string>

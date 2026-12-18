@@ -284,22 +284,15 @@ private fun rowText(
         row.first.title
             ?.takeIf { it.isNotBlank() }
             ?.let(::mark)
-    val moodLabel =
-        row.first.mood?.let { key ->
-            Mood.entries.firstOrNull { MoodKeys.fromEnumName(it.name) == key }?.let { context.getString(it.label) }
-        }
+    val named = if (first.type == FeedTypes.MOOD_SET) namedMoodText(context, row.first.mood, mine, name) else null
     val raw =
         when {
             row is FeedRow.ThreadRun -> {
                 threadRunText(context, row.items.size, mine, name, quoted)
             }
 
-            first.type == FeedTypes.MOOD_SET && moodLabel != null -> {
-                if (mine) {
-                    context.getString(R.string.feed_mood_set_named_mine, mark(moodLabel))
-                } else {
-                    context.getString(R.string.feed_mood_set_named, name, mark(moodLabel))
-                }
+            named != null -> {
+                named
             }
 
             else -> {
@@ -307,6 +300,22 @@ private fun rowText(
             }
         }
     return styled(raw, FloveTheme.colors.text)
+}
+
+/** "Deniz shared a mood: **Miss you**"; null when the payload has no known mood (older events). */
+private fun namedMoodText(
+    context: android.content.Context,
+    key: String?,
+    mine: Boolean,
+    name: String,
+): String? {
+    val mood = Mood.entries.firstOrNull { MoodKeys.fromEnumName(it.name) == key } ?: return null
+    val label = mark(context.getString(mood.label))
+    return if (mine) {
+        context.getString(R.string.feed_mood_set_named_mine, label)
+    } else {
+        context.getString(R.string.feed_mood_set_named, name, label)
+    }
 }
 
 private fun threadRunText(

@@ -87,7 +87,7 @@ class HomeViewModelTest {
             )
         }
 
-    /** Review M09 M3: the couple day starts at midnight in Berlin; one minute before it, Home asks again at the boundary. */
+    /** Review M09 M3: the couple day starts at midnight in Berlin; one minute before it, Home asks again. */
     @Test
     fun ritualsAreFetchedAgainWhenTheCoupleDayChanges() =
         runTest(main.dispatcher) {

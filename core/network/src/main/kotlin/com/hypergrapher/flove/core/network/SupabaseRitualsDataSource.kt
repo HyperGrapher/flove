@@ -9,6 +9,7 @@ import com.hypergrapher.flove.core.model.rituals.TonightState
 import io.github.jan.supabase.postgrest.from
 import io.github.jan.supabase.postgrest.postgrest
 import io.github.jan.supabase.postgrest.query.Columns
+import io.github.jan.supabase.postgrest.query.Count
 import io.github.jan.supabase.postgrest.rpc
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -74,12 +75,14 @@ class SupabaseRitualsDataSource
             postgrest
                 .from("nudges")
                 .select(Columns.list("id")) {
+                    head = true
+                    count(Count.EXACT)
                     filter {
                         eq("from_user", userId)
                         eq("day", day.toString())
                     }
-                }.decodeList<IdOnlyDto>()
-                .size
+                }.countOrNull()
+                ?.toInt() ?: 0
 
         override suspend fun myRatings(
             userId: String,

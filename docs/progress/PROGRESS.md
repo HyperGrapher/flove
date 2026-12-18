@@ -102,6 +102,14 @@ Fix PR against `m08-feed` (decisions D-86 to D-93): H1 to H4, M1 to M8, L1 to L8
 - **Not done:** L3 `env.close()` stays out of `PremiumViewModelTest` and `DevToolsViewModelTest`: commit 4829a54 removed it on purpose to fix a race, and it could not be re-verified here. The feed ViewModel tests are back (`FeedViewModelTest`). L5 moved to M18 (D-93). The Unread chip uses the eye icon (the mockup's dot has no icon in the design system). Relative times update on the next list change, not on a timer.
 - **Not verified in the sandbox:** Robolectric tests, the screenshots and `supabase test db` could not run here (Maven Central answered 429 for `nativeruntime-dist-compat`, and Docker is not available); CI runs them.
 
+### Review M09 2026-12-18
+Fix commits on `m09-tonight` (decisions D-102 to D-104): H1 to H4, M1 to M7 and the lows below of `docs/reviews/review-M09-2026-12-18.md`. Backend: migration 20261227100000 (couple lock, reminder window, appreciation text, one push per Tonight save, bot Tonight in "do everything"), pgTAP `061_rituals_review`.
+
+- **Fixed:** L1, L2, L3, L4, L5, L6, L7, L8, L9, L10, L11, L12, L13 (L12: D-97 reworded).
+- **Not tested:** the couple lock under real concurrency (pgTAP has one session; the lock is checked in the function text).
+- **Not verified in the sandbox:** `supabase test db` (no Docker); CI runs it.
+- **Moved:** the mood-note limit (server 280, design 140) waits for the note UI (L9).
+
 ### M09 notes
 - **Done:** backend (rituals, appreciations, nudges, reminder cron, dev bot actions), model and feed rules, data layer and day-rating cache, Tonight screen, partner rating panel with blur, appreciation composer and limit sheet, Home cards (partner mood, Tonight, Thinking of you, hero heart with toast and haptic), feed rows, push channel, notification settings with the ritual reminder, and screenshots.
 - **Decisions:** D-94 to D-101.

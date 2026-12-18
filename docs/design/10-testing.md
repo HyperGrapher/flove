@@ -51,6 +51,9 @@ No instrumented (`androidTest`) tests on an emulator in CI for v1: GitHub-hosted
 - Glance widgets: test the widget content with Glance's `glance-appwidget-testing` / `runGlanceAppWidgetUnitTest` and screenshot a Compose preview of the same layout; real widget rendering is checked on the phone.
 - Performance, push delivery, Google sign-in, real photos, location and battery cannot be verified in the sandbox.
 
+### Pushed screens in the shell (review M09 H3)
+Every pushed screen has a screenshot inside `MainShell` (`DetailInShellScreenshotTest`) with system-bar insets (`captureScreen(systemBars = true)`), and every sticky action or last list row has a bounds check (`assertNotUnderTabBar`, `assertLastContentClearOfTabBar`). Isolated screen screenshots cannot show a tab bar covering content.
+
 ## 3. Logic tests
 
 - Every ViewModel: initial state, each event, error mapping, loading, and success. Use fake repositories from `core/testing` (no mocks of our own interfaces where a fake is simple).
