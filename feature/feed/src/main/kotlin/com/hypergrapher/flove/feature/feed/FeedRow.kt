@@ -298,8 +298,9 @@ internal fun relativeLabel(
     then: Instant,
 ): String {
     val context = LocalContext.current
+    val configuration = androidx.compose.ui.platform.LocalConfiguration.current
     val zone = ZoneId.systemDefault()
-    return remember(now, then, context.resources.configuration) {
+    return remember(now, then, configuration) {
         relativeText(context, RelativeTime.of(now, then, zone), zone)
     }
 }

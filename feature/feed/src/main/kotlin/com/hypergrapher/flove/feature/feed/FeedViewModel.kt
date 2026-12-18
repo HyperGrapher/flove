@@ -142,13 +142,13 @@ class FeedViewModel
                 commitJob?.cancel()
                 val ids = feed.markAllReadLocally(coupleId)
                 if (ids.isEmpty()) return@launch
-                undoIds.value = ids
                 commitJob =
                     launch {
                         delay(UNDO_WINDOW_MS)
                         undoIds.value = emptyList()
                         feed.commitMarkAll()
                     }
+                undoIds.value = ids
             }
         }
 

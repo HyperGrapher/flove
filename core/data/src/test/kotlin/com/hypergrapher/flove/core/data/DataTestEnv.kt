@@ -87,6 +87,8 @@ class DataTestEnv(
     val uploader = AvatarUploader(session, profiles, storageSource)
 
     fun close() {
-        db.close()
+        // Stops the app-scoped flows (feed snapshot). The in-memory database is not closed: ViewModel scopes of the
+        // tests are never cleared, and their last queries would hit a closed pool (same reason as commit 4829a54).
+        scope.coroutineContext[kotlinx.coroutines.Job]?.children?.forEach { it.cancel() }
     }
 }

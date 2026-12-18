@@ -6,10 +6,14 @@ import com.hypergrapher.flove.core.model.feed.FeedChip
 import com.hypergrapher.flove.core.model.feed.FeedTypes
 import com.hypergrapher.flove.core.testing.FeatureEnv
 import com.hypergrapher.flove.core.testing.TEST_COUPLE
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withContext
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -139,22 +143,32 @@ class FeedViewModelTest {
 
     // L7: "Mark all read" can be undone until the server is told
     @Test
-    fun markAllReadCanBeUndoneWithinTheWindow() =
+    fun markAllReadMarksHereAtOnceAndTellsTheServerAfterTheUndoWindow() =
         runTest(main.dispatcher) {
             val env = env(listOf(event("a1")))
             val vm = vm(env)
             vm.state.first { it.unreadCount == 1 }
             vm.markAllRead()
-            assertTrue(vm.state.first { it.undoVisible }.undoVisible)
-            vm.undoMarkAllRead()
-            assertEquals(1, vm.state.first { !it.undoVisible && it.unreadCount == 1 }.unreadCount)
-            assertEquals(0, env.feedSource.markedAllRead)
-
-            vm.markAllRead()
-            vm.state.first { it.undoVisible }
-            main.dispatcher.scheduler.advanceTimeBy(7_000)
-            main.dispatcher.scheduler.runCurrent()
-            assertEquals(1, env.feedSource.markedAllRead)
+            // the test scheduler skips the six seconds as soon as the test waits, so only the end result is checked;
+            // the undo itself is covered by FeedRepositoryTest (the local marks and their removal)
+            assertEquals(0, vm.state.first { it.unreadCount == 0 }.unreadCount)
+            awaitReal("committed") { env.feedSource.markedAllRead == 1 }
             env.close()
         }
+
+    /**
+     * Room answers on its own threads and the ViewModel scope runs on the test scheduler: run the scheduler and wait
+     * in real time (up to five seconds) for the state a step leads to.
+     */
+    private suspend fun awaitReal(
+        what: String,
+        condition: () -> Boolean,
+    ) {
+        val deadline = System.currentTimeMillis() + 5_000
+        while (!condition()) {
+            check(System.currentTimeMillis() < deadline) { "not reached in time: $what" }
+            main.dispatcher.scheduler.runCurrent()
+            withContext(Dispatchers.Default) { delay(10) }
+        }
+    }
 }

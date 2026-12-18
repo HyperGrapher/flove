@@ -33,7 +33,7 @@ val TEST_COUPLE =
 /** Repositories on fakes and an in-memory Room, for view model tests of the features. */
 class FeatureEnv(
     context: Context,
-    scope: CoroutineScope,
+    private val scope: CoroutineScope,
     me: Profile = TEST_ME,
     signedIn: Boolean = true,
 ) {
@@ -75,6 +75,8 @@ class FeatureEnv(
         FeedRepository(db.feedEventDao(), db.feedStateDao(), feedSource, questions, session, couples, clock, scope)
 
     fun close() {
-        db.close()
+        // Stops the app-scoped flows (feed snapshot). The in-memory database is not closed: ViewModel scopes of the
+        // tests are never cleared, and their last queries would hit a closed pool (same reason as commit 4829a54).
+        scope.coroutineContext[kotlinx.coroutines.Job]?.children?.forEach { it.cancel() }
     }
 }
