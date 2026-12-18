@@ -245,6 +245,23 @@ object FeedBuilder {
             sections
         }
 
+    /**
+     * The couple day of the list item at [index]. The list holds, per section, one day divider followed by its rows, so
+     * a section takes `1 + rows.size` items. Past the end it is the last day; null when the list is empty.
+     */
+    fun dayAtListIndex(
+        sections: List<FeedDaySection>,
+        index: Int,
+    ): LocalDate? {
+        var start = 0
+        for (section in sections) {
+            val count = 1 + section.rows.size
+            if (index < start + count) return section.day
+            start += count
+        }
+        return sections.lastOrNull()?.day
+    }
+
     /** Applies the chip, "Include mine", activities and time range. [today] is the couple's today. */
     fun filter(
         items: List<FeedItem>,

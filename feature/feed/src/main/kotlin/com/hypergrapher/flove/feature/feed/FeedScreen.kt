@@ -1,6 +1,11 @@
 package com.hypergrapher.flove.feature.feed
 
 import android.text.format.DateFormat
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -16,16 +21,21 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -47,12 +57,15 @@ import com.hypergrapher.flove.core.designsystem.FloveIconButton
 import com.hypergrapher.flove.core.designsystem.FloveIcons
 import com.hypergrapher.flove.core.designsystem.FloveTheme
 import com.hypergrapher.flove.core.designsystem.FloveTopBar
+import com.hypergrapher.flove.core.designsystem.GlassSurface
+import com.hypergrapher.flove.core.designsystem.rememberAnimationsEnabled
 import com.hypergrapher.flove.core.designsystem.IconTile
 import com.hypergrapher.flove.core.designsystem.color
 import com.hypergrapher.flove.core.designsystem.icon
 import com.hypergrapher.flove.core.model.OpenTarget
 import com.hypergrapher.flove.core.model.ActivityType
 import com.hypergrapher.flove.core.model.feed.FeedActivity
+import com.hypergrapher.flove.core.model.feed.FeedBuilder
 import com.hypergrapher.flove.core.model.feed.FeedChip
 import com.hypergrapher.flove.core.model.feed.FeedDaySection
 import com.hypergrapher.flove.core.model.feed.FeedItem
@@ -64,7 +77,10 @@ import com.hypergrapher.flove.core.model.nav.FeedKey
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Date
+import kotlinx.coroutines.delay
 import java.util.Locale
+
+private const val PILL_HOLD_MS = 1_200L
 
 /** The Feed tab: one timeline of what the partner does, with Needs you, unread and "Include mine". */
 /** [onOpenTarget] opens where a tapped row leads; the row is marked read first. */
@@ -204,33 +220,86 @@ private fun Timeline(
     onOpen: (FeedRow) -> Unit,
 ) {
     val s = FloveTheme.spacing
-    LazyColumn(
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(horizontal = s.s4, vertical = s.s3),
-        verticalArrangement = Arrangement.spacedBy(s.s2),
+    val listState = rememberLazyListState()
+    val pillDay by remember(state.sections) {
+        derivedStateOf { FeedBuilder.dayAtListIndex(state.sections, listState.firstVisibleItemIndex) }
+    }
+    val scrolling by remember { derivedStateOf { listState.isScrollInProgress } }
+    var pillShown by remember { mutableStateOf(false) }
+    LaunchedEffect(scrolling) {
+        if (scrolling) {
+            pillShown = true
+        } else {
+            delay(PILL_HOLD_MS)
+            pillShown = false
+        }
+    }
+    Box(Modifier.fillMaxSize()) {
+        LazyColumn(
+            state = listState,
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(horizontal = s.s4, vertical = s.s3),
+            verticalArrangement = Arrangement.spacedBy(s.s2),
+        ) {
+            state.sections.forEach { section ->
+                item(key = "day-${section.day}") {
+                    DateDivider(
+                        dayLabel(section.day, state.today),
+                        modifier = Modifier.padding(vertical = s.s2),
+                    )
+                }
+                items(section.rows, key = { it.key }) { row ->
+                    FeedRowView(row, state.me, state.partnerName, onOpen = { onOpen(row) })
+                }
+            }
+        }
+        pillDay?.let { day ->
+            DatePill(
+                text = dayLabel(day, state.today),
+                visible = pillShown,
+                modifier = Modifier.align(Alignment.TopCenter).padding(top = s.s2),
+            )
+        }
+    }
+}
+
+/** The floating day pill: fades in while the list scrolls, fades out [PILL_HOLD_MS] after it stops. */
+@Composable
+private fun BoxScope.DatePill(
+    text: String,
+    visible: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    val animated = rememberAnimationsEnabled()
+    AnimatedVisibility(
+        visible = visible,
+        modifier = modifier,
+        enter = if (animated) fadeIn() else EnterTransition.None,
+        exit = if (animated) fadeOut() else ExitTransition.None,
     ) {
-        state.sections.forEach { section ->
-            item(key = "day-${section.day}") {
-                DateDivider(dayLabel(section, state.today), modifier = Modifier.padding(vertical = s.s2))
-            }
-            items(section.rows, key = { it.key }) { row ->
-                FeedRowView(row, state.me, state.partnerName, onOpen = { onOpen(row) })
-            }
+        GlassSurface(shape = RoundedCornerShape(FloveTheme.radii.full)) {
+            Text(
+                text,
+                style = FloveTheme.type.pill,
+                color = FloveTheme.colors.text,
+                maxLines = 1,
+                modifier = Modifier.padding(horizontal = FloveTheme.spacing.s3, vertical = FloveTheme.spacing.s2),
+            )
         }
     }
 }
 
 @Composable
 private fun dayLabel(
-    section: FeedDaySection,
+    day: LocalDate,
     today: LocalDate,
 ): String =
-    when (section.day) {
+    when (day) {
         today -> stringResource(R.string.feed_day_today)
         today.minusDays(1) -> stringResource(R.string.feed_day_yesterday)
         else ->
-            remember(section.day) {
-                section.day.format(DateTimeFormatter.ofPattern("EEEE d MMMM", Locale.getDefault()))
+            remember(day) {
+                day.format(DateTimeFormatter.ofPattern("EEEE d MMMM", Locale.getDefault()))
                     .replaceFirstChar { it.titlecase(Locale.getDefault()) }
             }
     }

@@ -261,4 +261,26 @@ class FeedLogicTest {
         assertEquals(FeedFilters(chip = FeedChip.NeedsYou, includeMine = true), cleared)
         assertFalse(cleared.isActive)
     }
+
+    @Test
+    fun theDayOfAListPositionCountsTheDividersToo() {
+        val yesterday = today.minusDays(1)
+        val items =
+            FeedBuilder.items(
+                listOf(
+                    answered("t1", at = noon.plusSeconds(60)),
+                    answered("t2", key = "q.en.2", at = noon),
+                    answered("y1", day = yesterday, at = noon.minusSeconds(86400)),
+                ),
+                context(),
+            )
+        val sections = FeedBuilder.days(FeedBuilder.rows(items))
+        // list: [divider today, t1, t2, divider yesterday, y1]
+        assertEquals(today, FeedBuilder.dayAtListIndex(sections, 0))
+        assertEquals(today, FeedBuilder.dayAtListIndex(sections, 2))
+        assertEquals(yesterday, FeedBuilder.dayAtListIndex(sections, 3))
+        assertEquals(yesterday, FeedBuilder.dayAtListIndex(sections, 4))
+        assertEquals(yesterday, FeedBuilder.dayAtListIndex(sections, 99))
+        assertNull(FeedBuilder.dayAtListIndex(emptyList(), 0))
+    }
 }
