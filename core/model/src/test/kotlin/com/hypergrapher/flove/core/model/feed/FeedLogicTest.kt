@@ -100,7 +100,7 @@ class FeedLogicTest {
 
     @Test
     fun otherTypesAreNeverNeedsYou() {
-        listOf(FeedTypes.PAIRED, FeedTypes.QUESTIONS_COMPLETED, "mood_set", "day_rated").forEach { type ->
+        listOf(FeedTypes.PAIRED, FeedTypes.QUESTIONS_COMPLETED, FeedTypes.MOOD_SET, FeedTypes.NUDGE_SENT).forEach { type ->
             assertFalse(type, NeedsYouRules.needsYou(event("x", type), context()))
         }
     }
@@ -397,5 +397,42 @@ class FeedLogicTest {
     fun titleComesFromTheQuestionOfTheRow() {
         val ctx = context().copy(titles = mapOf("item-e1" to "Dream trip?"))
         assertEquals("Dream trip?", FeedBuilder.items(listOf(answered("e1")), ctx).single().title)
+    }
+
+    @Test
+    fun partnersRatingIsNeedsYouUntilIRateThatDay() {
+        val rated = event("r1", FeedTypes.DAY_RATED)
+        assertTrue(NeedsYouRules.needsYou(rated, context()))
+        assertFalse(NeedsYouRules.needsYou(rated, context().copy(myRatedDays = setOf(today))))
+    }
+
+    @Test
+    fun aPartnersRatingFromTwoDaysAgoIsNoLongerNeedsYou() {
+        val old = event("r2", FeedTypes.DAY_RATED, day = today.minusDays(2))
+        assertFalse(NeedsYouRules.needsYou(old, context()))
+    }
+
+    @Test
+    fun myOwnRatingIsNeverNeedsYou() {
+        val mine = event("r3", FeedTypes.DAY_RATED, actor = me)
+        assertFalse(NeedsYouRules.needsYou(mine, context()))
+    }
+
+    @Test
+    fun ritualEventsOpenTonightAndTheOthersOpenHome() {
+        assertEquals(OpenTarget.Tonight, FeedTargets.of(event("t1", FeedTypes.DAY_RATED)))
+        assertEquals(OpenTarget.Tonight, FeedTargets.of(event("t2", FeedTypes.RITUAL_COMPLETED)))
+        assertEquals(OpenTarget.Home, FeedTargets.of(event("t3", FeedTypes.MOOD_SET)))
+        assertEquals(OpenTarget.Home, FeedTargets.of(event("t4", FeedTypes.NUDGE_SENT)))
+        assertEquals(OpenTarget.Home, FeedTargets.of(event("t5", FeedTypes.APPRECIATION_SENT)))
+    }
+
+    @Test
+    fun newTypesGetTheirActivityColour() {
+        assertEquals(ActivityType.Mood, FeedActivity.of(FeedTypes.MOOD_SET, null))
+        assertEquals(ActivityType.Ritual, FeedActivity.of(FeedTypes.DAY_RATED, null))
+        assertEquals(ActivityType.Ritual, FeedActivity.of(FeedTypes.RITUAL_COMPLETED, null))
+        assertEquals(ActivityType.Appreciation, FeedActivity.of(FeedTypes.APPRECIATION_HEARTED, null))
+        assertEquals(ActivityType.Nudge, FeedActivity.of(FeedTypes.NUDGE_SENT, null))
     }
 }

@@ -18,6 +18,12 @@ object FeedTypes {
     const val THREAD_MESSAGE = "thread_message"
     const val NEW_DAY = "new_day"
     const val PREMIUM_CHANGED = "premium_changed"
+    const val MOOD_SET = "mood_set"
+    const val DAY_RATED = "day_rated"
+    const val RITUAL_COMPLETED = "ritual_completed"
+    const val APPRECIATION_SENT = "appreciation_sent"
+    const val APPRECIATION_HEARTED = "appreciation_hearted"
+    const val NUDGE_SENT = "nudge_sent"
 }
 
 /** Activity type of a feed event: the colour and icon of its row (docs/design/05-feed.md §1). */
@@ -33,6 +39,9 @@ object FeedActivity {
         when (type) {
             FeedTypes.QUESTION_ANSWERED, FeedTypes.QUESTIONS_COMPLETED, FeedTypes.NEW_DAY -> ActivityType.Question
             FeedTypes.THREAD_MESSAGE -> bySubject(subjectType)
+            FeedTypes.MOOD_SET -> ActivityType.Mood
+            FeedTypes.DAY_RATED, FeedTypes.RITUAL_COMPLETED -> ActivityType.Ritual
+            FeedTypes.APPRECIATION_SENT, FeedTypes.APPRECIATION_HEARTED -> ActivityType.Appreciation
             else -> ActivityType.Nudge
         }
 
@@ -70,6 +79,11 @@ data class FeedContext(
     val openItemIds: Set<String> = emptySet(),
     /** Question text by daily item id, for the row's title. */
     val titles: Map<String, String> = emptyMap(),
+    /**
+     * Couple days I have rated on this phone (`my_day_ratings`). A partner's `day_rated` for a day not in here is
+     * Needs you; the repository keeps today and yesterday current, the window Needs you covers.
+     */
+    val myRatedDays: Set<LocalDate> = emptySet(),
 )
 
 /** A feed event with its computed state. Needs you and unread are never stored (they can never go stale). */
@@ -125,6 +139,7 @@ object FeedTargets {
         return when {
             aboutQuestion && subject != null -> OpenTarget.Question(subject)
             event.type == FeedTypes.QUESTIONS_COMPLETED -> OpenTarget.Questions
+            event.type == FeedTypes.DAY_RATED || event.type == FeedTypes.RITUAL_COMPLETED -> OpenTarget.Tonight
             else -> OpenTarget.Home
         }
     }
@@ -203,6 +218,10 @@ object NeedsYouRules {
 
             FeedTypes.THREAD_MESSAGE -> {
                 unread(item, context)
+            }
+
+            FeedTypes.DAY_RATED -> {
+                withinAnswerWindow(item.day, context.today) && item.day !in context.myRatedDays
             }
 
             else -> {

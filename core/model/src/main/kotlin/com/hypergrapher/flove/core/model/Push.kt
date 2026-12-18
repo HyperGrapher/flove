@@ -8,10 +8,25 @@ object PushTypes {
     const val THREAD_MESSAGE = "thread_message"
     const val NEW_DAY = "new_day"
     const val PREMIUM_CHANGED = "premium_changed"
+    const val MOOD_SET = "mood_set"
+    const val DAY_RATED = "day_rated"
+    const val APPRECIATION_SENT = "appreciation_sent"
+    const val NUDGE_SENT = "nudge_sent"
 
-    /** Types the Settings screen switches, in the order it shows them. */
+    /** Types the Settings screen switches, in the order it shows them. The ritual reminder has its own time setting. */
     val switchable: List<String> =
-        listOf(QUESTION_ANSWERED, QUESTIONS_COMPLETED, THREAD_MESSAGE, NEW_DAY, PAIRED, PREMIUM_CHANGED)
+        listOf(
+            QUESTION_ANSWERED,
+            QUESTIONS_COMPLETED,
+            THREAD_MESSAGE,
+            NEW_DAY,
+            PAIRED,
+            PREMIUM_CHANGED,
+            MOOD_SET,
+            DAY_RATED,
+            APPRECIATION_SENT,
+            NUDGE_SENT,
+        )
 }
 
 /**
@@ -46,6 +61,9 @@ sealed interface OpenTarget {
     ) : OpenTarget
 
     data object Premium : OpenTarget
+
+    /** Tonight's ritual: my rating, the partner's once revealed. */
+    data object Tonight : OpenTarget
 }
 
 object OpenLinks {
@@ -61,6 +79,7 @@ object OpenLinks {
             "questions" -> OpenTarget.Questions
             "question" -> parts.getOrNull(1)?.let(OpenTarget::Question) ?: OpenTarget.Questions
             "premium" -> OpenTarget.Premium
+            "tonight" -> OpenTarget.Tonight
             else -> null
         }
     }
