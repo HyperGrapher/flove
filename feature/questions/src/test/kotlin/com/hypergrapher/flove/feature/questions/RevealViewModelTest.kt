@@ -115,4 +115,48 @@ class RevealViewModelTest {
             second.state.first { it.matched == true }
             assertFalse(second.state.value.burst > 0)
         }
+
+    // Review M08 H3: a question this phone never loaded is fetched by id instead of leaving a blank screen.
+    @Test
+    fun anItemThatIsNotCachedIsFetchedById() =
+        runTest(main.dispatcher) {
+            val env = FeatureEnv(context, backgroundScope)
+            env.coupleSource.snapshot = TEST_COUPLE
+            env.profiles.refreshMe()
+            env.couples.refresh()
+            val state = vm(env).state.first { it.item != null }
+            assertEquals("item1", state.item?.itemId)
+            assertFalse(state.unavailable)
+            env.close()
+        }
+
+    @Test
+    fun anItemTheServerDoesNotKnowIsUnavailableNotBlank() =
+        runTest(main.dispatcher) {
+            val env = FeatureEnv(context, backgroundScope)
+            env.coupleSource.snapshot = TEST_COUPLE
+            env.profiles.refreshMe()
+            env.couples.refresh()
+            val vm = RevealViewModel("gone", env.questions, env.profiles, env.session, env.signedUrls, env.feed)
+            val state = vm.state.first { it.unavailable }
+            assertNull(state.item)
+            assertFalse(state.loadFailed)
+            env.close()
+        }
+
+    @Test
+    fun anOfflinePhoneCanTryAgain() =
+        runTest(main.dispatcher) {
+            val env = FeatureEnv(context, backgroundScope)
+            env.coupleSource.snapshot = TEST_COUPLE
+            env.profiles.refreshMe()
+            env.couples.refresh()
+            env.questionsSource.error = java.io.IOException("offline")
+            val vm = vm(env)
+            assertTrue(vm.state.first { it.loadFailed }.loadFailed)
+            env.questionsSource.error = null
+            vm.retry()
+            assertEquals("item1", vm.state.first { it.item != null }.item?.itemId)
+            env.close()
+        }
 }

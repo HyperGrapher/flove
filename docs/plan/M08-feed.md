@@ -51,4 +51,4 @@ Feed row templates for existing types, filter names, time ranges, empty texts, d
 
 ## Test partner bot (from M04A)
 
-Extend the bot (`docs/plan/M04a-solo-testing.md`): `respond_pending` for everything in "Needs you". Register the handler in `dev_partner_act` and `dev_partner_do_everything`, add the button to the Test partner screen (enable the one marked "available from M08"), add a pgTAP case, and mention it in the PR.
+Extend the bot (`docs/plan/M04a-solo-testing.md`): `respond_pending` for everything in "Needs you". Register the handler in `dev_partner_act` (not in `dev_partner_do_everything`, see D-92), add the button to the Test partner screen (enable the one marked "available from M08"), add a pgTAP case, and mention it in the PR.

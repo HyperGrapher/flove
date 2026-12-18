@@ -266,11 +266,13 @@ class FakeFeedDataSource : FeedDataSource {
     var error: Throwable? = null
     var fetchCalls = 0
     val markedRead = mutableListOf<String>()
+    val markReadBatches = mutableListOf<List<String>>()
     var markedAllRead = 0
 
     override suspend fun markRead(ids: List<String>) {
         error?.let { throw it }
         markedRead += ids
+        markReadBatches += ids
     }
 
     override suspend fun markAllRead() {

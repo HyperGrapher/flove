@@ -9,7 +9,7 @@ Each event has a `type`, an `ActivityType` (colour and icon from `03-design-syst
 | `type` | Activity | In feed | Push | Needs you? | Opens | Milestone |
 |---|---|---|---|---|---|---|
 | `paired` | nudge | yes | yes | no | Home | M04 |
-| `question_answered` | question | yes | yes (max 1 per day per couple, see 09) | yes, if I have not answered that question | Questions / Reveal | M05 |
+| `question_answered` | question | yes | yes (max 1 per day per couple, see 09) | yes, if I have not answered that question and its day is today or yesterday (D-86) | Questions / Reveal | M05 |
 | `questions_completed` | question | yes | yes | no | Reveal list | M05 |
 | `thread_message` | question / ritual / game / letter / memory | yes (grouped, see §4) | yes | yes, if unread | Thread | M05 |
 | `new_day` | question | no (silent) | yes ("New questions are here") | no | Questions | M07 |
@@ -39,7 +39,7 @@ Each event has a `type`, an `ActivityType` (colour and icon from `03-design-syst
 | `location_consent_changed` | location | yes | yes | yes, if partner asked and I have not answered | Location | M19 |
 | `place_arrive` / `place_leave` | location | yes | yes | no | Map | M19 |
 | `song_shared` | music | yes | yes | no | Song | M20 (optional) |
-| `premium_changed` | nudge | yes | yes | no | Premium | M06 / M23 |
+| `premium_changed` | nudge | yes ("Your Premium plan changed") | yes | no | Premium | M06 / M23 |
 
 `payload` holds only what a row needs to render without extra fetches and never secrets: for example `{ "question_key": "q.en.dream_trip", "kind": "guess" }`, `{ "mood": "tired" }`, `{ "title": "Picnic" }`. Hidden content is never in the payload (no answer values, no letter text, no partner rating).
 
@@ -72,7 +72,9 @@ Tapping a row marks it read and opens its subject (see "Opens" above).
 - Each feed row joins against current state in Room (for example "has my answer for that question been stored?"). The rules per type are the "Needs you?" column above.
 - Implementation: `FeedRepository` exposes `Flow<List<FeedItem>>` built by a Room query over `feed_events` plus small lookup tables (my answers, my ratings, my memory sides, letter opened flags, game turns). Each feature milestone that adds a "Needs you" rule adds its lookup to this query and a unit test.
 - Unread = no `feed_reads` row for me. Opening a row writes a read (optimistic in Room, then `mark_feed_read(ids)` RPC in batches). "Mark all as read" in the top bar menu.
-- Events I created are never unread and never "Needs you".
+- Events I created are never unread and never "Needs you". `questions_completed` is about both of us: it shows even with "Include mine" off.
+- A partner's answer is "Needs you" only for the couple's today and yesterday, and only when its daily item is known and still open on this phone (D-86). Silent events (`new_day`) are never rows.
+- Reading a question (the Reveal screen) marks the feed rows about it read (D-89).
 
 ## 6. Data and paging
 

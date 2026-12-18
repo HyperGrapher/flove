@@ -157,6 +157,68 @@ class DaoTest {
             assertEquals(emptyList<FeedEventEntity>(), db.feedEventDao().observeRecent("other", 10).first())
         }
 
+    private fun feedEvent(
+        id: String,
+        at: Long,
+        silent: Boolean = false,
+        subject: String? = null,
+    ) = FeedEvent(
+        id,
+        "c1",
+        "u1",
+        "question_answered",
+        "question",
+        subject,
+        LocalDate.of(2026, 12, 16),
+        "{}",
+        silent,
+        Instant.ofEpochSecond(at),
+    ).toEntity()
+
+    // Review M08 H1
+    @Test
+    fun silentEventsAreNotInTheFeedQueries() =
+        runTest {
+            db.feedEventDao().upsertAll(listOf(feedEvent("a", 1), feedEvent("quiet", 2, silent = true)))
+            assertEquals(listOf("a"), db.feedEventDao().observeRecent("c1", 10).first().map { it.id })
+        }
+
+    // Review M08 M8: only the read marks of events in the window are loaded
+    @Test
+    fun readIdsAreLimitedToTheEventsInTheWindow() =
+        runTest {
+            db.feedEventDao().upsertAll(listOf(feedEvent("old", 1), feedEvent("new", 3), feedEvent("mid", 2)))
+            db.feedStateDao().markRead(listOf(FeedReadEntity("old", 1), FeedReadEntity("new", 1), FeedReadEntity("gone", 1)))
+            assertEquals(listOf("new"), db.feedStateDao().observeReadIds("c1", 2).first())
+        }
+
+    // Review M08 M6
+    @Test
+    fun unsentMarksAreListedUntilTheyAreSynced() =
+        runTest {
+            db.feedStateDao().markRead(listOf(FeedReadEntity("a", 1), FeedReadEntity("b", 2)))
+            assertEquals(listOf("a", "b"), db.feedStateDao().unsynced(10))
+            assertEquals(listOf("a"), db.feedStateDao().unsynced(1))
+            db.feedStateDao().setSynced(listOf("a"))
+            assertEquals(listOf("b"), db.feedStateDao().unsynced(10))
+        }
+
+    // Review M08 H2 and M3: the item's own flag and my answers both close an item; the prompt comes with it
+    @Test
+    fun feedItemInfoSaysWhichItemsStillWaitForMe() =
+        runTest {
+            db.feedEventDao().upsertAll(listOf(feedEvent("e1", 1, subject = "i1"), feedEvent("e2", 2, subject = "i2")))
+            fun item(
+                id: String,
+                mine: Boolean,
+            ) = DailyItemEntity(id, "s1", 1, "q-$id", "k", "yes_no", "Prompt $id", "", mine, false)
+            db.questionsDao().upsertItems(listOf(item("i1", mine = false), item("i2", mine = true)))
+            val info = db.feedStateDao().observeItemInfo("u1", "c1", 10).first().associateBy { it.itemId }
+            assertEquals(true, info.getValue("i1").open)
+            assertEquals(false, info.getValue("i2").open)
+            assertEquals("Prompt i1", info.getValue("i1").prompt)
+        }
+
     @Test
     fun clearAllTablesWipesTheCache() =
         runTest {

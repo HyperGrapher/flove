@@ -342,3 +342,28 @@ The "New activity" pill appears above the tab bar (bottom centre), not under the
 
 ### D-85: M08 items deferred to a follow-up PR
 Paging 3 with a RemoteMediator, and read state synced from the server to other phones, are not in this PR. The feed shows the newest 200 events cached on this phone, and read marks stay on this phone (the RPCs exist, but nothing pulls them back). Both change how the data is loaded, so they get their own PR and their own review. The screenshot and ViewModel tests for the feed are also still to do.
+
+### D-86: Needs you for a partner's answer lasts two couple days and needs a known open item (review M08 H2)
+A `question_answered` row is Needs you only when its day is the couple's today or yesterday (the server refuses older answers with `FLOVE:EXPIRED`) and its daily item is on this phone and still open: the item's own `mine` flag is false and there is no answer of mine in Room. An item that is not cached is not Needs you; the feed fetches the set of any missing item of today or yesterday by id (`get_daily_set_of_item`, new migration 20261225100000). Older rows keep their read state and stay in the list.
+
+### D-87: One couple-day helper (review M08 M2)
+`CoupleDay.today(now, zone, dayStartMinutes)` in `core:model` is the couple's today (zone and `day_start` of the couple row). The feed uses it for the Needs you window, the Today/Week/Month ranges and the day headers. The shared feed flow checks it every minute. Home still uses its own calculation and moves to the helper in the next milestone that touches it.
+
+### D-88: Read marks are kept as unsent until the server has them (review M08 M6)
+Room `feed_reads` has a `synced` column (migration 5 to 6; marks written before it count as unsent). Every `markRead` call and every feed refresh sends all unsent ids in batches of at most 500 and stops at the first failure. "Mark all read" marks locally at once, shows Undo for six seconds and only then calls `mark_all_feed_read`; Undo removes the local marks. No WorkManager job: the next call is enough for a read mark, and the app syncs on every open.
+
+### D-89: Reading a question reads its feed rows, and a missing question is fetched (review M08 M1, H3)
+`mark_read('question', item)` also inserts `feed_reads` for the couple's `question_answered` and `thread_message` events about that item (migration 20261225100000), and the Reveal screen marks the same rows read in Room. Reveal fetches an item that is not cached with `get_daily_set_of_item`; `NOT_FOUND` shows "This question is no longer available" with a back button, other failures a retry button.
+
+### D-90: One shared feed flow (review M08 M8)
+`FeedRepository.feed` is a `StateFlow<FeedSnapshot?>` in the application scope (`WhileSubscribed`), read by the Feed screen and the tab badge. The event window is 200 events; read marks and daily items are queried only for events in the window; the row's question text comes from `daily_items`. The payload JSON is still parsed per rebuild but only for answer events (a small `runCatching` on a few hundred bytes); a cache keyed by event id was not needed.
+
+### D-91: `questions_completed` is shared, `premium_changed` has its own text (review M08 L1, L8)
+"You both finished the daily questions" shows even with "Include mine" off and is never unread for whoever completed the set. `premium_changed` reads "Your Premium plan changed". Row texts have no "today", names and question titles are bold (review M08 M3).
+
+### D-92: Plan line for the test partner changed instead of the bot (review M08 L2)
+`respond_pending` is not part of `dev_partner_do_everything` (D-84): the button is on its own on the Test partner screen, because "do everything" is for the day's flow and `respond_pending` repeats actions the bot already does. `docs/plan/M08-feed.md` now says so.
+
+### D-93: Infinite transitions off screen (review M08 L5) move to M18
+`floaty` and `SkeletonBox` keep their transitions while composed; they stand still with animations off. Stopping them off screen belongs with the motion work in M18, where they are used for real art.
+
