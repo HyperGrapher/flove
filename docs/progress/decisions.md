@@ -335,3 +335,11 @@ A refreshed FCM token is registered in the application scope, because Firebase s
 
 ### D-83: `tests-only` PR label skips the APK build during a milestone
 A pull request with the label `tests-only` runs the checks (`ciCheck`, screenshot tests) but builds, collects and publishes no APK, and the report says so. This keeps small steps fast. Removing the label on the final push builds the dev APK for the phone test, which the milestone's definition of done still requires. The label is read in `release.yml` (`meta`), passed to `android.yml` as the input `build_apk`, and `labeled`/`unlabeled` events re-run the PR. Source: Burak, on PR #15.
+
+### D-84: "New activity" pill at the bottom, and respond_pending reuses the bot's two response actions
+The "New activity" pill appears above the tab bar (bottom centre), not under the top bar, so it doesn't collide with the date pill. It shows only when rows arrive at the top while the list is scrolled down, and tapping it scrolls to the top. The design docs don't fix its position. `respond_pending` on the Test partner bot runs `answer_daily` (answers the open questions) and then `react` (one reply in each revealed thread), and returns both counts. It reuses the actions from M05 instead of copying their logic. It is always enabled on the screen, so the list of pending actions for "Do everything pending" is unchanged.
+
+
+### D-85: M08 items deferred to a follow-up PR
+Paging 3 with a RemoteMediator, and read state synced from the server to other phones, are not in this PR. The feed shows the newest 200 events cached on this phone, and read marks stay on this phone (the RPCs exist, but nothing pulls them back). Both change how the data is loaded, so they get their own PR and their own review. The screenshot and ViewModel tests for the feed are also still to do.
+
