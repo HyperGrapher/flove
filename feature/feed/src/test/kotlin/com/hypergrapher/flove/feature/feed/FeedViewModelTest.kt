@@ -120,6 +120,7 @@ class FeedViewModelTest {
                     .first()
             vm.open(row)
             assertEquals(0, vm.state.first { it.unreadCount == 0 && it.loaded }.unreadCount)
+            awaitReal("server told") { env.feedSource.markedRead.isNotEmpty() }
             assertEquals(listOf("a1"), env.feedSource.markedRead)
             env.close()
         }
