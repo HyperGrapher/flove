@@ -21,7 +21,7 @@ select is((public.rate_day(4, 'Long day, good walk', 'tired') -> 'my_rating' ->>
 select is((public.tonight_state() -> 'my_rating' ->> 'line'), 'Long day, good walk', 'Ada sees her own line');
 select is((public.tonight_state() ->> 'partner_rated')::boolean, false, 'the partner has not rated yet');
 select is((select count(*)::int from public.day_ratings where user_id = :'b'), 0, 'Ada cannot read Ben''s rating yet');
-select is((select count(*)::int from public.moods where user_id = :'a'), 1, 'the mood from the rating is stored once');
+select is((select count(*)::int from public.moods where user_id = :'a'), 0, 'rating the day stores no mood (feelings are separate)');
 select tests.clear_auth();
 
 -- Ben sees that Ada rated, but not her rating.
@@ -29,7 +29,7 @@ select tests.authenticate_as(:'b');
 select is((public.tonight_state() ->> 'partner_rated')::boolean, true, 'Ben sees that Ada rated');
 select is((public.tonight_state() ->> 'partner_rating'), null, 'Ben does not see her rating before he rates (reveal rule)');
 select is((select count(*)::int from public.day_ratings where user_id = :'a'), 0, 'Ben cannot read Ada''s row before he rates');
-select is((select count(*)::int from public.moods where user_id = :'a'), 1, 'Ben sees Ada''s mood');
+select is((select count(*)::int from public.moods where user_id = :'a'), 0, 'Ben sees no mood from Ada''s rating');
 select is((public.rate_day(2, 'Tired too', null) -> 'partner_rating' ->> 'rating'), '4', 'Ben rates and now sees Ada''s rating');
 select is((select count(*)::int from public.day_ratings where user_id = :'a'), 1, 'after rating Ben can read Ada''s row');
 select throws_ok($$select public.rate_day(5, null, null)$$, 'P0001', 'FLOVE:CONFLICT', 'Ben cannot change his rating after Ada has rated');
@@ -118,12 +118,12 @@ select is((select count(*)::int from public.notification_outbox where kind = 'ri
   'the reminder is not sent twice on the same day');
 
 -- Feed and push: moods and ratings show in the feed, and no payload holds a hidden value.
-select is((select count(*)::int from public.feed_events where couple_id = :'cpl' and type = 'mood_set'), 1, 'Ada''s mood_set is in the feed');
+select is((select count(*)::int from public.feed_events where couple_id = :'cpl' and type = 'mood_set'), 0, 'rating the day writes no mood_set to the feed');
 select is((select count(*)::int from public.feed_events where couple_id = :'cpl' and type = 'day_rated'), 2, 'both day_rated events are in the feed');
 select is((select count(*)::int from public.feed_events where couple_id = :'cpl' and payload::text like '%rating%'), 0,
   'no feed payload carries a rating (hidden values never leave the server)');
 select is((select count(*)::int from public.notification_outbox where kind = 'mood_set' and user_id = :'b'), 0,
-  'a mood given with a rating sends no mood push, the day_rated push covers it (review L1)');
+  'a mood passed to rate_day is ignored: no mood push');
 
 -- Strangers see nothing and cannot act.
 select tests.authenticate_as(:'x');

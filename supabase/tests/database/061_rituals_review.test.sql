@@ -42,8 +42,8 @@ select tests.clear_auth();
 select is((select count(*)::int from public.notification_outbox where kind = 'day_rated' and user_id = :'h'), 1, 'L1: the rating pushes once');
 select is((select count(*)::int from public.notification_outbox where kind = 'mood_set' and user_id = :'h'), 1,
   'L1: only the plain mood pushes, not the mood that came with the rating');
-select is((select count(*)::int from public.feed_events where couple_id = :'cpl' and type = 'mood_set'), 2,
-  'both moods are in the feed');
+select is((select count(*)::int from public.feed_events where couple_id = :'cpl' and type = 'mood_set'), 1,
+  'only the plain mood is in the feed (rate_day ignores its mood)');
 
 -- M2: reminders. Ivo and Jan share a couple (UTC, day starts at midnight).
 select tests.authenticate_as(:'i');
