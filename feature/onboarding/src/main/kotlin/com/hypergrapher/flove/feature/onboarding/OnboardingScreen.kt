@@ -21,14 +21,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.DatePicker
-import androidx.compose.material3.DatePickerDefaults
-import androidx.compose.material3.DatePickerDialog
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -53,6 +46,7 @@ import com.hypergrapher.flove.core.designsystem.FloveButtonSize
 import com.hypergrapher.flove.core.designsystem.FloveButtonVariant
 import com.hypergrapher.flove.core.designsystem.FloveCard
 import com.hypergrapher.flove.core.designsystem.FloveCardVariant
+import com.hypergrapher.flove.core.designsystem.FloveDatePickerDialog
 import com.hypergrapher.flove.core.designsystem.FloveIcons
 import com.hypergrapher.flove.core.designsystem.FloveTextField
 import com.hypergrapher.flove.core.designsystem.FloveTheme
@@ -61,9 +55,7 @@ import com.hypergrapher.flove.core.designsystem.ProgressBar
 import com.hypergrapher.flove.core.designsystem.toAvatarImage
 import com.hypergrapher.flove.core.model.OnboardingSteps
 import com.hypergrapher.flove.feature.pairing.PairingPane
-import java.time.Instant
 import java.time.LocalDate
-import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import com.hypergrapher.flove.core.designsystem.R as DesignR
@@ -293,51 +285,6 @@ fun PhotoStep(
     }
 }
 
-private fun LocalDate.toPickerMillis(): Long = atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
-
-private fun Long.toPickedDate(): LocalDate = Instant.ofEpochMilli(this).atZone(ZoneOffset.UTC).toLocalDate()
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun StartDatePicker(
-    initial: LocalDate?,
-    today: LocalDate,
-    onPicked: (LocalDate) -> Unit,
-    onDismiss: () -> Unit,
-) {
-    val colors = FloveTheme.colors
-    val pastOnly =
-        remember(today) {
-            object : SelectableDates {
-                override fun isSelectableDate(utcTimeMillis: Long) = utcTimeMillis <= today.toPickerMillis()
-
-                override fun isSelectableYear(year: Int) = year <= today.year
-            }
-        }
-    val pickerState =
-        rememberDatePickerState(
-            initialSelectedDateMillis = (initial ?: today).toPickerMillis(),
-            selectableDates = pastOnly,
-        )
-    DatePickerDialog(
-        onDismissRequest = onDismiss,
-        confirmButton = {
-            TextButton(
-                onClick = { pickerState.selectedDateMillis?.let { onPicked(it.toPickedDate()) } },
-                enabled = pickerState.selectedDateMillis != null,
-            ) { Text(stringResource(R.string.onboarding_date_ok), color = colors.rose) }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(stringResource(DesignR.string.action_cancel), color = colors.text2)
-            }
-        },
-        colors = DatePickerDefaults.colors(containerColor = colors.surface),
-    ) {
-        DatePicker(state = pickerState, colors = DatePickerDefaults.colors(containerColor = colors.surface))
-    }
-}
-
 @Composable
 fun DateStep(
     state: OnboardingUiState,
@@ -412,9 +359,9 @@ fun DateStep(
         ErrorLine(state)
     }
     if (showPicker) {
-        StartDatePicker(
-            initial = state.startDate,
-            today = state.today,
+        FloveDatePickerDialog(
+            initial = state.startDate ?: state.today,
+            maxDate = state.today,
             onPicked = {
                 actions.onDateChosen(it)
                 showPicker = false

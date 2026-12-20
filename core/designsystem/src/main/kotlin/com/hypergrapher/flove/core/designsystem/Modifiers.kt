@@ -28,7 +28,10 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Outline
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.drawOutline
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
@@ -171,3 +174,21 @@ fun Modifier.revealBlur(locked: Boolean): Modifier =
 fun revealBlurSupported(): Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
 
 private val RevealBlur = 8.dp
+
+private const val DASH_PX = 16f
+
+/**
+ * A dashed outline in [color] on [shape], for empty slots: the side a partner has not written, the add-photo tile
+ * (mockup `12-memory.html` `.side` dashed). Drawn behind the content.
+ */
+fun Modifier.dashedBorder(
+    shape: Shape,
+    color: Color,
+): Modifier =
+    drawBehind {
+        drawOutline(
+            outline = shape.createOutline(size, layoutDirection, this),
+            color = color,
+            style = Stroke(1.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(DASH_PX, DASH_PX))),
+        )
+    }

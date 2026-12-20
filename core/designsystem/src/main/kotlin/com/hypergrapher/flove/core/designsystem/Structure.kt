@@ -409,26 +409,13 @@ fun ImagePlaceholder(
     /** The outline: a rounded box by default, a circle for round art (review M09 L5). */
     shape: androidx.compose.ui.graphics.Shape = RoundedCornerShape(FloveTheme.radii.lg),
 ) {
-    val c = FloveTheme.colors
-    val dash = PathEffect.dashPathEffect(floatArrayOf(DASH, DASH))
     Box(
-        modifier =
-            modifier
-                .clip(shape)
-                .drawBehind {
-                    drawOutline(
-                        outline = shape.createOutline(size, layoutDirection, this),
-                        color = c.line2,
-                        style = Stroke(1.dp.toPx(), pathEffect = dash),
-                    )
-                },
+        modifier = modifier.clip(shape).dashedBorder(shape, FloveTheme.colors.line2),
         contentAlignment = Alignment.Center,
     ) {
-        Text(label, style = FloveTheme.type.eyebrow, color = c.text3)
+        Text(label, style = FloveTheme.type.eyebrow, color = FloveTheme.colors.text3)
     }
 }
-
-private const val DASH = 16f
 
 /** Loading placeholder that gently pulses its opacity (no shimmer). */
 @Composable
@@ -505,6 +492,8 @@ fun DayDivider(
  * Dashed violet strip for hidden content ("Answer to see theirs"): the feed shows that something is there without
  * spoiling it (docs/design/05-feed.md §2).
  */
+private const val DASH_HALF = 8f
+
 @Composable
 fun LockedStrip(
     text: String,
@@ -513,7 +502,7 @@ fun LockedStrip(
 ) {
     val c = FloveTheme.colors
     val radius = FloveTheme.radii.md
-    val dash = PathEffect.dashPathEffect(floatArrayOf(DASH / 2, DASH / 2))
+    val dash = PathEffect.dashPathEffect(floatArrayOf(DASH_HALF, DASH_HALF))
     Row(
         modifier
             .fillMaxWidth()

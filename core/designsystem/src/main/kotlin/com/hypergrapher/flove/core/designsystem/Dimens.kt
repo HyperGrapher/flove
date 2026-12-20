@@ -47,6 +47,14 @@ data class FloveSizes(
     val art: Dp = 112.dp,
     /** The numbered step markers on Tonight. */
     val stepMark: Dp = 26.dp,
+    /** The "On this day" card of Memories and Home (mockup `11-memories.html` `.otd`). */
+    val onThisDayHeight: Dp = 230.dp,
+    /** The square photo of a timeline memory (mockup `.mem .photo`). */
+    val memoryPhoto: Dp = 92.dp,
+    /** The cover of a memory detail, under the status bar (mockup `12-memory.html` `.cover`). */
+    val memoryCover: Dp = 360.dp,
+    /** The photo thumbnails on the cover (mockup `.thumbs i`). */
+    val memoryThumb: Dp = 44.dp,
 )
 
 val LocalFloveSizes = staticCompositionLocalOf { FloveSizes() }

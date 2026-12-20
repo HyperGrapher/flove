@@ -35,6 +35,7 @@
     <!-- Common actions -->
     <string name="action_continue">Continue</string>
     <string name="action_cancel">Cancel</string>
+    <string name="action_ok">OK</string>
     <string name="action_save">Save</string>
     <string name="action_retry">Retry</string>
     <string name="action_not_now">Not now</string>
