@@ -9,7 +9,8 @@ import com.hypergrapher.flove.feature.feed.FeedContent
 import com.hypergrapher.flove.feature.feed.FeedUiState
 import com.hypergrapher.flove.feature.home.HomeContent
 import com.hypergrapher.flove.feature.home.HomeUiState
-import com.hypergrapher.flove.feature.memories.MemoriesScreen
+import com.hypergrapher.flove.feature.memories.MemoriesContent
+import com.hypergrapher.flove.feature.memories.MemoriesUiState
 import com.hypergrapher.flove.feature.us.UsContent
 import com.hypergrapher.flove.feature.us.UsUiState
 import org.junit.Rule
@@ -31,7 +32,14 @@ class MainShellScreenshotTest {
             "home" to { HomeContent(homeSample, animate = false) },
             "explore" to { ExploreScreen() },
             "feed" to { FeedContent(FeedUiState(loaded = true, today = java.time.LocalDate.of(2026, 12, 17))) },
-            "memories" to { MemoriesScreen() },
+            "memories" to {
+                MemoriesContent(
+                    state = MemoriesUiState(memories = emptyList()),
+                    onView = {},
+                    onOpenMemory = {},
+                    onAddMemory = {},
+                )
+            },
             "us" to { UsContent(UsUiState(myId = "me", myName = "Ada", partnerName = "Deniz", daysTogether = 412)) },
         )
 
