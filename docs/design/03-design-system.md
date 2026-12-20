@@ -57,6 +57,7 @@ One colour per content type, used for feed icons, tiles, chips and notification 
 | location | `#60A5FA` | `map-pin` |
 | music | `#4ADE80` | `music` |
 | nudge | `#E8457A` | `hand-heart` |
+| streak | `#FBBF24` | `flame` |
 
 ## 3. Typography
 
@@ -107,16 +108,26 @@ One family, pill shape, three heights: `Small` 36 dp, `Medium` 48 dp (default), 
 
 ### Cards: `FloveCard`
 
-Fill `card`, border 1 dp `line`, radius `xl`, padding `s4`. Variants: `Large` (radius `x2l`, padding `s5`), `Flat` (`bg2`), `Violet` and `Rose` (160° gradient from the accent at 16% into `card` at 55%, accent border), `Pressable` (scale 0.985 on press). A card can hold an **asset image** at its right edge: 92 dp, rotated 6°, partly outside the card, with a violet glow (see `home-game-card-asset-*.png`). On screens under 380 dp wide the asset shrinks to 72 dp.
+Fill `card`, border 1 dp `line`, radius `xl`, padding `s4`. Variants: `Large` (radius `x2l`, padding `s5`), `Flat` (`bg2`), `Violet` and `Rose` (160° gradient from the accent at 16% into `card` at 55%, accent border), `Warm` (the same gradient in peach, for the shared streak card, M10), `Pressable` (scale 0.985 on press). A card can hold an **asset image** at its right edge: 92 dp, rotated 6°, partly outside the card, with a violet glow (see `home-game-card-asset-*.png`). On screens under 380 dp wide the asset shrinks to 72 dp.
 
 `GlassSurface`: for overlays on images (date pill, map controls). On API 31+ it uses `Modifier.blur` on a captured background (`graphicsLayer` render effect) at 14 dp with white 12% border; on API 26–30 it is a solid `surface` at 92% alpha. Same API for both; the caller never checks the SDK.
 
 ### Pills, chips, badges
 
-- `FlovePill` (30 dp, 12.5 sp, 600): neutral, rose, violet, mint, amber, premium. Status labels ("Waiting for Deniz", "Premium").
+- `FlovePill` (30 dp, 12.5 sp, 600): neutral, rose, violet, mint, amber, premium. Status labels ("Waiting for Deniz", "Premium"). Takes an icon with its own tint (the flame in peach on Home, the snowflake in sky on Us) and an `onClick` that makes it a button (Home hero streak opens Us).
 - `FloveChip` (36 dp, 13.5 sp): filter chips with an optional count bubble. Selected = `text` fill with `bg` text and a rose count bubble. Horizontal scroll row with 20 dp side padding (feed filters, explore categories).
 - `FloveBadge`: rose, min 18 dp, 10.5 sp 800. Tab bar and icon buttons.
 - `Dot`: 8 dp status dot (rose unread, mint online, violet, dim).
+
+### Streak and Us (M10): `core/designsystem`
+
+Shared pieces of the streak card, the Us tab and the Jar. All of them are in the component gallery under "Streak and Us".
+
+- `StreakWeek(days)`: seven 26 dp squares with the day letter under each. Done is the warm gradient with a check, Frozen is sky at 18% fill with a 45% sky border, Missed is `fillFaint`, Today is a dashed peach outline while the day is open. Oldest day first.
+- `WarmIconTile(icon)`: 60 dp, `xl` radius, warm gradient, 30 dp white icon. The streak card's flame.
+- `SpaceTile(icon, tint, title, subtitle, premium, premiumText, onClick)`: a card with a 40 dp `IconTile`, a bold title and a caption. The optional premium tag sits top end. Three in a row on Us.
+- `StatTile(value, caption, accent)`: a card with a gradient number (or an accent colour) and a caption. Two in a row under "Together so far".
+- `CoupleHeader(myName, partnerName, subtitle, myImage, partnerImage)`: both avatars at size Xl, names with a gradient "&", a soft rose and violet glow behind.
 
 ### Inputs
 

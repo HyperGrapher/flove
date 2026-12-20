@@ -415,3 +415,39 @@ Replaces D-95. The partner card has two buttons: Share mine (opens the feeling s
 
 ### D-108: One sentence per mood for the push, the card and the feed (M09 review 2026-12-19)
 "Is feeling" plus a label does not work for "Miss you" or "Can't sleep", nor in German. `feeling_sentence_<mood>` (12 strings, EN and DE, in `core:designsystem` next to the labels, `Mood.sentence`) is used for the push title ("Deniz is feeling tired"), the Home card and the feed row. The server sends the mood key in the push arguments; an unknown key falls back to "shared how they feel". The toast after sharing is the generic "Deniz can see how you feel".
+
+### D-109: Streak days: both acted, or a freeze, or missed (M10)
+A couple day counts when both partners answered a daily question or rated the day (game turns join in M14). A day that ends without that is frozen when it follows a running streak and a freeze is left (the freeze is spent), otherwise missed and the streak resets. The rule lives in `private.settle_streak` (migration 20261229100000); `02-backend.md` §4.6 says the same. A late answer reopens a settled day and refunds a frozen day's freeze.
+
+### D-110: Freezes refill per ISO week, one free and two premium (M10)
+`couple_streaks.freeze_week` records the ISO week of the last refill; the refill happens when the first day of a new week is settled, so a couple that stops using the app still gets its freezes back on return. `07-premium.md` gives the numbers; the phone shows "1 freeze left" for free and "2" for premium.
+
+### D-111: Settling runs on activity and every 15 minutes (M10)
+A new answer or rating settles the days it completes at once, so Home and Us show the result without waiting. The `streak-close-days` cron (every 15 minutes) settles the days whose couple day has just ended, for couples that did nothing. Both use the same function, so a day is settled once.
+
+### D-112: Milestones fire once per run, with a generic push (M10)
+Milestones are 7, 30, 100 and 365 days; each fires once per run (`couple_streaks.milestone`). The push text is generic ("Your streak is growing", open Us) because the push arguments carry no actor when the cron settles a day. The feed row carries the day count, and the phone reads it from the feed. `streak_milestone` is in the switchable push types and the channel is the partner channel.
+
+### D-113: Us counts are all-time: "Together so far" (M10)
+The mockup labels the stats "This week". The counts are all-time (`couple_stats()`), and a weekly version would need a second RPC and a week boundary the app does not have yet, so the label says "Together so far". "Things done together" is questions revealed plus days rated together; "answers matched" is matched out of compared.
+
+### D-114: The heart burst plays once per milestone, remembered on the phone (M10)
+The heart burst on Home plays when a new milestone event arrives while the app runs, and on the first open after one. The phone stores the id of the last celebrated milestone event in DataStore (`celebrated_streak_event`), so the same milestone never plays twice on this phone. Clearing user data clears it. The first ever milestone on a phone plays once, even if it happened earlier.
+
+### D-115: The Test partner has no M10 action (M10)
+The M10 plan mentions an "available from M10" bot button. The bot already moves the streak through the answers and ratings it sends, so no new `DevPartnerActions` entry exists. The "do everything" action settles today, which the pgTAP suite checks (`089_streak_bot.test.sql`).
+
+### D-116: The Jar lists up to 200 notes, newest first (M10)
+`RitualsDataSource.appreciations(limit = 200)`. The count shown on the Jar and the Us tile comes from `couple_stats().notes_in_jar`, so it is right beyond 200 even though the grid is capped. A couple that passes 200 notes sees the newest 200 until paging is added.
+
+### D-117: Settings on Us opens notification settings until M16 (M10)
+The Us "Settings" tile opens the notification settings, the only settings screen that exists. The German tile reads "Optionen" with the hint "Mitteilungen" so that the three tiles fit the S7 Edge width without clipping.
+
+### D-118: German freeze wording keeps "Freeze" (M10)
+"Freeze" stays as the German term, as the mockup and the German design copy use it ("Zwei Freezes pro Woche", "1 Freeze übrig"). The streak itself is "Serie" and the Us tab is "Wir" in the navigation labels already in use.
+
+### D-119: Branch name for M10 (session note)
+The session named `m08-feed` as the working branch, but M08 and M09 are merged, so M10 runs on `m10-streak-us` as `CLAUDE.md` names it.
+
+### D-120: Local database checks stand in for `supabase db reset` (M10 environment note)
+Docker is not available in this sandbox. The pgTAP suite ran on a local Postgres 16 with stub `pg_cron`, `pg_net` and Vault extensions and a shim for the Supabase roles and schemas: all 541 assertions passed (including the 42 in `070_streak`). The real `supabase db reset` and `supabase test db` run in CI, and the PR says so.
