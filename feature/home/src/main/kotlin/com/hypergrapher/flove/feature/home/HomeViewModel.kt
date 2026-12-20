@@ -261,6 +261,9 @@ class HomeViewModel
                                     .toInstant()
                             delay(millisUntil(next, now).coerceAtLeast(MIN_ROLLOVER_WAIT_MS) + ROLLOVER_GRACE_MS)
                             rituals.refresh()
+                            // A clock that did not move with the delay (a fixed test clock) would make this loop spin
+                            // forever on virtual time and hang the tests; the day has not changed then, so stop.
+                            if (clock.now().isBefore(next)) return@collectLatest
                         }
                     }
                 }
