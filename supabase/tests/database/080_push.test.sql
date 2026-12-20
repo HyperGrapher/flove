@@ -107,7 +107,7 @@ select tests.clear_auth();
 
 -- Preferences RPC validation and reads -----------------------------------------------------------------------------
 select tests.authenticate_as(:'a');
-select throws_ok($$select public.set_notification_prefs('{"streak_milestone": true}'::jsonb, null, null, null)$$,
+select throws_ok($$select public.set_notification_prefs('{"no_such_type": true}'::jsonb, null, null, null)$$,
                  'P0001', 'FLOVE:INVALID:types', 'an unknown type is refused');
 select throws_ok($$select public.set_notification_prefs('{"paired": "yes"}'::jsonb, null, null, null)$$,
                  'P0001', 'FLOVE:INVALID:types', 'a value that is not a boolean is refused');
