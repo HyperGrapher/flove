@@ -51,6 +51,7 @@ import com.hypergrapher.flove.core.designsystem.AvatarSize
 import com.hypergrapher.flove.core.designsystem.AvatarTone
 import com.hypergrapher.flove.core.designsystem.FloveIconButton
 import com.hypergrapher.flove.core.designsystem.FloveIcons
+import com.hypergrapher.flove.core.designsystem.FlovePill
 import com.hypergrapher.flove.core.designsystem.FloveTabBarDefaults
 import com.hypergrapher.flove.core.designsystem.FloveTheme
 import com.hypergrapher.flove.core.designsystem.FloveToastHost
@@ -81,6 +82,7 @@ fun HomeContent(
     onLaterNotifications: () -> Unit = {},
     onOpenNotifications: () -> Unit = {},
     onOpenTonight: () -> Unit = {},
+    onOpenUs: () -> Unit = {},
     onNudge: () -> Unit = {},
     onAppreciate: () -> Unit = {},
     onShareFeeling: () -> Unit = {},
@@ -107,6 +109,7 @@ fun HomeContent(
                 state = state,
                 dateFormat = dateFormat,
                 onNudge = onNudge,
+                onOpenUs = onOpenUs,
                 pulse =
                     animate && scroll.value < PULSE_SCROLL_LIMIT,
             )
@@ -195,6 +198,7 @@ private fun HomeHero(
     state: HomeUiState,
     dateFormat: DateTimeFormatter,
     onNudge: () -> Unit,
+    onOpenUs: () -> Unit,
     pulse: Boolean,
 ) {
     val colors = FloveTheme.colors
@@ -256,6 +260,21 @@ private fun HomeHero(
             textAlign = TextAlign.Center,
         )
     }
+    // the shared streak: the flame and the count; a tap opens the Us tab (M10)
+    state.streakCurrent?.let { count ->
+        FlovePill(
+            text =
+                if (count > 0) {
+                    stringResource(R.string.home_streak, count)
+                } else {
+                    stringResource(R.string.home_streak_start)
+                },
+            modifier = Modifier.padding(top = spacing.s1),
+            icon = FloveIcons.Flame,
+            iconTint = colors.peach,
+            onClick = onOpenUs,
+        )
+    }
 }
 
 /** The nudge toast texts, read in composition so the effect never looks up resources itself. */
@@ -289,6 +308,7 @@ fun HomeRoute(
     onOpenPremium: () -> Unit,
     onOpenNotifications: () -> Unit,
     onOpenTonight: () -> Unit = {},
+    onOpenUs: () -> Unit = {},
     modifier: Modifier = Modifier,
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
@@ -341,6 +361,7 @@ fun HomeRoute(
             onLaterNotifications = { dismissed = true },
             onOpenNotifications = onOpenNotifications,
             onOpenTonight = onOpenTonight,
+            onOpenUs = onOpenUs,
             onNudge = viewModel::sendNudge,
             onAppreciate = { appreciating = true },
             onShareFeeling = { feeling = true },
@@ -441,6 +462,7 @@ fun EntryProviderScope<NavKey>.homeEntry(
     onOpenPremium: () -> Unit,
     onOpenNotifications: () -> Unit,
     onOpenTonight: () -> Unit = {},
+    onOpenUs: () -> Unit = {},
 ) {
     entry<HomeKey> {
         HomeRoute(
@@ -448,6 +470,7 @@ fun EntryProviderScope<NavKey>.homeEntry(
             onOpenPremium = onOpenPremium,
             onOpenNotifications = onOpenNotifications,
             onOpenTonight = onOpenTonight,
+            onOpenUs = onOpenUs,
         )
     }
 }

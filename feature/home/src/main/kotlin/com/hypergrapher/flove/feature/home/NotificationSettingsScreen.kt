@@ -298,6 +298,7 @@ private fun typeLabel(type: String): Int =
         PushTypes.APPRECIATION_SENT -> R.string.notif_settings_type_appreciation_sent
         PushTypes.NUDGE_SENT -> R.string.notif_settings_type_nudge_sent
         PushTypes.FEELING_ASKED -> R.string.notif_settings_type_feeling_asked
+        PushTypes.STREAK_MILESTONE -> R.string.notif_settings_type_streak_milestone
         else -> R.string.notif_settings_type_premium_changed
     }
 

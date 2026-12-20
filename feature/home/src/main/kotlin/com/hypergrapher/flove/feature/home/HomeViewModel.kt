@@ -11,6 +11,7 @@ import com.hypergrapher.flove.core.data.ProfileRepository
 import com.hypergrapher.flove.core.data.QuestionsRepository
 import com.hypergrapher.flove.core.data.RitualsRepository
 import com.hypergrapher.flove.core.data.SignedUrls
+import com.hypergrapher.flove.core.data.StreakRepository
 import com.hypergrapher.flove.core.model.AvatarLink
 import com.hypergrapher.flove.core.model.TodayCardState
 import com.hypergrapher.flove.core.model.feed.CoupleDay
@@ -32,6 +33,7 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
@@ -65,6 +67,8 @@ data class HomeUiState(
     val nudgesToday: Int = 0,
     /** What each of us shares right now (expired feelings are already gone). */
     val feelings: FeelingsState = FeelingsState(),
+    /** The shared streak's current count for the hero's flame; null until the streak was fetched. */
+    val streakCurrent: Int? = null,
 )
 
 /** What "Ask how they are" came back as: asked, too soon after the last ask (once an hour), or failed. */
@@ -86,6 +90,7 @@ class HomeViewModel
         private val clock: Clock,
         private val rituals: RitualsRepository,
         private val pendingOpen: PendingOpen,
+        private val streak: StreakRepository,
     ) : ViewModel() {
         /** Avatar links change when a path changes; the signed URL is looked up (and cached) per path. */
         private fun avatars(path: kotlinx.coroutines.flow.Flow<String?>) =
@@ -111,9 +116,14 @@ class HomeViewModel
                 )
             }
 
+        private val withStreak =
+            combine(base, streak.streak) { head, streakState ->
+                head.copy(streakCurrent = streakState?.current)
+            }
+
         val state: StateFlow<HomeUiState> =
             combine(
-                base,
+                withStreak,
                 questions.observeToday(),
                 rituals.tonight,
                 rituals.nudgesToday,
@@ -213,11 +223,24 @@ class HomeViewModel
                     }
                 }
             }
+            // a milestone that arrives while Home is open: the hearts burst now (the first is skipped, it is the old value)
+            viewModelScope.launch {
+                streak.milestoneArrivals.drop(1).collect { celebrateNewMilestone() }
+            }
         }
 
-        /** Review M09 M3: Home came to the foreground (also the first time), so Tonight's state is fetched again. */
+        /** Review M09 M3: Home came to the foreground (also the first time), so Tonight and the streak are fetched again. */
         fun onStart() {
-            viewModelScope.launch { rituals.refresh() }
+            viewModelScope.launch {
+                rituals.refresh()
+                streak.refresh()
+                celebrateNewMilestone()
+            }
+        }
+
+        /** The hearts burst once for each streak milestone this phone has not celebrated yet (M10). */
+        private suspend fun celebrateNewMilestone() {
+            if (streak.takeMilestoneCelebration()) _burst.update { it + 1 }
         }
 
         /** Refreshes Tonight when the couple's day changes, so "You both rated" is not shown for yesterday. */

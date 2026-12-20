@@ -1,5 +1,45 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="us_coming_soon">Wir kommt bald</string>
-  <string name="us_coming_soon_hint">Hier findest du bald eure Serie, Briefe und den Kalender.</string>
+  <string name="us_settings_cd">Einstellungen</string>
+  <string name="us_header_subtitle">%1$d Tage zusammen · seit %2$s</string>
+  <string name="us_streak_title">%1$d-Tage-Serie</string>
+  <string name="us_streak_none">Noch keine Serie</string>
+  <plurals name="us_freezes_left">
+    <item quantity="one">%1$d Freeze übrig</item>
+    <item quantity="other">%1$d Freezes übrig</item>
+  </plurals>
+  <string name="us_hint_keep">Eure gemeinsame Serie. Haltet sie, indem ihr beide jeden Tag etwas beantwortet.</string>
+  <string name="us_hint_waiting_partner">Heute fehlt noch %1$s.</string>
+  <string name="us_hint_waiting_me">%1$s hat heute schon mitgemacht. Du bist dran.</string>
+  <string name="us_hint_counted">Heute zählt. Bis morgen.</string>
+  <string name="us_space_title">Unser Raum</string>
+  <string name="us_tile_jar">Glas</string>
+  <plurals name="us_tile_jar_notes">
+    <item quantity="one">%1$d Notiz</item>
+    <item quantity="other">%1$d Notizen</item>
+  </plurals>
+  <string name="us_tile_premium">Premium</string>
+  <string name="us_tile_premium_active">Aktiv</string>
+  <string name="us_tile_premium_offer">Zwei Freezes pro Woche</string>
+  <string name="us_tile_settings">Einstellungen</string>
+  <string name="us_tile_settings_hint">Benachrichtigungen und mehr</string>
+  <string name="us_jar_title">Wertschätzungsglas</string>
+  <string name="us_jar_open">Glas öffnen</string>
+  <string name="us_jar_latest_none">Noch nichts im Glas. Schreib die erste Notiz.</string>
+  <string name="us_jar_note_from">%1$s · %2$s</string>
+  <string name="us_appreciate">%1$s wertschätzen</string>
+  <string name="us_appreciate_sent">Wertschätzung an %1$s geschickt</string>
+  <string name="us_together_title">Bisher zusammen</string>
+  <string name="us_stat_things">gemeinsame Dinge</string>
+  <string name="us_stat_matched">Antworten stimmten überein</string>
+  <string name="us_streak_card_cd">Gemeinsame Serie</string>
+  <string name="jar_add_note">Notiz schreiben</string>
+  <string name="jar_empty_title">Das Glas ist leer</string>
+  <string name="jar_empty_body">Schreib %1$s ein kleines Dankeschön. Notizen bleiben hier, die neueste zuerst.</string>
+  <string name="jar_to_partner">An %1$s</string>
+  <string name="jar_from_partner">Von %1$s</string>
+  <string name="jar_hearted">Herz gesendet</string>
+  <string name="jar_heart_cd">Notiz mit Herz markieren</string>
+  <string name="jar_heart_failed">Das Herz kam nicht an. Versuch es noch mal.</string>
+  <string name="jar_nothing_to_show">Noch nichts zu zeigen</string>
 </resources>

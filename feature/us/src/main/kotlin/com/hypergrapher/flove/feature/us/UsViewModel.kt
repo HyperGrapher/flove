@@ -1,0 +1,110 @@
+package com.hypergrapher.flove.feature.us
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.hypergrapher.flove.core.common.Clock
+import com.hypergrapher.flove.core.data.CoupleRepository
+import com.hypergrapher.flove.core.data.PremiumRepository
+import com.hypergrapher.flove.core.data.ProfileRepository
+import com.hypergrapher.flove.core.data.RitualsRepository
+import com.hypergrapher.flove.core.data.SignedUrls
+import com.hypergrapher.flove.core.data.StreakRepository
+import com.hypergrapher.flove.core.model.AvatarLink
+import com.hypergrapher.flove.core.model.rituals.Appreciation
+import com.hypergrapher.flove.core.model.streak.CoupleStats
+import com.hypergrapher.flove.core.model.streak.StreakState
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import java.time.LocalDate
+import java.time.ZoneId
+import java.time.temporal.ChronoUnit
+import javax.inject.Inject
+
+/** Everything the Us tab shows: the couple, the shared streak, the counts, the newest note and the premium state. */
+data class UsUiState(
+    val myId: String? = null,
+    val myName: String = "",
+    val partnerName: String = "",
+    val myAvatar: AvatarLink? = null,
+    val partnerAvatar: AvatarLink? = null,
+    val togetherSince: LocalDate? = null,
+    val daysTogether: Long? = null,
+    val today: LocalDate? = null,
+    val streak: StreakState? = null,
+    val stats: CoupleStats? = null,
+    /** The newest note the partner wrote me: the card on the Us tab. */
+    val latestNote: Appreciation? = null,
+    val premium: Boolean = false,
+)
+
+@OptIn(ExperimentalCoroutinesApi::class)
+@HiltViewModel
+class UsViewModel
+    @Inject
+    constructor(
+        profiles: ProfileRepository,
+        couples: CoupleRepository,
+        private val signedUrls: SignedUrls,
+        private val streak: StreakRepository,
+        private val rituals: RitualsRepository,
+        premium: PremiumRepository,
+        private val clock: Clock,
+    ) : ViewModel() {
+        /** Avatar links change when a path changes; the signed URL is looked up (and cached) per path. */
+        private fun avatars(path: Flow<String?>) =
+            path.distinctUntilChanged().flatMapLatest { p -> flow { emit(signedUrls.link(p)) } }
+
+        private val couple =
+            combine(
+                profiles.observeMe(),
+                profiles.observePartner(),
+                couples.observe(),
+                avatars(profiles.observeMe().map { it?.avatarPath }),
+                avatars(profiles.observePartner().map { it?.avatarPath }),
+            ) { me, partner, couple, myAvatar, partnerAvatar ->
+                val since = couple?.couple?.togetherSince
+                val today = clock.now().atZone(ZoneId.systemDefault()).toLocalDate()
+                UsUiState(
+                    myId = me?.id,
+                    myName = me?.displayName.orEmpty(),
+                    partnerName = partner?.displayName.orEmpty(),
+                    myAvatar = myAvatar,
+                    partnerAvatar = partnerAvatar,
+                    togetherSince = since,
+                    daysTogether = since?.let { ChronoUnit.DAYS.between(it, today).coerceAtLeast(0) },
+                    today = today,
+                )
+            }
+
+        val state: StateFlow<UsUiState> =
+            combine(couple, streak.streak, streak.stats, rituals.jar, premium.state) { base, streakState, stats, jar, prem ->
+                base.copy(
+                    streak = streakState,
+                    stats = stats,
+                    latestNote = jar?.firstOrNull { it.toUser == base.myId },
+                    premium = prem.isPremium,
+                )
+            }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), UsUiState())
+
+        /** The Us tab came to the foreground: the streak, the counts and the newest notes are fetched again. */
+        fun onStart() {
+            viewModelScope.launch {
+                streak.refresh()
+                rituals.refreshJar()
+            }
+        }
+
+        private companion object {
+            const val STOP_TIMEOUT_MS = 5_000L
+        }
+    }
