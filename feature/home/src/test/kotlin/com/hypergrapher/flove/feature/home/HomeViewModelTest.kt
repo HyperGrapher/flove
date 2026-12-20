@@ -2,6 +2,7 @@ package com.hypergrapher.flove.feature.home
 
 import com.hypergrapher.flove.core.testing.FeatureEnv
 import com.hypergrapher.flove.core.testing.TEST_COUPLE
+import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -37,6 +38,8 @@ class HomeViewModelTest {
                     env.questions,
                     env.clock,
                     env.rituals,
+                    com.hypergrapher.flove.core.notifications
+                        .PendingOpen(),
                 )
             val state =
                 vm.state.first {
@@ -65,6 +68,8 @@ class HomeViewModelTest {
                     env.questions,
                     env.clock,
                     env.rituals,
+                    com.hypergrapher.flove.core.notifications
+                        .PendingOpen(),
                 )
             val today = vm.state.first { it.today != null }.today!!
             assertEquals(com.hypergrapher.flove.core.model.TodayCardState.Start, today.state)
@@ -105,6 +110,8 @@ class HomeViewModelTest {
                     env.questions,
                     env.clock,
                     env.rituals,
+                    com.hypergrapher.flove.core.notifications
+                        .PendingOpen(),
                 )
             backgroundScope.launch { vm.state.collect {} }
             delay(30_000)
@@ -130,10 +137,78 @@ class HomeViewModelTest {
                     env.questions,
                     env.clock,
                     env.rituals,
+                    com.hypergrapher.flove.core.notifications
+                        .PendingOpen(),
                 )
             val before = env.ritualsSource.tonightCalls
             vm.onStart()
             env.rituals.tonight.first { it != null }
             assertEquals(before + 1, env.ritualsSource.tonightCalls)
+        }
+
+    private fun homeVm(env: FeatureEnv) =
+        HomeViewModel(
+            env.profiles,
+            env.couples,
+            env.celebration,
+            env.signedUrls,
+            env.questions,
+            env.clock,
+            env.rituals,
+            com.hypergrapher.flove.core.notifications
+                .PendingOpen(),
+        )
+
+    // review 2026-12-19: Ask how they are is its own question, not the nudge
+    @Test
+    fun askHowTheyAreAsksAndSendsNoNudge() =
+        runTest(main.dispatcher) {
+            val env = FeatureEnv(context, backgroundScope)
+            env.coupleSource.snapshot = TEST_COUPLE
+            env.profiles.refreshMe()
+            env.couples.refresh()
+            val vm = homeVm(env)
+            val answer = async { vm.askFeedback.first() }
+            main.dispatcher.scheduler.runCurrent()
+            vm.askFeeling()
+            assertEquals(AskFeedback.Asked, answer.await())
+            assertEquals(1, env.ritualsSource.asks)
+            assertEquals(0, env.ritualsSource.nudges)
+        }
+
+    @Test
+    fun aSecondAskWithinTheHourIsTooSoon() =
+        runTest(main.dispatcher) {
+            val env = FeatureEnv(context, backgroundScope)
+            env.coupleSource.snapshot = TEST_COUPLE
+            env.profiles.refreshMe()
+            env.couples.refresh()
+            val vm = homeVm(env)
+            val answer = async { vm.askFeedback.first() }
+            main.dispatcher.scheduler.runCurrent()
+            env.ritualsSource.failWith = IllegalStateException("FLOVE:LIMIT_REACHED:ask_pace")
+            vm.askFeeling()
+            assertEquals(AskFeedback.TooSoon, answer.await())
+        }
+
+    @Test
+    fun theHomeStateCarriesThePartnersActiveFeeling() =
+        runTest(main.dispatcher) {
+            val env = FeatureEnv(context, backgroundScope)
+            env.coupleSource.snapshot = TEST_COUPLE
+            env.profiles.refreshMe()
+            env.couples.refresh()
+            val now = env.clock.now()
+            env.ritualsSource.feelingsNow =
+                com.hypergrapher.flove.core.model.rituals.FeelingsState(
+                    partner =
+                        com.hypergrapher.flove.core.model.rituals
+                            .Feeling("tired", now, now.plusSeconds(3600)),
+                )
+            val vm = homeVm(env)
+            backgroundScope.launch { vm.state.collect {} }
+            vm.onStart()
+            val state = vm.state.first { it.feelings.partner != null }
+            assertEquals("tired", state.feelings.partner?.mood)
         }
 }

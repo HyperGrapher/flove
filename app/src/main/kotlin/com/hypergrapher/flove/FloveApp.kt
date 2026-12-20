@@ -142,7 +142,7 @@ internal fun MainTabs(
         val target = pending ?: return@LaunchedEffect
         pendingOpen.consume()
         navigator.select(0) // the Home tab
-        navigator.openTarget(target)
+        navigator.openTarget(target, pendingOpen)
     }
 
     // The screen on top is what a push for it would duplicate; notifications skip it while the app is in front.
@@ -183,7 +183,7 @@ internal fun MainTabs(
                     )
                     premiumEntry(onBack = { navigator.back() })
                     exploreEntry()
-                    feedEntry(onOpenTarget = { target -> navigator.openTarget(target) })
+                    feedEntry(onOpenTarget = { target -> navigator.openTarget(target, pendingOpen) })
                     memoriesEntry()
                     usEntry()
                 },
@@ -192,13 +192,35 @@ internal fun MainTabs(
 }
 
 /** Pushes the screen a target names on the selected tab; Home just selects the Home tab. */
-private fun TabNavigator.openTarget(target: OpenTarget) {
+private fun TabNavigator.openTarget(
+    target: OpenTarget,
+    pendingOpen: PendingOpen,
+) {
     when (target) {
-        OpenTarget.Home -> select(0)
-        OpenTarget.Questions -> push(QuestionsKey)
-        is OpenTarget.Question -> push(RevealKey(target.itemId))
-        OpenTarget.Premium -> push(PremiumKey())
-        OpenTarget.Tonight -> push(TonightKey)
+        OpenTarget.Home -> {
+            select(0)
+        }
+
+        OpenTarget.Questions -> {
+            push(QuestionsKey)
+        }
+
+        is OpenTarget.Question -> {
+            push(RevealKey(target.itemId))
+        }
+
+        OpenTarget.Premium -> {
+            push(PremiumKey())
+        }
+
+        OpenTarget.Tonight -> {
+            push(TonightKey)
+        }
+
+        OpenTarget.Feeling -> {
+            select(0)
+            pendingOpen.requestFeelingSheet()
+        }
     }
 }
 

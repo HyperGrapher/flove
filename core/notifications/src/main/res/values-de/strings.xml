@@ -25,8 +25,8 @@
     <string name="notif_fallback_body">Öffne Flove, um es zu sehen.</string>
     <string name="notif_channel_nudges_name">Ich denke an dich</string>
     <string name="notif_channel_nudges_description">Ein kurzes Vibrieren, wenn dein Gegenüber an dich denkt</string>
-    <string name="notif_mood_set_title">%1$s hat eine Stimmung geteilt</string>
-    <string name="notif_mood_set_body">Öffne Home und sieh nach.</string>
+    <string name="notif_mood_set_title">%1$s hat ein Gefühl geteilt</string>
+    <string name="notif_mood_set_body">Tippe, um es auf Home zu sehen.</string>
     <string name="notif_day_rated_title">%1$s hat den Tag bewertet</string>
     <string name="notif_day_rated_body">Bewerte deinen Tag, um die Bewertung deines Gegenübers zu sehen.</string>
     <string name="notif_appreciation_sent_title">%1$s hat dir eine Anerkennung geschickt</string>
@@ -36,4 +36,6 @@
     <string name="notif_ritual_reminder_title">Wie war dein Tag?</string>
     <string name="notif_ritual_reminder_body">Zwei Minuten, auf einem Bildschirm.</string>
     <string name="notif_ritual_reminder_partner_body">%1$s wartet darauf, deine Bewertung zu sehen.</string>
+    <string name="notif_feeling_asked_title">%1$s möchte wissen, wie es dir geht</string>
+    <string name="notif_feeling_asked_body">Tippe, um zu teilen, wie du dich fühlst.</string>
 </resources>

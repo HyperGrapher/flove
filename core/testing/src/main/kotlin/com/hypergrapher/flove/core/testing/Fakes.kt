@@ -21,6 +21,8 @@ import com.hypergrapher.flove.core.model.ProfilePatch
 import com.hypergrapher.flove.core.model.QuestionKind
 import com.hypergrapher.flove.core.model.SessionState
 import com.hypergrapher.flove.core.model.ThreadMessage
+import com.hypergrapher.flove.core.model.rituals.Feeling
+import com.hypergrapher.flove.core.model.rituals.FeelingsState
 import com.hypergrapher.flove.core.model.rituals.MyRating
 import com.hypergrapher.flove.core.model.rituals.NudgeResult
 import com.hypergrapher.flove.core.model.rituals.OwnDayRating
@@ -631,13 +633,17 @@ class FakePushDataSource : PushDataSource {
 
 /** M09: a fake `tonight_state` source. Set [state] and [failWith] to script what the server answers. */
 class FakeRitualsDataSource(
-    var state: TonightState = TonightState(LocalDate.parse("2026-12-18"), null, false, null, null, null, null),
+    var state: TonightState = TonightState(LocalDate.parse("2026-12-18"), null, false, null, null),
 ) : RitualsDataSource {
     var failWith: Throwable? = null
     var nudgeAnswer: NudgeResult = NudgeResult(sentToday = 1, limit = 20)
     var nudgesToday: Int = 0
     val ratingsByDay = mutableMapOf<LocalDate, OwnDayRating>()
-    val rated = mutableListOf<Triple<Int, String?, String?>>()
+    val rated = mutableListOf<Pair<Int, String?>>()
+    var feelingsNow = FeelingsState()
+    var feelingsCalls = 0
+    var asks = 0
+    var shareAt: java.time.Instant = java.time.Instant.parse("2026-12-18T12:00:00Z")
     val moods = mutableListOf<String>()
     var nudges = 0
     var tonightCalls = 0
@@ -651,12 +657,28 @@ class FakeRitualsDataSource(
     override suspend fun rateDay(
         rating: Int,
         line: String?,
-        mood: String?,
     ): TonightState {
         failWith?.let { throw it }
-        rated += Triple(rating, line, mood)
-        state = state.copy(myRating = MyRating(rating, line, mood))
+        rated += rating to line
+        state = state.copy(myRating = MyRating(rating, line))
         return state
+    }
+
+    override suspend fun feelings(): FeelingsState {
+        feelingsCalls++
+        failWith?.let { throw it }
+        return feelingsNow
+    }
+
+    override suspend fun clearMood(): FeelingsState {
+        failWith?.let { throw it }
+        feelingsNow = feelingsNow.copy(mine = null)
+        return feelingsNow
+    }
+
+    override suspend fun askFeeling() {
+        failWith?.let { throw it }
+        asks++
     }
 
     override suspend fun setMood(
@@ -665,6 +687,7 @@ class FakeRitualsDataSource(
     ) {
         failWith?.let { throw it }
         moods += mood
+        feelingsNow = feelingsNow.copy(mine = Feeling(mood, shareAt, shareAt.plusSeconds(TWELVE_HOURS_SECONDS)))
     }
 
     override suspend fun sendAppreciation(body: String) {
@@ -698,3 +721,5 @@ class FakeRitualsDataSource(
         return ratingsByDay.values.filter { !it.day.isBefore(from) }
     }
 }
+
+private const val TWELVE_HOURS_SECONDS = 12L * 3600

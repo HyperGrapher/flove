@@ -17,7 +17,6 @@ import com.hypergrapher.flove.core.model.nav.QuestionsKey
 import com.hypergrapher.flove.core.model.nav.RevealKey
 import com.hypergrapher.flove.core.model.nav.TonightKey
 import com.hypergrapher.flove.core.model.nav.TopLevelKeys
-import com.hypergrapher.flove.core.model.rituals.MoodEntry
 import com.hypergrapher.flove.core.model.rituals.MyRating
 import com.hypergrapher.flove.core.model.rituals.PartnerRating
 import com.hypergrapher.flove.core.model.rituals.TonightState
@@ -103,13 +102,13 @@ class DetailInShellScreenshotTest {
         scrollToEnd: Boolean = false,
     ) {
         shoot(name, device, locale, TonightKey, scrollToEnd) {
-            TonightContent(state, {}, {}, {}, {}, {}, {})
+            TonightContent(state, {}, {}, {}, {}, {})
         }
         // locked days have no Save button (review M09 L3); the page end must still clear the bar
         if (state.locked) rule.assertLastContentClearOfTabBar() else rule.assertNotUnderTabBar(TONIGHT_SAVE_TAG)
     }
 
-    private val empty = TonightUi(partnerName = "Deniz", state = TonightState(day, null, false, null, null, null, null))
+    private val empty = TonightUi(partnerName = "Deniz", state = TonightState(day, null, false, null, null))
 
     @Test fun tonightEmpty_modern_en() = tonight("DetailTonight_Empty", FloveDevice.Modern, FloveLocale.En, empty)
 
@@ -122,7 +121,7 @@ class DetailInShellScreenshotTest {
             FloveLocale.De,
             TonightUi(
                 partnerName = "Deniz",
-                state = TonightState(day, null, true, ratedAt, null, null, MoodEntry("tired", ratedAt)),
+                state = TonightState(day, null, true, ratedAt, null),
             ),
         )
 
@@ -133,7 +132,7 @@ class DetailInShellScreenshotTest {
             FloveLocale.De,
             TonightUi(
                 partnerName = "Deniz",
-                state = TonightState(day, MyRating(4, "Long walk", "calm"), false, null, null, null, null),
+                state = TonightState(day, MyRating(4, "Long walk"), false, null, null),
                 rating = 4,
                 line = "Long walk",
             ),
@@ -145,12 +144,10 @@ class DetailInShellScreenshotTest {
             state =
                 TonightState(
                     day = day,
-                    myRating = MyRating(4, "Long walk and good talks", "calm"),
+                    myRating = MyRating(4, "Long walk and good talks"),
                     partnerRated = true,
                     partnerRatedAt = ratedAt,
                     partnerRating = PartnerRating(3, "Tired, but happy"),
-                    myMood = MoodEntry("calm", ratedAt),
-                    partnerMood = MoodEntry("tired", ratedAt),
                 ),
             rating = 4,
             line = "Long walk and good talks",

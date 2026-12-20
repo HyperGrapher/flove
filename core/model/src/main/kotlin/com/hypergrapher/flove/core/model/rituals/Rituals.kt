@@ -1,9 +1,7 @@
 package com.hypergrapher.flove.core.model.rituals
 
-import com.hypergrapher.flove.core.model.feed.CoupleDay
 import java.time.Instant
 import java.time.LocalDate
-import java.time.ZoneId
 
 /**
  * Limits from docs/design/02-backend.md §4.5 and 04-screens.md. The server enforces them; the phone uses the same
@@ -46,7 +44,6 @@ object MoodKeys {
 data class MyRating(
     val rating: Int,
     val line: String?,
-    val mood: String?,
 )
 
 data class PartnerRating(
@@ -54,14 +51,9 @@ data class PartnerRating(
     val line: String?,
 )
 
-data class MoodEntry(
-    val mood: String,
-    val createdAt: Instant,
-)
-
 /**
- * `tonight_state()` for the caller: today's couple day, my rating, whether the partner has rated, the partner's rating
- * only once I have rated too (the reveal rule), and each side's latest mood.
+ * `tonight_state()` for the caller: today's couple day, my rating, whether the partner has rated and the partner's
+ * rating only once I have rated too (the reveal rule). Moods are not part of it: see [FeelingsState].
  */
 data class TonightState(
     val day: LocalDate,
@@ -69,20 +61,7 @@ data class TonightState(
     val partnerRated: Boolean,
     val partnerRatedAt: Instant?,
     val partnerRating: PartnerRating?,
-    val myMood: MoodEntry?,
-    val partnerMood: MoodEntry?,
 ) {
-    /**
-     * The mood key Tonight may pre-select: the one saved with today's rating, or my latest mood when it was set on
-     * the couple's [day]. An older mood is never offered again, or Save would share it as today's (review M09 H4).
-     */
-    fun moodOfToday(
-        zone: ZoneId,
-        dayStartMinutes: Int,
-    ): String? =
-        myRating?.mood
-            ?: myMood?.takeIf { CoupleDay.today(it.createdAt, zone, dayStartMinutes) == day }?.mood
-
     /** The partner's rating is visible (both rated). */
     val revealed: Boolean get() = myRating != null && partnerRating != null
 
@@ -143,3 +122,29 @@ data class NudgeResult(
     val sentToday: Int,
     val limit: Int,
 )
+
+/** A shared feeling (`moods` row): the mood key, when it was shared and when it stops counting. */
+data class Feeling(
+    val mood: String,
+    val createdAt: Instant,
+    val expiresAt: Instant,
+) {
+    fun activeAt(now: Instant): Boolean = now.isBefore(expiresAt)
+}
+
+/**
+ * `feelings_state()`: what each of us shares right now. A feeling is active for 12 hours or until the next couple day
+ * starts, whichever comes first (the server computes `expiresAt`).
+ */
+data class FeelingsState(
+    val mine: Feeling? = null,
+    val partner: Feeling? = null,
+) {
+    /** The same state without the feelings that have expired at [now]. */
+    fun activeAt(now: Instant): FeelingsState =
+        FeelingsState(mine?.takeIf { it.activeAt(now) }, partner?.takeIf { it.activeAt(now) })
+
+    /** The earliest expiry after [now], or null when nothing is active: the moment to look again. */
+    fun nextExpiry(now: Instant): Instant? =
+        listOfNotNull(mine, partner).map { it.expiresAt }.filter { it.isAfter(now) }.minOrNull()
+}

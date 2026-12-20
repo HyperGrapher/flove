@@ -151,16 +151,16 @@ private.push_types  type pk, title_key, body_key, open_target ('home','questions
 ### 4.5 Rituals (M09)
 
 ```
-moods               id, couple_id, user_id, mood text (12 values), note text null (280), created_at
-day_ratings         id, couple_id, user_id, day date, rating int (1..5), line text null (280), mood text null, created_at
+moods               id, couple_id, user_id, mood text (12 values), note text null (280), cleared_at null, created_at
+day_ratings         id, couple_id, user_id, day date, rating int (1..5), line text null (280), mood text null (always null since the 2026-12-19 review), created_at
                     -- unique (couple_id, user_id, day)
 appreciations       id, couple_id, from_user, to_user, body (1..280), hearted_at null, created_at
 nudges              id, couple_id, from_user, created_at
 ```
 
 - Mood values: `happy, sad, stressed, tired, excited, calm, anxious, loved, miss_you, cant_sleep, bad_day, need_boost`.
-- `set_mood(mood, note)`; current mood = latest row. Emits `mood_set`. Triggers mood-based letters (M12).
-- `rate_day(rating, line, mood)`: day = `couple_today`; one per user per day (upsert until partner rated, then locked). Emits `day_rated`; when both rated, `ritual_completed`.
+- **Feelings** (Share your feeling, any time of day, review 2026-12-19, D-105 to D-108): `set_mood(mood, note)` shares a feeling (locks the couple row, emits `mood_set` with `{mood}`, pushes "Deniz is feeling tired"; triggers mood-based letters, M12). A feeling is **active** until the earlier of 12 hours after it was shared and the start of the next couple day (`private.active_feeling`). `feelings_state()` returns `{mine, partner}`, each `{mood, created_at, expires_at}` or null. `clear_mood()` ends my active feelings at once (silent `mood_cleared` event: not in the feed, no push). `ask_feeling()` emits `feeling_asked` (push "Deniz wants to know how you're feeling", opens the feeling sheet); at most once an hour per sender (`LIMIT_REACHED:ask_pace`).
+- `rate_day(rating, line, mood)`: day = `couple_today`; one per user per day (upsert until partner rated, then locked). Emits `day_rated`; when both rated, `ritual_completed`. The `p_mood` argument is kept for old app versions and ignored: Rate the day has no mood. `tonight_state()` returns no moods.
 - Reveal rule on `day_ratings`: own row, or partner's row for a day the caller also rated.
 - `send_appreciation(body)`: free limit 5 per couple day per user (`LIMIT_REACHED:appreciations`), premium unlimited. Emits `appreciation_sent`. `heart_appreciation(id)` emits `appreciation_hearted`.
 - `send_nudge()`: limit 20 per day, minimum 30 seconds apart. Emits `nudge_sent` (push with vibration, refreshes the partner's widget).

@@ -138,6 +138,7 @@ private fun RowBody(
     val activity = FeedActivity.of(item.event.type, item.event.subjectType)
     val answerRow = item.event.type == FeedTypes.QUESTION_ANSWERED
     val ratingRow = item.event.type == FeedTypes.DAY_RATED
+    val feelingRow = item.event.type == FeedTypes.FEELING_ASKED
     Column(modifier, verticalArrangement = Arrangement.spacedBy(s.s1)) {
         Text(
             rowText(row, me, who),
@@ -178,6 +179,7 @@ private fun RowBody(
                         when {
                             answerRow -> R.string.feed_action_answer
                             ratingRow -> R.string.feed_action_rate
+                            feelingRow -> R.string.feed_action_feeling
                             else -> R.string.feed_action_open
                         },
                     ),
@@ -302,7 +304,7 @@ private fun rowText(
     return styled(raw, FloveTheme.colors.text)
 }
 
-/** "Deniz shared a mood: **Miss you**"; null when the payload has no known mood (older events). */
+/** "**Deniz** is feeling tired" / "You shared: **Tired**"; null when the payload has no known mood (older events). */
 private fun namedMoodText(
     context: android.content.Context,
     key: String?,
@@ -314,7 +316,7 @@ private fun namedMoodText(
     return if (mine) {
         context.getString(R.string.feed_mood_set_named_mine, label)
     } else {
-        context.getString(R.string.feed_mood_set_named, name, label)
+        context.getString(mood.sentence, name)
     }
 }
 
@@ -392,6 +394,14 @@ private fun ritualText(
                 )
             } else {
                 context.getString(R.string.feed_mood_set, name)
+            }
+        }
+
+        FeedTypes.FEELING_ASKED -> {
+            if (mine) {
+                context.getString(R.string.feed_feeling_asked_mine, name)
+            } else {
+                context.getString(R.string.feed_feeling_asked, name)
             }
         }
 

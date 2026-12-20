@@ -8,6 +8,7 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import java.time.Duration
+import java.time.Instant
 import java.time.LocalDate
 
 /** Event types the feed knows about so far (docs/design/05-feed.md §1). Later milestones add theirs here. */
@@ -24,6 +25,8 @@ object FeedTypes {
     const val APPRECIATION_SENT = "appreciation_sent"
     const val APPRECIATION_HEARTED = "appreciation_hearted"
     const val NUDGE_SENT = "nudge_sent"
+    const val FEELING_ASKED = "feeling_asked"
+    const val MOOD_CLEARED = "mood_cleared"
 }
 
 /** Activity type of a feed event: the colour and icon of its row (docs/design/05-feed.md §1). */
@@ -39,7 +42,7 @@ object FeedActivity {
         when (type) {
             FeedTypes.QUESTION_ANSWERED, FeedTypes.QUESTIONS_COMPLETED, FeedTypes.NEW_DAY -> ActivityType.Question
             FeedTypes.THREAD_MESSAGE -> bySubject(subjectType)
-            FeedTypes.MOOD_SET -> ActivityType.Mood
+            FeedTypes.MOOD_SET, FeedTypes.FEELING_ASKED -> ActivityType.Mood
             FeedTypes.DAY_RATED, FeedTypes.RITUAL_COMPLETED -> ActivityType.Ritual
             FeedTypes.APPRECIATION_SENT, FeedTypes.APPRECIATION_HEARTED -> ActivityType.Appreciation
             else -> ActivityType.Nudge
@@ -84,6 +87,10 @@ data class FeedContext(
      * Needs you; the repository keeps today and yesterday current, the window Needs you covers.
      */
     val myRatedDays: Set<LocalDate> = emptySet(),
+    /** When the phone last looked: a feeling question stops being Needs you 12 hours after it was asked. */
+    val now: Instant = Instant.EPOCH,
+    /** When I last shared a feeling (my newest `mood_set`); a question asked before that is answered. */
+    val myLastFeelingAt: Instant? = null,
 )
 
 /** A feed event with its computed state. Needs you and unread are never stored (they can never go stale). */
@@ -146,6 +153,7 @@ object FeedTargets {
             aboutQuestion && subject != null -> OpenTarget.Question(subject)
             event.type == FeedTypes.QUESTIONS_COMPLETED -> OpenTarget.Questions
             event.type == FeedTypes.DAY_RATED || event.type == FeedTypes.RITUAL_COMPLETED -> OpenTarget.Tonight
+            event.type == FeedTypes.FEELING_ASKED -> OpenTarget.Feeling
             else -> OpenTarget.Home
         }
     }
@@ -230,11 +238,20 @@ object NeedsYouRules {
                 withinAnswerWindow(item.day, context.today) && item.day !in context.myRatedDays
             }
 
+            FeedTypes.FEELING_ASKED -> {
+                // asked within the last 12 hours and not answered by sharing a feeling since
+                Duration.between(item.createdAt, context.now) < FEELING_ASK_WINDOW &&
+                    (context.myLastFeelingAt?.isBefore(item.createdAt) ?: true)
+            }
+
             else -> {
                 false
             }
         }
     }
+
+    /** How long a "how are you feeling?" question stays Needs you. */
+    val FEELING_ASK_WINDOW: Duration = Duration.ofHours(12)
 
     /** The mood key in a `mood_set` payload. */
     fun moodOf(item: FeedEvent): String? =
@@ -278,6 +295,11 @@ object FeedBuilder {
         events: List<FeedEvent>,
         context: FeedContext,
     ): List<FeedItem> {
+        val lastFeeling =
+            events
+                .filter { it.type == FeedTypes.MOOD_SET && it.actorId == context.me }
+                .maxOfOrNull { it.createdAt }
+        val ctx = context.copy(myLastFeelingAt = lastFeeling)
         val hearted =
             events.filter { it.type == FeedTypes.APPRECIATION_HEARTED }.mapNotNullTo(
                 mutableSetOf(),
@@ -285,9 +307,9 @@ object FeedBuilder {
         return events.filterNot { it.silent }.map { event ->
             FeedItem(
                 event = event,
-                unread = NeedsYouRules.unread(event, context),
-                needsYou = NeedsYouRules.needsYou(event, context),
-                title = event.subjectId?.let { context.titles[it] },
+                unread = NeedsYouRules.unread(event, ctx),
+                needsYou = NeedsYouRules.needsYou(event, ctx),
+                title = event.subjectId?.let { ctx.titles[it] },
                 body = if (event.type == FeedTypes.APPRECIATION_SENT) NeedsYouRules.bodyOf(event) else null,
                 hearted = event.type == FeedTypes.APPRECIATION_SENT && event.subjectId in hearted,
                 mood = if (event.type == FeedTypes.MOOD_SET) NeedsYouRules.moodOf(event) else null,

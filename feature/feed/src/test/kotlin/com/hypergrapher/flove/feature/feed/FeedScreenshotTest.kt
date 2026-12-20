@@ -126,7 +126,9 @@ class FeedScreenshotTest {
                 minutesAgo = 2,
             ).takeIf { hearted },
             event("rated", FeedTypes.DAY_RATED, minutesAgo = 25),
+            event("asked", FeedTypes.FEELING_ASKED, minutesAgo = 12),
             event("mood", FeedTypes.MOOD_SET, payload = """{"mood":"miss_you"}""", minutesAgo = 50),
+            event("mymood", FeedTypes.MOOD_SET, actor = me, payload = """{"mood":"tired"}""", minutesAgo = 200),
             event("nudge", FeedTypes.NUDGE_SENT, minutesAgo = 90),
         )
 
@@ -151,6 +153,7 @@ class FeedScreenshotTest {
                 today = today,
                 openItemIds = setOf("item-dream", "item-old"),
                 titles = titles,
+                now = now,
             )
         val items = FeedBuilder.items(events, context)
         val visible = FeedBuilder.filter(items, filters, me, today)

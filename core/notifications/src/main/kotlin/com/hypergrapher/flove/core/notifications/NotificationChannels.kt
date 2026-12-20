@@ -20,7 +20,7 @@ object NotificationChannels {
     fun channelFor(type: String): String =
         when (type) {
             PushTypes.QUESTION_ANSWERED, PushTypes.QUESTIONS_COMPLETED, PushTypes.THREAD_MESSAGE -> PARTNER
-            PushTypes.MOOD_SET, PushTypes.DAY_RATED, PushTypes.APPRECIATION_SENT -> PARTNER
+            PushTypes.MOOD_SET, PushTypes.FEELING_ASKED, PushTypes.DAY_RATED, PushTypes.APPRECIATION_SENT -> PARTNER
             PushTypes.NUDGE_SENT -> NUDGES
             PushTypes.NEW_DAY, PushTypes.RITUAL_REMINDER -> REMINDERS
             else -> ACCOUNT

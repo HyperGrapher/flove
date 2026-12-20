@@ -51,13 +51,11 @@ import com.hypergrapher.flove.core.designsystem.FloveTopBar
 import com.hypergrapher.flove.core.designsystem.HeartRating
 import com.hypergrapher.flove.core.designsystem.HeartRow
 import com.hypergrapher.flove.core.designsystem.ImagePlaceholder
-import com.hypergrapher.flove.core.designsystem.Mood
-import com.hypergrapher.flove.core.designsystem.MoodGrid
 import com.hypergrapher.flove.core.designsystem.rememberFloveToastState
 import com.hypergrapher.flove.core.model.nav.TonightKey
 import com.hypergrapher.flove.core.model.rituals.RitualLimits
 
-/** The Tonight screen (docs/design/04-screens.md, 07-tonight.html): night palette, three steps, one Violet button. */
+/** The Tonight screen (docs/design/04-screens.md, 07-tonight.html): night palette, two steps, one Violet button. */
 @Composable
 fun TonightScreen(
     modifier: Modifier = Modifier,
@@ -72,7 +70,6 @@ fun TonightScreen(
         TonightContent(
             state = state,
             onBack = onBack,
-            onSelectMood = viewModel::selectMood,
             onSelectRating = viewModel::selectRating,
             onLine = viewModel::setLine,
             onStarter = viewModel::addStarter,
@@ -89,7 +86,6 @@ const val TONIGHT_SAVE_TAG = "tonight_save"
 fun TonightContent(
     state: TonightUi,
     onBack: () -> Unit,
-    onSelectMood: (Mood) -> Unit,
     onSelectRating: (Int) -> Unit,
     onLine: (String) -> Unit,
     onStarter: (String) -> Unit,
@@ -111,7 +107,6 @@ fun TonightContent(
                 verticalArrangement = Arrangement.spacedBy(spacing.s4),
             ) {
                 TonightIntro()
-                MoodStep(state, onSelectMood)
                 RatingStep(state, onSelectRating)
                 LineStep(state, onLine, onStarter)
                 Spacer(Modifier.height(spacing.s2))
@@ -162,31 +157,12 @@ fun TonightContent(
 }
 
 @Composable
-private fun MoodStep(
-    state: TonightUi,
-    onSelect: (Mood) -> Unit,
-) {
-    StepCard(number = 1, title = stringResource(R.string.tonight_step_mood), done = state.mood != null) {
-        Text(
-            stringResource(R.string.tonight_step_mood_shared, state.partnerName),
-            style = FloveTheme.type.caption,
-            color = FloveTheme.colors.text3,
-        )
-        MoodGrid(
-            selected = state.mood,
-            onSelect = { if (!state.locked) onSelect(it) },
-            modifier = Modifier.fillMaxWidth().padding(top = FloveTheme.spacing.s2),
-        )
-    }
-}
-
-@Composable
 private fun RatingStep(
     state: TonightUi,
     onSelect: (Int) -> Unit,
 ) {
     val spacing = FloveTheme.spacing
-    StepCard(number = 2, title = stringResource(R.string.tonight_step_rate), done = state.rating != null) {
+    StepCard(number = 1, title = stringResource(R.string.tonight_step_rate), done = state.rating != null) {
         if (state.locked) {
             HeartRow(rating = state.rating ?: 0, modifier = Modifier.fillMaxWidth())
         } else {
@@ -205,7 +181,7 @@ private fun LineStep(
 ) {
     val spacing = FloveTheme.spacing
     StepCard(
-        number = 3,
+        number = 2,
         title = stringResource(R.string.tonight_step_line),
         trailing = stringResource(R.string.tonight_optional),
         done = false,

@@ -12,7 +12,7 @@ This repository is a **fresh rebuild** of the old Expo / React Native / Convex a
 
 ## Product principles
 
-1. **One small ritual a day.** Home shows today's stack (questions, tonight's ritual, partner's mood). Everything else is one tap away.
+1. **One small ritual a day.** Home shows today's stack (questions, tonight's ritual, how the partner feels). Everything else is one tap away.
 2. **Fair and private.** Partner content stays hidden until both have shared (questions, ratings, game answers). Sealed letters stay sealed on the server. Location only works when both say yes.
 3. **Together, not against each other.** One shared couple streak with a weekly freeze. No "who is ahead" scores.
 4. **Lively, not childish.** Dark only, rose and violet, warm white text, pill buttons, a few hand-made 3D illustrations. Small celebrations, no confetti storms.
@@ -23,8 +23,8 @@ This repository is a **fresh rebuild** of the old Expo / React Native / Convex a
 
 ### Keep
 - Daily questions hidden until both answer, with a discussion thread per question.
-- Tonight's ritual: mood + rate the day + one line, revealed when both rate.
-- Moods (one list of 12).
+- Tonight's ritual: rate the day + one line, revealed when both rate (no mood: see Share your feeling).
+- Share your feeling, any time of day: one of 12 moods, shown to the partner on Home for 12 hours or until the couple day ends.
 - Appreciations and the appreciation jar.
 - Memories with both partners' sides and "On this day".
 - Open When letters.

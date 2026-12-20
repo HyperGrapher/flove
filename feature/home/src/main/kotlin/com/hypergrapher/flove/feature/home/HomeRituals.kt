@@ -1,6 +1,5 @@
 package com.hypergrapher.flove.feature.home
 
-import android.text.format.DateUtils
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -23,10 +22,10 @@ import com.hypergrapher.flove.core.designsystem.FloveTheme
 import com.hypergrapher.flove.core.designsystem.IconTile
 import com.hypergrapher.flove.core.designsystem.LocalWindowClass
 import com.hypergrapher.flove.core.designsystem.Mood
-import com.hypergrapher.flove.core.model.rituals.MoodEntry
+import com.hypergrapher.flove.core.designsystem.moodOfKey
+import com.hypergrapher.flove.core.model.rituals.Feeling
 import com.hypergrapher.flove.core.model.rituals.TonightState
 import com.hypergrapher.flove.core.model.rituals.TonightStatus
-import com.hypergrapher.flove.feature.rituals.moodOfKey
 
 /**
  * Home's rituals: the partner's mood and Tonight side by side, then "Thinking of you" (docs/design/04-screens.md).
@@ -38,20 +37,22 @@ fun RitualCards(
     onOpenTonight: () -> Unit,
     onNudge: () -> Unit,
     onAppreciate: () -> Unit,
+    onShareFeeling: () -> Unit,
+    onAskHow: () -> Unit,
     modifier: Modifier = Modifier,
     animate: Boolean = true,
 ) {
     val spacing = FloveTheme.spacing
     val compact = LocalWindowClass.current.compact
     val tonight = state.tonight
-    val mood = tonight?.partnerMood
+    val feeling = state.feelings.partner
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(spacing.s3)) {
         if (compact) {
-            PartnerMoodCard(mood, state.partnerName, onNudge, Modifier.fillMaxWidth())
+            PartnerFeelingCard(feeling, state.partnerName, onShareFeeling, onAskHow, Modifier.fillMaxWidth())
             TonightCard(tonight, state.partnerName, onOpenTonight, Modifier.fillMaxWidth())
         } else {
             Row(horizontalArrangement = Arrangement.spacedBy(spacing.s3)) {
-                PartnerMoodCard(mood, state.partnerName, onNudge, Modifier.weight(1f))
+                PartnerFeelingCard(feeling, state.partnerName, onShareFeeling, onAskHow, Modifier.weight(1f))
                 TonightCard(tonight, state.partnerName, onOpenTonight, Modifier.weight(1f))
             }
         }
@@ -65,64 +66,76 @@ fun RitualCards(
     }
 }
 
+/**
+ * "Deniz is feeling tired" with the mood's icon and when it was shared, or "hasn't shared a feeling yet". Share mine
+ * opens the feeling sheet; Ask how they are asks the partner to share (not the nudge).
+ */
 @Composable
-private fun PartnerMoodCard(
-    mood: MoodEntry?,
+private fun PartnerFeelingCard(
+    feeling: Feeling?,
     partnerName: String,
+    onShareMine: () -> Unit,
     onAskHow: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val spacing = FloveTheme.spacing
     val c = FloveTheme.colors
-    val picked: Mood? = moodOfKey(mood?.mood)
+    val picked: Mood? = moodOfKey(feeling?.mood)
     FloveCard(modifier = modifier, variant = FloveCardVariant.Default) {
-        Column(verticalArrangement = Arrangement.spacedBy(spacing.s2)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+        Column(verticalArrangement = Arrangement.spacedBy(spacing.s3)) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(spacing.s3),
+            ) {
                 IconTile(
                     icon = picked?.icon ?: FloveIcons.Heart,
-                    tint =
-                        if (picked !=
-                            null
-                        ) {
-                            c.amber
-                        } else {
-                            c.violet2
-                        },
+                    tint = if (picked != null) c.amber else c.violet2,
                     compact = true,
                 )
-                Spacer(Modifier.weight(1f))
-                mood?.let {
+                Column(Modifier.weight(1f)) {
                     Text(
-                        DateUtils
-                            .getRelativeTimeSpanString(
-                                it.createdAt.toEpochMilli(),
-                                System.currentTimeMillis(),
-                                DateUtils.MINUTE_IN_MILLIS,
-                            ).toString(),
-                        style = FloveTheme.type.caption,
-                        color = c.text3,
+                        picked?.let { stringResource(it.sentence, partnerName) }
+                            ?: stringResource(R.string.home_feeling_none, partnerName),
+                        style = FloveTheme.type.heading,
+                        color = c.text,
                     )
+                    if (feeling != null) {
+                        Text(
+                            stringResource(R.string.home_feeling_since, timeOf(feeling.createdAt)),
+                            style = FloveTheme.type.caption,
+                            color = c.text3,
+                        )
+                    }
                 }
             }
-            Text(
-                stringResource(R.string.home_mood_title, partnerName),
-                style = FloveTheme.type.caption,
-                color = c.text3,
-            )
-            Text(
-                picked?.let { stringResource(it.label) } ?: stringResource(R.string.home_mood_none),
-                style = FloveTheme.type.heading,
-                color = c.text,
-            )
-            FloveButton(
-                text = stringResource(R.string.home_mood_ask),
-                onClick = onAskHow,
-                variant = FloveButtonVariant.Tonal,
-                size = FloveButtonSize.Small,
-                modifier = Modifier.fillMaxWidth(),
-            )
+            Row(horizontalArrangement = Arrangement.spacedBy(spacing.s2), modifier = Modifier.fillMaxWidth()) {
+                FloveButton(
+                    text = stringResource(R.string.home_feeling_share),
+                    onClick = onShareMine,
+                    variant = FloveButtonVariant.Violet,
+                    size = FloveButtonSize.Small,
+                    modifier = Modifier.weight(1f),
+                )
+                FloveButton(
+                    text = stringResource(R.string.home_mood_ask),
+                    onClick = onAskHow,
+                    variant = FloveButtonVariant.Tonal,
+                    size = FloveButtonSize.Small,
+                    modifier = Modifier.weight(1f),
+                )
+            }
         }
     }
+}
+
+/** A time of day in the phone's own 12 or 24 hour setting and language ("14:20", "2:20 PM"). */
+@Composable
+private fun timeOf(at: java.time.Instant): String {
+    val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
+    return java.time.format.DateTimeFormatter
+        .ofLocalizedTime(java.time.format.FormatStyle.SHORT)
+        .withLocale(locale)
+        .format(at.atZone(java.time.ZoneId.systemDefault()))
 }
 
 @Composable

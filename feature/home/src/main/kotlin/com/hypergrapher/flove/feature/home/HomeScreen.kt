@@ -62,6 +62,7 @@ import com.hypergrapher.flove.core.designsystem.toAvatarImage
 import com.hypergrapher.flove.core.model.nav.HomeKey
 import com.hypergrapher.flove.core.notifications.NotificationPermissions
 import com.hypergrapher.flove.feature.rituals.AppreciationSheet
+import com.hypergrapher.flove.feature.rituals.FeelingSheet
 import kotlinx.coroutines.launch
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
@@ -82,6 +83,8 @@ fun HomeContent(
     onOpenTonight: () -> Unit = {},
     onNudge: () -> Unit = {},
     onAppreciate: () -> Unit = {},
+    onShareFeeling: () -> Unit = {},
+    onAskHow: () -> Unit = {},
     /** False in screenshot tests: the hearts stand still. */
     animate: Boolean = true,
 ) {
@@ -113,6 +116,8 @@ fun HomeContent(
                 onOpenTonight = onOpenTonight,
                 onNudge = onNudge,
                 onAppreciate = onAppreciate,
+                onShareFeeling = onShareFeeling,
+                onAskHow = onAskHow,
                 animate = animate,
             )
             if (showNotificationPrompt) {
@@ -263,6 +268,21 @@ private data class NudgeTexts(
     val failed: String,
 )
 
+/** A push or link that asks for the feeling sheet opens it once (`flove://open/feeling`). */
+@Composable
+private fun FeelingSheetRequest(
+    viewModel: HomeViewModel,
+    onOpen: () -> Unit,
+) {
+    val requested by viewModel.feelingSheetRequested.collectAsStateWithLifecycle()
+    LaunchedEffect(requested) {
+        if (requested) {
+            onOpen()
+            viewModel.consumeFeelingSheetRequest()
+        }
+    }
+}
+
 @Composable
 fun HomeRoute(
     onOpenQuestions: () -> Unit,
@@ -278,9 +298,13 @@ fun HomeRoute(
     val toast = rememberFloveToastState()
     val scope = rememberCoroutineScope()
     var appreciating by rememberSaveable { mutableStateOf(false) }
+    var feeling by rememberSaveable { mutableStateOf(false) }
+    FeelingSheetRequest(viewModel) { feeling = true }
     LifecycleEventEffect(Lifecycle.Event.ON_START) { viewModel.onStart() }
     val appreciationSentText = stringResource(R.string.home_appreciation_sent, state.partnerName)
     NudgeToasts(viewModel, state.partnerName, toast)
+    AskToasts(viewModel, state.partnerName, toast)
+    val sharedText = stringResource(R.string.home_feeling_shared, state.partnerName)
     var allowed by remember { mutableStateOf(NotificationPermissions.allowed(context)) }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { allowed = NotificationPermissions.allowed(context) }
     // The pre-prompt is asked once per session: "Not now" hides it until the app restarts.
@@ -319,7 +343,18 @@ fun HomeRoute(
             onOpenTonight = onOpenTonight,
             onNudge = viewModel::sendNudge,
             onAppreciate = { appreciating = true },
+            onShareFeeling = { feeling = true },
+            onAskHow = viewModel::askFeeling,
         )
+        if (feeling) {
+            FeelingSheet(
+                onDismiss = { feeling = false },
+                onShared = {
+                    feeling = false
+                    scope.launch { toast.show(sharedText) }
+                },
+            )
+        }
         if (appreciating) {
             AppreciationSheet(
                 onDismiss = { appreciating = false },
@@ -331,6 +366,30 @@ fun HomeRoute(
             )
         }
         FloveToastHost(toast)
+    }
+}
+
+/** "Ask how they are": a gentle toast for the answer, also when the question was asked a moment ago. */
+@Composable
+private fun AskToasts(
+    viewModel: HomeViewModel,
+    partnerName: String,
+    toast: FloveToastState,
+) {
+    val asked = stringResource(R.string.home_feeling_asked, partnerName)
+    val tooSoon = stringResource(R.string.home_feeling_ask_too_soon)
+    val failed = stringResource(R.string.home_feeling_ask_failed)
+    val current by rememberUpdatedState(Triple(asked, tooSoon, failed))
+    LaunchedEffect(viewModel) {
+        viewModel.askFeedback.collect { feedback ->
+            toast.show(
+                when (feedback) {
+                    AskFeedback.Asked -> current.first
+                    AskFeedback.TooSoon -> current.second
+                    AskFeedback.Failed -> current.third
+                },
+            )
+        }
     }
 }
 

@@ -75,7 +75,7 @@ Four steps, gradient `ProgressBar` at top, one `Primary` "Continue" at the botto
 Top to bottom:
 1. **Hero card**: `home-hero-bg`, both avatars joined by a glowing line and a pulsing heart, "412 days together" (from `together_since`), streak flame + count. Tapping the heart sends a nudge (M09) and shows a toast.
 2. **Daily questions card**: "Today's questions", progress dots for me and partner (4 each), card art stacked right, one button whose label follows state: "Start" / "Continue (2 of 4)" / "See answers" / "Waiting for Deniz".
-3. **Partner mood** + **Tonight** side by side (two half-width cards; stack vertically under 380 dp).
+3. **Partner feeling** + **Tonight** side by side (two half-width cards; stack vertically under 380 dp).
 4. **Thinking of you** row: one-tap nudge.
 5. **Next together** countdown (M13) and **On this day** memory (M11), shown only when they exist.
 
@@ -96,10 +96,16 @@ Before a feature's milestone lands, its card is simply absent (not a placeholder
 - Thread below as chat bubbles (mine `love` gradient, partner `card2`), input at the bottom. Read state written on open.
 - Quick actions: "Make it a date" (opens EventEditor prefilled, M13) and "Save as memory" (MemoryEditor prefilled, M11). Hidden until those milestones exist.
 
+### Share your feeling — Home card and sheet — M09 (review 2026-12-19)
+
+- Home partner card: "Deniz is feeling tired" with the amber mood icon and "since 14:20", or "Deniz hasn't shared a feeling yet". Buttons **Share mine** (violet) and **Ask how they are** (tonal; asks the partner to share, once an hour; it is not the nudge).
+- Feeling sheet: "How are you feeling?", my current feeling with "until 03:00" and **Stop sharing**, the 12-mood `MoodGrid`. One tap shares and closes the sheet; a toast says the partner can see it.
+- Expiry: 12 hours, or the start of the next couple day, whichever comes first. The feed keeps every share as history.
+
 ### Tonight — `07-tonight.html` — M09
 
 - Night palette: `night` gradient background, indigo (`#818CF8`) accents.
-- Mood: `MoodGrid` of 12 moods; optional note (max 140).
+- No mood step: Tonight has two steps, Rate the day and One line about today. Feelings are shared from Home (below).
 - Day rating: `HeartRating` with a word under it (1 "Rough day", 2 "Meh", 3 "Okay", 4 "Good day", 5 "Great day").
 - One line: "One thing about today" (optional, max 280).
 - Partner's rating card: blurred and locked until I rate (same reveal rule; on API < 31 the "blur" is a scrim with a lock and no visible values).

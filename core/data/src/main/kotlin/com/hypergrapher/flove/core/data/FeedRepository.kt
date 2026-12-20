@@ -129,6 +129,7 @@ class FeedRepository
             openItemIds = infos.filter { it.open }.map { it.itemId }.toSet(),
             titles = infos.associate { it.itemId to it.prompt },
             myRatedDays = ratedDays,
+            now = clock.now(),
         )
 
         /**

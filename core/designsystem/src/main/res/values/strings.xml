@@ -13,6 +13,18 @@
     <string name="mood_cant_sleep">Can\'t sleep</string>
     <string name="mood_bad_day">Bad day</string>
     <string name="mood_need_boost">Need a boost</string>
+    <string name="feeling_sentence_happy">%1$s is feeling happy</string>
+    <string name="feeling_sentence_sad">%1$s is feeling sad</string>
+    <string name="feeling_sentence_stressed">%1$s is feeling stressed</string>
+    <string name="feeling_sentence_tired">%1$s is feeling tired</string>
+    <string name="feeling_sentence_excited">%1$s is feeling excited</string>
+    <string name="feeling_sentence_calm">%1$s is feeling calm</string>
+    <string name="feeling_sentence_anxious">%1$s is feeling anxious</string>
+    <string name="feeling_sentence_loved">%1$s is feeling loved</string>
+    <string name="feeling_sentence_miss_you">%1$s misses you</string>
+    <string name="feeling_sentence_cant_sleep">%1$s can\'t sleep</string>
+    <string name="feeling_sentence_bad_day">%1$s is having a bad day</string>
+    <string name="feeling_sentence_need_boost">%1$s needs a boost</string>
     <!-- Day rating -->
     <string name="rating_1">Rough day</string>
     <string name="rating_2">Meh</string>

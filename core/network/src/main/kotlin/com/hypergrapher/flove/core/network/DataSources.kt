@@ -16,6 +16,7 @@ import com.hypergrapher.flove.core.model.Profile
 import com.hypergrapher.flove.core.model.ProfilePatch
 import com.hypergrapher.flove.core.model.SessionState
 import com.hypergrapher.flove.core.model.ThreadMessage
+import com.hypergrapher.flove.core.model.rituals.FeelingsState
 import com.hypergrapher.flove.core.model.rituals.NudgeResult
 import com.hypergrapher.flove.core.model.rituals.OwnDayRating
 import com.hypergrapher.flove.core.model.rituals.TonightState
@@ -241,6 +242,7 @@ interface QuestionsDataSource {
  * The evening ritual: Tonight's state, the day rating and mood, appreciations and nudges (docs/design/02-backend.md
  * §4.5). Writes raise `FLOVE:` errors, which the repository maps with [runCatchingFlove].
  */
+@Suppress("TooManyFunctions") // one RPC per ritual action
 interface RitualsDataSource {
     /** `tonight_state`: today's couple day with the reveal rule applied. */
     suspend fun tonight(): TonightState
@@ -249,10 +251,18 @@ interface RitualsDataSource {
     suspend fun rateDay(
         rating: Int,
         line: String?,
-        mood: String?,
     ): TonightState
 
-    /** `set_mood`: a mood on its own, with an optional note. */
+    /** `feelings_state`: what each of us shares right now (12 hours or until the couple day ends). */
+    suspend fun feelings(): FeelingsState
+
+    /** `clear_mood`: stop sharing at once. Returns the new state. */
+    suspend fun clearMood(): FeelingsState
+
+    /** `ask_feeling`: asks the partner how they are; refused as `LIMIT_REACHED:ask_pace` within the hour. */
+    suspend fun askFeeling()
+
+    /** `set_mood`: shares a feeling (any time of day), with an optional note. */
     suspend fun setMood(
         mood: String,
         note: String?,

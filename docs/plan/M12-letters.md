@@ -45,7 +45,7 @@ Occasion names and descriptions, countdown texts with plurals, letter screens: E
 ## Phone test script
 
 1. Burak writes a letter "Open when you can't sleep" and seals it. Girlfriend sees a sealed letter "Opens when you can't sleep" in Letters (Us → Letters), no text.
-2. Girlfriend sets her mood to "Can't sleep" in Tonight → notification "A letter from Burak is ready" → open with the animation.
+2. Girlfriend shares "Can't sleep" from Home → notification "A letter from Burak is ready" → open with the animation.
 3. Burak writes a date letter for 10 minutes from now → it appears as "Opens in 10 minutes", then becomes openable.
 4. Without test premium, try to seal a 4th waiting letter → limit message.
 

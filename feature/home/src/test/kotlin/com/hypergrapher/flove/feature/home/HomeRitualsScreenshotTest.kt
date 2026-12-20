@@ -7,7 +7,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import com.hypergrapher.flove.core.designsystem.FloveTheme
 import com.hypergrapher.flove.core.model.TodayCardState
-import com.hypergrapher.flove.core.model.rituals.MoodEntry
+import com.hypergrapher.flove.core.model.rituals.Feeling
+import com.hypergrapher.flove.core.model.rituals.FeelingsState
 import com.hypergrapher.flove.core.model.rituals.TonightState
 import com.hypergrapher.flove.core.testing.FloveDevice
 import com.hypergrapher.flove.core.testing.FloveLocale
@@ -27,19 +28,22 @@ import java.time.LocalDate
 class HomeRitualsScreenshotTest {
     @get:Rule val rule = createComposeRule()
 
-    /** Two hours ago, so the relative time reads the same whenever the test runs. */
-    private val moodAt = Instant.now().minusSeconds(2 * 60 * 60)
+    /** A fixed moment, so "since 14:20" reads the same whenever the test runs. */
+    private val moodAt = Instant.parse("2026-12-18T14:20:00Z")
 
-    private fun home(tonight: TonightState) =
-        HomeUiState(
-            myName = "Ada",
-            partnerName = "Deniz",
-            togetherSince = LocalDate.of(2025, 10, 30),
-            daysTogether = 412,
-            today = TodayCardUi(TodayCardState.Start, 0, 0, 4),
-            tonight = tonight,
-            nudgesToday = 3,
-        )
+    private fun home(
+        tonight: TonightState,
+        feelings: FeelingsState = FeelingsState(),
+    ) = HomeUiState(
+        myName = "Ada",
+        partnerName = "Deniz",
+        togetherSince = LocalDate.of(2025, 10, 30),
+        daysTogether = 412,
+        today = TodayCardUi(TodayCardState.Start, 0, 0, 4),
+        tonight = tonight,
+        nudgesToday = 3,
+        feelings = feelings,
+    )
 
     private fun shoot(
         name: String,
@@ -50,18 +54,38 @@ class HomeRitualsScreenshotTest {
         Box(Modifier.fillMaxSize().background(FloveTheme.colors.bg)) { HomeContent(state, animate = false) }
     }
 
-    private val partnerMoodOnly =
-        TonightState(LocalDate.of(2026, 12, 18), null, false, null, null, null, MoodEntry("tired", moodAt))
+    private val noRating = TonightState(LocalDate.of(2026, 12, 18), null, false, null, null)
+    private val partnerTired = FeelingsState(partner = Feeling("tired", moodAt, moodAt.plusSeconds(10 * 60 * 60)))
 
-    @Test fun rituals_modern_en() = shoot("Home_Rituals", FloveDevice.Modern, FloveLocale.En, home(partnerMoodOnly))
+    @Test fun rituals_modern_en() =
+        shoot(
+            "Home_Rituals",
+            FloveDevice.Modern,
+            FloveLocale.En,
+            home(noRating, partnerTired),
+        )
 
-    @Test fun rituals_small_de() = shoot("Home_Rituals", FloveDevice.Small, FloveLocale.De, home(partnerMoodOnly))
+    @Test fun rituals_small_de() =
+        shoot(
+            "Home_Rituals",
+            FloveDevice.Small,
+            FloveLocale.De,
+            home(noRating, partnerTired),
+        )
+
+    @Test fun feelingMissYou_small_de() =
+        shoot(
+            "Home_FeelingMissYou",
+            FloveDevice.Small,
+            FloveLocale.De,
+            home(noRating, FeelingsState(partner = Feeling("miss_you", moodAt, moodAt.plusSeconds(10 * 60 * 60)))),
+        )
 
     @Test fun ritualsNothingYet_small_de() =
         shoot(
             "Home_RitualsNothingYet",
             FloveDevice.Small,
             FloveLocale.De,
-            home(TonightState(LocalDate.of(2026, 12, 18), null, false, null, null, null, null)),
+            home(noRating),
         )
 }

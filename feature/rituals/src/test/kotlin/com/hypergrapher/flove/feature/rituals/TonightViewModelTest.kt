@@ -1,6 +1,5 @@
 package com.hypergrapher.flove.feature.rituals
 
-import com.hypergrapher.flove.core.model.rituals.MoodEntry
 import com.hypergrapher.flove.core.model.rituals.MyRating
 import com.hypergrapher.flove.core.model.rituals.TonightState
 import com.hypergrapher.flove.core.testing.FeatureEnv
@@ -10,12 +9,11 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import java.time.Instant
 import java.time.LocalDate
 
 @RunWith(RobolectricTestRunner::class)
@@ -39,39 +37,31 @@ class TonightViewModelTest {
         return env
     }
 
-    private fun vm(env: FeatureEnv) = TonightViewModel(env.rituals, env.profiles, env.couples)
+    private fun vm(env: FeatureEnv) = TonightViewModel(env.rituals, env.profiles)
 
-    // H4: yesterday's mood is not offered again, and Save must not send it as today's
+    // review 2026-12-19: Rate the day has no mood; Save sends the rating and the line only
     @Test
-    fun yesterdaysMoodIsNotPreselectedAndSaveSendsNoMood() =
+    fun saveSendsTheRatingAndTheLine() =
         runTest(main.dispatcher) {
-            val yesterdayEvening = Instant.parse("2026-12-15T20:00:00Z")
-            val env = env(TonightState(today, null, false, null, null, MoodEntry("tired", yesterdayEvening), null))
+            val env = env(TonightState(today, null, false, null, null))
             val vm = vm(env)
             backgroundScope.launch { vm.state.collect { } }
-            val ui = vm.state.first { it.state != null }
-            assertNull(ui.mood)
+            vm.state.first { it.state != null }
             vm.selectRating(4)
+            vm.setLine("Long walk")
             vm.state.first { it.rating == 4 }
             vm.save()
             vm.state.first { it.state?.myRating != null }
-            assertEquals(listOf(Triple(4, null, null)), env.ritualsSource.rated)
+            assertEquals(listOf(4 to "Long walk"), env.ritualsSource.rated)
+            assertTrue(env.ritualsSource.moods.isEmpty())
         }
 
     @Test
-    fun aMoodSetTodayIsPreselected() =
+    fun aSavedRatingShowsItsHeartsAndLine() =
         runTest(main.dispatcher) {
-            val thisMorning = Instant.parse("2026-12-16T08:00:00Z")
-            val env = env(TonightState(today, null, false, null, null, MoodEntry("calm", thisMorning), null))
+            val env = env(TonightState(today, MyRating(5, "Good day"), false, null, null))
             val ui = vm(env).state.first { it.state != null }
-            assertEquals("Calm", ui.mood?.name)
-        }
-
-    @Test
-    fun theMoodOfTodaysRatingIsShown() =
-        runTest(main.dispatcher) {
-            val env = env(TonightState(today, MyRating(5, null, "happy"), false, null, null, null, null))
-            val ui = vm(env).state.first { it.state != null }
-            assertEquals("Happy", ui.mood?.name)
+            assertEquals(5, ui.rating)
+            assertEquals("Good day", ui.line)
         }
 }

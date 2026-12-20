@@ -1,6 +1,6 @@
 # M09: Tonight's ritual, moods, appreciations, nudges
 
-**Goal:** the evening ritual (mood, day rating, one line) with the reveal rule, the partner's mood on Home, appreciations, and the one-tap "thinking of you" nudge.
+**Goal:** the evening ritual (day rating, one line) with the reveal rule, Share your feeling on Home (any time of day, expires after 12 hours or at day end; review 2026-12-19), appreciations, and the one-tap "thinking of you" nudge.
 
 **Depends on:** M08. **Branch:** `m09-tonight`.
 

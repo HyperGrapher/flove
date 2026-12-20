@@ -54,7 +54,7 @@ Details of tables, vault secrets and retry in `02-backend.md` §4.4.
 
 | Channel id | Name (EN) | Importance | Types |
 |---|---|---|---|
-| `partner` | From your partner | High | answers, moods, ratings, appreciations, memories, letters, games, check-ins, thread messages |
+| `partner` | From your partner | High | answers, feelings (and the question how you feel), ratings, appreciations, memories, letters, games, check-ins, thread messages |
 | `nudges` | Thinking of you | High, vibration pattern | `nudge_sent` |
 | `reminders` | Reminders | Default | `new_day`, ritual reminder, `event_reminder` |
 | `places` | Places | Default | `place_arrive`, `place_leave` |

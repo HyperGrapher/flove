@@ -3,9 +3,7 @@
   <string name="tonight_title">Heute Abend</string>
   <string name="tonight_eyebrow">Abendritual · 2 Minuten</string>
   <string name="tonight_headline">Wie war der Tag wirklich?</string>
-  <string name="tonight_intro">Drei kleine Schritte. Ihr seht eure Bewertungen, sobald ihr beide bewertet habt.</string>
-  <string name="tonight_step_mood">Wie fühlst du dich?</string>
-  <string name="tonight_step_mood_shared">Mit %1$s geteilt</string>
+  <string name="tonight_intro">Zwei kleine Schritte. Ihr seht eure Bewertungen, sobald ihr beide bewertet habt.</string>
   <string name="tonight_step_rate">Bewerte den Tag</string>
   <string name="tonight_step_line">Ein Satz zu heute</string>
   <string name="tonight_optional">Optional</string>
@@ -31,4 +29,9 @@
   <string name="appreciation_limit_body">Kostenlose Konten schicken fünf Anerkennungen am Tag. Mit Premium sind sie unbegrenzt.</string>
   <string name="appreciation_limit_premium">Premium ansehen</string>
   <string name="appreciation_limit_later">Nicht jetzt</string>
+  <string name="feeling_title">Wie fühlst du dich?</string>
+  <string name="feeling_hint">%1$s sieht es auf Home und bekommt eine Mitteilung. Nach 12 Stunden verschwindet es.</string>
+  <string name="feeling_sharing">Du teilst: %1$s · bis %2$s</string>
+  <string name="feeling_stop">Nicht mehr teilen</string>
+  <string name="feeling_error">Das hat nicht geklappt. Versuch es bitte noch einmal.</string>
 </resources>

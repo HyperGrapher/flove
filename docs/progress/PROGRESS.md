@@ -110,6 +110,13 @@ Fix commits on `m09-tonight` (decisions D-102 to D-104): H1 to H4, M1 to M7 and 
 - **Not verified in the sandbox:** `supabase test db` (no Docker); CI runs it.
 - **Moved:** the mood-note limit (server 280, design 140) waits for the note UI (L9).
 
+### Review M09 2026-12-19
+Share your feeling (`docs/reviews/review-M09-2026-12-19.md`, H1 to H3; decisions D-105 to D-108). Migration 20261228100000: `moods.cleared_at`, `feelings_state()`, `clear_mood()`, `ask_feeling()`, `mood` in the push arguments, `rate_day` without a mood, `tonight_state()` without moods, `share_feeling` and `ask_feeling` bot actions; pgTAP `062_feelings.test.sql`. App: feeling sheet, Home partner card, feed rows, push texts, `OpenTarget.Feeling`.
+
+- **Fixed:** H1 (feelings any time, no link to the rating), H2 (12 hours or day end), H3 (Ask how they are asks, it does not nudge).
+- **Not verified in the sandbox:** `supabase test db` (no Docker); CI runs it.
+- **Needs you for a feeling question** is computed when the feed list changes, so it ends at the next refresh after 12 hours.
+
 ### M09 notes
 - **Done:** backend (rituals, appreciations, nudges, reminder cron, dev bot actions), model and feed rules, data layer and day-rating cache, Tonight screen, partner rating panel with blur, appreciation composer and limit sheet, Home cards (partner mood, Tonight, Thinking of you, hero heart with toast and haptic), feed rows, push channel, notification settings with the ritual reminder, and screenshots.
 - **Decisions:** D-94 to D-101.

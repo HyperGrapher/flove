@@ -4,12 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.hypergrapher.flove.core.common.FloveError
 import com.hypergrapher.flove.core.common.Outcome
-import com.hypergrapher.flove.core.data.CoupleRepository
 import com.hypergrapher.flove.core.data.ProfileRepository
 import com.hypergrapher.flove.core.data.RitualsRepository
-import com.hypergrapher.flove.core.designsystem.Mood
-import com.hypergrapher.flove.core.model.feed.CoupleDay
-import com.hypergrapher.flove.core.model.rituals.MoodKeys
 import com.hypergrapher.flove.core.model.rituals.RitualLimits
 import com.hypergrapher.flove.core.model.rituals.TonightState
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -29,7 +25,6 @@ import javax.inject.Inject
 data class TonightUi(
     val partnerName: String = "",
     val state: TonightState? = null,
-    val mood: Mood? = null,
     val rating: Int? = null,
     val line: String = "",
     val saving: Boolean = false,
@@ -42,15 +37,11 @@ data class TonightUi(
 }
 
 private data class Draft(
-    val mood: Mood? = null,
     val rating: Int? = null,
     val line: String? = null,
     val saving: Boolean = false,
     val error: FloveError? = null,
 )
-
-/** The mood a stored key names; the keys are the server's (`miss_you`), the enum names are Kotlin's. */
-fun moodOfKey(key: String?): Mood? = key?.let { k -> Mood.entries.firstOrNull { MoodKeys.fromEnumName(it.name) == k } }
 
 @HiltViewModel
 class TonightViewModel
@@ -58,7 +49,6 @@ class TonightViewModel
     constructor(
         private val rituals: RitualsRepository,
         profiles: ProfileRepository,
-        couples: CoupleRepository,
     ) : ViewModel() {
         private val draft = MutableStateFlow(Draft())
         private val _saved = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
@@ -70,17 +60,12 @@ class TonightViewModel
             combine(
                 rituals.tonight,
                 profiles.observePartner(),
-                couples.observe(),
                 draft,
-            ) { tonight, partner, couple, d ->
+            ) { tonight, partner, d ->
                 val mine = tonight?.myRating
-                val c = couple?.couple
-                val todaysMood =
-                    c?.let { tonight?.moodOfToday(CoupleDay.zoneOf(it.timezone), it.dayStart) } ?: mine?.mood
                 TonightUi(
                     partnerName = partner?.displayName.orEmpty(),
                     state = tonight,
-                    mood = d.mood ?: moodOfKey(todaysMood),
                     rating = d.rating ?: mine?.rating,
                     line = d.line ?: mine?.line.orEmpty(),
                     saving = d.saving,
@@ -90,11 +75,6 @@ class TonightViewModel
 
         init {
             viewModelScope.launch { rituals.refreshUnlessFresh() }
-        }
-
-        fun selectMood(mood: Mood) {
-            if (state.value.locked) return
-            draft.update { it.copy(mood = mood) }
         }
 
         fun selectRating(rating: Int) {
@@ -123,7 +103,6 @@ class TonightViewModel
                     rituals.rate(
                         rating = rating,
                         line = ui.line.trim().ifEmpty { null },
-                        mood = ui.mood?.let { MoodKeys.fromEnumName(it.name) },
                     )
                 draft.update { it.copy(saving = false, error = (result as? Outcome.Failure)?.error) }
                 if (result is Outcome.Success) _saved.tryEmit(Unit)

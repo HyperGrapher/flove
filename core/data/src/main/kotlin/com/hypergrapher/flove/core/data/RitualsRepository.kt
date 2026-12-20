@@ -1,20 +1,26 @@
 package com.hypergrapher.flove.core.data
 
+import com.hypergrapher.flove.core.common.Clock
 import com.hypergrapher.flove.core.common.FloveError
 import com.hypergrapher.flove.core.common.Outcome
 import com.hypergrapher.flove.core.database.MyDayRatingEntity
 import com.hypergrapher.flove.core.database.RitualsDao
 import com.hypergrapher.flove.core.model.SessionState
+import com.hypergrapher.flove.core.model.millisUntil
+import com.hypergrapher.flove.core.model.rituals.FeelingsState
 import com.hypergrapher.flove.core.model.rituals.NudgeResult
 import com.hypergrapher.flove.core.model.rituals.TonightState
 import com.hypergrapher.flove.core.network.RitualsDataSource
 import com.hypergrapher.flove.core.network.runCatchingFlove
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import java.time.LocalDate
@@ -39,6 +45,30 @@ class RitualsRepository
 
         /** Tonight's state for the couple's today; null until the first refresh and after sign-out. */
         val tonight: StateFlow<TonightState?> = tonightState.asStateFlow()
+
+        private val feelingsState = MutableStateFlow<FeelingsState?>(null)
+
+        /** What each of us shares as the server last said; null until the first refresh. Expiry: [activeFeelings]. */
+        val feelings: StateFlow<FeelingsState?> = feelingsState.asStateFlow()
+
+        /**
+         * The feelings that are still active, as a flow that drops an expired feeling at its `expiresAt` without a
+         * refresh or a restart (12 hours after sharing, or when the couple day ends).
+         */
+        @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+        fun activeFeelings(clock: Clock): Flow<FeelingsState> =
+            feelingsState
+                .flatMapLatest { raw ->
+                    flow {
+                        val state = raw ?: FeelingsState()
+                        while (true) {
+                            val now = clock.now()
+                            emit(state.activeAt(now))
+                            val next = state.nextExpiry(now) ?: break
+                            delay(millisUntil(next, now) + EXPIRY_GRACE_MS)
+                        }
+                    }
+                }.distinctUntilChanged()
 
         private val nudges = MutableStateFlow(0)
 
@@ -70,6 +100,7 @@ class RitualsRepository
         suspend fun refresh(): Outcome<TonightState> {
             lastRefreshNanos = System.nanoTime()
             val userId = me() ?: return Outcome.Failure(FloveError.Unauthorized)
+            refreshFeelings()
             return when (val result = runCatchingFlove { source.tonight() }) {
                 is Outcome.Failure -> {
                     result
@@ -89,15 +120,14 @@ class RitualsRepository
         suspend fun rate(
             rating: Int,
             line: String?,
-            mood: String?,
         ): Outcome<TonightState> {
             val userId = me() ?: return Outcome.Failure(FloveError.Unauthorized)
-            val result = runCatchingFlove { source.rateDay(rating, line, mood) }
+            val result = runCatchingFlove { source.rateDay(rating, line) }
             if (result is Outcome.Success) {
                 tonightState.value = result.value
                 result.value.myRating?.let { mine ->
                     val day = result.value.day.toString()
-                    dao.upsert(listOf(MyDayRatingEntity(userId, day, mine.rating, mine.line, mine.mood)))
+                    dao.upsert(listOf(MyDayRatingEntity(userId, day, mine.rating, mine.line, null)))
                 }
             } else if ((result as? Outcome.Failure)?.error == FloveError.Conflict) {
                 // review M09 L2: the partner rated meanwhile and today's ratings are set; show the real state
@@ -106,15 +136,35 @@ class RitualsRepository
             return result
         }
 
-        /** A mood on its own. The partner sees it on Home through the `mood_set` event. */
-        suspend fun setMood(
-            mood: String,
-            note: String?,
-        ): Outcome<Unit> {
-            val result = runCatchingFlove { source.setMood(mood, note) }
-            if (result is Outcome.Success) refresh()
+        /** Fetches what each of us shares (`feelings_state`). */
+        suspend fun refreshFeelings(): Outcome<FeelingsState> {
+            me() ?: return Outcome.Failure(FloveError.Unauthorized)
+            val result = runCatchingFlove { source.feelings() }
+            if (result is Outcome.Success) feelingsState.value = result.value
             return result
         }
+
+        /** Shares a feeling, any time of day; a new one replaces the old. The partner gets a push. */
+        suspend fun shareFeeling(mood: String): Outcome<FeelingsState> {
+            val result = runCatchingFlove { source.setMood(mood, null) }
+            return if (result is Outcome.Success) {
+                refreshFeelings()
+            } else {
+                Outcome.Failure(
+                    (result as Outcome.Failure).error,
+                )
+            }
+        }
+
+        /** Stop sharing: the feeling ends at once, without a push. */
+        suspend fun stopSharing(): Outcome<FeelingsState> {
+            val result = runCatchingFlove { source.clearMood() }
+            if (result is Outcome.Success) feelingsState.value = result.value
+            return result
+        }
+
+        /** "Ask how they are": the partner gets a push; once an hour (`LIMIT_REACHED:ask_pace`). */
+        suspend fun askFeeling(): Outcome<Unit> = runCatchingFlove { source.askFeeling() }
 
         suspend fun sendAppreciation(body: String): Outcome<Unit> = runCatchingFlove { source.sendAppreciation(body) }
 
@@ -127,7 +177,7 @@ class RitualsRepository
             return result
         }
 
-        /** Called by the sync dispatcher for the partner's `mood_set`, `day_rated` and `ritual_completed` events. */
+        /** Called by the sync dispatcher for the partner's mood, feeling, rating and ritual events. */
         suspend fun onSync() {
             refresh()
         }
@@ -151,6 +201,7 @@ class RitualsRepository
         private fun me(): String? = (session.state.value as? SessionState.SignedIn)?.userId
 
         private fun clear() {
+            feelingsState.value = null
             tonightState.value = null
             nudges.value = 0
         }
@@ -159,6 +210,7 @@ class RitualsRepository
             /** Yesterday and today are the window "Needs you" covers. */
             const val RECENT_DAYS = 1L
             const val FRESH_NANOS = 5_000_000_000L
+            const val EXPIRY_GRACE_MS = 500L
         }
     }
 
@@ -177,6 +229,16 @@ abstract class RitualsSyncModule {
     @dagger.multibindings.IntoMap
     @dagger.multibindings.StringKey("mood_set")
     abstract fun moodSet(impl: RitualsSyncAction): SyncAction
+
+    @dagger.Binds
+    @dagger.multibindings.IntoMap
+    @dagger.multibindings.StringKey("mood_cleared")
+    abstract fun moodCleared(impl: RitualsSyncAction): SyncAction
+
+    @dagger.Binds
+    @dagger.multibindings.IntoMap
+    @dagger.multibindings.StringKey("feeling_asked")
+    abstract fun feelingAsked(impl: RitualsSyncAction): SyncAction
 
     @dagger.Binds
     @dagger.multibindings.IntoMap

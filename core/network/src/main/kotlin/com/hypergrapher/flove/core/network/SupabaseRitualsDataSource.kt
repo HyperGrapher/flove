@@ -1,6 +1,7 @@
 package com.hypergrapher.flove.core.network
 
-import com.hypergrapher.flove.core.model.rituals.MoodEntry
+import com.hypergrapher.flove.core.model.rituals.Feeling
+import com.hypergrapher.flove.core.model.rituals.FeelingsState
 import com.hypergrapher.flove.core.model.rituals.MyRating
 import com.hypergrapher.flove.core.model.rituals.NudgeResult
 import com.hypergrapher.flove.core.model.rituals.OwnDayRating
@@ -33,7 +34,6 @@ class SupabaseRitualsDataSource
         override suspend fun rateDay(
             rating: Int,
             line: String?,
-            mood: String?,
         ): TonightState =
             postgrest
                 .rpc(
@@ -41,7 +41,6 @@ class SupabaseRitualsDataSource
                     buildJsonObject {
                         put("p_rating", rating)
                         put("p_line", line?.let(::JsonPrimitive) ?: JsonNull)
-                        put("p_mood", mood?.let(::JsonPrimitive) ?: JsonNull)
                     },
                 ).decodeAs<TonightStateDto>()
                 .toModel()
@@ -57,6 +56,16 @@ class SupabaseRitualsDataSource
                     put("p_note", note?.let(::JsonPrimitive) ?: JsonNull)
                 },
             )
+        }
+
+        override suspend fun feelings(): FeelingsState =
+            postgrest.rpc("feelings_state").decodeAs<FeelingsStateDto>().toModel()
+
+        override suspend fun clearMood(): FeelingsState =
+            postgrest.rpc("clear_mood").decodeAs<FeelingsStateDto>().toModel()
+
+        override suspend fun askFeeling() {
+            postgrest.rpc("ask_feeling")
         }
 
         override suspend fun sendAppreciation(body: String) {
@@ -113,10 +122,21 @@ internal data class PartnerRatingDto(
 )
 
 @Serializable
-internal data class MoodEntryDto(
+internal data class FeelingDto(
     val mood: String,
     @SerialName("created_at") val createdAt: String,
-)
+    @SerialName("expires_at") val expiresAt: String,
+) {
+    fun toModel() = Feeling(mood = mood, createdAt = parseInstant(createdAt), expiresAt = parseInstant(expiresAt))
+}
+
+@Serializable
+internal data class FeelingsStateDto(
+    val mine: FeelingDto? = null,
+    val partner: FeelingDto? = null,
+) {
+    fun toModel() = FeelingsState(mine = mine?.toModel(), partner = partner?.toModel())
+}
 
 @Serializable
 internal data class TonightStateDto(
@@ -125,22 +145,16 @@ internal data class TonightStateDto(
     @SerialName("partner_rated") val partnerRated: Boolean = false,
     @SerialName("partner_rated_at") val partnerRatedAt: String? = null,
     @SerialName("partner_rating") val partnerRating: PartnerRatingDto? = null,
-    @SerialName("my_mood") val myMood: MoodEntryDto? = null,
-    @SerialName("partner_mood") val partnerMood: MoodEntryDto? = null,
 ) {
     fun toModel() =
         TonightState(
             day = LocalDate.parse(day),
-            myRating = myRating?.let { MyRating(it.rating, it.line, it.mood) },
+            myRating = myRating?.let { MyRating(it.rating, it.line) },
             partnerRated = partnerRated,
             partnerRatedAt = partnerRatedAt?.let(::parseInstant),
             partnerRating = partnerRating?.let { PartnerRating(it.rating, it.line) },
-            myMood = myMood?.toModel(),
-            partnerMood = partnerMood?.toModel(),
         )
 }
-
-internal fun MoodEntryDto.toModel() = MoodEntry(mood = mood, createdAt = parseInstant(createdAt))
 
 @Serializable
 internal data class IdOnlyDto(

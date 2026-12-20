@@ -2,6 +2,7 @@ package com.hypergrapher.flove.core.model.feed
 
 import com.hypergrapher.flove.core.model.ActivityType
 import com.hypergrapher.flove.core.model.FeedEvent
+import com.hypergrapher.flove.core.model.OpenLinks
 import com.hypergrapher.flove.core.model.OpenTarget
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -102,6 +103,35 @@ class FeedLogicTest {
         assertNull(items.getValue("a0").body)
         assertFalse(items.getValue("a0").hearted)
         assertEquals("miss_you", items.getValue("m1").mood)
+    }
+
+    // review 2026-12-19: a feeling question is Needs you until I share a feeling, and for 12 hours at most
+    @Test
+    fun aFeelingQuestionIsNeedsYouUntilIShareOrTwelveHoursPass() {
+        val asked = event("f1", FeedTypes.FEELING_ASKED)
+        val soon = noon.plusSeconds(3600)
+        val ctx = context().copy(now = soon)
+        assertTrue(FeedBuilder.items(listOf(asked), ctx).single().needsYou)
+        // I shared a feeling after the question
+        val shared =
+            event("f2", FeedTypes.MOOD_SET, actor = me, payload = """{"mood":"calm"}""", at = noon.plusSeconds(600))
+        assertFalse(FeedBuilder.items(listOf(shared, asked), ctx).first { it.event.id == "f1" }.needsYou)
+        // I shared one before the question: still open
+        val earlier =
+            event("f3", FeedTypes.MOOD_SET, actor = me, payload = """{"mood":"calm"}""", at = noon.minusSeconds(600))
+        assertTrue(FeedBuilder.items(listOf(asked, earlier), ctx).first { it.event.id == "f1" }.needsYou)
+        // 13 hours later it is no longer waiting
+        assertFalse(
+            FeedBuilder.items(listOf(asked), context().copy(now = noon.plusSeconds(13 * 3600))).single().needsYou,
+        )
+        // my own question never needs me
+        assertFalse(FeedBuilder.items(listOf(event("f4", FeedTypes.FEELING_ASKED, actor = me)), ctx).single().needsYou)
+    }
+
+    @Test
+    fun aFeelingQuestionOpensTheFeelingSheet() {
+        assertEquals(OpenTarget.Feeling, FeedTargets.of(event("f1", FeedTypes.FEELING_ASKED)))
+        assertEquals(OpenTarget.Feeling, OpenLinks.parse("flove://open/feeling"))
     }
 
     @Test

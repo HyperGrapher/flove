@@ -27,4 +27,17 @@ class PendingOpen
         fun consume() {
             pending.value = null
         }
+
+        private val feelingSheet = MutableStateFlow(false)
+
+        /** True while Home should open the feeling sheet (a "how are you feeling?" push or feed row was tapped). */
+        val feelingSheetRequested: StateFlow<Boolean> = feelingSheet.asStateFlow()
+
+        fun requestFeelingSheet() {
+            feelingSheet.value = true
+        }
+
+        fun consumeFeelingSheet() {
+            feelingSheet.value = false
+        }
     }

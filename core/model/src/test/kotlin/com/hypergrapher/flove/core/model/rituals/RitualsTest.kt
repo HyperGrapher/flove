@@ -10,7 +10,7 @@ import java.time.LocalDate
 
 class RitualsTest {
     private val day = LocalDate.of(2026, 12, 18)
-    private val mine = MyRating(rating = 3, line = "Quiet walk", mood = "tired")
+    private val mine = MyRating(rating = 3, line = "Quiet walk")
     private val theirs = PartnerRating(rating = 5, line = "Dinner was great")
 
     private fun state(
@@ -23,8 +23,6 @@ class RitualsTest {
         partnerRated = partnerRated,
         partnerRatedAt = if (partnerRated) Instant.parse("2026-12-18T20:41:00Z") else null,
         partnerRating = partnerRating,
-        myMood = null,
-        partnerMood = null,
     )
 
     @Test
@@ -68,5 +66,27 @@ class RitualsTest {
         assertEquals("cant_sleep", MoodKeys.fromEnumName("CantSleep"))
         assertEquals("need_boost", MoodKeys.fromEnumName("NeedBoost"))
         assertEquals(12, MoodKeys.all.size)
+    }
+
+    // review 2026-12-19: a feeling counts until the server's expiry (12 hours or the couple day's end)
+    private val shared = java.time.Instant.parse("2026-12-18T20:00:00Z")
+
+    @Test
+    fun aFeelingIsActiveUntilItExpires() {
+        val feeling = Feeling("tired", shared, shared.plusSeconds(7 * 3600))
+        val state = FeelingsState(partner = feeling)
+        assertEquals(feeling, state.activeAt(shared.plusSeconds(7 * 3600 - 1)).partner)
+        assertEquals(null, state.activeAt(shared.plusSeconds(7 * 3600)).partner)
+    }
+
+    @Test
+    fun theNextExpiryIsTheEarliestStillActive() {
+        val early = Feeling("calm", shared, shared.plusSeconds(3600))
+        val late = Feeling("tired", shared, shared.plusSeconds(12 * 3600))
+        val state = FeelingsState(mine = late, partner = early)
+        assertEquals(early.expiresAt, state.nextExpiry(shared))
+        assertEquals(late.expiresAt, state.nextExpiry(shared.plusSeconds(3601)))
+        assertEquals(null, state.nextExpiry(shared.plusSeconds(12 * 3600)))
+        assertEquals(null, FeelingsState().nextExpiry(shared))
     }
 }

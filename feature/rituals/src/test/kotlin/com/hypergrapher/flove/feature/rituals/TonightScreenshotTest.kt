@@ -1,7 +1,6 @@
 package com.hypergrapher.flove.feature.rituals
 
 import androidx.compose.ui.test.junit4.v2.createComposeRule
-import com.hypergrapher.flove.core.model.rituals.MoodEntry
 import com.hypergrapher.flove.core.model.rituals.MyRating
 import com.hypergrapher.flove.core.model.rituals.PartnerRating
 import com.hypergrapher.flove.core.model.rituals.TonightState
@@ -35,7 +34,6 @@ class TonightScreenshotTest {
         TonightContent(
             state = state,
             onBack = {},
-            onSelectMood = {},
             onSelectRating = {},
             onLine = {},
             onStarter = {},
@@ -48,7 +46,7 @@ class TonightScreenshotTest {
             "Tonight_Empty",
             FloveDevice.Modern,
             FloveLocale.En,
-            TonightUi(partnerName = "Deniz", state = TonightState(day, null, false, null, null, null, null)),
+            TonightUi(partnerName = "Deniz", state = TonightState(day, null, false, null, null)),
         )
 
     @Test fun waitingForPartner_small_de() =
@@ -61,14 +59,11 @@ class TonightScreenshotTest {
                 state =
                     TonightState(
                         day,
-                        MyRating(4, "Long walk and good talks", "calm"),
+                        MyRating(4, "Long walk and good talks"),
                         false,
                         null,
                         null,
-                        null,
-                        null,
                     ),
-                mood = null,
                 rating = 4,
                 line = "Long walk and good talks",
             ),
@@ -81,7 +76,7 @@ class TonightScreenshotTest {
             FloveLocale.En,
             TonightUi(
                 partnerName = "Deniz",
-                state = TonightState(day, null, true, ratedAt, null, null, MoodEntry("tired", ratedAt)),
+                state = TonightState(day, null, true, ratedAt, null),
             ),
         )
 
@@ -95,14 +90,11 @@ class TonightScreenshotTest {
                 state =
                     TonightState(
                         day = day,
-                        myRating = MyRating(4, "Long walk and good talks", "calm"),
+                        myRating = MyRating(4, "Long walk and good talks"),
                         partnerRated = true,
                         partnerRatedAt = ratedAt,
                         partnerRating = PartnerRating(3, "Tired, but happy"),
-                        myMood = MoodEntry("calm", ratedAt),
-                        partnerMood = MoodEntry("tired", ratedAt),
                     ),
-                mood = null,
                 rating = 4,
                 line = "Long walk and good talks",
             ),

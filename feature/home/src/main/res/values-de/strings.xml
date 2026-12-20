@@ -31,7 +31,7 @@
     <string name="notif_settings_type_thread_message">Nachrichten von deinem Partner</string>
     <string name="notif_settings_type_new_day">Neue tägliche Fragen</string>
     <string name="notif_settings_type_paired">Wenn ihr verbunden seid</string>
-    <string name="notif_settings_type_mood_set">Wenn dein Gegenüber eine Stimmung teilt</string>
+    <string name="notif_settings_type_mood_set">Wenn dein Gegenüber ein Gefühl teilt</string>
     <string name="notif_settings_type_day_rated">Wenn dein Gegenüber den Tag bewertet</string>
     <string name="notif_settings_type_appreciation_sent">Anerkennungen von deinem Gegenüber</string>
     <string name="notif_settings_type_nudge_sent">Ich denke an dich, von deinem Gegenüber</string>
@@ -44,8 +44,12 @@
     <string name="notif_settings_ritual">Ritual-Erinnerung</string>
     <string name="notif_settings_ritual_hint">Nur, wenn du den Tag noch nicht bewertet hast.</string>
     <string name="notif_settings_ritual_time">Erinnerungszeit</string>
-    <string name="home_mood_title">%1$s fühlt sich</string>
-    <string name="home_mood_none">Noch keine Stimmung</string>
+    <string name="home_feeling_none">%1$s hat noch kein Gefühl geteilt</string>
+    <string name="home_feeling_since">seit %1$s</string>
+    <string name="home_feeling_share">Meins teilen</string>
+    <string name="home_feeling_asked">%1$s bekommt deine Frage</string>
+    <string name="home_feeling_ask_too_soon">Du hast gerade erst gefragt</string>
+    <string name="home_feeling_ask_failed">Das hat nicht geklappt. Versuch es bitte noch einmal.</string>
     <string name="home_mood_ask">Frag, wie es geht</string>
     <string name="home_tonight_title">Abendritual</string>
     <string name="home_tonight_rate">Bewerte den Tag</string>
@@ -65,4 +69,6 @@
     <string name="home_nudge_limit">Die 20 für heute sind schon raus. Schön.</string>
     <string name="home_nudge_failed">Konnte nicht gesendet werden. Versuch es nochmal.</string>
     <string name="home_appreciation_sent">An %1$s geschickt</string>
+    <string name="notif_settings_type_feeling_asked">Wenn dein Gegenüber fragt, wie es dir geht</string>
+    <string name="home_feeling_shared">%1$s sieht, wie es dir geht</string>
 </resources>

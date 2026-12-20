@@ -84,10 +84,9 @@
   <string name="feed_filter_title">Filter the feed</string>
   <string name="feed_filter_activities">Activity type</string>
   <string name="feed_filter_show_results">Show results</string>
-  <string name="feed_mood_set">%1$s shared a mood</string>
-  <string name="feed_mood_set_mine">You shared a mood</string>
-  <string name="feed_mood_set_named">%1$s shared a mood: %2$s</string>
-  <string name="feed_mood_set_named_mine">You shared a mood: %1$s</string>
+  <string name="feed_mood_set">%1$s shared a feeling</string>
+  <string name="feed_mood_set_mine">You shared a feeling</string>
+  <string name="feed_mood_set_named_mine">You shared: %1$s</string>
   <string name="feed_day_rated">%1$s rated the day</string>
   <string name="feed_day_rated_mine">You rated the day</string>
   <string name="feed_ritual_completed">You both rated today</string>
@@ -97,4 +96,7 @@
   <string name="feed_appreciation_hearted_mine">You hearted an appreciation</string>
   <string name="feed_nudge_sent">%1$s is thinking of you</string>
   <string name="feed_nudge_sent_mine">You sent a nudge</string>
+  <string name="feed_feeling_asked">%1$s asked how you\'re feeling</string>
+  <string name="feed_feeling_asked_mine">You asked how %1$s is feeling</string>
+  <string name="feed_action_feeling">Share how you feel</string>
 </resources>

@@ -15,9 +15,11 @@ import com.hypergrapher.flove.core.model.AvatarLink
 import com.hypergrapher.flove.core.model.TodayCardState
 import com.hypergrapher.flove.core.model.feed.CoupleDay
 import com.hypergrapher.flove.core.model.millisUntil
+import com.hypergrapher.flove.core.model.rituals.FeelingsState
 import com.hypergrapher.flove.core.model.rituals.NudgeRefusal
 import com.hypergrapher.flove.core.model.rituals.TonightState
 import com.hypergrapher.flove.core.model.todayCardState
+import com.hypergrapher.flove.core.notifications.PendingOpen
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
@@ -61,7 +63,12 @@ data class HomeUiState(
     val tonight: TonightState? = null,
     /** Nudges I sent today (couple day), for the "Thinking of you" row. */
     val nudgesToday: Int = 0,
+    /** What each of us shares right now (expired feelings are already gone). */
+    val feelings: FeelingsState = FeelingsState(),
 )
+
+/** What "Ask how they are" came back as: asked, too soon after the last ask (once an hour), or failed. */
+enum class AskFeedback { Asked, TooSoon, Failed }
 
 /** What a nudge came back as, for the toast and the haptic (the server's `LIMIT_REACHED` kinds). */
 enum class NudgeFeedback { Sent, TooSoon, DailyLimit, Failed }
@@ -78,6 +85,7 @@ class HomeViewModel
         private val questions: QuestionsRepository,
         private val clock: Clock,
         private val rituals: RitualsRepository,
+        private val pendingOpen: PendingOpen,
     ) : ViewModel() {
         /** Avatar links change when a path changes; the signed URL is looked up (and cached) per path. */
         private fun avatars(path: kotlinx.coroutines.flow.Flow<String?>) =
@@ -109,7 +117,8 @@ class HomeViewModel
                 questions.observeToday(),
                 rituals.tonight,
                 rituals.nudgesToday,
-            ) { base, set, tonight, nudges ->
+                rituals.activeFeelings(clock),
+            ) { base, set, tonight, nudges, feelings ->
                 base.copy(
                     today =
                         set?.let {
@@ -124,6 +133,7 @@ class HomeViewModel
                         },
                     tonight = tonight,
                     nudgesToday = nudges,
+                    feelings = feelings,
                 )
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), HomeUiState())
 
@@ -132,7 +142,40 @@ class HomeViewModel
         /** One item per nudge attempt: the toast and the haptic react to it. */
         val nudgeFeedback: SharedFlow<NudgeFeedback> = feedback.asSharedFlow()
 
-        /** One tap: the partner's phone buzzes. Also "Ask how they are" on the partner's mood card. */
+        /** True when a tap on a push or a feed row asked Home to open the feeling sheet. */
+        val feelingSheetRequested: StateFlow<Boolean> = pendingOpen.feelingSheetRequested
+
+        fun consumeFeelingSheetRequest() = pendingOpen.consumeFeelingSheet()
+
+        private val askResult = MutableSharedFlow<AskFeedback>(extraBufferCapacity = 1)
+
+        /** One item per "Ask how they are": the toast reacts to it. */
+        val askFeedback: SharedFlow<AskFeedback> = askResult.asSharedFlow()
+
+        /** "Ask how they are": the partner is asked to share a feeling; once an hour. It is not the nudge. */
+        fun askFeeling() {
+            viewModelScope.launch {
+                askResult.emit(
+                    when (val result = rituals.askFeeling()) {
+                        is Outcome.Success -> {
+                            AskFeedback.Asked
+                        }
+
+                        is Outcome.Failure -> {
+                            if (result.error ==
+                                FloveError.LimitReached("ask_pace")
+                            ) {
+                                AskFeedback.TooSoon
+                            } else {
+                                AskFeedback.Failed
+                            }
+                        }
+                    },
+                )
+            }
+        }
+
+        /** One tap: the partner's phone buzzes ("is thinking of you"). */
         fun sendNudge() {
             viewModelScope.launch {
                 feedback.emit(
