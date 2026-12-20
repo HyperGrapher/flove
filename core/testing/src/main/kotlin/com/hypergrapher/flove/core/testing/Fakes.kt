@@ -529,9 +529,24 @@ class FakeDevPartnerDataSource : DevPartnerDataSource {
     ): DevActionResult {
         check("act:$action")
         if (!paired) throw FloveServerException("NOT_FOUND")
-        if (action != "ping") throw FloveServerException("INVALID:action")
-        return DevActionResult(action, "ok")
+        return when (action) {
+            "ping", "add_memory_photo", "react_memory" -> {
+                DevActionResult(action, "ok")
+            }
+
+            "add_memory" -> {
+                memoriesMade += 1
+                DevActionResult(action, "ok", memoryId = "bot-memory-$memoriesMade")
+            }
+
+            else -> {
+                throw FloveServerException("INVALID:action")
+            }
+        }
     }
+
+    /** How many memories the bot added through `add_memory`; each gets an id `bot-memory-N`. */
+    var memoriesMade = 0
 
     override suspend fun doEverything(): List<DevActionResult> {
         check("doEverything")

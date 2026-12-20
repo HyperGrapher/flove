@@ -40,7 +40,8 @@
   <string name="test_partner_action_send_feeling">Ein Gefühl senden</string>
   <string name="test_partner_action_send_nudge">Einen Anstupser senden</string>
   <string name="test_partner_action_send_appreciation">Eine Anerkennung senden</string>
-  <string name="test_partner_action_add_memory">Eine Erinnerung hinzufügen</string>
+  <string name="test_partner_action_add_memory">Eine Erinnerung hinzufügen (mit Foto)</string>
+  <string name="test_partner_action_react_memory">Seine Seite zu meinen Erinnerungen schreiben</string>
   <string name="test_partner_action_send_letter">Einen Brief senden</string>
   <string name="test_partner_action_respond_pending">Auf Wartendes antworten</string>
   <string name="devtools_title">Entwickler-Werkzeuge</string>

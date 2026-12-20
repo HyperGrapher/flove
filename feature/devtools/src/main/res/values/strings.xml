@@ -40,7 +40,8 @@
   <string name="test_partner_action_send_feeling">Send a feeling</string>
   <string name="test_partner_action_send_nudge">Send a nudge</string>
   <string name="test_partner_action_send_appreciation">Send an appreciation</string>
-  <string name="test_partner_action_add_memory">Add a memory</string>
+  <string name="test_partner_action_add_memory">Add a memory (with a photo)</string>
+  <string name="test_partner_action_react_memory">Write their side of my memories</string>
   <string name="test_partner_action_send_letter">Send a letter</string>
   <string name="test_partner_action_respond_pending">Respond to what is waiting</string>
   <string name="devtools_title">Developer tools</string>

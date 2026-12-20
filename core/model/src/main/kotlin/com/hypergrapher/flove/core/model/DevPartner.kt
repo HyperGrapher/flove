@@ -11,10 +11,14 @@ data class DevPartnerStatus(
     val real: Boolean = false,
 )
 
-/** What one bot action did: its name and a short result word from the server (`ok`, `nothing_pending`, ...). */
+/**
+ * What one bot action did: its name and a short result word from the server (`ok`, `nothing_pending`, ...).
+ * `add_memory` also returns the id of the memory it made, so the phone can upload the photo for it.
+ */
 data class DevActionResult(
     val action: String,
     val result: String,
+    val memoryId: String? = null,
 )
 
 /** The actions the Test partner screen offers. [ready] flips to true in the milestone that adds the server side. */
@@ -29,7 +33,8 @@ enum class DevPartnerActions(
     SendFeeling("send_feeling", "M09", true),
     SendNudge("send_nudge", "M09", true),
     SendAppreciation("send_appreciation", "M09", true),
-    AddMemory("add_memory", "M11", false),
+    AddMemory("add_memory", "M11", true),
+    ReactMemory("react_memory", "M11", true),
     SendLetter("send_letter", "M12", false),
     RespondPending("respond_pending", "M08", true),
 }

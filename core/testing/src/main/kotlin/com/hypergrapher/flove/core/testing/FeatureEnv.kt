@@ -69,7 +69,7 @@ class FeatureEnv(
     val celebration = PairingCelebration()
     val pairing = PairingRepository(session, couples, profiles, pairingSource, realtimeSource, preferences, celebration)
     val signedUrls = SignedUrls(storageSource, clock)
-    val devPartner = DevPartnerRepository(session, couples, profiles, devPartnerSource)
+    val devPartner = DevPartnerRepository(session, couples, profiles, devPartnerSource, storageSource)
     val premium = PremiumRepository(couples, premiumSource, devPartner, clock)
     val push = PushRepository(pushSource)
     val questions = QuestionsRepository(db.questionsDao(), questionsSource, session, preferences)

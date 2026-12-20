@@ -11,7 +11,7 @@ import kotlin.math.roundToInt
 
 /** Longest side of a stored memory photo (docs/design/01-architecture.md §7). */
 const val MEMORY_PHOTO_MAX_PX = 2048
-private const val MEMORY_WEBP_QUALITY = 80
+internal const val MEMORY_WEBP_QUALITY = 80
 
 /** A photo as it is uploaded: WebP bytes and their size. */
 class EncodedPhoto(

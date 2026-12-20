@@ -109,5 +109,7 @@ class SyncDispatcherTest {
             env.profiles,
             com.hypergrapher.flove.core.testing
                 .FakeDevPartnerDataSource(),
+            com.hypergrapher.flove.core.testing
+                .FakeStorageDataSource(),
         )
 }

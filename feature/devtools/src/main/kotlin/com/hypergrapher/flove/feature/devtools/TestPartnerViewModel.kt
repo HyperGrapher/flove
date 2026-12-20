@@ -7,6 +7,7 @@ import com.hypergrapher.flove.core.common.Outcome
 import com.hypergrapher.flove.core.data.DevPartnerRepository
 import com.hypergrapher.flove.core.data.PushRepository
 import com.hypergrapher.flove.core.data.SessionRepository
+import com.hypergrapher.flove.core.model.DevPartnerActions
 import com.hypergrapher.flove.core.model.DevPartnerStatus
 import com.hypergrapher.flove.core.model.SessionState
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -95,7 +96,12 @@ class TestPartnerViewModel
             run { repository.remove().toMessage { TestPartnerMessage.Removed } }
         }
 
-        fun act(action: String) = run { repository.act(action).toMessage { TestPartnerMessage.Acted(it.action, it.result) } }
+        /** Runs one bot action. Adding a memory also uploads its sample photo, which only the phone can do. */
+        fun act(action: String) =
+            run {
+                val result = if (action == DevPartnerActions.AddMemory.id) repository.addMemory() else repository.act(action)
+                result.toMessage { TestPartnerMessage.Acted(it.action, it.result) }
+            }
 
         fun doEverything() = run { repository.doEverything().toMessage { TestPartnerMessage.Everything(it.size) } }
 

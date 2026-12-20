@@ -564,7 +564,7 @@ class SupabaseDevPartnerDataSource
                     put("args", Json.parseToJsonElement(args))
                 }
             val dto = postgrest.rpc("dev_partner_act", body).decodeAs<DevActionDto>()
-            return DevActionResult(dto.action, dto.result)
+            return DevActionResult(dto.action, dto.result, dto.memoryId)
         }
 
         override suspend fun doEverything(): List<DevActionResult> =
