@@ -17,7 +17,7 @@ Status values: `not started`, `in progress`, `in review` (PR ready, waiting for 
 | M07 | Push notifications | in review | [#12](https://github.com/HyperGrapher/flove/pull/12) | Branch `m07-push`. Backend (outbox, `send-push`, cron, pgTAP and Deno tests), data layer, `core:notifications` (FCM service, token registrar, channels, deep links), Home pre-prompt, notification settings, DevTools push rows. Decisions D-77 to D-79. Sandbox Maven Central mirror: see D-79 and the note under M07. |
 | M08 | Partner feed | in review | [#15](https://github.com/HyperGrapher/flove/pull/15) | Branch `m08-feed`. Feed screen with chips, Needs-you rules, filter sheet with saved filters, date pill, New activity pill, tab badge, row navigation, read marks (Room + `mark_feed_read` RPCs), Test partner `respond_pending`. Decisions D-83 to D-85. Paging with RemoteMediator and server read sync are in the follow-up PR (D-85). |
 | M09 | Tonight ritual, appreciations, nudges | in review | | PR #17 (final push: dev APK for phone test) |
-| M10 | Streak and Us tab | in review | | PR #20 (draft; final push pending: dev APK for phone test) |
+| M10 | Streak and Us tab | in review | [#20](https://github.com/HyperGrapher/flove/pull/20) | Branch `m10-streak-us`. Shared streak with weekly freezes and milestones (migration `20261229100000_streak_us.sql`, 15-minute close job, `streak_state()`, `couple_stats()`), Us tab with streak card, week strip and space tiles, Jar of appreciations, Home streak pill and heart burst, feed rows and the `streak_milestone` push. Decisions D-109 to D-120. pgTAP runs in CI (Docker isn't available locally, D-120). |
 | M11 | Memories | not started | | |
 | M12 | Open When letters | not started | | |
 | M13 | Shared calendar | not started | | |
