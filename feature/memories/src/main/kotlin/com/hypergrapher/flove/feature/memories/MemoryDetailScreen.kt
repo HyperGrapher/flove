@@ -54,6 +54,7 @@ import com.hypergrapher.flove.core.common.Outcome
 import com.hypergrapher.flove.core.designsystem.Avatar
 import com.hypergrapher.flove.core.designsystem.AvatarSize
 import com.hypergrapher.flove.core.designsystem.AvatarTone
+import com.hypergrapher.flove.core.designsystem.CardEdge
 import com.hypergrapher.flove.core.designsystem.FloveBottomSheet
 import com.hypergrapher.flove.core.designsystem.FloveBrushes
 import com.hypergrapher.flove.core.designsystem.FloveButton
@@ -89,6 +90,7 @@ internal enum class DetailSheet { Menu, Delete, Side }
 internal const val SIDE_MAX = 2000
 
 /** The memory detail (M11, mockup `12-memory.html`): the cover with its photos, the title, and both sides. */
+@Suppress("LongMethod") // one route wires the state, the effects and the sheets; the sheets are in MemoryDetailSheets
 @Composable
 fun MemoryDetailRoute(
     memoryId: String,
@@ -152,109 +154,133 @@ fun MemoryDetailRoute(
 
     val memory = state.memory
     if (memory != null) {
-        when (sheet) {
-            DetailSheet.Menu -> {
-                FloveBottomSheet(onDismiss = { sheet = null }) {
-                    ListGroup {
-                        ListRow(
-                            title = stringResource(R.string.memory_edit),
-                            icon = FloveIcons.PenLine,
-                            onClick = {
-                                sheet = null
-                                onEdit()
-                            },
-                        )
-                        ListRow(
-                            title = stringResource(R.string.memory_delete),
-                            icon = FloveIcons.Trash2,
-                            danger = true,
-                            divider = false,
-                            onClick = { sheet = DetailSheet.Delete },
-                        )
+        MemoryDetailSheets(
+            sheet = sheet,
+            busy = busy,
+            sideDraft = sideDraft,
+            onSideDraft = { sideDraft = it.take(SIDE_MAX) },
+            onDismiss = { sheet = null },
+            onOpenDelete = { sheet = DetailSheet.Delete },
+            onEdit = {
+                sheet = null
+                onEdit()
+            },
+            onDelete = {
+                busy = true
+                scope.launch {
+                    val result = viewModel.delete(memory.id)
+                    busy = false
+                    // On success the memory leaves the list and this screen closes (state.gone).
+                    if (result is Outcome.Failure) {
+                        sheet = null
+                        toast.show(deleteFailed)
                     }
                 }
-            }
+            },
+            onSaveSide = {
+                busy = true
+                scope.launch {
+                    val result = viewModel.saveSide(memory.id, sideDraft.trim())
+                    busy = false
+                    if (result is Outcome.Success) {
+                        sheet = null
+                    } else {
+                        toast.show(saveFailed)
+                    }
+                }
+            },
+        )
+    }
+}
 
-            DetailSheet.Delete -> {
-                FloveBottomSheet(onDismiss = { if (!busy) sheet = null }) {
-                    Text(
-                        stringResource(R.string.memory_delete_title),
-                        style = FloveTheme.type.heading,
-                        color = FloveTheme.colors.text,
+/** The memory detail's sheets: the menu, the delete confirmation and the editor for my side. */
+@Composable
+private fun MemoryDetailSheets(
+    sheet: DetailSheet?,
+    busy: Boolean,
+    sideDraft: String,
+    onSideDraft: (String) -> Unit,
+    onDismiss: () -> Unit,
+    onOpenDelete: () -> Unit,
+    onEdit: () -> Unit,
+    onDelete: () -> Unit,
+    onSaveSide: () -> Unit,
+) {
+    when (sheet) {
+        DetailSheet.Menu -> {
+            FloveBottomSheet(onDismiss = onDismiss) {
+                ListGroup {
+                    ListRow(
+                        title = stringResource(R.string.memory_edit),
+                        icon = FloveIcons.PenLine,
+                        onClick = onEdit,
                     )
-                    Text(
-                        stringResource(R.string.memory_delete_body),
-                        style = FloveTheme.type.body,
-                        color = FloveTheme.colors.text2,
-                        modifier = Modifier.padding(top = FloveTheme.spacing.s2),
-                    )
-                    FloveButton(
-                        text = stringResource(R.string.memory_delete),
-                        onClick = {
-                            busy = true
-                            scope.launch {
-                                val result = viewModel.delete(memory.id)
-                                busy = false
-                                // On success the memory leaves the list and this screen closes (state.gone).
-                                if (result is Outcome.Failure) {
-                                    sheet = null
-                                    toast.show(deleteFailed)
-                                }
-                            }
-                        },
-                        variant = FloveButtonVariant.Danger,
-                        loading = busy,
-                        modifier = Modifier.fillMaxWidth().padding(top = FloveTheme.spacing.s5),
-                    )
-                    FloveButton(
-                        text = stringResource(DesignR.string.action_cancel),
-                        onClick = { sheet = null },
-                        variant = FloveButtonVariant.Ghost,
-                        modifier = Modifier.fillMaxWidth().padding(top = FloveTheme.spacing.s2),
+                    ListRow(
+                        title = stringResource(R.string.memory_delete),
+                        icon = FloveIcons.Trash2,
+                        danger = true,
+                        divider = false,
+                        onClick = onOpenDelete,
                     )
                 }
-            }
-
-            DetailSheet.Side -> {
-                FloveBottomSheet(onDismiss = { sheet = null }) {
-                    Text(
-                        stringResource(R.string.memory_side_mine),
-                        style = FloveTheme.type.heading,
-                        color = FloveTheme.colors.text,
-                    )
-                    FloveTextArea(
-                        value = sideDraft,
-                        onValueChange = { sideDraft = it.take(SIDE_MAX) },
-                        label = stringResource(R.string.memory_side_mine),
-                        placeholder = stringResource(R.string.memory_side_hint),
-                        maxLength = SIDE_MAX,
-                        modifier = Modifier.fillMaxWidth().padding(top = FloveTheme.spacing.s4),
-                    )
-                    FloveButton(
-                        text = stringResource(R.string.memory_side_save),
-                        onClick = {
-                            busy = true
-                            scope.launch {
-                                val result = viewModel.saveSide(memory.id, sideDraft.trim())
-                                busy = false
-                                if (result is Outcome.Success) {
-                                    sheet = null
-                                } else {
-                                    toast.show(saveFailed)
-                                }
-                            }
-                        },
-                        enabled = sideDraft.isNotBlank(),
-                        loading = busy,
-                        modifier = Modifier.fillMaxWidth().padding(top = FloveTheme.spacing.s4),
-                    )
-                }
-            }
-
-            null -> {
-                Unit
             }
         }
+
+        DetailSheet.Delete -> {
+            FloveBottomSheet(onDismiss = { if (!busy) onDismiss() }) {
+                Text(
+                    stringResource(R.string.memory_delete_title),
+                    style = FloveTheme.type.heading,
+                    color = FloveTheme.colors.text,
+                )
+                Text(
+                    stringResource(R.string.memory_delete_body),
+                    style = FloveTheme.type.body,
+                    color = FloveTheme.colors.text2,
+                    modifier = Modifier.padding(top = FloveTheme.spacing.s2),
+                )
+                FloveButton(
+                    text = stringResource(R.string.memory_delete),
+                    onClick = onDelete,
+                    variant = FloveButtonVariant.Danger,
+                    loading = busy,
+                    modifier = Modifier.fillMaxWidth().padding(top = FloveTheme.spacing.s5),
+                )
+                FloveButton(
+                    text = stringResource(DesignR.string.action_cancel),
+                    onClick = onDismiss,
+                    variant = FloveButtonVariant.Ghost,
+                    modifier = Modifier.fillMaxWidth().padding(top = FloveTheme.spacing.s2),
+                )
+            }
+        }
+
+        DetailSheet.Side -> {
+            FloveBottomSheet(onDismiss = onDismiss) {
+                Text(
+                    stringResource(R.string.memory_side_mine),
+                    style = FloveTheme.type.heading,
+                    color = FloveTheme.colors.text,
+                )
+                FloveTextArea(
+                    value = sideDraft,
+                    onValueChange = onSideDraft,
+                    label = stringResource(R.string.memory_side_mine),
+                    placeholder = stringResource(R.string.memory_side_hint),
+                    maxLength = SIDE_MAX,
+                    modifier = Modifier.fillMaxWidth().padding(top = FloveTheme.spacing.s4),
+                )
+                FloveButton(
+                    text = stringResource(R.string.memory_side_save),
+                    onClick = onSaveSide,
+                    enabled = sideDraft.isNotBlank(),
+                    loading = busy,
+                    modifier = Modifier.fillMaxWidth().padding(top = FloveTheme.spacing.s4),
+                )
+            }
+        }
+
+        null -> {}
     }
 }
 
@@ -373,7 +399,6 @@ private fun DetailBody(
                 actionIcon = FloveIcons.PenLine,
                 onAction = onWriteSide,
                 modifier = Modifier.padding(top = spacing.s3),
-                initial = state.myName.take(1),
             )
         }
         FloveCard(
@@ -467,9 +492,9 @@ private fun EdgedContent(
     edge: Color,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Row(Modifier.height(IntrinsicSize.Min)) {
-        Box(Modifier.width(EDGE_WIDTH).fillMaxHeight().background(edge))
-        Column(Modifier.weight(1f).padding(FloveTheme.spacing.s4), content = content)
+    Box(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
+        Column(Modifier.fillMaxWidth().padding(FloveTheme.spacing.s4), content = content)
+        CardEdge(SolidColor(edge))
     }
 }
 
@@ -482,7 +507,6 @@ private fun WaitingCard(
     actionIcon: androidx.compose.ui.graphics.vector.ImageVector,
     onAction: () -> Unit,
     modifier: Modifier = Modifier,
-    initial: String? = null,
 ) {
     val c = FloveTheme.colors
     val spacing = FloveTheme.spacing
@@ -580,7 +604,6 @@ private fun TopActions(
     }
 }
 
-private fun MemorySide.updatedDay(): LocalDate = LocalDate.ofInstant(updatedAt, ZoneId.systemDefault())
+private fun MemorySide.updatedDay(): LocalDate = updatedAt.atZone(ZoneId.systemDefault()).toLocalDate()
 
 private const val MAX_THUMBS = 3
-private val EDGE_WIDTH = 3.dp

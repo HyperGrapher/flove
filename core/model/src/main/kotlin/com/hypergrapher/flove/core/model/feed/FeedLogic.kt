@@ -101,7 +101,10 @@ data class FeedContext(
     val now: Instant = Instant.EPOCH,
     /** When I last shared a feeling (my newest `mood_set`); a question asked before that is answered. */
     val myLastFeelingAt: Instant? = null,
-    /** The memories the phone has (its cached list). A memory row for a memory not in here is hidden: it was deleted. */
+    /**
+     * The memories the phone has (its cached list). A memory row for a memory not in here is hidden:
+     * it was deleted.
+     */
     val memoryIds: Set<String> = emptySet(),
     /** The memories I have written my side of; a partner's new memory is Needs you until I have. */
     val myMemorySideIds: Set<String> = emptySet(),
@@ -320,6 +323,12 @@ object NeedsYouRules {
         }.getOrNull()
 }
 
+/** A memory event for a memory the phone no longer has (deleted by its creator): it is not shown. */
+private fun isDeletedMemory(
+    event: FeedEvent,
+    context: FeedContext,
+): Boolean = event.type in FeedTypes.MEMORY_EVENTS && event.subjectId !in context.memoryIds
+
 /** Turns the raw events into the feed's state: unread, Needs you, rows grouped by couple day. */
 object FeedBuilder {
     /** Consecutive thread messages on one subject, at most this far apart, collapse into one row (05-feed.md §4). */
@@ -355,12 +364,6 @@ object FeedBuilder {
                 )
             }
     }
-
-    /** A memory event for a memory the phone no longer has (deleted by its creator): it is not shown. */
-    private fun isDeletedMemory(
-        event: FeedEvent,
-        context: FeedContext,
-    ): Boolean = event.type in FeedTypes.MEMORY_EVENTS && event.subjectId !in context.memoryIds
 
     /** Newest first in, newest first out. Thread messages collapse only within one day. */
     fun rows(items: List<FeedItem>): List<FeedRow> {

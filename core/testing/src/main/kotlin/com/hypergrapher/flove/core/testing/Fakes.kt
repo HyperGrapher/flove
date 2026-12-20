@@ -313,7 +313,7 @@ class FakeMemoriesDataSource(
             Memory(
                 id = id,
                 title = title,
-                happenedOn = happenedOn ?: LocalDate.of(2026, 12, 20),
+                happenedOn = happenedOn ?: FAKE_TODAY,
                 placeName = placeName,
                 createdBy = me,
                 coverPhotoId = null,
@@ -921,3 +921,6 @@ class FakeRitualsDataSource(
 }
 
 private const val TWELVE_HOURS_SECONDS = 12L * 3600
+
+/** The fakes' "today": the date the memory fixtures are built around. */
+private val FAKE_TODAY: LocalDate = LocalDate.of(2026, 12, 20)

@@ -128,7 +128,10 @@ interface StorageDataSource {
     /** A signed URL valid for about an hour. */
     suspend fun signedAvatarUrl(path: String): String
 
-    /** Uploads a memory photo to the private `couple-media` bucket at [path] (`{couple}/memories/{memory}/{id}.webp`). */
+    /**
+     * Uploads a memory photo to the private `couple-media` bucket at [path]
+     * (`{couple}/memories/{memory}/{id}.webp`).
+     */
     suspend fun uploadMemoryPhoto(
         path: String,
         bytes: ByteArray,
@@ -141,7 +144,9 @@ interface StorageDataSource {
     suspend fun signedMemoryPhotoUrl(path: String): String
 }
 
-/** Memories: the couple's shared moments (docs/design/02-backend.md 4.7). Every write is a function; reads are the list. */
+/**
+ * Memories: the couple's shared moments (docs/design/02-backend.md 4.7). Writes are functions; reads are the list.
+ */
 interface MemoriesDataSource {
     /** Every memory of my couple, newest first, with its photos and sides. */
     suspend fun list(): List<Memory>

@@ -17,6 +17,12 @@ inline fun <T, R> Outcome<T>.map(transform: (T) -> R): Outcome<R> =
         is Outcome.Failure -> this
     }
 
+inline fun <T, R> Outcome<T>.flatMap(transform: (T) -> Outcome<R>): Outcome<R> =
+    when (this) {
+        is Outcome.Success -> transform(value)
+        is Outcome.Failure -> this
+    }
+
 fun <T> Outcome<T>.getOrNull(): T? = (this as? Outcome.Success)?.value
 
 /** Every error the user can see. Each one gets a string in English and German when it is first shown. */

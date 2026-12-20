@@ -64,7 +64,8 @@ internal object MemoryFixtures {
             sides =
                 listOf(
                     "me" to
-                        "The lights over the water and how cold the bread was. You laughed at my face when the waiter brought the wine.",
+                        "The lights over the water and how cold the bread was. " +
+                        "You laughed at my face when the waiter brought the wine.",
                     "partner" to "The moment the boat stopped and you jumped in before anyone else.",
                 ),
         )

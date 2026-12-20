@@ -5,6 +5,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.hypergrapher.flove.core.common.FloveError
 import com.hypergrapher.flove.core.common.Outcome
+import com.hypergrapher.flove.core.common.flatMap
+import com.hypergrapher.flove.core.common.map
 import com.hypergrapher.flove.core.data.MemoriesRepository
 import com.hypergrapher.flove.core.data.MemoryUploads
 import com.hypergrapher.flove.core.data.PremiumRepository
@@ -160,37 +162,32 @@ class MemoryEditorViewModel
                 form.update { it.copy(titleMissing = true) }
                 return Outcome.Failure(FloveError.Validation(field = "title"))
             }
-            val place = f.place.trim().ifEmpty { null }
-            val side = f.side.trim()
             form.update { it.copy(saving = true) }
             try {
-                val id: String =
-                    when (val memoryId = f.memoryId) {
-                        null -> {
-                            when (val created = memories.create(title, f.date, place, side.ifEmpty { null })) {
-                                is Outcome.Success -> created.value
-                                is Outcome.Failure -> return created
-                            }
-                        }
-
-                        else -> {
-                            when (val updated = memories.update(memoryId, title, f.date, place)) {
-                                is Outcome.Failure -> return updated
-                                is Outcome.Success -> Unit
-                            }
-                            if (side.isNotEmpty() && side != sideBefore) {
-                                when (val written = memories.setSide(memoryId, side)) {
-                                    is Outcome.Failure -> return written
-                                    is Outcome.Success -> Unit
-                                }
-                            }
-                            memoryId
-                        }
-                    }
-                if (f.picked.isNotEmpty()) uploads.stageAndEnqueue(id, f.picked)
-                return Outcome.Success(Unit)
+                val written = writeMemory(f, title)
+                if (written is Outcome.Success && f.picked.isNotEmpty()) {
+                    uploads.stageAndEnqueue(written.value, f.picked)
+                }
+                return written.map { Unit }
             } finally {
                 form.update { it.copy(saving = false) }
+            }
+        }
+
+        /** Creates the memory, or updates it and writes my side when it changed. Returns the memory's id. */
+        private suspend fun writeMemory(
+            f: MemoryEditorState,
+            title: String,
+        ): Outcome<String> {
+            val place = f.place.trim().ifEmpty { null }
+            val side = f.side.trim()
+            val memoryId = f.memoryId ?: return memories.create(title, f.date, place, side.ifEmpty { null })
+            return memories.update(memoryId, title, f.date, place).flatMap {
+                if (side.isEmpty() || side == sideBefore) {
+                    Outcome.Success(memoryId)
+                } else {
+                    memories.setSide(memoryId, side).map { memoryId }
+                }
             }
         }
 

@@ -31,7 +31,9 @@ import java.time.LocalDate
 import javax.inject.Inject
 import javax.inject.Singleton
 
-/** What the feed needs to know about memories: each title, which memories exist, and which of them I wrote a side of. */
+/**
+ * What the feed needs to know: each memory's title, which memories exist, and which I wrote a side of.
+ */
 data class MemoriesFeedInfo(
     val titles: Map<String, String>,
     val ids: Set<String>,
@@ -39,8 +41,9 @@ data class MemoriesFeedInfo(
 )
 
 /**
- * The couple's memories (docs/design/02-backend.md 4.7). Room holds the list the screens show; a refresh replaces it with
- * `list_memories`. Writes go to the functions and then refresh, so the screens show the server's answer.
+ * The couple's memories (docs/design/02-backend.md 4.7). Room holds the list the screens show; a refresh
+ * replaces it with `list_memories`. Writes go to the functions and then refresh, so the screens show the
+ * server's answer.
  */
 @Singleton
 class MemoriesRepository
@@ -73,7 +76,10 @@ class MemoriesRepository
 
         private val loadedState = MutableStateFlow(false)
 
-        /** True once the list was fetched (or is known from Room): before that the screens show a placeholder, not "empty". */
+        /**
+         * True once the list was fetched (or is known from Room). Before that the screens show a placeholder,
+         * not "empty".
+         */
         val loaded: StateFlow<Boolean> = loadedState.asStateFlow()
 
         private var lastRefreshNanos = 0L

@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -16,6 +17,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -58,8 +60,12 @@ import com.hypergrapher.flove.core.model.memories.Memory
 import com.hypergrapher.flove.core.model.memories.MemoryGrouping
 import com.hypergrapher.flove.core.model.memories.MemoryMonth
 import com.hypergrapher.flove.core.model.nav.MemoriesKey
+import java.util.Locale
 
-/** The Memories tab (M11, mockup `11-memories.html`): "On this day", the memories as a timeline or a grid, and the add button. */
+/**
+ * The Memories tab (M11, mockup `11-memories.html`): "On this day", the memories as a timeline or a grid,
+ * and the add button.
+ */
 @Composable
 fun MemoriesRoute(
     onOpenMemory: (String) -> Unit,
@@ -134,66 +140,83 @@ fun MemoriesContent(
                         )
                     }
                 }
-                if (memories == null) {
-                    items(count = 3, key = { "loading-$it" }) {
-                        SkeletonBox(
-                            Modifier
-                                .padding(horizontal = spacing.screen, vertical = spacing.s2)
-                                .fillMaxWidth()
-                                .height(FloveTheme.sizes.memoryPhoto),
-                            shape = RoundedCornerShape(FloveTheme.radii.xl),
-                        )
-                    }
-                } else if (memories.isEmpty()) {
-                    item(key = "empty") {
-                        EmptyState(
-                            title = stringResource(R.string.memories_empty_title),
-                            body = stringResource(R.string.memories_empty_body),
-                            modifier = Modifier.padding(horizontal = spacing.screen, vertical = spacing.s8),
-                            image = { ImagePlaceholder(Modifier.size(FloveTheme.sizes.art)) },
-                            action = {
-                                FloveButton(
-                                    text = stringResource(R.string.memories_add),
-                                    onClick = onAddMemory,
-                                    variant = FloveButtonVariant.Primary,
-                                    leadingIcon = FloveIcons.ImagePlus,
-                                )
-                            },
-                        )
-                    }
-                } else {
-                    months.forEach { month ->
-                        stickyHeader(key = "month-${month.year}-${month.month}") {
-                            MonthHeader(MemoryFormat.monthHeading(month.year, month.month, locale))
-                        }
-                        items(month.memories, key = { it.id }) { memory ->
-                            if (state.view == MemoriesView.Timeline) {
-                                MemoryRow(memory, state, onOpen = onOpenMemory)
-                            } else {
-                                MemoryGridBlock(memory, state, onOpen = onOpenMemory)
-                            }
-                        }
+                memoryList(state, memories, months, locale, onOpenMemory)
+            }
+        }
+        if (memories != null) AddMemoryButton(onAddMemory)
+    }
+}
+
+/** The list's body: placeholders while it loads, the empty state, or the months with their memories. */
+private fun LazyListScope.memoryList(
+    state: MemoriesUiState,
+    memories: List<Memory>?,
+    months: List<MemoryMonth>,
+    locale: Locale,
+    onOpenMemory: (String) -> Unit,
+) {
+    when {
+        memories == null -> {
+            items(count = 3, key = { "loading-$it" }) {
+                SkeletonBox(
+                    Modifier
+                        .padding(horizontal = FloveTheme.spacing.screen, vertical = FloveTheme.spacing.s2)
+                        .fillMaxWidth()
+                        .height(FloveTheme.sizes.memoryPhoto),
+                    shape = RoundedCornerShape(FloveTheme.radii.xl),
+                )
+            }
+        }
+
+        memories.isEmpty() -> {
+            item(key = "empty") {
+                EmptyState(
+                    title = stringResource(R.string.memories_empty_title),
+                    body = stringResource(R.string.memories_empty_body),
+                    modifier =
+                        Modifier.padding(
+                            horizontal = FloveTheme.spacing.screen,
+                            vertical = FloveTheme.spacing.s8,
+                        ),
+                    image = { ImagePlaceholder(Modifier.size(FloveTheme.sizes.art)) },
+                )
+            }
+        }
+
+        else -> {
+            months.forEach { month ->
+                stickyHeader(key = "month-${month.year}-${month.month}") {
+                    MonthHeader(MemoryFormat.monthHeading(month.year, month.month, locale))
+                }
+                items(month.memories, key = { it.id }) { memory ->
+                    if (state.view == MemoriesView.Timeline) {
+                        MemoryRow(memory, state, onOpen = onOpenMemory)
+                    } else {
+                        MemoryGridBlock(memory, state, onOpen = onOpenMemory)
                     }
                 }
             }
         }
-        if (memories != null) {
-            BigLoveButton(
-                contentDescription = stringResource(R.string.memories_add),
-                onClick = onAddMemory,
-                modifier =
-                    Modifier
-                        .align(Alignment.BottomEnd)
-                        .padding(
-                            end = spacing.screen,
-                            bottom = FloveTabBarDefaults.Height + FloveTabBarDefaults.BottomOffset + spacing.s4,
-                        ),
-                pulse = false,
-                icon = FloveIcons.Plus,
-                shape = RoundedCornerShape(FloveTheme.radii.xl),
-            )
-        }
     }
+}
+
+/** The Memories tab's add button: the big love button in a rounded square, above the tab bar. */
+@Composable
+private fun BoxScope.AddMemoryButton(onClick: () -> Unit) {
+    BigLoveButton(
+        contentDescription = stringResource(R.string.memories_add),
+        onClick = onClick,
+        modifier =
+            Modifier
+                .align(Alignment.BottomEnd)
+                .padding(
+                    end = FloveTheme.spacing.screen,
+                    bottom = FloveTabBarDefaults.Height + FloveTabBarDefaults.BottomOffset + FloveTheme.spacing.s4,
+                ),
+        pulse = false,
+        icon = FloveIcons.Plus,
+        shape = RoundedCornerShape(FloveTheme.radii.xl),
+    )
 }
 
 /** A month heading that stays on top while its memories scroll (mockup `.month`). */

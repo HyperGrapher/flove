@@ -9,6 +9,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -293,7 +294,6 @@ private fun PhotoGrid(
     onRemovePicked: (Uri) -> Unit,
     onOpenPremium: () -> Unit,
 ) {
-    val c = FloveTheme.colors
     val gap = FloveTheme.spacing.s1
     val tiles =
         buildList {
@@ -309,80 +309,100 @@ private fun PhotoGrid(
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(gap)) {
                 row.forEach { tile ->
                     Box(Modifier.weight(1f).aspectRatio(1f)) {
-                        when (tile) {
-                            is EditorTile.Saved -> {
-                                PhotoImage(
-                                    model = state.urls[tile.photo.path],
-                                    cacheKey = tile.photo.path,
-                                    modifier = Modifier.fillMaxSize(),
-                                    shape = RoundedCornerShape(FloveTheme.radii.md),
-                                )
-                                PhotoRemoveButton(
-                                    contentDescription = stringResource(R.string.memory_photo_remove),
-                                    onClick = { onRemoveSaved(tile.photo) },
-                                    modifier = Modifier.align(Alignment.TopEnd).padding(FloveTheme.spacing.s1),
-                                )
-                            }
-
-                            is EditorTile.Picked -> {
-                                PhotoImage(
-                                    model = tile.uri,
-                                    cacheKey = tile.uri.toString(),
-                                    modifier = Modifier.fillMaxSize(),
-                                    shape = RoundedCornerShape(FloveTheme.radii.md),
-                                )
-                                PhotoRemoveButton(
-                                    contentDescription = stringResource(R.string.memory_photo_remove),
-                                    onClick = { onRemovePicked(tile.uri) },
-                                    modifier = Modifier.align(Alignment.TopEnd).padding(FloveTheme.spacing.s1),
-                                )
-                            }
-
-                            EditorTile.Add -> {
-                                val shape = RoundedCornerShape(FloveTheme.radii.md)
-                                Box(
-                                    Modifier
-                                        .fillMaxSize()
-                                        .clip(shape)
-                                        .background(c.card)
-                                        .dashedBorder(shape, c.line2)
-                                        .clickable(role = Role.Button, onClick = onAdd),
-                                    contentAlignment = Alignment.Center,
-                                ) {
-                                    Icon(
-                                        FloveIcons.Plus,
-                                        contentDescription = stringResource(R.string.memory_photos_add),
-                                        tint = c.text2,
-                                        modifier = Modifier.size(FloveTheme.spacing.s6),
-                                    )
-                                }
-                            }
-                        }
+                        EditorPhotoTile(tile, state, onAdd, onRemoveSaved, onRemovePicked)
                     }
                 }
                 repeat(COLUMNS - row.size) { Spacer(Modifier.weight(1f)) }
             }
         }
-        if (state.remaining == 0) {
-            Text(
-                if (state.premium) {
-                    stringResource(R.string.memory_photos_full, state.limit)
-                } else {
-                    stringResource(R.string.memory_photos_full_free, FREE_PHOTO_LIMIT, PREMIUM_PHOTO_LIMIT)
-                },
-                style = FloveTheme.type.caption,
-                color = c.text3,
-                modifier = Modifier.padding(top = FloveTheme.spacing.s2),
+        if (state.remaining == 0) PhotoLimitNote(state, onOpenPremium)
+    }
+}
+
+/** One tile of the photo grid: a saved or picked photo with its remove button, or the dashed add tile. */
+@Composable
+private fun BoxScope.EditorPhotoTile(
+    tile: EditorTile,
+    state: MemoryEditorState,
+    onAdd: () -> Unit,
+    onRemoveSaved: (MemoryPhoto) -> Unit,
+    onRemovePicked: (Uri) -> Unit,
+) {
+    val c = FloveTheme.colors
+    when (tile) {
+        is EditorTile.Saved -> {
+            PhotoImage(
+                model = state.urls[tile.photo.path],
+                cacheKey = tile.photo.path,
+                modifier = Modifier.fillMaxSize(),
+                shape = RoundedCornerShape(FloveTheme.radii.md),
             )
-            if (!state.premium) {
-                FloveButton(
-                    text = stringResource(R.string.memory_go_premium),
-                    onClick = onOpenPremium,
-                    variant = FloveButtonVariant.Premium,
-                    modifier = Modifier.padding(top = FloveTheme.spacing.s2),
+            PhotoRemoveButton(
+                contentDescription = stringResource(R.string.memory_photo_remove),
+                onClick = { onRemoveSaved(tile.photo) },
+                modifier = Modifier.align(Alignment.TopEnd).padding(FloveTheme.spacing.s1),
+            )
+        }
+
+        is EditorTile.Picked -> {
+            PhotoImage(
+                model = tile.uri,
+                cacheKey = tile.uri.toString(),
+                modifier = Modifier.fillMaxSize(),
+                shape = RoundedCornerShape(FloveTheme.radii.md),
+            )
+            PhotoRemoveButton(
+                contentDescription = stringResource(R.string.memory_photo_remove),
+                onClick = { onRemovePicked(tile.uri) },
+                modifier = Modifier.align(Alignment.TopEnd).padding(FloveTheme.spacing.s1),
+            )
+        }
+
+        EditorTile.Add -> {
+            val shape = RoundedCornerShape(FloveTheme.radii.md)
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .clip(shape)
+                    .background(c.card)
+                    .dashedBorder(shape, c.line2)
+                    .clickable(role = Role.Button, onClick = onAdd),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    FloveIcons.Plus,
+                    contentDescription = stringResource(R.string.memory_photos_add),
+                    tint = c.text2,
+                    modifier = Modifier.size(FloveTheme.spacing.s6),
                 )
             }
         }
+    }
+}
+
+/** Shown when the photo limit is reached: the limit, and for free couples the way to premium. */
+@Composable
+private fun PhotoLimitNote(
+    state: MemoryEditorState,
+    onOpenPremium: () -> Unit,
+) {
+    Text(
+        if (state.premium) {
+            stringResource(R.string.memory_photos_full, state.limit)
+        } else {
+            stringResource(R.string.memory_photos_full_free, FREE_PHOTO_LIMIT, PREMIUM_PHOTO_LIMIT)
+        },
+        style = FloveTheme.type.caption,
+        color = FloveTheme.colors.text3,
+        modifier = Modifier.padding(top = FloveTheme.spacing.s2),
+    )
+    if (!state.premium) {
+        FloveButton(
+            text = stringResource(R.string.memory_go_premium),
+            onClick = onOpenPremium,
+            variant = FloveButtonVariant.Premium,
+            modifier = Modifier.padding(top = FloveTheme.spacing.s2),
+        )
     }
 }
 
