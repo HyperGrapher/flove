@@ -37,6 +37,7 @@ import com.hypergrapher.flove.core.designsystem.EmptyState
 import com.hypergrapher.flove.core.designsystem.FloveBrushes
 import com.hypergrapher.flove.core.designsystem.FloveButton
 import com.hypergrapher.flove.core.designsystem.FloveButtonSize
+import com.hypergrapher.flove.core.designsystem.FloveButtonVariant
 import com.hypergrapher.flove.core.designsystem.FloveIcons
 import com.hypergrapher.flove.core.designsystem.FloveTextField
 import com.hypergrapher.flove.core.designsystem.FloveTheme
@@ -55,6 +56,8 @@ class RevealActions(
     val onDraft: (String) -> Unit = {},
     val onSend: () -> Unit = {},
     val onRetry: () -> Unit = {},
+    /** Opens the memory editor, prefilled with the question as its title. */
+    val onSaveAsMemory: (String) -> Unit = {},
 )
 
 @Composable
@@ -225,6 +228,15 @@ private fun Thread(
         Text(stringResource(R.string.reveal_thread_empty), style = FloveTheme.type.small, color = colors.text3)
     }
     state.messages.forEach { Bubble(it, mine = it.authorId == state.myId) }
+    state.item?.let { item ->
+        FloveButton(
+            text = stringResource(R.string.reveal_save_as_memory),
+            onClick = { actions.onSaveAsMemory(item.prompt.withPartner(state.partnerName)) },
+            variant = FloveButtonVariant.Tonal,
+            size = FloveButtonSize.Small,
+            leadingIcon = FloveIcons.Bookmark,
+        )
+    }
     FloveTextField(
         value = state.draft,
         onValueChange = actions.onDraft,
@@ -273,6 +285,7 @@ private const val BUBBLE_WIDTH_UNITS = 6
 fun RevealRoute(
     itemId: String,
     onBack: () -> Unit,
+    onSaveAsMemory: (String) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: RevealViewModel =
         hiltViewModel<RevealViewModel, RevealViewModel.Factory>(key = itemId) { factory -> factory.create(itemId) },
@@ -283,6 +296,14 @@ fun RevealRoute(
         onStopOrDispose { viewModel.setVisible(false) }
     }
     val actions =
-        remember(viewModel, onBack) { RevealActions(onBack, viewModel::onDraft, viewModel::onSend, viewModel::retry) }
+        remember(viewModel, onBack, onSaveAsMemory) {
+            RevealActions(
+                onBack = onBack,
+                onDraft = viewModel::onDraft,
+                onSend = viewModel::onSend,
+                onRetry = viewModel::retry,
+                onSaveAsMemory = onSaveAsMemory,
+            )
+        }
     RevealContent(state, actions, modifier)
 }

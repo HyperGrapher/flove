@@ -190,6 +190,7 @@ internal fun MainTabs(
                         onOpenReveal = { itemId -> navigator.push(RevealKey(itemId)) },
                         onOpenHistory = { navigator.push(QuestionHistoryKey) },
                         onOpenPremium = { feature -> navigator.push(PremiumKey(feature.id)) },
+                        onSaveAsMemory = { title -> navigator.push(MemoryEditorKey(prefillTitle = title)) },
                     )
                     premiumEntry(onBack = { navigator.back() })
                     exploreEntry()

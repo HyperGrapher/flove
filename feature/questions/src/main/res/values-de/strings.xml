@@ -41,6 +41,7 @@
   <string name="reveal_thread_empty">Schreib etwas zu euren Antworten.</string>
   <string name="reveal_thread_hint">Nachricht schreiben</string>
   <string name="reveal_thread_send">Senden</string>
+  <string name="reveal_save_as_memory">Als Erinnerung speichern</string>
   <string name="reveal_thread_error">Die Nachricht wurde nicht gesendet. Versuch es noch mal.</string>
   <string name="questions_history_cd">Fragenverlauf</string>
   <string name="history_title">Fragenverlauf</string>

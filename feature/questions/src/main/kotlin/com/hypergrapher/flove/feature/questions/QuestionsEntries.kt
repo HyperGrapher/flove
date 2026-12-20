@@ -13,8 +13,11 @@ fun EntryProviderScope<NavKey>.questionsEntries(
     onOpenReveal: (String) -> Unit,
     onOpenHistory: () -> Unit,
     onOpenPremium: (PremiumFeature) -> Unit,
+    onSaveAsMemory: (prefillTitle: String) -> Unit,
 ) {
     entry<QuestionsKey> { QuestionsRoute(onBack = onBack, onOpenReveal = onOpenReveal, onOpenHistory = onOpenHistory) }
-    entry<RevealKey> { key -> RevealRoute(itemId = key.itemId, onBack = onBack) }
+    entry<RevealKey> { key ->
+        RevealRoute(itemId = key.itemId, onBack = onBack, onSaveAsMemory = onSaveAsMemory)
+    }
     entry<QuestionHistoryKey> { QuestionHistoryRoute(onBack = onBack, onOpenPremium = onOpenPremium) }
 }
