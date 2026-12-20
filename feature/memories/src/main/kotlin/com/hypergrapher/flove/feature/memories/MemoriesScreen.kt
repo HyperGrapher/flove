@@ -29,7 +29,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -52,7 +51,6 @@ import com.hypergrapher.flove.core.designsystem.FloveIcons
 import com.hypergrapher.flove.core.designsystem.FloveTabBarDefaults
 import com.hypergrapher.flove.core.designsystem.FloveTheme
 import com.hypergrapher.flove.core.designsystem.FloveTopBar
-import com.hypergrapher.flove.core.designsystem.GlassSurface
 import com.hypergrapher.flove.core.designsystem.ImagePlaceholder
 import com.hypergrapher.flove.core.designsystem.SegmentedControl
 import com.hypergrapher.flove.core.designsystem.SkeletonBox
@@ -202,20 +200,21 @@ fun MemoriesContent(
 @Composable
 private fun MonthHeader(heading: String) {
     val c = FloveTheme.colors
-    GlassSurface(Modifier.fillMaxWidth(), shape = RectangleShape) {
-        Row(
-            Modifier.padding(horizontal = FloveTheme.spacing.screen, vertical = FloveTheme.spacing.s2),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Icon(
-                FloveIcons.Calendar,
-                contentDescription = null,
-                tint = c.violet2,
-                modifier = Modifier.size(FloveTheme.spacing.s4),
-            )
-            Spacer(Modifier.width(FloveTheme.spacing.s2))
-            Text(heading, style = FloveTheme.type.small.copy(fontWeight = FontWeight.ExtraBold), color = c.text)
-        }
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .background(c.bg.copy(alpha = HEADER_ALPHA))
+            .padding(horizontal = FloveTheme.spacing.screen, vertical = FloveTheme.spacing.s2),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            FloveIcons.Calendar,
+            contentDescription = null,
+            tint = c.violet2,
+            modifier = Modifier.size(FloveTheme.spacing.s4),
+        )
+        Spacer(Modifier.width(FloveTheme.spacing.s2))
+        Text(heading, style = FloveTheme.type.small.copy(fontWeight = FontWeight.ExtraBold), color = c.text)
     }
 }
 
@@ -325,6 +324,9 @@ private fun MemoryGridBlock(
 }
 
 private const val GRID_COLUMNS = 3
+
+/** The month heading over the list (mockup `.month`: the page colour at 85%). */
+private const val HEADER_ALPHA = 0.85f
 
 /** Registers this tab's root destination with the app's Navigation 3 host. */
 fun EntryProviderScope<NavKey>.memoriesEntry(

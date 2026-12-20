@@ -6,8 +6,11 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -51,7 +54,6 @@ import com.hypergrapher.flove.core.common.Outcome
 import com.hypergrapher.flove.core.designsystem.Avatar
 import com.hypergrapher.flove.core.designsystem.AvatarSize
 import com.hypergrapher.flove.core.designsystem.AvatarTone
-import com.hypergrapher.flove.core.designsystem.CardEdge
 import com.hypergrapher.flove.core.designsystem.FloveBottomSheet
 import com.hypergrapher.flove.core.designsystem.FloveBrushes
 import com.hypergrapher.flove.core.designsystem.FloveButton
@@ -440,8 +442,7 @@ private fun SideCard(
             .border(1.dp, c.line, shape)
             .then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier),
     ) {
-        CardEdge(SolidColor(edge))
-        Column(Modifier.fillMaxWidth().padding(spacing.s4)) {
+        EdgedContent(edge) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Avatar(initial, size = AvatarSize.Xs, tone = tone)
                 Spacer(Modifier.width(spacing.s2))
@@ -457,6 +458,18 @@ private fun SideCard(
             }
             Text(body, style = FloveTheme.type.body, color = c.text, modifier = Modifier.padding(top = spacing.s2))
         }
+    }
+}
+
+/** Content with a 3 dp stripe of [edge] down its left side (the writer's colour, mockup `.side.me`/`.side.them`). */
+@Composable
+private fun EdgedContent(
+    edge: Color,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Row(Modifier.height(IntrinsicSize.Min)) {
+        Box(Modifier.width(EDGE_WIDTH).fillMaxHeight().background(edge))
+        Column(Modifier.weight(1f).padding(FloveTheme.spacing.s4), content = content)
     }
 }
 
@@ -481,8 +494,7 @@ private fun WaitingCard(
             .background(c.card)
             .dashedBorder(shape, c.line2),
     ) {
-        CardEdge(SolidColor(edge))
-        Column(Modifier.fillMaxWidth().padding(spacing.s4)) {
+        EdgedContent(edge) {
             Text(text, style = FloveTheme.type.small, color = c.text2)
             FloveButton(
                 text = actionText,
@@ -571,3 +583,4 @@ private fun TopActions(
 private fun MemorySide.updatedDay(): LocalDate = LocalDate.ofInstant(updatedAt, ZoneId.systemDefault())
 
 private const val MAX_THUMBS = 3
+private val EDGE_WIDTH = 3.dp
