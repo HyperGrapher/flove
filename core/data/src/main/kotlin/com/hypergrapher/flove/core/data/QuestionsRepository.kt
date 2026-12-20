@@ -204,8 +204,12 @@ class QuestionsSyncAction
     @Inject
     constructor(
         private val questions: QuestionsRepository,
+        private val streak: StreakRepository,
     ) : SyncAction {
-        override suspend fun refresh(coupleId: String) = questions.onSync()
+        override suspend fun refresh(coupleId: String) {
+            questions.onSync()
+            streak.onSync()
+        }
     }
 
 @dagger.Module

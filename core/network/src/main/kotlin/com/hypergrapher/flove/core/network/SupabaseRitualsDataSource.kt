@@ -1,6 +1,7 @@
 package com.hypergrapher.flove.core.network
 
 import com.hypergrapher.flove.core.model.rituals.Feeling
+import com.hypergrapher.flove.core.model.rituals.Appreciation
 import com.hypergrapher.flove.core.model.rituals.FeelingsState
 import com.hypergrapher.flove.core.model.rituals.MyRating
 import com.hypergrapher.flove.core.model.rituals.NudgeResult
@@ -11,6 +12,7 @@ import io.github.jan.supabase.postgrest.from
 import io.github.jan.supabase.postgrest.postgrest
 import io.github.jan.supabase.postgrest.query.Columns
 import io.github.jan.supabase.postgrest.query.Count
+import io.github.jan.supabase.postgrest.query.Order
 import io.github.jan.supabase.postgrest.rpc
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -92,6 +94,15 @@ class SupabaseRitualsDataSource
                     }
                 }.countOrNull()
                 ?.toInt() ?: 0
+
+        override suspend fun appreciations(limit: Int): List<Appreciation> =
+            postgrest
+                .from("appreciations")
+                .select {
+                    order("created_at", Order.DESCENDING)
+                    limit(limit.toLong())
+                }.decodeList<AppreciationDto>()
+                .map { it.toModel() }
 
         override suspend fun myRatings(
             userId: String,
@@ -177,4 +188,26 @@ internal data class OwnDayRatingDto(
     val mood: String? = null,
 ) {
     fun toModel() = OwnDayRating(day = LocalDate.parse(day), rating = rating, line = line, mood = mood)
+}
+
+@Serializable
+internal data class AppreciationDto(
+    val id: String,
+    @SerialName("from_user") val fromUser: String,
+    @SerialName("to_user") val toUser: String,
+    val body: String,
+    val day: String,
+    @SerialName("hearted_at") val heartedAt: String? = null,
+    @SerialName("created_at") val createdAt: String,
+) {
+    fun toModel() =
+        Appreciation(
+            id = id,
+            fromUser = fromUser,
+            toUser = toUser,
+            body = body,
+            day = LocalDate.parse(day),
+            heartedAt = heartedAt?.let(::parseInstant),
+            createdAt = parseInstant(createdAt),
+        )
 }

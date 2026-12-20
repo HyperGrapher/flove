@@ -17,6 +17,13 @@ class FakeUserPreferences : UserPreferences {
         celebrated.value += itemId
     }
 
+    private val streakCelebrated = MutableStateFlow<String?>(null)
+    override val celebratedStreakEvent: Flow<String?> = streakCelebrated
+
+    override suspend fun setCelebratedStreakEvent(eventId: String) {
+        streakCelebrated.value = eventId
+    }
+
     private val owner = MutableStateFlow<String?>(null)
     override val cacheOwner: Flow<String?> = owner
 
@@ -58,6 +65,7 @@ class FakeUserPreferences : UserPreferences {
         version.value = 0
         invite.value = null
         celebrated.value = emptySet()
+        streakCelebrated.value = null
         filters.value = null
         resetPending.value = false
     }

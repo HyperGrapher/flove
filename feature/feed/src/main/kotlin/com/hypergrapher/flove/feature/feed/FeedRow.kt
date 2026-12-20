@@ -53,7 +53,9 @@ import com.hypergrapher.flove.core.designsystem.color
 import com.hypergrapher.flove.core.designsystem.icon
 import com.hypergrapher.flove.core.designsystem.needsYouRow
 import com.hypergrapher.flove.core.model.ActivityType
+import com.hypergrapher.flove.core.model.FeedEvent
 import com.hypergrapher.flove.core.model.feed.FeedActivity
+import com.hypergrapher.flove.core.model.feed.FeedPayloads
 import com.hypergrapher.flove.core.model.feed.FeedRow
 import com.hypergrapher.flove.core.model.feed.FeedTypes
 import com.hypergrapher.flove.core.model.feed.RelativeTime
@@ -286,7 +288,12 @@ private fun rowText(
         row.first.title
             ?.takeIf { it.isNotBlank() }
             ?.let(::mark)
-    val named = if (first.type == FeedTypes.MOOD_SET) namedMoodText(context, row.first.mood, mine, name) else null
+    val named =
+        when (first.type) {
+            FeedTypes.MOOD_SET -> namedMoodText(context, row.first.mood, mine, name)
+            FeedTypes.STREAK_MILESTONE -> streakMilestoneText(context, first)
+            else -> null
+        }
     val raw =
         when {
             row is FeedRow.ThreadRun -> {
@@ -303,6 +310,15 @@ private fun rowText(
         }
     return styled(raw, FloveTheme.colors.text)
 }
+
+/** "Your streak reached **7** days" for a milestone; the server sends the length in the payload. */
+private fun streakMilestoneText(
+    context: android.content.Context,
+    event: FeedEvent,
+): String? =
+    FeedPayloads.daysOf(event)?.let { days ->
+        context.resources.getQuantityString(R.plurals.feed_streak_milestone, days, mark(days.toString()))
+    }
 
 /** "**Deniz** is feeling tired" / "You shared: **Tired**"; null when the payload has no known mood (older events). */
 private fun namedMoodText(
@@ -419,6 +435,14 @@ private fun ritualText(
             context.getString(R.string.feed_ritual_completed)
         }
 
+        FeedTypes.STREAK_FREEZE_USED -> {
+            context.getString(R.string.feed_streak_freeze_used)
+        }
+
+        FeedTypes.STREAK_MILESTONE -> {
+            context.getString(R.string.feed_streak_milestone_unknown)
+        }
+
         FeedTypes.APPRECIATION_SENT -> {
             if (mine) {
                 context.getString(R.string.feed_appreciation_sent_mine)
@@ -464,6 +488,7 @@ internal fun activityLabel(activity: ActivityType): Int =
         ActivityType.Location -> R.string.feed_activity_location
         ActivityType.Music -> R.string.feed_activity_music
         ActivityType.Nudge -> R.string.feed_activity_nudge
+        ActivityType.Streak -> R.string.feed_activity_streak
     }
 
 /** "now", "5 min", "2 h", "Yesterday 21:40", then the date: the words from resources, the clock from the phone. */

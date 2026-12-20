@@ -42,6 +42,10 @@ data class PremiumKey(
 @Serializable
 data object QuestionHistoryKey : NavKey
 
+/** The Jar of appreciations, pushed on top of the Us tab (M10). */
+@Serializable
+data object JarKey : NavKey
+
 /** Notification settings, reached from the Home menu (temporary until Settings, M16). */
 @Serializable
 data object NotificationSettingsKey : NavKey

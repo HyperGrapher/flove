@@ -67,6 +67,8 @@ class NotificationText(
                 "notif_mood_set_body" to R.string.notif_mood_set_body,
                 "notif_feeling_asked_title" to R.string.notif_feeling_asked_title,
                 "notif_feeling_asked_body" to R.string.notif_feeling_asked_body,
+                "notif_streak_milestone_title" to R.string.notif_streak_milestone_title,
+                "notif_streak_milestone_body" to R.string.notif_streak_milestone_body,
                 "notif_day_rated_title" to R.string.notif_day_rated_title,
                 "notif_day_rated_body" to R.string.notif_day_rated_body,
                 "notif_appreciation_sent_title" to R.string.notif_appreciation_sent_title,

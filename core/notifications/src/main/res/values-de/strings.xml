@@ -28,6 +28,8 @@
     <string name="notif_mood_set_title">%1$s hat ein Gefühl geteilt</string>
     <string name="notif_mood_set_body">Tippe, um es auf Home zu sehen.</string>
     <string name="notif_day_rated_title">%1$s hat den Tag bewertet</string>
+    <string name="notif_streak_milestone_title">Eure Serie wächst</string>
+    <string name="notif_streak_milestone_body">Öffne den Tab Wir, dann siehst du, was ihr zusammen erreicht habt.</string>
     <string name="notif_day_rated_body">Bewerte deinen Tag, um die Bewertung deines Gegenübers zu sehen.</string>
     <string name="notif_appreciation_sent_title">%1$s hat dir eine Anerkennung geschickt</string>
     <string name="notif_appreciation_sent_body">Öffne deinen Feed, um sie zu lesen.</string>

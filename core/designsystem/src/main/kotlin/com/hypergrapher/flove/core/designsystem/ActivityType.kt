@@ -19,6 +19,7 @@ val ActivityType.color: Color
             ActivityType.Location -> Color(0xFF60A5FA)
             ActivityType.Music -> Color(0xFF4ADE80)
             ActivityType.Nudge -> Color(0xFFE8457A)
+            ActivityType.Streak -> Color(0xFFFBBF24)
         }
 
 val ActivityType.icon: ImageVector
@@ -35,4 +36,5 @@ val ActivityType.icon: ImageVector
             ActivityType.Location -> FloveIcons.MapPin
             ActivityType.Music -> FloveIcons.Music
             ActivityType.Nudge -> FloveIcons.HandHeart
+            ActivityType.Streak -> FloveIcons.Flame
         }

@@ -41,6 +41,11 @@ interface UserPreferences {
 
     suspend fun markRevealCelebrated(itemId: String)
 
+    /** The streak milestone feed event whose heart burst already played on this phone (M10; cleared on sign-out). */
+    val celebratedStreakEvent: Flow<String?>
+
+    suspend fun setCelebratedStreakEvent(eventId: String)
+
     /**
      * The user id the local cache (Room and the files next to it) belongs to. It survives [clearUserData] on purpose:
      * a late write after a wipe is then still recognised as another user's data when someone else signs in (H2).
@@ -70,6 +75,7 @@ internal object PreferenceKeys {
     val cacheOwner = stringPreferencesKey("cache_owner")
     val passwordResetPending = booleanPreferencesKey("password_reset_pending")
     val feedFilters = stringPreferencesKey("feed_filters")
+    val celebratedStreakEvent = stringPreferencesKey("celebrated_streak_event")
     val celebratedReveals =
         androidx.datastore.preferences.core
             .stringSetPreferencesKey("celebrated_reveals")
@@ -117,6 +123,12 @@ class DataStoreUserPreferences(
         store.edit { it[PreferenceKeys.celebratedReveals] = it[PreferenceKeys.celebratedReveals].orEmpty() + itemId }
     }
 
+    override val celebratedStreakEvent: Flow<String?> = data.map { it[PreferenceKeys.celebratedStreakEvent] }
+
+    override suspend fun setCelebratedStreakEvent(eventId: String) {
+        store.edit { it[PreferenceKeys.celebratedStreakEvent] = eventId }
+    }
+
     override val cacheOwner: Flow<String?> = data.map { it[PreferenceKeys.cacheOwner] }
 
     override suspend fun setCacheOwner(userId: String) {
@@ -140,6 +152,7 @@ class DataStoreUserPreferences(
         store.edit {
             it.remove(PreferenceKeys.feedFilters)
             it.remove(PreferenceKeys.celebratedReveals)
+            it.remove(PreferenceKeys.celebratedStreakEvent)
             it.remove(PreferenceKeys.lastSeenVersionCode)
             it.remove(PreferenceKeys.pendingInviteCode)
             it.remove(PreferenceKeys.passwordResetPending)

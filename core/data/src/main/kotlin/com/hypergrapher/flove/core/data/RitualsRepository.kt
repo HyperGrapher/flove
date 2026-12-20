@@ -7,6 +7,7 @@ import com.hypergrapher.flove.core.database.MyDayRatingEntity
 import com.hypergrapher.flove.core.database.RitualsDao
 import com.hypergrapher.flove.core.model.SessionState
 import com.hypergrapher.flove.core.model.millisUntil
+import com.hypergrapher.flove.core.model.rituals.Appreciation
 import com.hypergrapher.flove.core.model.rituals.FeelingsState
 import com.hypergrapher.flove.core.model.rituals.NudgeResult
 import com.hypergrapher.flove.core.model.rituals.TonightState
@@ -69,6 +70,11 @@ class RitualsRepository
                         }
                     }
                 }.distinctUntilChanged()
+
+        private val jarState = MutableStateFlow<List<Appreciation>?>(null)
+
+        /** The Jar: the couple's appreciations, newest first (the first [JAR_LIMIT]); null until the first fetch. */
+        val jar: StateFlow<List<Appreciation>?> = jarState.asStateFlow()
 
         private val nudges = MutableStateFlow(0)
 
@@ -168,7 +174,20 @@ class RitualsRepository
 
         suspend fun sendAppreciation(body: String): Outcome<Unit> = runCatchingFlove { source.sendAppreciation(body) }
 
-        suspend fun heartAppreciation(id: String): Outcome<Boolean> = runCatchingFlove { source.heartAppreciation(id) }
+        /** Hearts a note I received; the Jar is fetched again so the heart shows at once. */
+        suspend fun heartAppreciation(id: String): Outcome<Boolean> {
+            val result = runCatchingFlove { source.heartAppreciation(id) }
+            if (result is Outcome.Success) refreshJar()
+            return result
+        }
+
+        /** Fetches the Jar, newest first. */
+        suspend fun refreshJar(): Outcome<List<Appreciation>> {
+            if (me() == null) return Outcome.Failure(FloveError.Unauthorized)
+            val result = runCatchingFlove { source.appreciations(JAR_LIMIT) }
+            if (result is Outcome.Success) jarState.value = result.value
+            return result
+        }
 
         /** One tap: the partner feels it at once (a vibrating notification). */
         suspend fun sendNudge(): Outcome<NudgeResult> {
@@ -203,6 +222,7 @@ class RitualsRepository
         private fun clear() {
             feelingsState.value = null
             tonightState.value = null
+            jarState.value = null
             nudges.value = 0
         }
 
@@ -211,6 +231,7 @@ class RitualsRepository
             const val RECENT_DAYS = 1L
             const val FRESH_NANOS = 5_000_000_000L
             const val EXPIRY_GRACE_MS = 500L
+            const val JAR_LIMIT = 200
         }
     }
 
@@ -220,6 +241,32 @@ class RitualsSyncAction
         private val rituals: RitualsRepository,
     ) : SyncAction {
         override suspend fun refresh(coupleId: String) = rituals.onSync()
+    }
+
+/** A day rating moves Tonight and the streak (the day can count now). */
+class DayRatedSyncAction
+    @Inject
+    constructor(
+        private val rituals: RitualsRepository,
+        private val streak: StreakRepository,
+    ) : SyncAction {
+        override suspend fun refresh(coupleId: String) {
+            rituals.onSync()
+            streak.onSync()
+        }
+    }
+
+/** A note was sent or hearted: the Jar and the couple's counts are fetched again. */
+class AppreciationSyncAction
+    @Inject
+    constructor(
+        private val rituals: RitualsRepository,
+        private val streak: StreakRepository,
+    ) : SyncAction {
+        override suspend fun refresh(coupleId: String) {
+            rituals.refreshJar()
+            streak.onSync()
+        }
     }
 
 @dagger.Module
@@ -243,7 +290,17 @@ abstract class RitualsSyncModule {
     @dagger.Binds
     @dagger.multibindings.IntoMap
     @dagger.multibindings.StringKey("day_rated")
-    abstract fun dayRated(impl: RitualsSyncAction): SyncAction
+    abstract fun dayRated(impl: DayRatedSyncAction): SyncAction
+
+    @dagger.Binds
+    @dagger.multibindings.IntoMap
+    @dagger.multibindings.StringKey("appreciation_sent")
+    abstract fun appreciationSent(impl: AppreciationSyncAction): SyncAction
+
+    @dagger.Binds
+    @dagger.multibindings.IntoMap
+    @dagger.multibindings.StringKey("appreciation_hearted")
+    abstract fun appreciationHearted(impl: AppreciationSyncAction): SyncAction
 
     @dagger.Binds
     @dagger.multibindings.IntoMap
