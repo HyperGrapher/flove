@@ -22,6 +22,7 @@ object NotificationChannels {
             PushTypes.QUESTION_ANSWERED, PushTypes.QUESTIONS_COMPLETED, PushTypes.THREAD_MESSAGE -> PARTNER
             PushTypes.MOOD_SET, PushTypes.FEELING_ASKED, PushTypes.DAY_RATED, PushTypes.APPRECIATION_SENT -> PARTNER
             PushTypes.STREAK_MILESTONE -> PARTNER
+            PushTypes.MEMORY_CREATED, PushTypes.MEMORY_SIDE_ADDED -> PARTNER
             PushTypes.NUDGE_SENT -> NUDGES
             PushTypes.NEW_DAY, PushTypes.RITUAL_REMINDER -> REMINDERS
             else -> ACCOUNT

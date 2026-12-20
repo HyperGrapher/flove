@@ -40,4 +40,8 @@
     <string name="notif_ritual_reminder_partner_body">%1$s wartet darauf, deine Bewertung zu sehen.</string>
     <string name="notif_feeling_asked_title">%1$s möchte wissen, wie es dir geht</string>
     <string name="notif_feeling_asked_body">Tippe, um zu teilen, wie du dich fühlst.</string>
+    <string name="notif_memory_created_title">%1$s hat eine Erinnerung angelegt</string>
+    <string name="notif_memory_created_body">Tippe, um sie zu öffnen und deine Seite zu schreiben.</string>
+    <string name="notif_memory_side_added_title">%1$s hat die eigene Seite einer Erinnerung geschrieben</string>
+    <string name="notif_memory_side_added_body">Tippe, um beide Seiten zu lesen.</string>
 </resources>
