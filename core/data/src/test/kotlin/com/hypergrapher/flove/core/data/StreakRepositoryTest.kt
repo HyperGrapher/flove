@@ -3,6 +3,8 @@ package com.hypergrapher.flove.core.data
 import com.hypergrapher.flove.core.model.FeedEvent
 import com.hypergrapher.flove.core.model.feed.FeedTypes
 import com.hypergrapher.flove.core.testing.FakeStreakDataSource
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -119,6 +121,39 @@ class StreakRepositoryTest {
             val before = env.streak.milestoneArrivals.value
             env.streak.onMilestone()
             assertEquals(before + 1, env.streak.milestoneArrivals.value)
+            env.close()
+        }
+
+    @Test
+    fun reconnectingFetchesTheStreakOnceAndDoesNotCountAnArrival() =
+        runTest(UnconfinedTestDispatcher()) {
+            val env = env()
+            // review M10 M3: every action that touches the streak, the way the dispatcher binds them
+            val actions =
+                mapOf(
+                    "answer" to QuestionsSyncAction(env.questions, env.streak),
+                    "day_rated" to DayRatedSyncAction(env.rituals, env.streak),
+                    "appreciation" to AppreciationSyncAction(env.rituals, env.streak),
+                    "streak_freeze_used" to StreakSyncAction(env.streak),
+                    "streak_milestone" to StreakMilestoneSyncAction(env.streak),
+                )
+            val dispatcher = SyncDispatcher(actions, env.couples, env.feed)
+            val before = env.streak.milestoneArrivals.value
+            dispatcher.catchUp()
+            assertEquals(1, env.streakSource.calls)
+            assertEquals(before, env.streak.milestoneArrivals.value)
+            env.close()
+        }
+
+    @Test
+    fun twoCelebrationsAtOnceReturnTrueOnce() =
+        runTest(UnconfinedTestDispatcher()) {
+            val env = env()
+            env.feedSource.events = listOf(milestone("m7", days = 7, at = 1_000))
+            env.feed.refreshLatest("couple1")
+            val both =
+                listOf(async { env.streak.takeMilestoneCelebration() }, async { env.streak.takeMilestoneCelebration() })
+            assertEquals(1, both.awaitAll().count { it })
             env.close()
         }
 }

@@ -451,3 +451,21 @@ The session named `m08-feed` as the working branch, but M08 and M09 are merged, 
 
 ### D-120: Local database checks stand in for `supabase db reset` (M10 environment note)
 Docker is not available in this sandbox. The pgTAP suite ran on a local Postgres 16 with stub `pg_cron`, `pg_net` and Vault extensions and a shim for the Supabase roles and schemas: all 541 assertions passed (including the 42 in `070_streak`). The real `supabase db reset` and `supabase test db` run in CI, and the PR says so.
+
+### D-121: The streak run is stored, `streak_days` is kept whole (M10 review H1)
+`couple_streaks.run_start` is the first day of the current run; `current` is `day - run_start + 1`, so the count does not depend on how many rows are kept. `streak_days` is no longer trimmed (one row per couple per day, about 365 a year); only `couple_activity` keeps its 60-day cleanup. A missed day clears `run_start`. A late answer that turns a missed day into done clears it too, and the next settle walks the rows once with `streak_run_ending` and stores the run again. `longest` is `greatest(longest, best run settled, current)`. Migration `20261230100000_streak_review_fixes.sql` (the first migration is deployed and stays as it was); existing couples get `run_start` from `last_day - current + 1`.
+
+### D-122: A milestone belongs to a run (M10 review M1)
+`couple_streaks.milestone_run_start` is the run a milestone was announced for. A settle resets `milestone` only when the run starts after that day. A repaired run (a late answer fills the day that broke it) starts on the same day and keeps its milestone, so it is not announced twice, and a run that merges backwards keeps it too. A genuinely later run starts again at 0 and announces 7, 30, 100 and 365 again.
+
+### D-123: The cron settles only couples with an open day, one by one (M10 review M2)
+`private.streak_open(couple, now)` is true when a couple day within the last 30 has no outcome. `close_streak_days` loops over those couples only, each in its own sub-transaction (`begin ... exception when others`, a `raise warning`), so one failing couple does not stop the rest and the 95 quiet runs a day take no lock. The locks of the couples that are settled are held until the run ends (pg_cron runs one statement as one transaction); that is short because few couples have an open day at once. A procedure that commits per couple is not used: `exception` blocks and `commit` do not mix, and the cheap test removes the cost it would save.
+
+### D-124: The week strip is a rolling seven days, the freeze pill sits under it (M10 review L1)
+The mockup shows Monday to Sunday and the freeze pill beside the title. The strip shows the last seven couple days ending today because that is what `streak_state()` returns, and it never has empty future cells; the pill sits under the strip so the title keeps its width in German on the S7 Edge. Both deviations are deliberate.
+
+### D-125: Reconnect fetches the streak once (M10 review M3)
+`SyncAction.catchUp(coupleId)` defaults to `refresh`. The questions, rating and appreciation actions fetch only their own data on a reconnect, `StreakSyncAction.catchUp` fetches the streak, and `StreakMilestoneSyncAction.catchUp` does nothing (no arrival is counted; Home asks the feed for a milestone it has not played). `StreakRepository.refresh()` runs one fetch at a time; a call that arrives meanwhile asks the running one to fetch once more. `takeMilestoneCelebration()` is behind its own mutex.
+
+### D-126: The streak starts when the migration is deployed (M10 review L6)
+No backfill of earlier answers and ratings: a streak of a couple that used the app before M10 starts from the day the migration reaches their database. The phone test script says so.

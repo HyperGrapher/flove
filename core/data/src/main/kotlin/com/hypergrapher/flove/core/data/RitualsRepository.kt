@@ -254,6 +254,11 @@ class DayRatedSyncAction
             rituals.onSync()
             streak.onSync()
         }
+
+        // the streak is fetched once by StreakSyncAction.catchUp (review M10 M3)
+        override suspend fun catchUp(coupleId: String) {
+            rituals.onSync()
+        }
     }
 
 /** A note was sent or hearted: the Jar and the couple's counts are fetched again. */
@@ -266,6 +271,10 @@ class AppreciationSyncAction
         override suspend fun refresh(coupleId: String) {
             rituals.refreshJar()
             streak.onSync()
+        }
+
+        override suspend fun catchUp(coupleId: String) {
+            rituals.refreshJar()
         }
     }
 

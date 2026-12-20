@@ -9,6 +9,7 @@ import com.hypergrapher.flove.core.data.ProfileRepository
 import com.hypergrapher.flove.core.data.RitualsRepository
 import com.hypergrapher.flove.core.data.SignedUrls
 import com.hypergrapher.flove.core.data.StreakRepository
+import com.hypergrapher.flove.core.data.coupleToday
 import com.hypergrapher.flove.core.model.AvatarLink
 import com.hypergrapher.flove.core.model.rituals.Appreciation
 import com.hypergrapher.flove.core.model.streak.CoupleStats
@@ -23,10 +24,10 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.time.LocalDate
-import java.time.ZoneId
 import java.time.temporal.ChronoUnit
 import javax.inject.Inject
 
@@ -53,7 +54,7 @@ class UsViewModel
     @Inject
     constructor(
         profiles: ProfileRepository,
-        couples: CoupleRepository,
+        private val couples: CoupleRepository,
         private val signedUrls: SignedUrls,
         private val streak: StreakRepository,
         private val rituals: RitualsRepository,
@@ -72,23 +73,38 @@ class UsViewModel
                 avatars(profiles.observeMe().map { it?.avatarPath }),
                 avatars(profiles.observePartner().map { it?.avatarPath }),
             ) { me, partner, couple, myAvatar, partnerAvatar ->
-                val since = couple?.couple?.togetherSince
-                val today = clock.now().atZone(ZoneId.systemDefault()).toLocalDate()
                 UsUiState(
                     myId = me?.id,
                     myName = me?.displayName.orEmpty(),
                     partnerName = partner?.displayName.orEmpty(),
                     myAvatar = myAvatar,
                     partnerAvatar = partnerAvatar,
-                    togetherSince = since,
-                    daysTogether = since?.let { ChronoUnit.DAYS.between(it, today).coerceAtLeast(0) },
+                    togetherSince = couple?.couple?.togetherSince,
+                )
+            }
+
+        // review M10 L3: the couple day, recomputed when the day starts (the same rule as Home)
+        private val coupleWithDay =
+            combine(
+                couple,
+                couples.coupleToday(clock).map<LocalDate, LocalDate?> { it }.onStart { emit(null) },
+            ) { base, today ->
+                base.copy(
                     today = today,
+                    daysTogether =
+                        if (today ==
+                            null
+                        ) {
+                            null
+                        } else {
+                            base.togetherSince?.let { ChronoUnit.DAYS.between(it, today).coerceAtLeast(0) }
+                        },
                 )
             }
 
         val state: StateFlow<UsUiState> =
             combine(
-                couple,
+                coupleWithDay,
                 streak.streak,
                 streak.stats,
                 rituals.jar,

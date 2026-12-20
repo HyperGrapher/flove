@@ -13,6 +13,12 @@ import javax.inject.Singleton
 /** Refreshes whatever one feed event type affects. Feature milestones contribute these into the map. */
 fun interface SyncAction {
     suspend fun refresh(coupleId: String)
+
+    /**
+     * Called once per action after the realtime channel (re)joined and anything may have been missed. By default the
+     * same as [refresh]; an action that only fetches what another action fetches anyway does less here (review M10 M3).
+     */
+    suspend fun catchUp(coupleId: String) = refresh(coupleId)
 }
 
 /**
@@ -66,7 +72,7 @@ class SyncDispatcher
                 actions.values
                     .filterNot { it is CoupleSyncAction }
                     .distinct()
-                    .forEach { it.refresh(coupleId) }
+                    .forEach { it.catchUp(coupleId) }
             }
         }
 

@@ -265,7 +265,7 @@ private fun HomeHero(
         FlovePill(
             text =
                 if (count > 0) {
-                    stringResource(R.string.home_streak, count)
+                    pluralStringResource(R.plurals.home_streak, count, count)
                 } else {
                     stringResource(R.string.home_streak_start)
                 },

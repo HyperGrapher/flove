@@ -25,6 +25,8 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -62,14 +64,35 @@ class StreakRepository
             }
         }
 
-        /** Fetches the streak, then the counts. The streak is the result; a failed count keeps the last one. */
+        private val refreshLock = Mutex()
+
+        @Volatile
+        private var refreshAgain = false
+
+        /**
+         * Fetches the streak, then the counts. The streak is the result; a failed count keeps the last one. Review
+         * M10 M3: a call that arrives while one runs does not start a second fetch beside it; it asks the running
+         * one to fetch once more when it is done, so a burst of events costs at most two fetches.
+         */
         suspend fun refresh(): Outcome<StreakState> {
             if (me() == null) return Outcome.Failure(FloveError.Unauthorized)
-            val result = runCatchingFlove { source.state() }
-            if (result is Outcome.Success) streakState.value = result.value
-            val counts = runCatchingFlove { source.stats() }
-            if (counts is Outcome.Success) statsState.value = counts.value
-            return result
+            if (!refreshLock.tryLock()) {
+                refreshAgain = true
+                return streakState.value?.let { Outcome.Success(it) } ?: Outcome.Failure(FloveError.Network)
+            }
+            try {
+                var result: Outcome<StreakState>
+                do {
+                    refreshAgain = false
+                    result = runCatchingFlove { source.state() }
+                    if (result is Outcome.Success) streakState.value = result.value
+                    val counts = runCatchingFlove { source.stats() }
+                    if (counts is Outcome.Success) statsState.value = counts.value
+                } while (refreshAgain)
+                return result
+            } finally {
+                refreshLock.unlock()
+            }
         }
 
         private val milestoneSignal = MutableStateFlow(0)
@@ -92,7 +115,14 @@ class StreakRepository
          * True once for each new streak milestone: compares the newest milestone event in the feed with the one the
          * heart burst last played for, and remembers it. A milestone this phone has never celebrated plays once.
          */
-        suspend fun takeMilestoneCelebration(): Boolean {
+        suspend fun takeMilestoneCelebration(): Boolean =
+            celebrationLock.withLock {
+                takeCelebration()
+            }
+
+        private val celebrationLock = Mutex()
+
+        private suspend fun takeCelebration(): Boolean {
             val coupleId =
                 couples
                     .observe()
@@ -122,7 +152,7 @@ class StreakRepository
         }
     }
 
-/** A freeze was used: the streak is fetched again. */
+/** A freeze was used: the streak is fetched again. It is also the one place that fetches it after a reconnect. */
 class StreakSyncAction
     @Inject
     constructor(
@@ -138,6 +168,10 @@ class StreakMilestoneSyncAction
         private val streak: StreakRepository,
     ) : SyncAction {
         override suspend fun refresh(coupleId: String) = streak.onMilestone()
+
+        // After a reconnect the streak is fetched by StreakSyncAction.catchUp and Home asks the feed for a milestone it
+        // has not played yet, so this action neither fetches nor counts as an arrival (review M10 M3).
+        override suspend fun catchUp(coupleId: String) = Unit
     }
 
 @Module

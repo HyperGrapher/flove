@@ -226,7 +226,7 @@ private fun headerSubtitle(
 ): String? {
     val since = state.togetherSince ?: return null
     val days = state.daysTogether ?: return null
-    return stringResource(R.string.us_header_subtitle, days.toInt(), since.format(dateFormat))
+    return pluralStringResource(R.plurals.us_header_subtitle, days.toInt(), days.toInt(), since.format(dateFormat))
 }
 
 /**
@@ -253,7 +253,7 @@ private fun StreakCard(
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(FloveTheme.spacing.s2)) {
                 Text(
                     if (streak.current > 0) {
-                        stringResource(R.string.us_streak_title, streak.current)
+                        pluralStringResource(R.plurals.us_streak_title, streak.current, streak.current)
                     } else {
                         stringResource(R.string.us_streak_none)
                     },

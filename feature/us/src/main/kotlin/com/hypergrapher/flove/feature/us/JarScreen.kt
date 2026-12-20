@@ -6,8 +6,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -39,7 +42,6 @@ import com.hypergrapher.flove.core.designsystem.FloveCard
 import com.hypergrapher.flove.core.designsystem.FloveCardVariant
 import com.hypergrapher.flove.core.designsystem.FloveIconButton
 import com.hypergrapher.flove.core.designsystem.FloveIcons
-import com.hypergrapher.flove.core.designsystem.FloveTabBarDefaults
 import com.hypergrapher.flove.core.designsystem.FloveTheme
 import com.hypergrapher.flove.core.designsystem.FloveToastHost
 import com.hypergrapher.flove.core.designsystem.FloveTopBar
@@ -142,7 +144,11 @@ fun JarContent(
                             start = spacing.screen,
                             end = spacing.screen,
                             top = spacing.s3,
-                            bottom = FloveTabBarDefaults.contentBottomPadding,
+                            // review M10 M4: the Jar is a pushed screen, there is no tab bar to clear
+                            bottom =
+                                WindowInsets.navigationBars
+                                    .asPaddingValues()
+                                    .calculateBottomPadding() + spacing.s6,
                         ),
                     horizontalArrangement = Arrangement.spacedBy(spacing.s3),
                     verticalArrangement = Arrangement.spacedBy(spacing.s3),
@@ -199,33 +205,34 @@ private fun JarNote(
                 overflow = TextOverflow.Ellipsis,
             )
             if (!fromMe) {
-                if (note.heartedAt == null) {
-                    FloveIconButton(
-                        icon = FloveIcons.Heart,
-                        contentDescription = stringResource(R.string.jar_heart_cd),
-                        onClick = onHeart,
-                        tint = colors.rose,
-                    )
-                } else {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        FloveIconButton(
-                            icon = FloveIcons.HeartFilled,
-                            contentDescription = stringResource(R.string.jar_hearted),
-                            onClick = {},
-                            enabled = false,
-                            filled = true,
-                            tint = colors.rose,
-                        )
-                        Text(
-                            stringResource(R.string.jar_hearted),
-                            style = FloveTheme.type.caption,
-                            color = colors.roseText,
-                            modifier = Modifier.padding(start = FloveTheme.spacing.s1),
-                        )
-                    }
-                }
+                JarHeart(hearted = note.heartedAt != null, onClick = onHeart)
             }
         }
+    }
+}
+
+/** The heart under a note I received: one component with two states, a 48 dp target either way (review M10 L7). */
+@Composable
+private fun JarHeart(
+    hearted: Boolean,
+    onClick: () -> Unit,
+) {
+    val colors = FloveTheme.colors
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        FloveIconButton(
+            icon = if (hearted) FloveIcons.HeartFilled else FloveIcons.Heart,
+            contentDescription = stringResource(if (hearted) R.string.jar_hearted else R.string.jar_heart_cd),
+            onClick = onClick,
+            enabled = !hearted,
+            filled = hearted,
+            tint = colors.rose,
+        )
+        Text(
+            stringResource(if (hearted) R.string.jar_hearted else R.string.jar_heart_label),
+            style = FloveTheme.type.caption,
+            color = if (hearted) colors.roseText else colors.text3,
+            modifier = Modifier.padding(start = FloveTheme.spacing.s1),
+        )
     }
 }
 

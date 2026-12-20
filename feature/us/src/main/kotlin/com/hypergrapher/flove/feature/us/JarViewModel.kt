@@ -71,10 +71,18 @@ class JarViewModel
 
         /** Hearts a note I received (the server refuses the others); the heart shows once the Jar is fetched again. */
         fun heart(note: Appreciation) {
+            // review M10 L7: a quick second tap on the same note does not send a second call
+            if (!hearting.add(note.id)) return
             viewModelScope.launch {
-                if (rituals.heartAppreciation(note.id) is Outcome.Failure) feedback.emit(HeartFeedback.Failed)
+                try {
+                    if (rituals.heartAppreciation(note.id) is Outcome.Failure) feedback.emit(HeartFeedback.Failed)
+                } finally {
+                    hearting.remove(note.id)
+                }
             }
         }
+
+        private val hearting = mutableSetOf<String>()
 
         private companion object {
             const val STOP_TIMEOUT_MS = 5_000L

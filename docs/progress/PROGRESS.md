@@ -117,6 +117,13 @@ Share your feeling (`docs/reviews/review-M09-2026-12-19.md`, H1 to H3; decisions
 - **Not verified in the sandbox:** `supabase test db` (no Docker); CI runs it.
 - **Needs you for a feeling question** is computed when the feed list changes, so it ends at the next refresh after 12 hours.
 
+### Review M10 2026-12-20
+`docs/reviews/review-M10-2026-12-20.md` (H1, M1 to M4, L1 to L9; decisions D-121 to D-126). Migration 20261230100000: `run_start` and `milestone_run_start`, `streak_open`, a cheaper `close_streak_days`, freezes clamped, the answers trigger on insert only.
+
+- **Fixed:** H1, M1, M2, M3, M4, L1 (D-124), L2, L3, L4, L5, L6 (D-126, no backfill), L7, L8, L9.
+- **Not verified in the sandbox:** `supabase test db` (no Docker); CI runs it.
+- **Not done:** `close_streak_days` as a procedure that commits per couple (D-123).
+
 ### M09 notes
 - **Done:** backend (rituals, appreciations, nudges, reminder cron, dev bot actions), model and feed rules, data layer and day-rating cache, Tonight screen, partner rating panel with blur, appreciation composer and limit sheet, Home cards (partner mood, Tonight, Thinking of you, hero heart with toast and haptic), feed rows, push channel, notification settings with the ritual reminder, and screenshots.
 - **Decisions:** D-94 to D-101.

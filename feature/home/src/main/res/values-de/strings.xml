@@ -72,6 +72,9 @@
     <string name="notif_settings_type_feeling_asked">Wenn dein Gegenüber fragt, wie es dir geht</string>
     <string name="notif_settings_type_streak_milestone">Wenn eure Serie einen Meilenstein erreicht</string>
     <string name="home_feeling_shared">%1$s sieht, wie es dir geht</string>
-  <string name="home_streak">%1$d-Tage-Serie</string>
+  <plurals name="home_streak">
+    <item quantity="one">%1$d-Tag-Serie</item>
+    <item quantity="other">%1$d-Tage-Serie</item>
+  </plurals>
   <string name="home_streak_start">Eure Serie starten</string>
 </resources>

@@ -1,14 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <string name="us_settings_cd">Einstellungen</string>
-  <string name="us_header_subtitle">%1$d Tage zusammen · seit %2$s</string>
-  <string name="us_streak_title">%1$d-Tage-Serie</string>
+  <plurals name="us_header_subtitle">
+    <item quantity="one">%1$d Tag zusammen · seit %2$s</item>
+    <item quantity="other">%1$d Tage zusammen · seit %2$s</item>
+  </plurals>
+  <plurals name="us_streak_title">
+    <item quantity="one">%1$d-Tag-Serie</item>
+    <item quantity="other">%1$d-Tage-Serie</item>
+  </plurals>
   <string name="us_streak_none">Noch keine Serie</string>
   <plurals name="us_freezes_left">
     <item quantity="one">%1$d Freeze übrig</item>
     <item quantity="other">%1$d Freezes übrig</item>
   </plurals>
-  <string name="us_hint_keep">Eure gemeinsame Serie. Haltet sie, indem ihr beide jeden Tag etwas beantwortet.</string>
+  <string name="us_hint_keep">Eure gemeinsame Serie. Haltet sie, indem ihr beide jeden Tag etwas beantwortet oder den Tag bewertet.</string>
   <string name="us_hint_waiting_partner">Heute fehlt noch %1$s.</string>
   <string name="us_hint_waiting_me">%1$s hat heute schon mitgemacht. Du bist dran.</string>
   <string name="us_hint_counted">Heute zählt. Bis morgen.</string>
@@ -39,6 +45,7 @@
   <string name="jar_to_partner">An %1$s</string>
   <string name="jar_from_partner">Von %1$s</string>
   <string name="jar_hearted">Herz gesendet</string>
+  <string name="jar_heart_label">Herz</string>
   <string name="jar_heart_cd">Notiz mit Herz markieren</string>
   <string name="jar_heart_failed">Das Herz kam nicht an. Versuch es noch mal.</string>
   <string name="jar_nothing_to_show">Noch nichts zu zeigen</string>

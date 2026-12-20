@@ -12,6 +12,7 @@ import com.hypergrapher.flove.core.data.QuestionsRepository
 import com.hypergrapher.flove.core.data.RitualsRepository
 import com.hypergrapher.flove.core.data.SignedUrls
 import com.hypergrapher.flove.core.data.StreakRepository
+import com.hypergrapher.flove.core.data.coupleToday
 import com.hypergrapher.flove.core.model.AvatarLink
 import com.hypergrapher.flove.core.model.TodayCardState
 import com.hypergrapher.flove.core.model.feed.CoupleDay
@@ -37,11 +38,11 @@ import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.time.LocalDate
-import java.time.ZoneId
 import java.time.temporal.ChronoUnit
 import javax.inject.Inject
 
@@ -104,20 +105,35 @@ class HomeViewModel
                 avatars(profiles.observeMe().map { it?.avatarPath }),
                 avatars(profiles.observePartner().map { it?.avatarPath }),
             ) { me, partner, couple, myAvatar, partnerAvatar ->
-                val since = couple?.couple?.togetherSince
-                val today = clock.now().atZone(ZoneId.systemDefault()).toLocalDate()
                 HomeUiState(
                     myName = me?.displayName.orEmpty(),
                     partnerName = partner?.displayName.orEmpty(),
                     myAvatar = myAvatar,
                     partnerAvatar = partnerAvatar,
-                    togetherSince = since,
-                    daysTogether = since?.let { ChronoUnit.DAYS.between(it, today).coerceAtLeast(0) },
+                    togetherSince = couple?.couple?.togetherSince,
+                )
+            }
+
+        // review M10 L3: the couple day, the same rule as the Us tab, moving on when the day starts
+        private val baseWithDay =
+            combine(
+                base,
+                couples.coupleToday(clock).map<LocalDate, LocalDate?> { it }.onStart { emit(null) },
+            ) { head, today ->
+                head.copy(
+                    daysTogether =
+                        if (today ==
+                            null
+                        ) {
+                            null
+                        } else {
+                            head.togetherSince?.let { ChronoUnit.DAYS.between(it, today).coerceAtLeast(0) }
+                        },
                 )
             }
 
         private val withStreak =
-            combine(base, streak.streak) { head, streakState ->
+            combine(baseWithDay, streak.streak) { head, streakState ->
                 head.copy(streakCurrent = streakState?.current)
             }
 

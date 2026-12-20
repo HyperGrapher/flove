@@ -26,7 +26,7 @@ select tests.clear_auth();
 select tests.authenticate_as(:'b');
 select is(public.feelings_state() -> 'partner' ->> 'mood', 'tired', 'Ben sees Ada''s feeling');
 select ok((public.feelings_state() -> 'partner' ->> 'expires_at')::timestamptz > now(), 'the feeling expires in the future');
-select ok((public.feelings_state() -> 'partner' ->> 'expires_at')::timestamptz <= now() + interval '12 hours', 'at most 12 hours from now');
+select ok((public.feelings_state() -> 'partner' ->> 'expires_at')::timestamptz <= clock_timestamp() + interval '12 hours', 'at most 12 hours from now');
 select tests.clear_auth();
 
 -- Push: one per share, with the mood in the arguments; a new mood replaces the notification (same collapse key).

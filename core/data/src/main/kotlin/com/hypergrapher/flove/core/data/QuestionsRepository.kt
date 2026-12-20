@@ -210,6 +210,10 @@ class QuestionsSyncAction
             questions.onSync()
             streak.onSync()
         }
+
+        override suspend fun catchUp(coupleId: String) {
+            questions.onSync()
+        }
     }
 
 @dagger.Module
