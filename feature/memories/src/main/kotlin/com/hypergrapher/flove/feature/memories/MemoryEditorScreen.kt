@@ -1,0 +1,350 @@
+package com.hypergrapher.flove.feature.memories
+
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.hypergrapher.flove.core.common.FloveError
+import com.hypergrapher.flove.core.common.Outcome
+import com.hypergrapher.flove.core.designsystem.FloveButton
+import com.hypergrapher.flove.core.designsystem.FloveButtonSize
+import com.hypergrapher.flove.core.designsystem.FloveButtonVariant
+import com.hypergrapher.flove.core.designsystem.FloveDatePickerDialog
+import com.hypergrapher.flove.core.designsystem.FloveIcons
+import com.hypergrapher.flove.core.designsystem.FloveTextArea
+import com.hypergrapher.flove.core.designsystem.FloveTextField
+import com.hypergrapher.flove.core.designsystem.FloveTheme
+import com.hypergrapher.flove.core.designsystem.FloveToastHost
+import com.hypergrapher.flove.core.designsystem.FloveTopBar
+import com.hypergrapher.flove.core.designsystem.ListGroup
+import com.hypergrapher.flove.core.designsystem.ListRow
+import com.hypergrapher.flove.core.designsystem.PhotoImage
+import com.hypergrapher.flove.core.designsystem.PhotoRemoveButton
+import com.hypergrapher.flove.core.designsystem.SectionHeader
+import com.hypergrapher.flove.core.designsystem.dashedBorder
+import com.hypergrapher.flove.core.designsystem.rememberFloveToastState
+import com.hypergrapher.flove.core.model.memories.FREE_PHOTO_LIMIT
+import com.hypergrapher.flove.core.model.memories.MemoryPhoto
+import com.hypergrapher.flove.core.model.memories.PREMIUM_PHOTO_LIMIT
+import kotlinx.coroutines.launch
+import java.time.LocalDate
+import java.util.Locale
+import com.hypergrapher.flove.core.designsystem.R as DesignR
+
+/** One tile of the photo grid in the editor. */
+private sealed interface EditorTile {
+    data class Saved(
+        val photo: MemoryPhoto,
+    ) : EditorTile
+
+    data class Picked(
+        val uri: Uri,
+    ) : EditorTile
+
+    data object Add : EditorTile
+}
+
+/** The memory editor (M11): create a memory, or edit the one [memoryId] names; [prefillTitle] comes from a question. */
+@Composable
+fun MemoryEditorRoute(
+    memoryId: String?,
+    prefillTitle: String?,
+    onBack: () -> Unit,
+    onOpenPremium: () -> Unit,
+    modifier: Modifier = Modifier,
+    viewModel: MemoryEditorViewModel = hiltViewModel(),
+) {
+    LaunchedEffect(memoryId, prefillTitle) { viewModel.open(memoryId, prefillTitle) }
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    val scope = rememberCoroutineScope()
+    val toast = rememberFloveToastState()
+    val saveFailed = stringResource(R.string.memory_save_failed)
+    val removeFailed = stringResource(R.string.memory_remove_failed)
+    var showDatePicker by rememberSaveable { mutableStateOf(false) }
+    val picker =
+        rememberLauncherForActivityResult(
+            ActivityResultContracts.PickMultipleVisualMedia(maxItems = state.remaining.coerceAtLeast(2)),
+        ) { uris -> if (uris.isNotEmpty()) viewModel.addPicked(uris) }
+
+    Box(modifier.fillMaxSize().background(FloveTheme.colors.bg)) {
+        Column(Modifier.fillMaxSize().statusBarsPadding()) {
+            FloveTopBar(
+                title = stringResource(if (state.memoryId == null) R.string.memory_new else R.string.memory_edit),
+                onBack = onBack,
+            )
+            if (!state.loaded) {
+                Box(Modifier.weight(1f).fillMaxWidth())
+            } else {
+                EditorFields(
+                    state = state,
+                    onTitle = viewModel::setTitle,
+                    onPlace = viewModel::setPlace,
+                    onSide = viewModel::setSide,
+                    onDate = { showDatePicker = true },
+                    modifier = Modifier.weight(1f),
+                    tiles = {
+                        PhotoGrid(
+                            state = state,
+                            onAdd = {
+                                picker.launch(
+                                    PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
+                                )
+                            },
+                            onRemoveSaved = { photo ->
+                                scope.launch {
+                                    if (viewModel.removeExisting(photo.id) is Outcome.Failure) toast.show(removeFailed)
+                                }
+                            },
+                            onRemovePicked = viewModel::removePicked,
+                            onOpenPremium = onOpenPremium,
+                        )
+                    },
+                )
+            }
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .padding(
+                        horizontal = FloveTheme.spacing.screen,
+                        vertical = FloveTheme.spacing.s4,
+                    ).navigationBarsPadding()
+                    .imePadding(),
+            ) {
+                FloveButton(
+                    text = stringResource(R.string.memory_save),
+                    onClick = {
+                        scope.launch {
+                            when (val result = viewModel.save()) {
+                                is Outcome.Success -> {
+                                    onBack()
+                                }
+
+                                // A missing title shows on its field; anything else is the server or the network.
+                                is Outcome.Failure -> {
+                                    if (result.error !is FloveError.Validation) toast.show(saveFailed)
+                                }
+                            }
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    size = FloveButtonSize.Large,
+                    enabled = state.loaded && !state.saving,
+                    loading = state.saving,
+                )
+            }
+        }
+        FloveToastHost(toast)
+    }
+    if (showDatePicker) {
+        FloveDatePickerDialog(
+            initial = state.date,
+            maxDate = LocalDate.now(),
+            onPicked = {
+                viewModel.setDate(it)
+                showDatePicker = false
+            },
+            onDismiss = { showDatePicker = false },
+        )
+    }
+}
+
+@Composable
+private fun EditorFields(
+    state: MemoryEditorState,
+    onTitle: (String) -> Unit,
+    onPlace: (String) -> Unit,
+    onSide: (String) -> Unit,
+    onDate: () -> Unit,
+    tiles: @Composable () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val spacing = FloveTheme.spacing
+    val locale = LocalConfiguration.current.locales[0]
+    Column(modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = spacing.screen)) {
+        FloveTextField(
+            value = state.title,
+            onValueChange = onTitle,
+            label = stringResource(R.string.memory_field_title),
+            placeholder = stringResource(R.string.memory_field_title_hint),
+            error = if (state.titleMissing) stringResource(R.string.memory_title_required) else null,
+            modifier = Modifier.fillMaxWidth().padding(top = spacing.s2),
+        )
+        ListGroup(Modifier.fillMaxWidth().padding(top = spacing.s4)) {
+            ListRow(
+                title = MemoryFormat.full(state.date, locale),
+                subtitle = stringResource(R.string.memory_field_date),
+                icon = FloveIcons.Calendar,
+                divider = false,
+                onClick = onDate,
+            )
+        }
+        FloveTextField(
+            value = state.place,
+            onValueChange = onPlace,
+            label = stringResource(R.string.memory_field_place),
+            placeholder = stringResource(R.string.memory_field_place_hint),
+            modifier = Modifier.fillMaxWidth().padding(top = spacing.s4),
+        )
+        SectionHeader(
+            title = stringResource(R.string.memory_photos),
+            actionText =
+                stringResource(
+                    R.string.memory_photos_count,
+                    state.existing.size + state.picked.size,
+                    state.limit,
+                ),
+            modifier = Modifier.padding(top = spacing.s6),
+        )
+        tiles()
+        FloveTextArea(
+            value = state.side,
+            onValueChange = onSide,
+            label = stringResource(R.string.memory_side_mine),
+            placeholder = stringResource(R.string.memory_side_hint),
+            maxLength = SIDE_MAX,
+            modifier = Modifier.fillMaxWidth().padding(top = spacing.s6, bottom = spacing.s4),
+        )
+    }
+}
+
+/** The photos of the memory in rows of three: the saved ones, the picked ones, and a tile to add more. */
+@Composable
+private fun PhotoGrid(
+    state: MemoryEditorState,
+    onAdd: () -> Unit,
+    onRemoveSaved: (MemoryPhoto) -> Unit,
+    onRemovePicked: (Uri) -> Unit,
+    onOpenPremium: () -> Unit,
+) {
+    val c = FloveTheme.colors
+    val gap = FloveTheme.spacing.s1
+    val tiles =
+        buildList {
+            state.existing.forEach { add(EditorTile.Saved(it)) }
+            state.picked.forEach { add(EditorTile.Picked(it)) }
+            if (state.remaining > 0) add(EditorTile.Add)
+        }
+    Column(
+        Modifier.fillMaxWidth().padding(top = FloveTheme.spacing.s3),
+        verticalArrangement = Arrangement.spacedBy(gap),
+    ) {
+        tiles.chunked(COLUMNS).forEach { row ->
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(gap)) {
+                row.forEach { tile ->
+                    Box(Modifier.weight(1f).aspectRatio(1f)) {
+                        when (tile) {
+                            is EditorTile.Saved -> {
+                                PhotoImage(
+                                    model = state.urls[tile.photo.path],
+                                    cacheKey = tile.photo.path,
+                                    modifier = Modifier.fillMaxSize(),
+                                    shape = RoundedCornerShape(FloveTheme.radii.md),
+                                )
+                                PhotoRemoveButton(
+                                    contentDescription = stringResource(R.string.memory_photo_remove),
+                                    onClick = { onRemoveSaved(tile.photo) },
+                                    modifier = Modifier.align(Alignment.TopEnd).padding(FloveTheme.spacing.s1),
+                                )
+                            }
+
+                            is EditorTile.Picked -> {
+                                PhotoImage(
+                                    model = tile.uri,
+                                    cacheKey = tile.uri.toString(),
+                                    modifier = Modifier.fillMaxSize(),
+                                    shape = RoundedCornerShape(FloveTheme.radii.md),
+                                )
+                                PhotoRemoveButton(
+                                    contentDescription = stringResource(R.string.memory_photo_remove),
+                                    onClick = { onRemovePicked(tile.uri) },
+                                    modifier = Modifier.align(Alignment.TopEnd).padding(FloveTheme.spacing.s1),
+                                )
+                            }
+
+                            EditorTile.Add -> {
+                                val shape = RoundedCornerShape(FloveTheme.radii.md)
+                                Box(
+                                    Modifier
+                                        .fillMaxSize()
+                                        .clip(shape)
+                                        .background(c.card)
+                                        .dashedBorder(shape, c.line2)
+                                        .clickable(role = Role.Button, onClick = onAdd),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    Icon(
+                                        FloveIcons.Plus,
+                                        contentDescription = stringResource(R.string.memory_photos_add),
+                                        tint = c.text2,
+                                        modifier = Modifier.size(FloveTheme.spacing.s6),
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+                repeat(COLUMNS - row.size) { Spacer(Modifier.weight(1f)) }
+            }
+        }
+        if (state.remaining == 0) {
+            Text(
+                if (state.premium) {
+                    stringResource(R.string.memory_photos_full, state.limit)
+                } else {
+                    stringResource(R.string.memory_photos_full_free, FREE_PHOTO_LIMIT, PREMIUM_PHOTO_LIMIT)
+                },
+                style = FloveTheme.type.caption,
+                color = c.text3,
+                modifier = Modifier.padding(top = FloveTheme.spacing.s2),
+            )
+            if (!state.premium) {
+                FloveButton(
+                    text = stringResource(R.string.memory_go_premium),
+                    onClick = onOpenPremium,
+                    variant = FloveButtonVariant.Premium,
+                    modifier = Modifier.padding(top = FloveTheme.spacing.s2),
+                )
+            }
+        }
+    }
+}
+
+private const val COLUMNS = 3

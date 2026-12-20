@@ -1,5 +1,74 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="memories_coming_soon">Erinnerungen kommen bald</string>
-  <string name="memories_coming_soon_hint">Hier sammelst du bald eure gemeinsamen Momente.</string>
+    <!-- Memories tab -->
+    <string name="memories_title">Erinnerungen</string>
+    <plurals name="memories_moments">
+        <item quantity="one">%1$d Moment</item>
+        <item quantity="other">%1$d Momente</item>
+    </plurals>
+    <string name="memories_view_timeline">Zeitleiste</string>
+    <string name="memories_view_grid">Raster</string>
+    <string name="memories_add">Erinnerung hinzufügen</string>
+    <string name="memories_empty_title">Deine erste Erinnerung</string>
+    <string name="memories_empty_body">Halte einen Tag fest, der dir wichtig ist: bis zu zehn Fotos und deine Seite dazu.</string>
+    <plurals name="memories_on_this_day">
+        <item quantity="one">An diesem Tag · vor %1$d Jahr</item>
+        <item quantity="other">An diesem Tag · vor %1$d Jahren</item>
+    </plurals>
+    <string name="memories_date_place">%1$s · %2$s</string>
+    <string name="memories_side_both">Beide Seiten geschrieben</string>
+    <string name="memories_side_partner_wrote">%1$s hat geschrieben</string>
+    <string name="memories_side_add_yours">Deine Seite ergänzen</string>
+    <string name="memories_side_waiting">Du hast geschrieben · %1$s fehlt noch</string>
+    <string name="memories_side_none">Noch keine Seite geschrieben</string>
+    <plurals name="memories_photo_count">
+        <item quantity="one">%1$d Foto</item>
+        <item quantity="other">%1$d Fotos</item>
+    </plurals>
+    <string name="memories_grid_caption">%1$s · %2$s</string>
+
+    <!-- Memory detail -->
+    <string name="memory_sides_title">Zwei Seiten der Geschichte</string>
+    <string name="memory_side_mine">Deine Seite</string>
+    <string name="memory_side_write">Deine Seite schreiben</string>
+    <string name="memory_side_edit">Deine Seite bearbeiten</string>
+    <string name="memory_side_mine_empty">Woran erinnerst du dich am liebsten? %1$s kann es lesen, sobald du speicherst.</string>
+    <string name="memory_side_partner_empty">%1$s hat noch nicht geschrieben.</string>
+    <string name="memory_side_ask">%1$s erinnern</string>
+    <string name="memory_side_hint">Woran erinnerst du dich am liebsten?</string>
+    <string name="memory_side_save">Deine Seite speichern</string>
+    <string name="memory_side_save_failed">Deine Seite konnte nicht gespeichert werden. Versuch es noch einmal.</string>
+    <string name="memory_nudge_sent">Erinnerung an %1$s gesendet.</string>
+    <string name="memory_nudge_limit">Für heute hast du %1$s schon genug erinnert.</string>
+    <string name="memory_nudge_failed">Die Erinnerung konnte nicht gesendet werden. Versuch es noch einmal.</string>
+    <string name="memory_repeat_footer">Wir zeigen das nächstes Jahr am %1$s wieder.</string>
+    <string name="memory_uploading">%1$d von %2$d Fotos werden hochgeladen</string>
+    <string name="memory_no_photos">Noch keine Fotos</string>
+    <string name="memory_cover_cd">Titelfoto von %1$s</string>
+    <string name="memory_photo_open_cd">Foto %1$d von %2$d öffnen</string>
+    <string name="memory_edit">Erinnerung bearbeiten</string>
+    <string name="memory_delete">Erinnerung löschen</string>
+    <string name="memory_delete_title">Diese Erinnerung löschen?</string>
+    <string name="memory_delete_body">Beide Seiten und alle Fotos werden mit gelöscht. Das lässt sich nicht rückgängig machen.</string>
+    <string name="memory_delete_failed">Die Erinnerung konnte nicht gelöscht werden. Versuch es noch einmal.</string>
+    <string name="memory_gone">Diese Erinnerung gibt es nicht mehr.</string>
+
+    <!-- Memory editor -->
+    <string name="memory_new">Neue Erinnerung</string>
+    <string name="memory_field_title">Titel</string>
+    <string name="memory_field_title_hint">Was war los?</string>
+    <string name="memory_title_required">Gib der Erinnerung einen Titel.</string>
+    <string name="memory_field_date">Datum</string>
+    <string name="memory_field_place">Ort</string>
+    <string name="memory_field_place_hint">Wo war das? (optional)</string>
+    <string name="memory_photos">Fotos</string>
+    <string name="memory_photos_count">%1$d von %2$d</string>
+    <string name="memory_photos_add">Fotos hinzufügen</string>
+    <string name="memory_photos_full_free">Erinnerungen haben kostenlos bis zu %1$d Fotos. Mit Premium sind es %2$d.</string>
+    <string name="memory_photos_full">Eine Erinnerung hat bis zu %1$d Fotos.</string>
+    <string name="memory_go_premium">Premium holen</string>
+    <string name="memory_photo_remove">Foto entfernen</string>
+    <string name="memory_save">Erinnerung speichern</string>
+    <string name="memory_save_failed">Die Erinnerung konnte nicht gespeichert werden. Prüfe deine Verbindung und versuch es noch einmal.</string>
+    <string name="memory_remove_failed">Das Foto konnte nicht entfernt werden. Versuch es noch einmal.</string>
 </resources>

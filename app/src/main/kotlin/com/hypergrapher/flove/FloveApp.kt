@@ -27,6 +27,9 @@ import com.hypergrapher.flove.core.model.OpenTarget
 import com.hypergrapher.flove.core.model.nav.HomeKey
 import com.hypergrapher.flove.core.model.nav.JarKey
 import com.hypergrapher.flove.core.model.nav.MemoriesKey
+import com.hypergrapher.flove.core.model.nav.MemoryEditorKey
+import com.hypergrapher.flove.core.model.nav.MemoryKey
+import com.hypergrapher.flove.core.model.nav.MemoryPhotosKey
 import com.hypergrapher.flove.core.model.nav.NotificationSettingsKey
 import com.hypergrapher.flove.core.model.nav.PremiumKey
 import com.hypergrapher.flove.core.model.nav.QuestionHistoryKey
@@ -45,6 +48,7 @@ import com.hypergrapher.flove.feature.feed.feedEntry
 import com.hypergrapher.flove.feature.home.homeEntry
 import com.hypergrapher.flove.feature.home.notificationSettingsEntry
 import com.hypergrapher.flove.feature.memories.memoriesEntry
+import com.hypergrapher.flove.feature.memories.memoryEntries
 import com.hypergrapher.flove.feature.onboarding.OnboardingRoute
 import com.hypergrapher.flove.feature.pairing.PairingRoute
 import com.hypergrapher.flove.feature.premium.premiumEntry
@@ -189,7 +193,16 @@ internal fun MainTabs(
                     premiumEntry(onBack = { navigator.back() })
                     exploreEntry()
                     feedEntry(onOpenTarget = { target -> navigator.openTarget(target, pendingOpen) })
-                    memoriesEntry()
+                    memoriesEntry(
+                        onOpenMemory = { navigator.push(MemoryKey(it)) },
+                        onAddMemory = { navigator.push(MemoryEditorKey()) },
+                    )
+                    memoryEntries(
+                        onBack = { navigator.back() },
+                        onEdit = { navigator.push(MemoryEditorKey(memoryId = it)) },
+                        onOpenPhoto = { memoryId, index -> navigator.push(MemoryPhotosKey(memoryId, index)) },
+                        onOpenPremium = { navigator.push(PremiumKey()) },
+                    )
                     usEntry(
                         onOpenJar = { navigator.push(JarKey) },
                         onOpenPremium = { navigator.push(PremiumKey()) },
@@ -241,6 +254,7 @@ private fun TabNavigator.openTarget(
 
         is OpenTarget.Memory -> {
             select(TopLevelKeys.indexOf(MemoriesKey))
+            push(MemoryKey(target.memoryId))
         }
     }
 }

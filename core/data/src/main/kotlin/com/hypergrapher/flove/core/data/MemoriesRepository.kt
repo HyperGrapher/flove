@@ -71,6 +71,11 @@ class MemoriesRepository
         /** Memories from earlier years on today's month and day (Home's card); empty when there are none. */
         val onThisDay: StateFlow<List<OnThisDayMemory>> = onThisDayState.asStateFlow()
 
+        private val loadedState = MutableStateFlow(false)
+
+        /** True once the list was fetched (or is known from Room): before that the screens show a placeholder, not "empty". */
+        val loaded: StateFlow<Boolean> = loadedState.asStateFlow()
+
         private var lastRefreshNanos = 0L
 
         init {
@@ -78,7 +83,12 @@ class MemoriesRepository
                 session.state
                     .map { it is SessionState.SignedIn }
                     .distinctUntilChanged()
-                    .collect { signedIn -> if (!signedIn) onThisDayState.value = emptyList() }
+                    .collect { signedIn ->
+                        if (!signedIn) {
+                            onThisDayState.value = emptyList()
+                            loadedState.value = false
+                        }
+                    }
             }
         }
 
@@ -101,6 +111,7 @@ class MemoriesRepository
                 photos = memories.flatMap { memory -> memory.photos.map { it.toEntity() } },
                 sides = memories.flatMap { memory -> memory.sides.map { it.toEntity() } },
             )
+            loadedState.value = true
             refreshOnThisDay()
             return Outcome.Success(Unit)
         }

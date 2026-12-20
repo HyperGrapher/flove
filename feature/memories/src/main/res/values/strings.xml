@@ -1,5 +1,74 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="memories_coming_soon">Memories are coming soon</string>
-  <string name="memories_coming_soon_hint">Your shared moments will live here.</string>
+    <!-- Memories tab -->
+    <string name="memories_title">Memories</string>
+    <plurals name="memories_moments">
+        <item quantity="one">%1$d moment</item>
+        <item quantity="other">%1$d moments</item>
+    </plurals>
+    <string name="memories_view_timeline">Timeline</string>
+    <string name="memories_view_grid">Grid</string>
+    <string name="memories_add">Add memory</string>
+    <string name="memories_empty_title">Your first memory</string>
+    <string name="memories_empty_body">Keep a day that mattered: up to ten photos, and your side of the story.</string>
+    <plurals name="memories_on_this_day">
+        <item quantity="one">On this day · %1$d year ago</item>
+        <item quantity="other">On this day · %1$d years ago</item>
+    </plurals>
+    <string name="memories_date_place">%1$s · %2$s</string>
+    <string name="memories_side_both">Both sides written</string>
+    <string name="memories_side_partner_wrote">%1$s wrote theirs</string>
+    <string name="memories_side_add_yours">Add yours</string>
+    <string name="memories_side_waiting">You wrote · waiting for %1$s</string>
+    <string name="memories_side_none">No sides written yet</string>
+    <plurals name="memories_photo_count">
+        <item quantity="one">%1$d photo</item>
+        <item quantity="other">%1$d photos</item>
+    </plurals>
+    <string name="memories_grid_caption">%1$s · %2$s</string>
+
+    <!-- Memory detail -->
+    <string name="memory_sides_title">Two sides of the story</string>
+    <string name="memory_side_mine">Your side</string>
+    <string name="memory_side_write">Write your side</string>
+    <string name="memory_side_edit">Edit your side</string>
+    <string name="memory_side_mine_empty">What do you remember most? %1$s can read it once you save.</string>
+    <string name="memory_side_partner_empty">%1$s hasn\'t written theirs yet.</string>
+    <string name="memory_side_ask">Ask %1$s</string>
+    <string name="memory_side_hint">What do you remember most?</string>
+    <string name="memory_side_save">Save your side</string>
+    <string name="memory_side_save_failed">Your side couldn\'t be saved. Try again.</string>
+    <string name="memory_nudge_sent">Reminder sent to %1$s.</string>
+    <string name="memory_nudge_limit">You\'ve reminded %1$s enough for today.</string>
+    <string name="memory_nudge_failed">The reminder couldn\'t be sent. Try again.</string>
+    <string name="memory_repeat_footer">We\'ll show this again on %1$s next year.</string>
+    <string name="memory_uploading">Uploading %1$d of %2$d photos</string>
+    <string name="memory_no_photos">No photos yet</string>
+    <string name="memory_cover_cd">Cover photo of %1$s</string>
+    <string name="memory_photo_open_cd">Open photo %1$d of %2$d</string>
+    <string name="memory_edit">Edit memory</string>
+    <string name="memory_delete">Delete memory</string>
+    <string name="memory_delete_title">Delete this memory?</string>
+    <string name="memory_delete_body">Both sides and all photos go with it. This can\'t be undone.</string>
+    <string name="memory_delete_failed">The memory couldn\'t be deleted. Try again.</string>
+    <string name="memory_gone">This memory is gone.</string>
+
+    <!-- Memory editor -->
+    <string name="memory_new">New memory</string>
+    <string name="memory_field_title">Title</string>
+    <string name="memory_field_title_hint">What happened?</string>
+    <string name="memory_title_required">Give the memory a title.</string>
+    <string name="memory_field_date">Date</string>
+    <string name="memory_field_place">Place</string>
+    <string name="memory_field_place_hint">Where was it? (optional)</string>
+    <string name="memory_photos">Photos</string>
+    <string name="memory_photos_count">%1$d of %2$d</string>
+    <string name="memory_photos_add">Add photos</string>
+    <string name="memory_photos_full_free">Memories hold up to %1$d photos. Premium holds %2$d.</string>
+    <string name="memory_photos_full">A memory holds up to %1$d photos.</string>
+    <string name="memory_go_premium">Go premium</string>
+    <string name="memory_photo_remove">Remove photo</string>
+    <string name="memory_save">Save memory</string>
+    <string name="memory_save_failed">The memory couldn\'t be saved. Check your connection and try again.</string>
+    <string name="memory_remove_failed">The photo couldn\'t be removed. Try again.</string>
 </resources>

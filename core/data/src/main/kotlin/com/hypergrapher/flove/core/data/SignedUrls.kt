@@ -34,11 +34,19 @@ class SignedUrls
         private val cache = HashMap<String, Entry>()
 
         /** A signed URL for the avatar at [path], or null when it cannot be fetched (offline, no access). */
-        suspend fun avatar(path: String): String? =
+        suspend fun avatar(path: String): String? = signed(path) { storage.signedAvatarUrl(it) }
+
+        /** A signed URL for a memory photo at [path] (`couple-media`), or null when it cannot be fetched. */
+        suspend fun memoryPhoto(path: String): String? = signed(path) { storage.signedMemoryPhotoUrl(it) }
+
+        private suspend fun signed(
+            path: String,
+            fetch: suspend (String) -> String,
+        ): String? =
             mutex.withLock {
                 val now = clock.now()
                 cache[path]?.takeIf { it.validUntil.isAfter(now) }?.let { return it.url }
-                val url = runCatchingFlove { storage.signedAvatarUrl(path) }.getOrNull()
+                val url = runCatchingFlove { fetch(path) }.getOrNull()
                 if (url != null) cache[path] = Entry(url, now.plus(URL_REUSE))
                 url
             }
