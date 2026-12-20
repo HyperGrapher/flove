@@ -237,32 +237,23 @@ private fun StreakCard(
         Row(horizontalArrangement = Arrangement.spacedBy(FloveTheme.spacing.s4)) {
             WarmIconTile(FloveIcons.Flame, contentDescription = stringResource(R.string.us_streak_card_cd))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(FloveTheme.spacing.s2)) {
-                Row(
-                    Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(FloveTheme.spacing.s2),
-                ) {
-                    Text(
-                        if (streak.current > 0) {
-                            stringResource(R.string.us_streak_title, streak.current)
-                        } else {
-                            stringResource(R.string.us_streak_none)
-                        },
-                        style = FloveTheme.type.heading,
-                        color = FloveTheme.colors.text,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f),
-                    )
-                    FlovePill(
-                        text = pluralStringResource(R.plurals.us_freezes_left, streak.freezesLeft, streak.freezesLeft),
-                        tone = FlovePillTone.Neutral,
-                        icon = FloveIcons.Snowflake,
-                        iconTint = FloveTheme.colors.sky,
-                    )
-                }
+                Text(
+                    if (streak.current > 0) {
+                        stringResource(R.string.us_streak_title, streak.current)
+                    } else {
+                        stringResource(R.string.us_streak_none)
+                    },
+                    style = FloveTheme.type.heading,
+                    color = FloveTheme.colors.text,
+                )
                 Text(hintText, style = FloveTheme.type.caption, color = FloveTheme.colors.text2)
                 StreakWeek(week, modifier = Modifier.padding(top = FloveTheme.spacing.s1))
+                FlovePill(
+                    text = pluralStringResource(R.plurals.us_freezes_left, streak.freezesLeft, streak.freezesLeft),
+                    tone = FlovePillTone.Neutral,
+                    icon = FloveIcons.Snowflake,
+                    iconTint = FloveTheme.colors.sky,
+                )
             }
         }
     }

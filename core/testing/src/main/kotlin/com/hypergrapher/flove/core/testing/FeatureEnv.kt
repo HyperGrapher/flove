@@ -86,6 +86,8 @@ class FeatureEnv(
             clock,
             scope,
         )
+    val streakSource = FakeStreakDataSource()
+    val streak = com.hypergrapher.flove.core.data.StreakRepository(streakSource, session, couples, db.feedEventDao(), preferences, scope)
 
     fun close() {
         // Stops the app-scoped flows (feed snapshot). The in-memory database is not closed: ViewModel scopes of the

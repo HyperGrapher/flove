@@ -21,8 +21,8 @@
   <string name="us_tile_premium">Premium</string>
   <string name="us_tile_premium_active">Aktiv</string>
   <string name="us_tile_premium_offer">Zwei Freezes pro Woche</string>
-  <string name="us_tile_settings">Einstellungen</string>
-  <string name="us_tile_settings_hint">Benachrichtigungen und mehr</string>
+  <string name="us_tile_settings">Optionen</string>
+  <string name="us_tile_settings_hint">Mitteilungen</string>
   <string name="us_jar_title">Wertschätzungsglas</string>
   <string name="us_jar_open">Glas öffnen</string>
   <string name="us_jar_latest_none">Noch nichts im Glas. Schreib die erste Notiz.</string>
