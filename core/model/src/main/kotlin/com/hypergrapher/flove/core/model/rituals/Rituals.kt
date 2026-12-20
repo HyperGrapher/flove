@@ -148,3 +148,17 @@ data class FeelingsState(
     fun nextExpiry(now: Instant): Instant? =
         listOfNotNull(mine, partner).map { it.expiresAt }.filter { it.isAfter(now) }.minOrNull()
 }
+
+/**
+ * One note of the Jar (`appreciations` row). [fromUser] and [toUser] are profile ids; [heartedAt] is set once the
+ * recipient has hearted it.
+ */
+data class Appreciation(
+    val id: String,
+    val fromUser: String,
+    val toUser: String,
+    val body: String,
+    val day: LocalDate,
+    val heartedAt: Instant?,
+    val createdAt: Instant,
+)

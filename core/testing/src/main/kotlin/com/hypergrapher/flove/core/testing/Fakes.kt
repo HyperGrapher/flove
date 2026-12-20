@@ -631,6 +631,46 @@ class FakePushDataSource : PushDataSource {
     }
 }
 
+/** The streak and the couple's counts, as set by a test. */
+class FakeStreakDataSource(
+    var streak: com.hypergrapher.flove.core.model.streak.StreakState = emptyStreak(),
+    var counts: com.hypergrapher.flove.core.model.streak.CoupleStats =
+        com.hypergrapher.flove.core.model.streak
+            .CoupleStats(0, 0, 0, 0, 0),
+) : com.hypergrapher.flove.core.network.StreakDataSource {
+    var failWith: Throwable? = null
+    var calls = 0
+
+    override suspend fun state(): com.hypergrapher.flove.core.model.streak.StreakState {
+        calls++
+        failWith?.let { throw it }
+        return streak
+    }
+
+    override suspend fun stats(): com.hypergrapher.flove.core.model.streak.CoupleStats {
+        failWith?.let { throw it }
+        return counts
+    }
+
+    companion object {
+        fun emptyStreak(day: LocalDate = LocalDate.parse("2026-12-18")) =
+            com.hypergrapher.flove.core.model.streak.StreakState(
+                current = 0,
+                longest = 0,
+                freezesLeft = 1,
+                freezesMax = 1,
+                days = emptyList(),
+                today =
+                    com.hypergrapher.flove.core.model.streak.StreakToday(
+                        day = day,
+                        meDone = false,
+                        partnerDone = false,
+                        done = false,
+                    ),
+            )
+    }
+}
+
 /** M09: a fake `tonight_state` source. Set [state] and [failWith] to script what the server answers. */
 class FakeRitualsDataSource(
     var state: TonightState = TonightState(LocalDate.parse("2026-12-18"), null, false, null, null),
@@ -647,6 +687,12 @@ class FakeRitualsDataSource(
     val moods = mutableListOf<String>()
     var nudges = 0
     var tonightCalls = 0
+    var jarNotes: List<com.hypergrapher.flove.core.model.rituals.Appreciation> = emptyList()
+
+    override suspend fun appreciations(limit: Int): List<com.hypergrapher.flove.core.model.rituals.Appreciation> {
+        failWith?.let { throw it }
+        return jarNotes.take(limit)
+    }
 
     override suspend fun tonight(): TonightState {
         tonightCalls++

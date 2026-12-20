@@ -132,6 +132,20 @@ class FeedScreenshotTest {
             event("nudge", FeedTypes.NUDGE_SENT, minutesAgo = 90),
         )
 
+    // review M10 L9: the streak rows, a milestone with and without its day count, and a freeze
+    private fun streakRows(): List<FeedEvent> =
+        listOf(
+            event("ms-30", FeedTypes.STREAK_MILESTONE, actor = null, payload = "{\"days\":30}", minutesAgo = 10),
+            event("ms-none", FeedTypes.STREAK_MILESTONE, actor = null, minutesAgo = 80),
+            event(
+                "freeze",
+                FeedTypes.STREAK_FREEZE_USED,
+                actor = null,
+                payload = "{\"day\":\"2026-12-17\"}",
+                minutesAgo = 200,
+            ),
+        )
+
     private val titles =
         mapOf(
             "item-dream" to "Where would our dream trip go?",
@@ -211,6 +225,10 @@ class FeedScreenshotTest {
 
     @Test fun ritualsHearted_small_de() =
         shoot("Feed_RitualsHearted", FloveDevice.Small, FloveLocale.De, state(rituals(hearted = true)))
+
+    @Test fun streak_modern_en() = shoot("Feed_Streak", FloveDevice.Modern, FloveLocale.En, state(streakRows()))
+
+    @Test fun streak_small_de() = shoot("Feed_Streak", FloveDevice.Small, FloveLocale.De, state(streakRows()))
 
     @Test fun needsYou_modern_en() =
         shoot(

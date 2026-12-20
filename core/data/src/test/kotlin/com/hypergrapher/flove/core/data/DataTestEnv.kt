@@ -17,6 +17,7 @@ import com.hypergrapher.flove.core.testing.FakeQuestionsDataSource
 import com.hypergrapher.flove.core.testing.FakeRealtimeDataSource
 import com.hypergrapher.flove.core.testing.FakeRitualsDataSource
 import com.hypergrapher.flove.core.testing.FakeStorageDataSource
+import com.hypergrapher.flove.core.testing.FakeStreakDataSource
 import com.hypergrapher.flove.core.testing.FakeUserPreferences
 import com.hypergrapher.flove.core.testing.TestClock
 import com.hypergrapher.flove.core.testing.inMemoryFloveDatabase
@@ -93,6 +94,8 @@ class DataTestEnv(
             clock,
             scope,
         )
+    val streakSource = FakeStreakDataSource()
+    val streak = StreakRepository(streakSource, session, couples, db.feedEventDao(), preferences, scope)
     val dispatcher = SyncDispatcher(emptyMap(), couples, feed)
     val celebration = PairingCelebration()
     val pairing = PairingRepository(session, couples, profiles, pairingSource, realtimeSource, preferences, celebration)

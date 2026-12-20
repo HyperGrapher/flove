@@ -1,0 +1,161 @@
+package com.hypergrapher.flove.feature.us
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import com.hypergrapher.flove.core.designsystem.FloveTheme
+import com.hypergrapher.flove.core.model.rituals.Appreciation
+import com.hypergrapher.flove.core.model.streak.CoupleStats
+import com.hypergrapher.flove.core.model.streak.StreakDay
+import com.hypergrapher.flove.core.model.streak.StreakDayStatus
+import com.hypergrapher.flove.core.model.streak.StreakState
+import com.hypergrapher.flove.core.model.streak.StreakToday
+import com.hypergrapher.flove.core.testing.FloveDevice
+import com.hypergrapher.flove.core.testing.FloveLocale
+import com.hypergrapher.flove.core.testing.captureScreen
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import java.time.Instant
+import java.time.LocalDate
+
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [35])
+class UsScreenshotTest {
+    @get:Rule val rule = createComposeRule()
+
+    /** A fixed couple day, so the week strip and "since" read the same whenever the test runs. */
+    private val today = LocalDate.of(2026, 12, 20)
+
+    /** Seven couple days, oldest first; a null status is an open day (only today may be open). */
+    private fun streak(
+        current: Int,
+        statuses: List<StreakDayStatus?>,
+        freezesLeft: Int,
+        freezesMax: Int,
+        meDone: Boolean = false,
+        partnerDone: Boolean = false,
+    ) = StreakState(
+        current = current,
+        longest = maxOf(current, 18),
+        freezesLeft = freezesLeft,
+        freezesMax = freezesMax,
+        days = statuses.mapIndexed { i, status -> StreakDay(today.minusDays(6L - i), status) },
+        today = StreakToday(today, meDone = meDone, partnerDone = partnerDone, done = false),
+    )
+
+    private val counts =
+        CoupleStats(
+            questionsRevealed = 34,
+            answersCompared = 28,
+            answersMatched = 19,
+            daysRatedTogether = 12,
+            notesInJar = 9,
+        )
+
+    private val note =
+        Appreciation(
+            id = "n1",
+            fromUser = "partner",
+            toUser = "me",
+            body = "Thank you for the long walk home and for the tea.",
+            day = today.minusDays(1),
+            heartedAt = null,
+            createdAt = Instant.parse("2026-12-19T20:00:00Z"),
+        )
+
+    private fun us(
+        streak: StreakState?,
+        stats: CoupleStats? = counts,
+        latestNote: Appreciation? = null,
+        premium: Boolean = false,
+    ) = UsUiState(
+        myId = "me",
+        myName = "Ada",
+        partnerName = "Deniz",
+        togetherSince = LocalDate.of(2025, 10, 30),
+        daysTogether = 416,
+        today = today,
+        streak = streak,
+        stats = stats,
+        latestNote = latestNote,
+        premium = premium,
+    )
+
+    private fun shoot(
+        name: String,
+        device: FloveDevice,
+        locale: FloveLocale,
+        state: UsUiState,
+    ) = rule.captureScreen(name, device, locale) {
+        Box(Modifier.fillMaxSize().background(FloveTheme.colors.bg)) { UsContent(state) }
+    }
+
+    /** A new couple: nothing counted yet, one freeze for the week. */
+    private val fresh =
+        us(
+            streak(0, List(6) { StreakDayStatus.Missed } + null, freezesLeft = 1, freezesMax = 1),
+            stats = CoupleStats(0, 0, 0, 0, 0),
+        )
+
+    /** An active streak: one day kept with a freeze, no freezes left for the free plan. */
+    private val active =
+        us(
+            streak(
+                18,
+                listOf(
+                    StreakDayStatus.Done,
+                    StreakDayStatus.Frozen,
+                    StreakDayStatus.Done,
+                    StreakDayStatus.Done,
+                    StreakDayStatus.Done,
+                    StreakDayStatus.Done,
+                    null,
+                ),
+                freezesLeft = 0,
+                freezesMax = 1,
+                meDone = true,
+            ),
+            latestNote = note,
+        )
+
+    /** Premium: two freezes a week, one of them still left. */
+    private val premium =
+        us(
+            streak(
+                18,
+                listOf(
+                    StreakDayStatus.Done,
+                    StreakDayStatus.Frozen,
+                    StreakDayStatus.Done,
+                    StreakDayStatus.Done,
+                    StreakDayStatus.Done,
+                    StreakDayStatus.Done,
+                    null,
+                ),
+                freezesLeft = 1,
+                freezesMax = 2,
+                meDone = true,
+            ),
+            latestNote = note,
+            premium = true,
+        )
+
+    @Test fun fresh_modern_en() = shoot("Us_Fresh", FloveDevice.Modern, FloveLocale.En, fresh)
+
+    @Test fun fresh_small_de() = shoot("Us_Fresh", FloveDevice.Small, FloveLocale.De, fresh)
+
+    @Test fun active_modern_en() = shoot("Us_Active", FloveDevice.Modern, FloveLocale.En, active)
+
+    @Test fun active_small_de() = shoot("Us_Active", FloveDevice.Small, FloveLocale.De, active)
+
+    @Test fun premium_modern_en() = shoot("Us_Premium", FloveDevice.Modern, FloveLocale.En, premium)
+
+    @Test fun premium_small_de() = shoot("Us_Premium", FloveDevice.Small, FloveLocale.De, premium)
+}

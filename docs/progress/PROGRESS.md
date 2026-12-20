@@ -17,7 +17,7 @@ Status values: `not started`, `in progress`, `in review` (PR ready, waiting for 
 | M07 | Push notifications | in review | [#12](https://github.com/HyperGrapher/flove/pull/12) | Branch `m07-push`. Backend (outbox, `send-push`, cron, pgTAP and Deno tests), data layer, `core:notifications` (FCM service, token registrar, channels, deep links), Home pre-prompt, notification settings, DevTools push rows. Decisions D-77 to D-79. Sandbox Maven Central mirror: see D-79 and the note under M07. |
 | M08 | Partner feed | in review | [#15](https://github.com/HyperGrapher/flove/pull/15) | Branch `m08-feed`. Feed screen with chips, Needs-you rules, filter sheet with saved filters, date pill, New activity pill, tab badge, row navigation, read marks (Room + `mark_feed_read` RPCs), Test partner `respond_pending`. Decisions D-83 to D-85. Paging with RemoteMediator and server read sync are in the follow-up PR (D-85). |
 | M09 | Tonight ritual, appreciations, nudges | in review | | PR #17 (final push: dev APK for phone test) |
-| M10 | Streak and Us tab | not started | | |
+| M10 | Streak and Us tab | in review | [#20](https://github.com/HyperGrapher/flove/pull/20) | Branch `m10-streak-us`. Shared streak with weekly freezes and milestones (migration `20261229100000_streak_us.sql`, 15-minute close job, `streak_state()`, `couple_stats()`), Us tab with streak card, week strip and space tiles, Jar of appreciations, Home streak pill and heart burst, feed rows and the `streak_milestone` push. Decisions D-109 to D-120. pgTAP runs in CI (Docker isn't available locally, D-120). |
 | M11 | Memories | not started | | |
 | M12 | Open When letters | not started | | |
 | M13 | Shared calendar | not started | | |
@@ -116,6 +116,13 @@ Share your feeling (`docs/reviews/review-M09-2026-12-19.md`, H1 to H3; decisions
 - **Fixed:** H1 (feelings any time, no link to the rating), H2 (12 hours or day end), H3 (Ask how they are asks, it does not nudge).
 - **Not verified in the sandbox:** `supabase test db` (no Docker); CI runs it.
 - **Needs you for a feeling question** is computed when the feed list changes, so it ends at the next refresh after 12 hours.
+
+### Review M10 2026-12-20
+`docs/reviews/review-M10-2026-12-20.md` (H1, M1 to M4, L1 to L9; decisions D-121 to D-126). Migration 20261230100000: `run_start` and `milestone_run_start`, `streak_open`, a cheaper `close_streak_days`, freezes clamped, the answers trigger on insert only.
+
+- **Fixed:** H1, M1, M2, M3, M4, L1 (D-124), L2, L3, L4, L5, L6 (D-126, no backfill), L7, L8, L9.
+- **Not verified in the sandbox:** `supabase test db` (no Docker); CI runs it.
+- **Not done:** `close_streak_days` as a procedure that commits per couple (D-123).
 
 ### M09 notes
 - **Done:** backend (rituals, appreciations, nudges, reminder cron, dev bot actions), model and feed rules, data layer and day-rating cache, Tonight screen, partner rating panel with blur, appreciation composer and limit sheet, Home cards (partner mood, Tonight, Thinking of you, hero heart with toast and haptic), feed rows, push channel, notification settings with the ritual reminder, and screenshots.

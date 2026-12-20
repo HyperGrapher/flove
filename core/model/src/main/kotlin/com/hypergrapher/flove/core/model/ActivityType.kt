@@ -16,4 +16,5 @@ enum class ActivityType {
     Location,
     Music,
     Nudge,
+    Streak,
 }

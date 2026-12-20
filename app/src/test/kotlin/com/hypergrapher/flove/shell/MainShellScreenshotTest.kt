@@ -10,7 +10,8 @@ import com.hypergrapher.flove.feature.feed.FeedUiState
 import com.hypergrapher.flove.feature.home.HomeContent
 import com.hypergrapher.flove.feature.home.HomeUiState
 import com.hypergrapher.flove.feature.memories.MemoriesScreen
-import com.hypergrapher.flove.feature.us.UsScreen
+import com.hypergrapher.flove.feature.us.UsContent
+import com.hypergrapher.flove.feature.us.UsUiState
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -31,7 +32,7 @@ class MainShellScreenshotTest {
             "explore" to { ExploreScreen() },
             "feed" to { FeedContent(FeedUiState(loaded = true, today = java.time.LocalDate.of(2026, 12, 17))) },
             "memories" to { MemoriesScreen() },
-            "us" to { UsScreen() },
+            "us" to { UsContent(UsUiState(myId = "me", myName = "Ada", partnerName = "Deniz", daysTogether = 412)) },
         )
 
     private val homeSample =

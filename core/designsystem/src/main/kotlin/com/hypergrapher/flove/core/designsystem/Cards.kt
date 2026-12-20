@@ -19,7 +19,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 
-enum class FloveCardVariant { Default, Large, Flat, Violet, Rose, Indigo }
+enum class FloveCardVariant { Default, Large, Flat, Violet, Rose, Indigo, Warm }
 
 private const val CARD_PRESSED_SCALE = 0.985f
 private const val GLASS_ALPHA_OLD = 0.92f
@@ -44,6 +44,7 @@ fun FloveCard(
             FloveCardVariant.Violet -> c.violet2
             FloveCardVariant.Rose -> c.rose
             FloveCardVariant.Indigo -> c.indigo
+            FloveCardVariant.Warm -> c.peach
             else -> null
         }
     val interaction = remember { MutableInteractionSource() }

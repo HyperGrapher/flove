@@ -99,4 +99,11 @@
   <string name="feed_feeling_asked">%1$s hat gefragt, wie es dir geht</string>
   <string name="feed_feeling_asked_mine">Du hast gefragt, wie es %1$s geht</string>
   <string name="feed_action_feeling">Teile, wie du dich fühlst</string>
+  <plurals name="feed_streak_milestone">
+    <item quantity="one">Eure Serie hat %1$s Tag erreicht</item>
+    <item quantity="other">Eure Serie hat %1$s Tage erreicht</item>
+  </plurals>
+  <string name="feed_streak_freeze_used">Ein Freeze hat eure Serie gehalten</string>
+  <string name="feed_streak_milestone_unknown">Eure Serie hat einen Meilenstein erreicht</string>
+  <string name="feed_activity_streak">Serie</string>
 </resources>

@@ -169,14 +169,18 @@ nudges              id, couple_id, from_user, created_at
 
 ```
 couple_activity     couple_id, day date, user_id, kinds text[]   -- pk (couple_id, day, user_id)
-couple_streaks      couple_id pk, current int, longest int, last_day date null, freezes_left int (0..2),
-                    freeze_week text (ISO week of the last refill), updated_at
+couple_streaks      couple_id pk, run_start date null, milestone_run_start date null, current int, longest int, last_day date null, freezes_left int (0..2),
+                    freeze_week text (ISO week of the last refill), milestone int (last milestone reached this run), updated_at
 streak_days         couple_id, day date, status ('done','frozen','missed')   -- pk (couple_id, day), for the week strip
 ```
 
-- A day **counts** when **both** partners did at least one core action that couple day: answered ≥ 1 daily question, rated the day, or played a game turn. Triggers on those tables upsert `couple_activity` and call `private.refresh_streak(couple)`.
-- Freezes per ISO week: 1 for free couples, 2 for premium (`07-premium.md`), refilled on Monday. A missed day uses a freeze automatically (status `frozen`); otherwise the streak resets to 0.
-- A `pg_cron` job every 15 minutes closes finished couple days (`couple_today` moved on) for couples whose day just ended: marks `missed`/`frozen`, updates `current`. Emits `streak_milestone` at 7, 30, 100, 365.
+- A day **counts** when **both** partners did at least one core action that couple day: answered ≥ 1 daily question or rated the day. Game turns join in M14. The answer and rating triggers upsert `couple_activity` and call `private.note_activity`, which settles the day as soon as both have acted.
+- A day that is not done when the couple day has ended (only one partner acted, or neither) is **frozen** when it follows a running streak and a freeze is left: the freeze is spent and the streak goes on. Otherwise it is **missed** and the streak resets to 0.
+- Freezes per ISO week: 1 for free couples, 2 for premium (`07-premium.md`). The week's allowance is refilled when the first day of a new ISO week is settled (`freeze_week`).
+- A late answer or rating on a day that was already settled reopens that day: it counts when both have acted and a frozen day gives its freeze back.
+- `current` is `day - run_start + 1` (the run is stored, `streak_days` is kept whole, D-121); a milestone belongs to the run it was announced for (D-122). A `pg_cron` job every 15 minutes (`streak-close-days`) settles finished couple days, only for couples that have an open day, each in its own sub-transaction (D-123). It emits `streak_milestone` (payload `{days}`) when `current` first reaches 7, 30, 100 or 365 in a run; each milestone fires once per run. It emits `streak_freeze_used` (payload `{day}`) for every frozen day (feed only, no push).
+- `streak_state()` returns the current streak, the longest run, the freezes left and max, the last seven couple days (status null while open) and today's progress (`me_done`, `partner_done`, `done`) for the Us tab and Home.
+- `couple_stats()` returns all-time counts for the couple: questions revealed, answers compared and matched, days rated together, notes in the jar. It is not limited to the week.
 - No points, no weekly competition.
 
 ### 4.7 Memories (M11)

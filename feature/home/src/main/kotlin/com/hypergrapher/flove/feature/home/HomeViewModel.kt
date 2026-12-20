@@ -11,6 +11,7 @@ import com.hypergrapher.flove.core.data.ProfileRepository
 import com.hypergrapher.flove.core.data.QuestionsRepository
 import com.hypergrapher.flove.core.data.RitualsRepository
 import com.hypergrapher.flove.core.data.SignedUrls
+import com.hypergrapher.flove.core.data.StreakRepository
 import com.hypergrapher.flove.core.model.AvatarLink
 import com.hypergrapher.flove.core.model.TodayCardState
 import com.hypergrapher.flove.core.model.feed.CoupleDay
@@ -32,6 +33,7 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
@@ -39,7 +41,6 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.time.LocalDate
-import java.time.ZoneId
 import java.time.temporal.ChronoUnit
 import javax.inject.Inject
 
@@ -65,6 +66,8 @@ data class HomeUiState(
     val nudgesToday: Int = 0,
     /** What each of us shares right now (expired feelings are already gone). */
     val feelings: FeelingsState = FeelingsState(),
+    /** The shared streak's current count for the hero's flame; null until the streak was fetched. */
+    val streakCurrent: Int? = null,
 )
 
 /** What "Ask how they are" came back as: asked, too soon after the last ask (once an hour), or failed. */
@@ -86,6 +89,7 @@ class HomeViewModel
         private val clock: Clock,
         private val rituals: RitualsRepository,
         private val pendingOpen: PendingOpen,
+        private val streak: StreakRepository,
     ) : ViewModel() {
         /** Avatar links change when a path changes; the signed URL is looked up (and cached) per path. */
         private fun avatars(path: kotlinx.coroutines.flow.Flow<String?>) =
@@ -99,21 +103,25 @@ class HomeViewModel
                 avatars(profiles.observeMe().map { it?.avatarPath }),
                 avatars(profiles.observePartner().map { it?.avatarPath }),
             ) { me, partner, couple, myAvatar, partnerAvatar ->
-                val since = couple?.couple?.togetherSince
-                val today = clock.now().atZone(ZoneId.systemDefault()).toLocalDate()
                 HomeUiState(
                     myName = me?.displayName.orEmpty(),
                     partnerName = partner?.displayName.orEmpty(),
                     myAvatar = myAvatar,
                     partnerAvatar = partnerAvatar,
-                    togetherSince = since,
-                    daysTogether = since?.let { ChronoUnit.DAYS.between(it, today).coerceAtLeast(0) },
+                    togetherSince = couple?.couple?.togetherSince,
+                    // review M10 L3: the couple day (as the Us tab counts it); the rollover refresh below re-reads it
+                    daysTogether = couple?.couple?.let { daysTogether(it, clock.now()) },
                 )
+            }
+
+        private val withStreak =
+            combine(base, streak.streak) { head, streakState ->
+                head.copy(streakCurrent = streakState?.current)
             }
 
         val state: StateFlow<HomeUiState> =
             combine(
-                base,
+                withStreak,
                 questions.observeToday(),
                 rituals.tonight,
                 rituals.nudgesToday,
@@ -213,11 +221,24 @@ class HomeViewModel
                     }
                 }
             }
+            // a milestone arriving while Home is open bursts the hearts now (the first value is the old one)
+            viewModelScope.launch {
+                streak.milestoneArrivals.drop(1).collect { celebrateNewMilestone() }
+            }
         }
 
-        /** Review M09 M3: Home came to the foreground (also the first time), so Tonight's state is fetched again. */
+        /** Review M09 M3: Home came to the foreground, so Tonight and the streak are fetched again. */
         fun onStart() {
-            viewModelScope.launch { rituals.refresh() }
+            viewModelScope.launch {
+                rituals.refresh()
+                streak.refresh()
+                celebrateNewMilestone()
+            }
+        }
+
+        /** The hearts burst once for each streak milestone this phone has not celebrated yet (M10). */
+        private suspend fun celebrateNewMilestone() {
+            if (streak.takeMilestoneCelebration()) _burst.update { it + 1 }
         }
 
         /** Refreshes Tonight when the couple's day changes, so "You both rated" is not shown for yesterday. */
@@ -240,9 +261,21 @@ class HomeViewModel
                                     .toInstant()
                             delay(millisUntil(next, now).coerceAtLeast(MIN_ROLLOVER_WAIT_MS) + ROLLOVER_GRACE_MS)
                             rituals.refresh()
+                            // A clock that did not move with the delay (a fixed test clock) would make this loop spin
+                            // forever on virtual time and hang the tests; the day has not changed then, so stop.
+                            if (clock.now().isBefore(next)) return@collectLatest
                         }
                     }
                 }
+        }
+
+        private fun daysTogether(
+            couple: com.hypergrapher.flove.core.model.Couple,
+            now: java.time.Instant,
+        ): Long? {
+            val since = couple.togetherSince ?: return null
+            val today = CoupleDay.today(now, CoupleDay.zoneOf(couple.timezone), couple.dayStart)
+            return ChronoUnit.DAYS.between(since, today).coerceAtLeast(0)
         }
 
         private companion object {

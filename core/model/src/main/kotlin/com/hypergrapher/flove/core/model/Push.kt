@@ -13,6 +13,7 @@ object PushTypes {
     const val APPRECIATION_SENT = "appreciation_sent"
     const val NUDGE_SENT = "nudge_sent"
     const val FEELING_ASKED = "feeling_asked"
+    const val STREAK_MILESTONE = "streak_milestone"
 
     /** Sent by the server's ritual reminder job (not a feed type, so no switch: its time is the setting). */
     const val RITUAL_REMINDER = "ritual_reminder"
@@ -31,6 +32,7 @@ object PushTypes {
             APPRECIATION_SENT,
             NUDGE_SENT,
             FEELING_ASKED,
+            STREAK_MILESTONE,
         )
 }
 
@@ -72,6 +74,9 @@ sealed interface OpenTarget {
 
     /** Home with the feeling sheet open ("how are you feeling?"). */
     data object Feeling : OpenTarget
+
+    /** The Us tab: the shared streak, the jar and the rest of the couple's space (M10). */
+    data object Us : OpenTarget
 }
 
 object OpenLinks {
@@ -89,6 +94,7 @@ object OpenLinks {
             "premium" -> OpenTarget.Premium
             "tonight" -> OpenTarget.Tonight
             "feeling" -> OpenTarget.Feeling
+            "us" -> OpenTarget.Us
             else -> null
         }
     }

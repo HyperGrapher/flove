@@ -23,6 +23,8 @@ Each event has a `type`, an `ActivityType` (colour and icon from `03-design-syst
 | `nudge_sent` | nudge | yes | yes (vibrate) | no | Home | M09 |
 | `streak_milestone` | ritual | yes | yes | no | Us | M10 |
 | `streak_freeze_used` | ritual | yes | no | no | Us | M10 |
+
+Streak rows: `streak_milestone` (payload `{days}`) opens Us; the row reads "Your streak reached N days" (plural by locale). `streak_freeze_used` (payload `{day}`) reads "A freeze kept your streak going". Both use the amber streak colour and the flame icon.
 | `memory_created` | memory | yes | yes | yes, until I add my side | Memory | M11 |
 | `memory_side_added` | memory | yes | yes | no | Memory | M11 |
 | `memory_photo_added` | memory | yes (collapsed per memory) | no | no | Memory | M11 |

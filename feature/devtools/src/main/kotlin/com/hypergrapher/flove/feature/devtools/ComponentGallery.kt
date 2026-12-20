@@ -39,6 +39,7 @@ import com.hypergrapher.flove.core.designsystem.AvatarTone
 import com.hypergrapher.flove.core.designsystem.BrandMark
 import com.hypergrapher.flove.core.designsystem.CodeField
 import com.hypergrapher.flove.core.designsystem.CodeTiles
+import com.hypergrapher.flove.core.designsystem.CoupleHeader
 import com.hypergrapher.flove.core.designsystem.DateDivider
 import com.hypergrapher.flove.core.designsystem.DatePill
 import com.hypergrapher.flove.core.designsystem.DayDivider
@@ -88,6 +89,12 @@ import com.hypergrapher.flove.core.designsystem.ProgressRing
 import com.hypergrapher.flove.core.designsystem.SectionHeader
 import com.hypergrapher.flove.core.designsystem.SegmentedControl
 import com.hypergrapher.flove.core.designsystem.SkeletonBox
+import com.hypergrapher.flove.core.designsystem.SpaceTile
+import com.hypergrapher.flove.core.designsystem.StatTile
+import com.hypergrapher.flove.core.designsystem.StreakDayState
+import com.hypergrapher.flove.core.designsystem.StreakWeek
+import com.hypergrapher.flove.core.designsystem.StreakWeekDay
+import com.hypergrapher.flove.core.designsystem.WarmIconTile
 import com.hypergrapher.flove.core.designsystem.color
 import com.hypergrapher.flove.core.designsystem.icon
 import com.hypergrapher.flove.core.designsystem.rememberFloveToastState
@@ -107,6 +114,7 @@ enum class GallerySection(
     Selection("Selection"),
     Moods("Moods and rating"),
     Lists("Lists and tiles"),
+    Streak("Streak and Us"),
     Navigation("Top bar and tab bar"),
     Feedback("Feedback, sheets and empty states"),
     Icons("Icons"),
@@ -147,6 +155,7 @@ fun GallerySectionContent(
             GallerySection.Selection -> Selection()
             GallerySection.Moods -> Moods()
             GallerySection.Lists -> Lists()
+            GallerySection.Streak -> Streak()
             GallerySection.Navigation -> Navigation()
             GallerySection.Feedback -> Feedback()
             GallerySection.Icons -> Icons()
@@ -288,6 +297,8 @@ private fun CardsAndPills() {
     TokenFlowRow {
         FlovePillTone.entries.forEach { FlovePill(it.name, tone = it) }
         FlovePill("Waiting for Deniz", tone = FlovePillTone.Violet, icon = FloveIcons.Clock)
+        FlovePill("18-day streak", tone = FlovePillTone.Amber, icon = FloveIcons.Flame)
+        FlovePill("1 freeze left", icon = FloveIcons.Snowflake, iconTint = FloveTheme.colors.sky)
     }
     var selected by remember { mutableIntStateOf(0) }
     Row(horizontalArrangement = Arrangement.spacedBy(FloveTheme.spacing.s2)) {
@@ -501,6 +512,52 @@ private fun Icons() {
             }
         }
     }
+}
+
+@Composable
+private fun Streak() {
+    val c = FloveTheme.colors
+    Text("Week strip: done, frozen, missed, today", style = FloveTheme.type.small, color = c.text2)
+    StreakWeek(
+        listOf(
+            StreakWeekDay("M", StreakDayState.Done),
+            StreakWeekDay("T", StreakDayState.Done),
+            StreakWeekDay("W", StreakDayState.Today),
+            StreakWeekDay("T", StreakDayState.Missed),
+            StreakWeekDay("F", StreakDayState.Done),
+            StreakWeekDay("S", StreakDayState.Frozen),
+            StreakWeekDay("S", StreakDayState.Done),
+        ),
+    )
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(FloveTheme.spacing.s4)) {
+        WarmIconTile(FloveIcons.Flame)
+        Text("Warm tile for the streak", style = FloveTheme.type.small, color = c.text2)
+    }
+    Row(horizontalArrangement = Arrangement.spacedBy(FloveTheme.spacing.s3)) {
+        SpaceTile(
+            FloveIcons.Gift,
+            c.rose,
+            "Jar",
+            Modifier.weight(1f),
+            subtitle = "64 notes",
+            onClick = {},
+        )
+        SpaceTile(
+            FloveIcons.MapPin,
+            c.sky,
+            "Location",
+            Modifier.weight(1f),
+            subtitle = "Waiting for Deniz",
+            premium = true,
+            premiumText = "Premium",
+            onClick = {},
+        )
+    }
+    Row(horizontalArrangement = Arrangement.spacedBy(FloveTheme.spacing.s3)) {
+        StatTile("412", "things done together", Modifier.weight(1f))
+        StatTile("9/12", "answers matched", Modifier.weight(1f), accent = c.mint)
+    }
+    CoupleHeader("Burak", "Deniz", subtitle = "412 days together")
 }
 
 @Composable

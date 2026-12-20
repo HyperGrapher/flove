@@ -16,10 +16,13 @@ import com.hypergrapher.flove.core.model.Profile
 import com.hypergrapher.flove.core.model.ProfilePatch
 import com.hypergrapher.flove.core.model.SessionState
 import com.hypergrapher.flove.core.model.ThreadMessage
+import com.hypergrapher.flove.core.model.rituals.Appreciation
 import com.hypergrapher.flove.core.model.rituals.FeelingsState
 import com.hypergrapher.flove.core.model.rituals.NudgeResult
 import com.hypergrapher.flove.core.model.rituals.OwnDayRating
 import com.hypergrapher.flove.core.model.rituals.TonightState
+import com.hypergrapher.flove.core.model.streak.CoupleStats
+import com.hypergrapher.flove.core.model.streak.StreakState
 import kotlinx.coroutines.flow.Flow
 import java.time.Instant
 import java.time.LocalDate
@@ -238,6 +241,13 @@ interface QuestionsDataSource {
     ): List<HistoryDay>
 }
 
+/** The shared streak and the couple's counts (`streak_state()`, `couple_stats()`; docs/design/02-backend.md §4.6). */
+interface StreakDataSource {
+    suspend fun state(): StreakState
+
+    suspend fun stats(): CoupleStats
+}
+
 /**
  * The evening ritual: Tonight's state, the day rating and mood, appreciations and nudges (docs/design/02-backend.md
  * §4.5). Writes raise `FLOVE:` errors, which the repository maps with [runCatchingFlove].
@@ -282,6 +292,9 @@ interface RitualsDataSource {
         userId: String,
         day: LocalDate,
     ): Int
+
+    /** The Jar: the couple's appreciations, newest first, at most [limit]. */
+    suspend fun appreciations(limit: Int): List<Appreciation>
 
     /** My own ratings on or after [from] (RLS: my rows only), so "Needs you" knows what I have rated. */
     suspend fun myRatings(

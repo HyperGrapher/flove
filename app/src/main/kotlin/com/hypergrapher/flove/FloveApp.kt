@@ -25,6 +25,7 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import com.hypergrapher.flove.core.model.OpenTarget
 import com.hypergrapher.flove.core.model.nav.HomeKey
+import com.hypergrapher.flove.core.model.nav.JarKey
 import com.hypergrapher.flove.core.model.nav.NotificationSettingsKey
 import com.hypergrapher.flove.core.model.nav.PremiumKey
 import com.hypergrapher.flove.core.model.nav.QuestionHistoryKey
@@ -32,6 +33,7 @@ import com.hypergrapher.flove.core.model.nav.QuestionsKey
 import com.hypergrapher.flove.core.model.nav.RevealKey
 import com.hypergrapher.flove.core.model.nav.TonightKey
 import com.hypergrapher.flove.core.model.nav.TopLevelKeys
+import com.hypergrapher.flove.core.model.nav.UsKey
 import com.hypergrapher.flove.core.notifications.PendingOpen
 import com.hypergrapher.flove.core.notifications.VisibleScreens
 import com.hypergrapher.flove.core.ui.DevToolsEntry
@@ -47,6 +49,7 @@ import com.hypergrapher.flove.feature.pairing.PairingRoute
 import com.hypergrapher.flove.feature.premium.premiumEntry
 import com.hypergrapher.flove.feature.questions.questionsEntries
 import com.hypergrapher.flove.feature.rituals.tonightEntry
+import com.hypergrapher.flove.feature.us.jarEntry
 import com.hypergrapher.flove.feature.us.usEntry
 import com.hypergrapher.flove.shell.MainShell
 import com.hypergrapher.flove.shell.TabNavigator
@@ -172,6 +175,7 @@ internal fun MainTabs(
                         onOpenPremium = { navigator.push(PremiumKey()) },
                         onOpenNotifications = { navigator.push(NotificationSettingsKey) },
                         onOpenTonight = { navigator.push(TonightKey) },
+                        onOpenUs = { navigator.select(TopLevelKeys.indexOf(UsKey)) },
                     )
                     tonightEntry(onBack = { navigator.back() })
                     notificationSettingsEntry(onBack = { navigator.back() })
@@ -185,7 +189,15 @@ internal fun MainTabs(
                     exploreEntry()
                     feedEntry(onOpenTarget = { target -> navigator.openTarget(target, pendingOpen) })
                     memoriesEntry()
-                    usEntry()
+                    usEntry(
+                        onOpenJar = { navigator.push(JarKey) },
+                        onOpenPremium = { navigator.push(PremiumKey()) },
+                        onOpenSettings = { navigator.push(NotificationSettingsKey) },
+                    )
+                    jarEntry(
+                        onBack = { navigator.back() },
+                        onOpenPremium = { navigator.push(PremiumKey()) },
+                    )
                 },
         )
     }
@@ -221,6 +233,10 @@ private fun TabNavigator.openTarget(
             select(0)
             pendingOpen.requestFeelingSheet()
         }
+
+        OpenTarget.Us -> {
+            select(TopLevelKeys.indexOf(UsKey))
+        }
     }
 }
 
@@ -232,5 +248,6 @@ private fun NavKey?.toOpenTarget(): OpenTarget? =
         is RevealKey -> OpenTarget.Question(itemId)
         is PremiumKey -> OpenTarget.Premium
         TonightKey -> OpenTarget.Tonight
+        UsKey -> OpenTarget.Us
         else -> null
     }

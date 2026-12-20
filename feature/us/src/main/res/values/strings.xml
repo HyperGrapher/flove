@@ -1,5 +1,52 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="us_coming_soon">Us is coming soon</string>
-  <string name="us_coming_soon_hint">Your streak, letters and calendar will live here.</string>
+  <string name="us_settings_cd">Settings</string>
+  <plurals name="us_header_subtitle">
+    <item quantity="one">%1$d day together · since %2$s</item>
+    <item quantity="other">%1$d days together · since %2$s</item>
+  </plurals>
+  <plurals name="us_streak_title">
+    <item quantity="one">%1$d-day streak</item>
+    <item quantity="other">%1$d-day streak</item>
+  </plurals>
+  <string name="us_streak_none">No streak yet</string>
+  <plurals name="us_freezes_left">
+    <item quantity="one">%1$d freeze left</item>
+    <item quantity="other">%1$d freezes left</item>
+  </plurals>
+  <string name="us_hint_keep">Yours together. Keep it by both answering or rating the day.</string>
+  <string name="us_hint_waiting_partner">Still waiting for %1$s today.</string>
+  <string name="us_hint_waiting_me">%1$s did their part today. Your turn.</string>
+  <string name="us_hint_counted">Today counts. See you tomorrow.</string>
+  <string name="us_space_title">Our space</string>
+  <string name="us_tile_jar">Jar</string>
+  <plurals name="us_tile_jar_notes">
+    <item quantity="one">%1$d note</item>
+    <item quantity="other">%1$d notes</item>
+  </plurals>
+  <string name="us_tile_premium">Premium</string>
+  <string name="us_tile_premium_active">Active</string>
+  <string name="us_tile_premium_offer">Two freezes a week</string>
+  <string name="us_tile_settings">Settings</string>
+  <string name="us_tile_settings_hint">Notifications and more</string>
+  <string name="us_jar_title">Appreciation jar</string>
+  <string name="us_jar_open">Open jar</string>
+  <string name="us_jar_latest_none">Nothing in the jar yet. Write the first note.</string>
+  <string name="us_jar_note_from">%1$s · %2$s</string>
+  <string name="us_appreciate">Appreciate %1$s</string>
+  <string name="us_appreciate_sent">Appreciation sent to %1$s</string>
+  <string name="us_together_title">Together so far</string>
+  <string name="us_stat_things">things done together</string>
+  <string name="us_stat_matched">answers matched</string>
+  <string name="us_streak_card_cd">Shared streak</string>
+  <string name="jar_add_note">Add a note</string>
+  <string name="jar_empty_title">The jar is empty</string>
+  <string name="jar_empty_body">Write a small thank-you for %1$s. Notes stay here, newest first.</string>
+  <string name="jar_to_partner">To %1$s</string>
+  <string name="jar_from_partner">From %1$s</string>
+  <string name="jar_hearted">Hearted</string>
+  <string name="jar_heart_label">Heart</string>
+  <string name="jar_heart_cd">Heart this note</string>
+  <string name="jar_heart_failed">The heart did not go through. Try again.</string>
+  <string name="jar_nothing_to_show">Nothing to show yet</string>
 </resources>

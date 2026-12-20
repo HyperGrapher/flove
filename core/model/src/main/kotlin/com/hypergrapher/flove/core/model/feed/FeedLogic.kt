@@ -27,6 +27,8 @@ object FeedTypes {
     const val NUDGE_SENT = "nudge_sent"
     const val FEELING_ASKED = "feeling_asked"
     const val MOOD_CLEARED = "mood_cleared"
+    const val STREAK_MILESTONE = "streak_milestone"
+    const val STREAK_FREEZE_USED = "streak_freeze_used"
 }
 
 /** Activity type of a feed event: the colour and icon of its row (docs/design/05-feed.md §1). */
@@ -45,6 +47,7 @@ object FeedActivity {
             FeedTypes.MOOD_SET, FeedTypes.FEELING_ASKED -> ActivityType.Mood
             FeedTypes.DAY_RATED, FeedTypes.RITUAL_COMPLETED -> ActivityType.Ritual
             FeedTypes.APPRECIATION_SENT, FeedTypes.APPRECIATION_HEARTED -> ActivityType.Appreciation
+            FeedTypes.STREAK_MILESTONE, FeedTypes.STREAK_FREEZE_USED -> ActivityType.Streak
             else -> ActivityType.Nudge
         }
 
@@ -154,6 +157,7 @@ object FeedTargets {
             event.type == FeedTypes.QUESTIONS_COMPLETED -> OpenTarget.Questions
             event.type == FeedTypes.DAY_RATED || event.type == FeedTypes.RITUAL_COMPLETED -> OpenTarget.Tonight
             event.type == FeedTypes.FEELING_ASKED -> OpenTarget.Feeling
+            event.type == FeedTypes.STREAK_MILESTONE || event.type == FeedTypes.STREAK_FREEZE_USED -> OpenTarget.Us
             else -> OpenTarget.Home
         }
     }
@@ -186,6 +190,22 @@ data class FeedFilters(
 
     /** The sheet's "Clear": back to everything, keeping the chip and "Include mine". */
     fun cleared(): FeedFilters = copy(activities = emptySet(), range = FeedRange.All)
+}
+
+/** Reads the few payload fields the feed rows show (the server writes them; older events may lack them). */
+object FeedPayloads {
+    private val json = Json { ignoreUnknownKeys = true }
+
+    /** The streak length of a `streak_milestone` payload, or null for events without one. */
+    fun daysOf(item: FeedEvent): Int? =
+        runCatching {
+            json
+                .parseToJsonElement(item.payloadJson)
+                .jsonObject["days"]
+                ?.jsonPrimitive
+                ?.content
+                ?.toInt()
+        }.getOrNull()
 }
 
 /** Filters are stored per user as JSON; a missing or damaged value reads as the defaults. */
