@@ -181,6 +181,7 @@ internal fun MainTabs(
                         onOpenNotifications = { navigator.push(NotificationSettingsKey) },
                         onOpenTonight = { navigator.push(TonightKey) },
                         onOpenUs = { navigator.select(TopLevelKeys.indexOf(UsKey)) },
+                        onOpenMemory = { navigator.push(MemoryKey(it)) },
                     )
                     tonightEntry(onBack = { navigator.back() })
                     notificationSettingsEntry(onBack = { navigator.back() })

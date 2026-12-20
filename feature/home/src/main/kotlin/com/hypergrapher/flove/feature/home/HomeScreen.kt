@@ -62,6 +62,7 @@ import com.hypergrapher.flove.core.designsystem.rememberFloveToastState
 import com.hypergrapher.flove.core.designsystem.toAvatarImage
 import com.hypergrapher.flove.core.model.nav.HomeKey
 import com.hypergrapher.flove.core.notifications.NotificationPermissions
+import com.hypergrapher.flove.feature.memories.OnThisDayCard
 import com.hypergrapher.flove.feature.rituals.AppreciationSheet
 import com.hypergrapher.flove.feature.rituals.FeelingSheet
 import kotlinx.coroutines.launch
@@ -83,6 +84,7 @@ fun HomeContent(
     onOpenNotifications: () -> Unit = {},
     onOpenTonight: () -> Unit = {},
     onOpenUs: () -> Unit = {},
+    onOpenMemory: (String) -> Unit = {},
     onNudge: () -> Unit = {},
     onAppreciate: () -> Unit = {},
     onShareFeeling: () -> Unit = {},
@@ -114,6 +116,13 @@ fun HomeContent(
                     animate && scroll.value < PULSE_SCROLL_LIMIT,
             )
             TodayCard(state.today, state.partnerName, onOpenQuestions)
+            state.onThisDay?.let { memory ->
+                OnThisDayCard(
+                    memory = memory,
+                    photoUrl = state.onThisDayPhoto,
+                    onClick = { onOpenMemory(memory.id) },
+                )
+            }
             RitualCards(
                 state = state,
                 onOpenTonight = onOpenTonight,
@@ -309,6 +318,7 @@ fun HomeRoute(
     onOpenNotifications: () -> Unit,
     onOpenTonight: () -> Unit = {},
     onOpenUs: () -> Unit = {},
+    onOpenMemory: (String) -> Unit = {},
     modifier: Modifier = Modifier,
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
@@ -362,6 +372,7 @@ fun HomeRoute(
             onOpenNotifications = onOpenNotifications,
             onOpenTonight = onOpenTonight,
             onOpenUs = onOpenUs,
+            onOpenMemory = onOpenMemory,
             onNudge = viewModel::sendNudge,
             onAppreciate = { appreciating = true },
             onShareFeeling = { feeling = true },
@@ -463,6 +474,7 @@ fun EntryProviderScope<NavKey>.homeEntry(
     onOpenNotifications: () -> Unit,
     onOpenTonight: () -> Unit = {},
     onOpenUs: () -> Unit = {},
+    onOpenMemory: (String) -> Unit = {},
 ) {
     entry<HomeKey> {
         HomeRoute(
@@ -471,6 +483,7 @@ fun EntryProviderScope<NavKey>.homeEntry(
             onOpenNotifications = onOpenNotifications,
             onOpenTonight = onOpenTonight,
             onOpenUs = onOpenUs,
+            onOpenMemory = onOpenMemory,
         )
     }
 }

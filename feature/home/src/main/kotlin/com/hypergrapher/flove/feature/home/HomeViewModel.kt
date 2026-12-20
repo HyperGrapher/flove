@@ -6,6 +6,7 @@ import com.hypergrapher.flove.core.common.Clock
 import com.hypergrapher.flove.core.common.FloveError
 import com.hypergrapher.flove.core.common.Outcome
 import com.hypergrapher.flove.core.data.CoupleRepository
+import com.hypergrapher.flove.core.data.MemoriesRepository
 import com.hypergrapher.flove.core.data.PairingCelebration
 import com.hypergrapher.flove.core.data.ProfileRepository
 import com.hypergrapher.flove.core.data.QuestionsRepository
@@ -15,6 +16,7 @@ import com.hypergrapher.flove.core.data.StreakRepository
 import com.hypergrapher.flove.core.model.AvatarLink
 import com.hypergrapher.flove.core.model.TodayCardState
 import com.hypergrapher.flove.core.model.feed.CoupleDay
+import com.hypergrapher.flove.core.model.memories.OnThisDayMemory
 import com.hypergrapher.flove.core.model.millisUntil
 import com.hypergrapher.flove.core.model.rituals.FeelingsState
 import com.hypergrapher.flove.core.model.rituals.NudgeRefusal
@@ -24,6 +26,7 @@ import com.hypergrapher.flove.core.notifications.PendingOpen
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -68,6 +71,10 @@ data class HomeUiState(
     val feelings: FeelingsState = FeelingsState(),
     /** The shared streak's current count for the hero's flame; null until the streak was fetched. */
     val streakCurrent: Int? = null,
+    /** A memory from this day in an earlier year (M11); the card is absent when there is none. */
+    val onThisDay: OnThisDayMemory? = null,
+    /** The signed URL of its cover, once it is known. */
+    val onThisDayPhoto: String? = null,
 )
 
 /** What "Ask how they are" came back as: asked, too soon after the last ask (once an hour), or failed. */
@@ -90,6 +97,7 @@ class HomeViewModel
         private val rituals: RitualsRepository,
         private val pendingOpen: PendingOpen,
         private val streak: StreakRepository,
+        private val memories: MemoriesRepository,
     ) : ViewModel() {
         /** Avatar links change when a path changes; the signed URL is looked up (and cached) per path. */
         private fun avatars(path: kotlinx.coroutines.flow.Flow<String?>) =
@@ -114,9 +122,19 @@ class HomeViewModel
                 )
             }
 
+        private val onThisDayCard: Flow<Pair<OnThisDayMemory?, String?>> =
+            memories.onThisDay
+                .map { it.firstOrNull() }
+                .distinctUntilChanged()
+                .map { memory -> memory to memory?.coverPath?.let { signedUrls.memoryPhoto(it) } }
+
         private val withStreak =
-            combine(base, streak.streak) { head, streakState ->
-                head.copy(streakCurrent = streakState?.current)
+            combine(base, streak.streak, onThisDayCard) { head, streakState, (memory, photo) ->
+                head.copy(
+                    streakCurrent = streakState?.current,
+                    onThisDay = memory,
+                    onThisDayPhoto = photo,
+                )
             }
 
         val state: StateFlow<HomeUiState> =
@@ -230,6 +248,7 @@ class HomeViewModel
         /** Review M09 M3: Home came to the foreground, so Tonight and the streak are fetched again. */
         fun onStart() {
             viewModelScope.launch {
+                memories.refreshUnlessFresh()
                 rituals.refresh()
                 streak.refresh()
                 celebrateNewMilestone()
