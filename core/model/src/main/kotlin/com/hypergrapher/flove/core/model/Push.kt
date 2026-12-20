@@ -77,6 +77,11 @@ sealed interface OpenTarget {
 
     /** The Us tab: the shared streak, the jar and the rest of the couple's space (M10). */
     data object Us : OpenTarget
+
+    /** One memory (its id), from the Memories tab or a memory's feed row or push (M11). */
+    data class Memory(
+        val memoryId: String,
+    ) : OpenTarget
 }
 
 object OpenLinks {
@@ -95,6 +100,7 @@ object OpenLinks {
             "tonight" -> OpenTarget.Tonight
             "feeling" -> OpenTarget.Feeling
             "us" -> OpenTarget.Us
+            "memory" -> parts.getOrNull(1)?.let(OpenTarget::Memory)
             else -> null
         }
     }

@@ -21,6 +21,10 @@ import com.hypergrapher.flove.core.model.ProfilePatch
 import com.hypergrapher.flove.core.model.QuestionKind
 import com.hypergrapher.flove.core.model.SessionState
 import com.hypergrapher.flove.core.model.ThreadMessage
+import com.hypergrapher.flove.core.model.memories.Memory
+import com.hypergrapher.flove.core.model.memories.MemoryPhoto
+import com.hypergrapher.flove.core.model.memories.MemorySide
+import com.hypergrapher.flove.core.model.memories.OnThisDayMemory
 import com.hypergrapher.flove.core.model.rituals.Feeling
 import com.hypergrapher.flove.core.model.rituals.FeelingsState
 import com.hypergrapher.flove.core.model.rituals.MyRating
@@ -33,6 +37,7 @@ import com.hypergrapher.flove.core.network.DevPartnerDataSource
 import com.hypergrapher.flove.core.network.EmailCodePurpose
 import com.hypergrapher.flove.core.network.FeedDataSource
 import com.hypergrapher.flove.core.network.FloveServerException
+import com.hypergrapher.flove.core.network.MemoriesDataSource
 import com.hypergrapher.flove.core.network.MyCouple
 import com.hypergrapher.flove.core.network.PairingDataSource
 import com.hypergrapher.flove.core.network.PremiumDataSource
@@ -244,6 +249,128 @@ class FakeStorageDataSource : StorageDataSource {
     override suspend fun signedAvatarUrl(path: String): String {
         signCalls++
         return "https://example.test/sign/$path?token=$signCalls"
+    }
+
+    override suspend fun uploadMemoryPhoto(
+        path: String,
+        bytes: ByteArray,
+    ) {
+        uploadError?.let { throw it }
+        uploaded[path] = bytes
+    }
+
+    override suspend fun deleteMemoryPhotos(paths: List<String>) {
+        deleted += paths
+        paths.forEach { uploaded.remove(it) }
+    }
+
+    override suspend fun signedMemoryPhotoUrl(path: String): String {
+        signCalls++
+        return "https://example.test/sign/$path?token=$signCalls"
+    }
+}
+
+/** An in-memory couple's memories: the functions' answers without the database. */
+class FakeMemoriesDataSource(
+    private val me: String = "me",
+) : MemoriesDataSource {
+    val memories = mutableListOf<Memory>()
+    var onThisDay: List<OnThisDayMemory> = emptyList()
+    var error: Throwable? = null
+    private var counter = 0
+    private val now: Instant = Instant.parse("2026-12-20T10:00:00Z")
+
+    private fun failIfSet() {
+        error?.let { throw it }
+    }
+
+    private fun find(id: String): Memory = memories.first { it.id == id }
+
+    override suspend fun list(): List<Memory> {
+        failIfSet()
+        return memories.sortedWith(compareByDescending<Memory> { it.happenedOn }.thenByDescending { it.createdAt })
+    }
+
+    override suspend fun create(
+        title: String,
+        happenedOn: LocalDate?,
+        placeName: String?,
+        side: String?,
+    ): String {
+        failIfSet()
+        val id = "memory-${++counter}"
+        memories +=
+            Memory(
+                id = id,
+                title = title,
+                happenedOn = happenedOn ?: LocalDate.of(2026, 12, 20),
+                placeName = placeName,
+                createdBy = me,
+                coverPhotoId = null,
+                photos = emptyList(),
+                sides = side?.let { listOf(MemorySide(id, me, it, now)) } ?: emptyList(),
+                createdAt = now,
+                updatedAt = now,
+            )
+        return id
+    }
+
+    override suspend fun update(
+        memoryId: String,
+        title: String,
+        happenedOn: LocalDate,
+        placeName: String?,
+    ) {
+        failIfSet()
+        val index = memories.indexOfFirst { it.id == memoryId }
+        memories[index] = memories[index].copy(title = title, happenedOn = happenedOn, placeName = placeName)
+    }
+
+    override suspend fun setSide(
+        memoryId: String,
+        body: String,
+    ) {
+        failIfSet()
+        val index = memories.indexOfFirst { it.id == memoryId }
+        val others = memories[index].sides.filterNot { it.userId == me }
+        memories[index] = memories[index].copy(sides = others + MemorySide(memoryId, me, body, now))
+    }
+
+    override suspend fun addPhoto(
+        memoryId: String,
+        path: String,
+        width: Int,
+        height: Int,
+    ): String {
+        failIfSet()
+        val memory = find(memoryId)
+        val existing = memory.photos.firstOrNull { it.path == path }
+        if (existing != null) return existing.id
+        val photo = MemoryPhoto(id = "photo-${++counter}", memoryId, path, width, height, memory.photos.size)
+        val index = memories.indexOf(memory)
+        memories[index] = memory.copy(photos = memory.photos + photo, coverPhotoId = memory.coverPhotoId ?: photo.id)
+        return photo.id
+    }
+
+    override suspend fun removePhoto(photoId: String): String {
+        failIfSet()
+        val memory = memories.first { m -> m.photos.any { it.id == photoId } }
+        val photo = memory.photos.first { it.id == photoId }
+        val index = memories.indexOf(memory)
+        memories[index] = memory.copy(photos = memory.photos - photo)
+        return photo.path
+    }
+
+    override suspend fun delete(memoryId: String): List<String> {
+        failIfSet()
+        val memory = find(memoryId)
+        memories.remove(memory)
+        return memory.photos.map { it.path }
+    }
+
+    override suspend fun onThisDay(): List<OnThisDayMemory> {
+        failIfSet()
+        return onThisDay
     }
 }
 

@@ -16,6 +16,8 @@ import com.hypergrapher.flove.core.model.Profile
 import com.hypergrapher.flove.core.model.ProfilePatch
 import com.hypergrapher.flove.core.model.SessionState
 import com.hypergrapher.flove.core.model.ThreadMessage
+import com.hypergrapher.flove.core.model.memories.Memory
+import com.hypergrapher.flove.core.model.memories.OnThisDayMemory
 import com.hypergrapher.flove.core.model.rituals.Appreciation
 import com.hypergrapher.flove.core.model.rituals.FeelingsState
 import com.hypergrapher.flove.core.model.rituals.NudgeResult
@@ -125,6 +127,63 @@ interface StorageDataSource {
 
     /** A signed URL valid for about an hour. */
     suspend fun signedAvatarUrl(path: String): String
+
+    /** Uploads a memory photo to the private `couple-media` bucket at [path] (`{couple}/memories/{memory}/{id}.webp`). */
+    suspend fun uploadMemoryPhoto(
+        path: String,
+        bytes: ByteArray,
+    )
+
+    /** Deletes memory photos the server no longer lists; the caller retries the ones that fail. */
+    suspend fun deleteMemoryPhotos(paths: List<String>)
+
+    /** A signed URL for a memory photo, valid for about an hour. */
+    suspend fun signedMemoryPhotoUrl(path: String): String
+}
+
+/** Memories: the couple's shared moments (docs/design/02-backend.md 4.7). Every write is a function; reads are the list. */
+interface MemoriesDataSource {
+    /** Every memory of my couple, newest first, with its photos and sides. */
+    suspend fun list(): List<Memory>
+
+    /** `create_memory`: a memory with an optional first side (my side). Returns its id; photos come afterwards. */
+    suspend fun create(
+        title: String,
+        happenedOn: LocalDate?,
+        placeName: String?,
+        side: String?,
+    ): String
+
+    /** `update_memory`: the creator only. */
+    suspend fun update(
+        memoryId: String,
+        title: String,
+        happenedOn: LocalDate,
+        placeName: String?,
+    )
+
+    /** `set_memory_side`: writes or replaces my side. */
+    suspend fun setSide(
+        memoryId: String,
+        body: String,
+    )
+
+    /** `add_memory_photo`: registers an uploaded photo. Idempotent for the same [path]; returns the photo's id. */
+    suspend fun addPhoto(
+        memoryId: String,
+        path: String,
+        width: Int,
+        height: Int,
+    ): String
+
+    /** `remove_memory_photo`: the creator only. Returns the storage path, which the caller deletes. */
+    suspend fun removePhoto(photoId: String): String
+
+    /** `delete_memory`: the creator only. Returns the storage paths of its photos, which the caller deletes. */
+    suspend fun delete(memoryId: String): List<String>
+
+    /** `on_this_day`: memories from earlier years on today's month and day. */
+    suspend fun onThisDay(): List<OnThisDayMemory>
 }
 
 interface CoupleDataSource {

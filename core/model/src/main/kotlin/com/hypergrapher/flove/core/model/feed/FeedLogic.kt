@@ -29,6 +29,12 @@ object FeedTypes {
     const val MOOD_CLEARED = "mood_cleared"
     const val STREAK_MILESTONE = "streak_milestone"
     const val STREAK_FREEZE_USED = "streak_freeze_used"
+    const val MEMORY_CREATED = "memory_created"
+    const val MEMORY_SIDE_ADDED = "memory_side_added"
+    const val MEMORY_PHOTO_ADDED = "memory_photo_added"
+
+    /** Every memory event; their subject is the memory, and a row whose memory is gone is not shown. */
+    val MEMORY_EVENTS = setOf(MEMORY_CREATED, MEMORY_SIDE_ADDED, MEMORY_PHOTO_ADDED)
 }
 
 /** Activity type of a feed event: the colour and icon of its row (docs/design/05-feed.md §1). */
@@ -48,6 +54,7 @@ object FeedActivity {
             FeedTypes.DAY_RATED, FeedTypes.RITUAL_COMPLETED -> ActivityType.Ritual
             FeedTypes.APPRECIATION_SENT, FeedTypes.APPRECIATION_HEARTED -> ActivityType.Appreciation
             FeedTypes.STREAK_MILESTONE, FeedTypes.STREAK_FREEZE_USED -> ActivityType.Streak
+            in FeedTypes.MEMORY_EVENTS -> ActivityType.Memory
             else -> ActivityType.Nudge
         }
 
@@ -94,6 +101,10 @@ data class FeedContext(
     val now: Instant = Instant.EPOCH,
     /** When I last shared a feeling (my newest `mood_set`); a question asked before that is answered. */
     val myLastFeelingAt: Instant? = null,
+    /** The memories the phone has (its cached list). A memory row for a memory not in here is hidden: it was deleted. */
+    val memoryIds: Set<String> = emptySet(),
+    /** The memories I have written my side of; a partner's new memory is Needs you until I have. */
+    val myMemorySideIds: Set<String> = emptySet(),
 )
 
 /** A feed event with its computed state. Needs you and unread are never stored (they can never go stale). */
@@ -158,6 +169,7 @@ object FeedTargets {
             event.type == FeedTypes.DAY_RATED || event.type == FeedTypes.RITUAL_COMPLETED -> OpenTarget.Tonight
             event.type == FeedTypes.FEELING_ASKED -> OpenTarget.Feeling
             event.type == FeedTypes.STREAK_MILESTONE || event.type == FeedTypes.STREAK_FREEZE_USED -> OpenTarget.Us
+            event.type in FeedTypes.MEMORY_EVENTS && subject != null -> OpenTarget.Memory(subject)
             else -> OpenTarget.Home
         }
     }
@@ -264,6 +276,11 @@ object NeedsYouRules {
                     (context.myLastFeelingAt?.isBefore(item.createdAt) ?: true)
             }
 
+            FeedTypes.MEMORY_CREATED -> {
+                // until I have written my side of it (docs/design/05-feed.md §1)
+                item.subjectId != null && item.subjectId !in context.myMemorySideIds
+            }
+
             else -> {
                 false
             }
@@ -324,18 +341,26 @@ object FeedBuilder {
             events.filter { it.type == FeedTypes.APPRECIATION_HEARTED }.mapNotNullTo(
                 mutableSetOf(),
             ) { it.subjectId }
-        return events.filterNot { it.silent }.map { event ->
-            FeedItem(
-                event = event,
-                unread = NeedsYouRules.unread(event, ctx),
-                needsYou = NeedsYouRules.needsYou(event, ctx),
-                title = event.subjectId?.let { ctx.titles[it] },
-                body = if (event.type == FeedTypes.APPRECIATION_SENT) NeedsYouRules.bodyOf(event) else null,
-                hearted = event.type == FeedTypes.APPRECIATION_SENT && event.subjectId in hearted,
-                mood = if (event.type == FeedTypes.MOOD_SET) NeedsYouRules.moodOf(event) else null,
-            )
-        }
+        return events
+            .filterNot { it.silent || isDeletedMemory(it, ctx) }
+            .map { event ->
+                FeedItem(
+                    event = event,
+                    unread = NeedsYouRules.unread(event, ctx),
+                    needsYou = NeedsYouRules.needsYou(event, ctx),
+                    title = event.subjectId?.let { ctx.titles[it] },
+                    body = if (event.type == FeedTypes.APPRECIATION_SENT) NeedsYouRules.bodyOf(event) else null,
+                    hearted = event.type == FeedTypes.APPRECIATION_SENT && event.subjectId in hearted,
+                    mood = if (event.type == FeedTypes.MOOD_SET) NeedsYouRules.moodOf(event) else null,
+                )
+            }
     }
+
+    /** A memory event for a memory the phone no longer has (deleted by its creator): it is not shown. */
+    private fun isDeletedMemory(
+        event: FeedEvent,
+        context: FeedContext,
+    ): Boolean = event.type in FeedTypes.MEMORY_EVENTS && event.subjectId !in context.memoryIds
 
     /** Newest first in, newest first out. Thread messages collapse only within one day. */
     fun rows(items: List<FeedItem>): List<FeedRow> {

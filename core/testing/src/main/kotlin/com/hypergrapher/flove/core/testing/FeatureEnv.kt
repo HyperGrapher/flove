@@ -5,6 +5,7 @@ import com.hypergrapher.flove.core.data.CoupleRepository
 import com.hypergrapher.flove.core.data.DevPartnerRepository
 import com.hypergrapher.flove.core.data.FeedRepository
 import com.hypergrapher.flove.core.data.LocalCache
+import com.hypergrapher.flove.core.data.MemoriesRepository
 import com.hypergrapher.flove.core.data.PairingCelebration
 import com.hypergrapher.flove.core.data.PairingRepository
 import com.hypergrapher.flove.core.data.PremiumRepository
@@ -74,6 +75,8 @@ class FeatureEnv(
     val questions = QuestionsRepository(db.questionsDao(), questionsSource, session, preferences)
     val ritualsSource = FakeRitualsDataSource()
     val rituals = RitualsRepository(ritualsSource, db.ritualsDao(), session, scope)
+    val memoriesSource = FakeMemoriesDataSource(me.id)
+    val memories = MemoriesRepository(memoriesSource, storageSource, db.memoriesDao(), session, scope)
     val feed =
         FeedRepository(
             db.feedEventDao(),
@@ -81,6 +84,7 @@ class FeatureEnv(
             feedSource,
             questions,
             rituals,
+            memories,
             session,
             couples,
             clock,

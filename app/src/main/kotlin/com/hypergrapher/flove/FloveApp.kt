@@ -26,6 +26,7 @@ import androidx.navigation3.ui.NavDisplay
 import com.hypergrapher.flove.core.model.OpenTarget
 import com.hypergrapher.flove.core.model.nav.HomeKey
 import com.hypergrapher.flove.core.model.nav.JarKey
+import com.hypergrapher.flove.core.model.nav.MemoriesKey
 import com.hypergrapher.flove.core.model.nav.NotificationSettingsKey
 import com.hypergrapher.flove.core.model.nav.PremiumKey
 import com.hypergrapher.flove.core.model.nav.QuestionHistoryKey
@@ -236,6 +237,10 @@ private fun TabNavigator.openTarget(
 
         OpenTarget.Us -> {
             select(TopLevelKeys.indexOf(UsKey))
+        }
+
+        is OpenTarget.Memory -> {
+            select(TopLevelKeys.indexOf(MemoriesKey))
         }
     }
 }

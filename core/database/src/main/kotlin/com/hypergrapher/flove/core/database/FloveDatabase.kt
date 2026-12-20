@@ -93,8 +93,28 @@ val MIGRATION_3_4 =
         }
     }
 
+/** M11: memories, their photos and each partner's side, cached from `list_memories` (docs/design/02-backend.md 4.7). */
+@Suppress("MaxLineLength") // the SQL is copied from the exported schema 8.json
+val MIGRATION_7_8 =
+    object : androidx.room.migration.Migration(7, 8) {
+        override fun migrate(connection: androidx.sqlite.SQLiteConnection) {
+            connection.execSQL(
+                "CREATE TABLE IF NOT EXISTS `memories` (`id` TEXT NOT NULL, `title` TEXT NOT NULL, `happenedOn` TEXT NOT NULL, `placeName` TEXT, `createdBy` TEXT NOT NULL, `coverPhotoId` TEXT, `createdAt` INTEGER NOT NULL, `updatedAt` INTEGER NOT NULL, PRIMARY KEY(`id`))",
+            )
+            connection.execSQL(
+                "CREATE TABLE IF NOT EXISTS `memory_photos` (`id` TEXT NOT NULL, `memoryId` TEXT NOT NULL, `path` TEXT NOT NULL, `width` INTEGER NOT NULL, `height` INTEGER NOT NULL, `position` INTEGER NOT NULL, PRIMARY KEY(`id`), FOREIGN KEY(`memoryId`) REFERENCES `memories`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+            )
+            connection.execSQL(
+                "CREATE INDEX IF NOT EXISTS `index_memory_photos_memoryId` ON `memory_photos` (`memoryId`)",
+            )
+            connection.execSQL(
+                "CREATE TABLE IF NOT EXISTS `memory_sides` (`memoryId` TEXT NOT NULL, `userId` TEXT NOT NULL, `body` TEXT NOT NULL, `updatedAt` INTEGER NOT NULL, PRIMARY KEY(`memoryId`, `userId`), FOREIGN KEY(`memoryId`) REFERENCES `memories`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+            )
+        }
+    }
+
 /** The Room schema version; the migration test upgrades to this one (review M09 L6). */
-const val FLOVE_DB_VERSION = 7
+const val FLOVE_DB_VERSION = 8
 
 /**
  * Room is the screens' source of truth (docs/design/01-architecture.md §4.1). Every schema change needs a
@@ -111,6 +131,9 @@ const val FLOVE_DB_VERSION = 7
         ThreadMessageEntity::class,
         FeedReadEntity::class,
         MyDayRatingEntity::class,
+        MemoryEntity::class,
+        MemoryPhotoEntity::class,
+        MemorySideEntity::class,
     ],
     version = FLOVE_DB_VERSION,
     exportSchema = true,
@@ -128,6 +151,8 @@ abstract class FloveDatabase : RoomDatabase() {
 
     abstract fun ritualsDao(): RitualsDao
 
+    abstract fun memoriesDao(): MemoriesDao
+
     /** Deletes every row (sign-out). `clearAllTables` must not run on the main thread. */
     suspend fun wipe() = withContext(Dispatchers.IO) { clearAllTables() }
 
@@ -136,7 +161,15 @@ abstract class FloveDatabase : RoomDatabase() {
 
         /** Add each new migration here, in order. */
         val MIGRATIONS =
-            arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7)
+            arrayOf(
+                MIGRATION_1_2,
+                MIGRATION_2_3,
+                MIGRATION_3_4,
+                MIGRATION_4_5,
+                MIGRATION_5_6,
+                MIGRATION_6_7,
+                MIGRATION_7_8,
+            )
     }
 }
 
@@ -170,4 +203,7 @@ object DatabaseModule {
 
     @Provides
     fun provideRitualsDao(db: FloveDatabase): RitualsDao = db.ritualsDao()
+
+    @Provides
+    fun provideMemoriesDao(db: FloveDatabase): MemoriesDao = db.memoriesDao()
 }

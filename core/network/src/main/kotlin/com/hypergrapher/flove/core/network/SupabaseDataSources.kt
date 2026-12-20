@@ -341,8 +341,36 @@ class SupabaseStorageDataSource
                 .from(AVATARS)
                 .createSignedUrl(path, SIGNED_URL_LIFETIME)
 
+        override suspend fun uploadMemoryPhoto(
+            path: String,
+            bytes: ByteArray,
+        ) {
+            supabase
+                .requireClient()
+                .storage
+                .from(COUPLE_MEDIA)
+                .upload(path, bytes) { upsert = false }
+        }
+
+        override suspend fun deleteMemoryPhotos(paths: List<String>) {
+            if (paths.isEmpty()) return
+            supabase
+                .requireClient()
+                .storage
+                .from(COUPLE_MEDIA)
+                .delete(paths)
+        }
+
+        override suspend fun signedMemoryPhotoUrl(path: String): String =
+            supabase
+                .requireClient()
+                .storage
+                .from(COUPLE_MEDIA)
+                .createSignedUrl(path, SIGNED_URL_LIFETIME)
+
         private companion object {
             const val AVATARS = "avatars"
+            const val COUPLE_MEDIA = "couple-media"
             val SIGNED_URL_LIFETIME = 1.hours
         }
     }
