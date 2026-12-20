@@ -469,3 +469,51 @@ The mockup shows Monday to Sunday and the freeze pill beside the title. The stri
 
 ### D-126: The streak starts when the migration is deployed (M10 review L6)
 No backfill of earlier answers and ratings: a streak of a couple that used the app before M10 starts from the day the migration reaches their database. The phone test script says so.
+
+### D-127: Picked photos are copied into app storage before the upload (M11)
+The Photo Picker URIs are only valid while the app holds the grant, so `MemoryUploads.stageAndEnqueue` copies each picked photo into the app's storage before it queues the work. The upload then works from the copy, even after the app has been closed. The staged copy is removed when its upload finishes.
+
+### D-128: Memory photos upload to `{couple}/memories/{memory}/{uuid}.webp` without upsert (M11)
+One object per photo, named by a fresh UUID, so a retry after a lost response cannot overwrite a photo that was already stored (`upsert = false`). `add_memory_photo` accepts only paths that start with the memory's own folder, so a photo can only be attached to the memory it was uploaded for.
+
+### D-129: Uploads are expedited work with a progress notification (M11)
+`MemoryPhotoUploadWorker` runs as expedited work with `RUN_AS_NON_EXPEDITED_WORK_REQUEST` as the fallback, so a quota limit delays it instead of failing it. It shows a low-importance progress notification through `setForeground` (data-sync type on Android 10 and later). Retries use exponential backoff from 30 seconds, so the upload resumes after a network drop without the app open. The phone test (airplane mode) is the check for this; the emulator cannot show it.
+
+### D-130: Deleting a memory removes its files through a cleanup worker (M11)
+`delete_memory` removes the rows and returns the storage paths, since SQL cannot delete storage objects. The app deletes those files and, if the network is down, `CleanupMemoryFilesWorker` retries with backoff. The milestone allowed either this or a daily job; the worker runs at once and needs no server job.
+
+### D-131: A memory's changes from the partner reach the phone through the feed, and the list refreshes on open (M11)
+The partner's creates, sides and photos emit feed events, which sync to the phone. A deletion has no event, so the Memories tab refreshes when it opens, unless it was refreshed in the last five seconds (`refreshUnlessFresh`).
+
+### D-132: The feed shows one row per memory event; photo rows are not collapsed (M11)
+`memory_photo_added` gets its own row, named by the memory's title. Collapsing several photo rows into one (the design's note) needs a grouping rule in the feed, which is not in this milestone. Memory rows show no 48 dp thumbnail yet: the feed would need a signed URL for each row.
+
+### D-133: The Test partner adds a memory with a generated photo (M11)
+`add_memory` creates the memory as the bot, so the bot is its creator and may attach the photo. The phone generates a small gradient photo (WebP, the same encoder as memory photos), uploads it into the memory's folder as the partner, then calls `add_memory_photo`. No image is bundled. `react_memory` writes the bot's side on every memory it has not answered yet. Both are in the pgTAP file `080_memories`.
+
+### D-134: The mockup's extras are left out of M11 (M11)
+Left out: the "Trip" tag pill, memory reactions, the share button, and the Places view (M19). Reactions and sharing need their own events and rules.
+
+### D-135: The memory date defaults to the phone's date (M11)
+The editor starts on today's date from the phone's clock. The couple's timezone is not used yet, so a memory made just after midnight can start on the previous day in the couple's own calendar. The date can always be changed.
+
+### D-136: The add button is the design system's big button in a rounded square (M11)
+The mockup's 58 dp gradient square is the existing 56 dp `BigLoveButton` with the plus icon and the `xl` radius, not a new component. It sits above the tab bar (its height and offset, plus the `s4` spacing) and at the screen's end inset.
+
+### D-137: Memory cards use the `xl` radius (20 dp), not the mockup's 22 dp (M11)
+The design system has one card radius for every card; the 2 dp difference is not worth a second radius.
+
+### D-138: The Reveal "Save as memory" action is a neutral button (M11)
+The mockup's chip is a button, not a filter tab, so it uses `FloveButtonVariant.Tonal` and the small size, not `FloveChip` (which announces itself as a tab). It sits under the thread, before the message field, and opens the editor with the question as the title. The mockup's "Plan it" chip is not in M11: it needs the event editor (M13).
+
+### D-139: Memory pushes have Settings switches and go to the partner channel (M11)
+`memory_created` and `memory_side_added` join the switchable push types, so they can be muted like the others. They use the partner channel. The German texts keep "Gegenüber" as the other partner texts do.
+
+### D-140: Screenshots do not show photos (M11, test environment)
+The screenshot tests load the stand-in photos (`android.resource`), but under Robolectric Coil paints none of them, so every photo tile in the screenshot files is empty. The layout around the photos is checked in the screenshots; the photos themselves are checked on the phone. Recorded in the PR for Burak's phone test.
+
+### D-141: The memories empty state uses the design system's image placeholder until the art is made (M11)
+The mockup's polaroid art is not in `art/README.md` yet, so the empty state shows the existing dashed placeholder. The art entry should be added with the next art pass.
+
+### D-142: The editor and the full-screen viewer have screenshot tests (M11)
+The editor is split into `MemoryEditorContent` (state and callbacks only) and a route that wires the view model, so the screenshots need no view model. Its scroll state is shared with the top bar, so the bar gets its background once the photo grid scrolls under it (the design's scrolled state).
