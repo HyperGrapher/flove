@@ -2,6 +2,7 @@ package com.hypergrapher.flove.core.notifications
 
 import android.content.Context
 import android.content.res.Resources
+import com.hypergrapher.flove.core.designsystem.moodOfKey
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 
@@ -17,7 +18,15 @@ class NotificationText(
         @ApplicationContext context: Context,
     ) : this(context.resources)
 
-    fun title(message: PushMessage): String = resolve(message.titleKey, FALLBACK_TITLE, message.args)
+    /**
+     * A feeling's title is the sentence for its mood ("Deniz is feeling tired"); a push without a known mood keeps the
+     * generic title.
+     */
+    fun title(message: PushMessage): String {
+        val mood = if (message.titleKey == MOOD_SET_TITLE) moodOfKey(message.args["mood"]) else null
+        return mood?.let { resources.getString(it.sentence, message.args["name"].orEmpty()) }
+            ?: resolve(message.titleKey, FALLBACK_TITLE, message.args)
+    }
 
     fun body(message: PushMessage): String = resolve(message.bodyKey, FALLBACK_BODY, message.args)
 
@@ -32,6 +41,7 @@ class NotificationText(
     }
 
     companion object {
+        private const val MOOD_SET_TITLE = "notif_mood_set_title"
         const val FALLBACK_TITLE = "notif_fallback_title"
         const val FALLBACK_BODY = "notif_fallback_body"
 
@@ -53,6 +63,19 @@ class NotificationText(
                 "notif_new_day_body" to R.string.notif_new_day_body,
                 "notif_premium_changed_title" to R.string.notif_premium_changed_title,
                 "notif_premium_changed_body" to R.string.notif_premium_changed_body,
+                "notif_mood_set_title" to R.string.notif_mood_set_title,
+                "notif_mood_set_body" to R.string.notif_mood_set_body,
+                "notif_feeling_asked_title" to R.string.notif_feeling_asked_title,
+                "notif_feeling_asked_body" to R.string.notif_feeling_asked_body,
+                "notif_day_rated_title" to R.string.notif_day_rated_title,
+                "notif_day_rated_body" to R.string.notif_day_rated_body,
+                "notif_appreciation_sent_title" to R.string.notif_appreciation_sent_title,
+                "notif_appreciation_sent_body" to R.string.notif_appreciation_sent_body,
+                "notif_nudge_sent_title" to R.string.notif_nudge_sent_title,
+                "notif_nudge_sent_body" to R.string.notif_nudge_sent_body,
+                "notif_ritual_reminder_title" to R.string.notif_ritual_reminder_title,
+                "notif_ritual_reminder_body" to R.string.notif_ritual_reminder_body,
+                "notif_ritual_reminder_partner_body" to R.string.notif_ritual_reminder_partner_body,
                 "notif_test_title" to R.string.notif_test_title,
                 "notif_test_body" to R.string.notif_test_body,
                 FALLBACK_TITLE to R.string.notif_fallback_title,

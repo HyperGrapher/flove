@@ -38,8 +38,8 @@ select private.emit(:'cpl', :'b', 'question_answered', 'question', :'subj2', '{}
 select is((select count(*)::int from public.notification_outbox where user_id = :'a' and kind = 'question_answered'),
           1, 'a second answer on the same couple day does not push again');
 
-select private.emit(:'cpl', :'a', 'mood_set', 'mood', null, '{}'::jsonb);
-select is((select count(*)::int from public.notification_outbox where kind = 'mood_set'), 0,
+select private.emit(:'cpl', :'a', 'appreciation_hearted', 'appreciation', null, '{}'::jsonb);
+select is((select count(*)::int from public.notification_outbox where kind = 'appreciation_hearted'), 0,
           'a type that does not push writes no row');
 
 select private.emit(:'cpl', :'a', 'thread_message', 'question', :'subj3', '{}'::jsonb);
@@ -107,7 +107,7 @@ select tests.clear_auth();
 
 -- Preferences RPC validation and reads -----------------------------------------------------------------------------
 select tests.authenticate_as(:'a');
-select throws_ok($$select public.set_notification_prefs('{"mood_set": true}'::jsonb, null, null, null)$$,
+select throws_ok($$select public.set_notification_prefs('{"streak_milestone": true}'::jsonb, null, null, null)$$,
                  'P0001', 'FLOVE:INVALID:types', 'an unknown type is refused');
 select throws_ok($$select public.set_notification_prefs('{"paired": "yes"}'::jsonb, null, null, null)$$,
                  'P0001', 'FLOVE:INVALID:types', 'a value that is not a boolean is refused');

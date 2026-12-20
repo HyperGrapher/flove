@@ -90,4 +90,38 @@ class TabNavigatorTest {
         nav.push(Detail(1))
         assertEquals(2, nav.currentStack.size)
     }
+
+    // review M09 H1/H3: the tab bar shows on tab roots only
+    @Test
+    fun theTabBarShowsOnRootsAndHidesOnPushedScreens() {
+        val nav = navigator()
+        assertTrue(nav.showsTabBar)
+        nav.push(Detail(1))
+        assertFalse(nav.showsTabBar)
+        nav.push(Detail(2))
+        assertFalse(nav.showsTabBar)
+        assertTrue(nav.back())
+        assertFalse(nav.showsTabBar)
+        assertTrue(nav.back())
+        assertTrue(nav.showsTabBar)
+    }
+
+    @Test
+    fun reSelectingTheActiveTabBringsTheTabBarBack() {
+        val nav = navigator()
+        nav.push(Detail(1))
+        assertFalse(nav.showsTabBar)
+        nav.select(0)
+        assertTrue(nav.showsTabBar)
+    }
+
+    @Test
+    fun anotherTabHasItsOwnBarState() {
+        val nav = navigator()
+        nav.push(Detail(1))
+        nav.select(1)
+        assertTrue(nav.showsTabBar)
+        nav.select(0)
+        assertFalse(nav.showsTabBar)
+    }
 }

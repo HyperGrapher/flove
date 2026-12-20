@@ -14,12 +14,14 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
@@ -39,10 +41,13 @@ import com.hypergrapher.flove.core.designsystem.DotTone
 import com.hypergrapher.flove.core.designsystem.FloveBrushes
 import com.hypergrapher.flove.core.designsystem.FloveButton
 import com.hypergrapher.flove.core.designsystem.FloveButtonSize
+import com.hypergrapher.flove.core.designsystem.FloveButtonVariant
 import com.hypergrapher.flove.core.designsystem.FloveIcons
 import com.hypergrapher.flove.core.designsystem.FloveTheme
+import com.hypergrapher.flove.core.designsystem.HeartFilled
 import com.hypergrapher.flove.core.designsystem.IconTile
 import com.hypergrapher.flove.core.designsystem.LockedStrip
+import com.hypergrapher.flove.core.designsystem.Mood
 import com.hypergrapher.flove.core.designsystem.TimelineRail
 import com.hypergrapher.flove.core.designsystem.color
 import com.hypergrapher.flove.core.designsystem.icon
@@ -52,6 +57,7 @@ import com.hypergrapher.flove.core.model.feed.FeedActivity
 import com.hypergrapher.flove.core.model.feed.FeedRow
 import com.hypergrapher.flove.core.model.feed.FeedTypes
 import com.hypergrapher.flove.core.model.feed.RelativeTime
+import com.hypergrapher.flove.core.model.rituals.MoodKeys
 import java.time.Instant
 import java.time.LocalTime
 import java.time.ZoneId
@@ -72,6 +78,8 @@ internal fun FeedRowView(
     now: Instant,
     lastInDay: Boolean,
     onOpen: () -> Unit,
+    heartedNow: Boolean = false,
+    onHeart: () -> Unit = {},
 ) {
     val s = FloveTheme.spacing
     val c = FloveTheme.colors
@@ -99,7 +107,7 @@ internal fun FeedRowView(
                 }
             }
             Spacer(Modifier.width(s.s3))
-            RowBody(row, me, who, now, Modifier.weight(1f), onOpen)
+            RowBody(row, me, who, now, Modifier.weight(1f), onOpen, heartedNow, onHeart)
         }
         if (unread) {
             Dot(Modifier.align(Alignment.TopEnd).padding(top = s.s4, end = s.s4), tone = DotTone.Rose)
@@ -121,12 +129,16 @@ private fun RowBody(
     now: Instant,
     modifier: Modifier,
     onOpen: () -> Unit,
+    heartedNow: Boolean,
+    onHeart: () -> Unit,
 ) {
     val s = FloveTheme.spacing
     val c = FloveTheme.colors
     val item = row.first
     val activity = FeedActivity.of(item.event.type, item.event.subjectType)
     val answerRow = item.event.type == FeedTypes.QUESTION_ANSWERED
+    val ratingRow = item.event.type == FeedTypes.DAY_RATED
+    val feelingRow = item.event.type == FeedTypes.FEELING_ASKED
     Column(modifier, verticalArrangement = Arrangement.spacedBy(s.s1)) {
         Text(
             rowText(row, me, who),
@@ -145,14 +157,32 @@ private fun RowBody(
             style = FloveTheme.type.caption,
             color = c.text3,
         )
+        item.body?.let { body ->
+            AppreciationQuote(
+                body = body,
+                canHeart = item.event.actorId != me,
+                hearted = item.hearted || heartedNow,
+                onHeart = onHeart,
+            )
+        }
         if (item.needsYou) {
-            if (answerRow) {
+            if (answerRow || ratingRow) {
                 Spacer(Modifier.size(s.s1))
-                LockedStrip(stringResource(R.string.feed_locked_answers, who))
+                LockedStrip(
+                    stringResource(if (answerRow) R.string.feed_locked_answers else R.string.feed_locked_rating, who),
+                )
             }
             Spacer(Modifier.size(s.s1))
             FloveButton(
-                text = stringResource(if (answerRow) R.string.feed_action_answer else R.string.feed_action_open),
+                text =
+                    stringResource(
+                        when {
+                            answerRow -> R.string.feed_action_answer
+                            ratingRow -> R.string.feed_action_rate
+                            feelingRow -> R.string.feed_action_feeling
+                            else -> R.string.feed_action_open
+                        },
+                    ),
                 onClick = onOpen,
                 size = FloveButtonSize.Small,
             )
@@ -161,6 +191,55 @@ private fun RowBody(
 }
 
 private const val ROW_TEXT_LINES = 3
+
+/** The text of an appreciation as a quote under the row; the recipient can heart it once (review M09 M4). */
+@Composable
+private fun AppreciationQuote(
+    body: String,
+    canHeart: Boolean,
+    hearted: Boolean,
+    onHeart: () -> Unit,
+) {
+    val s = FloveTheme.spacing
+    val c = FloveTheme.colors
+    Column(Modifier.padding(end = s.s5), verticalArrangement = Arrangement.spacedBy(s.s2)) {
+        Text(
+            stringResource(R.string.feed_quote, body),
+            style = FloveTheme.type.body,
+            color = c.text,
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(FloveTheme.radii.md))
+                    .background(c.card)
+                    .padding(horizontal = s.s3, vertical = s.s3),
+        )
+        if (canHeart) {
+            if (hearted) {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(s.s1),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(
+                        FloveIcons.HeartFilled,
+                        contentDescription = null,
+                        tint = c.rose,
+                        modifier = Modifier.size(s.s4),
+                    )
+                    Text(stringResource(R.string.feed_hearted), style = FloveTheme.type.small, color = c.roseText)
+                }
+            } else {
+                FloveButton(
+                    text = stringResource(R.string.feed_heart_it),
+                    onClick = onHeart,
+                    size = FloveButtonSize.Small,
+                    variant = FloveButtonVariant.Soft,
+                    leadingIcon = FloveIcons.Heart,
+                )
+            }
+        }
+    }
+}
 
 /** A collapsed run is unread while any of its messages is. */
 private val FeedRow.hasUnread: Boolean
@@ -207,13 +286,38 @@ private fun rowText(
         row.first.title
             ?.takeIf { it.isNotBlank() }
             ?.let(::mark)
+    val named = if (first.type == FeedTypes.MOOD_SET) namedMoodText(context, row.first.mood, mine, name) else null
     val raw =
-        if (row is FeedRow.ThreadRun) {
-            threadRunText(context, row.items.size, mine, name, quoted)
-        } else {
-            singleText(context, first.type, mine, name, quoted)
+        when {
+            row is FeedRow.ThreadRun -> {
+                threadRunText(context, row.items.size, mine, name, quoted)
+            }
+
+            named != null -> {
+                named
+            }
+
+            else -> {
+                singleText(context, first.type, mine, name, quoted)
+            }
         }
     return styled(raw, FloveTheme.colors.text)
+}
+
+/** "**Deniz** is feeling tired" / "You shared: **Tired**"; null when the payload has no known mood (older events). */
+private fun namedMoodText(
+    context: android.content.Context,
+    key: String?,
+    mine: Boolean,
+    name: String,
+): String? {
+    val mood = Mood.entries.firstOrNull { MoodKeys.fromEnumName(it.name) == key } ?: return null
+    val label = mark(context.getString(mood.label))
+    return if (mine) {
+        context.getString(R.string.feed_mood_set_named_mine, label)
+    } else {
+        context.getString(mood.sentence, name)
+    }
 }
 
 private fun threadRunText(
@@ -271,7 +375,78 @@ private fun singleText(
         }
 
         else -> {
-            context.getString(R.string.feed_generic)
+            ritualText(context, type, mine, name) ?: context.getString(R.string.feed_generic)
+        }
+    }
+
+/** Rows for the M09 rituals: mood, day rating, appreciations and nudges. Null for every other type. */
+private fun ritualText(
+    context: android.content.Context,
+    type: String,
+    mine: Boolean,
+    name: String,
+): String? =
+    when (type) {
+        FeedTypes.MOOD_SET -> {
+            if (mine) {
+                context.getString(
+                    R.string.feed_mood_set_mine,
+                )
+            } else {
+                context.getString(R.string.feed_mood_set, name)
+            }
+        }
+
+        FeedTypes.FEELING_ASKED -> {
+            if (mine) {
+                context.getString(R.string.feed_feeling_asked_mine, name)
+            } else {
+                context.getString(R.string.feed_feeling_asked, name)
+            }
+        }
+
+        FeedTypes.DAY_RATED -> {
+            if (mine) {
+                context.getString(
+                    R.string.feed_day_rated_mine,
+                )
+            } else {
+                context.getString(R.string.feed_day_rated, name)
+            }
+        }
+
+        FeedTypes.RITUAL_COMPLETED -> {
+            context.getString(R.string.feed_ritual_completed)
+        }
+
+        FeedTypes.APPRECIATION_SENT -> {
+            if (mine) {
+                context.getString(R.string.feed_appreciation_sent_mine)
+            } else {
+                context.getString(R.string.feed_appreciation_sent, name)
+            }
+        }
+
+        FeedTypes.APPRECIATION_HEARTED -> {
+            if (mine) {
+                context.getString(R.string.feed_appreciation_hearted_mine)
+            } else {
+                context.getString(R.string.feed_appreciation_hearted, name)
+            }
+        }
+
+        FeedTypes.NUDGE_SENT -> {
+            if (mine) {
+                context.getString(
+                    R.string.feed_nudge_sent_mine,
+                )
+            } else {
+                context.getString(R.string.feed_nudge_sent, name)
+            }
+        }
+
+        else -> {
+            null
         }
     }
 

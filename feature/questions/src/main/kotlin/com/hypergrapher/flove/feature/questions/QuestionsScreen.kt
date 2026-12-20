@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -36,7 +37,6 @@ import com.hypergrapher.flove.core.designsystem.FloveButtonVariant
 import com.hypergrapher.flove.core.designsystem.FloveCard
 import com.hypergrapher.flove.core.designsystem.FloveIconButton
 import com.hypergrapher.flove.core.designsystem.FloveIcons
-import com.hypergrapher.flove.core.designsystem.FloveTabBarDefaults
 import com.hypergrapher.flove.core.designsystem.FloveTextArea
 import com.hypergrapher.flove.core.designsystem.FloveTheme
 import com.hypergrapher.flove.core.designsystem.FloveTopBar
@@ -96,7 +96,8 @@ fun QuestionsContent(
                 .weight(1f)
                 .verticalScroll(scroll)
                 .padding(horizontal = spacing.screen)
-                .padding(bottom = FloveTabBarDefaults.contentBottomPadding),
+                .navigationBarsPadding()
+                .padding(bottom = spacing.s8),
             verticalArrangement = Arrangement.spacedBy(spacing.s3),
         ) {
             when {

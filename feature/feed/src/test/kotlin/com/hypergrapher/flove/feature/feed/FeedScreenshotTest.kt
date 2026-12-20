@@ -107,6 +107,31 @@ class FeedScreenshotTest {
         sample() +
             (1..10).map { n -> message("more-$n", "item-morning", minutesAgo = n * 20L, daysAgo = 12L + n / 4) }
 
+    private fun rituals(hearted: Boolean): List<FeedEvent> =
+        listOfNotNull(
+            event(
+                "appreciation",
+                FeedTypes.APPRECIATION_SENT,
+                subjectType = "appreciation",
+                subjectId = "appr-1",
+                payload = """{"body":"Thank you for making coffee before my early meeting. Tiny thing, huge day."}""",
+                minutesAgo = 5,
+            ),
+            event(
+                "heart",
+                FeedTypes.APPRECIATION_HEARTED,
+                actor = me,
+                subjectType = "appreciation",
+                subjectId = "appr-1",
+                minutesAgo = 2,
+            ).takeIf { hearted },
+            event("rated", FeedTypes.DAY_RATED, minutesAgo = 25),
+            event("asked", FeedTypes.FEELING_ASKED, minutesAgo = 12),
+            event("mood", FeedTypes.MOOD_SET, payload = """{"mood":"miss_you"}""", minutesAgo = 50),
+            event("mymood", FeedTypes.MOOD_SET, actor = me, payload = """{"mood":"tired"}""", minutesAgo = 200),
+            event("nudge", FeedTypes.NUDGE_SENT, minutesAgo = 90),
+        )
+
     private val titles =
         mapOf(
             "item-dream" to "Where would our dream trip go?",
@@ -128,6 +153,7 @@ class FeedScreenshotTest {
                 today = today,
                 openItemIds = setOf("item-dream", "item-old"),
                 titles = titles,
+                now = now,
             )
         val items = FeedBuilder.items(events, context)
         val visible = FeedBuilder.filter(items, filters, me, today)
@@ -162,6 +188,29 @@ class FeedScreenshotTest {
     @Test fun mixed_modern_en() = shoot("Feed_Mixed", FloveDevice.Modern, FloveLocale.En, state(sample()))
 
     @Test fun mixed_small_de() = shoot("Feed_Mixed", FloveDevice.Small, FloveLocale.De, state(sample()))
+
+    // review M09 M4/M7: the appreciation text with "Heart it", the named mood and the locked rating
+    @Test fun rituals_modern_en() =
+        shoot(
+            "Feed_Rituals",
+            FloveDevice.Modern,
+            FloveLocale.En,
+            state(rituals(hearted = false)),
+        )
+
+    @Test fun rituals_small_de() =
+        shoot(
+            "Feed_Rituals",
+            FloveDevice.Small,
+            FloveLocale.De,
+            state(rituals(hearted = false)),
+        )
+
+    @Test fun ritualsHearted_modern_en() =
+        shoot("Feed_RitualsHearted", FloveDevice.Modern, FloveLocale.En, state(rituals(hearted = true)))
+
+    @Test fun ritualsHearted_small_de() =
+        shoot("Feed_RitualsHearted", FloveDevice.Small, FloveLocale.De, state(rituals(hearted = true)))
 
     @Test fun needsYou_modern_en() =
         shoot(

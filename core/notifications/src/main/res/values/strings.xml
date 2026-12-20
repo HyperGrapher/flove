@@ -24,4 +24,19 @@
     <!-- Used when a server key has no text in this app version (an older app or a new type). -->
     <string name="notif_fallback_title">Something new in Flove</string>
     <string name="notif_fallback_body">Open Flove to see it.</string>
+    <string name="notif_channel_nudges_name">Thinking of you</string>
+    <string name="notif_channel_nudges_description">A buzz when your partner is thinking of you</string>
+    <string name="notif_mood_set_title">%1$s shared how they feel</string>
+    <string name="notif_mood_set_body">Tap to see it on Home.</string>
+    <string name="notif_day_rated_title">%1$s rated the day</string>
+    <string name="notif_day_rated_body">Rate your day to see theirs.</string>
+    <string name="notif_appreciation_sent_title">%1$s sent you an appreciation</string>
+    <string name="notif_appreciation_sent_body">Open your feed to read it.</string>
+    <string name="notif_nudge_sent_title">%1$s is thinking of you</string>
+    <string name="notif_nudge_sent_body">Tap to open Home.</string>
+    <string name="notif_ritual_reminder_title">How was your day?</string>
+    <string name="notif_ritual_reminder_body">Two minutes, on one screen.</string>
+    <string name="notif_ritual_reminder_partner_body">%1$s is waiting to see your rating.</string>
+    <string name="notif_feeling_asked_title">%1$s wants to know how you\'re feeling</string>
+    <string name="notif_feeling_asked_body">Tap to share how you feel.</string>
 </resources>

@@ -28,6 +28,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
@@ -57,6 +58,9 @@ object FloveTabBarDefaults {
     internal val Icon = IconSize
     internal val Indicator = IndicatorWidth to IndicatorHeight
 
+    /** Test tag of the bar: layout checks look for it to see what it covers (review M09 H3). */
+    const val TEST_TAG = "flove_tab_bar"
+
     /** Bottom padding every tab screen adds so content can scroll clear of the floating bar. */
     val contentBottomPadding: Dp
         @Composable
@@ -80,6 +84,7 @@ fun FloveTabBar(
     Box(
         modifier =
             modifier
+                .testTag(FloveTabBarDefaults.TEST_TAG)
                 .fillMaxWidth()
                 .padding(bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding())
                 .padding(horizontal = FloveTabBarDefaults.SideInset)

@@ -45,3 +45,7 @@ data object QuestionHistoryKey : NavKey
 /** Notification settings, reached from the Home menu (temporary until Settings, M16). */
 @Serializable
 data object NotificationSettingsKey : NavKey
+
+/** Tonight's ritual: mood, day rating and one line (M09). Opened from Home, the Needs-you rows and notifications. */
+@Serializable
+data object TonightKey : NavKey

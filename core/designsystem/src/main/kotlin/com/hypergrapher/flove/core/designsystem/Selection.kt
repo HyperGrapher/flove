@@ -40,6 +40,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.hypergrapher.flove.core.model.rituals.MoodKeys
 
 /** Question option: at least 54 dp, radio at the left, selected = violet border and violet 16% fill. */
 @Composable
@@ -78,20 +79,25 @@ fun OptionRow(
 enum class Mood(
     val icon: ImageVector,
     @StringRes val label: Int,
+    /** "%1$s is feeling tired": the sentence for a partner's feeling, with the name as the argument. */
+    @StringRes val sentence: Int,
 ) {
-    Happy(FloveIcons.Smile, R.string.mood_happy),
-    Sad(FloveIcons.Frown, R.string.mood_sad),
-    Stressed(FloveIcons.CloudLightning, R.string.mood_stressed),
-    Tired(FloveIcons.Moon, R.string.mood_tired),
-    Excited(FloveIcons.Sparkles, R.string.mood_excited),
-    Calm(FloveIcons.Leaf, R.string.mood_calm),
-    Anxious(FloveIcons.Activity, R.string.mood_anxious),
-    Loved(FloveIcons.Heart, R.string.mood_loved),
-    MissYou(FloveIcons.HeartCrack, R.string.mood_miss_you),
-    CantSleep(FloveIcons.Bed, R.string.mood_cant_sleep),
-    BadDay(FloveIcons.CloudRain, R.string.mood_bad_day),
-    NeedBoost(FloveIcons.Zap, R.string.mood_need_boost),
+    Happy(FloveIcons.Smile, R.string.mood_happy, R.string.feeling_sentence_happy),
+    Sad(FloveIcons.Frown, R.string.mood_sad, R.string.feeling_sentence_sad),
+    Stressed(FloveIcons.CloudLightning, R.string.mood_stressed, R.string.feeling_sentence_stressed),
+    Tired(FloveIcons.Moon, R.string.mood_tired, R.string.feeling_sentence_tired),
+    Excited(FloveIcons.Sparkles, R.string.mood_excited, R.string.feeling_sentence_excited),
+    Calm(FloveIcons.Leaf, R.string.mood_calm, R.string.feeling_sentence_calm),
+    Anxious(FloveIcons.Activity, R.string.mood_anxious, R.string.feeling_sentence_anxious),
+    Loved(FloveIcons.Heart, R.string.mood_loved, R.string.feeling_sentence_loved),
+    MissYou(FloveIcons.HeartCrack, R.string.mood_miss_you, R.string.feeling_sentence_miss_you),
+    CantSleep(FloveIcons.Bed, R.string.mood_cant_sleep, R.string.feeling_sentence_cant_sleep),
+    BadDay(FloveIcons.CloudRain, R.string.mood_bad_day, R.string.feeling_sentence_bad_day),
+    NeedBoost(FloveIcons.Zap, R.string.mood_need_boost, R.string.feeling_sentence_need_boost),
 }
+
+/** The mood a stored key names; the keys are the server's (`miss_you`), the enum names are Kotlin's. */
+fun moodOfKey(key: String?): Mood? = key?.let { k -> Mood.entries.firstOrNull { MoodKeys.fromEnumName(it.name) == k } }
 
 private const val MOOD_COLUMNS = 4
 
@@ -204,6 +210,26 @@ fun HeartRating(
 }
 
 private const val HEART_COUNT = 5
+
+/** The same five hearts, read only: the partner's rating once it is revealed. */
+@Composable
+fun HeartRow(
+    rating: Int,
+    modifier: Modifier = Modifier,
+) {
+    val c = FloveTheme.colors
+    Row(modifier, horizontalArrangement = Arrangement.spacedBy(FloveTheme.spacing.s1)) {
+        for (n in 1..HEART_COUNT) {
+            val on = n <= rating
+            Icon(
+                imageVector = if (on) FloveIcons.HeartFilled else FloveIcons.Heart,
+                contentDescription = null,
+                modifier = Modifier.size(24.dp),
+                tint = if (on) c.rose else c.text3,
+            )
+        }
+    }
+}
 
 /** 50 x 30 switch, rose when on. */
 @Composable

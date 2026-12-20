@@ -3,6 +3,7 @@ package com.hypergrapher.flove.feature.feed
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.hypergrapher.flove.core.common.Clock
+import com.hypergrapher.flove.core.common.Outcome
 import com.hypergrapher.flove.core.data.FeedFiltersRepository
 import com.hypergrapher.flove.core.data.FeedRepository
 import com.hypergrapher.flove.core.data.FeedSnapshot
@@ -24,6 +25,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.LocalDate
@@ -47,6 +49,8 @@ data class FeedUiState(
     val now: Instant = Instant.now(),
     /** "Mark all read" was just pressed and can still be undone (review M08 L7). */
     val undoVisible: Boolean = false,
+    /** Appreciations hearted on this phone just now, shown before the server event arrives (review M09 M4). */
+    val heartedNow: Set<String> = emptySet(),
 )
 
 @HiltViewModel
@@ -63,14 +67,21 @@ class FeedViewModel
             filterStore.filters.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), FeedFilters())
 
         private val undoIds = MutableStateFlow<List<String>>(emptyList())
+        private val heartedNow = MutableStateFlow<Set<String>>(emptySet())
         private var commitJob: Job? = null
 
         val state: StateFlow<FeedUiState> =
-            combine(feed.feed, profiles.observePartner(), filters, undoIds) { snapshot, partner, f, undo ->
+            combine(
+                feed.feed,
+                profiles.observePartner(),
+                filters,
+                undoIds,
+                heartedNow,
+            ) { snapshot, partner, f, undo, hearted ->
                 if (snapshot == null) {
                     FeedUiState()
                 } else {
-                    build(snapshot, partner?.displayName.orEmpty(), f, undo.isNotEmpty())
+                    build(snapshot, partner?.displayName.orEmpty(), f, undo.isNotEmpty()).copy(heartedNow = hearted)
                 }
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), FeedUiState())
 
@@ -104,6 +115,16 @@ class FeedViewModel
                 now = clock.now(),
                 undoVisible = undoVisible,
             )
+        }
+
+        /** "Heart it" on an appreciation row: shown as hearted at once, the server event follows. */
+        fun heart(appreciationId: String) {
+            if (appreciationId in heartedNow.value) return
+            heartedNow.update { it + appreciationId }
+            viewModelScope.launch {
+                val result = feed.heartAppreciation(appreciationId)
+                if (result is Outcome.Failure) heartedNow.update { it - appreciationId }
+            }
         }
 
         fun selectChip(chip: FeedChip) = save(filters.value.copy(chip = chip))

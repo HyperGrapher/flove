@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="tonight_title">Tonight</string>
+  <string name="tonight_eyebrow">Tonight\'s ritual · 2 minutes</string>
+  <string name="tonight_headline">How was today, really?</string>
+  <string name="tonight_intro">Two small steps. You both see each other\'s rating once you have both rated.</string>
+  <string name="tonight_step_rate">Rate the day</string>
+  <string name="tonight_step_line">One line about today</string>
+  <string name="tonight_optional">Optional</string>
+  <string name="tonight_line_hint">Long day, but the walk home made up for it.</string>
+  <string name="tonight_starter_best">The best part was…</string>
+  <string name="tonight_starter_needed">I needed…</string>
+  <string name="tonight_starter_tomorrow">Tomorrow I\'m…</string>
+  <string name="tonight_partner_waiting">%1$s hasn\'t rated yet.</string>
+  <string name="tonight_partner_locked">%1$s rated at %2$s. Rate to see it.</string>
+  <string name="tonight_partner_revealed">%1$s\'s day</string>
+  <string name="tonight_locked_note">You both rated. Today\'s ratings are locked.</string>
+  <string name="tonight_saved">Saved</string>
+  <string name="tonight_conflict">%1$s rated in the meantime, so today\'s ratings are set.</string>
+  <string name="tonight_save">Save tonight</string>
+  <string name="tonight_error">Couldn\'t save. Try again.</string>
+  <string name="tonight_art_label">Moon with a heart</string>
+  <string name="appreciation_title">Send an appreciation</string>
+  <string name="appreciation_hint">Something you noticed about %1$s.</string>
+  <string name="appreciation_field">Write it down</string>
+  <string name="appreciation_send">Send</string>
+  <string name="appreciation_error">Couldn\'t send. Try again.</string>
+  <string name="appreciation_limit_title">Today\'s five are used up</string>
+  <string name="appreciation_limit_body">Free accounts send five appreciations a day. Premium makes them unlimited.</string>
+  <string name="appreciation_limit_premium">See Premium</string>
+  <string name="appreciation_limit_later">Not now</string>
+  <string name="feeling_title">How are you feeling?</string>
+  <string name="feeling_hint">%1$s sees it on Home and gets a notification. It disappears after 12 hours.</string>
+  <string name="feeling_sharing">You\'re sharing: %1$s · until %2$s</string>
+  <string name="feeling_stop">Stop sharing</string>
+  <string name="feeling_error">That didn\'t work. Please try again.</string>
+</resources>

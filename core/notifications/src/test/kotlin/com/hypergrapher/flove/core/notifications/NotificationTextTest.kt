@@ -50,6 +50,44 @@ class NotificationTextTest {
         assertEquals("Something new in Flove", text.title(message("app_name")))
     }
 
+    // review 2026-12-19: the push names the feeling itself
+    @Test
+    fun aFeelingPushTitleIsTheSentenceForItsMood() {
+        val args = mapOf("name" to "Deniz", "mood" to "tired")
+        assertEquals("Deniz is feeling tired", text.title(message("notif_mood_set_title", args = args)))
+        assertEquals(
+            "Deniz misses you",
+            text.title(message("notif_mood_set_title", args = args + ("mood" to "miss_you"))),
+        )
+        assertEquals("Tap to see it on Home.", text.body(message("notif_mood_set_title", "notif_mood_set_body", args)))
+    }
+
+    @Test
+    fun aFeelingPushWithoutAKnownMoodKeepsTheGenericTitle() {
+        assertEquals("Deniz shared how they feel", text.title(message("notif_mood_set_title")))
+        val unknown = mapOf("name" to "Deniz", "mood" to "from_the_future")
+        assertEquals("Deniz shared how they feel", text.title(message("notif_mood_set_title", args = unknown)))
+    }
+
+    @Test
+    fun everyMoodKeyHasASentence() {
+        for (key in com.hypergrapher.flove.core.model.rituals.MoodKeys.all) {
+            val title = text.title(message("notif_mood_set_title", args = mapOf("name" to "Deniz", "mood" to key)))
+            assertTrue(
+                "no sentence for $key: $title",
+                title.startsWith("Deniz ") && title != "Deniz shared how they feel",
+            )
+        }
+    }
+
+    @Test
+    fun theAskPushHasItsOwnTexts() {
+        val ask = message("notif_feeling_asked_title", "notif_feeling_asked_body")
+        assertEquals("Deniz wants to know how you're feeling", text.title(ask))
+        assertEquals("Tap to share how you feel.", text.body(ask))
+        assertTrue(NotificationChannels.channelFor("feeling_asked") == NotificationChannels.PARTNER)
+    }
+
     @Test
     fun theChannelNamesAreCreatedAndAvailable() {
         NotificationChannels.create(context)

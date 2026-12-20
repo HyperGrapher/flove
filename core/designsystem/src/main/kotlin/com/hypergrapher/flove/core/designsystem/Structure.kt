@@ -46,6 +46,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
@@ -310,8 +311,11 @@ fun FloveBottomSheet(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val c = FloveTheme.colors
+    // Fully expanded as far as the content needs, so a send button is never hidden below a half-height sheet
+    // (review M09 M6, S7 Edge).
     ModalBottomSheet(
         onDismissRequest = onDismiss,
+        sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true),
         containerColor = c.surface,
         scrimColor = c.scrim,
         shape = RoundedCornerShape(topStart = FloveTheme.radii.x2l, topEnd = FloveTheme.radii.x2l),
@@ -402,19 +406,19 @@ fun EmptyState(
 fun ImagePlaceholder(
     modifier: Modifier = Modifier,
     label: String = "IMG",
+    /** The outline: a rounded box by default, a circle for round art (review M09 L5). */
+    shape: androidx.compose.ui.graphics.Shape = RoundedCornerShape(FloveTheme.radii.lg),
 ) {
     val c = FloveTheme.colors
     val dash = PathEffect.dashPathEffect(floatArrayOf(DASH, DASH))
-    val radius = FloveTheme.radii.lg
     Box(
         modifier =
             modifier
+                .clip(shape)
                 .drawBehind {
-                    drawRoundRect(
+                    drawOutline(
+                        outline = shape.createOutline(size, layoutDirection, this),
                         color = c.line2,
-                        cornerRadius =
-                            androidx.compose.ui.geometry
-                                .CornerRadius(radius.toPx()),
                         style = Stroke(1.dp.toPx(), pathEffect = dash),
                     )
                 },

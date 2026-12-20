@@ -30,6 +30,7 @@ import com.hypergrapher.flove.core.model.nav.PremiumKey
 import com.hypergrapher.flove.core.model.nav.QuestionHistoryKey
 import com.hypergrapher.flove.core.model.nav.QuestionsKey
 import com.hypergrapher.flove.core.model.nav.RevealKey
+import com.hypergrapher.flove.core.model.nav.TonightKey
 import com.hypergrapher.flove.core.model.nav.TopLevelKeys
 import com.hypergrapher.flove.core.notifications.PendingOpen
 import com.hypergrapher.flove.core.notifications.VisibleScreens
@@ -45,6 +46,7 @@ import com.hypergrapher.flove.feature.onboarding.OnboardingRoute
 import com.hypergrapher.flove.feature.pairing.PairingRoute
 import com.hypergrapher.flove.feature.premium.premiumEntry
 import com.hypergrapher.flove.feature.questions.questionsEntries
+import com.hypergrapher.flove.feature.rituals.tonightEntry
 import com.hypergrapher.flove.feature.us.usEntry
 import com.hypergrapher.flove.shell.MainShell
 import com.hypergrapher.flove.shell.TabNavigator
@@ -140,7 +142,7 @@ internal fun MainTabs(
         val target = pending ?: return@LaunchedEffect
         pendingOpen.consume()
         navigator.select(0) // the Home tab
-        navigator.openTarget(target)
+        navigator.openTarget(target, pendingOpen)
     }
 
     // The screen on top is what a push for it would duplicate; notifications skip it while the app is in front.
@@ -149,7 +151,12 @@ internal fun MainTabs(
     DisposableEffect(Unit) { onDispose { visibleScreens.show(null) } }
 
     val feedBadge by hiltViewModel<FeedBadgeViewModel>().needsYouCount.collectAsStateWithLifecycle()
-    MainShell(selectedIndex = navigator.selectedIndex, onTabSelected = navigator::select, feedBadgeCount = feedBadge) {
+    MainShell(
+        selectedIndex = navigator.selectedIndex,
+        onTabSelected = navigator::select,
+        feedBadgeCount = feedBadge,
+        showTabBar = navigator.showsTabBar,
+    ) {
         NavDisplay(
             backStack = navigator.displayStack,
             onBack = { navigator.back() },
@@ -164,7 +171,9 @@ internal fun MainTabs(
                         onOpenQuestions = { navigator.push(QuestionsKey) },
                         onOpenPremium = { navigator.push(PremiumKey()) },
                         onOpenNotifications = { navigator.push(NotificationSettingsKey) },
+                        onOpenTonight = { navigator.push(TonightKey) },
                     )
+                    tonightEntry(onBack = { navigator.back() })
                     notificationSettingsEntry(onBack = { navigator.back() })
                     questionsEntries(
                         onBack = { navigator.back() },
@@ -174,7 +183,7 @@ internal fun MainTabs(
                     )
                     premiumEntry(onBack = { navigator.back() })
                     exploreEntry()
-                    feedEntry(onOpenTarget = { target -> navigator.openTarget(target) })
+                    feedEntry(onOpenTarget = { target -> navigator.openTarget(target, pendingOpen) })
                     memoriesEntry()
                     usEntry()
                 },
@@ -183,12 +192,35 @@ internal fun MainTabs(
 }
 
 /** Pushes the screen a target names on the selected tab; Home just selects the Home tab. */
-private fun TabNavigator.openTarget(target: OpenTarget) {
+private fun TabNavigator.openTarget(
+    target: OpenTarget,
+    pendingOpen: PendingOpen,
+) {
     when (target) {
-        OpenTarget.Home -> select(0)
-        OpenTarget.Questions -> push(QuestionsKey)
-        is OpenTarget.Question -> push(RevealKey(target.itemId))
-        OpenTarget.Premium -> push(PremiumKey())
+        OpenTarget.Home -> {
+            select(0)
+        }
+
+        OpenTarget.Questions -> {
+            push(QuestionsKey)
+        }
+
+        is OpenTarget.Question -> {
+            push(RevealKey(target.itemId))
+        }
+
+        OpenTarget.Premium -> {
+            push(PremiumKey())
+        }
+
+        OpenTarget.Tonight -> {
+            push(TonightKey)
+        }
+
+        OpenTarget.Feeling -> {
+            select(0)
+            pendingOpen.requestFeelingSheet()
+        }
     }
 }
 
@@ -199,5 +231,6 @@ private fun NavKey?.toOpenTarget(): OpenTarget? =
         QuestionsKey -> OpenTarget.Questions
         is RevealKey -> OpenTarget.Question(itemId)
         is PremiumKey -> OpenTarget.Premium
+        TonightKey -> OpenTarget.Tonight
         else -> null
     }

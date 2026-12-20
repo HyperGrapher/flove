@@ -53,8 +53,8 @@ select is((select email like '%@bot.invalid' from auth.users where id = :'bot'::
 select tests.authenticate_as(:'t');
 select is((public.dev_partner_act('ping') ->> 'result'), 'ok', 'ping works');
 select throws_ok($$select public.dev_partner_act('does_not_exist')$$, 'P0001', 'FLOVE:INVALID:action', 'unknown actions are refused');
-select is(public.dev_partner_status() -> 'pending', '["answer_daily"]'::jsonb, 'answering the daily questions is pending');
-select is(jsonb_array_length(public.dev_partner_do_everything() -> 'done'), 1, 'do everything runs the pending action');
+select is(public.dev_partner_status() -> 'pending', '["answer_daily", "send_feeling", "share_feeling"]'::jsonb, 'answering, the bot''s Tonight and its feeling are pending');
+select is(jsonb_array_length(public.dev_partner_do_everything() -> 'done'), 3, 'do everything runs the three pending actions');
 select is(public.dev_partner_status() -> 'pending', '[]'::jsonb, 'and nothing is pending afterwards');
 select tests.clear_auth();
 select tests.authenticate_as(:'t');

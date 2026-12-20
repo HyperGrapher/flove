@@ -65,6 +65,7 @@ class FeedRepository
         private val state: FeedStateDao,
         private val source: FeedDataSource,
         private val questions: QuestionsRepository,
+        private val rituals: RitualsRepository,
         private val session: SessionRepository,
         private val couples: CoupleRepository,
         private val clock: Clock,
@@ -91,7 +92,8 @@ class FeedRepository
                 state.observeReadIds(key.coupleId, FEED_WINDOW),
                 state.observeItemInfo(key.me, key.coupleId, FEED_WINDOW),
                 todayOf(key),
-            ) { events, reads, infos, today ->
+                rituals.observeMyRatedDays(key.me),
+            ) { events, reads, infos, today, ratedDays ->
                 FeedSnapshot(
                     me = key.me,
                     coupleId = key.coupleId,
@@ -99,7 +101,7 @@ class FeedRepository
                     items =
                         FeedBuilder.items(
                             events = events.map { it.toModel() },
-                            context = context(key.me, reads, infos, today),
+                            context = context(key.me, reads, infos, today, ratedDays),
                         ),
                 )
             }
@@ -118,6 +120,7 @@ class FeedRepository
             reads: List<String>,
             infos: List<FeedItemInfo>,
             today: LocalDate,
+            ratedDays: Set<LocalDate>,
         ) = FeedContext(
             me = me,
             readEventIds = reads.toSet(),
@@ -125,6 +128,8 @@ class FeedRepository
             today = today,
             openItemIds = infos.filter { it.open }.map { it.itemId }.toSet(),
             titles = infos.associate { it.itemId to it.prompt },
+            myRatedDays = ratedDays,
+            now = clock.now(),
         )
 
         /**
@@ -198,6 +203,13 @@ class FeedRepository
             coupleId: String,
             limit: Int = FeedDataSource.FEED_PAGE_SIZE,
         ): Flow<List<FeedEvent>> = dao.observeRecent(coupleId, limit).map { rows -> rows.map { it.toModel() } }
+
+        /** Hearts an appreciation (the recipient only), then pulls the new `appreciation_hearted` event. */
+        suspend fun heartAppreciation(id: String): Outcome<Boolean> {
+            val result = rituals.heartAppreciation(id)
+            if (result is Outcome.Success) feed.value?.coupleId?.let { refreshLatest(it) }
+            return result
+        }
 
         /**
          * Brings the cache up to date: fetches the newest page and keeps paging backwards until a page contains an

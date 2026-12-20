@@ -2,6 +2,7 @@ package com.hypergrapher.flove.core.model.feed
 
 import com.hypergrapher.flove.core.model.ActivityType
 import com.hypergrapher.flove.core.model.FeedEvent
+import com.hypergrapher.flove.core.model.OpenLinks
 import com.hypergrapher.flove.core.model.OpenTarget
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -81,6 +82,58 @@ class FeedLogicTest {
         assertFalse(NeedsYouRules.unread(mine, context()))
     }
 
+    // review M09 M4: the appreciation text and its hearted state; the mood key of a mood event
+    @Test
+    fun appreciationCarriesItsTextAndKnowsWhenItWasHearted() {
+        val sent =
+            event(
+                "a1",
+                FeedTypes.APPRECIATION_SENT,
+                subjectType = "appreciation",
+                subjectId = "ap",
+                payload = """{"body":"Thanks"}""",
+            )
+        val old = event("a0", FeedTypes.APPRECIATION_SENT, subjectType = "appreciation", subjectId = "ap0")
+        val heart =
+            event("h1", FeedTypes.APPRECIATION_HEARTED, actor = me, subjectType = "appreciation", subjectId = "ap")
+        val mood = event("m1", FeedTypes.MOOD_SET, payload = """{"mood":"miss_you"}""")
+        val items = FeedBuilder.items(listOf(sent, old, heart, mood), context()).associateBy { it.event.id }
+        assertEquals("Thanks", items.getValue("a1").body)
+        assertTrue(items.getValue("a1").hearted)
+        assertNull(items.getValue("a0").body)
+        assertFalse(items.getValue("a0").hearted)
+        assertEquals("miss_you", items.getValue("m1").mood)
+    }
+
+    // review 2026-12-19: a feeling question is Needs you until I share a feeling, and for 12 hours at most
+    @Test
+    fun aFeelingQuestionIsNeedsYouUntilIShareOrTwelveHoursPass() {
+        val asked = event("f1", FeedTypes.FEELING_ASKED)
+        val soon = noon.plusSeconds(3600)
+        val ctx = context().copy(now = soon)
+        assertTrue(FeedBuilder.items(listOf(asked), ctx).single().needsYou)
+        // I shared a feeling after the question
+        val shared =
+            event("f2", FeedTypes.MOOD_SET, actor = me, payload = """{"mood":"calm"}""", at = noon.plusSeconds(600))
+        assertFalse(FeedBuilder.items(listOf(shared, asked), ctx).first { it.event.id == "f1" }.needsYou)
+        // I shared one before the question: still open
+        val earlier =
+            event("f3", FeedTypes.MOOD_SET, actor = me, payload = """{"mood":"calm"}""", at = noon.minusSeconds(600))
+        assertTrue(FeedBuilder.items(listOf(asked, earlier), ctx).first { it.event.id == "f1" }.needsYou)
+        // 13 hours later it is no longer waiting
+        assertFalse(
+            FeedBuilder.items(listOf(asked), context().copy(now = noon.plusSeconds(13 * 3600))).single().needsYou,
+        )
+        // my own question never needs me
+        assertFalse(FeedBuilder.items(listOf(event("f4", FeedTypes.FEELING_ASKED, actor = me)), ctx).single().needsYou)
+    }
+
+    @Test
+    fun aFeelingQuestionOpensTheFeelingSheet() {
+        assertEquals(OpenTarget.Feeling, FeedTargets.of(event("f1", FeedTypes.FEELING_ASKED)))
+        assertEquals(OpenTarget.Feeling, OpenLinks.parse("flove://open/feeling"))
+    }
+
     @Test
     fun answerPayloadWithoutTheKeysIsNotNeedsYou() {
         val broken = event("e3", FeedTypes.QUESTION_ANSWERED, subjectType = "question", payload = "{}")
@@ -100,7 +153,12 @@ class FeedLogicTest {
 
     @Test
     fun otherTypesAreNeverNeedsYou() {
-        listOf(FeedTypes.PAIRED, FeedTypes.QUESTIONS_COMPLETED, "mood_set", "day_rated").forEach { type ->
+        listOf(
+            FeedTypes.PAIRED,
+            FeedTypes.QUESTIONS_COMPLETED,
+            FeedTypes.MOOD_SET,
+            FeedTypes.NUDGE_SENT,
+        ).forEach { type ->
             assertFalse(type, NeedsYouRules.needsYou(event("x", type), context()))
         }
     }
@@ -397,5 +455,42 @@ class FeedLogicTest {
     fun titleComesFromTheQuestionOfTheRow() {
         val ctx = context().copy(titles = mapOf("item-e1" to "Dream trip?"))
         assertEquals("Dream trip?", FeedBuilder.items(listOf(answered("e1")), ctx).single().title)
+    }
+
+    @Test
+    fun partnersRatingIsNeedsYouUntilIRateThatDay() {
+        val rated = event("r1", FeedTypes.DAY_RATED)
+        assertTrue(NeedsYouRules.needsYou(rated, context()))
+        assertFalse(NeedsYouRules.needsYou(rated, context().copy(myRatedDays = setOf(today))))
+    }
+
+    @Test
+    fun aPartnersRatingFromTwoDaysAgoIsNoLongerNeedsYou() {
+        val old = event("r2", FeedTypes.DAY_RATED, day = today.minusDays(2))
+        assertFalse(NeedsYouRules.needsYou(old, context()))
+    }
+
+    @Test
+    fun myOwnRatingIsNeverNeedsYou() {
+        val mine = event("r3", FeedTypes.DAY_RATED, actor = me)
+        assertFalse(NeedsYouRules.needsYou(mine, context()))
+    }
+
+    @Test
+    fun ritualEventsOpenTonightAndTheOthersOpenHome() {
+        assertEquals(OpenTarget.Tonight, FeedTargets.of(event("t1", FeedTypes.DAY_RATED)))
+        assertEquals(OpenTarget.Tonight, FeedTargets.of(event("t2", FeedTypes.RITUAL_COMPLETED)))
+        assertEquals(OpenTarget.Home, FeedTargets.of(event("t3", FeedTypes.MOOD_SET)))
+        assertEquals(OpenTarget.Home, FeedTargets.of(event("t4", FeedTypes.NUDGE_SENT)))
+        assertEquals(OpenTarget.Home, FeedTargets.of(event("t5", FeedTypes.APPRECIATION_SENT)))
+    }
+
+    @Test
+    fun newTypesGetTheirActivityColour() {
+        assertEquals(ActivityType.Mood, FeedActivity.of(FeedTypes.MOOD_SET, null))
+        assertEquals(ActivityType.Ritual, FeedActivity.of(FeedTypes.DAY_RATED, null))
+        assertEquals(ActivityType.Ritual, FeedActivity.of(FeedTypes.RITUAL_COMPLETED, null))
+        assertEquals(ActivityType.Appreciation, FeedActivity.of(FeedTypes.APPRECIATION_HEARTED, null))
+        assertEquals(ActivityType.Nudge, FeedActivity.of(FeedTypes.NUDGE_SENT, null))
     }
 }

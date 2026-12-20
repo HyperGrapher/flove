@@ -13,10 +13,12 @@ Each event has a `type`, an `ActivityType` (colour and icon from `03-design-syst
 | `questions_completed` | question | yes | yes | no | Reveal list | M05 |
 | `thread_message` | question / ritual / game / letter / memory | yes (grouped, see §4) | yes | yes, if unread | Thread | M05 |
 | `new_day` | question | no (silent) | yes ("New questions are here") | no | Questions | M07 |
-| `mood_set` | mood | yes | yes | no | Home | M09 |
+| `mood_set` (payload `mood`; the push names it: "Deniz is feeling tired") | mood | yes | yes | no | Home | M09 |
+| `mood_cleared` | none | no (silent) | no | no | none | M09 |
+| `feeling_asked` | mood | yes | yes ("Deniz wants to know how you're feeling") | yes, until I share a feeling after it, for at most 12 hours | Home with the feeling sheet | M09 |
 | `day_rated` | ritual | yes | yes | yes, if I have not rated that day | Tonight | M09 |
 | `ritual_completed` | ritual | yes | no | no | Tonight | M09 |
-| `appreciation_sent` | appreciation | yes | yes | no | Jar | M09 |
+| `appreciation_sent` (payload `body`: the text, shown as a quote with "Heart it" for the recipient) | appreciation | yes | yes | no | Feed until the Jar (M10) | M09 |
 | `appreciation_hearted` | appreciation | yes | no | no | Jar | M09 |
 | `nudge_sent` | nudge | yes | yes (vibrate) | no | Home | M09 |
 | `streak_milestone` | ritual | yes | yes | no | Us | M10 |

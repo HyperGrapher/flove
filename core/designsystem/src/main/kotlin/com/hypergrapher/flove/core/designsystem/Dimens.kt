@@ -39,3 +39,14 @@ data class FloveRadii(
 
 val LocalFloveSpacing = staticCompositionLocalOf { FloveSpacing() }
 val LocalFloveRadii = staticCompositionLocalOf { FloveRadii() }
+
+/** Fixed sizes for large art and step markers (M09 Tonight). */
+@Immutable
+data class FloveSizes(
+    /** The moon art at the top of Tonight. */
+    val art: Dp = 112.dp,
+    /** The numbered step markers on Tonight. */
+    val stepMark: Dp = 26.dp,
+)
+
+val LocalFloveSizes = staticCompositionLocalOf { FloveSizes() }

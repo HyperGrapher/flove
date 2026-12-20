@@ -22,7 +22,7 @@ class MigrationTest {
     @Test
     fun everyVersionUpgradesToTheLatest() {
         helper.createDatabase("migration-test", 1).close()
-        helper.runMigrationsAndValidate("migration-test", 6, true, *FloveDatabase.MIGRATIONS).close()
+        helper.runMigrationsAndValidate("migration-test", FLOVE_DB_VERSION, true, *FloveDatabase.MIGRATIONS).close()
     }
 
     /** Review M08 M6: marks written before the upgrade are unsent, so they go to the server with the next call. */

@@ -71,6 +71,7 @@ import com.hypergrapher.flove.core.designsystem.GoogleGIcon
 import com.hypergrapher.flove.core.designsystem.GradientText
 import com.hypergrapher.flove.core.designsystem.HeartBurst
 import com.hypergrapher.flove.core.designsystem.HeartRating
+import com.hypergrapher.flove.core.designsystem.HeartRow
 import com.hypergrapher.flove.core.designsystem.HeroBackground
 import com.hypergrapher.flove.core.designsystem.IconTile
 import com.hypergrapher.flove.core.designsystem.ImagePlaceholder
@@ -90,6 +91,7 @@ import com.hypergrapher.flove.core.designsystem.SkeletonBox
 import com.hypergrapher.flove.core.designsystem.color
 import com.hypergrapher.flove.core.designsystem.icon
 import com.hypergrapher.flove.core.designsystem.rememberFloveToastState
+import com.hypergrapher.flove.core.designsystem.revealBlur
 import com.hypergrapher.flove.core.model.ActivityType
 import kotlinx.coroutines.launch
 
@@ -372,6 +374,8 @@ private fun Moods() {
     MoodGrid(mood, { mood = it })
     var rating by remember { mutableIntStateOf(4) }
     HeartRating(rating, { rating = it }, Modifier.fillMaxWidth())
+    HeartRow(rating, Modifier.fillMaxWidth())
+    HeartRow(0, Modifier.fillMaxWidth().revealBlur(locked = true))
 }
 
 @Composable

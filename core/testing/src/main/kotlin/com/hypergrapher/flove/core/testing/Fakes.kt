@@ -21,6 +21,12 @@ import com.hypergrapher.flove.core.model.ProfilePatch
 import com.hypergrapher.flove.core.model.QuestionKind
 import com.hypergrapher.flove.core.model.SessionState
 import com.hypergrapher.flove.core.model.ThreadMessage
+import com.hypergrapher.flove.core.model.rituals.Feeling
+import com.hypergrapher.flove.core.model.rituals.FeelingsState
+import com.hypergrapher.flove.core.model.rituals.MyRating
+import com.hypergrapher.flove.core.model.rituals.NudgeResult
+import com.hypergrapher.flove.core.model.rituals.OwnDayRating
+import com.hypergrapher.flove.core.model.rituals.TonightState
 import com.hypergrapher.flove.core.network.AuthDataSource
 import com.hypergrapher.flove.core.network.CoupleDataSource
 import com.hypergrapher.flove.core.network.DevPartnerDataSource
@@ -35,6 +41,7 @@ import com.hypergrapher.flove.core.network.PushDataSource
 import com.hypergrapher.flove.core.network.QuestionsDataSource
 import com.hypergrapher.flove.core.network.RealtimeDataSource
 import com.hypergrapher.flove.core.network.RealtimeSignal
+import com.hypergrapher.flove.core.network.RitualsDataSource
 import com.hypergrapher.flove.core.network.StorageDataSource
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -623,3 +630,96 @@ class FakePushDataSource : PushDataSource {
         return newDayEmits
     }
 }
+
+/** M09: a fake `tonight_state` source. Set [state] and [failWith] to script what the server answers. */
+class FakeRitualsDataSource(
+    var state: TonightState = TonightState(LocalDate.parse("2026-12-18"), null, false, null, null),
+) : RitualsDataSource {
+    var failWith: Throwable? = null
+    var nudgeAnswer: NudgeResult = NudgeResult(sentToday = 1, limit = 20)
+    var nudgesToday: Int = 0
+    val ratingsByDay = mutableMapOf<LocalDate, OwnDayRating>()
+    val rated = mutableListOf<Pair<Int, String?>>()
+    var feelingsNow = FeelingsState()
+    var feelingsCalls = 0
+    var asks = 0
+    var shareAt: java.time.Instant = java.time.Instant.parse("2026-12-18T12:00:00Z")
+    val moods = mutableListOf<String>()
+    var nudges = 0
+    var tonightCalls = 0
+
+    override suspend fun tonight(): TonightState {
+        tonightCalls++
+        failWith?.let { throw it }
+        return state
+    }
+
+    override suspend fun rateDay(
+        rating: Int,
+        line: String?,
+    ): TonightState {
+        failWith?.let { throw it }
+        rated += rating to line
+        state = state.copy(myRating = MyRating(rating, line))
+        return state
+    }
+
+    override suspend fun feelings(): FeelingsState {
+        feelingsCalls++
+        failWith?.let { throw it }
+        return feelingsNow
+    }
+
+    override suspend fun clearMood(): FeelingsState {
+        failWith?.let { throw it }
+        feelingsNow = feelingsNow.copy(mine = null)
+        return feelingsNow
+    }
+
+    override suspend fun askFeeling() {
+        failWith?.let { throw it }
+        asks++
+    }
+
+    override suspend fun setMood(
+        mood: String,
+        note: String?,
+    ) {
+        failWith?.let { throw it }
+        moods += mood
+        feelingsNow = feelingsNow.copy(mine = Feeling(mood, shareAt, shareAt.plusSeconds(TWELVE_HOURS_SECONDS)))
+    }
+
+    override suspend fun sendAppreciation(body: String) {
+        failWith?.let { throw it }
+    }
+
+    val hearted = mutableListOf<String>()
+
+    override suspend fun heartAppreciation(id: String): Boolean {
+        failWith?.let { throw it }
+        hearted += id
+        return true
+    }
+
+    override suspend fun sendNudge(): NudgeResult {
+        failWith?.let { throw it }
+        nudges++
+        return nudgeAnswer
+    }
+
+    override suspend fun nudgesSentToday(
+        userId: String,
+        day: LocalDate,
+    ): Int = nudgesToday
+
+    override suspend fun myRatings(
+        userId: String,
+        from: LocalDate,
+    ): List<OwnDayRating> {
+        failWith?.let { throw it }
+        return ratingsByDay.values.filter { !it.day.isBefore(from) }
+    }
+}
+
+private const val TWELVE_HOURS_SECONDS = 12L * 3600

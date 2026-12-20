@@ -61,6 +61,8 @@ class NotificationSettingsViewModel
             }
         }
 
+        fun setRitualReminder(minute: Int?) = save { it.copy(ritualReminder = minute) }
+
         private fun save(change: (NotificationPrefs) -> NotificationPrefs) {
             val next = change(_state.value.prefs)
             _state.update { it.copy(prefs = next, error = false) }

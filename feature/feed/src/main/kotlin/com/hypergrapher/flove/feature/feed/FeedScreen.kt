@@ -95,6 +95,7 @@ fun FeedScreen(
             viewModel.open(row)
             onOpenTarget(FeedTargets.of(row.first.event))
         },
+        onHeart = viewModel::heart,
         onMarkAllRead = viewModel::markAllRead,
         onUndoMarkAllRead = viewModel::undoMarkAllRead,
         onGoToQuestions = { onOpenTarget(OpenTarget.Questions) },
@@ -120,6 +121,7 @@ fun FeedContent(
     onSelectRange: (FeedRange) -> Unit = {},
     onClearSheet: () -> Unit = {},
     onOpen: (FeedRow) -> Unit = {},
+    onHeart: (String) -> Unit = {},
     onMarkAllRead: () -> Unit = {},
     onUndoMarkAllRead: () -> Unit = {},
     onGoToQuestions: () -> Unit = {},
@@ -171,7 +173,7 @@ fun FeedContent(
                 }
 
                 else -> {
-                    Timeline(state, onOpen, preview)
+                    Timeline(state, onOpen, onHeart, preview)
                 }
             }
         }
@@ -285,6 +287,7 @@ private fun ChipRow(
 private fun Timeline(
     state: FeedUiState,
     onOpen: (FeedRow) -> Unit,
+    onHeart: (String) -> Unit,
     preview: FeedPreview,
 ) {
     val s = FloveTheme.spacing
@@ -311,6 +314,11 @@ private fun Timeline(
                         now = state.now,
                         lastInDay = row === section.rows.last(),
                         onOpen = { onOpen(row) },
+                        heartedNow = row.first.event.subjectId in state.heartedNow,
+                        onHeart = {
+                            row.first.event.subjectId
+                                ?.let(onHeart)
+                        },
                     )
                 }
             }

@@ -33,6 +33,12 @@ class TabNavigator(
     val displayStack: List<NavKey>
         get() = stacks.filterIndexed { index, _ -> index != selectedIndex }.flatten() + stacks[selectedIndex]
 
+    /**
+     * The tab bar shows on tab roots only. Pushed screens (Tonight, Questions, Reveal, Premium, settings) hide it,
+     * as docs/design/04-screens.md §1 says (review M09 H1).
+     */
+    val showsTabBar: Boolean get() = currentStack.size == 1
+
     /** True when Back should be handled by the app instead of closing it. */
     val canHandleBack: Boolean get() = currentStack.size > 1 || selectedIndex != HOME_INDEX
 

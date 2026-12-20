@@ -38,6 +38,8 @@
   <string name="test_partner_action_answer_daily">Answer the daily questions</string>
   <string name="test_partner_action_react">React to my answer</string>
   <string name="test_partner_action_send_feeling">Send a feeling</string>
+  <string name="test_partner_action_send_nudge">Send a nudge</string>
+  <string name="test_partner_action_send_appreciation">Send an appreciation</string>
   <string name="test_partner_action_add_memory">Add a memory</string>
   <string name="test_partner_action_send_letter">Send a letter</string>
   <string name="test_partner_action_respond_pending">Respond to what is waiting</string>

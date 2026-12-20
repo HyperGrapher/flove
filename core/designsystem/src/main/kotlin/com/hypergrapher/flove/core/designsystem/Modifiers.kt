@@ -3,6 +3,7 @@ package com.hypergrapher.flove.core.designsystem
 import android.os.Build
 import android.provider.Settings
 import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
@@ -18,6 +19,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.CornerRadius
@@ -147,3 +149,25 @@ fun Modifier.floaty(): Modifier =
         )
         onGloballyPositioned { visible = true }.graphicsLayer { translationY = -offset * FLOAT_DISTANCE_DP.dp.toPx() }
     }
+
+/**
+ * The partner's hidden value (docs/design/04-screens.md, Tonight): blurred and locked until I rate, then it eases into
+ * view. On API 30 and below there is no blur, so the caller shows a lock strip instead of the value (see
+ * [revealBlurSupported]).
+ */
+fun Modifier.revealBlur(locked: Boolean): Modifier =
+    composed {
+        val animate = rememberAnimationsEnabled()
+        val target = if (locked && revealBlurSupported()) RevealBlur else 0.dp
+        val radius by animateDpAsState(
+            targetValue = target,
+            animationSpec = tween(if (animate) FloveMotion.SLOW else 0),
+            label = "reveal-blur",
+        )
+        if (radius == 0.dp) this else blur(radius)
+    }
+
+/** Blur needs API 31; below it the partner's value is never drawn (a lock strip stands in for it). */
+fun revealBlurSupported(): Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+
+private val RevealBlur = 8.dp
