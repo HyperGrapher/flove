@@ -83,8 +83,9 @@ begin
     raise exception 'FLOVE:INVALID:note';
   end if;
   perform 1 from public.couples where id = v_couple for update;
-  insert into public.moods (couple_id, user_id, mood, note)
-  values (v_couple, v_me, p_mood, nullif(btrim(p_note), ''))
+  -- clock_timestamp(): two shares in one transaction (tests) still order, the newest wins
+  insert into public.moods (couple_id, user_id, mood, note, created_at)
+  values (v_couple, v_me, p_mood, nullif(btrim(p_note), ''), clock_timestamp())
   returning id into v_id;
   perform private.emit(v_couple, v_me, 'mood_set', 'mood', v_id, jsonb_build_object('mood', p_mood));
   return v_id;
