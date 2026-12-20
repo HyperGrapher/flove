@@ -4,6 +4,7 @@ import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -60,6 +61,7 @@ import com.hypergrapher.flove.core.designsystem.PhotoImage
 import com.hypergrapher.flove.core.designsystem.PhotoRemoveButton
 import com.hypergrapher.flove.core.designsystem.SectionHeader
 import com.hypergrapher.flove.core.designsystem.dashedBorder
+import com.hypergrapher.flove.core.designsystem.isScrolledPastTopBarThreshold
 import com.hypergrapher.flove.core.designsystem.rememberFloveToastState
 import com.hypergrapher.flove.core.model.memories.FREE_PHOTO_LIMIT
 import com.hypergrapher.flove.core.model.memories.MemoryPhoto
@@ -82,6 +84,20 @@ private sealed interface EditorTile {
     data object Add : EditorTile
 }
 
+/** What the editor does when the person acts; the route wires each one to the view model. */
+class MemoryEditorActions(
+    val onBack: () -> Unit = {},
+    val onTitle: (String) -> Unit = {},
+    val onPlace: (String) -> Unit = {},
+    val onSide: (String) -> Unit = {},
+    val onDate: () -> Unit = {},
+    val onAddPhotos: () -> Unit = {},
+    val onRemoveSaved: (MemoryPhoto) -> Unit = {},
+    val onRemovePicked: (Uri) -> Unit = {},
+    val onOpenPremium: () -> Unit = {},
+    val onSave: () -> Unit = {},
+)
+
 /** The memory editor (M11): create a memory, or edit the one [memoryId] names; [prefillTitle] comes from a question. */
 @Composable
 fun MemoryEditorRoute(
@@ -103,74 +119,37 @@ fun MemoryEditorRoute(
         rememberLauncherForActivityResult(
             ActivityResultContracts.PickMultipleVisualMedia(maxItems = state.remaining.coerceAtLeast(2)),
         ) { uris -> if (uris.isNotEmpty()) viewModel.addPicked(uris) }
+    val actions =
+        MemoryEditorActions(
+            onBack = onBack,
+            onTitle = viewModel::setTitle,
+            onPlace = viewModel::setPlace,
+            onSide = viewModel::setSide,
+            onDate = { showDatePicker = true },
+            onAddPhotos = {
+                picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+            },
+            onRemoveSaved = { photo ->
+                scope.launch {
+                    if (viewModel.removeExisting(photo.id) is Outcome.Failure) toast.show(removeFailed)
+                }
+            },
+            onRemovePicked = viewModel::removePicked,
+            onOpenPremium = onOpenPremium,
+            onSave = {
+                scope.launch {
+                    when (val result = viewModel.save()) {
+                        is Outcome.Success -> onBack()
 
-    Box(modifier.fillMaxSize().background(FloveTheme.colors.bg)) {
-        Column(Modifier.fillMaxSize().statusBarsPadding()) {
-            FloveTopBar(
-                title = stringResource(if (state.memoryId == null) R.string.memory_new else R.string.memory_edit),
-                onBack = onBack,
-            )
-            if (!state.loaded) {
-                Box(Modifier.weight(1f).fillMaxWidth())
-            } else {
-                EditorFields(
-                    state = state,
-                    onTitle = viewModel::setTitle,
-                    onPlace = viewModel::setPlace,
-                    onSide = viewModel::setSide,
-                    onDate = { showDatePicker = true },
-                    modifier = Modifier.weight(1f),
-                    tiles = {
-                        PhotoGrid(
-                            state = state,
-                            onAdd = {
-                                picker.launch(
-                                    PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
-                                )
-                            },
-                            onRemoveSaved = { photo ->
-                                scope.launch {
-                                    if (viewModel.removeExisting(photo.id) is Outcome.Failure) toast.show(removeFailed)
-                                }
-                            },
-                            onRemovePicked = viewModel::removePicked,
-                            onOpenPremium = onOpenPremium,
-                        )
-                    },
-                )
-            }
-            Column(
-                Modifier
-                    .fillMaxWidth()
-                    .padding(
-                        horizontal = FloveTheme.spacing.screen,
-                        vertical = FloveTheme.spacing.s4,
-                    ).navigationBarsPadding()
-                    .imePadding(),
-            ) {
-                FloveButton(
-                    text = stringResource(R.string.memory_save),
-                    onClick = {
-                        scope.launch {
-                            when (val result = viewModel.save()) {
-                                is Outcome.Success -> {
-                                    onBack()
-                                }
+                        // A missing title shows on its field; anything else is the server or the network.
+                        is Outcome.Failure -> if (result.error !is FloveError.Validation) toast.show(saveFailed)
+                    }
+                }
+            },
+        )
 
-                                // A missing title shows on its field; anything else is the server or the network.
-                                is Outcome.Failure -> {
-                                    if (result.error !is FloveError.Validation) toast.show(saveFailed)
-                                }
-                            }
-                        }
-                    },
-                    modifier = Modifier.fillMaxWidth(),
-                    size = FloveButtonSize.Large,
-                    enabled = state.loaded && !state.saving,
-                    loading = state.saving,
-                )
-            }
-        }
+    Box(modifier.fillMaxSize()) {
+        MemoryEditorContent(state = state, actions = actions, modifier = Modifier.fillMaxSize())
         FloveToastHost(toast)
     }
     if (showDatePicker) {
@@ -186,9 +165,69 @@ fun MemoryEditorRoute(
     }
 }
 
+/** The editor's screen without its view model: the top bar, the fields, the photo grid and the save button. */
+@Composable
+fun MemoryEditorContent(
+    state: MemoryEditorState,
+    actions: MemoryEditorActions,
+    modifier: Modifier = Modifier,
+) {
+    val scroll = rememberScrollState()
+    Box(modifier.fillMaxSize().background(FloveTheme.colors.bg)) {
+        Column(Modifier.fillMaxSize().statusBarsPadding()) {
+            FloveTopBar(
+                title = stringResource(if (state.memoryId == null) R.string.memory_new else R.string.memory_edit),
+                scrolled = scroll.isScrolledPastTopBarThreshold(),
+                onBack = actions.onBack,
+            )
+            if (!state.loaded) {
+                Box(Modifier.weight(1f).fillMaxWidth())
+            } else {
+                EditorFields(
+                    state = state,
+                    scroll = scroll,
+                    onTitle = actions.onTitle,
+                    onPlace = actions.onPlace,
+                    onSide = actions.onSide,
+                    onDate = actions.onDate,
+                    modifier = Modifier.weight(1f),
+                    tiles = {
+                        PhotoGrid(
+                            state = state,
+                            onAdd = actions.onAddPhotos,
+                            onRemoveSaved = actions.onRemoveSaved,
+                            onRemovePicked = actions.onRemovePicked,
+                            onOpenPremium = actions.onOpenPremium,
+                        )
+                    },
+                )
+            }
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .padding(
+                        horizontal = FloveTheme.spacing.screen,
+                        vertical = FloveTheme.spacing.s4,
+                    ).navigationBarsPadding()
+                    .imePadding(),
+            ) {
+                FloveButton(
+                    text = stringResource(R.string.memory_save),
+                    onClick = actions.onSave,
+                    modifier = Modifier.fillMaxWidth(),
+                    size = FloveButtonSize.Large,
+                    enabled = state.loaded && !state.saving,
+                    loading = state.saving,
+                )
+            }
+        }
+    }
+}
+
 @Composable
 private fun EditorFields(
     state: MemoryEditorState,
+    scroll: ScrollState,
     onTitle: (String) -> Unit,
     onPlace: (String) -> Unit,
     onSide: (String) -> Unit,
@@ -198,7 +237,7 @@ private fun EditorFields(
 ) {
     val spacing = FloveTheme.spacing
     val locale = LocalConfiguration.current.locales[0]
-    Column(modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = spacing.screen)) {
+    Column(modifier.fillMaxWidth().verticalScroll(scroll).padding(horizontal = spacing.screen)) {
         FloveTextField(
             value = state.title,
             onValueChange = onTitle,
