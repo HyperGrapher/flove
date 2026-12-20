@@ -48,6 +48,7 @@ class MemoriesRepository
     constructor(
         private val source: MemoriesDataSource,
         private val storage: StorageDataSource,
+        private val files: MemoryFileCleanup,
         private val dao: MemoriesDao,
         private val session: SessionRepository,
         @ApplicationScope scope: CoroutineScope,
@@ -162,7 +163,7 @@ class MemoriesRepository
             return result
         }
 
-        /** Removes a photo from the memory and its file from the bucket (best effort; the cover moves on the server). */
+        /** Removes a photo from the memory and its file from the bucket; the cover moves on the server. */
         suspend fun removePhoto(photoId: String): Outcome<Unit> =
             when (val path = runCatchingFlove { source.removePhoto(photoId) }) {
                 is Outcome.Failure -> {
@@ -170,7 +171,7 @@ class MemoriesRepository
                 }
 
                 is Outcome.Success -> {
-                    runCatchingFlove { storage.deleteMemoryPhotos(listOf(path.value)) }
+                    deleteFiles(listOf(path.value))
                     refresh()
                 }
             }
@@ -183,10 +184,16 @@ class MemoriesRepository
                 }
 
                 is Outcome.Success -> {
-                    runCatchingFlove { storage.deleteMemoryPhotos(paths.value) }
+                    deleteFiles(paths.value)
                     refresh()
                 }
             }
+
+        /** A failed delete is left to the background: the rows are gone, the files follow when the network allows. */
+        private suspend fun deleteFiles(paths: List<String>) {
+            if (paths.isEmpty()) return
+            if (runCatchingFlove { storage.deleteMemoryPhotos(paths) } is Outcome.Failure) files.schedule(paths)
+        }
     }
 
 /** A memory event arrived (created, a side written, a photo added): the list is fetched again. */

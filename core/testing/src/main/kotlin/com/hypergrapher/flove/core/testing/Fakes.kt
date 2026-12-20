@@ -2,6 +2,7 @@ package com.hypergrapher.flove.core.testing
 
 import android.content.Context
 import androidx.room.Room
+import com.hypergrapher.flove.core.data.MemoryFileCleanup
 import com.hypergrapher.flove.core.database.FloveDatabase
 import com.hypergrapher.flove.core.model.Answer
 import com.hypergrapher.flove.core.model.CoupleSnapshot
@@ -267,6 +268,15 @@ class FakeStorageDataSource : StorageDataSource {
     override suspend fun signedMemoryPhotoUrl(path: String): String {
         signCalls++
         return "https://example.test/sign/$path?token=$signCalls"
+    }
+}
+
+/** Records the storage deletes that were handed to the background instead of done at once. */
+class FakeMemoryFileCleanup : MemoryFileCleanup {
+    val scheduled = mutableListOf<List<String>>()
+
+    override fun schedule(paths: List<String>) {
+        scheduled += listOf(paths)
     }
 }
 

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="memory_upload_channel_name">Fotos für Erinnerungen</string>
+    <string name="memory_upload_channel_description">Wird angezeigt, während die Fotos einer Erinnerung hochgeladen werden</string>
+    <string name="memory_upload_title">Erinnerungsfotos werden hochgeladen</string>
+    <string name="memory_upload_progress">%1$d von %2$d Fotos</string>
+</resources>

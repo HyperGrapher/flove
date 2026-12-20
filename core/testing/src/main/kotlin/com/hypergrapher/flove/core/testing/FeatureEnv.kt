@@ -76,7 +76,8 @@ class FeatureEnv(
     val ritualsSource = FakeRitualsDataSource()
     val rituals = RitualsRepository(ritualsSource, db.ritualsDao(), session, scope)
     val memoriesSource = FakeMemoriesDataSource(me.id)
-    val memories = MemoriesRepository(memoriesSource, storageSource, db.memoriesDao(), session, scope)
+    val memoryFiles = FakeMemoryFileCleanup()
+    val memories = MemoriesRepository(memoriesSource, storageSource, memoryFiles, db.memoriesDao(), session, scope)
     val feed =
         FeedRepository(
             db.feedEventDao(),

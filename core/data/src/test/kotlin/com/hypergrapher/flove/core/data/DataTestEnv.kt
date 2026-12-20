@@ -12,6 +12,7 @@ import com.hypergrapher.flove.core.testing.FakeAuthDataSource
 import com.hypergrapher.flove.core.testing.FakeCoupleDataSource
 import com.hypergrapher.flove.core.testing.FakeFeedDataSource
 import com.hypergrapher.flove.core.testing.FakeMemoriesDataSource
+import com.hypergrapher.flove.core.testing.FakeMemoryFileCleanup
 import com.hypergrapher.flove.core.testing.FakePairingDataSource
 import com.hypergrapher.flove.core.testing.FakeProfileDataSource
 import com.hypergrapher.flove.core.testing.FakeQuestionsDataSource
@@ -84,7 +85,8 @@ class DataTestEnv(
     val ritualsSource = FakeRitualsDataSource()
     val rituals = RitualsRepository(ritualsSource, db.ritualsDao(), session, scope)
     val memoriesSource = FakeMemoriesDataSource(ME.id)
-    val memories = MemoriesRepository(memoriesSource, storageSource, db.memoriesDao(), session, scope)
+    val memoryFiles = FakeMemoryFileCleanup()
+    val memories = MemoriesRepository(memoriesSource, storageSource, memoryFiles, db.memoriesDao(), session, scope)
     val feed =
         FeedRepository(
             db.feedEventDao(),
