@@ -12,7 +12,6 @@ import com.hypergrapher.flove.core.data.QuestionsRepository
 import com.hypergrapher.flove.core.data.RitualsRepository
 import com.hypergrapher.flove.core.data.SignedUrls
 import com.hypergrapher.flove.core.data.StreakRepository
-import com.hypergrapher.flove.core.data.coupleToday
 import com.hypergrapher.flove.core.model.AvatarLink
 import com.hypergrapher.flove.core.model.TodayCardState
 import com.hypergrapher.flove.core.model.feed.CoupleDay
@@ -38,7 +37,6 @@ import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -111,29 +109,13 @@ class HomeViewModel
                     myAvatar = myAvatar,
                     partnerAvatar = partnerAvatar,
                     togetherSince = couple?.couple?.togetherSince,
-                )
-            }
-
-        // review M10 L3: the couple day, the same rule as the Us tab, moving on when the day starts
-        private val baseWithDay =
-            combine(
-                base,
-                couples.coupleToday(clock).map<LocalDate, LocalDate?> { it }.onStart { emit(null) },
-            ) { head, today ->
-                head.copy(
-                    daysTogether =
-                        if (today ==
-                            null
-                        ) {
-                            null
-                        } else {
-                            head.togetherSince?.let { ChronoUnit.DAYS.between(it, today).coerceAtLeast(0) }
-                        },
+                    // review M10 L3: the couple day (as the Us tab counts it); the rollover refresh below re-reads it
+                    daysTogether = couple?.couple?.let { daysTogether(it, clock.now()) },
                 )
             }
 
         private val withStreak =
-            combine(baseWithDay, streak.streak) { head, streakState ->
+            combine(base, streak.streak) { head, streakState ->
                 head.copy(streakCurrent = streakState?.current)
             }
 
@@ -282,6 +264,15 @@ class HomeViewModel
                         }
                     }
                 }
+        }
+
+        private fun daysTogether(
+            couple: com.hypergrapher.flove.core.model.Couple,
+            now: java.time.Instant,
+        ): Long? {
+            val since = couple.togetherSince ?: return null
+            val today = CoupleDay.today(now, CoupleDay.zoneOf(couple.timezone), couple.dayStart)
+            return ChronoUnit.DAYS.between(since, today).coerceAtLeast(0)
         }
 
         private companion object {
