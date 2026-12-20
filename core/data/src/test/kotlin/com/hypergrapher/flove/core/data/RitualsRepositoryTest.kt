@@ -185,12 +185,14 @@ class RitualsRepositoryTest {
 
     @Test
     fun aFeelingDisappearsAtItsExpiryWithoutARefresh() =
-        runTest(UnconfinedTestDispatcher()) {
+        // a standard dispatcher: the flow's inner coroutines run on runCurrent/advanceTimeBy
+        runTest {
             val env = env()
             val source = FakeRitualsDataSource().withToday()
             // the partner shared 10 hours ago: 2 of its 12 hours are left; mine has 5 hours left
             source.feelingsNow = FeelingsState(mine = feeling("calm", 5), partner = feeling("sad", 2))
             val repo = RitualsRepository(source, env.db.ritualsDao(), env.session, backgroundScope)
+            runCurrent() // let the sign-out watcher settle before the first refresh
             repo.refresh()
             val start = testScheduler.currentTime
             val clock =
@@ -198,7 +200,7 @@ class RitualsRepositoryTest {
                     .Clock { noon.plusMillis(testScheduler.currentTime - start) }
             val seen = mutableListOf<FeelingsState>()
             backgroundScope.launch { repo.activeFeelings(clock).toList(seen) }
-            advanceTimeBy(1)
+            runCurrent()
             runCurrent()
             assertEquals(listOf("calm", "sad"), seen.last().let { listOfNotNull(it.mine?.mood, it.partner?.mood) })
             advanceTimeBy(2 * 3600_000L + 1_000)
