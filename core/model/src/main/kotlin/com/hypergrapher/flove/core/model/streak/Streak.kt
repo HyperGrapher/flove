@@ -23,8 +23,9 @@ data class StreakToday(
 )
 
 /**
- * `streak_state()` for the couple (docs/design/02-backend.md §4.6). [days] are the last seven couple days, oldest first,
- * the last one today. [freezesLeft] is this ISO week's freezes (1 free, 2 premium) and [freezesMax] the week's total.
+ * `streak_state()` for the couple (docs/design/02-backend.md §4.6). [days] are the last seven couple days, oldest
+ * first, the last one today. [freezesLeft] is this ISO week's freezes (1 free, 2 premium) and [freezesMax] the
+ * week's total.
  */
 data class StreakState(
     val current: Int,

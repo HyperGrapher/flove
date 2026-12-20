@@ -32,7 +32,7 @@ data class JarUiState(
 )
 
 /** What a heart came back as, for the toast. */
-enum class HeartFeedback { Failed }
+enum class HeartFeedback { Failed, }
 
 @HiltViewModel
 class JarViewModel

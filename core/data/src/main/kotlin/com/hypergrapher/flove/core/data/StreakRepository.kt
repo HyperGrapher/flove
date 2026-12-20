@@ -89,20 +89,24 @@ class StreakRepository
         }
 
         /**
-         * True once for each new streak milestone: compares the newest milestone event in the feed with the one the heart
-         * burst last played for, and remembers it. A milestone that this phone has never celebrated plays once.
+         * True once for each new streak milestone: compares the newest milestone event in the feed with the one the
+         * heart burst last played for, and remembers it. A milestone this phone has never celebrated plays once.
          */
         suspend fun takeMilestoneCelebration(): Boolean {
-            val coupleId = couples.observe().first()?.couple?.id ?: return false
+            val coupleId =
+                couples
+                    .observe()
+                    .first()
+                    ?.couple
+                    ?.id ?: return false
             val latest =
                 feedEvents
                     .observeRecent(coupleId, RECENT_EVENTS)
                     .first()
                     .firstOrNull { it.type == FeedTypes.STREAK_MILESTONE }
                     ?.id ?: return false
-            if (preferences.celebratedStreakEvent.first() == latest) return false
-            preferences.setCelebratedStreakEvent(latest)
-            return true
+            val celebrated = preferences.celebratedStreakEvent.first()
+            return (celebrated != latest).also { if (it) preferences.setCelebratedStreakEvent(latest) }
         }
 
         private fun me(): String? = (session.state.value as? SessionState.SignedIn)?.userId

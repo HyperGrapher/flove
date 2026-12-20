@@ -223,13 +223,13 @@ class HomeViewModel
                     }
                 }
             }
-            // a milestone that arrives while Home is open: the hearts burst now (the first is skipped, it is the old value)
+            // a milestone arriving while Home is open bursts the hearts now (the first value is the old one)
             viewModelScope.launch {
                 streak.milestoneArrivals.drop(1).collect { celebrateNewMilestone() }
             }
         }
 
-        /** Review M09 M3: Home came to the foreground (also the first time), so Tonight and the streak are fetched again. */
+        /** Review M09 M3: Home came to the foreground, so Tonight and the streak are fetched again. */
         fun onStart() {
             viewModelScope.launch {
                 rituals.refresh()

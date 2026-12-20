@@ -1,7 +1,7 @@
 package com.hypergrapher.flove.core.network
 
-import com.hypergrapher.flove.core.model.rituals.Feeling
 import com.hypergrapher.flove.core.model.rituals.Appreciation
+import com.hypergrapher.flove.core.model.rituals.Feeling
 import com.hypergrapher.flove.core.model.rituals.FeelingsState
 import com.hypergrapher.flove.core.model.rituals.MyRating
 import com.hypergrapher.flove.core.model.rituals.NudgeResult

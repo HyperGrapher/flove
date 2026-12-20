@@ -52,8 +52,9 @@ import com.hypergrapher.flove.core.designsystem.WarmIconTile
 import com.hypergrapher.flove.core.designsystem.color
 import com.hypergrapher.flove.core.designsystem.rememberFloveToastState
 import com.hypergrapher.flove.core.designsystem.toAvatarImage
-import com.hypergrapher.flove.core.model.nav.UsKey
 import com.hypergrapher.flove.core.model.ActivityType
+import com.hypergrapher.flove.core.model.nav.UsKey
+import com.hypergrapher.flove.core.model.streak.CoupleStats
 import com.hypergrapher.flove.core.model.streak.StreakState
 import com.hypergrapher.flove.feature.rituals.AppreciationSheet
 import kotlinx.coroutines.launch
@@ -108,7 +109,6 @@ fun UsContent(
     onAppreciate: () -> Unit = {},
 ) {
     val spacing = FloveTheme.spacing
-    val colors = FloveTheme.colors
     val dateFormat = remember { DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG) }
     val scroll = rememberScrollState()
     Box(modifier.fillMaxSize()) {
@@ -132,40 +132,7 @@ fun UsContent(
                 verticalArrangement = Arrangement.spacedBy(spacing.s3),
             ) {
                 state.streak?.let { streak -> StreakCard(streak, state.partnerName) }
-                SectionHeader(stringResource(R.string.us_space_title))
-                Row(horizontalArrangement = Arrangement.spacedBy(spacing.s3)) {
-                    SpaceTile(
-                        icon = FloveIcons.Gift,
-                        tint = ActivityType.Appreciation.color,
-                        title = stringResource(R.string.us_tile_jar),
-                        subtitle = pluralStringResource(
-                            R.plurals.us_tile_jar_notes,
-                            state.stats?.notesInJar ?: 0,
-                            state.stats?.notesInJar ?: 0,
-                        ),
-                        modifier = Modifier.weight(1f),
-                        onClick = onOpenJar,
-                    )
-                    SpaceTile(
-                        icon = FloveIcons.Crown,
-                        tint = colors.peach,
-                        title = stringResource(R.string.us_tile_premium),
-                        subtitle =
-                            stringResource(
-                                if (state.premium) R.string.us_tile_premium_active else R.string.us_tile_premium_offer,
-                            ),
-                        modifier = Modifier.weight(1f),
-                        onClick = onOpenPremium,
-                    )
-                    SpaceTile(
-                        icon = FloveIcons.Settings,
-                        tint = colors.text2,
-                        title = stringResource(R.string.us_tile_settings),
-                        subtitle = stringResource(R.string.us_tile_settings_hint),
-                        modifier = Modifier.weight(1f),
-                        onClick = onOpenSettings,
-                    )
-                }
+                SpaceSection(state, onOpenJar, onOpenPremium, onOpenSettings)
                 SectionHeader(
                     title = stringResource(R.string.us_jar_title),
                     actionText = stringResource(R.string.us_jar_open),
@@ -179,21 +146,7 @@ fun UsContent(
                     variant = FloveButtonVariant.Soft,
                     leadingIcon = FloveIcons.Heart,
                 )
-                SectionHeader(stringResource(R.string.us_together_title))
-                Row(horizontalArrangement = Arrangement.spacedBy(spacing.s3)) {
-                    val stats = state.stats
-                    StatTile(
-                        value = ((stats?.questionsRevealed ?: 0) + (stats?.daysRatedTogether ?: 0)).toString(),
-                        caption = stringResource(R.string.us_stat_things),
-                        modifier = Modifier.weight(1f),
-                    )
-                    StatTile(
-                        value = "${stats?.answersMatched ?: 0}/${stats?.answersCompared ?: 0}",
-                        caption = stringResource(R.string.us_stat_matched),
-                        modifier = Modifier.weight(1f),
-                        accent = colors.mint,
-                    )
-                }
+                TogetherSection(state.stats)
             }
         }
         FloveIconButton(
@@ -201,6 +154,67 @@ fun UsContent(
             contentDescription = stringResource(R.string.us_settings_cd),
             onClick = onOpenSettings,
             modifier = Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(FloveTheme.spacing.s3),
+        )
+    }
+}
+
+/** "Our space": the jar, Premium and settings as three tiles. */
+@Composable
+private fun SpaceSection(
+    state: UsUiState,
+    onOpenJar: () -> Unit,
+    onOpenPremium: () -> Unit,
+    onOpenSettings: () -> Unit,
+) {
+    val colors = FloveTheme.colors
+    val notes = state.stats?.notesInJar ?: 0
+    SectionHeader(stringResource(R.string.us_space_title))
+    Row(horizontalArrangement = Arrangement.spacedBy(FloveTheme.spacing.s3)) {
+        SpaceTile(
+            icon = FloveIcons.Gift,
+            tint = ActivityType.Appreciation.color,
+            title = stringResource(R.string.us_tile_jar),
+            subtitle = pluralStringResource(R.plurals.us_tile_jar_notes, notes, notes),
+            modifier = Modifier.weight(1f),
+            onClick = onOpenJar,
+        )
+        SpaceTile(
+            icon = FloveIcons.Crown,
+            tint = colors.peach,
+            title = stringResource(R.string.us_tile_premium),
+            subtitle =
+                stringResource(
+                    if (state.premium) R.string.us_tile_premium_active else R.string.us_tile_premium_offer,
+                ),
+            modifier = Modifier.weight(1f),
+            onClick = onOpenPremium,
+        )
+        SpaceTile(
+            icon = FloveIcons.Settings,
+            tint = colors.text2,
+            title = stringResource(R.string.us_tile_settings),
+            subtitle = stringResource(R.string.us_tile_settings_hint),
+            modifier = Modifier.weight(1f),
+            onClick = onOpenSettings,
+        )
+    }
+}
+
+/** "Together so far": the things done and the answers matched, all time. */
+@Composable
+private fun TogetherSection(stats: CoupleStats?) {
+    SectionHeader(stringResource(R.string.us_together_title))
+    Row(horizontalArrangement = Arrangement.spacedBy(FloveTheme.spacing.s3)) {
+        StatTile(
+            value = ((stats?.questionsRevealed ?: 0) + (stats?.daysRatedTogether ?: 0)).toString(),
+            caption = stringResource(R.string.us_stat_things),
+            modifier = Modifier.weight(1f),
+        )
+        StatTile(
+            value = "${stats?.answersMatched ?: 0}/${stats?.answersCompared ?: 0}",
+            caption = stringResource(R.string.us_stat_matched),
+            modifier = Modifier.weight(1f),
+            accent = FloveTheme.colors.mint,
         )
     }
 }
@@ -264,7 +278,10 @@ private fun StreakCard(
 private fun LatestNote(state: UsUiState) {
     val note = state.latestNote
     FloveCard(Modifier.fillMaxWidth()) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(FloveTheme.spacing.s4)) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(FloveTheme.spacing.s4),
+        ) {
             IconTile(FloveIcons.Gift, tint = ActivityType.Appreciation.color, large = true)
             if (note == null) {
                 Text(

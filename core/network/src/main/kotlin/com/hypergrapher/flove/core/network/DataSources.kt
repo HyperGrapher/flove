@@ -16,9 +16,9 @@ import com.hypergrapher.flove.core.model.Profile
 import com.hypergrapher.flove.core.model.ProfilePatch
 import com.hypergrapher.flove.core.model.SessionState
 import com.hypergrapher.flove.core.model.ThreadMessage
+import com.hypergrapher.flove.core.model.rituals.Appreciation
 import com.hypergrapher.flove.core.model.rituals.FeelingsState
 import com.hypergrapher.flove.core.model.rituals.NudgeResult
-import com.hypergrapher.flove.core.model.rituals.Appreciation
 import com.hypergrapher.flove.core.model.rituals.OwnDayRating
 import com.hypergrapher.flove.core.model.rituals.TonightState
 import com.hypergrapher.flove.core.model.streak.CoupleStats
@@ -241,11 +241,6 @@ interface QuestionsDataSource {
     ): List<HistoryDay>
 }
 
-/**
- * The evening ritual: Tonight's state, the day rating and mood, appreciations and nudges (docs/design/02-backend.md
- * §4.5). Writes raise `FLOVE:` errors, which the repository maps with [runCatchingFlove].
- */
-@Suppress("TooManyFunctions") // one RPC per ritual action
 /** The shared streak and the couple's counts (`streak_state()`, `couple_stats()`; docs/design/02-backend.md §4.6). */
 interface StreakDataSource {
     suspend fun state(): StreakState
@@ -253,6 +248,11 @@ interface StreakDataSource {
     suspend fun stats(): CoupleStats
 }
 
+/**
+ * The evening ritual: Tonight's state, the day rating and mood, appreciations and nudges (docs/design/02-backend.md
+ * §4.5). Writes raise `FLOVE:` errors, which the repository maps with [runCatchingFlove].
+ */
+@Suppress("TooManyFunctions") // one RPC per ritual action
 interface RitualsDataSource {
     /** `tonight_state`: today's couple day with the reveal rule applied. */
     suspend fun tonight(): TonightState

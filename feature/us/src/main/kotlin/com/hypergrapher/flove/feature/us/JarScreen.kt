@@ -119,7 +119,10 @@ fun JarContent(
                     body = stringResource(R.string.jar_empty_body, state.partnerName),
                     modifier = Modifier.padding(horizontal = spacing.screen),
                     image = {
-                        ImagePlaceholder(Modifier.fillMaxWidth(JAR_ART_FRACTION), label = stringResource(R.string.us_tile_jar))
+                        ImagePlaceholder(
+                            Modifier.fillMaxWidth(JAR_ART_FRACTION),
+                            label = stringResource(R.string.us_tile_jar),
+                        )
                     },
                     action = {
                         FloveButton(

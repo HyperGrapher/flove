@@ -87,7 +87,13 @@ class UsViewModel
             }
 
         val state: StateFlow<UsUiState> =
-            combine(couple, streak.streak, streak.stats, rituals.jar, premium.state) { base, streakState, stats, jar, prem ->
+            combine(
+                couple,
+                streak.streak,
+                streak.stats,
+                rituals.jar,
+                premium.state,
+            ) { base, streakState, stats, jar, prem ->
                 base.copy(
                     streak = streakState,
                     stats = stats,

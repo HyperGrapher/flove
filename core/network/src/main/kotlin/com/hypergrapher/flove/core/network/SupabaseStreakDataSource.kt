@@ -49,8 +49,7 @@ internal data class StreakTodayDto(
     @SerialName("partner_done") val partnerDone: Boolean = false,
     val done: Boolean = false,
 ) {
-    fun toModel() =
-        StreakToday(day = LocalDate.parse(day), meDone = meDone, partnerDone = partnerDone, done = done)
+    fun toModel() = StreakToday(day = LocalDate.parse(day), meDone = meDone, partnerDone = partnerDone, done = done)
 }
 
 @Serializable

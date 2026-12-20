@@ -52,9 +52,21 @@ class StreakRepositoryTest {
             env.streakSource.streak = FakeStreakDataSource.emptyStreak().copy(current = 3, longest = 5)
             env.streakSource.counts = env.streakSource.counts.copy(notesInJar = 4)
             env.streak.refresh()
-            assertEquals(3, env.streak.streak.value?.current)
-            assertEquals(5, env.streak.streak.value?.longest)
-            assertEquals(4, env.streak.stats.value?.notesInJar)
+            assertEquals(
+                3,
+                env.streak.streak.value
+                    ?.current,
+            )
+            assertEquals(
+                5,
+                env.streak.streak.value
+                    ?.longest,
+            )
+            assertEquals(
+                4,
+                env.streak.stats.value
+                    ?.notesInJar,
+            )
             env.close()
         }
 
@@ -66,7 +78,11 @@ class StreakRepositoryTest {
             env.streak.refresh()
             env.streakSource.failWith = IllegalStateException("offline")
             env.streak.refresh()
-            assertEquals(7, env.streak.streak.value?.current)
+            assertEquals(
+                7,
+                env.streak.streak.value
+                    ?.current,
+            )
             env.close()
         }
 
@@ -80,7 +96,8 @@ class StreakRepositoryTest {
             assertTrue(env.streak.takeMilestoneCelebration())
             assertFalse(env.streak.takeMilestoneCelebration())
 
-            env.feedSource.events = listOf(milestone("m30", days = 30, at = 2_000), milestone("m7", days = 7, at = 1_000))
+            env.feedSource.events =
+                listOf(milestone("m30", days = 30, at = 2_000), milestone("m7", days = 7, at = 1_000))
             env.feed.refreshLatest("couple1")
             assertTrue(env.streak.takeMilestoneCelebration())
             assertFalse(env.streak.takeMilestoneCelebration())

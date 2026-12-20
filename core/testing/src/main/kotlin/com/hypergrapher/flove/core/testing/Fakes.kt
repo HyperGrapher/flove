@@ -631,12 +631,12 @@ class FakePushDataSource : PushDataSource {
     }
 }
 
-/** M09: a fake `tonight_state` source. Set [state] and [failWith] to script what the server answers. */
 /** The streak and the couple's counts, as set by a test. */
 class FakeStreakDataSource(
     var streak: com.hypergrapher.flove.core.model.streak.StreakState = emptyStreak(),
     var counts: com.hypergrapher.flove.core.model.streak.CoupleStats =
-        com.hypergrapher.flove.core.model.streak.CoupleStats(0, 0, 0, 0, 0),
+        com.hypergrapher.flove.core.model.streak
+            .CoupleStats(0, 0, 0, 0, 0),
 ) : com.hypergrapher.flove.core.network.StreakDataSource {
     var failWith: Throwable? = null
     var calls = 0
@@ -671,6 +671,7 @@ class FakeStreakDataSource(
     }
 }
 
+/** M09: a fake `tonight_state` source. Set [state] and [failWith] to script what the server answers. */
 class FakeRitualsDataSource(
     var state: TonightState = TonightState(LocalDate.parse("2026-12-18"), null, false, null, null),
 ) : RitualsDataSource {

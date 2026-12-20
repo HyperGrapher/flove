@@ -55,7 +55,13 @@ class JarScreenshotTest {
     private val filled =
         listOf(
             note("n1", fromMe = false, body = "You made the tea without being asked. Thank you.", daysAgo = 0),
-            note("n2", fromMe = false, body = "Your laugh in the car this morning was the best part of my day.", daysAgo = 1, hearted = true),
+            note(
+                "n2",
+                fromMe = false,
+                body = "Your laugh in the car this morning was the best part of my day.",
+                daysAgo = 1,
+                hearted = true,
+            ),
             note("n3", fromMe = true, body = "Thanks for holding my hand in the queue at the bakery.", daysAgo = 2),
             note("n4", fromMe = false, body = "I love how you plan our walks.", daysAgo = 5),
         )

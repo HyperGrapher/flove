@@ -37,7 +37,8 @@ import androidx.compose.ui.unit.dp
 enum class FlovePillTone { Neutral, Rose, Violet, Mint, Amber, Premium }
 
 /**
- * Status label such as "Waiting for Deniz" or "Premium": 30 dp, 12.5 sp, 600. [iconTint] colours the icon when it is not
+ * Status label such as "Waiting for Deniz" or "Premium": 30 dp, 12.5 sp, 600. [iconTint] colours the icon when it is
+ * not
  * the label colour (the streak flame, the freeze snowflake); [onClick] makes the pill a button.
  */
 @Composable
