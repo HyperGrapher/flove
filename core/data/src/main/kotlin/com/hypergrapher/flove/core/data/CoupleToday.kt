@@ -15,9 +15,9 @@ import java.time.LocalDate
 import java.time.ZoneId
 
 /**
- * The couple's today: the couple day (its timezone and day start, the same rule as Home, the feed and the server), and a
- * new value when the next day starts, so "416 days together" does not go stale on an open screen (review M10 L3). It
- * emits nothing until the couple is known (the screens show no day count without one).
+ * The couple's today: the couple day (timezone and day start, the same rule as Home, the feed and the server), with a
+ * new value when the next day starts, so "416 days together" does not go stale on an open screen (review M10 L3).
+ * It emits nothing until the couple is known (the screens show no day count without one).
  */
 fun CoupleRepository.coupleToday(clock: Clock): Flow<LocalDate> =
     todayOf(observe().map { it?.couple?.let { c -> CoupleDay.zoneOf(c.timezone) to c.dayStart } }, clock)
