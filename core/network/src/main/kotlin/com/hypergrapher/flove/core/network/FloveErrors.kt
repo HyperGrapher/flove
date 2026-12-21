@@ -100,10 +100,20 @@ object FloveErrorEvents {
     var onNotPaired: (() -> Unit)? = null
 }
 
+/**
+ * Requests made right after the app came back from the background must wait until the stored session is loaded again,
+ * or they go out without a sign-in and fail (review C1, D-171). Set once by the Supabase module.
+ */
+object FloveSessionGate {
+    @Volatile
+    var awaitReady: (suspend () -> Unit)? = null
+}
+
 /** Runs [block] and wraps the result: success, or a [FloveError] failure. Cancellation is never swallowed. */
 @Suppress("TooGenericExceptionCaught") // every backend failure must become a FloveError
 suspend inline fun <T> runCatchingFlove(block: () -> T): Outcome<T> =
     try {
+        FloveSessionGate.awaitReady?.invoke()
         Outcome.Success(block())
     } catch (e: CancellationException) {
         throw e

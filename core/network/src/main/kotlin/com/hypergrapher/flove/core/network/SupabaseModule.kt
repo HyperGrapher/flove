@@ -5,6 +5,11 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import io.github.jan.supabase.SupabaseClient
+import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.coroutines.flow.first
+import io.github.jan.supabase.auth.status.SessionStatus
+import io.github.jan.supabase.auth.auth
 import io.github.jan.supabase.auth.Auth
 import io.github.jan.supabase.createSupabaseClient
 import io.github.jan.supabase.functions.Functions
@@ -33,8 +38,11 @@ internal fun createFloveClient(config: FloveBackendConfig): SupabaseClient =
 object SupabaseModule {
     @Provides
     @Singleton
-    fun provideFloveSupabase(config: FloveBackendConfig): FloveSupabase =
-        FloveSupabase(config, if (config.isConfigured) createFloveClient(config) else null)
+    fun provideFloveSupabase(config: FloveBackendConfig): FloveSupabase {
+        val client = if (config.isConfigured) createFloveClient(config) else null
+        client?.let { FloveSessionGate.awaitReady = { it.awaitSessionLoaded() } }
+        return FloveSupabase(config, client)
+    }
 }
 
 @Module
@@ -85,3 +93,10 @@ abstract class DataSourceBindingsModule {
     @dagger.Binds
     abstract fun push(impl: SupabasePushDataSource): PushDataSource
 }
+
+/** Waits (at most a few seconds) until the auth library has loaded the stored session, e.g. after a return from the background. */
+internal suspend fun SupabaseClient.awaitSessionLoaded() {
+    withTimeoutOrNull(SESSION_WAIT) { auth.sessionStatus.first { it !is SessionStatus.Initializing } }
+}
+
+private val SESSION_WAIT = 5.seconds
