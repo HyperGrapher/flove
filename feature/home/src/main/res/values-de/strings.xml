@@ -82,4 +82,9 @@
     <item quantity="other">%1$d-Tage-Serie</item>
   </plurals>
   <string name="home_streak_start">Eure Serie starten</string>
+    <string name="home_next_together">Nächstes Wiedersehen</string>
+    <string name="home_countdown_today">Heute!</string>
+    <string name="home_countdown_days">%1$d T</string>
+    <string name="home_countdown_hours">%1$d Std.</string>
+    <string name="home_countdown_minutes">%1$d Min.</string>
 </resources>

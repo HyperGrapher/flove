@@ -51,4 +51,10 @@
     <string name="notif_letter_sealed_body">It opens when its time comes. Tap to see when.</string>
     <string name="notif_letter_delivered_title">A letter from %1$s is ready</string>
     <string name="notif_letter_delivered_body">Tap to open it.</string>
+    <string name="notif_event_created_title">%1$s planned %2$s</string>
+    <string name="notif_event_created_body">Tap to see it.</string>
+    <string name="notif_event_updated_title">%1$s changed %2$s</string>
+    <string name="notif_event_updated_body">Tap to see it.</string>
+    <string name="notif_event_reminder_title">Coming up: %2$s</string>
+    <string name="notif_event_reminder_body">Tap to see it.</string>
 </resources>

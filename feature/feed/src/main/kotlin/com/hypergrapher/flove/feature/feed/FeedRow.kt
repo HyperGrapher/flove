@@ -141,6 +141,7 @@ private fun RowBody(
     val answerRow = item.event.type == FeedTypes.QUESTION_ANSWERED
     val ratingRow = item.event.type == FeedTypes.DAY_RATED
     val feelingRow = item.event.type == FeedTypes.FEELING_ASKED
+    val eventRow = item.event.type == FeedTypes.EVENT_CREATED || item.event.type == FeedTypes.EVENT_UPDATED
     Column(modifier, verticalArrangement = Arrangement.spacedBy(s.s1)) {
         Text(
             rowText(row, me, who),
@@ -182,6 +183,7 @@ private fun RowBody(
                             answerRow -> R.string.feed_action_answer
                             ratingRow -> R.string.feed_action_rate
                             feelingRow -> R.string.feed_action_feeling
+                            eventRow -> R.string.feed_action_respond
                             else -> R.string.feed_action_open
                         },
                     ),
@@ -305,7 +307,7 @@ private fun rowText(
             }
 
             else -> {
-                singleText(context, first.type, mine, name, quoted)
+                singleText(context, first.type, mine, name, quoted, row.first.answer)
             }
         }
     return styled(raw, FloveTheme.colors.text)
@@ -358,8 +360,13 @@ private fun singleText(
     mine: Boolean,
     name: String,
     quoted: String?,
+    answer: String?,
 ): String =
     when (type) {
+        in FeedTypes.EVENT_EVENTS -> {
+            eventText(context, type, mine, name, quoted, answer)
+        }
+
         FeedTypes.QUESTION_ANSWERED -> {
             when {
                 mine && quoted != null -> context.getString(R.string.feed_question_answered_mine, quoted)

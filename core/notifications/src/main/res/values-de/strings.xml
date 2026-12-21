@@ -50,4 +50,10 @@
     <string name="notif_letter_sealed_body">Er öffnet sich, wenn die Zeit gekommen ist. Tippe, um zu sehen, wann.</string>
     <string name="notif_letter_delivered_title">Ein Brief von %1$s ist bereit</string>
     <string name="notif_letter_delivered_body">Tippe, um ihn zu öffnen.</string>
+    <string name="notif_event_created_title">%1$s hat %2$s geplant</string>
+    <string name="notif_event_created_body">Tippe, um ihn anzusehen.</string>
+    <string name="notif_event_updated_title">%1$s hat %2$s geändert</string>
+    <string name="notif_event_updated_body">Tippe, um ihn anzusehen.</string>
+    <string name="notif_event_reminder_title">Gleich: %2$s</string>
+    <string name="notif_event_reminder_body">Tippe, um ihn anzusehen.</string>
 </resources>

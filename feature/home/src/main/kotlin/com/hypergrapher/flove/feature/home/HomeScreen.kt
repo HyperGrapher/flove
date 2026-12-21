@@ -85,6 +85,8 @@ fun HomeContent(
     onOpenTonight: () -> Unit = {},
     onOpenUs: () -> Unit = {},
     onOpenMemory: (String) -> Unit = {},
+    onOpenCalendar: () -> Unit = {},
+    nextTogether: NextTogetherUiState = NextTogetherUiState(),
     onNudge: () -> Unit = {},
     onAppreciate: () -> Unit = {},
     onShareFeeling: () -> Unit = {},
@@ -132,6 +134,7 @@ fun HomeContent(
                 onAskHow = onAskHow,
                 animate = animate,
             )
+            NextTogetherCard(state = nextTogether, onClick = onOpenCalendar)
             if (showNotificationPrompt) {
                 NotificationPromptCard(
                     partnerName = state.partnerName,
@@ -319,6 +322,7 @@ fun HomeRoute(
     onOpenTonight: () -> Unit = {},
     onOpenUs: () -> Unit = {},
     onOpenMemory: (String) -> Unit = {},
+    onOpenCalendar: () -> Unit = {},
     modifier: Modifier = Modifier,
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
@@ -373,6 +377,8 @@ fun HomeRoute(
             onOpenTonight = onOpenTonight,
             onOpenUs = onOpenUs,
             onOpenMemory = onOpenMemory,
+            onOpenCalendar = onOpenCalendar,
+            nextTogether = rememberNextTogether(),
             onNudge = viewModel::sendNudge,
             onAppreciate = { appreciating = true },
             onShareFeeling = { feeling = true },
@@ -475,6 +481,7 @@ fun EntryProviderScope<NavKey>.homeEntry(
     onOpenTonight: () -> Unit = {},
     onOpenUs: () -> Unit = {},
     onOpenMemory: (String) -> Unit = {},
+    onOpenCalendar: () -> Unit = {},
 ) {
     entry<HomeKey> {
         HomeRoute(
@@ -484,6 +491,7 @@ fun EntryProviderScope<NavKey>.homeEntry(
             onOpenTonight = onOpenTonight,
             onOpenUs = onOpenUs,
             onOpenMemory = onOpenMemory,
+            onOpenCalendar = onOpenCalendar,
         )
     }
 }
