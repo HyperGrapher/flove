@@ -11,10 +11,12 @@ import com.hypergrapher.flove.core.model.SessionState
 import com.hypergrapher.flove.core.testing.FakeAuthDataSource
 import com.hypergrapher.flove.core.testing.FakeCoupleDataSource
 import com.hypergrapher.flove.core.testing.FakeFeedDataSource
+import com.hypergrapher.flove.core.testing.FakeLettersDataSource
 import com.hypergrapher.flove.core.testing.FakeMemoriesDataSource
 import com.hypergrapher.flove.core.testing.FakeMemoryFileCleanup
 import com.hypergrapher.flove.core.testing.FakeMemoryUploadQueue
 import com.hypergrapher.flove.core.testing.FakePairingDataSource
+import com.hypergrapher.flove.core.testing.FakePhotoEncoder
 import com.hypergrapher.flove.core.testing.FakeProfileDataSource
 import com.hypergrapher.flove.core.testing.FakeQuestionsDataSource
 import com.hypergrapher.flove.core.testing.FakeRealtimeDataSource
@@ -88,6 +90,18 @@ class DataTestEnv(
     val memoriesSource = FakeMemoriesDataSource(ME.id)
     val memoryFiles = FakeMemoryFileCleanup()
     val memories = MemoriesRepository(memoriesSource, storageSource, memoryFiles, db.memoriesDao(), session, scope)
+    val lettersSource = FakeLettersDataSource(ME.id)
+    val letters =
+        LettersRepository(
+            lettersSource,
+            storageSource,
+            FakePhotoEncoder(),
+            db.lettersDao(),
+            session,
+            couples,
+            context,
+            scope,
+        )
     val uploadQueue = FakeMemoryUploadQueue()
     val uploads = MemoryUploads(context, uploadQueue, couples, memories)
     val feed =
@@ -98,6 +112,7 @@ class DataTestEnv(
             questions,
             rituals,
             memories,
+            letters,
             session,
             couples,
             clock,

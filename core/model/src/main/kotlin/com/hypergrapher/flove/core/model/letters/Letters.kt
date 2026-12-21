@@ -12,7 +12,8 @@ const val FREE_SEALED_LETTER_LIMIT = 3
 
 /**
  * The "Open when…" presets. The key is the server's `occasion`; the server turns each into its trigger.
- * `date` and `anniversary` open at a chosen time, the mood presets when the receiver shares that mood, `anytime` at once.
+ * `date` and `anniversary` open at a chosen time, the mood presets when the receiver shares that mood, `anytime` at
+ * once.
  */
 enum class LetterOccasion(
     val key: String,
@@ -193,7 +194,15 @@ object LetterRules {
 }
 
 /** Why a letter cannot be sealed yet; the Writer shows the first one next to its field. */
-enum class LetterProblem { TitleEmpty, TitleTooLong, BodyEmpty, BodyTooLong, DateMissing, DateInPast, PhotoNeedsPremium }
+enum class LetterProblem {
+    TitleEmpty,
+    TitleTooLong,
+    BodyEmpty,
+    BodyTooLong,
+    DateMissing,
+    DateInPast,
+    PhotoNeedsPremium,
+}
 
 /** The text of a letter the receiver may read (after delivery) or the sender edits (a draft). */
 data class LetterBody(

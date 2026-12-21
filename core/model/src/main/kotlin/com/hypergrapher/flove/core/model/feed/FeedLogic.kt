@@ -185,17 +185,45 @@ object FeedTargets {
             event.type == FeedTypes.QUESTION_ANSWERED ||
                 (event.type == FeedTypes.THREAD_MESSAGE && event.subjectType == "question")
         return when {
-            aboutQuestion && subject != null -> OpenTarget.Question(subject)
-            event.type == FeedTypes.QUESTIONS_COMPLETED -> OpenTarget.Questions
-            event.type == FeedTypes.DAY_RATED || event.type == FeedTypes.RITUAL_COMPLETED -> OpenTarget.Tonight
-            event.type == FeedTypes.FEELING_ASKED -> OpenTarget.Feeling
-            event.type == FeedTypes.STREAK_MILESTONE || event.type == FeedTypes.STREAK_FREEZE_USED -> OpenTarget.Us
-            event.type in FeedTypes.MEMORY_EVENTS && subject != null -> OpenTarget.Memory(subject)
-            event.type == FeedTypes.LETTER_SEALED || event.type == FeedTypes.LETTER_OPENED -> OpenTarget.Letters
-            event.type == FeedTypes.LETTER_DELIVERED && subject != null -> OpenTarget.Letter(subject)
-            event.type == FeedTypes.THREAD_MESSAGE && event.subjectType == "letter" && subject != null ->
+            aboutQuestion && subject != null -> {
+                OpenTarget.Question(subject)
+            }
+
+            event.type == FeedTypes.QUESTIONS_COMPLETED -> {
+                OpenTarget.Questions
+            }
+
+            event.type == FeedTypes.DAY_RATED || event.type == FeedTypes.RITUAL_COMPLETED -> {
+                OpenTarget.Tonight
+            }
+
+            event.type == FeedTypes.FEELING_ASKED -> {
+                OpenTarget.Feeling
+            }
+
+            event.type == FeedTypes.STREAK_MILESTONE || event.type == FeedTypes.STREAK_FREEZE_USED -> {
+                OpenTarget.Us
+            }
+
+            event.type in FeedTypes.MEMORY_EVENTS && subject != null -> {
+                OpenTarget.Memory(subject)
+            }
+
+            event.type == FeedTypes.LETTER_SEALED || event.type == FeedTypes.LETTER_OPENED -> {
+                OpenTarget.Letters
+            }
+
+            event.type == FeedTypes.LETTER_DELIVERED && subject != null -> {
                 OpenTarget.Letter(subject)
-            else -> OpenTarget.Home
+            }
+
+            event.type == FeedTypes.THREAD_MESSAGE && event.subjectType == "letter" && subject != null -> {
+                OpenTarget.Letter(subject)
+            }
+
+            else -> {
+                OpenTarget.Home
+            }
         }
     }
 }

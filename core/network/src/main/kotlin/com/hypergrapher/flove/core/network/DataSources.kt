@@ -16,6 +16,8 @@ import com.hypergrapher.flove.core.model.Profile
 import com.hypergrapher.flove.core.model.ProfilePatch
 import com.hypergrapher.flove.core.model.SessionState
 import com.hypergrapher.flove.core.model.ThreadMessage
+import com.hypergrapher.flove.core.model.letters.Letter
+import com.hypergrapher.flove.core.model.letters.LetterBody
 import com.hypergrapher.flove.core.model.memories.Memory
 import com.hypergrapher.flove.core.model.memories.OnThisDayMemory
 import com.hypergrapher.flove.core.model.rituals.Appreciation
@@ -142,6 +144,18 @@ interface StorageDataSource {
 
     /** A signed URL for a memory photo, valid for about an hour. */
     suspend fun signedMemoryPhotoUrl(path: String): String
+
+    /**
+     * Uploads a letter photo to the private `couple-media` bucket at [path] (`{couple}/letters/{uuid}.webp`). The
+     * receiver cannot read it before the letter is delivered (storage policy, 02-backend.md 4.8).
+     */
+    suspend fun uploadLetterPhoto(
+        path: String,
+        bytes: ByteArray,
+    )
+
+    /** A signed URL for a letter photo, valid for about an hour. */
+    suspend fun signedLetterPhotoUrl(path: String): String
 }
 
 /**
@@ -404,4 +418,52 @@ interface PushDataSource {
 
     /** `dev_new_day_now` (testers on the dev project): true when today's "New questions are here" went out now. */
     suspend fun devNewDayNow(): Boolean
+}
+
+/**
+ * Letters (docs/design/02-backend.md 4.8). Reads are the list and a body; writes are functions. A body is readable
+ * by the sender, and by the receiver only once the letter is delivered (RLS).
+ */
+interface LettersDataSource {
+    /** Every letter the caller may see (their own drafts, the partner's letters once sealed), newest first. */
+    suspend fun list(): List<Letter>
+
+    /** Creates a draft for [occasion] (a `LetterOccasion` key) and returns its id. */
+    suspend fun createDraft(
+        occasion: String,
+        title: String,
+        body: String,
+        openAt: Instant?,
+    ): String
+
+    /** Replaces a draft's title, body, time and photo (null keeps no photo). */
+    suspend fun updateDraft(
+        letterId: String,
+        title: String,
+        body: String,
+        openAt: Instant?,
+        photoPath: String?,
+    )
+
+    /** Seals a draft: it waits on the server until its time or mood, or is delivered at once (anytime). */
+    suspend fun seal(letterId: String)
+
+    /** The receiver opens a delivered letter (or a due date letter); the first open is the one that counts. */
+    suspend fun open(letterId: String)
+
+    /** The text and photo of a letter; null when the caller may not read it yet. */
+    suspend fun body(letterId: String): LetterBody?
+
+    /** The thread under a letter, oldest first. */
+    suspend fun thread(letterId: String): List<ThreadMessage>
+
+    /** Posts a thread message under a delivered or opened letter; [authorId] is the caller. */
+    suspend fun postMessage(
+        letterId: String,
+        authorId: String,
+        body: String,
+    ): ThreadMessage
+
+    /** Marks the letter's thread read for me. */
+    suspend fun markRead(letterId: String)
 }

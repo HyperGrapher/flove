@@ -368,6 +368,24 @@ class SupabaseStorageDataSource
                 .from(COUPLE_MEDIA)
                 .createSignedUrl(path, SIGNED_URL_LIFETIME)
 
+        override suspend fun uploadLetterPhoto(
+            path: String,
+            bytes: ByteArray,
+        ) {
+            supabase
+                .requireClient()
+                .storage
+                .from(COUPLE_MEDIA)
+                .upload(path, bytes) { upsert = false }
+        }
+
+        override suspend fun signedLetterPhotoUrl(path: String): String =
+            supabase
+                .requireClient()
+                .storage
+                .from(COUPLE_MEDIA)
+                .createSignedUrl(path, SIGNED_URL_LIFETIME)
+
         private companion object {
             const val AVATARS = "avatars"
             const val COUPLE_MEDIA = "couple-media"

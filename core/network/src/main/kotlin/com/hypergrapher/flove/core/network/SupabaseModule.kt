@@ -77,6 +77,9 @@ abstract class DataSourceBindingsModule {
     abstract fun memories(impl: SupabaseMemoriesDataSource): MemoriesDataSource
 
     @dagger.Binds
+    abstract fun letters(impl: SupabaseLettersDataSource): LettersDataSource
+
+    @dagger.Binds
     abstract fun realtime(impl: SupabaseRealtimeDataSource): RealtimeDataSource
 
     @dagger.Binds

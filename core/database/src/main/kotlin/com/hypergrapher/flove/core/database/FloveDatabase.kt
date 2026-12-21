@@ -113,8 +113,18 @@ val MIGRATION_7_8 =
         }
     }
 
+/** M12: the cached letters (docs/design/02-backend.md 4.8). Text is never cached. */
+val MIGRATION_8_9 =
+    object : androidx.room.migration.Migration(8, 9) {
+        override fun migrate(connection: androidx.sqlite.SQLiteConnection) {
+            connection.execSQL(
+                "CREATE TABLE IF NOT EXISTS `letters` (`id` TEXT NOT NULL, `fromUser` TEXT NOT NULL, `toUser` TEXT NOT NULL, `title` TEXT NOT NULL, `occasion` TEXT NOT NULL, `triggerKind` TEXT NOT NULL, `openAt` INTEGER, `triggerMoods` TEXT NOT NULL, `status` TEXT NOT NULL, `sealedAt` INTEGER, `deliveredAt` INTEGER, `openedAt` INTEGER, `createdAt` INTEGER NOT NULL, PRIMARY KEY(`id`))",
+            )
+        }
+    }
+
 /** The Room schema version; the migration test upgrades to this one (review M09 L6). */
-const val FLOVE_DB_VERSION = 8
+const val FLOVE_DB_VERSION = 9
 
 /**
  * Room is the screens' source of truth (docs/design/01-architecture.md §4.1). Every schema change needs a
@@ -134,6 +144,7 @@ const val FLOVE_DB_VERSION = 8
         MemoryEntity::class,
         MemoryPhotoEntity::class,
         MemorySideEntity::class,
+        LetterEntity::class,
     ],
     version = FLOVE_DB_VERSION,
     exportSchema = true,
@@ -153,6 +164,8 @@ abstract class FloveDatabase : RoomDatabase() {
 
     abstract fun memoriesDao(): MemoriesDao
 
+    abstract fun lettersDao(): LettersDao
+
     /** Deletes every row (sign-out). `clearAllTables` must not run on the main thread. */
     suspend fun wipe() = withContext(Dispatchers.IO) { clearAllTables() }
 
@@ -169,6 +182,7 @@ abstract class FloveDatabase : RoomDatabase() {
                 MIGRATION_5_6,
                 MIGRATION_6_7,
                 MIGRATION_7_8,
+                MIGRATION_8_9,
             )
     }
 }
