@@ -224,4 +224,7 @@ object DatabaseModule {
 
     @Provides
     fun provideMemoriesDao(db: FloveDatabase): MemoriesDao = db.memoriesDao()
+
+    @Provides
+    fun provideLettersDao(db: FloveDatabase): LettersDao = db.lettersDao()
 }

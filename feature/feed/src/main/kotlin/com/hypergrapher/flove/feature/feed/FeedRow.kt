@@ -374,12 +374,7 @@ private fun singleText(
         }
 
         FeedTypes.THREAD_MESSAGE -> {
-            when {
-                mine && quoted != null -> context.getString(R.string.feed_thread_message_mine, quoted)
-                mine -> context.getString(R.string.feed_thread_message_mine_untitled)
-                quoted != null -> context.getString(R.string.feed_thread_message, name, quoted)
-                else -> context.getString(R.string.feed_thread_message_untitled, name)
-            }
+            threadMessageText(context, mine, name, quoted)
         }
 
         FeedTypes.QUESTIONS_COMPLETED -> {
@@ -405,6 +400,19 @@ private fun singleText(
         else -> {
             ritualText(context, type, mine, name) ?: context.getString(R.string.feed_generic)
         }
+    }
+
+private fun threadMessageText(
+    context: android.content.Context,
+    mine: Boolean,
+    name: String,
+    quoted: String?,
+): String =
+    when {
+        mine && quoted != null -> context.getString(R.string.feed_thread_message_mine, quoted)
+        mine -> context.getString(R.string.feed_thread_message_mine_untitled)
+        quoted != null -> context.getString(R.string.feed_thread_message, name, quoted)
+        else -> context.getString(R.string.feed_thread_message_untitled, name)
     }
 
 /** Rows for the M11 memories, named by the memory's title. A memory that is gone shows the generic line. */
