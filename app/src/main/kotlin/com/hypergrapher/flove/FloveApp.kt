@@ -26,6 +26,9 @@ import androidx.navigation3.ui.NavDisplay
 import com.hypergrapher.flove.core.model.OpenTarget
 import com.hypergrapher.flove.core.model.nav.HomeKey
 import com.hypergrapher.flove.core.model.nav.JarKey
+import com.hypergrapher.flove.core.model.nav.LetterKey
+import com.hypergrapher.flove.core.model.nav.LetterWriterKey
+import com.hypergrapher.flove.core.model.nav.LettersKey
 import com.hypergrapher.flove.core.model.nav.MemoriesKey
 import com.hypergrapher.flove.core.model.nav.MemoryEditorKey
 import com.hypergrapher.flove.core.model.nav.MemoryKey
@@ -47,6 +50,7 @@ import com.hypergrapher.flove.feature.feed.FeedBadgeViewModel
 import com.hypergrapher.flove.feature.feed.feedEntry
 import com.hypergrapher.flove.feature.home.homeEntry
 import com.hypergrapher.flove.feature.home.notificationSettingsEntry
+import com.hypergrapher.flove.feature.letters.letterEntries
 import com.hypergrapher.flove.feature.memories.memoriesEntry
 import com.hypergrapher.flove.feature.memories.memoryEntries
 import com.hypergrapher.flove.feature.onboarding.OnboardingRoute
@@ -206,12 +210,19 @@ internal fun MainTabs(
                         onOpenPremium = { navigator.push(PremiumKey()) },
                     )
                     usEntry(
+                        onOpenLetters = { navigator.push(LettersKey) },
                         onOpenJar = { navigator.push(JarKey) },
                         onOpenPremium = { navigator.push(PremiumKey()) },
                         onOpenSettings = { navigator.push(NotificationSettingsKey) },
                     )
                     jarEntry(
                         onBack = { navigator.back() },
+                        onOpenPremium = { navigator.push(PremiumKey()) },
+                    )
+                    letterEntries(
+                        onBack = { navigator.back() },
+                        onOpenLetter = { navigator.push(LetterKey(it)) },
+                        onOpenWriter = { occasion, letterId -> navigator.push(LetterWriterKey(occasion, letterId)) },
                         onOpenPremium = { navigator.push(PremiumKey()) },
                     )
                 },
@@ -258,6 +269,17 @@ private fun TabNavigator.openTarget(
             select(TopLevelKeys.indexOf(MemoriesKey))
             push(MemoryKey(target.memoryId))
         }
+
+        OpenTarget.Letters -> {
+            select(TopLevelKeys.indexOf(UsKey))
+            push(LettersKey)
+        }
+
+        is OpenTarget.Letter -> {
+            select(TopLevelKeys.indexOf(UsKey))
+            push(LettersKey)
+            push(LetterKey(target.letterId))
+        }
     }
 }
 
@@ -270,5 +292,7 @@ private fun NavKey?.toOpenTarget(): OpenTarget? =
         is PremiumKey -> OpenTarget.Premium
         TonightKey -> OpenTarget.Tonight
         UsKey -> OpenTarget.Us
+        LettersKey -> OpenTarget.Letters
+        is LetterKey -> OpenTarget.Letter(letterId)
         else -> null
     }

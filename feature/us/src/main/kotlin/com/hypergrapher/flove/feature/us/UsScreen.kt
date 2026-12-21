@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -64,6 +65,7 @@ import java.time.format.FormatStyle
 /** The Us tab: the couple's home base (docs/design/04-screens.md §5, 14-us.html). */
 @Composable
 fun UsRoute(
+    onOpenLetters: () -> Unit,
     onOpenJar: () -> Unit,
     onOpenPremium: () -> Unit,
     onOpenSettings: () -> Unit,
@@ -79,6 +81,7 @@ fun UsRoute(
     Box(modifier.fillMaxSize()) {
         UsContent(
             state = state,
+            onOpenLetters = onOpenLetters,
             onOpenJar = onOpenJar,
             onOpenPremium = onOpenPremium,
             onOpenSettings = onOpenSettings,
@@ -103,6 +106,7 @@ fun UsRoute(
 fun UsContent(
     state: UsUiState,
     modifier: Modifier = Modifier,
+    onOpenLetters: () -> Unit = {},
     onOpenJar: () -> Unit = {},
     onOpenPremium: () -> Unit = {},
     onOpenSettings: () -> Unit = {},
@@ -132,7 +136,7 @@ fun UsContent(
                 verticalArrangement = Arrangement.spacedBy(spacing.s3),
             ) {
                 state.streak?.let { streak -> StreakCard(streak, state.partnerName) }
-                SpaceSection(state, onOpenJar, onOpenPremium, onOpenSettings)
+                SpaceSection(state, onOpenLetters, onOpenJar, onOpenPremium, onOpenSettings)
                 SectionHeader(
                     title = stringResource(R.string.us_jar_title),
                     actionText = stringResource(R.string.us_jar_open),
@@ -162,6 +166,7 @@ fun UsContent(
 @Composable
 private fun SpaceSection(
     state: UsUiState,
+    onOpenLetters: () -> Unit,
     onOpenJar: () -> Unit,
     onOpenPremium: () -> Unit,
     onOpenSettings: () -> Unit,
@@ -169,36 +174,60 @@ private fun SpaceSection(
     val colors = FloveTheme.colors
     val notes = state.stats?.notesInJar ?: 0
     SectionHeader(stringResource(R.string.us_space_title))
-    Row(horizontalArrangement = Arrangement.spacedBy(FloveTheme.spacing.s3)) {
-        SpaceTile(
-            icon = FloveIcons.Gift,
-            tint = ActivityType.Appreciation.color,
-            title = stringResource(R.string.us_tile_jar),
-            subtitle = pluralStringResource(R.plurals.us_tile_jar_notes, notes, notes),
-            modifier = Modifier.weight(1f),
-            onClick = onOpenJar,
-        )
-        SpaceTile(
-            icon = FloveIcons.Crown,
-            tint = colors.peach,
-            title = stringResource(R.string.us_tile_premium),
-            subtitle =
-                stringResource(
-                    if (state.premium) R.string.us_tile_premium_active else R.string.us_tile_premium_offer,
-                ),
-            modifier = Modifier.weight(1f),
-            onClick = onOpenPremium,
-        )
-        SpaceTile(
-            icon = FloveIcons.Settings,
-            tint = colors.text2,
-            title = stringResource(R.string.us_tile_settings),
-            subtitle = stringResource(R.string.us_tile_settings_hint),
-            modifier = Modifier.weight(1f),
-            onClick = onOpenSettings,
-        )
+    val spacing = FloveTheme.spacing
+    Column(verticalArrangement = Arrangement.spacedBy(spacing.s3)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(spacing.s3)) {
+            SpaceTile(
+                icon = FloveIcons.Mail,
+                tint = colors.peach,
+                title = stringResource(R.string.us_tile_letters),
+                subtitle = lettersSubtitle(state),
+                modifier = Modifier.weight(1f),
+                onClick = onOpenLetters,
+            )
+            SpaceTile(
+                icon = FloveIcons.Gift,
+                tint = ActivityType.Appreciation.color,
+                title = stringResource(R.string.us_tile_jar),
+                subtitle = pluralStringResource(R.plurals.us_tile_jar_notes, notes, notes),
+                modifier = Modifier.weight(1f),
+                onClick = onOpenJar,
+            )
+            SpaceTile(
+                icon = FloveIcons.Crown,
+                tint = colors.peach,
+                title = stringResource(R.string.us_tile_premium),
+                subtitle =
+                    stringResource(
+                        if (state.premium) R.string.us_tile_premium_active else R.string.us_tile_premium_offer,
+                    ),
+                modifier = Modifier.weight(1f),
+                onClick = onOpenPremium,
+            )
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(spacing.s3)) {
+            SpaceTile(
+                icon = FloveIcons.Settings,
+                tint = colors.text2,
+                title = stringResource(R.string.us_tile_settings),
+                subtitle = stringResource(R.string.us_tile_settings_hint),
+                modifier = Modifier.weight(1f),
+                onClick = onOpenSettings,
+            )
+            Spacer(Modifier.weight(1f))
+            Spacer(Modifier.weight(1f))
+        }
     }
 }
+
+/** The Letters tile's line: how many are ready to open for me, else how many are still sealed, else an invitation. */
+@Composable
+private fun lettersSubtitle(state: UsUiState): String =
+    when {
+        state.lettersReady > 0 -> stringResource(R.string.us_tile_letters_ready, state.lettersReady)
+        state.lettersSealed > 0 -> stringResource(R.string.us_tile_letters_sealed, state.lettersSealed)
+        else -> stringResource(R.string.us_tile_letters_none)
+    }
 
 /** "Together so far": the things done and the answers matched, all time. */
 @Composable
@@ -316,11 +345,17 @@ private fun LatestNote(state: UsUiState) {
 
 /** Registers the Us tab's root destination with the app's Navigation 3 host. */
 fun EntryProviderScope<NavKey>.usEntry(
+    onOpenLetters: () -> Unit = {},
     onOpenJar: () -> Unit = {},
     onOpenPremium: () -> Unit = {},
     onOpenSettings: () -> Unit = {},
 ) {
     entry<UsKey> {
-        UsRoute(onOpenJar = onOpenJar, onOpenPremium = onOpenPremium, onOpenSettings = onOpenSettings)
+        UsRoute(
+            onOpenLetters = onOpenLetters,
+            onOpenJar = onOpenJar,
+            onOpenPremium = onOpenPremium,
+            onOpenSettings = onOpenSettings,
+        )
     }
 }

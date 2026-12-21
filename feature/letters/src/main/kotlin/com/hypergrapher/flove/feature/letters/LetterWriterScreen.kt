@@ -1,0 +1,395 @@
+package com.hypergrapher.flove.feature.letters
+
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.hypergrapher.flove.core.designsystem.FloveBottomSheet
+import com.hypergrapher.flove.core.designsystem.FloveButton
+import com.hypergrapher.flove.core.designsystem.FloveButtonSize
+import com.hypergrapher.flove.core.designsystem.FloveButtonVariant
+import com.hypergrapher.flove.core.designsystem.FloveDatePickerDialog
+import com.hypergrapher.flove.core.designsystem.FloveIcons
+import com.hypergrapher.flove.core.designsystem.FlovePill
+import com.hypergrapher.flove.core.designsystem.FlovePillTone
+import com.hypergrapher.flove.core.designsystem.FloveTextArea
+import com.hypergrapher.flove.core.designsystem.FloveTextField
+import com.hypergrapher.flove.core.designsystem.FloveTheme
+import com.hypergrapher.flove.core.designsystem.FloveTimeSheet
+import com.hypergrapher.flove.core.designsystem.FloveTopBar
+import com.hypergrapher.flove.core.designsystem.PhotoImage
+import com.hypergrapher.flove.core.designsystem.PhotoRemoveButton
+import com.hypergrapher.flove.core.model.letters.LETTER_BODY_MAX
+import com.hypergrapher.flove.core.model.letters.LetterOccasion
+import com.hypergrapher.flove.core.model.letters.LetterProblem
+import java.time.LocalDate
+import java.time.LocalTime
+
+/** What the Writer does: the form, the pickers, sealing, and leaving. */
+data class WriterActions(
+    val onBack: () -> Unit,
+    val onTitle: (String) -> Unit,
+    val onBody: (String) -> Unit,
+    val onDate: (LocalDate) -> Unit,
+    val onTime: (Int) -> Unit,
+    val onPickPhoto: () -> Unit,
+    val onRemovePhoto: () -> Unit,
+    val onOpenPremium: () -> Unit,
+    val onSeal: () -> Unit,
+    val onConfirmSeal: () -> Unit,
+    val onConfirmDismiss: () -> Unit,
+    val onLimitDismiss: () -> Unit,
+)
+
+/**
+ * The Writer (docs/design/04-screens.md "WriteLetter"): a title, the letter, a date and time for date letters, an
+ * optional photo (Premium), and the seal. Sealing asks once more, because a sealed letter cannot be edited.
+ */
+@Composable
+fun LetterWriterRoute(
+    occasion: String?,
+    letterId: String?,
+    onBack: () -> Unit,
+    onOpenPremium: () -> Unit,
+    modifier: Modifier = Modifier,
+    viewModel: LetterWriterViewModel =
+        hiltViewModel<LetterWriterViewModel, LetterWriterViewModel.Factory>(key = "$occasion/$letterId") { factory ->
+            factory.create(occasion, letterId)
+        },
+) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    LaunchedEffect(state.sealed) {
+        if (state.sealed) onBack()
+    }
+    val picker =
+        rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+            if (uri != null) viewModel.onPickPhoto(uri)
+        }
+    var showDate by rememberSaveable { mutableStateOf(false) }
+    var showTime by rememberSaveable { mutableStateOf(false) }
+    val actions =
+        WriterActions(
+            onBack = onBack,
+            onTitle = viewModel::onTitle,
+            onBody = viewModel::onBody,
+            onDate = viewModel::onDate,
+            onTime = viewModel::onTime,
+            onPickPhoto = {
+                picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+            },
+            onRemovePhoto = viewModel::onRemovePhoto,
+            onOpenPremium = onOpenPremium,
+            onSeal = viewModel::onSealTap,
+            onConfirmSeal = viewModel::onSealConfirm,
+            onConfirmDismiss = viewModel::onConfirmDismiss,
+            onLimitDismiss = viewModel::onLimitDismiss,
+        )
+    WriterContent(
+        state = state,
+        actions = actions,
+        modifier = modifier,
+        onPickDate = { showDate = true },
+        onPickTime = { showTime = true },
+    )
+    if (showDate) {
+        FloveDatePickerDialog(
+            initial = state.date ?: LocalDate.now().plusDays(1),
+            onPicked = {
+                viewModel.onDate(it)
+                showDate = false
+            },
+            onDismiss = { showDate = false },
+        )
+    }
+    if (showTime) {
+        FloveTimeSheet(
+            initialMinutes = state.timeMinutes ?: DEFAULT_TIME_MINUTES,
+            confirmText = stringResource(R.string.letters_done),
+            onConfirm = {
+                viewModel.onTime(it)
+                showTime = false
+            },
+            onDismiss = { showTime = false },
+        )
+    }
+    if (state.confirming) SealConfirmSheet(state.partnerName, actions)
+    if (state.limitReached) LimitSheet(actions)
+}
+
+/** The Writer without its view model: the form, the pills for date, time and photo, and the seal button. */
+@Composable
+fun WriterContent(
+    state: WriterUiState,
+    actions: WriterActions,
+    modifier: Modifier = Modifier,
+    onPickDate: () -> Unit = {},
+    onPickTime: () -> Unit = {},
+) {
+    val spacing = FloveTheme.spacing
+    val colors = FloveTheme.colors
+    val occasion = state.occasion ?: LetterOccasion.Anytime
+    Column(modifier.fillMaxSize().background(colors.bg)) {
+        FloveTopBar(title = stringResource(occasion.labelRes()), onBack = actions.onBack)
+        Column(
+            Modifier
+                .weight(1f)
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = spacing.screen),
+            verticalArrangement = Arrangement.spacedBy(spacing.s4),
+        ) {
+            FloveTextField(
+                value = state.title,
+                onValueChange = actions.onTitle,
+                label = stringResource(R.string.letters_writer_title_field),
+                placeholder = stringResource(R.string.letters_writer_title_hint),
+                singleLine = false,
+                error = problemText(state, LetterProblem.TitleEmpty, LetterProblem.TitleTooLong),
+            )
+            FloveTextArea(
+                value = state.body,
+                onValueChange = actions.onBody,
+                label = stringResource(R.string.letters_writer_body_field),
+                placeholder = stringResource(R.string.letters_writer_body_hint, state.partnerName),
+                maxLength = LETTER_BODY_MAX,
+                error = problemText(state, LetterProblem.BodyEmpty, LetterProblem.BodyTooLong),
+            )
+            if (occasion.needsDate) {
+                DateTimeRow(state, onPickDate, onPickTime)
+            }
+            PhotoRow(state, actions)
+            if (state.error == WriterError.Photo) {
+                Text(
+                    stringResource(R.string.letters_error_photo),
+                    style = FloveTheme.type.small,
+                    color = colors.error,
+                )
+            }
+        }
+        FloveButton(
+            text = stringResource(R.string.letters_seal),
+            onClick = actions.onSeal,
+            variant = FloveButtonVariant.Premium,
+            size = FloveButtonSize.Large,
+            leadingIcon = FloveIcons.Lock,
+            loading = state.sealing,
+            enabled = !state.sealing,
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = spacing.screen, vertical = spacing.s4),
+        )
+    }
+}
+
+@Composable
+private fun DateTimeRow(
+    state: WriterUiState,
+    onPickDate: () -> Unit,
+    onPickTime: () -> Unit,
+) {
+    val spacing = FloveTheme.spacing
+    Column(verticalArrangement = Arrangement.spacedBy(spacing.s2)) {
+        Text(
+            stringResource(R.string.letters_writer_opens),
+            style = FloveTheme.type.eyebrow,
+            color = FloveTheme.colors.text3,
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(spacing.s2)) {
+            FlovePill(
+                text = state.date?.let(::formatDay) ?: stringResource(R.string.letters_pick_date),
+                icon = FloveIcons.Calendar,
+                onClick = onPickDate,
+            )
+            FlovePill(
+                text = formatTime(timeOf(state)),
+                icon = FloveIcons.Clock,
+                onClick = onPickTime,
+            )
+        }
+        val problem = problemText(state, LetterProblem.DateMissing, LetterProblem.DateInPast)
+        if (problem != null) {
+            Text(problem, style = FloveTheme.type.small, color = FloveTheme.colors.error)
+        }
+    }
+}
+
+@Composable
+private fun PhotoRow(
+    state: WriterUiState,
+    actions: WriterActions,
+) {
+    val spacing = FloveTheme.spacing
+    val model = state.photoUri ?: state.photoUrl
+    if (model != null) {
+        Box(Modifier.fillMaxWidth().aspectRatio(PHOTO_ASPECT).clip(RoundedCornerShape(FloveTheme.radii.lg))) {
+            PhotoImage(
+                model = model,
+                cacheKey = model.toString(),
+                contentDescription = stringResource(R.string.letters_photo_desc),
+                modifier = Modifier.fillMaxSize(),
+            )
+            PhotoRemoveButton(
+                contentDescription = stringResource(R.string.letters_remove_photo),
+                onClick = actions.onRemovePhoto,
+                modifier = Modifier.align(Alignment.TopEnd).padding(spacing.s2),
+            )
+        }
+    } else {
+        Row(horizontalArrangement = Arrangement.spacedBy(spacing.s2)) {
+            FlovePill(
+                text = stringResource(R.string.letters_add_photo),
+                icon = FloveIcons.Image,
+                onClick = if (state.premium) actions.onPickPhoto else actions.onOpenPremium,
+            )
+            if (!state.premium) {
+                FlovePill(
+                    text = stringResource(R.string.letters_premium),
+                    tone = FlovePillTone.Premium,
+                    icon = FloveIcons.Crown,
+                    onClick = actions.onOpenPremium,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+internal fun SealConfirmSheet(
+    partnerName: String,
+    actions: WriterActions,
+) {
+    FloveBottomSheet(onDismiss = actions.onConfirmDismiss) {
+        SealConfirmContent(partnerName, onConfirm = actions.onConfirmSeal, onBack = actions.onConfirmDismiss)
+    }
+}
+
+/** The seal confirmation without the sheet: a sealed letter cannot be edited, so it asks once more. */
+@Composable
+internal fun ColumnScope.SealConfirmContent(
+    partnerName: String,
+    onConfirm: () -> Unit,
+    onBack: () -> Unit,
+) {
+    val spacing = FloveTheme.spacing
+    Text(
+        stringResource(R.string.letters_seal_confirm_title),
+        style = FloveTheme.type.heading,
+        color = FloveTheme.colors.text,
+    )
+    Text(
+        stringResource(R.string.letters_seal_confirm_body, partnerName),
+        style = FloveTheme.type.small,
+        color = FloveTheme.colors.text2,
+        modifier = Modifier.padding(top = spacing.s2),
+    )
+    FloveButton(
+        text = stringResource(R.string.letters_seal_confirm_action),
+        onClick = onConfirm,
+        variant = FloveButtonVariant.Premium,
+        leadingIcon = FloveIcons.Lock,
+        modifier = Modifier.fillMaxWidth().padding(top = spacing.s5),
+    )
+    FloveButton(
+        text = stringResource(R.string.letters_seal_confirm_back),
+        onClick = onBack,
+        variant = FloveButtonVariant.Ghost,
+        modifier = Modifier.fillMaxWidth().padding(top = spacing.s2),
+    )
+}
+
+/** Free couples keep three sealed letters waiting: the limit, and Premium as the way past it. */
+@Composable
+internal fun LimitSheet(actions: WriterActions) {
+    FloveBottomSheet(onDismiss = actions.onLimitDismiss) {
+        LimitContent(
+            onPremium = {
+                actions.onLimitDismiss()
+                actions.onOpenPremium()
+            },
+            onNotNow = actions.onLimitDismiss,
+        )
+    }
+}
+
+/** The limit sheet without the sheet. */
+@Composable
+internal fun ColumnScope.LimitContent(
+    onPremium: () -> Unit,
+    onNotNow: () -> Unit,
+) {
+    val spacing = FloveTheme.spacing
+    Text(stringResource(R.string.letters_limit_title), style = FloveTheme.type.heading, color = FloveTheme.colors.text)
+    Text(
+        stringResource(R.string.letters_limit_body),
+        style = FloveTheme.type.small,
+        color = FloveTheme.colors.text2,
+        modifier = Modifier.padding(top = spacing.s2),
+    )
+    FloveButton(
+        text = stringResource(R.string.letters_limit_premium),
+        onClick = onPremium,
+        variant = FloveButtonVariant.Premium,
+        leadingIcon = FloveIcons.Crown,
+        modifier = Modifier.fillMaxWidth().padding(top = spacing.s5),
+    )
+    FloveButton(
+        text = stringResource(R.string.letters_limit_not_now),
+        onClick = onNotNow,
+        variant = FloveButtonVariant.Ghost,
+        modifier = Modifier.fillMaxWidth().padding(top = spacing.s2),
+    )
+}
+
+/** The first problem among [keys] as the text to show under its field, or null. */
+@Composable
+private fun problemText(
+    state: WriterUiState,
+    vararg keys: LetterProblem,
+): String? {
+    if (!state.showProblems) return null
+    val found = keys.firstOrNull { it in state.problems } ?: return null
+    return stringResource(
+        when (found) {
+            LetterProblem.TitleEmpty -> R.string.letters_error_title_empty
+            LetterProblem.TitleTooLong -> R.string.letters_error_title_long
+            LetterProblem.BodyEmpty -> R.string.letters_error_body_empty
+            LetterProblem.BodyTooLong -> R.string.letters_error_body_long
+            LetterProblem.DateMissing, LetterProblem.DateInPast -> R.string.letters_error_date
+            LetterProblem.PhotoNeedsPremium -> R.string.letters_error_photo_premium
+        },
+    )
+}
+
+/** The picked time of day, or the default of a date letter. */
+private fun timeOf(state: WriterUiState): LocalTime {
+    val minutes = state.timeMinutes ?: DEFAULT_TIME_MINUTES
+    return LocalTime.of(minutes / MINUTES_PER_HOUR, minutes % MINUTES_PER_HOUR)
+}
+
+private const val PHOTO_ASPECT = 4f / 3f
+private const val MINUTES_PER_HOUR = 60

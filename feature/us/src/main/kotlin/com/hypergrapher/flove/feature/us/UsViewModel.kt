@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.hypergrapher.flove.core.common.Clock
 import com.hypergrapher.flove.core.data.CoupleRepository
+import com.hypergrapher.flove.core.data.LettersRepository
 import com.hypergrapher.flove.core.data.PremiumRepository
 import com.hypergrapher.flove.core.data.ProfileRepository
 import com.hypergrapher.flove.core.data.RitualsRepository
@@ -46,6 +47,10 @@ data class UsUiState(
     /** The newest note the partner wrote me: the card on the Us tab. */
     val latestNote: Appreciation? = null,
     val premium: Boolean = false,
+    /** Letters to me that are due and not opened yet (the Letters tile). */
+    val lettersReady: Int = 0,
+    /** Letters to me still sealed (the Letters tile when none is ready). */
+    val lettersSealed: Int = 0,
 )
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -58,6 +63,7 @@ class UsViewModel
         private val signedUrls: SignedUrls,
         private val streak: StreakRepository,
         private val rituals: RitualsRepository,
+        private val letters: LettersRepository,
         premium: PremiumRepository,
         private val clock: Clock,
     ) : ViewModel() {
@@ -83,6 +89,13 @@ class UsViewModel
                 )
             }
 
+        /** The counts of letters to me: ready to open, and still sealed. */
+        private val letterCounts: Flow<Pair<Int, Int>> =
+            combine(letters.letters, profiles.observeMe()) { all, me ->
+                val mine = all.filter { it.toUser == me?.id }
+                mine.count { it.isReady } to mine.count { it.isWaiting }
+            }
+
         // review M10 L3: the couple day, recomputed when the day starts (the same rule as Home)
         private val coupleWithDay =
             combine(
@@ -102,9 +115,14 @@ class UsViewModel
                 )
             }
 
+        private val coupleWithLetters =
+            combine(coupleWithDay, letterCounts) { base, counts ->
+                base.copy(lettersReady = counts.first, lettersSealed = counts.second)
+            }
+
         val state: StateFlow<UsUiState> =
             combine(
-                coupleWithDay,
+                coupleWithLetters,
                 streak.streak,
                 streak.stats,
                 rituals.jar,
@@ -123,6 +141,7 @@ class UsViewModel
             viewModelScope.launch {
                 streak.refresh()
                 rituals.refreshJar()
+                letters.refresh()
             }
         }
 

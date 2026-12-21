@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="letters_title">Open When letters</string>
+    <string name="letters_tab_for_you">For you · %1$d</string>
+    <string name="letters_tab_from_you">From you · %1$d</string>
+    <string name="letters_trust">Flove keeps the text sealed until it’s time.</string>
+    <string name="letters_write">Write a letter</string>
+    <string name="letters_empty_for_you_title">No letters for you yet</string>
+    <string name="letters_empty_for_you_body">When your partner seals one, it appears here, still sealed.</string>
+    <string name="letters_empty_from_you_title">You haven’t written one yet</string>
+    <string name="letters_empty_from_you_body">Write something to open later: on a date, when they feel low, or whenever.</string>
+
+    <string name="letters_ready_eyebrow">Ready to open</string>
+    <string name="letters_draft_eyebrow">Draft</string>
+    <string name="letters_draft_caption">Not sealed yet</string>
+    <string name="letters_from">From %1$s · %2$s</string>
+    <string name="letters_to">To %1$s · %2$s</string>
+    <string name="letters_opens_on">From %1$s · opens %2$s</string>
+    <plurals name="letters_opens_in_days">
+        <item quantity="one">Opens in %1$d day</item>
+        <item quantity="other">Opens in %1$d days</item>
+    </plurals>
+    <plurals name="letters_opens_in_hours">
+        <item quantity="one">Opens in %1$d hour</item>
+        <item quantity="other">Opens in %1$d hours</item>
+    </plurals>
+    <plurals name="letters_opens_in_minutes">
+        <item quantity="one">Opens in %1$d minute</item>
+        <item quantity="other">Opens in %1$d minutes</item>
+    </plurals>
+    <string name="letters_opens_now">Opens any moment now</string>
+    <string name="letters_chip_days">%1$d d</string>
+    <string name="letters_chip_hours">%1$d h</string>
+    <string name="letters_chip_minutes">%1$d min</string>
+    <string name="letters_chip_sealed">Sealed</string>
+
+    <string name="letters_when_feel_sad_you">Opens when you feel sad</string>
+    <string name="letters_when_feel_sad_them">Opens when %1$s feels sad</string>
+    <string name="letters_when_miss_me_you">Opens when you miss %1$s</string>
+    <string name="letters_when_miss_me_them">Opens when %1$s misses you</string>
+    <string name="letters_when_cant_sleep_you">Opens when you can’t sleep</string>
+    <string name="letters_when_cant_sleep_them">Opens when %1$s can’t sleep</string>
+
+    <string name="letters_sheet_title">Open when…</string>
+    <string name="letters_sheet_body">Pick a moment, or set a date.</string>
+    <string name="letters_occasion_date">A date</string>
+    <string name="letters_occasion_feel_sad">you feel sad</string>
+    <string name="letters_occasion_miss_me">you miss me</string>
+    <string name="letters_occasion_cant_sleep">you can’t sleep</string>
+    <string name="letters_occasion_anniversary">our anniversary</string>
+    <string name="letters_occasion_anytime">whenever you like</string>
+
+    <string name="letters_writer_title_field">Title</string>
+    <string name="letters_writer_title_hint">A line they’ll see first</string>
+    <string name="letters_writer_body_field">Your letter</string>
+    <string name="letters_writer_body_hint">Write something %1$s can open later…</string>
+    <string name="letters_pick_date">Pick a date</string>
+    <string name="letters_pick_time">Pick a time</string>
+    <string name="letters_add_photo">Add photo</string>
+    <string name="letters_remove_photo">Remove photo</string>
+    <string name="letters_photo_desc">Photo for the letter</string>
+    <string name="letters_premium">Premium</string>
+    <string name="letters_seal">Seal letter</string>
+    <string name="letters_seal_confirm_title">Seal this letter?</string>
+    <string name="letters_seal_confirm_body">You can’t edit it after sealing. %1$s gets a notification.</string>
+    <string name="letters_seal_confirm_action">Seal it</string>
+    <string name="letters_seal_confirm_back">Not yet</string>
+    <string name="letters_error_title_empty">Give it a title</string>
+    <string name="letters_error_title_long">Keep the title to 80 characters</string>
+    <string name="letters_error_body_empty">Write something first</string>
+    <string name="letters_error_body_long">Keep the letter to 5000 characters</string>
+    <string name="letters_error_date">Pick a time in the future</string>
+    <string name="letters_error_photo_premium">Photos in letters need Premium</string>
+    <string name="letters_error_seal">The letter could not be sealed. Try again.</string>
+    <string name="letters_limit_title">Three letters are waiting</string>
+    <string name="letters_limit_body">Free couples keep three sealed letters waiting at once. Premium removes the limit.</string>
+    <string name="letters_limit_premium">Premium removes it</string>
+    <string name="letters_limit_not_now">Not now</string>
+
+    <string name="letters_view_sealed_title">Still sealed</string>
+    <string name="letters_view_sealed_body">The text stays on our servers until it’s time.</string>
+    <string name="letters_view_open">Open</string>
+    <string name="letters_view_tap_hint">Tap to open it</string>
+    <string name="letters_view_photo_desc">Photo from the letter</string>
+    <string name="letters_view_thread_title">Replies</string>
+    <string name="letters_view_thread_empty">No replies yet</string>
+    <string name="letters_view_thread_hint">Reply…</string>
+    <string name="letters_view_send">Send</string>
+    <string name="letters_view_send_error">Could not send. Try again.</string>
+    <string name="letters_view_open_error">This letter could not be opened. Try again.</string>
+    <string name="letters_view_load_error">The letter could not be loaded. Try again.</string>
+    <string name="letters_retry">Try again</string>
+    <string name="letters_done">Done</string>
+    <string name="letters_writer_opens">Opens</string>
+    <string name="letters_error_photo">The photo could not be read. Try another one.</string>
+</resources>

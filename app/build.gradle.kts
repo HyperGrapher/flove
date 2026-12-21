@@ -151,6 +151,7 @@ dependencies {
     implementation(project(":feature:explore"))
     implementation(project(":feature:feed"))
     implementation(project(":feature:memories"))
+    implementation(project(":feature:letters"))
     implementation(project(":feature:us"))
     // Debug builds get a second launcher icon with the component gallery. CI dev APKs are release builds,
     // so they get it too when FLOVE_DEV_TOOLS=true (set in android.yml until the Play build in M22).

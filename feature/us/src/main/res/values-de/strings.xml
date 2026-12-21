@@ -19,6 +19,10 @@
   <string name="us_hint_waiting_me">%1$s hat heute schon mitgemacht. Du bist dran.</string>
   <string name="us_hint_counted">Heute zählt. Bis morgen.</string>
   <string name="us_space_title">Unser Raum</string>
+  <string name="us_tile_letters">Briefe</string>
+  <string name="us_tile_letters_ready">%1$d bereit</string>
+  <string name="us_tile_letters_sealed">%1$d versiegelt</string>
+  <string name="us_tile_letters_none">Schreib einen</string>
   <string name="us_tile_jar">Glas</string>
   <plurals name="us_tile_jar_notes">
     <item quantity="one">%1$d Notiz</item>
