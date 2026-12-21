@@ -36,8 +36,9 @@ class LettersScreenshotTest {
         name: String,
         device: FloveDevice,
         locale: FloveLocale,
+        systemBars: Boolean = false,
         content: @androidx.compose.runtime.Composable () -> Unit,
-    ) = rule.captureScreen(name, device, locale, settleMillis = SETTLE_MILLIS) {
+    ) = rule.captureScreen(name, device, locale, settleMillis = SETTLE_MILLIS, systemBars = systemBars) {
         Box(Modifier.fillMaxSize().background(FloveTheme.colors.bg)) { content() }
     }
 
@@ -156,6 +157,55 @@ class LettersScreenshotTest {
             )
         }
 
+    // Review M12 H1/M5: with system bars the sticky Seal button and the list button end above the navigation bar.
+    @Test fun writer_systemBars_small_de() =
+        shoot("Letters_Writer_Bars", FloveDevice.Small, FloveLocale.De, systemBars = true) {
+            WriterContent(
+                state =
+                    WriterUiState(
+                        loading = false,
+                        occasion = LetterOccasion.Anniversary,
+                        partnerName = PARTNER,
+                        title = LONG_TITLE,
+                        body = LONG_BODY,
+                        date = LocalDate.of(2027, 10, 30),
+                        timeMinutes = 18 * 60,
+                    ),
+                actions = noWriterActions(),
+            )
+        }
+
+    @Test fun writer_systemBars_modern_en() =
+        shoot("Letters_Writer_Bars", FloveDevice.Modern, FloveLocale.En, systemBars = true) {
+            WriterContent(
+                state = WriterUiState(loading = false, occasion = LetterOccasion.Anniversary, partnerName = PARTNER),
+                actions = noWriterActions(),
+            )
+        }
+
+    @Test fun list_systemBars_small_de() =
+        shoot("Letters_List_Bars", FloveDevice.Small, FloveLocale.De, systemBars = true) {
+            LettersContent(listState(LettersTab.FromYou), noLettersActions())
+        }
+
+    // Review M12 H4: the sender sees their own letters as delivered or opened, never as "Ready to open".
+    @Test fun view_sender_modern_en() =
+        shoot("LetterView_Sender", FloveDevice.Modern, FloveLocale.En, systemBars = true) {
+            LetterViewContent(
+                viewState(
+                    SENT_DELIVERED,
+                    envelopeOpen = true,
+                    body =
+                        LetterBody(
+                            letterId = SENT_DELIVERED.id,
+                            body = "Just a little something.",
+                            photoPath = null,
+                        ),
+                ),
+                noViewActions(),
+            )
+        }
+
     private fun listState(tab: LettersTab) =
         LettersUiState(
             loaded = true,
@@ -163,7 +213,7 @@ class LettersScreenshotTest {
             partnerName = PARTNER,
             tab = tab,
             forYou = listOf(READY, DATE_WAITING, MOOD_WAITING, OPENED),
-            fromYou = listOf(DRAFT, SENT_SEALED),
+            fromYou = listOf(DRAFT, SENT_SEALED, SENT_DELIVERED, SENT_OPENED),
             now = NOW,
         )
 
@@ -289,6 +339,23 @@ class LettersScreenshotTest {
                 deliveredAt = null,
                 openedAt = null,
                 createdAt = Instant.parse("2026-12-18T08:00:00Z"),
+            )
+        val SENT_DELIVERED =
+            SENT_SEALED.copy(
+                id = "sent-delivered",
+                title = "Open whenever you want",
+                occasion = LetterOccasion.Anytime,
+                trigger = LetterTrigger.Anytime,
+                triggerMoods = emptyList(),
+                status = LetterStatus.Delivered,
+                deliveredAt = Instant.parse("2026-12-20T09:00:00Z"),
+            )
+        val SENT_OPENED =
+            SENT_DELIVERED.copy(
+                id = "sent-opened",
+                title = "Open when you miss me",
+                status = LetterStatus.Opened,
+                openedAt = Instant.parse("2026-12-20T21:00:00Z"),
             )
         val DRAFT =
             Letter(
