@@ -549,6 +549,37 @@ begin
 end
 $$;
 
+-- One event in full (the editor and the detail screen): every field of the row and the answers. The starts_at is the
+-- first occurrence (the base), not the occurrence of a day. Any member of the couple may read it.
+create function public.get_event(p_id uuid)
+returns table (
+  event_id uuid, title text, notes text, kind text, all_day boolean, together boolean, recurrence text, who text,
+  reminders int[], auto boolean, person_id uuid, created_by uuid, starts_at timestamptz, ends_at timestamptz,
+  hidden boolean, my_response text, partner_response text
+)
+language plpgsql stable security definer set search_path = ''
+as $$
+#variable_conflict use_column
+declare
+  v_me uuid := auth.uid();
+  v_couple uuid := private.my_couple_id();
+begin
+  if v_couple is null then
+    raise exception 'FLOVE:NOT_PAIRED';
+  end if;
+  return query
+    select e.id, e.title, e.notes, e.kind, e.all_day, e.together, e.recurrence, e.who, e.reminders, e.auto, e.person_id,
+           e.created_by, e.starts_at, e.ends_at, e.hidden,
+           (select r.status from public.event_responses r where r.event_id = e.id and r.user_id = v_me),
+           (select r.status from public.event_responses r where r.event_id = e.id and r.user_id is distinct from v_me)
+    from public.events e
+    where e.id = p_id and e.couple_id = v_couple;
+  if not found then
+    raise exception 'FLOVE:NOT_FOUND';
+  end if;
+end
+$$;
+
 -- Reminders -------------------------------------------------------------------------------------------------------
 
 -- The job every 5 minutes. A reminder is due for an occurrence from its time (start minus the offset) until five
@@ -728,10 +759,12 @@ revoke execute on function private.send_event_reminders(timestamptz) from public
 revoke execute on function public.create_event(text, text, timestamptz, timestamptz, boolean, text, boolean, text, text, int[]),
   public.update_event(uuid, text, text, timestamptz, timestamptz, boolean, text, boolean, text, text, int[]),
   public.delete_event(uuid), public.set_event_hidden(uuid, boolean), public.respond_event(uuid, text),
-  public.set_birthday(date), public.events_between(date, date), public.next_together(), public.event_list()
+  public.set_birthday(date), public.events_between(date, date), public.next_together(), public.event_list(),
+  public.get_event(uuid)
   from public, anon;
 grant execute on function public.create_event(text, text, timestamptz, timestamptz, boolean, text, boolean, text, text, int[]),
   public.update_event(uuid, text, text, timestamptz, timestamptz, boolean, text, boolean, text, text, int[]),
   public.delete_event(uuid), public.set_event_hidden(uuid, boolean), public.respond_event(uuid, text),
-  public.set_birthday(date), public.events_between(date, date), public.next_together(), public.event_list()
+  public.set_birthday(date), public.events_between(date, date), public.next_together(), public.event_list(),
+  public.get_event(uuid)
   to authenticated;

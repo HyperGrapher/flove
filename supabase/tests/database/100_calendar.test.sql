@@ -5,7 +5,7 @@
 -- reminder job (once per reminder, attendees only, the reminder switch), the feed rows and pushes (attendees only),
 -- RLS across couples, and the Test partner's calendar actions.
 begin;
-select plan(81);
+select plan(86);
 
 select tests.create_user('cal-a@example.test', 'Ada') as a \gset
 select tests.create_user('cal-b@example.test', 'Ben') as b \gset
@@ -202,6 +202,18 @@ select is(public.dev_partner_act('respond_events') ->> 'result', 'nothing_pendin
 select ok(not ((public.dev_partner_status() -> 'pending') ? 'respond_events'), 'nothing is pending afterwards');
 select tests.clear_auth();
 select is((select count(*)::int from cron.job where jobname = 'event-reminders' and active), 1, 'the job is active');
+
+-- One event in full (the editor and the detail screen) -------------------------------------------------------------------
+select tests.authenticate_as(:'a');
+select is((select starts_at from public.get_event(:'weekly')), '2027-01-04 17:00:00+00'::timestamptz,
+  'the detail shows the first occurrence, not the day it is shown on');
+select is((select partner_response from public.get_event(:'dinner')), 'yes', 'the detail has the partner''s answer');
+select is((select my_response from public.get_event(:'dinner')), 'yes', 'and my own');
+select tests.authenticate_as(:'c');
+select throws_ok(format($$select * from public.get_event(%L)$$, :'weekly'), 'P0001', 'FLOVE:NOT_FOUND', 'another couple''s event is not found');
+select tests.authenticate_as(:'x');
+select throws_ok($$select * from public.get_event(gen_random_uuid())$$, 'P0001', 'FLOVE:NOT_PAIRED', 'a user without a couple cannot read an event');
+select tests.clear_auth();
 
 select * from finish();
 rollback;
