@@ -62,7 +62,7 @@ internal fun formatInstantDay(
     zone: ZoneId = ZoneId.systemDefault(),
 ): String = formatDay(instant.atZone(zone).toLocalDate())
 
-/** A time of day as the phone's clock setting writes it: "18:30" on a 24-hour clock, "6:30 PM" on a 12-hour one (L7). */
+/** A time of day as the phone's clock setting writes it: "18:30" (24-hour) or "6:30 PM" (12-hour), L7. */
 internal fun formatTime(
     time: LocalTime,
     is24Hour: Boolean,

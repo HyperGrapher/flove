@@ -124,6 +124,8 @@ internal fun isSealedLimit(error: FloveError): Boolean =
 
 private const val SEALED_LETTERS_LIMIT = "sealed_letters"
 
+// One screen's intents (edit, seal, keep, delete, restore); splitting them would only move the shared form state.
+@Suppress("TooManyFunctions")
 @HiltViewModel(assistedFactory = LetterWriterViewModel.Factory::class)
 class LetterWriterViewModel
     @AssistedInject

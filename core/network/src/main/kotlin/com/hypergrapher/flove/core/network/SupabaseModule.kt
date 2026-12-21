@@ -94,7 +94,7 @@ abstract class DataSourceBindingsModule {
     abstract fun push(impl: SupabasePushDataSource): PushDataSource
 }
 
-/** Waits (at most a few seconds) until the auth library has loaded the stored session, e.g. after a return from the background. */
+/** Waits (a few seconds at most) until the auth library has loaded the stored session, e.g. after the background. */
 internal suspend fun SupabaseClient.awaitSessionLoaded() {
     withTimeoutOrNull(SESSION_WAIT) { auth.sessionStatus.first { it !is SessionStatus.Initializing } }
 }

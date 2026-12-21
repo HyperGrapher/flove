@@ -98,7 +98,7 @@ class LettersRepository
         /** Fires when a thread message may have arrived, so an open letter fetches its thread again (L8). */
         val threadChanges: Flow<Unit> = questions.changes
 
-        /** The letters to [me] the phone knows are delivered and not opened (the feed's Needs you for delivered rows). */
+        /** Letters to [me] that are delivered and not opened yet (the feed's Needs you rule for delivered rows). */
         fun observeDeliveredToIds(me: String): Flow<Set<String>> =
             dao.observeDeliveredToIds(me).map { it.toSet() }.distinctUntilChanged()
 
