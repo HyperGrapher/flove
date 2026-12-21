@@ -19,10 +19,10 @@ update public.profiles set is_tester = true where id = :'e';
 
 -- Recurrence ----------------------------------------------------------------------------------------------------------
 select tests.authenticate_as(:'a');
-select public.create_event('Weekly walk', null, '2027-01-04 18:00:00+01', null, false, 'plan', false, 'weekly', 'both', '{}') as weekly \gset
-select public.create_event('Rent', null, '2027-01-31 09:00:00+01', null, false, 'other', false, 'monthly', 'both', '{}') as rent \gset
-select public.create_event('Leap day', null, '2028-02-29 10:00:00+01', null, false, 'other', false, 'yearly', 'both', '{}') as leap \gset
-select public.create_event('Standing dinner', null, '2027-03-21 20:00:00+01', null, false, 'plan', false, 'weekly', 'both', '{}') as dst \gset
+select public.create_event('Weekly walk', null, '2027-01-04 18:00:00+01', null, false, 'plan', false, 'weekly', 'me', '{}') as weekly \gset
+select public.create_event('Rent', null, '2027-01-31 09:00:00+01', null, false, 'other', false, 'monthly', 'me', '{}') as rent \gset
+select public.create_event('Leap day', null, '2028-02-29 10:00:00+01', null, false, 'other', false, 'yearly', 'me', '{}') as leap \gset
+select public.create_event('Standing dinner', null, '2027-03-21 20:00:00+01', null, false, 'plan', false, 'weekly', 'me', '{}') as dst \gset
 
 select is((select array_agg(occurrence order by occurrence) from public.events_between('2027-01-01', '2027-01-31') where event_id = :'weekly'),
   array['2027-01-04', '2027-01-11', '2027-01-18', '2027-01-25']::date[], 'a weekly event falls on its weekday in every week');
@@ -41,7 +41,7 @@ select is((select count(*)::int from public.events_between('2027-01-01', '2027-0
   0, 'an occurrence only appears on its own day');
 
 select tests.authenticate_as(:'c');
-select public.create_event('Istanbul walk', null, '2027-03-21 20:00:00+03', null, false, 'plan', false, 'weekly', 'both', '{}') as ist \gset
+select public.create_event('Istanbul walk', null, '2027-03-21 20:00:00+03', null, false, 'plan', false, 'weekly', 'me', '{}') as ist \gset
 select is((select to_char(starts_at at time zone 'UTC', 'HH24:MI') from public.events_between('2027-03-20', '2027-04-04')
            where event_id = :'ist' and occurrence = '2027-03-28'), '17:00', 'Istanbul has no daylight saving change: 20:00 local is 17:00 UTC all spring');
 select is((select count(*)::int from public.events_between('2027-03-01', '2027-03-31')), 2, 'the other couple''s weekly event has two days in March');
@@ -60,15 +60,15 @@ select throws_ok($$select public.create_event(repeat('t', 81), null, '2030-01-01
 select throws_ok($$select public.create_event('Dinner', repeat('n', 1001), '2030-01-01 10:00+00', null)$$, 'P0001', 'FLOVE:INVALID:notes', 'notes over 1000 characters are refused');
 select throws_ok($$select public.create_event('Dinner', null, '2030-01-01 10:00+00', '2030-01-01 09:00+00')$$, 'P0001', 'FLOVE:INVALID:ends_at', 'an event cannot end before it starts');
 select throws_ok($$select public.create_event('Dinner', null, '2030-01-01 10:00+00', null, false, 'party')$$, 'P0001', 'FLOVE:INVALID:kind', 'an unknown kind is refused');
-select throws_ok($$select public.create_event('Dinner', null, '2030-01-01 10:00+00', null, false, 'date', false, 'daily')$$, 'P0001', 'FLOVE:INVALID:recurrence', 'daily recurrence is not offered');
+select throws_ok($$select public.create_event('Dinner', null, '2030-01-01 10:00+00', null, false, 'date', true, 'daily')$$, 'P0001', 'FLOVE:INVALID:recurrence', 'daily recurrence is not offered');
 select throws_ok($$select public.create_event('Dinner', null, '2030-01-01 10:00+00', null, false, 'date', false, 'none', 'nobody')$$, 'P0001', 'FLOVE:INVALID:who', 'an unknown attendee is refused');
-select throws_ok($$select public.create_event('Dinner', null, '2030-01-01 10:00+00', null, false, 'date', false, 'none', 'both', '{5}')$$, 'P0001', 'FLOVE:INVALID:reminders', 'a reminder that is not offered is refused');
+select throws_ok($$select public.create_event('Dinner', null, '2030-01-01 10:00+00', null, false, 'date', true, 'none', 'both', '{5}')$$, 'P0001', 'FLOVE:INVALID:reminders', 'a reminder that is not offered is refused');
 select throws_ok($$select public.create_event('Dinner', null, null, null)$$, 'P0001', 'FLOVE:INVALID:starts_at', 'an event needs a start');
 
 -- Creating, editing and deleting ----------------------------------------------------------------------------------------
 select public.create_event('Dinner', 'Karaköy, the new place', '2030-05-10 19:00:00+02', null, false, 'date', true, 'none', 'both', '{10}') as dinner \gset
 select public.create_event('Ada alone', null, '2030-05-11 10:00:00+02', null, false, 'plan', false, 'none', 'me', '{}') as alone \gset
-select public.create_event('Not together', null, '2030-05-09 19:00:00+02', null, false, 'plan', false, 'none', 'both', '{}') as plain \gset
+select public.create_event('Not together', null, '2030-05-09 19:00:00+02', null, false, 'plan', false, 'none', 'partner', '{}') as plain \gset
 
 select is((select title from public.events where id = :'dinner'), 'Dinner', 'the creator saves the event');
 select is((select count(*)::int from public.events_between('2030-05-10', '2030-05-10') where event_id = :'dinner'), 1, 'the event is in the calendar on its day');
@@ -146,37 +146,37 @@ select is((select count(*)::int from public.events where id = :'alone'), 0, 'the
 -- Reminders -------------------------------------------------------------------------------------------------------------
 select public.create_event('Reminder test', null, '2031-06-01 18:00:00+00', null, false, 'date', true, 'none', 'both', '{10}') as rem \gset
 select public.create_event('Me reminder', null, '2031-06-02 18:00:00+00', null, false, 'plan', false, 'none', 'me', '{0}') as memrem \gset
-select public.create_event('Pref test', null, '2031-06-03 18:00:00+00', null, false, 'plan', false, 'none', 'both', '{0}') as prefrem \gset
+select public.create_event('Pref test', null, '2031-06-03 18:00:00+00', null, false, 'plan', true, 'none', 'both', '{0}') as prefrem \gset
 select tests.clear_auth();
 
 select private.send_event_reminders('2031-06-01 17:40:00+00');
-select is((select count(*)::int from public.notification_outbox where open_link = 'flove://open/event/' || :'rem' and kind = 'event_reminder'), 0,
+select is((select count(*)::int from public.notification_outbox where open_link like 'flove://open/event/' || :'rem' || '/%' and kind = 'event_reminder'), 0,
   'a reminder is not due twenty minutes ahead');
 select private.send_event_reminders('2031-06-01 17:52:00+00');
-select is((select count(*)::int from public.notification_outbox where open_link = 'flove://open/event/' || :'rem' and kind = 'event_reminder'), 2,
+select is((select count(*)::int from public.notification_outbox where open_link like 'flove://open/event/' || :'rem' || '/%' and kind = 'event_reminder'), 2,
   'a reminder ten minutes ahead reaches both attendees');
 select private.send_event_reminders('2031-06-01 17:58:00+00');
 select private.send_event_reminders('2031-06-01 18:03:00+00');
-select is((select count(*)::int from public.notification_outbox where open_link = 'flove://open/event/' || :'rem' and kind = 'event_reminder'), 2,
+select is((select count(*)::int from public.notification_outbox where open_link like 'flove://open/event/' || :'rem' || '/%' and kind = 'event_reminder'), 2,
   'and each reminder is sent once, however often the job runs');
 select is((select count(*)::int from public.event_reminders_sent where event_id = :'rem'), 1, 'the sent reminder is recorded once');
 select private.send_event_reminders('2031-06-01 18:20:00+00');
-select is((select count(*)::int from public.notification_outbox where open_link = 'flove://open/event/' || :'rem' and kind = 'event_reminder'), 2,
+select is((select count(*)::int from public.notification_outbox where open_link like 'flove://open/event/' || :'rem' || '/%' and kind = 'event_reminder'), 2,
   'a reminder is not sent after the event has started');
 
 select private.send_event_reminders('2031-06-02 18:01:00+00');
-select is((select count(*)::int from public.notification_outbox where open_link = 'flove://open/event/' || :'memrem' and kind = 'event_reminder'), 1,
+select is((select count(*)::int from public.notification_outbox where open_link like 'flove://open/event/' || :'memrem' || '/%' and kind = 'event_reminder'), 1,
   'a "me" reminder reaches its creator only');
-select is((select user_id from public.notification_outbox where open_link = 'flove://open/event/' || :'memrem' and kind = 'event_reminder'), :'a'::uuid,
+select is((select user_id from public.notification_outbox where open_link like 'flove://open/event/' || :'memrem' || '/%' and kind = 'event_reminder'), :'a'::uuid,
   'and the creator is Ada');
 
 insert into public.notification_prefs (user_id, types) values (:'b', '{"event_reminder": false}')
   on conflict (user_id) do update set types = excluded.types;
 
 select private.send_event_reminders('2031-06-03 18:00:00+00');
-select is((select status from public.notification_outbox where user_id = :'b' and open_link = 'flove://open/event/' || :'prefrem' and kind = 'event_reminder'), 'skipped',
+select is((select status from public.notification_outbox where user_id = :'b' and open_link like 'flove://open/event/' || :'prefrem' || '/%' and kind = 'event_reminder'), 'skipped',
   'a reminder switched off for the partner is skipped');
-select is((select status from public.notification_outbox where user_id = :'a' and open_link = 'flove://open/event/' || :'prefrem' and kind = 'event_reminder'), 'pending',
+select is((select status from public.notification_outbox where user_id = :'a' and open_link like 'flove://open/event/' || :'prefrem' || '/%' and kind = 'event_reminder'), 'pending',
   'and still sent to the other attendee');
 select is((select count(*)::int from cron.job where jobname = 'event-reminders'), 1, 'the reminder job is scheduled every five minutes');
 
