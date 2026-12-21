@@ -5,7 +5,7 @@
 -- once), edits after sealing, photos (premium only, folder and object checks), letter threads, the events and pushes,
 -- other couples, and the Test partner's send_letter action.
 begin;
-select plan(83);
+select plan(84);
 
 select tests.create_user('let-a@example.test', 'Ada') as a \gset
 select tests.create_user('let-b@example.test', 'Ben') as b \gset
@@ -117,11 +117,17 @@ select tests.clear_auth();
 select is((select open_link from public.notification_outbox where kind = 'thread_message' and user_id = :'a' limit 1),
   'flove://open/letter/' || :'l1', 'a letter thread message opens the letter');
 
--- Anytime letters are delivered at once and do not count as waiting -----------------------------------------------
+-- Anytime letters are delivered at once and count until the partner opens them -----------------------------------------------
 select tests.authenticate_as(:'a');
 select public.create_letter_draft('anytime', 'Whenever you like', 'Just a small note.') as l5 \gset
 select is(public.seal_letter(:'l5') ->> 'status', 'delivered', 'an anytime letter is delivered when sealed');
-select is(public.seal_letter(:'l4') ->> 'status', 'sealed', 'the fourth letter fits once the first one is delivered');
+-- D-157: a delivered letter the partner has not opened still counts, so the fourth one is refused until it is opened
+select throws_ok(format('select public.seal_letter(%L::uuid)', :'l4'),
+  'P0001', 'FLOVE:LIMIT_REACHED:sealed_letters', 'an unopened anytime letter holds one of the three free slots');
+select tests.clear_auth();
+update public.letters set status = 'opened', opened_at = now() where id = :'l5';
+select tests.authenticate_as(:'a');
+select is(public.seal_letter(:'l4') ->> 'status', 'sealed', 'the fourth letter fits once the partner opened one');
 
 -- Premium for this couple from here on (no limits, photos allowed) ----------------------------------------------
 select tests.clear_auth();
