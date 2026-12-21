@@ -56,6 +56,8 @@ import com.hypergrapher.flove.core.model.calendar.CalendarEvent
 import com.hypergrapher.flove.core.model.calendar.EventAnswer
 import com.hypergrapher.flove.core.model.calendar.EventKind
 import com.hypergrapher.flove.core.model.calendar.EventSnapshot
+import com.hypergrapher.flove.core.model.calendar.OccurrenceTimes
+import com.hypergrapher.flove.core.model.calendar.Recurrence
 import com.hypergrapher.flove.core.model.calendar.attendanceFor
 import com.hypergrapher.flove.core.designsystem.R as DesignR
 
@@ -76,12 +78,13 @@ data class EventActions(
 @Composable
 fun EventRoute(
     eventId: String,
+    occurrence: String?,
     onBack: () -> Unit,
     onEdit: (String) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: EventViewModel =
-        hiltViewModel<EventViewModel, EventViewModel.Factory>(key = eventId) { factory ->
-            factory.create(eventId)
+        hiltViewModel<EventViewModel, EventViewModel.Factory>(key = "$eventId/$occurrence") { factory ->
+            factory.create(eventId, occurrence)
         },
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -146,7 +149,7 @@ fun EventContent(
         event != null && event.event.createdBy != null && event.event.createdBy == state.myId && !event.event.auto
     Column(modifier.fillMaxSize().background(colors.bg)) {
         FloveTopBar(
-            title = event?.let { eventTitle(it.event) } ?: stringResource(R.string.calendar_event_title),
+            title = event?.let { eventTitle(it.event, state.names) } ?: stringResource(R.string.calendar_event_title),
             onBack = actions.onBack,
         ) {
             if (canEdit) {
@@ -240,6 +243,17 @@ private fun DetailList(
             }
         }
         item(key = "answers") { Answers(event.event, state, actions) }
+        state.actionFailed?.let { error ->
+            item(key = "failed") {
+                Text(
+                    text = stringResource(errorMessage(error)),
+                    style = FloveTheme.type.small,
+                    color = colors.error,
+                    modifier = Modifier.fillMaxWidth(),
+                    textAlign = TextAlign.Center,
+                )
+            }
+        }
         if (event.event.auto) {
             item(key = "hide") { HideAction(event.event, actions) }
         } else if (canEdit) {
@@ -273,7 +287,7 @@ private fun Hero(
             IconTile(icon = kindIcon(event.kind), tint = kindColor(event.kind), large = true)
             Column(Modifier.weight(1f)) {
                 Text(
-                    text = eventTitle(event),
+                    text = eventTitle(event, state.names),
                     style = FloveTheme.type.title,
                     color = colors.text,
                     maxLines = 2,
@@ -284,6 +298,9 @@ private fun Hero(
                     style = FloveTheme.type.small,
                     color = colors.text2,
                 )
+                repeatLine(snapshot, state, clock)?.let {
+                    Text(text = it, style = FloveTheme.type.small, color = colors.text2)
+                }
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(spacing.s2)) {
@@ -299,20 +316,40 @@ private fun Hero(
     }
 }
 
-/** When it is: the date, the start and the end (or "All day"), in the couple's time zone. */
+/** "Every week · since 3 Oct" for a repeating event, so the first date stays visible (H1). */
+@Composable
+private fun repeatLine(
+    snapshot: EventSnapshot,
+    state: EventUiState,
+    clock: ClockStyle,
+): String? {
+    val recurrence = snapshot.event.recurrence
+    val text =
+        when (recurrence) {
+            Recurrence.None -> return null
+            Recurrence.Weekly -> R.string.calendar_since_weekly
+            Recurrence.Monthly -> R.string.calendar_since_monthly
+            Recurrence.Yearly -> R.string.calendar_since_yearly
+        }
+    val since = snapshot.startsAt.atZone(state.zone).toLocalDate()
+    return stringResource(text, sinceDate(since, recurrence == Recurrence.Yearly, clock.locale))
+}
+
+/** When the occurrence shown is: the date, the start and the end (or "All day"), in the couple's time zone. */
 @Composable
 private fun whenLine(
     snapshot: EventSnapshot,
     state: EventUiState,
     clock: ClockStyle,
 ): String {
-    val date = shortDate(snapshot.startsAt, state.zone, clock.locale)
-    val end = snapshot.endsAt
+    val times = state.times ?: OccurrenceTimes(snapshot.startsAt, snapshot.endsAt)
+    val date = shortDate(times.startsAt, state.zone, clock.locale)
+    val end = times.endsAt
     val time =
         when {
             snapshot.event.allDay -> stringResource(R.string.calendar_all_day)
-            end != null -> "${clockTime(snapshot.startsAt, state.zone, clock)} – ${clockTime(end, state.zone, clock)}"
-            else -> clockTime(snapshot.startsAt, state.zone, clock)
+            end != null -> "${clockTime(times.startsAt, state.zone, clock)} – ${clockTime(end, state.zone, clock)}"
+            else -> clockTime(times.startsAt, state.zone, clock)
         }
     return "$date · $time"
 }
@@ -340,7 +377,7 @@ private fun Facts(
         }
         if (attendance != null) {
             ListRow(
-                title = attendanceLabel(attendance, state.partnerName),
+                title = attendanceLabel(attendance, event.together, state.partnerName),
                 subtitle = stringResource(R.string.calendar_event_who),
                 icon = FloveIcons.Heart,
                 divider = false,
@@ -482,6 +519,12 @@ private fun ConfirmSheet(
         )
     }
 }
+
+private fun errorMessage(error: FloveError): Int =
+    when (error) {
+        FloveError.Network -> DesignR.string.error_network
+        else -> DesignR.string.error_generic
+    }
 
 fun kindIcon(kind: EventKind): ImageVector =
     when (kind) {

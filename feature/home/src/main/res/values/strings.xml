@@ -83,6 +83,7 @@
   </plurals>
   <string name="home_streak_start">Start your streak</string>
     <string name="home_next_together">Next together</string>
+    <string name="home_countdown_tomorrow">Tomorrow</string>
     <string name="home_countdown_today">Today!</string>
     <string name="home_countdown_days">%1$d d</string>
     <string name="home_countdown_hours">%1$d h</string>

@@ -20,9 +20,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -36,6 +38,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -53,16 +59,19 @@ import com.hypergrapher.flove.core.designsystem.FloveIconButton
 import com.hypergrapher.flove.core.designsystem.FloveIcons
 import com.hypergrapher.flove.core.designsystem.FloveTheme
 import com.hypergrapher.flove.core.designsystem.FloveTopBar
+import com.hypergrapher.flove.core.designsystem.GradientText
 import com.hypergrapher.flove.core.designsystem.IconTile
 import com.hypergrapher.flove.core.designsystem.SectionHeader
 import com.hypergrapher.flove.core.model.ActivityType
 import com.hypergrapher.flove.core.model.calendar.Attendance
+import com.hypergrapher.flove.core.model.calendar.CalendarEvent
 import com.hypergrapher.flove.core.model.calendar.EventKind
 import com.hypergrapher.flove.core.model.calendar.EventOccurrence
 import com.hypergrapher.flove.core.model.calendar.NextTogether
 import com.hypergrapher.flove.core.model.calendar.TogetherCountdown
 import com.hypergrapher.flove.core.model.calendar.monthGrid
 import com.hypergrapher.flove.core.model.calendar.weekStartFor
+import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate
 import java.time.YearMonth
@@ -71,7 +80,8 @@ import java.time.YearMonth
 data class CalendarActions(
     val onBack: () -> Unit,
     val onAdd: () -> Unit,
-    val onOpenEvent: (String) -> Unit,
+    /** An event and the day of the occurrence meant (H1). */
+    val onOpenEvent: (String, LocalDate) -> Unit,
     val onPreviousMonth: () -> Unit,
     val onNextMonth: () -> Unit,
     val onSelect: (LocalDate) -> Unit,
@@ -87,7 +97,7 @@ data class CalendarActions(
 fun CalendarRoute(
     onBack: () -> Unit,
     onAdd: () -> Unit,
-    onOpenEvent: (String) -> Unit,
+    onOpenEvent: (String, LocalDate) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: CalendarViewModel = hiltViewModel(),
 ) {
@@ -149,46 +159,25 @@ fun CalendarContent(
         LazyColumn(
             modifier = Modifier.weight(1f),
             contentPadding = PaddingValues(horizontal = spacing.screen, vertical = spacing.s3),
-            verticalArrangement = Arrangement.spacedBy(spacing.s4),
+            verticalArrangement = Arrangement.spacedBy(spacing.s3),
         ) {
             state.next?.let { next ->
                 item(
                     key = "together",
-                ) { TogetherCard(next, state, clock, onClick = { actions.onOpenEvent(next.eventId) }) }
+                ) {
+                    val day = next.startsAt.atZone(state.zone).toLocalDate()
+                    TogetherCard(next, state, clock, onClick = { actions.onOpenEvent(next.eventId, day) })
+                }
             }
             if (state.loaded && state.birthdayMissing) {
-                item(key = "birthday") { BirthdayPrompt(onClick = { pickingBirthday = true }) }
+                item(key = "birthday") {
+                    BirthdayPrompt(failed = state.birthdayFailed, onClick = { pickingBirthday = true })
+                }
             }
             item(key = "month") { MonthCard(state, clock, actions) }
             item(key = "day-heading") { SectionHeader(title = dayHeading(state.selected, clock.locale)) }
-            when {
-                state.failed -> {
-                    item(key = "failed") { LoadFailed(onRetry = actions.onRetry) }
-                }
-
-                !state.loaded -> {
-                    Unit
-                }
-
-                else -> {
-                    val events = state.days[state.selected].orEmpty()
-                    if (events.isEmpty()) {
-                        item(key = "nothing") {
-                            Text(
-                                text = stringResource(R.string.calendar_nothing_on_day),
-                                style = FloveTheme.type.body,
-                                color = colors.text2,
-                                modifier = Modifier.fillMaxWidth().padding(vertical = spacing.s4),
-                                textAlign = TextAlign.Center,
-                            )
-                        }
-                    } else {
-                        items(events, key = { "${it.event.id}-${it.startsAt}" }) { occurrence ->
-                            EventRow(occurrence, state, clock, onClick = { actions.onOpenEvent(occurrence.event.id) })
-                        }
-                    }
-                }
-            }
+            dayEvents(state, clock, actions)
+            comingUpEvents(state, clock, actions)
             item(key = "zone") {
                 Text(
                     text = stringResource(R.string.calendar_timezone_note, state.zone.id),
@@ -214,7 +203,60 @@ fun CalendarContent(
     }
 }
 
+/** The selected day's events, or why there are none to show. */
+private fun LazyListScope.dayEvents(
+    state: CalendarUiState,
+    clock: ClockStyle,
+    actions: CalendarActions,
+) {
+    when {
+        state.failed -> {
+            item(key = "failed") { LoadFailed(onRetry = actions.onRetry) }
+        }
+
+        !state.loaded -> {
+            Unit
+        }
+
+        else -> {
+            val events = state.days[state.selected].orEmpty()
+            if (events.isEmpty()) {
+                item(key = "nothing") {
+                    Text(
+                        text = stringResource(R.string.calendar_nothing_on_day),
+                        style = FloveTheme.type.body,
+                        color = FloveTheme.colors.text2,
+                        modifier = Modifier.fillMaxWidth().padding(vertical = FloveTheme.spacing.s4),
+                        textAlign = TextAlign.Center,
+                    )
+                }
+            } else {
+                items(events, key = { "${it.event.id}-${it.startsAt}" }) { occurrence ->
+                    EventRow(occurrence, state, clock, onClick = actions.open(occurrence))
+                }
+            }
+        }
+    }
+}
+
+/** The next few events after today, under today's. */
+private fun LazyListScope.comingUpEvents(
+    state: CalendarUiState,
+    clock: ClockStyle,
+    actions: CalendarActions,
+) {
+    if (state.comingUp.isNotEmpty()) {
+        item(key = "coming-heading") { SectionHeader(title = stringResource(R.string.calendar_coming_up)) }
+        items(state.comingUp, key = { "coming-${it.event.id}-${it.startsAt}" }) { occurrence ->
+            EventRow(occurrence, state, clock, onClick = actions.open(occurrence), showDate = true)
+        }
+    }
+}
+
 private const val BIRTHDAY_GUESS_YEARS = 25L
+
+private fun CalendarActions.open(occurrence: EventOccurrence): () -> Unit =
+    { onOpenEvent(occurrence.event.id, occurrence.day) }
 
 /** The "Next time together" card: the countdown in big figures, the title and when. */
 @Composable
@@ -227,10 +269,7 @@ private fun TogetherCard(
     val spacing = FloveTheme.spacing
     val colors = FloveTheme.colors
     FloveCard(modifier = Modifier.fillMaxWidth(), variant = FloveCardVariant.Indigo, onClick = onClick) {
-        Row(
-            Modifier.fillMaxWidth().padding(spacing.s4),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(
                     text = stringResource(R.string.calendar_next_together),
@@ -258,17 +297,22 @@ private fun TogetherCard(
 /** The big figure of the countdown: "19" with "days" under it, or "Today!". */
 @Composable
 private fun CountdownFigure(countdown: TogetherCountdown?) {
-    val colors = FloveTheme.colors
     when (countdown) {
         null -> {
             Unit
         }
 
         TogetherCountdown.Today -> {
-            Text(
+            GradientText(
                 text = stringResource(R.string.calendar_countdown_today),
                 style = FloveTheme.type.numberSmall,
-                color = colors.text,
+            )
+        }
+
+        TogetherCountdown.Tomorrow -> {
+            GradientText(
+                text = stringResource(R.string.calendar_countdown_tomorrow),
+                style = FloveTheme.type.numberSmall,
             )
         }
 
@@ -301,7 +345,7 @@ private fun Figure(
     unit: String,
 ) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(text = number.toString(), style = FloveTheme.type.number, color = FloveTheme.colors.text)
+        GradientText(text = number.toString(), style = FloveTheme.type.number)
         Text(text = unit, style = FloveTheme.type.caption, color = FloveTheme.colors.text2)
     }
 }
@@ -319,12 +363,15 @@ private fun captionFor(
 }
 
 @Composable
-private fun BirthdayPrompt(onClick: () -> Unit) {
+private fun BirthdayPrompt(
+    failed: Boolean,
+    onClick: () -> Unit,
+) {
     val spacing = FloveTheme.spacing
     val colors = FloveTheme.colors
     FloveCard(modifier = Modifier.fillMaxWidth(), variant = FloveCardVariant.Warm, onClick = onClick) {
         Row(
-            Modifier.fillMaxWidth().padding(spacing.s4),
+            Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(spacing.s3),
         ) {
@@ -340,6 +387,13 @@ private fun BirthdayPrompt(onClick: () -> Unit) {
                     style = FloveTheme.type.small,
                     color = colors.text2,
                 )
+                if (failed) {
+                    Text(
+                        text = stringResource(R.string.calendar_birthday_failed),
+                        style = FloveTheme.type.small,
+                        color = colors.error,
+                    )
+                }
             }
             Text(
                 text = stringResource(R.string.calendar_birthday_prompt_action),
@@ -360,9 +414,10 @@ private fun MonthCard(
     val spacing = FloveTheme.spacing
     val colors = FloveTheme.colors
     val weekStart = remember(clock.locale) { weekStartFor(clock.locale) }
-    val weeks = remember(state.month, weekStart) { monthGrid(state.month, weekStart) }
+    val weeks = remember(state.month, weekStart) { gridDays(state.month, weekStart) }
     FloveCard(modifier = Modifier.fillMaxWidth()) {
-        Column(Modifier.fillMaxWidth().padding(spacing.s3)) {
+        // The card pads its content already; more would push the day list off a small screen (L9).
+        Column(Modifier.fillMaxWidth()) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 FloveIconButton(
                     icon = FloveIcons.ChevronLeft,
@@ -395,45 +450,64 @@ private fun MonthCard(
             }
             weeks.forEach { week ->
                 Row(Modifier.fillMaxWidth()) {
-                    week.forEach { day -> DayCell(day, state, actions) }
+                    week.forEach { day -> DayCell(day, state, clock, actions) }
                 }
             }
         }
     }
 }
 
-/** One day of the grid: the number (selected in rose, today outlined) and a dot for each kind of event that day. */
+/** The month's weeks with the days of the neighbouring months filled in (shown greyed, as the mockup does). */
+private fun gridDays(
+    month: YearMonth,
+    weekStart: DayOfWeek,
+): List<List<LocalDate>> {
+    val weeks = monthGrid(month, weekStart)
+    val first = weeks.first()
+    val start = month.atDay(1).minusDays(first.indexOfFirst { it != null }.toLong())
+    return List(weeks.size) { week -> List(first.size) { start.plusDays((week * first.size + it).toLong()) } }
+}
+
+/**
+ * One day of the grid: the number (selected in rose, today outlined) and inside the circle a dot for each colour of
+ * event that day (L15). It is read out with its date and the number of events (L12).
+ */
 @Composable
 private fun RowScope.DayCell(
-    day: LocalDate?,
+    day: LocalDate,
     state: CalendarUiState,
+    clock: ClockStyle,
     actions: CalendarActions,
 ) {
     val colors = FloveTheme.colors
     val sizes = FloveTheme.sizes
     val spacing = FloveTheme.spacing
-    val selected = day != null && day == state.selected
-    val today = day != null && day == state.today
-    val inMonth = day != null && YearMonth.from(day) == state.month
-    val kinds =
-        day
-            ?.let { state.days[it] }
-            .orEmpty()
-            .map { it.event.kind }
-            .distinct()
-            .take(MAX_DOTS)
-    Column(
+    val selected = day == state.selected
+    val today = day == state.today
+    val inMonth = YearMonth.from(day) == state.month
+    val events = state.days[day].orEmpty()
+    val dots = events.map { kindColor(it.event.kind) }.distinct().take(MAX_DOTS)
+    val spoken = spokenDay(day, clock.locale)
+    val description =
+        if (events.isEmpty()) {
+            spoken
+        } else {
+            pluralStringResource(R.plurals.calendar_day_events, events.size, spoken, events.size)
+        }
+    Box(
         modifier =
-            Modifier.weight(1f).then(
-                if (day !=
-                    null
-                ) {
-                    Modifier.clickable { actions.onSelect(day) }
-                } else {
-                    Modifier
+            Modifier
+                .weight(1f)
+                .clickable { actions.onSelect(day) }
+                .clearAndSetSemantics {
+                    contentDescription = description
+                    this.selected = selected
+                    onClick {
+                        actions.onSelect(day)
+                        true
+                    }
                 },
-            ),
-        horizontalAlignment = Alignment.CenterHorizontally,
+        contentAlignment = Alignment.Center,
     ) {
         Box(
             modifier =
@@ -444,41 +518,46 @@ private fun RowScope.DayCell(
                     .then(if (today && !selected) Modifier.border(1.dp, colors.violet, CircleShape) else Modifier),
             contentAlignment = Alignment.Center,
         ) {
-            if (day != null) {
-                Text(
-                    text = day.dayOfMonth.toString(),
-                    style = FloveTheme.type.small,
-                    color =
-                        when {
-                            selected -> colors.onAccent
-                            inMonth -> colors.text
-                            else -> colors.text3
-                        },
-                )
+            Text(
+                text = day.dayOfMonth.toString(),
+                style = FloveTheme.type.small,
+                color =
+                    when {
+                        selected -> colors.onAccent
+                        inMonth -> colors.text
+                        else -> colors.text3
+                    },
+            )
+            Row(
+                modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = spacing.s1),
+                horizontalArrangement = Arrangement.spacedBy(spacing.s1),
+            ) {
+                dots.forEach { colour ->
+                    Box(
+                        Modifier
+                            .size(sizes.calendarDot)
+                            .clip(CircleShape)
+                            .background(if (selected) colors.onAccent else colour),
+                    )
+                }
             }
         }
-        Row(
-            modifier = Modifier.height(sizes.calendarDot),
-            horizontalArrangement = Arrangement.spacedBy(spacing.s1),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            kinds.forEach { kind ->
-                Box(Modifier.size(sizes.calendarDot).clip(CircleShape).background(kindColor(kind)))
-            }
-        }
-        Spacer(Modifier.height(spacing.s1))
     }
 }
 
 private const val MAX_DOTS = 3
 
-/** One event of the selected day: its time, a bar in its kind's colour, the title and kind, and who is in it. */
+/**
+ * One event: its time (or, in "Coming up", its date), a bar in its kind's colour, the title and a caption, and who is
+ * in it (a cake for a birthday).
+ */
 @Composable
 private fun EventRow(
     occurrence: EventOccurrence,
     state: CalendarUiState,
     clock: ClockStyle,
     onClick: () -> Unit,
+    showDate: Boolean = false,
 ) {
     val spacing = FloveTheme.spacing
     val colors = FloveTheme.colors
@@ -503,7 +582,7 @@ private fun EventRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
-            text = time,
+            text = if (showDate) columnDate(occurrence.day, clock.locale) else time,
             style = FloveTheme.type.small,
             color = colors.text2,
             maxLines = 1,
@@ -520,16 +599,59 @@ private fun EventRow(
         Spacer(Modifier.width(spacing.s3))
         Column(Modifier.weight(1f).padding(vertical = spacing.s2)) {
             Text(
-                text = eventTitle(event),
+                text = eventTitle(event, state.names),
                 style = FloveTheme.type.heading,
                 color = colors.text,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            Text(text = kindLabel(event.kind), style = FloveTheme.type.small, color = colors.text2)
+            Text(
+                text = rowCaption(event, state, time.takeIf { showDate }),
+                style = FloveTheme.type.small,
+                color = colors.text2,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
         }
-        AttendeeAvatars(attendance, state)
+        if (event.kind == EventKind.Birthday) {
+            Icon(imageVector = FloveIcons.Cake, contentDescription = null, tint = colors.amber)
+        } else {
+            AttendeeAvatars(attendance, state)
+        }
     }
+}
+
+/**
+ * The line under a title (mockup `15-calendar.html`): "Date night · Reminder: 2 hours before", "Added automatically ·
+ * Every year" for a birthday or the anniversary, "Added by Deniz" for the partner's event; [time] leads it in "Coming
+ * up", where the column shows the date.
+ */
+@Composable
+private fun rowCaption(
+    event: CalendarEvent,
+    state: CalendarUiState,
+    time: String?,
+): String {
+    val parts = mutableListOf<String>()
+    time?.let { parts += it }
+    when {
+        event.auto -> {
+            parts += stringResource(R.string.calendar_row_automatic)
+            parts += stringResource(R.string.calendar_row_every_year)
+        }
+
+        event.createdBy != null && event.createdBy != state.myId -> {
+            parts += stringResource(R.string.calendar_row_added_by, state.partnerName)
+        }
+
+        else -> {
+            parts += kindLabel(event.kind)
+            event.reminders.minOrNull()?.let {
+                parts += stringResource(R.string.calendar_row_reminder, reminderLabel(it))
+            }
+        }
+    }
+    return parts.joinToString(" · ")
 }
 
 /** The people in an event as avatars: both of us as a pair, otherwise the one who is in it. */

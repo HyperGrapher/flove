@@ -42,7 +42,7 @@
     <string name="calendar_kind_other">Sonstiges</string>
 
     <string name="calendar_together_label">Wir sind zusammen</string>
-    <string name="calendar_together_hint">Erscheint auf dem Start als nächstes Wiedersehen.</string>
+    <string name="calendar_together_hint">Für euch beide. Erscheint auf dem Start als nächstes Wiedersehen.</string>
     <string name="calendar_who_me">Nur ich</string>
     <string name="calendar_who_partner">Nur %1$s</string>
     <string name="calendar_who_both">Wir beide</string>
@@ -108,4 +108,26 @@
     <string name="calendar_set">Übernehmen</string>
     <string name="calendar_cancel">Abbrechen</string>
     <string name="calendar_birthday_picker_title">Dein Geburtstag</string>
+
+    <string name="calendar_countdown_tomorrow">Morgen</string>
+    <string name="calendar_coming_up">Demnächst</string>
+    <string name="calendar_birthday_failed">Das wurde nicht gespeichert. Versuch es noch einmal.</string>
+    <plurals name="calendar_day_events">
+        <item quantity="one">%1$s, %2$d Termin</item>
+        <item quantity="other">%1$s, %2$d Termine</item>
+    </plurals>
+    <string name="calendar_row_automatic">Automatisch eingetragen</string>
+    <string name="calendar_row_every_year">Jedes Jahr</string>
+    <string name="calendar_row_added_by">Von %1$s eingetragen</string>
+    <string name="calendar_row_reminder">Erinnerung: %1$s</string>
+    <string name="calendar_reminder_on_day">Am Tag (9:00)</string>
+    <string name="calendar_reminder_day_before">Am Vortag (9:00)</string>
+    <string name="calendar_who_together">Zusammen</string>
+    <string name="calendar_since_weekly">Jede Woche · seit %1$s</string>
+    <string name="calendar_since_monthly">Jeden Monat · seit %1$s</string>
+    <string name="calendar_since_yearly">Jedes Jahr · seit %1$s</string>
+    <string name="calendar_date_repeats">Ändert alle Wiederholungen</string>
+    <string name="calendar_discard_title">Diesen Termin verwerfen?</string>
+    <string name="calendar_discard">Verwerfen</string>
+    <string name="calendar_keep_editing">Weiter bearbeiten</string>
 </resources>

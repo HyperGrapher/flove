@@ -1,12 +1,15 @@
 package com.hypergrapher.flove.feature.calendar
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -26,7 +29,9 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.hypergrapher.flove.core.common.FloveError
 import com.hypergrapher.flove.core.designsystem.EmptyState
+import com.hypergrapher.flove.core.designsystem.FloveBottomSheet
 import com.hypergrapher.flove.core.designsystem.FloveButton
+import com.hypergrapher.flove.core.designsystem.FloveButtonVariant
 import com.hypergrapher.flove.core.designsystem.FloveChip
 import com.hypergrapher.flove.core.designsystem.FloveDatePickerDialog
 import com.hypergrapher.flove.core.designsystem.FloveSwitch
@@ -39,7 +44,6 @@ import com.hypergrapher.flove.core.designsystem.ListGroup
 import com.hypergrapher.flove.core.designsystem.ListRow
 import com.hypergrapher.flove.core.designsystem.OptionRow
 import com.hypergrapher.flove.core.designsystem.SectionHeader
-import com.hypergrapher.flove.core.designsystem.SegmentedControl
 import com.hypergrapher.flove.core.model.calendar.Attendees
 import com.hypergrapher.flove.core.model.calendar.DraftProblem
 import com.hypergrapher.flove.core.model.calendar.EVENT_NOTES_MAX
@@ -47,10 +51,11 @@ import com.hypergrapher.flove.core.model.calendar.EVENT_REMINDERS_MAX
 import com.hypergrapher.flove.core.model.calendar.EVENT_TITLE_MAX
 import com.hypergrapher.flove.core.model.calendar.EventKind
 import com.hypergrapher.flove.core.model.calendar.PICKABLE_EVENT_KINDS
-import com.hypergrapher.flove.core.model.calendar.REMINDER_OFFSETS
 import com.hypergrapher.flove.core.model.calendar.Recurrence
+import com.hypergrapher.flove.core.model.calendar.reminderOffsets
 import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneId
 import com.hypergrapher.flove.core.designsystem.R as DesignR
 
 /** What the editor does. Each change goes to the view model at once; [onSave] checks and saves. */
@@ -70,6 +75,8 @@ data class EditorActions(
     val onRecurrence: (Recurrence) -> Unit,
     val onReminder: (Int) -> Unit,
     val onSave: () -> Unit,
+    val onKeepEditing: () -> Unit = {},
+    val onDiscard: () -> Unit = {},
 )
 
 /** Which picker is open. */
@@ -85,22 +92,26 @@ fun EventEditorRoute(
     eventId: String?,
     presetKind: String?,
     presetTogether: Boolean,
+    presetNotes: String?,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: EventEditorViewModel =
         hiltViewModel<EventEditorViewModel, EventEditorViewModel.Factory>(
             key = "editor-$eventId-$presetKind-$presetTogether",
         ) { factory ->
-            factory.create(eventId, presetKind, presetTogether)
+            factory.create(eventId, presetKind, presetTogether, presetNotes)
         },
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val back = { viewModel.onBack(leave = onBack) }
+    // Back with changes asks before it throws them away (M4); while saving it waits.
+    BackHandler(enabled = state.dirty || state.saving, onBack = back)
     EventEditorContent(
         state = state,
         clock = rememberClockStyle(),
         actions =
             EditorActions(
-                onBack = onBack,
+                onBack = back,
                 onTitle = viewModel::setTitle,
                 onNotes = viewModel::setNotes,
                 onAllDay = viewModel::setAllDay,
@@ -115,6 +126,8 @@ fun EventEditorRoute(
                 onRecurrence = viewModel::setRecurrence,
                 onReminder = viewModel::toggleReminder,
                 onSave = { viewModel.save(onDone = onBack) },
+                onKeepEditing = viewModel::keepEditing,
+                onDiscard = onBack,
             ),
         modifier = modifier,
     )
@@ -131,7 +144,7 @@ fun EventEditorContent(
     val spacing = FloveTheme.spacing
     val colors = FloveTheme.colors
     var picker by rememberSaveable { mutableStateOf(Picker.None) }
-    Column(modifier.fillMaxSize().background(colors.bg)) {
+    Column(modifier.fillMaxSize().background(colors.bg).imePadding()) {
         FloveTopBar(
             title = stringResource(if (state.editing) R.string.calendar_editor_edit else R.string.calendar_editor_new),
             onBack = actions.onBack,
@@ -162,6 +175,16 @@ fun EventEditorContent(
                     EditorFields(form, state, clock, actions, problems, onPick = { picker = it })
                     EditorChoices(form, state, actions, problems)
                 }
+                // Above the button, where the navigation bar and the keyboard do not cover it (M5, M9).
+                state.saveFailed?.let { error ->
+                    Text(
+                        text = stringResource(errorMessage(error)),
+                        style = FloveTheme.type.small,
+                        color = colors.error,
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = spacing.screen),
+                        textAlign = TextAlign.Center,
+                    )
+                }
                 FloveButton(
                     text = stringResource(R.string.calendar_save),
                     onClick = actions.onSave,
@@ -173,19 +196,36 @@ fun EventEditorContent(
                             .navigationBarsPadding()
                             .padding(horizontal = spacing.screen, vertical = spacing.s3),
                 )
-                state.saveFailed?.let { error ->
-                    Text(
-                        text = stringResource(errorMessage(error)),
-                        style = FloveTheme.type.small,
-                        color = colors.error,
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = spacing.screen),
-                        textAlign = TextAlign.Center,
-                    )
-                }
                 PickerDialogs(form.startsAt, form.endsAt, state, picker, actions, onClose = { picker = Picker.None })
             }
         }
     }
+    if (state.askDiscard) {
+        FloveBottomSheet(onDismiss = actions.onKeepEditing) { DiscardContent(actions) }
+    }
+}
+
+/** Back with changes: throw the event away or keep editing (M4). */
+@Composable
+internal fun ColumnScope.DiscardContent(actions: EditorActions) {
+    val spacing = FloveTheme.spacing
+    Text(
+        text = stringResource(R.string.calendar_discard_title),
+        style = FloveTheme.type.heading,
+        color = FloveTheme.colors.text,
+    )
+    FloveButton(
+        text = stringResource(R.string.calendar_discard),
+        onClick = actions.onDiscard,
+        variant = FloveButtonVariant.Danger,
+        modifier = Modifier.fillMaxWidth().padding(top = spacing.s5),
+    )
+    FloveButton(
+        text = stringResource(R.string.calendar_keep_editing),
+        onClick = actions.onKeepEditing,
+        variant = FloveButtonVariant.Ghost,
+        modifier = Modifier.fillMaxWidth().padding(top = spacing.s2),
+    )
 }
 
 /** The fields of the editor in the mockup's order: title, notes, when, kind, together, who, repeat and reminders. */
@@ -263,29 +303,40 @@ private fun EditorChoices(
 ) {
     val spacing = FloveTheme.spacing
     val colors = FloveTheme.colors
-    Column(verticalArrangement = Arrangement.spacedBy(spacing.s2)) {
-        SectionHeader(title = stringResource(R.string.calendar_section_who))
-        WhoOption(Attendees.Me, form.who, stringResource(R.string.calendar_who_me), actions.onWho)
-        WhoOption(
-            Attendees.Partner,
-            form.who,
-            stringResource(R.string.calendar_who_partner, state.partnerName),
-            actions.onWho,
-        )
-        WhoOption(Attendees.Both, form.who, stringResource(R.string.calendar_who_both), actions.onWho)
+    // Together is both of us, so there is nobody to choose.
+    if (!form.together) {
+        Column(verticalArrangement = Arrangement.spacedBy(spacing.s2)) {
+            SectionHeader(title = stringResource(R.string.calendar_section_who))
+            WhoOption(Attendees.Me, form.who, stringResource(R.string.calendar_who_me), actions.onWho)
+            WhoOption(
+                Attendees.Partner,
+                form.who,
+                stringResource(R.string.calendar_who_partner, state.partnerName),
+                actions.onWho,
+            )
+        }
     }
     Column(verticalArrangement = Arrangement.spacedBy(spacing.s2)) {
         SectionHeader(title = stringResource(R.string.calendar_section_repeat))
-        val recurrences = Recurrence.entries
-        SegmentedControl(
-            options = recurrences.map { recurrenceLabel(it) },
-            selectedIndex = recurrences.indexOf(form.recurrence),
-            onSelect = { index -> actions.onRecurrence(recurrences[index]) },
-        )
+        // Chips, not a segmented control: four equal segments cut the German words off on a small phone.
+        Recurrence.entries.chunked(CHIP_COLUMNS).forEach { row ->
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(spacing.s2)) {
+                row.forEach { recurrence ->
+                    FloveChip(
+                        text = recurrenceLabel(recurrence),
+                        selected = recurrence == form.recurrence,
+                        onClick = { actions.onRecurrence(recurrence) },
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+            }
+        }
     }
     Column(verticalArrangement = Arrangement.spacedBy(spacing.s2)) {
         SectionHeader(title = stringResource(R.string.calendar_section_reminders))
-        REMINDER_OFFSETS.chunked(REMINDER_COLUMNS).forEach { row ->
+        // The all-day choices are longer, so each takes a line.
+        val columns = if (form.allDay) 1 else CHIP_COLUMNS
+        reminderOffsets(form.allDay).chunked(columns).forEach { row ->
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(spacing.s2)) {
                 row.forEach { minutes ->
                     FloveChip(
@@ -336,6 +387,12 @@ private fun WhenSection(
             ListRow(
                 title = stringResource(R.string.calendar_date),
                 onClick = { onPick(Picker.Day) },
+                subtitle =
+                    if (state.editing && form.recurrence != Recurrence.None) {
+                        stringResource(R.string.calendar_date_repeats)
+                    } else {
+                        null
+                    },
                 trailing = {
                     Text(
                         text = shortDate(form.startsAt, zone, clock.locale),
@@ -356,45 +413,57 @@ private fun WhenSection(
                         )
                     },
                 )
-                val end = form.endsAt
-                if (end == null) {
-                    ListRow(
-                        title = stringResource(R.string.calendar_end_add),
-                        onClick = { actions.onEndEnabled(true) },
-                        divider = false,
-                    )
-                } else {
-                    ListRow(
-                        title = stringResource(R.string.calendar_ends_date),
-                        onClick = { onPick(Picker.EndDay) },
-                        trailing = {
-                            Text(
-                                text = shortDate(end, zone, clock.locale),
-                                style = FloveTheme.type.label,
-                                color = FloveTheme.colors.text,
-                            )
-                        },
-                    )
-                    ListRow(
-                        title = stringResource(R.string.calendar_ends_time),
-                        onClick = { onPick(Picker.End) },
-                        trailing = {
-                            Text(
-                                text = clockTime(end, zone, clock),
-                                style = FloveTheme.type.label,
-                                color = FloveTheme.colors.text,
-                            )
-                        },
-                    )
-                    ListRow(
-                        title = stringResource(R.string.calendar_end_remove),
-                        danger = true,
-                        onClick = { actions.onEndEnabled(false) },
-                        divider = false,
-                    )
-                }
+                EndRows(form, state.zone, clock, actions, onPick)
             }
         }
+    }
+}
+
+/** The rows of the end: "add an end", or its date, its time and the way to remove it. */
+@Composable
+private fun EndRows(
+    form: EditorForm,
+    zone: ZoneId,
+    clock: ClockStyle,
+    actions: EditorActions,
+    onPick: (Picker) -> Unit,
+) {
+    val end = form.endsAt
+    if (end == null) {
+        ListRow(
+            title = stringResource(R.string.calendar_end_add),
+            onClick = { actions.onEndEnabled(true) },
+            divider = false,
+        )
+    } else {
+        ListRow(
+            title = stringResource(R.string.calendar_ends_date),
+            onClick = { onPick(Picker.EndDay) },
+            trailing = {
+                Text(
+                    text = shortDate(end, zone, clock.locale),
+                    style = FloveTheme.type.label,
+                    color = FloveTheme.colors.text,
+                )
+            },
+        )
+        ListRow(
+            title = stringResource(R.string.calendar_ends_time),
+            onClick = { onPick(Picker.End) },
+            trailing = {
+                Text(
+                    text = clockTime(end, zone, clock),
+                    style = FloveTheme.type.label,
+                    color = FloveTheme.colors.text,
+                )
+            },
+        )
+        ListRow(
+            title = stringResource(R.string.calendar_end_remove),
+            danger = true,
+            onClick = { actions.onEndEnabled(false) },
+            divider = false,
+        )
     }
 }
 
@@ -490,4 +559,4 @@ private fun errorMessage(error: FloveError): Int =
         else -> DesignR.string.error_generic
     }
 
-private const val REMINDER_COLUMNS = 2
+private const val CHIP_COLUMNS = 2

@@ -136,6 +136,10 @@ private fun AppRoute(
     }
 }
 
+/** The editor as Reveal's "Make it a date" opens it: a date for both, with the question in the notes (L14). */
+private fun makeDateKey(question: String) =
+    EventEditorKey(presetKind = "date", presetTogether = true, presetNotes = question)
+
 /** Five tab back stacks in a Navigation 3 host, under the floating tab bar. */
 @Composable
 internal fun MainTabs(
@@ -201,7 +205,7 @@ internal fun MainTabs(
                         onOpenHistory = { navigator.push(QuestionHistoryKey) },
                         onOpenPremium = { feature -> navigator.push(PremiumKey(feature.id)) },
                         onSaveAsMemory = { title -> navigator.push(MemoryEditorKey(prefillTitle = title)) },
-                        onMakeDate = { navigator.push(EventEditorKey(presetKind = "date", presetTogether = true)) },
+                        onMakeDate = { question -> navigator.push(makeDateKey(question)) },
                     )
                     premiumEntry(onBack = { navigator.back() })
                     exploreEntry()
@@ -219,7 +223,7 @@ internal fun MainTabs(
                     calendarEntries(
                         onBack = { navigator.back() },
                         onOpenEditor = { navigator.push(it) },
-                        onOpenEvent = { navigator.push(EventKey(it)) },
+                        onOpenEvent = { id, day -> navigator.push(EventKey(id, day)) },
                     )
                     usTabScreens(navigator)
                 },
@@ -307,7 +311,7 @@ private fun TabNavigator.openTarget(
         is OpenTarget.Event -> {
             select(TopLevelKeys.indexOf(HomeKey))
             push(CalendarKey)
-            push(EventKey(target.eventId))
+            push(EventKey(target.eventId, target.occurrence))
         }
     }
 }
@@ -324,6 +328,6 @@ private fun NavKey?.toOpenTarget(): OpenTarget? =
         LettersKey -> OpenTarget.Letters
         is LetterKey -> OpenTarget.Letter(letterId)
         CalendarKey -> OpenTarget.Calendar
-        is EventKey -> OpenTarget.Event(eventId)
+        is EventKey -> OpenTarget.Event(eventId, occurrence)
         else -> null
     }

@@ -4,9 +4,12 @@ import java.time.DayOfWeek
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
+import java.time.LocalTime
 import java.time.YearMonth
 import java.time.ZoneId
+import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
+import java.time.temporal.ChronoUnit
 import java.time.temporal.WeekFields
 import java.util.Locale
 
@@ -14,8 +17,17 @@ import java.util.Locale
 const val EVENT_TITLE_MAX = 80
 const val EVENT_NOTES_MAX = 1000
 
-/** The reminders an event may have, in minutes before its start (the editor's choices, D-180). */
+/** The reminders a timed event may have, in minutes before its start (the editor's choices, D-180). */
 val REMINDER_OFFSETS: List<Int> = listOf(0, 10, 30, 60, 120, 1440)
+
+/** An all-day event's reminders count back from its local midnight: 9:00 on the day and 9:00 the day before (M1). */
+const val ALL_DAY_REMINDER_ON_DAY = -540
+const val ALL_DAY_REMINDER_DAY_BEFORE = 900
+val ALL_DAY_REMINDER_OFFSETS: List<Int> = listOf(ALL_DAY_REMINDER_ON_DAY, ALL_DAY_REMINDER_DAY_BEFORE)
+
+/** The reminders the editor offers for an all-day or a timed event. */
+fun reminderOffsets(allDay: Boolean): List<Int> = if (allDay) ALL_DAY_REMINDER_OFFSETS else REMINDER_OFFSETS
+
 const val EVENT_REMINDERS_MAX = 6
 
 /** The longest range one calendar request may ask for (the server limit). */
@@ -136,7 +148,32 @@ data class NextTogether(
     val kind: EventKind,
     val allDay: Boolean,
     val startsAt: Instant,
-)
+    val endsAt: Instant? = null,
+) {
+    /**
+     * When the card stops showing it (H2): a timed event at its end, or two hours after it started when it has none; an
+     * all-day event at the end of its day.
+     */
+    fun overAt(zone: ZoneId): Instant =
+        if (allDay) {
+            startsAt
+                .atZone(zone)
+                .toLocalDate()
+                .plusDays(1)
+                .atStartOfDay(zone)
+                .toInstant()
+        } else {
+            endsAt ?: startsAt.plus(OPEN_END_LENGTH)
+        }
+
+    fun isOver(
+        now: Instant,
+        zone: ZoneId,
+    ): Boolean = !now.isBefore(overAt(zone))
+}
+
+/** How long an event without an end counts as running. */
+private val OPEN_END_LENGTH: Duration = Duration.ofHours(2)
 
 /** An event on one day. A recurring event has one occurrence per day it happens on. */
 data class EventOccurrence(
@@ -146,12 +183,72 @@ data class EventOccurrence(
     val endsAt: Instant?,
 )
 
-/** One event in full: the base times (the first occurrence) are what the editor edits. */
+/** The start and end of one occurrence of an event. */
+data class OccurrenceTimes(
+    val startsAt: Instant,
+    val endsAt: Instant?,
+)
+
+/**
+ * One event in full: the base times (the first occurrence) are what the editor edits. [next] is the next occurrence
+ * from today, or null when none is left.
+ */
 data class EventSnapshot(
     val event: CalendarEvent,
     val startsAt: Instant,
     val endsAt: Instant?,
-)
+    val next: OccurrenceTimes? = null,
+) {
+    /**
+     * The times the detail shows (H1): those of the occurrence on [day] when the event happens then, otherwise the next
+     * occurrence from today, otherwise the base. The local time of day and the length are kept.
+     */
+    fun shownTimes(
+        day: LocalDate?,
+        zone: ZoneId,
+    ): OccurrenceTimes {
+        val base = startsAt.atZone(zone)
+        if (day == null || !event.recurrence.fallsOn(base.toLocalDate(), day)) {
+            return next ?: OccurrenceTimes(startsAt, endsAt)
+        }
+        val start = ZonedDateTime.of(day, base.toLocalTime(), zone).toInstant()
+        return OccurrenceTimes(start, endsAt?.let { start.plus(Duration.between(startsAt, it)) })
+    }
+}
+
+/**
+ * Whether an event that started on [base] happens on [day], the way the server expands it: a month without the day of
+ * the month takes its last day.
+ */
+fun Recurrence.fallsOn(
+    base: LocalDate,
+    day: LocalDate,
+): Boolean {
+    if (day.isBefore(base)) return false
+    val dayOfMonth = minOf(base.dayOfMonth, day.lengthOfMonth())
+    return when (this) {
+        Recurrence.None -> day == base
+        Recurrence.Weekly -> ChronoUnit.DAYS.between(base, day) % DAYS_IN_WEEK == 0L
+        Recurrence.Monthly -> day.dayOfMonth == dayOfMonth
+        Recurrence.Yearly -> day.month == base.month && day.dayOfMonth == dayOfMonth
+    }
+}
+
+/** How many events "Coming up" shows. */
+const val COMING_UP_MAX = 3
+
+/** How far ahead "Coming up" looks. */
+const val COMING_UP_DAYS = 90L
+
+/** The next occurrences after [today], soonest first, for the "Coming up" list. */
+fun comingUp(
+    occurrences: List<EventOccurrence>,
+    today: LocalDate,
+): List<EventOccurrence> =
+    occurrences
+        .filter { it.day.isAfter(today) }
+        .sortedWith(compareBy<EventOccurrence> { it.day }.thenBy { it.startsAt })
+        .take(COMING_UP_MAX)
 
 /** What the editor sends. [endsAt] is null for an all-day event and for an event without an end. */
 data class EventDraft(
@@ -180,7 +277,7 @@ data class EventDraft(
             if (title.length > EVENT_TITLE_MAX) add(DraftProblem.TitleTooLong)
             if (notes.trim().length > EVENT_NOTES_MAX) add(DraftProblem.NotesTooLong)
             if (!allDay && endsAt != null && !endsAt.isAfter(startsAt)) add(DraftProblem.EndNotAfterStart)
-            if (reminders.size > EVENT_REMINDERS_MAX || reminders.any { it !in REMINDER_OFFSETS }) {
+            if (reminders.size > EVENT_REMINDERS_MAX || reminders.any { it !in reminderOffsets(allDay) }) {
                 add(DraftProblem.Reminders)
             }
         }
@@ -244,10 +341,26 @@ fun monthGrid(
     return cells.chunked(DAYS_IN_WEEK)
 }
 
+/**
+ * The instant of a time of day, in minutes from midnight, on [day] in [zone]. On a daylight saving day this is the wall
+ * clock time, not midnight plus that many minutes (M2).
+ */
+fun atMinutes(
+    day: LocalDate,
+    minutes: Int,
+    zone: ZoneId,
+): Instant =
+    ZonedDateTime.of(day, LocalTime.of(minutes / MINUTES_PER_HOUR, minutes % MINUTES_PER_HOUR), zone).toInstant()
+
+private const val MINUTES_PER_HOUR = 60
+
 /** The countdown to the next "together" event: what the card and Home show. */
 sealed interface TogetherCountdown {
     /** It has started, or it is an all-day event of today. */
     data object Today : TogetherCountdown
+
+    /** It is on the next calendar day. */
+    data object Tomorrow : TogetherCountdown
 
     data class Days(
         val days: Long,
@@ -264,8 +377,9 @@ sealed interface TogetherCountdown {
 
 object TogetherCountdowns {
     /**
-     * The countdown from [now] to [startsAt]: whole days from a day on, whole hours from an hour on, and minutes
-     * (rounded up, never zero) below that. An event that has started, or an all-day event of today, reads "Today".
+     * The countdown from [now] to [startsAt]. On a later calendar day it counts days ("Tomorrow", then 2 days and up,
+     * L2); on the same day whole hours from an hour on and minutes (rounded up, never zero) below that. An event that
+     * has started, or an all-day event of today, reads "Today".
      */
     fun of(
         startsAt: Instant,
@@ -274,11 +388,12 @@ object TogetherCountdowns {
         allDay: Boolean,
     ): TogetherCountdown {
         val today = now.atZone(zone).toLocalDate()
-        val day = startsAt.atZone(zone).toLocalDate()
-        if (!startsAt.isAfter(now) || (allDay && day == today)) return TogetherCountdown.Today
+        val days = ChronoUnit.DAYS.between(today, startsAt.atZone(zone).toLocalDate())
         val left = Duration.between(now, startsAt)
         return when {
-            left >= Duration.ofDays(1) -> TogetherCountdown.Days(left.toDays())
+            !startsAt.isAfter(now) || (allDay && days == 0L) -> TogetherCountdown.Today
+            days == 1L -> TogetherCountdown.Tomorrow
+            days > 1L -> TogetherCountdown.Days(days)
             left >= Duration.ofHours(1) -> TogetherCountdown.Hours(left.toHours())
             else -> TogetherCountdown.Minutes(maxOf(1L, (left.seconds + SECONDS_PER_MINUTE - 1) / SECONDS_PER_MINUTE))
         }
@@ -309,7 +424,10 @@ data class EventAnswerState(
 )
 
 object CalendarRules {
-    /** How long an event still asks for an answer after it started (the server refuses later ones as well). */
+    /**
+     * How long an event still asks for an answer after it started. Only the "Needs you" rule uses it: the server takes
+     * an answer at any time (L3).
+     */
     val ANSWER_WINDOW: Duration = Duration.ofDays(1)
 
     /**

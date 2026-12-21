@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -56,7 +57,7 @@ class RevealActions(
     /** Opens the memory editor, prefilled with the question as its title. */
     val onSaveAsMemory: (String) -> Unit = {},
     /** Opens the calendar's editor as a date, together, for this question (M13). */
-    val onMakeDate: () -> Unit = {},
+    val onMakeDate: (String) -> Unit = {},
 )
 
 @Composable
@@ -228,7 +229,11 @@ private fun Thread(
     }
     state.messages.forEach { ThreadBubble(it.body, mine = it.authorId == state.myId) }
     state.item?.let { item ->
-        Row(horizontalArrangement = Arrangement.spacedBy(spacing.s2)) {
+        // Wraps as a whole button on a narrow screen instead of breaking a label (L14).
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(spacing.s2),
+            verticalArrangement = Arrangement.spacedBy(spacing.s2),
+        ) {
             FloveButton(
                 text = stringResource(R.string.reveal_save_as_memory),
                 onClick = { actions.onSaveAsMemory(item.prompt.withPartner(state.partnerName)) },
@@ -238,7 +243,7 @@ private fun Thread(
             )
             FloveButton(
                 text = stringResource(R.string.reveal_make_date),
-                onClick = actions.onMakeDate,
+                onClick = { actions.onMakeDate(item.prompt.withPartner(state.partnerName)) },
                 variant = FloveButtonVariant.Tonal,
                 size = FloveButtonSize.Small,
                 leadingIcon = FloveIcons.CalendarPlus,
@@ -269,7 +274,7 @@ fun RevealRoute(
     itemId: String,
     onBack: () -> Unit,
     onSaveAsMemory: (String) -> Unit,
-    onMakeDate: () -> Unit = {},
+    onMakeDate: (String) -> Unit = {},
     modifier: Modifier = Modifier,
     viewModel: RevealViewModel =
         hiltViewModel<RevealViewModel, RevealViewModel.Factory>(key = itemId) { factory -> factory.create(itemId) },

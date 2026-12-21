@@ -1,5 +1,6 @@
 package com.hypergrapher.flove.feature.calendar
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.hypergrapher.flove.core.common.Clock
@@ -9,12 +10,15 @@ import com.hypergrapher.flove.core.data.CalendarRepository
 import com.hypergrapher.flove.core.data.CoupleRepository
 import com.hypergrapher.flove.core.data.ProfileRepository
 import com.hypergrapher.flove.core.model.calendar.Attendees
+import com.hypergrapher.flove.core.model.calendar.EVENT_NOTES_MAX
 import com.hypergrapher.flove.core.model.calendar.EventDraft
 import com.hypergrapher.flove.core.model.calendar.EventKind
 import com.hypergrapher.flove.core.model.calendar.EventSnapshot
 import com.hypergrapher.flove.core.model.calendar.PICKABLE_EVENT_KINDS
 import com.hypergrapher.flove.core.model.calendar.Recurrence
+import com.hypergrapher.flove.core.model.calendar.atMinutes
 import com.hypergrapher.flove.core.model.calendar.defaultStart
+import com.hypergrapher.flove.core.model.calendar.reminderOffsets
 import com.hypergrapher.flove.core.model.feed.CoupleDay
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
@@ -40,7 +44,7 @@ data class EditorForm(
     val startsAt: Instant,
     val endsAt: Instant? = null,
     val kind: EventKind = EventKind.Plan,
-    val together: Boolean = false,
+    val together: Boolean = true,
     val who: Attendees = Attendees.Both,
     val recurrence: Recurrence = Recurrence.None,
     val reminders: List<Int> = emptyList(),
@@ -72,12 +76,20 @@ data class EventEditorUiState(
     val showProblems: Boolean = false,
     val saving: Boolean = false,
     val saveFailed: FloveError? = null,
+    /** Something was changed since the form opened: Back asks first (M4). */
+    val dirty: Boolean = false,
+    /** "Discard this event?" is showing. */
+    val askDiscard: Boolean = false,
 )
 
 /**
  * The event editor: a new event (with the presets of Reveal's "Make it a date") or an existing one. The end keeps its
- * distance from the start when the start moves. Saving checks [EventDraft.problems] first; the server checks again.
+ * distance from the start when the start moves. "We'll be together" on means both of us, off means one of us. The form
+ * is kept in [SavedStateHandle], so it survives the app being stopped (M4, D-176). Saving checks [EventDraft.problems]
+ * first; the server checks again. The many functions are one screen's intents (each field, save, leave); splitting
+ * them would only move the shared form state.
  */
+@Suppress("TooManyFunctions")
 @HiltViewModel(assistedFactory = EventEditorViewModel.Factory::class)
 class EventEditorViewModel
     @AssistedInject
@@ -85,6 +97,8 @@ class EventEditorViewModel
         @Assisted("eventId") private val eventId: String?,
         @Assisted("presetKind") private val presetKind: String?,
         @Assisted private val presetTogether: Boolean,
+        @Assisted("presetNotes") private val presetNotes: String?,
+        private val saved: SavedStateHandle,
         private val calendar: CalendarRepository,
         private val couples: CoupleRepository,
         private val profiles: ProfileRepository,
@@ -96,6 +110,7 @@ class EventEditorViewModel
                 @Assisted("eventId") eventId: String?,
                 @Assisted("presetKind") presetKind: String?,
                 presetTogether: Boolean,
+                @Assisted("presetNotes") presetNotes: String?,
             ): EventEditorViewModel
         }
 
@@ -119,7 +134,18 @@ class EventEditorViewModel
                             .first()
                             .couple.timezone,
                     )
-                if (eventId == null) {
+                val restored = restoredForm()
+                if (restored != null) {
+                    mutable.update {
+                        it.copy(
+                            loaded = true,
+                            editing = eventId != null,
+                            zone = zone,
+                            form = restored,
+                            dirty = true,
+                        )
+                    }
+                } else if (eventId == null) {
                     mutable.update {
                         it.copy(
                             loaded = true,
@@ -128,7 +154,9 @@ class EventEditorViewModel
                                 EditorForm(
                                     startsAt = defaultStart(clock.now(), zone),
                                     kind = presetKindOrPlan(),
-                                    together = presetTogether,
+                                    together = presetTogether || presetKind == null,
+                                    who = Attendees.Both,
+                                    notes = presetNotes.orEmpty().take(EVENT_NOTES_MAX),
                                 ),
                         )
                     }
@@ -158,7 +186,56 @@ class EventEditorViewModel
             EventKind.fromKey(presetKind).takeIf { it in PICKABLE_EVENT_KINDS } ?: EventKind.Plan
 
         private fun edit(transform: (EditorForm) -> EditorForm) {
-            mutable.update { state -> state.form?.let { state.copy(form = transform(it)) } ?: state }
+            val form = mutable.value.form ?: return
+            val changed = transform(form)
+            if (changed == form) return
+            keep(changed)
+            mutable.update { it.copy(form = changed, dirty = true) }
+        }
+
+        private fun keep(form: EditorForm) {
+            saved[KEY_TITLE] = form.title
+            saved[KEY_NOTES] = form.notes
+            saved[KEY_ALL_DAY] = form.allDay
+            saved[KEY_START] = form.startsAt.toEpochMilli()
+            saved[KEY_END] = form.endsAt?.toEpochMilli()
+            saved[KEY_KIND] = form.kind.key
+            saved[KEY_TOGETHER] = form.together
+            saved[KEY_WHO] = form.who.key
+            saved[KEY_RECURRENCE] = form.recurrence.key
+            saved[KEY_REMINDERS] = form.reminders.toIntArray()
+        }
+
+        /** The form as the saved state left it, or null when nothing was changed before the app was stopped. */
+        private fun restoredForm(): EditorForm? {
+            val start: Long = saved[KEY_START] ?: return null
+            val end: Long? = saved[KEY_END]
+            return EditorForm(
+                title = saved[KEY_TITLE] ?: "",
+                notes = saved[KEY_NOTES] ?: "",
+                allDay = saved[KEY_ALL_DAY] ?: false,
+                startsAt = Instant.ofEpochMilli(start),
+                endsAt = end?.let(Instant::ofEpochMilli),
+                kind = EventKind.fromKey(saved[KEY_KIND]),
+                together = saved[KEY_TOGETHER] ?: true,
+                who = Attendees.fromKey(saved[KEY_WHO]),
+                recurrence = Recurrence.fromKey(saved[KEY_RECURRENCE]),
+                reminders = saved.get<IntArray>(KEY_REMINDERS)?.toList().orEmpty(),
+            )
+        }
+
+        /** Back: leaves at once when nothing changed, asks first otherwise (M4). Nothing happens while saving. */
+        fun onBack(leave: () -> Unit) {
+            val state = mutable.value
+            when {
+                state.saving -> Unit
+                state.dirty -> mutable.update { it.copy(askDiscard = true) }
+                else -> leave()
+            }
+        }
+
+        fun keepEditing() {
+            mutable.update { it.copy(askDiscard = false) }
         }
 
         fun setTitle(value: String) = edit { it.copy(title = value) }
@@ -167,13 +244,22 @@ class EventEditorViewModel
 
         fun setAllDay(on: Boolean) =
             edit { form ->
+                if (on == form.allDay) return@edit form
                 val day = form.startsAt.atZone(zone).toLocalDate()
+                // Reminders of the other sort do not apply any more (M1).
+                val reminders = form.reminders.filter { it in reminderOffsets(on) }
                 if (on) {
-                    form.copy(allDay = true, startsAt = day.atStartOfDay(zone).toInstant(), endsAt = null)
+                    form.copy(
+                        allDay = true,
+                        startsAt = day.atStartOfDay(zone).toInstant(),
+                        endsAt = null,
+                        reminders = reminders,
+                    )
                 } else {
                     form.copy(
                         allDay = false,
-                        startsAt = day.atStartOfDay(zone).plusMinutes(DEFAULT_START_MINUTES.toLong()).toInstant(),
+                        startsAt = atMinutes(day, DEFAULT_START_MINUTES, zone),
+                        reminders = reminders,
                     )
                 }
             }
@@ -185,7 +271,7 @@ class EventEditorViewModel
                     if (form.allDay) {
                         day.atStartOfDay(zone).toInstant()
                     } else {
-                        day.atStartOfDay(zone).plusMinutes(minutesOfDay(form.startsAt, zone).toLong()).toInstant()
+                        atMinutes(day, minutesOfDay(form.startsAt, zone), zone)
                     }
                 form.movedStart(start)
             }
@@ -194,7 +280,7 @@ class EventEditorViewModel
         fun setStartMinutes(minutes: Int) =
             edit { form ->
                 val day = form.startsAt.atZone(zone).toLocalDate()
-                form.movedStart(day.atStartOfDay(zone).plusMinutes(minutes.toLong()).toInstant())
+                form.movedStart(atMinutes(day, minutes, zone))
             }
 
         fun setEndEnabled(on: Boolean) =
@@ -205,21 +291,30 @@ class EventEditorViewModel
         fun setEndDay(day: LocalDate) =
             edit { form ->
                 val end = form.endsAt ?: return@edit form
-                form.copy(endsAt = day.atStartOfDay(zone).plusMinutes(minutesOfDay(end, zone).toLong()).toInstant())
+                form.copy(endsAt = atMinutes(day, minutesOfDay(end, zone), zone))
             }
 
         fun setEndMinutes(minutes: Int) =
             edit { form ->
                 val end = form.endsAt ?: return@edit form
                 val day = end.atZone(zone).toLocalDate()
-                form.copy(endsAt = day.atStartOfDay(zone).plusMinutes(minutes.toLong()).toInstant())
+                form.copy(endsAt = atMinutes(day, minutes, zone))
             }
 
         fun setKind(kind: EventKind) = edit { it.copy(kind = kind) }
 
-        fun setTogether(on: Boolean) = edit { it.copy(together = on) }
+        /** "We'll be together" is both of us; without it the event is one person's, "Just me" at first. */
+        fun setTogether(on: Boolean) =
+            edit { form ->
+                if (on == form.together) {
+                    form
+                } else {
+                    form.copy(together = on, who = if (on) Attendees.Both else Attendees.Me)
+                }
+            }
 
-        fun setWho(who: Attendees) = edit { it.copy(who = who) }
+        fun setWho(who: Attendees) =
+            edit { form -> if (form.together || who == Attendees.Both) form else form.copy(who = who) }
 
         fun setRecurrence(recurrence: Recurrence) = edit { it.copy(recurrence = recurrence) }
 
@@ -232,10 +327,11 @@ class EventEditorViewModel
         /** Saves the event (created or updated); [onDone] runs once the server has it. */
         fun save(onDone: () -> Unit) {
             val form = mutable.value.form ?: return
+            if (mutable.value.saving) return
             mutable.update { it.copy(showProblems = true) }
             if (form.toDraft().problems().isNotEmpty()) return
+            mutable.update { it.copy(saving = true, saveFailed = null) }
             viewModelScope.launch {
-                mutable.update { it.copy(saving = true, saveFailed = null) }
                 val draft = form.toDraft()
                 val result: Outcome<*> =
                     if (eventId ==
@@ -270,6 +366,16 @@ class EventEditorViewModel
             )
 
         private companion object {
+            const val KEY_TITLE = "title"
+            const val KEY_NOTES = "notes"
+            const val KEY_ALL_DAY = "allDay"
+            const val KEY_START = "start"
+            const val KEY_END = "end"
+            const val KEY_KIND = "kind"
+            const val KEY_TOGETHER = "together"
+            const val KEY_WHO = "who"
+            const val KEY_RECURRENCE = "recurrence"
+            const val KEY_REMINDERS = "reminders"
             const val DEFAULT_START_MINUTES = 19 * 60
             val DEFAULT_DURATION: Duration = Duration.ofHours(1)
         }

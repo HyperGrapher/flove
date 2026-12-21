@@ -1,5 +1,6 @@
 package com.hypergrapher.flove.core.data
 
+import com.hypergrapher.flove.core.common.Clock
 import com.hypergrapher.flove.core.common.FloveError
 import com.hypergrapher.flove.core.common.Outcome
 import com.hypergrapher.flove.core.database.CalendarDao
@@ -30,6 +31,8 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import java.time.Duration
+import java.time.Instant
 import java.time.LocalDate
 import java.util.concurrent.atomic.AtomicLong
 import javax.inject.Inject
@@ -49,6 +52,7 @@ class CalendarRepository
         private val dao: CalendarDao,
         private val profiles: ProfileRepository,
         private val session: SessionRepository,
+        private val clock: Clock,
         @ApplicationScope scope: CoroutineScope,
     ) {
         private val changeCount = MutableStateFlow(0L)
@@ -100,6 +104,20 @@ class CalendarRepository
                     refreshOnce().also { lastResult = it }
                 }
             }
+        }
+
+        private var lastForegroundRefresh: Instant? = null
+
+        /**
+         * The app came to the foreground (H2): the "together" event may have changed or ended meanwhile. At most once a
+         * minute.
+         */
+        suspend fun refreshOnForeground() {
+            val now = clock.now()
+            val last = lastForegroundRefresh
+            if (last != null && Duration.between(last, now) < FOREGROUND_REFRESH_GAP) return
+            lastForegroundRefresh = now
+            refresh()
         }
 
         private suspend fun refreshOnce(): Outcome<Unit> {
@@ -188,6 +206,8 @@ class CalendarRepository
             return result
         }
     }
+
+private val FOREGROUND_REFRESH_GAP: Duration = Duration.ofMinutes(1)
 
 /** A calendar change arrived (created, updated, answered, deleted, hidden): the event list is fetched again. */
 @Singleton

@@ -55,5 +55,16 @@
     <string name="notif_event_updated_title">%1$s hat %2$s geändert</string>
     <string name="notif_event_updated_body">Tippe, um ihn anzusehen.</string>
     <string name="notif_event_reminder_title">Gleich: %2$s</string>
+    <string name="notif_event_reminder_now_title">Jetzt: %2$s</string>
+    <string name="notif_event_reminder_10m_title">In 10 Minuten: %2$s</string>
+    <string name="notif_event_reminder_30m_title">In 30 Minuten: %2$s</string>
+    <string name="notif_event_reminder_1h_title">In 1 Stunde: %2$s</string>
+    <string name="notif_event_reminder_2h_title">In 2 Stunden: %2$s</string>
+    <string name="notif_event_reminder_today_title">Heute: %2$s</string>
+    <string name="notif_event_reminder_tomorrow_title">Morgen: %2$s</string>
+    <string name="notif_event_updated_reanswer_body">Die Zeit wurde geändert, bitte antworte neu.</string>
+    <string name="notif_event_birthday">Geburtstag von %1$s</string>
+    <string name="notif_event_own_birthday">dein Geburtstag</string>
+    <string name="notif_event_anniversary">euer Jahrestag</string>
     <string name="notif_event_reminder_body">Tippe, um ihn anzusehen.</string>
 </resources>

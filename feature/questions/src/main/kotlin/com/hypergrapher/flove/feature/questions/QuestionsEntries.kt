@@ -14,7 +14,7 @@ fun EntryProviderScope<NavKey>.questionsEntries(
     onOpenHistory: () -> Unit,
     onOpenPremium: (PremiumFeature) -> Unit,
     onSaveAsMemory: (prefillTitle: String) -> Unit,
-    onMakeDate: () -> Unit = {},
+    onMakeDate: (question: String) -> Unit = {},
 ) {
     entry<QuestionsKey> { QuestionsRoute(onBack = onBack, onOpenReveal = onOpenReveal, onOpenHistory = onOpenHistory) }
     entry<RevealKey> { key ->

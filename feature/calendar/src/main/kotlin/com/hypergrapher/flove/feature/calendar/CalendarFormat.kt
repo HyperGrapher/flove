@@ -11,6 +11,8 @@ import androidx.compose.ui.res.stringResource
 import com.hypergrapher.flove.core.designsystem.FloveTheme
 import com.hypergrapher.flove.core.designsystem.color
 import com.hypergrapher.flove.core.model.ActivityType
+import com.hypergrapher.flove.core.model.calendar.ALL_DAY_REMINDER_DAY_BEFORE
+import com.hypergrapher.flove.core.model.calendar.ALL_DAY_REMINDER_ON_DAY
 import com.hypergrapher.flove.core.model.calendar.Attendance
 import com.hypergrapher.flove.core.model.calendar.CalendarEvent
 import com.hypergrapher.flove.core.model.calendar.EventKind
@@ -50,18 +52,44 @@ fun weekdayLabel(
     locale: Locale,
 ): String = day.getDisplayName(TextStyle.NARROW, locale)
 
+/** A date written the way the language does it (the German "Sa., 19. Dez." has a period after the day, L1). */
+private fun localized(
+    day: LocalDate,
+    skeleton: String,
+    locale: Locale,
+): String = day.format(DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, skeleton), locale))
+
 /** "Saturday, 19 December": the heading of the day list. */
 fun dayHeading(
     day: LocalDate,
     locale: Locale,
-): String = day.format(DateTimeFormatter.ofPattern("EEEE, d MMMM", locale)).replaceFirstChar { it.titlecase(locale) }
+): String = localized(day, "EEEEdMMMM", locale).replaceFirstChar { it.titlecase(locale) }
 
 /** "Sat, 19 Dec": the date in a caption. */
 fun shortDate(
     instant: Instant,
     zone: ZoneId,
     locale: Locale,
-): String = instant.atZone(zone).toLocalDate().format(DateTimeFormatter.ofPattern("EEE, d MMM", locale))
+): String = localized(instant.atZone(zone).toLocalDate(), "EEEdMMM", locale)
+
+/** "Thu 24": the date in the time column of "Coming up". */
+fun columnDate(
+    day: LocalDate,
+    locale: Locale,
+): String = localized(day, "EEEd", locale)
+
+/** "19 December": how a day of the grid is read out (L12). */
+fun spokenDay(
+    day: LocalDate,
+    locale: Locale,
+): String = localized(day, "dMMMM", locale)
+
+/** "3 Oct", with the year for a yearly event: since when an event repeats. */
+fun sinceDate(
+    day: LocalDate,
+    withYear: Boolean,
+    locale: Locale,
+): String = localized(day, if (withYear) "dMMMy" else "dMMM", locale)
 
 private const val MINUTES_PER_HOUR = 60
 private const val MINUTES_PER_DAY = 24 * MINUTES_PER_HOUR
@@ -81,13 +109,36 @@ fun clockTime(
     clock: ClockStyle,
 ): String = EventTimes.clock(instant, zone, clock.twentyFourHour, clock.locale)
 
-/** The title as the calendar shows it: birthdays and the anniversary read in the phone's language. */
+/** The names of the two, for the titles of birthdays. */
+data class CoupleNames(
+    val myId: String?,
+    val myName: String,
+    val partnerName: String,
+)
+
+/**
+ * The title as the calendar shows it: birthdays and the anniversary read in the phone's language. A birthday takes the
+ * person's name as the profile has it now (L5); the event's own title is the fallback.
+ */
 @Composable
-fun eventTitle(event: CalendarEvent): String =
+fun eventTitle(
+    event: CalendarEvent,
+    names: CoupleNames,
+): String =
     when (event.kind) {
-        EventKind.Birthday -> stringResource(R.string.calendar_birthday_title, event.title)
-        EventKind.Anniversary -> stringResource(R.string.calendar_anniversary_title)
-        else -> event.title
+        EventKind.Birthday -> {
+            val current =
+                event.personId?.let { if (it == names.myId) names.myName else names.partnerName }.orEmpty()
+            stringResource(R.string.calendar_birthday_title, current.ifBlank { event.title })
+        }
+
+        EventKind.Anniversary -> {
+            stringResource(R.string.calendar_anniversary_title)
+        }
+
+        else -> {
+            event.title
+        }
     }
 
 @Composable
@@ -131,6 +182,14 @@ fun recurrenceLabel(recurrence: Recurrence): String =
 @Composable
 fun reminderLabel(minutes: Int): String =
     when {
+        minutes == ALL_DAY_REMINDER_ON_DAY -> {
+            stringResource(R.string.calendar_reminder_on_day)
+        }
+
+        minutes == ALL_DAY_REMINDER_DAY_BEFORE -> {
+            stringResource(R.string.calendar_reminder_day_before)
+        }
+
         minutes == 0 -> {
             stringResource(R.string.calendar_reminder_at_start)
         }
@@ -149,13 +208,18 @@ fun reminderLabel(minutes: Int): String =
         }
     }
 
-/** Who is in an event, for the person looking at it: "Both of us", "Just me" or "Just Deniz". */
+/**
+ * Who is in an event, for the person looking at it: "Together", "Just me" or "Just Deniz" ("Both of us" for a birthday
+ * or the anniversary).
+ */
 @Composable
 fun attendanceLabel(
     attendance: Attendance,
+    together: Boolean,
     partnerName: String,
 ): String =
     when {
+        together -> stringResource(R.string.calendar_who_together)
         attendance.me && attendance.partner -> stringResource(R.string.calendar_who_both)
         attendance.partner -> stringResource(R.string.calendar_who_partner, partnerName)
         else -> stringResource(R.string.calendar_who_me)

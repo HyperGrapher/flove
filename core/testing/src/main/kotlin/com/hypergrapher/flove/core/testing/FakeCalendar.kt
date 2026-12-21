@@ -22,7 +22,7 @@ import java.time.ZoneId
  */
 class FakeCalendarDataSource(
     private val zone: ZoneId = ZoneId.of("Europe/Berlin"),
-    private val now: Instant = Instant.parse("2026-12-21T10:00:00Z"),
+    var now: Instant = Instant.parse("2026-12-21T10:00:00Z"),
 ) : CalendarDataSource {
     /** Every event by id, with the caller's answer in [CalendarEvent.myResponse] and the partner's beside it. */
     val events = linkedMapOf<String, EventSnapshot>()
@@ -30,6 +30,9 @@ class FakeCalendarDataSource(
     /** The names of the calls, in order, so tests can check what was sent. */
     val calls = mutableListOf<String>()
     var error: Throwable? = null
+
+    /** The ranges asked for by [occurrences], in order. */
+    val ranges = mutableListOf<Pair<LocalDate, LocalDate>>()
     var birthday: LocalDate? = null
     var createdBy = "me"
     private var counter = 0
@@ -58,6 +61,7 @@ class FakeCalendarDataSource(
     ): List<EventOccurrence> {
         failIfSet()
         calls += "occurrences"
+        ranges += from to to
         return events.values
             .filterNot { it.event.hidden }
             .flatMap { snapshot -> expand(snapshot, from, to) }
@@ -117,7 +121,7 @@ class FakeCalendarDataSource(
         return events.values
             .filter { it.event.together && !it.event.hidden && !it.startsAt.isBefore(now) }
             .minByOrNull { it.startsAt }
-            ?.let { NextTogether(it.event.id, it.event.title, it.event.kind, it.event.allDay, it.startsAt) }
+            ?.let { NextTogether(it.event.id, it.event.title, it.event.kind, it.event.allDay, it.startsAt, it.endsAt) }
     }
 
     override suspend fun create(draft: EventDraft): String {

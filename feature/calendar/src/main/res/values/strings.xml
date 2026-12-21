@@ -42,7 +42,7 @@
     <string name="calendar_kind_other">Other</string>
 
     <string name="calendar_together_label">We\'ll be together</string>
-    <string name="calendar_together_hint">Shows on Home as your next time together.</string>
+    <string name="calendar_together_hint">For both of you. Shows on Home as your next time together.</string>
     <string name="calendar_who_me">Just me</string>
     <string name="calendar_who_partner">Just %1$s</string>
     <string name="calendar_who_both">Both of us</string>
@@ -108,4 +108,26 @@
     <string name="calendar_set">Set</string>
     <string name="calendar_cancel">Cancel</string>
     <string name="calendar_birthday_picker_title">Your birthday</string>
+
+    <string name="calendar_countdown_tomorrow">Tomorrow</string>
+    <string name="calendar_coming_up">Coming up</string>
+    <string name="calendar_birthday_failed">That didn\'t save. Try again.</string>
+    <plurals name="calendar_day_events">
+        <item quantity="one">%1$s, %2$d event</item>
+        <item quantity="other">%1$s, %2$d events</item>
+    </plurals>
+    <string name="calendar_row_automatic">Added automatically</string>
+    <string name="calendar_row_every_year">Every year</string>
+    <string name="calendar_row_added_by">Added by %1$s</string>
+    <string name="calendar_row_reminder">Reminder: %1$s</string>
+    <string name="calendar_reminder_on_day">On the day (9:00)</string>
+    <string name="calendar_reminder_day_before">The day before (9:00)</string>
+    <string name="calendar_who_together">Together</string>
+    <string name="calendar_since_weekly">Every week · since %1$s</string>
+    <string name="calendar_since_monthly">Every month · since %1$s</string>
+    <string name="calendar_since_yearly">Every year · since %1$s</string>
+    <string name="calendar_date_repeats">Changes every repeat</string>
+    <string name="calendar_discard_title">Discard this event?</string>
+    <string name="calendar_discard">Discard</string>
+    <string name="calendar_keep_editing">Keep editing</string>
 </resources>

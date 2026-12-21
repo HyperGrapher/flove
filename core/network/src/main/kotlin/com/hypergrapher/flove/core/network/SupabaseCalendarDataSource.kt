@@ -9,6 +9,7 @@ import com.hypergrapher.flove.core.model.calendar.EventKind
 import com.hypergrapher.flove.core.model.calendar.EventOccurrence
 import com.hypergrapher.flove.core.model.calendar.EventSnapshot
 import com.hypergrapher.flove.core.model.calendar.NextTogether
+import com.hypergrapher.flove.core.model.calendar.OccurrenceTimes
 import com.hypergrapher.flove.core.model.calendar.Recurrence
 import io.github.jan.supabase.postgrest.postgrest
 import io.github.jan.supabase.postgrest.rpc
@@ -155,6 +156,8 @@ private data class CalendarEventDto(
     @SerialName("ends_at") val endsAt: String? = null,
     @SerialName("my_response") val myResponse: String? = null,
     @SerialName("partner_response") val partnerResponse: String? = null,
+    @SerialName("next_starts_at") val nextStartsAt: String? = null,
+    @SerialName("next_ends_at") val nextEndsAt: String? = null,
 ) {
     fun toEvent() =
         CalendarEvent(
@@ -190,6 +193,7 @@ private data class CalendarEventDto(
             event = toEvent(),
             startsAt = parseInstant(startsAt),
             endsAt = endsAt?.let(::parseInstant),
+            next = nextStartsAt?.let { OccurrenceTimes(parseInstant(it), nextEndsAt?.let(::parseInstant)) },
         )
 }
 
@@ -220,6 +224,7 @@ private data class NextTogetherDto(
     val kind: String,
     @SerialName("all_day") val allDay: Boolean,
     @SerialName("starts_at") val startsAt: String,
+    @SerialName("ends_at") val endsAt: String? = null,
 ) {
     fun toModel() =
         NextTogether(
@@ -228,5 +233,6 @@ private data class NextTogetherDto(
             kind = EventKind.fromKey(kind),
             allDay = allDay,
             startsAt = parseInstant(startsAt),
+            endsAt = endsAt?.let(::parseInstant),
         )
 }

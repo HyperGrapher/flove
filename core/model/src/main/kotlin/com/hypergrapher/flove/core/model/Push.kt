@@ -109,9 +109,13 @@ sealed interface OpenTarget {
     /** The shared calendar (M13). */
     data object Calendar : OpenTarget
 
-    /** One event (its id), from a push, a feed row or the calendar (M13). */
+    /**
+     * One event (its id), from a push, a feed row or the calendar (M13). [occurrence] is the day of a repeating event
+     * that is meant (`yyyy-mm-dd`), when the link names one.
+     */
     data class Event(
         val eventId: String,
+        val occurrence: String? = null,
     ) : OpenTarget
 }
 
@@ -135,8 +139,12 @@ object OpenLinks {
             "letters" -> OpenTarget.Letters
             "letter" -> parts.getOrNull(1)?.let(OpenTarget::Letter) ?: OpenTarget.Letters
             "calendar" -> OpenTarget.Calendar
-            "event" -> parts.getOrNull(1)?.let(OpenTarget::Event) ?: OpenTarget.Calendar
+            "event" -> event(parts)
             else -> null
         }
     }
+
+    /** `event/{id}`, with the day of one occurrence after it for a repeating event's reminder. */
+    private fun event(parts: List<String>): OpenTarget =
+        parts.getOrNull(1)?.let { OpenTarget.Event(it, parts.getOrNull(2)) } ?: OpenTarget.Calendar
 }

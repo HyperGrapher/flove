@@ -39,6 +39,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.time.Instant
@@ -71,16 +72,33 @@ class NextTogetherViewModel
                 }
             }
 
+        /** The event a refresh was already asked for after it ended. */
+        private var refreshedFor: NextTogether? = null
+
         val state: StateFlow<NextTogetherUiState> =
-            combine(calendar.nextTogether, zone, ticks) { next, zone, now ->
-                NextTogetherUiState(
-                    next = next,
-                    countdown = next?.let { TogetherCountdowns.of(it.startsAt, now, zone, it.allDay) },
-                )
-            }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), NextTogetherUiState())
+            combine(calendar.nextTogether, zone, ticks) { next, zone, now -> Triple(next, zone, now) }
+                .onEach { (next, zone, now) -> refreshWhenOver(next, zone, now) }
+                .map { (next, zone, now) ->
+                    // H2: an event that has ended is off the card before the next one is here.
+                    val shown = next?.takeUnless { it.isOver(now, zone) }
+                    NextTogetherUiState(
+                        next = shown,
+                        countdown = shown?.let { TogetherCountdowns.of(it.startsAt, now, zone, it.allDay) },
+                    )
+                }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), NextTogetherUiState())
 
         init {
             // The Home card reads the server's answer; a refresh also brings the Needs you rule up to date.
+            viewModelScope.launch { calendar.refresh() }
+        }
+
+        private fun refreshWhenOver(
+            next: NextTogether?,
+            zone: ZoneId,
+            now: Instant,
+        ) {
+            if (next == null || next == refreshedFor || !next.isOver(now, zone)) return
+            refreshedFor = next
             viewModelScope.launch { calendar.refresh() }
         }
 
@@ -140,6 +158,7 @@ fun NextTogetherCard(
 private fun countdownText(countdown: TogetherCountdown?): String =
     when (countdown) {
         null, TogetherCountdown.Today -> stringResource(R.string.home_countdown_today)
+        TogetherCountdown.Tomorrow -> stringResource(R.string.home_countdown_tomorrow)
         is TogetherCountdown.Days -> stringResource(R.string.home_countdown_days, countdown.days)
         is TogetherCountdown.Hours -> stringResource(R.string.home_countdown_hours, countdown.hours)
         is TogetherCountdown.Minutes -> stringResource(R.string.home_countdown_minutes, countdown.minutes)

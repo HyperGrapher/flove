@@ -13,18 +13,19 @@ import com.hypergrapher.flove.core.model.nav.EventKey
 fun EntryProviderScope<NavKey>.calendarEntries(
     onBack: () -> Unit,
     onOpenEditor: (EventEditorKey) -> Unit,
-    onOpenEvent: (String) -> Unit,
+    onOpenEvent: (eventId: String, day: String) -> Unit,
 ) {
     entry<CalendarKey> {
         CalendarRoute(
             onBack = onBack,
             onAdd = { onOpenEditor(EventEditorKey()) },
-            onOpenEvent = onOpenEvent,
+            onOpenEvent = { id, day -> onOpenEvent(id, day.toString()) },
         )
     }
     entry<EventKey> { key ->
         EventRoute(
             eventId = key.eventId,
+            occurrence = key.occurrence,
             onBack = onBack,
             onEdit = { id -> onOpenEditor(EventEditorKey(eventId = id)) },
         )
@@ -34,6 +35,7 @@ fun EntryProviderScope<NavKey>.calendarEntries(
             eventId = key.eventId,
             presetKind = key.presetKind,
             presetTogether = key.presetTogether,
+            presetNotes = key.presetNotes,
             onBack = onBack,
         )
     }

@@ -9,6 +9,7 @@ import com.hypergrapher.flove.core.data.CoupleRepository
 import com.hypergrapher.flove.core.data.ProfileRepository
 import com.hypergrapher.flove.core.model.calendar.EventAnswer
 import com.hypergrapher.flove.core.model.calendar.EventSnapshot
+import com.hypergrapher.flove.core.model.calendar.OccurrenceTimes
 import com.hypergrapher.flove.core.model.feed.CoupleDay
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
@@ -23,6 +24,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import java.time.LocalDate
 import java.time.ZoneId
 
 /**
@@ -33,29 +35,41 @@ data class EventUiState(
     val notFound: Boolean = false,
     val failed: Boolean = false,
     val event: EventSnapshot? = null,
+    /** When the occurrence shown starts and ends (H1). */
+    val times: OccurrenceTimes? = null,
     val zone: ZoneId = ZoneId.systemDefault(),
     val myId: String? = null,
+    val myName: String = "",
     val myInitial: String = "",
     val partnerName: String = "",
     val partnerInitial: String = "",
     val busy: Boolean = false,
     val actionFailed: FloveError? = null,
-)
+) {
+    val names: CoupleNames get() = CoupleNames(myId, myName, partnerName)
+}
 
 /** The event detail: its facts, the Yes / Maybe / No answers and, for the creator, changing or deleting it. */
 @HiltViewModel(assistedFactory = EventViewModel.Factory::class)
 class EventViewModel
     @AssistedInject
     constructor(
-        @Assisted private val eventId: String,
+        @Assisted("eventId") private val eventId: String,
+        @Assisted("occurrence") occurrence: String?,
         private val calendar: CalendarRepository,
         couples: CoupleRepository,
         profiles: ProfileRepository,
     ) : ViewModel() {
         @AssistedFactory
         interface Factory {
-            fun create(eventId: String): EventViewModel
+            fun create(
+                @Assisted("eventId") eventId: String,
+                @Assisted("occurrence") occurrence: String?,
+            ): EventViewModel
         }
+
+        /** The day the link named, or null (a feed row, an old link). A day that does not parse counts as none. */
+        private val day: LocalDate? = occurrence?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
 
         private val zone: StateFlow<ZoneId> =
             couples
@@ -88,8 +102,10 @@ class EventViewModel
                     notFound = error == FloveError.NotFound,
                     failed = error != null && error != FloveError.NotFound,
                     event = (result as? Outcome.Success)?.value,
+                    times = (result as? Outcome.Success)?.value?.shownTimes(day, zone),
                     zone = zone,
                     myId = people.myId,
+                    myName = people.myName,
                     myInitial = initialOf(people.myName),
                     partnerName = people.partnerName,
                     partnerInitial = initialOf(people.partnerName),
@@ -100,38 +116,40 @@ class EventViewModel
 
         /** My answer to an event the partner planned. */
         fun respond(answer: EventAnswer) {
-            viewModelScope.launch { act { calendar.respond(eventId, answer) } }
+            write { calendar.respond(eventId, answer) }
         }
 
         /** Deletes the event (its creator only). [onDone] runs once it is gone, so the screen can close. */
         fun delete(onDone: () -> Unit) {
-            viewModelScope.launch {
-                if (act { calendar.delete(eventId) }) onDone()
-            }
+            write(onDone) { calendar.delete(eventId) }
         }
 
         /** Hides an automatic event (a birthday or the anniversary) for both of us; [onDone] closes the detail. */
         fun hide(onDone: () -> Unit) {
-            viewModelScope.launch {
-                if (act { calendar.setHidden(eventId, hidden = true) }) onDone()
-            }
+            write(onDone) { calendar.setHidden(eventId, hidden = true) }
         }
 
         fun retry() {
             viewModelScope.launch { calendar.refresh() }
         }
 
-        fun clearFailure() {
-            actionFailure.value = null
-        }
-
-        /** Runs a write with the busy flag on; a failure is kept for the screen to show. True when it succeeded. */
-        private suspend fun act(write: suspend () -> Outcome<*>): Boolean {
+        /**
+         * Runs one write at a time (L13) with the busy flag on. A failure is kept for the screen to show until the next
+         * action (M5); [onDone] runs after a success.
+         */
+        private fun write(
+            onDone: () -> Unit = {},
+            action: suspend () -> Outcome<*>,
+        ) {
+            if (busy.value) return
             busy.value = true
-            val result = write()
-            busy.value = false
-            actionFailure.value = (result as? Outcome.Failure)?.error
-            return result is Outcome.Success
+            actionFailure.value = null
+            viewModelScope.launch {
+                val result = action()
+                busy.value = false
+                actionFailure.value = (result as? Outcome.Failure)?.error
+                if (result is Outcome.Success) onDone()
+            }
         }
 
         private fun initialOf(name: String): String =

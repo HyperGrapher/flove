@@ -91,10 +91,14 @@ data class LetterWriterKey(
 @Serializable
 data object CalendarKey : NavKey
 
-/** One event (M13): its details and the answers, from the calendar, the feed or a push. */
+/**
+ * One event (M13): its details and the answers, from the calendar, the feed or a push. [occurrence] is the day shown of
+ * a repeating event (`yyyy-mm-dd`); without one the detail shows the next occurrence.
+ */
 @Serializable
 data class EventKey(
     val eventId: String,
+    val occurrence: String? = null,
 ) : NavKey
 
 /**
@@ -106,6 +110,7 @@ data class EventEditorKey(
     val eventId: String? = null,
     val presetKind: String? = null,
     val presetTogether: Boolean = false,
+    val presetNotes: String? = null,
 ) : NavKey
 
 /** The full-screen photo viewer of a memory, starting at [index]. */

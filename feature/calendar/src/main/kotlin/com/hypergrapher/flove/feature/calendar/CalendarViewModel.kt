@@ -7,10 +7,12 @@ import com.hypergrapher.flove.core.common.Outcome
 import com.hypergrapher.flove.core.data.CalendarRepository
 import com.hypergrapher.flove.core.data.CoupleRepository
 import com.hypergrapher.flove.core.data.ProfileRepository
+import com.hypergrapher.flove.core.model.calendar.COMING_UP_DAYS
 import com.hypergrapher.flove.core.model.calendar.EventOccurrence
 import com.hypergrapher.flove.core.model.calendar.NextTogether
 import com.hypergrapher.flove.core.model.calendar.TogetherCountdown
 import com.hypergrapher.flove.core.model.calendar.TogetherCountdowns
+import com.hypergrapher.flove.core.model.calendar.comingUp
 import com.hypergrapher.flove.core.model.feed.CoupleDay
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.delay
@@ -19,9 +21,11 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -45,16 +49,22 @@ data class CalendarUiState(
     val today: LocalDate = PLACEHOLDER_DAY,
     val selected: LocalDate = PLACEHOLDER_DAY,
     val days: Map<LocalDate, List<EventOccurrence>> = emptyMap(),
+    /** The next three events after today, shown while today is selected. */
+    val comingUp: List<EventOccurrence> = emptyList(),
     val next: NextTogether? = null,
     val countdown: TogetherCountdown? = null,
     val now: Instant = Instant.EPOCH,
     val birthdayMissing: Boolean = false,
+    /** Saving my birthday failed (M5): the prompt stays and says so. */
+    val birthdayFailed: Boolean = false,
     val myId: String? = null,
+    val myName: String = "",
     val myInitial: String = "",
     val partnerName: String = "",
     val partnerInitial: String = "",
 ) {
     val month: YearMonth get() = YearMonth.from(selected)
+    val names: CoupleNames get() = CoupleNames(myId, myName, partnerName)
 }
 
 /**
@@ -79,6 +89,11 @@ class CalendarViewModel
 
         /** The day selected, or null until the first one is chosen (then it is today). */
         private val selectedDay = MutableStateFlow<LocalDate?>(null)
+        private val birthdayFailed = MutableStateFlow(false)
+        private var savingBirthday = false
+
+        /** The "together" event a refresh was already asked for after it ended. */
+        private var refreshedFor: NextTogether? = null
 
         private val ticks: Flow<Instant> =
             flow {
@@ -93,12 +108,13 @@ class CalendarViewModel
             val result: Outcome<List<EventOccurrence>>,
         )
 
+        /** Read again on another month, another zone or a change of the calendar, not on every day tapped (M6). */
         private val loaded: Flow<Loaded> =
-            combine(zone, selectedDay, calendar.changes) { z, day, _ ->
-                z to
-                    (day ?: clock.now().atZone(z).toLocalDate())
-            }.mapLatest { (_, day) ->
-                val month = YearMonth.from(day)
+            combine(
+                combine(zone, selectedDay) { z, day -> z to YearMonth.from(day ?: clock.now().atZone(z).toLocalDate()) }
+                    .distinctUntilChanged(),
+                calendar.changes,
+            ) { (_, month), _ -> month }.mapLatest { month ->
                 Loaded(
                     month,
                     calendar.occurrences(
@@ -108,12 +124,24 @@ class CalendarViewModel
                 )
             }
 
+        /** The events after today, read once per change of the calendar or of the day. */
+        private val upcoming: Flow<List<EventOccurrence>> =
+            combine(
+                combine(zone, ticks) { z, now -> now.atZone(z).toLocalDate() }.distinctUntilChanged(),
+                calendar.changes,
+            ) { today, _ -> today }
+                .mapLatest { today ->
+                    val result = calendar.occurrences(today.plusDays(1), today.plusDays(COMING_UP_DAYS))
+                    comingUp((result as? Outcome.Success)?.value.orEmpty(), today)
+                }.onStart { emit(emptyList()) }
+
         private data class Clockwork(
             val zone: ZoneId,
             val selected: LocalDate?,
             val loaded: Loaded?,
             val next: NextTogether?,
             val now: Instant,
+            val upcoming: List<EventOccurrence> = emptyList(),
         )
 
         private data class People(
@@ -121,22 +149,33 @@ class CalendarViewModel
             val myName: String,
             val birthdayMissing: Boolean,
             val partnerName: String,
+            val birthdayFailed: Boolean,
         )
 
         private val loadedOrNone: Flow<Loaded?> = loaded.map<Loaded, Loaded?> { it }.onStart { emit(null) }
 
         val state: StateFlow<CalendarUiState> =
             combine(
-                combine(zone, selectedDay, loadedOrNone, calendar.nextTogether, ticks) { z, day, result, next, now ->
-                    Clockwork(z, day, result, next, now)
-                },
-                combine(profiles.observeMe(), profiles.observePartner()) { me, partner ->
+                combine(
+                    combine(
+                        zone,
+                        selectedDay,
+                        loadedOrNone,
+                        calendar.nextTogether,
+                        ticks,
+                    ) { z, day, result, next, now ->
+                        Clockwork(z, day, result, next, now)
+                    }.onEach(::refreshWhenOver),
+                    upcoming,
+                ) { work, events -> work.copy(upcoming = events) },
+                combine(profiles.observeMe(), profiles.observePartner(), birthdayFailed) { me, partner, failed ->
                     People(
                         myId = me?.id,
                         myName = me?.displayName.orEmpty(),
                         // Missing until the profile is known: no prompt for a birthday that may be there.
                         birthdayMissing = me != null && me.birthday == null,
                         partnerName = partner?.displayName.orEmpty(),
+                        birthdayFailed = failed,
                     )
                 },
             ) { work, people -> work.toState(people) }
@@ -148,6 +187,7 @@ class CalendarViewModel
             val month = YearMonth.from(day)
             val current = loaded?.takeIf { it.month == month }
             val list = (current?.result as? Outcome.Success)?.value.orEmpty()
+            val together = next?.takeUnless { it.isOver(now, zone) }
             return CalendarUiState(
                 loaded = current?.result is Outcome.Success,
                 failed = current?.result is Outcome.Failure,
@@ -155,15 +195,26 @@ class CalendarViewModel
                 today = today,
                 selected = day,
                 days = list.groupBy { it.day }.mapValues { (_, events) -> events.sortedBy { it.startsAt } },
-                next = next,
-                countdown = next?.let { TogetherCountdowns.of(it.startsAt, now, zone, it.allDay) },
+                comingUp = if (day == today) upcoming else emptyList(),
+                next = together,
+                countdown = together?.let { TogetherCountdowns.of(it.startsAt, now, zone, it.allDay) },
                 now = now,
                 birthdayMissing = people.birthdayMissing,
+                birthdayFailed = people.birthdayFailed,
                 myId = people.myId,
+                myName = people.myName,
                 myInitial = initialOf(people.myName),
                 partnerName = people.partnerName,
                 partnerInitial = initialOf(people.partnerName),
             )
+        }
+
+        /** The shown event has ended (H2): read the calendar again, once, for the next one. */
+        private fun refreshWhenOver(work: Clockwork) {
+            val next = work.next ?: return
+            if (next == refreshedFor || !next.isOver(work.now, work.zone)) return
+            refreshedFor = next
+            viewModelScope.launch { calendar.refresh() }
         }
 
         /** Moves the selection a month back, keeping the day of the month where it can. */
@@ -185,9 +236,20 @@ class CalendarViewModel
             viewModelScope.launch { calendar.refresh() }
         }
 
-        /** Saves my birthday; the birthday event then appears on both calendars. */
+        /** Saves my birthday; the birthday event then appears on both calendars. A failure is shown (M5). */
         fun setBirthday(day: LocalDate) {
-            viewModelScope.launch { calendar.setBirthday(day) }
+            if (savingBirthday) return
+            savingBirthday = true
+            birthdayFailed.value = false
+            viewModelScope.launch {
+                birthdayFailed.value = calendar.setBirthday(day) is Outcome.Failure
+                savingBirthday = false
+            }
+        }
+
+        init {
+            // H2: opening the calendar reads the next "together" event again.
+            viewModelScope.launch { calendar.refresh() }
         }
 
         private fun initialOf(name: String): String =
