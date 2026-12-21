@@ -36,8 +36,9 @@ class NotificationText(
         args: Map<String, String>,
     ): String {
         val id = TEXTS[key] ?: TEXTS[fallbackKey] ?: return ""
-        // every text takes the partner's name as %1$s; texts without it ignore the argument
-        return resources.getString(id, args["name"].orEmpty())
+        // every text takes the partner's name as %1$s and, where it names one, the memory's title as %2$s; texts
+        // without them ignore the arguments
+        return resources.getString(id, args["name"].orEmpty(), args["title"].orEmpty())
     }
 
     companion object {
@@ -75,6 +76,12 @@ class NotificationText(
                 "notif_appreciation_sent_body" to R.string.notif_appreciation_sent_body,
                 "notif_nudge_sent_title" to R.string.notif_nudge_sent_title,
                 "notif_nudge_sent_body" to R.string.notif_nudge_sent_body,
+                "notif_memory_created_title" to R.string.notif_memory_created_title,
+                "notif_memory_created_body" to R.string.notif_memory_created_body,
+                "notif_memory_side_added_title" to R.string.notif_memory_side_added_title,
+                "notif_memory_side_added_body" to R.string.notif_memory_side_added_body,
+                "notif_memory_side_asked_title" to R.string.notif_memory_side_asked_title,
+                "notif_memory_side_asked_body" to R.string.notif_memory_side_asked_body,
                 "notif_ritual_reminder_title" to R.string.notif_ritual_reminder_title,
                 "notif_ritual_reminder_body" to R.string.notif_ritual_reminder_body,
                 "notif_ritual_reminder_partner_body" to R.string.notif_ritual_reminder_partner_body,

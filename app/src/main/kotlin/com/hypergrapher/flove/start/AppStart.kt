@@ -7,6 +7,7 @@ import com.hypergrapher.flove.core.common.Outcome
 import com.hypergrapher.flove.core.data.AuthRepository
 import com.hypergrapher.flove.core.data.CoupleRepository
 import com.hypergrapher.flove.core.data.DeviceSettingsSync
+import com.hypergrapher.flove.core.data.MemoryUploads
 import com.hypergrapher.flove.core.data.PairingRepository
 import com.hypergrapher.flove.core.data.ProfileRepository
 import com.hypergrapher.flove.core.data.QuestionsRepository
@@ -120,6 +121,7 @@ class AppStartViewModel
         private val deviceSync: DeviceSettingsSync,
         private val questions: QuestionsRepository,
         private val clock: com.hypergrapher.flove.core.common.Clock,
+        private val memoryUploads: dagger.Lazy<MemoryUploads>,
         realtime: RealtimeManager,
     ) : ViewModel() {
         private val refresh = MutableStateFlow(RefreshProgress())
@@ -189,7 +191,13 @@ class AppStartViewModel
             }
             viewModelScope.launch {
                 // A tapped invite link is only for people without a partner.
-                state.collect { if (it == AppStartState.Main) pairing.forgetInviteCode() }
+                state.collect {
+                    if (it == AppStartState.Main) {
+                        pairing.forgetInviteCode()
+                        // Photos of a memory whose upload ended for good are queued again (review M11 M1).
+                        launch { runCatching { memoryUploads.get().recover() } }
+                    }
+                }
             }
         }
 

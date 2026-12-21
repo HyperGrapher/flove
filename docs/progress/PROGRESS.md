@@ -18,7 +18,7 @@ Status values: `not started`, `in progress`, `in review` (PR ready, waiting for 
 | M08 | Partner feed | in review | [#15](https://github.com/HyperGrapher/flove/pull/15) | Branch `m08-feed`. Feed screen with chips, Needs-you rules, filter sheet with saved filters, date pill, New activity pill, tab badge, row navigation, read marks (Room + `mark_feed_read` RPCs), Test partner `respond_pending`. Decisions D-83 to D-85. Paging with RemoteMediator and server read sync are in the follow-up PR (D-85). |
 | M09 | Tonight ritual, appreciations, nudges | in review | | PR #17 (final push: dev APK for phone test) |
 | M10 | Streak and Us tab | in review | [#20](https://github.com/HyperGrapher/flove/pull/20) | Branch `m10-streak-us`. Shared streak with weekly freezes and milestones (migration `20261229100000_streak_us.sql`, 15-minute close job, `streak_state()`, `couple_stats()`), Us tab with streak card, week strip and space tiles, Jar of appreciations, Home streak pill and heart burst, feed rows and the `streak_milestone` push. Decisions D-109 to D-120. pgTAP runs in CI (Docker isn't available locally, D-120). |
-| M11 | Memories | not started | | |
+| M11 | Memories | in review | [#22](https://github.com/HyperGrapher/flove/pull/22) | Branch `m11-memories`. Memories tab (timeline and grid, On this day), memory detail with both sides, editor with photos (free 10, premium 30), full-screen viewer, Home On this day card, Reveal "Save as memory", feed rows, Settings switches and pushes for memories, Test partner memory actions. Photo uploads are WorkManager jobs that survive closing the app and network drops. Migration `20261231100000_memories.sql`, Room v8, decisions D-127 to D-142. pgTAP runs in CI. |
 | M12 | Open When letters | not started | | |
 | M13 | Shared calendar | not started | | |
 | M14 | Explore games | not started | | |
@@ -116,6 +116,14 @@ Share your feeling (`docs/reviews/review-M09-2026-12-19.md`, H1 to H3; decisions
 - **Fixed:** H1 (feelings any time, no link to the rating), H2 (12 hours or day end), H3 (Ask how they are asks, it does not nudge).
 - **Not verified in the sandbox:** `supabase test db` (no Docker); CI runs it.
 - **Needs you for a feeling question** is computed when the feed list changes, so it ends at the next refresh after 12 hours.
+
+### Review M11 2026-12-20
+`docs/reviews/review-M11-2026-12-20.md` (H1 to H4, M1 to M8, L1 to L10; decisions D-143 to D-152). Migration 20261231100200: storage insert/update rules, photo positions, one photo row per batch, `ask_memory_side` and its push.
+
+- **Fixed:** H1 to H4, M1 to M8, L1 to L6, L8, L9.
+- **Decision only:** L7 (no remove-my-side function, D-151).
+- **For M16:** unpairing and account deletion must delete the couple's whole storage folder (`{couple}/memories/...`), not only the files the app knows about (L10).
+- **Not verified in the sandbox:** `supabase test db` (no Docker; CI runs it) and photos on the phone (screenshots show none, D-140).
 
 ### Review M10 2026-12-20
 `docs/reviews/review-M10-2026-12-20.md` (H1, M1 to M4, L1 to L9; decisions D-121 to D-126). Migration 20261230100000: `run_start` and `milestone_run_start`, `streak_open`, a cheaper `close_streak_days`, freezes clamped, the answers trigger on insert only.

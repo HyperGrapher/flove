@@ -178,6 +178,7 @@ private fun actionLabel(action: DevPartnerActions): Int =
         DevPartnerActions.SendNudge -> R.string.test_partner_action_send_nudge
         DevPartnerActions.SendAppreciation -> R.string.test_partner_action_send_appreciation
         DevPartnerActions.AddMemory -> R.string.test_partner_action_add_memory
+        DevPartnerActions.ReactMemory -> R.string.test_partner_action_react_memory
         DevPartnerActions.SendLetter -> R.string.test_partner_action_send_letter
         DevPartnerActions.RespondPending -> R.string.test_partner_action_respond_pending
     }

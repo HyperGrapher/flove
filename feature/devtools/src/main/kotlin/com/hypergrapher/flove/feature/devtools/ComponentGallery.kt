@@ -36,6 +36,7 @@ import com.hypergrapher.flove.core.designsystem.Avatar
 import com.hypergrapher.flove.core.designsystem.AvatarPair
 import com.hypergrapher.flove.core.designsystem.AvatarSize
 import com.hypergrapher.flove.core.designsystem.AvatarTone
+import com.hypergrapher.flove.core.designsystem.BigLoveButton
 import com.hypergrapher.flove.core.designsystem.BrandMark
 import com.hypergrapher.flove.core.designsystem.CodeField
 import com.hypergrapher.flove.core.designsystem.CodeTiles
@@ -54,6 +55,7 @@ import com.hypergrapher.flove.core.designsystem.FloveButtonVariant
 import com.hypergrapher.flove.core.designsystem.FloveCard
 import com.hypergrapher.flove.core.designsystem.FloveCardVariant
 import com.hypergrapher.flove.core.designsystem.FloveChip
+import com.hypergrapher.flove.core.designsystem.FloveDatePickerDialog
 import com.hypergrapher.flove.core.designsystem.FloveIconButton
 import com.hypergrapher.flove.core.designsystem.FloveIcons
 import com.hypergrapher.flove.core.designsystem.FlovePill
@@ -84,6 +86,8 @@ import com.hypergrapher.flove.core.designsystem.MoodGrid
 import com.hypergrapher.flove.core.designsystem.OptionRow
 import com.hypergrapher.flove.core.designsystem.OtpField
 import com.hypergrapher.flove.core.designsystem.PagerDots
+import com.hypergrapher.flove.core.designsystem.PhotoImage
+import com.hypergrapher.flove.core.designsystem.PhotoRemoveButton
 import com.hypergrapher.flove.core.designsystem.ProgressBar
 import com.hypergrapher.flove.core.designsystem.ProgressRing
 import com.hypergrapher.flove.core.designsystem.SectionHeader
@@ -96,11 +100,13 @@ import com.hypergrapher.flove.core.designsystem.StreakWeek
 import com.hypergrapher.flove.core.designsystem.StreakWeekDay
 import com.hypergrapher.flove.core.designsystem.WarmIconTile
 import com.hypergrapher.flove.core.designsystem.color
+import com.hypergrapher.flove.core.designsystem.dashedBorder
 import com.hypergrapher.flove.core.designsystem.icon
 import com.hypergrapher.flove.core.designsystem.rememberFloveToastState
 import com.hypergrapher.flove.core.designsystem.revealBlur
 import com.hypergrapher.flove.core.model.ActivityType
 import kotlinx.coroutines.launch
+import java.time.LocalDate
 
 /** Sections of the gallery; each one is also rendered on its own by the screenshot tests. */
 enum class GallerySection(
@@ -117,6 +123,7 @@ enum class GallerySection(
     Streak("Streak and Us"),
     Navigation("Top bar and tab bar"),
     Feedback("Feedback, sheets and empty states"),
+    Photos("Photos, dates and dashed outlines"),
     Icons("Icons"),
     Brand("Brand: mark, hero and pager dots"),
 }
@@ -158,6 +165,7 @@ fun GallerySectionContent(
             GallerySection.Streak -> Streak()
             GallerySection.Navigation -> Navigation()
             GallerySection.Feedback -> Feedback()
+            GallerySection.Photos -> Photos()
             GallerySection.Icons -> Icons()
             GallerySection.Brand -> Brand()
         }
@@ -258,6 +266,57 @@ private fun Buttons() {
         FloveIconButton(FloveIcons.Bell, "Notifications", onClick = {}, filled = true, badgeCount = 3)
         FloveIconButton(FloveIcons.Settings, "Settings", onClick = {})
         FloveIconButton(FloveIcons.Share2, "Share", onClick = {}, filled = true)
+    }
+    Row(horizontalArrangement = Arrangement.spacedBy(FloveTheme.spacing.s4), verticalAlignment = Alignment.CenterVertically) {
+        BigLoveButton("Love", onClick = {}, pulse = false)
+        // the memories tab's add button: the same 56 dp, in a rounded square with a plus
+        BigLoveButton(
+            "Add a memory",
+            onClick = {},
+            pulse = false,
+            icon = FloveIcons.Plus,
+            shape = RoundedCornerShape(FloveTheme.radii.xl),
+        )
+    }
+}
+
+@Composable
+private fun Photos() {
+    val c = FloveTheme.colors
+    val tile = RoundedCornerShape(FloveTheme.radii.md)
+    Row(horizontalArrangement = Arrangement.spacedBy(FloveTheme.spacing.s2), verticalAlignment = Alignment.CenterVertically) {
+        // no model yet: a skeleton in the photo's frame
+        PhotoImage(model = null, cacheKey = "gallery-loading", modifier = Modifier.size(92.dp), shape = tile)
+        // a photo I can remove: the remove mark sits in the top-end corner
+        Box(Modifier.size(92.dp)) {
+            PhotoImage(model = null, cacheKey = "gallery-removable", modifier = Modifier.fillMaxSize(), shape = tile)
+            PhotoRemoveButton(
+                contentDescription = "Remove photo",
+                onClick = {},
+                modifier = Modifier.align(Alignment.TopEnd).padding(FloveTheme.spacing.s1),
+            )
+        }
+        // the grid's add tile: a dashed outline, the plus in the middle
+        Box(
+            Modifier
+                .size(92.dp)
+                .clip(tile)
+                .background(c.card)
+                .dashedBorder(tile, c.line2),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(FloveIcons.Plus, contentDescription = null, tint = c.text2, modifier = Modifier.size(FloveTheme.spacing.s6))
+        }
+    }
+    var pickingDate by remember { mutableStateOf(false) }
+    FloveButton("Pick a date", onClick = { pickingDate = true }, variant = FloveButtonVariant.Tonal, leadingIcon = FloveIcons.Calendar)
+    if (pickingDate) {
+        FloveDatePickerDialog(
+            initial = LocalDate.of(2026, 12, 6),
+            maxDate = LocalDate.of(2026, 12, 20),
+            onPicked = { pickingDate = false },
+            onDismiss = { pickingDate = false },
+        )
     }
 }
 

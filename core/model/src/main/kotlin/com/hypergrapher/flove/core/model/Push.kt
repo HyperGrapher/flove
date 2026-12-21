@@ -15,6 +15,10 @@ object PushTypes {
     const val FEELING_ASKED = "feeling_asked"
     const val STREAK_MILESTONE = "streak_milestone"
 
+    const val MEMORY_CREATED = "memory_created"
+    const val MEMORY_SIDE_ADDED = "memory_side_added"
+    const val MEMORY_SIDE_ASKED = "memory_side_asked"
+
     /** Sent by the server's ritual reminder job (not a feed type, so no switch: its time is the setting). */
     const val RITUAL_REMINDER = "ritual_reminder"
 
@@ -33,6 +37,9 @@ object PushTypes {
             NUDGE_SENT,
             FEELING_ASKED,
             STREAK_MILESTONE,
+            MEMORY_CREATED,
+            MEMORY_SIDE_ADDED,
+            MEMORY_SIDE_ASKED,
         )
 }
 
@@ -77,6 +84,11 @@ sealed interface OpenTarget {
 
     /** The Us tab: the shared streak, the jar and the rest of the couple's space (M10). */
     data object Us : OpenTarget
+
+    /** One memory (its id), from the Memories tab or a memory's feed row or push (M11). */
+    data class Memory(
+        val memoryId: String,
+    ) : OpenTarget
 }
 
 object OpenLinks {
@@ -95,6 +107,7 @@ object OpenLinks {
             "tonight" -> OpenTarget.Tonight
             "feeling" -> OpenTarget.Feeling
             "us" -> OpenTarget.Us
+            "memory" -> parts.getOrNull(1)?.let(OpenTarget::Memory)
             else -> null
         }
     }

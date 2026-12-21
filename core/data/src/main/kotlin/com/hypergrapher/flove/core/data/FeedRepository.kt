@@ -66,6 +66,7 @@ class FeedRepository
         private val source: FeedDataSource,
         private val questions: QuestionsRepository,
         private val rituals: RitualsRepository,
+        private val memories: MemoriesRepository,
         private val session: SessionRepository,
         private val couples: CoupleRepository,
         private val clock: Clock,
@@ -92,8 +93,10 @@ class FeedRepository
                 state.observeReadIds(key.coupleId, FEED_WINDOW),
                 state.observeItemInfo(key.me, key.coupleId, FEED_WINDOW),
                 todayOf(key),
-                rituals.observeMyRatedDays(key.me),
-            ) { events, reads, infos, today, ratedDays ->
+                combine(rituals.observeMyRatedDays(key.me), memories.observeFeedInfo(key.me)) { days, info ->
+                    days to info
+                },
+            ) { events, reads, infos, today, (ratedDays, memoryInfo) ->
                 FeedSnapshot(
                     me = key.me,
                     coupleId = key.coupleId,
@@ -101,7 +104,7 @@ class FeedRepository
                     items =
                         FeedBuilder.items(
                             events = events.map { it.toModel() },
-                            context = context(key.me, reads, infos, today, ratedDays),
+                            context = context(key.me, reads, infos, today, ratedDays, memoryInfo),
                         ),
                 )
             }
@@ -121,15 +124,19 @@ class FeedRepository
             infos: List<FeedItemInfo>,
             today: LocalDate,
             ratedDays: Set<LocalDate>,
+            memoryInfo: MemoriesFeedInfo,
         ) = FeedContext(
             me = me,
             readEventIds = reads.toSet(),
             myAnswers = emptySet(),
             today = today,
             openItemIds = infos.filter { it.open }.map { it.itemId }.toSet(),
-            titles = infos.associate { it.itemId to it.prompt },
+            titles = infos.associate { it.itemId to it.prompt } + memoryInfo.titles,
             myRatedDays = ratedDays,
             now = clock.now(),
+            memoryIds = memoryInfo.ids,
+            memoriesComplete = memoryInfo.complete,
+            myMemorySideIds = memoryInfo.mySideIds,
         )
 
         /**

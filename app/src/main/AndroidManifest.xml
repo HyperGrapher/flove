@@ -2,6 +2,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <!-- Photo uploads of memories run as expedited work, which shows a data-sync foreground notification (review M11 H1). -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+
     <application
         android:name=".FloveApplication"
         android:allowBackup="false"
@@ -55,6 +58,12 @@
                 android:value="androidx.startup"
                 tools:node="remove" />
         </provider>
+
+        <!-- WorkManager's foreground service needs its type declared, or the upload's foreground start throws (H1). -->
+        <service
+            android:name="androidx.work.impl.foreground.SystemForegroundService"
+            android:foregroundServiceType="dataSync"
+            tools:node="merge" />
 
         <!-- Stores the chosen app language so AppCompatDelegate.setApplicationLocales also works on API 26-32. -->
         <service

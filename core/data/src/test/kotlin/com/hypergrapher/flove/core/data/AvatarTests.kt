@@ -238,6 +238,40 @@ class SignedUrlsTest {
             env.close()
         }
 
+    // A photo without a small version still shows: lists and thumbnails fall back to the full photo.
+    @Test
+    fun aMissingSmallPhotoIsAnsweredWithTheFullPhoto() =
+        runTest(UnconfinedTestDispatcher()) {
+            val env = env()
+            env.storageSource.missing += "c/memories/m/a_s.webp"
+
+            val url = env.signedUrls.memoryPhoto("c/memories/m/a_s.webp")
+
+            assertTrue(url, url?.contains("c/memories/m/a.webp") == true)
+            env.close()
+        }
+
+    @Test
+    fun aSmallPhotoThatExistsIsUsedAsIs() =
+        runTest(UnconfinedTestDispatcher()) {
+            val env = env()
+
+            val url = env.signedUrls.memoryPhoto("c/memories/m/a_s.webp")
+
+            assertTrue(url, url?.contains("a_s.webp") == true)
+            env.close()
+        }
+
+    @Test
+    fun aMissingFullPhotoStaysMissing() =
+        runTest(UnconfinedTestDispatcher()) {
+            val env = env()
+            env.storageSource.missing += "c/memories/m/a.webp"
+
+            assertEquals(null, env.signedUrls.memoryPhoto("c/memories/m/a.webp"))
+            env.close()
+        }
+
     @Test
     fun eachPathGetsItsOwnUrl() =
         runTest(UnconfinedTestDispatcher()) {

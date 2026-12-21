@@ -112,5 +112,9 @@ abstract class SignOutHooksModule {
 
     @dagger.Binds
     @dagger.multibindings.IntoSet
+    abstract fun memoryUploads(impl: MemoryUploads): SignOutHook
+
+    @dagger.Binds
+    @dagger.multibindings.IntoSet
     abstract fun signedUrls(impl: SignedUrls): SignOutHook
 }

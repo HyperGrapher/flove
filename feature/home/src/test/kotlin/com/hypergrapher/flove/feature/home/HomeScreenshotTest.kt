@@ -7,6 +7,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import com.hypergrapher.flove.core.designsystem.FloveTheme
 import com.hypergrapher.flove.core.model.TodayCardState
+import com.hypergrapher.flove.core.model.memories.OnThisDayMemory
 import com.hypergrapher.flove.core.testing.FloveDevice
 import com.hypergrapher.flove.core.testing.FloveLocale
 import com.hypergrapher.flove.core.testing.captureScreen
@@ -73,4 +74,30 @@ class HomeScreenshotTest {
 
     @Test fun waiting_small_de() =
         shoot("Home_TodayWaiting", FloveDevice.Small, FloveLocale.De, home(TodayCardState.WaitingForPartner, 4, 2))
+
+    private val onThisDay =
+        OnThisDayMemory(
+            id = "m5",
+            title = "Our first snow walk",
+            happenedOn = LocalDate.of(2025, 12, 16),
+            placeName = "Belgrad Forest",
+            coverPath = null,
+            yearsAgo = 1,
+        )
+
+    @Test fun onThisDay_modern_en() =
+        shoot(
+            "Home_OnThisDay",
+            FloveDevice.Modern,
+            FloveLocale.En,
+            home(TodayCardState.Start, 0, 0).copy(onThisDay = onThisDay),
+        )
+
+    @Test fun onThisDay_small_de() =
+        shoot(
+            "Home_OnThisDay",
+            FloveDevice.Small,
+            FloveLocale.De,
+            home(TodayCardState.Start, 0, 0).copy(onThisDay = onThisDay),
+        )
 }

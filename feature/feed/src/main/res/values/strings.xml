@@ -74,6 +74,14 @@
   </plurals>
   <string name="feed_premium_changed">Your Premium plan changed</string>
   <string name="feed_generic">New activity</string>
+  <string name="feed_memory_created">%1$s added “%2$s”</string>
+  <string name="feed_memory_created_mine">You added “%1$s”</string>
+  <string name="feed_memory_side_added">%1$s added their side to “%2$s”</string>
+  <string name="feed_memory_side_added_mine">You added your side to “%1$s”</string>
+  <string name="feed_memory_photo_added">%1$s added photos to “%2$s”</string>
+  <string name="feed_memory_photo_added_mine">You added photos to “%1$s”</string>
+  <string name="feed_memory_side_asked">%1$s would love to read your side of “%2$s”</string>
+  <string name="feed_memory_side_asked_mine">You asked for their side of “%1$s”</string>
   <string name="feed_locked_answers">%1$s’s answers stay hidden until you answer</string>
   <string name="feed_meta">%1$s · %2$s</string>
   <string name="feed_time_now">now</string>

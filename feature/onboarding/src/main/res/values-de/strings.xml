@@ -19,7 +19,6 @@
   <string name="onboarding_date_body">Ab hier zählen wir eure gemeinsamen Tage und erinnern euch beide an Jahrestage.</string>
   <string name="onboarding_date_pick">Datum wählen</string>
   <string name="onboarding_date_skip">Vorerst überspringen</string>
-  <string name="onboarding_date_ok">OK</string>
   <string name="onboarding_date_today">Eure Geschichte beginnt heute. Willkommen!</string>
   <plurals name="onboarding_days_together">
     <item quantity="one">Das ist %1$d Tag zusammen. Schön.</item>

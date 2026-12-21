@@ -58,6 +58,8 @@ class GalleryScreenshotTest {
 
     @Test fun brand_modern_en() = capture(GallerySection.Brand, FloveDevice.Modern, FloveLocale.En)
 
+    @Test fun photos_modern_en() = capture(GallerySection.Photos, FloveDevice.TallModern, FloveLocale.En)
+
     @Test fun icons_modern_en() = capture(GallerySection.Icons, FloveDevice.TallModern, FloveLocale.En)
 
     @Test fun buttons_small_de() = capture(GallerySection.Buttons, FloveDevice.TallSmall, FloveLocale.De)
@@ -67,4 +69,6 @@ class GalleryScreenshotTest {
     @Test fun moods_small_de() = capture(GallerySection.Moods, FloveDevice.TallSmall, FloveLocale.De)
 
     @Test fun navigation_small_de() = capture(GallerySection.Navigation, FloveDevice.TallSmall, FloveLocale.De)
+
+    @Test fun photos_small_de() = capture(GallerySection.Photos, FloveDevice.TallSmall, FloveLocale.De)
 }

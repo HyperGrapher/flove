@@ -19,7 +19,6 @@
   <string name="onboarding_date_body">We count your days together from here, and remind you both on anniversaries.</string>
   <string name="onboarding_date_pick">Pick a date</string>
   <string name="onboarding_date_skip">Skip for now</string>
-  <string name="onboarding_date_ok">OK</string>
   <string name="onboarding_date_today">Your story starts today. Welcome!</string>
   <plurals name="onboarding_days_together">
     <item quantity="one">That\'s %1$d day together. Nice.</item>

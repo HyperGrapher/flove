@@ -5,6 +5,8 @@ import com.hypergrapher.flove.core.data.CoupleRepository
 import com.hypergrapher.flove.core.data.DevPartnerRepository
 import com.hypergrapher.flove.core.data.FeedRepository
 import com.hypergrapher.flove.core.data.LocalCache
+import com.hypergrapher.flove.core.data.MemoriesRepository
+import com.hypergrapher.flove.core.data.MemoryUploads
 import com.hypergrapher.flove.core.data.PairingCelebration
 import com.hypergrapher.flove.core.data.PairingRepository
 import com.hypergrapher.flove.core.data.PremiumRepository
@@ -68,12 +70,17 @@ class FeatureEnv(
     val celebration = PairingCelebration()
     val pairing = PairingRepository(session, couples, profiles, pairingSource, realtimeSource, preferences, celebration)
     val signedUrls = SignedUrls(storageSource, clock)
-    val devPartner = DevPartnerRepository(session, couples, profiles, devPartnerSource)
+    val devPartner = DevPartnerRepository(session, couples, profiles, devPartnerSource, storageSource)
     val premium = PremiumRepository(couples, premiumSource, devPartner, clock)
     val push = PushRepository(pushSource)
     val questions = QuestionsRepository(db.questionsDao(), questionsSource, session, preferences)
     val ritualsSource = FakeRitualsDataSource()
     val rituals = RitualsRepository(ritualsSource, db.ritualsDao(), session, scope)
+    val memoriesSource = FakeMemoriesDataSource(me.id)
+    val memoryFiles = FakeMemoryFileCleanup()
+    val memories = MemoriesRepository(memoriesSource, storageSource, memoryFiles, db.memoriesDao(), session, scope)
+    val uploadQueue = FakeMemoryUploadQueue()
+    val uploads = MemoryUploads(context, uploadQueue, couples, memories)
     val feed =
         FeedRepository(
             db.feedEventDao(),
@@ -81,6 +88,7 @@ class FeatureEnv(
             feedSource,
             questions,
             rituals,
+            memories,
             session,
             couples,
             clock,

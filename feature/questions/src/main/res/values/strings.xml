@@ -41,6 +41,7 @@
   <string name="reveal_thread_empty">Say something about your answers.</string>
   <string name="reveal_thread_hint">Write a message</string>
   <string name="reveal_thread_send">Send</string>
+  <string name="reveal_save_as_memory">Save as memory</string>
   <string name="reveal_thread_error">The message was not sent. Try again.</string>
   <string name="questions_history_cd">Question history</string>
   <string name="history_title">Question history</string>

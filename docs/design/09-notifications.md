@@ -84,3 +84,7 @@ Every push (silent or not) that changes widget data (mood, nudge, answers, day c
 - Edge Function unit tests mock FCM.
 - pgTAP: outbox rows created per rules (prefs off → skipped, quiet hours → silent flag, actor never notified, dedupe).
 - Manual: Burak and his girlfriend check each type in the milestone's phone test script.
+
+## Memory side asked (review M11)
+
+`memory_side_asked` is a switchable push type on the partner channel. It reaches the partner who has not written their side of a memory yet and opens that memory (`flove://open/memory/{id}`). Title args carry the memory title. The ask is limited to once per 12 hours per memory (`FLOVE:LIMIT_REACHED:ask_pace`); a partner whose side already exists gets `FLOVE:CONFLICT`.

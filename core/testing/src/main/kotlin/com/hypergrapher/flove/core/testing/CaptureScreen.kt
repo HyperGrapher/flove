@@ -26,6 +26,8 @@ fun ComposeContentTestRule.captureScreen(
     fontScale: Float = 1f,
     scrollToEnd: Boolean = false,
     systemBars: Boolean = false,
+    /** Time to let asynchronous images (photos through Coil) load before the frame is taken. */
+    settleMillis: Long = 0L,
     content: @Composable () -> Unit,
 ) {
     RuntimeEnvironment.setQualifiers("+${locale.id}-${device.qualifiers}")
@@ -33,6 +35,10 @@ fun ComposeContentTestRule.captureScreen(
     if (systemBars) fitWindowToContent()
     setContent { FloveTheme { content() } }
     if (systemBars) dispatchSystemBars()
+    repeat((settleMillis / SETTLE_STEP_MS).toInt()) {
+        Thread.sleep(SETTLE_STEP_MS)
+        waitForIdle()
+    }
     if (scrollToEnd) scrollPageToEnd()
     val scale = if (fontScale == 1f) "" else "_fs${(fontScale * PERCENT).toInt()}"
     val end = if (scrollToEnd) "_end" else ""
@@ -40,6 +46,7 @@ fun ComposeContentTestRule.captureScreen(
 }
 
 private const val PERCENT = 100
+private const val SETTLE_STEP_MS = 50L
 private const val STATUS_BAR_DP = 24
 private const val NAVIGATION_BAR_DP = 48
 

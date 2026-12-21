@@ -97,19 +97,21 @@ class AvatarImageProcessor
                 out.toByteArray()
             }
         }
-
-        @Suppress("DEPRECATION") // WEBP is the only WebP encoder before API 30
-        private fun webpFormat() =
-            if (Build.VERSION.SDK_INT >=
-                Build.VERSION_CODES.R
-            ) {
-                Bitmap.CompressFormat.WEBP_LOSSY
-            } else {
-                Bitmap.CompressFormat.WEBP
-            }
     }
 
-private fun Bitmap.rotated(orientation: Int): Bitmap {
+/** The lossy WebP format: `WEBP_LOSSY` from API 30, the only WebP encoder before it. Shared by both photo pipelines. */
+@Suppress("DEPRECATION") // WEBP is the only WebP encoder before API 30
+internal fun webpFormat() =
+    if (Build.VERSION.SDK_INT >=
+        Build.VERSION_CODES.R
+    ) {
+        Bitmap.CompressFormat.WEBP_LOSSY
+    } else {
+        Bitmap.CompressFormat.WEBP
+    }
+
+/** Turns the picture upright as its EXIF orientation says; the re-encode that follows drops the tag itself. */
+internal fun Bitmap.rotated(orientation: Int): Bitmap {
     val matrix = Matrix()
     when (orientation) {
         ExifInterface.ORIENTATION_ROTATE_90 -> {

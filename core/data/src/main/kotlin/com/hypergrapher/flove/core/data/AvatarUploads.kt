@@ -180,14 +180,32 @@ class FloveWorkerFactory
     constructor(
         private val uploader: Provider<AvatarUploader>,
         private val sync: Provider<SyncDispatcher>,
+        private val memoryUploader: Provider<MemoryPhotoUploader>,
+        private val storage: Provider<StorageDataSource>,
     ) : WorkerFactory() {
         override fun createWorker(
             appContext: Context,
             workerClassName: String,
             workerParameters: WorkerParameters,
         ) = when (workerClassName) {
-            UploadAvatarWorker::class.java.name -> UploadAvatarWorker(appContext, workerParameters, uploader.get())
-            SyncWorker::class.java.name -> SyncWorker(appContext, workerParameters, sync.get())
-            else -> null
+            UploadAvatarWorker::class.java.name -> {
+                UploadAvatarWorker(appContext, workerParameters, uploader.get())
+            }
+
+            SyncWorker::class.java.name -> {
+                SyncWorker(appContext, workerParameters, sync.get())
+            }
+
+            MemoryPhotoUploadWorker::class.java.name -> {
+                MemoryPhotoUploadWorker(appContext, workerParameters, memoryUploader.get())
+            }
+
+            CleanupMemoryFilesWorker::class.java.name -> {
+                CleanupMemoryFilesWorker(appContext, workerParameters, storage.get())
+            }
+
+            else -> {
+                null
+            }
         }
     }

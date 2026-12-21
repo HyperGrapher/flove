@@ -390,10 +390,62 @@ private fun singleText(
             context.getString(R.string.feed_premium_changed)
         }
 
+        FeedTypes.MEMORY_CREATED,
+        FeedTypes.MEMORY_SIDE_ADDED,
+        FeedTypes.MEMORY_PHOTO_ADDED,
+        FeedTypes.MEMORY_SIDE_ASKED,
+        -> {
+            memoryText(context, type, mine, name, quoted)
+        }
+
         else -> {
             ritualText(context, type, mine, name) ?: context.getString(R.string.feed_generic)
         }
     }
+
+/** Rows for the M11 memories, named by the memory's title. A memory that is gone shows the generic line. */
+private fun memoryText(
+    context: android.content.Context,
+    type: String,
+    mine: Boolean,
+    name: String,
+    quoted: String?,
+): String {
+    if (quoted == null) return context.getString(R.string.feed_generic)
+    return when (type) {
+        FeedTypes.MEMORY_SIDE_ADDED -> {
+            if (mine) {
+                context.getString(R.string.feed_memory_side_added_mine, quoted)
+            } else {
+                context.getString(R.string.feed_memory_side_added, name, quoted)
+            }
+        }
+
+        FeedTypes.MEMORY_SIDE_ASKED -> {
+            if (mine) {
+                context.getString(R.string.feed_memory_side_asked_mine, quoted)
+            } else {
+                context.getString(R.string.feed_memory_side_asked, name, quoted)
+            }
+        }
+
+        FeedTypes.MEMORY_PHOTO_ADDED -> {
+            if (mine) {
+                context.getString(R.string.feed_memory_photo_added_mine, quoted)
+            } else {
+                context.getString(R.string.feed_memory_photo_added, name, quoted)
+            }
+        }
+
+        else -> {
+            if (mine) {
+                context.getString(R.string.feed_memory_created_mine, quoted)
+            } else {
+                context.getString(R.string.feed_memory_created, name, quoted)
+            }
+        }
+    }
+}
 
 /** Rows for the M09 rituals: mood, day rating, appreciations and nudges. Null for every other type. */
 private fun ritualText(

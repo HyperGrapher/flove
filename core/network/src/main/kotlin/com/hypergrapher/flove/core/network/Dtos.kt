@@ -152,6 +152,7 @@ internal data class DevPartnerStatusDto(
 internal data class DevActionDto(
     val action: String = "",
     val result: String = "",
+    @SerialName("memory_id") val memoryId: String? = null,
 )
 
 @Serializable

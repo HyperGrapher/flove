@@ -53,3 +53,23 @@ data object NotificationSettingsKey : NavKey
 /** Tonight's ritual: mood, day rating and one line (M09). Opened from Home, the Needs-you rows and notifications. */
 @Serializable
 data object TonightKey : NavKey
+
+/** One memory's detail (M11). */
+@Serializable
+data class MemoryKey(
+    val memoryId: String,
+) : NavKey
+
+/** The memory editor: a new memory (optionally with a title from a question, M11) or the memory being edited. */
+@Serializable
+data class MemoryEditorKey(
+    val memoryId: String? = null,
+    val prefillTitle: String? = null,
+) : NavKey
+
+/** The full-screen photo viewer of a memory, starting at [index]. */
+@Serializable
+data class MemoryPhotosKey(
+    val memoryId: String,
+    val index: Int,
+) : NavKey

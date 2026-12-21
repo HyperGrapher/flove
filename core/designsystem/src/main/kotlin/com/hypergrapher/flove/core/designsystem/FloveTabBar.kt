@@ -61,6 +61,25 @@ object FloveTabBarDefaults {
     /** Test tag of the bar: layout checks look for it to see what it covers (review M09 H3). */
     const val TEST_TAG = "flove_tab_bar"
 
+    private val ActionGap: Dp = 16.dp
+    private val ActionSize: Dp = 56.dp
+
+    /**
+     * Bottom padding of a floating action button that sits above the bar: the bar, the gap, and the system navigation
+     * bar the bar itself stands on (review M11 H4: without the inset the button covered the bar with three-button
+     * navigation).
+     */
+    val floatingActionBottomPadding: Dp
+        @Composable
+        get() =
+            Height + BottomOffset + ActionGap +
+                WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+
+    /** Bottom padding of a list that has such a button: the last item scrolls clear of it (review M11 L6). */
+    val contentBottomPaddingWithAction: Dp
+        @Composable
+        get() = floatingActionBottomPadding + ActionSize + ContentGap
+
     /** Bottom padding every tab screen adds so content can scroll clear of the floating bar. */
     val contentBottomPadding: Dp
         @Composable

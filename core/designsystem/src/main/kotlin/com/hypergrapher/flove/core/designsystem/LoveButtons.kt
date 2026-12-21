@@ -19,6 +19,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -68,24 +70,29 @@ fun HeroHeart(
     }
 }
 
-/** The large love button ("Thinking of you", mockup `.tap .big`): 56 dp, love gradient, rose glow. */
+/**
+ * The large love button ("Thinking of you", mockup `.tap .big`): 56 dp, love gradient, rose glow. [icon] and [shape]
+ * make the same button the "Add memory" square of Memories (mockup `11-memories.html` `.fab`, radius `xl`).
+ */
 @Composable
 fun BigLoveButton(
     contentDescription: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     pulse: Boolean = true,
+    icon: ImageVector = FloveIcons.HeartFilled,
+    shape: Shape = CircleShape,
 ) {
     Box(
         modifier
             .size(56.dp)
             .scale(pulseScale(pulse))
-            .shadow(12.dp, CircleShape, ambientColor = FloveTheme.colors.rose, spotColor = FloveTheme.colors.rose)
-            .background(FloveBrushes.love, CircleShape)
+            .shadow(12.dp, shape, ambientColor = FloveTheme.colors.rose, spotColor = FloveTheme.colors.rose)
+            .background(FloveBrushes.love, shape)
             .semantics { this.contentDescription = contentDescription }
             .clickable(role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(FloveIcons.HeartFilled, contentDescription = null, tint = Color.White, modifier = Modifier.size(26.dp))
+        Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(26.dp))
     }
 }

@@ -469,3 +469,84 @@ The mockup shows Monday to Sunday and the freeze pill beside the title. The stri
 
 ### D-126: The streak starts when the migration is deployed (M10 review L6)
 No backfill of earlier answers and ratings: a streak of a couple that used the app before M10 starts from the day the migration reaches their database. The phone test script says so.
+
+### D-127: Picked photos are copied into app storage before the upload (M11)
+The Photo Picker URIs are only valid while the app holds the grant, so `MemoryUploads.stageAndEnqueue` copies each picked photo into the app's storage before it queues the work. The upload then works from the copy, even after the app has been closed. The staged copy is removed when its upload finishes.
+
+### D-128: Memory photos upload to `{couple}/memories/{memory}/{uuid}.webp` without upsert (M11)
+One object per photo, named by a fresh UUID, so a retry after a lost response cannot overwrite a photo that was already stored (`upsert = false`). `add_memory_photo` accepts only paths that start with the memory's own folder, so a photo can only be attached to the memory it was uploaded for.
+
+### D-129: Uploads are expedited work with a progress notification (M11)
+`MemoryPhotoUploadWorker` runs as expedited work with `RUN_AS_NON_EXPEDITED_WORK_REQUEST` as the fallback, so a quota limit delays it instead of failing it. It shows a low-importance progress notification through `setForeground` (data-sync type on Android 10 and later). Retries use exponential backoff from 30 seconds, so the upload resumes after a network drop without the app open. The phone test (airplane mode) is the check for this; the emulator cannot show it.
+
+### D-130: Deleting a memory removes its files through a cleanup worker (M11)
+`delete_memory` removes the rows and returns the storage paths, since SQL cannot delete storage objects. The app deletes those files and, if the network is down, `CleanupMemoryFilesWorker` retries with backoff. The milestone allowed either this or a daily job; the worker runs at once and needs no server job.
+
+### D-131: A memory's changes from the partner reach the phone through the feed, and the list refreshes on open (M11)
+The partner's creates, sides and photos emit feed events, which sync to the phone. A deletion has no event, so the Memories tab refreshes when it opens, unless it was refreshed in the last five seconds (`refreshUnlessFresh`).
+
+### D-132: The feed shows one row per memory event; photo rows are not collapsed (M11)
+`memory_photo_added` gets its own row, named by the memory's title. Collapsing several photo rows into one (the design's note) needs a grouping rule in the feed, which is not in this milestone. Memory rows show no 48 dp thumbnail yet: the feed would need a signed URL for each row.
+
+### D-133: The Test partner adds a memory with a generated photo (M11)
+`add_memory` creates the memory as the bot, so the bot is its creator and may attach the photo. The phone generates a small gradient photo (WebP, the same encoder as memory photos), uploads it into the memory's folder as the partner, then calls `add_memory_photo`. No image is bundled. `react_memory` writes the bot's side on every memory it has not answered yet. Both are in the pgTAP file `080_memories`.
+
+### D-134: The mockup's extras are left out of M11 (M11)
+Left out: the "Trip" tag pill, memory reactions, the share button, and the Places view (M19). Reactions and sharing need their own events and rules.
+
+### D-135: The memory date defaults to the phone's date (M11)
+The editor starts on today's date from the phone's clock. The couple's timezone is not used yet, so a memory made just after midnight can start on the previous day in the couple's own calendar. The date can always be changed.
+
+### D-136: The add button is the design system's big button in a rounded square (M11)
+The mockup's 58 dp gradient square is the existing 56 dp `BigLoveButton` with the plus icon and the `xl` radius, not a new component. It sits above the tab bar (its height and offset, plus the `s4` spacing) and at the screen's end inset.
+
+### D-137: Memory cards use the `xl` radius (20 dp), not the mockup's 22 dp (M11)
+The design system has one card radius for every card; the 2 dp difference is not worth a second radius.
+
+### D-138: The Reveal "Save as memory" action is a neutral button (M11)
+The mockup's chip is a button, not a filter tab, so it uses `FloveButtonVariant.Tonal` and the small size, not `FloveChip` (which announces itself as a tab). It sits under the thread, before the message field, and opens the editor with the question as the title. The mockup's "Plan it" chip is not in M11: it needs the event editor (M13).
+
+### D-139: Memory pushes have Settings switches and go to the partner channel (M11)
+`memory_created` and `memory_side_added` join the switchable push types, so they can be muted like the others. They use the partner channel. The German texts keep "Gegenüber" as the other partner texts do.
+
+### D-140: Screenshots do not show photos (M11, test environment)
+The screenshot tests load the stand-in photos (`android.resource`), but under Robolectric Coil paints none of them, so every photo tile in the screenshot files is empty. The layout around the photos is checked in the screenshots; the photos themselves are checked on the phone. Recorded in the PR for Burak's phone test.
+
+### D-141: The memories empty state uses the design system's image placeholder until the art is made (M11)
+The mockup's polaroid art is not in `art/README.md` yet, so the empty state shows the existing dashed placeholder. The art entry should be added with the next art pass.
+
+### D-142: The editor and the full-screen viewer have screenshot tests (M11)
+The editor is split into `MemoryEditorContent` (state and callbacks only) and a route that wires the view model, so the screenshots need no view model. Its scroll state is shared with the top bar, so the bar gets its background once the photo grid scrolls under it (the design's scrolled state).
+
+### D-143: Photo uploads run as a data-sync foreground service (M11 review H1)
+The upload work is expedited, and WorkManager's foreground notification needs the `dataSync` service type on Android 14 and up. The manifest merges `SystemForegroundService` with `foregroundServiceType="dataSync"` and declares `FOREGROUND_SERVICE_DATA_SYNC`. A failing `setForeground` is logged and ignored: the upload goes on without a notification instead of being cancelled. The worker logic is the plain function `runUploadWork`, tested without `work-testing`.
+
+### D-144: The editor's day is the couple's day (M11 review H2, corrects D-135)
+D-135 was wrong between midnight and the couple's day start: the phone's date is a day later than the server's. A new memory starts on the couple's today (`CoupleRepository.coupleToday`), the picker allows nothing after it, and a date nobody changed is sent as null so the server decides. A rejected `happened_on` shows its own message.
+
+### D-145: The viewer handles its own gestures (M11 review H3)
+`detectTransformGestures` took every drag, so the pager never saw a swipe. The viewer's loop consumes a gesture only with two fingers or while zoomed. Pan is clamped to the zoomed photo, and a double tap toggles 2.5x.
+
+### D-146: One feed row per photo batch (M11 review M6)
+`memory_photo_added` is written only when the same person has no `memory_created` or `memory_photo_added` event for that memory in the last 30 minutes. Photo positions are max+1 (L2).
+
+### D-147: Asking for a memory side has its own event and push (M11 review M2)
+`ask_memory_side(memory)` writes `memory_side_asked`, at most once per 12 hours per memory. It is Needs-you until the asked person writes their side, with its own push text and Settings switch. The generic nudge is no longer used for it.
+
+### D-148: Photos have a 480 px small file (M11 review M5)
+Each photo is encoded twice: 2048 px (q80) and 480 px (q75, `{uuid}_s.webp`). Both are uploaded before the full path is registered, the small path is derived from it, lists and grids sign the small one, the cover and the viewer the full one. Deleting a photo or a memory deletes both. Photos that exist only as full files (the dev partner's, older ones) show nothing until a refresh; new photos always have both.
+
+### D-149: `list_memories` returns at most 500 and the feed knows it (M11 review M4, L9)
+The list is capped at 500, newest first. The feed treats the list as complete only below the cap (`FeedContext.memoriesComplete`), so rows of older memories are not hidden. `refresh()` coalesces overlapping calls (a burst of five events costs at most two fetches), Home only refreshes On this day, and a refresh that finishes after sign-out writes nothing.
+
+### D-150: Storage rules for memory photos (M11 review L1)
+Inside `{couple}/memories/{memory}`, only the memory's creator (or a tester account, so the Test partner can upload) may insert objects, and only the uploader may update them. Other couple paths keep the old rules.
+
+### D-151: No way to remove my own side (M11 review L7)
+A side is part of the story both of you wrote; there is no remove function. Editing it is allowed. Revisit if Burak wants one.
+
+### D-152: Upload recovery (M11 review M1, M8)
+Staged photos survive failed work: at app start every folder with staged photos whose memory is known is queued again (the list is fetched once if a memory is missing), a stalled upload offers "Try again" on the memory, and the encoder returns null instead of crashing on a huge or damaged photo. Sign-out cancels the work and deletes the staged files; cleanup work is tagged so it can be cancelled.
+
+### D-153: A missing small photo falls back to the full photo (M11 phone test)
+Photos that were uploaded without a `_s.webp` file (before small files existed, or by older Test partner actions) showed nothing in the timeline, the grid and the thumbnails over the detail cover, because signing the missing small object fails. `SignedUrls.memoryPhoto` now answers a small path whose object is missing with the signed URL of the full photo. The lists then load the full image for those photos only; new photos always have both files.

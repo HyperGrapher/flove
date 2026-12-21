@@ -44,6 +44,18 @@ object FloveBrushes {
     val tonightGlow: Brush =
         Brush.verticalGradient(listOf(Color(0xFF818CF8).copy(alpha = 0.35f), Color.Transparent))
 
+    /** Text over a photo (mockup `.otd`): the bottom of the photo darkens to 90%. */
+    val photoScrim: Brush = Brush.verticalGradient(listOf(Color.Transparent, Color(0xE6080710)))
+
+    /** The cover of a memory (mockup `.cover`): a shade under the status bar, fading into the page at the bottom. */
+    val coverFade: Brush =
+        Brush.verticalGradient(
+            0f to Color(0x59000000),
+            0.3f to Color.Transparent,
+            0.6f to Color.Transparent,
+            1f to Color(0xFF0B0A10),
+        )
+
     /** Default avatar fill for "me". */
     val avatarMe: Brush = DiagonalGradient(listOf(0f to Color(0xFFA78BFA), 1f to Color(0xFF6D3FD6)))
 

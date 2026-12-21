@@ -81,6 +81,18 @@ class NotificationTextTest {
     }
 
     @Test
+    fun theMemoryPushesHaveTheirOwnTextsOnThePartnerChannel() {
+        val created = message("notif_memory_created_title", "notif_memory_created_body")
+        assertEquals("Deniz added a memory", text.title(created))
+        assertEquals("Tap to see it and write your side.", text.body(created))
+        val side = message("notif_memory_side_added_title", "notif_memory_side_added_body")
+        assertEquals("Deniz wrote their side of a memory", text.title(side))
+        assertEquals("Tap to read both sides.", text.body(side))
+        assertEquals(NotificationChannels.PARTNER, NotificationChannels.channelFor("memory_created"))
+        assertEquals(NotificationChannels.PARTNER, NotificationChannels.channelFor("memory_side_added"))
+    }
+
+    @Test
     fun theAskPushHasItsOwnTexts() {
         val ask = message("notif_feeling_asked_title", "notif_feeling_asked_body")
         assertEquals("Deniz wants to know how you're feeling", text.title(ask))

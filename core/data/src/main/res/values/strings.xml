@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="memory_upload_channel_name">Memory photos</string>
+    <string name="memory_upload_channel_description">Shown while the photos of a memory are uploaded</string>
+    <string name="memory_upload_title">Uploading memory photos</string>
+    <string name="memory_upload_progress">%1$d of %2$d photos</string>
+</resources>

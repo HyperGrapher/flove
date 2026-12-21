@@ -2,6 +2,9 @@ package com.hypergrapher.flove.core.testing
 
 import android.content.Context
 import androidx.room.Room
+import com.hypergrapher.flove.core.data.MemoryFileCleanup
+import com.hypergrapher.flove.core.data.MemoryUploadProgress
+import com.hypergrapher.flove.core.data.MemoryUploadQueue
 import com.hypergrapher.flove.core.database.FloveDatabase
 import com.hypergrapher.flove.core.model.Answer
 import com.hypergrapher.flove.core.model.CoupleSnapshot
@@ -21,6 +24,10 @@ import com.hypergrapher.flove.core.model.ProfilePatch
 import com.hypergrapher.flove.core.model.QuestionKind
 import com.hypergrapher.flove.core.model.SessionState
 import com.hypergrapher.flove.core.model.ThreadMessage
+import com.hypergrapher.flove.core.model.memories.Memory
+import com.hypergrapher.flove.core.model.memories.MemoryPhoto
+import com.hypergrapher.flove.core.model.memories.MemorySide
+import com.hypergrapher.flove.core.model.memories.OnThisDayMemory
 import com.hypergrapher.flove.core.model.rituals.Feeling
 import com.hypergrapher.flove.core.model.rituals.FeelingsState
 import com.hypergrapher.flove.core.model.rituals.MyRating
@@ -33,6 +40,7 @@ import com.hypergrapher.flove.core.network.DevPartnerDataSource
 import com.hypergrapher.flove.core.network.EmailCodePurpose
 import com.hypergrapher.flove.core.network.FeedDataSource
 import com.hypergrapher.flove.core.network.FloveServerException
+import com.hypergrapher.flove.core.network.MemoriesDataSource
 import com.hypergrapher.flove.core.network.MyCouple
 import com.hypergrapher.flove.core.network.PairingDataSource
 import com.hypergrapher.flove.core.network.PremiumDataSource
@@ -48,6 +56,7 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onCompletion
 import kotlinx.coroutines.flow.onStart
 import java.time.Instant
@@ -245,6 +254,190 @@ class FakeStorageDataSource : StorageDataSource {
         signCalls++
         return "https://example.test/sign/$path?token=$signCalls"
     }
+
+    override suspend fun uploadMemoryPhoto(
+        path: String,
+        bytes: ByteArray,
+    ) {
+        uploadError?.let { throw it }
+        uploaded[path] = bytes
+    }
+
+    override suspend fun deleteMemoryPhotos(paths: List<String>) {
+        deleted += paths
+        paths.forEach { uploaded.remove(it) }
+    }
+
+    /** Paths that have no object: signing them fails, as it does on the server. */
+    val missing = mutableSetOf<String>()
+
+    override suspend fun signedMemoryPhotoUrl(path: String): String {
+        signCalls++
+        if (path in missing) throw FloveServerException("NOT_FOUND")
+        return "https://example.test/sign/$path?token=$signCalls"
+    }
+}
+
+/** Records the storage deletes that were handed to the background instead of done at once. */
+class FakeMemoryFileCleanup : MemoryFileCleanup {
+    val scheduled = mutableListOf<List<String>>()
+
+    override fun schedule(paths: List<String>) {
+        scheduled += listOf(paths)
+    }
+}
+
+/** The upload queue without WorkManager: records what was queued and lets a test say what is running. */
+class FakeMemoryUploadQueue : MemoryUploadQueue {
+    data class Queued(
+        val memoryId: String,
+        val coupleId: String,
+        val behindRunning: Boolean,
+    )
+
+    val queued = mutableListOf<Queued>()
+    val running = MutableStateFlow<Map<String, MemoryUploadProgress>>(emptyMap())
+    var cancelAllCalls = 0
+
+    override fun enqueue(
+        memoryId: String,
+        coupleId: String,
+        behindRunning: Boolean,
+    ) {
+        queued += Queued(memoryId, coupleId, behindRunning)
+    }
+
+    override fun progress(memoryId: String): Flow<MemoryUploadProgress?> = running.map { it[memoryId] }
+
+    override fun cancelAll() {
+        cancelAllCalls++
+    }
+}
+
+/** An in-memory couple's memories: the functions' answers without the database. */
+class FakeMemoriesDataSource(
+    private val me: String = "me",
+) : MemoriesDataSource {
+    val memories = mutableListOf<Memory>()
+    var onThisDay: List<OnThisDayMemory> = emptyList()
+    var error: Throwable? = null
+
+    /** Fails only `addPhoto`, e.g. with the photo limit. */
+    var addPhotoError: Throwable? = null
+
+    /** How often `list` ran, and how long (virtual ms) each run takes, so tests can overlap refreshes. */
+    var listCalls = 0
+
+    /** The day each `create` was given (null = the server decides). */
+    val createdOn = mutableListOf<LocalDate?>()
+    var listDelayMs = 0L
+    private var counter = 0
+    private val now: Instant = Instant.parse("2026-12-20T10:00:00Z")
+
+    private fun failIfSet() {
+        error?.let { throw it }
+    }
+
+    private fun find(id: String): Memory = memories.first { it.id == id }
+
+    override suspend fun list(): List<Memory> {
+        listCalls++
+        if (listDelayMs > 0) kotlinx.coroutines.delay(listDelayMs)
+        failIfSet()
+        return memories.sortedWith(compareByDescending<Memory> { it.happenedOn }.thenByDescending { it.createdAt })
+    }
+
+    override suspend fun create(
+        title: String,
+        happenedOn: LocalDate?,
+        placeName: String?,
+        side: String?,
+    ): String {
+        failIfSet()
+        createdOn += happenedOn
+        val id = "memory-${++counter}"
+        memories +=
+            Memory(
+                id = id,
+                title = title,
+                happenedOn = happenedOn ?: FAKE_TODAY,
+                placeName = placeName,
+                createdBy = me,
+                coverPhotoId = null,
+                photos = emptyList(),
+                sides = side?.let { listOf(MemorySide(id, me, it, now)) } ?: emptyList(),
+                createdAt = now,
+                updatedAt = now,
+            )
+        return id
+    }
+
+    override suspend fun update(
+        memoryId: String,
+        title: String,
+        happenedOn: LocalDate,
+        placeName: String?,
+    ) {
+        failIfSet()
+        val index = memories.indexOfFirst { it.id == memoryId }
+        memories[index] = memories[index].copy(title = title, happenedOn = happenedOn, placeName = placeName)
+    }
+
+    override suspend fun setSide(
+        memoryId: String,
+        body: String,
+    ) {
+        failIfSet()
+        val index = memories.indexOfFirst { it.id == memoryId }
+        val others = memories[index].sides.filterNot { it.userId == me }
+        memories[index] = memories[index].copy(sides = others + MemorySide(memoryId, me, body, now))
+    }
+
+    /** Memories whose side was asked for, in order. */
+    val asked = mutableListOf<String>()
+
+    override suspend fun askForSide(memoryId: String) {
+        failIfSet()
+        asked += memoryId
+    }
+
+    override suspend fun addPhoto(
+        memoryId: String,
+        path: String,
+        width: Int,
+        height: Int,
+    ): String {
+        failIfSet()
+        addPhotoError?.let { throw it }
+        val memory = find(memoryId)
+        val existing = memory.photos.firstOrNull { it.path == path }
+        if (existing != null) return existing.id
+        val photo = MemoryPhoto(id = "photo-${++counter}", memoryId, path, width, height, memory.photos.size)
+        val index = memories.indexOf(memory)
+        memories[index] = memory.copy(photos = memory.photos + photo, coverPhotoId = memory.coverPhotoId ?: photo.id)
+        return photo.id
+    }
+
+    override suspend fun removePhoto(photoId: String): String {
+        failIfSet()
+        val memory = memories.first { m -> m.photos.any { it.id == photoId } }
+        val photo = memory.photos.first { it.id == photoId }
+        val index = memories.indexOf(memory)
+        memories[index] = memory.copy(photos = memory.photos - photo)
+        return photo.path
+    }
+
+    override suspend fun delete(memoryId: String): List<String> {
+        failIfSet()
+        val memory = find(memoryId)
+        memories.remove(memory)
+        return memory.photos.map { it.path }
+    }
+
+    override suspend fun onThisDay(): List<OnThisDayMemory> {
+        failIfSet()
+        return onThisDay
+    }
 }
 
 class FakeCoupleDataSource : CoupleDataSource {
@@ -392,9 +585,24 @@ class FakeDevPartnerDataSource : DevPartnerDataSource {
     ): DevActionResult {
         check("act:$action")
         if (!paired) throw FloveServerException("NOT_FOUND")
-        if (action != "ping") throw FloveServerException("INVALID:action")
-        return DevActionResult(action, "ok")
+        return when (action) {
+            "ping", "add_memory_photo", "react_memory" -> {
+                DevActionResult(action, "ok")
+            }
+
+            "add_memory" -> {
+                memoriesMade += 1
+                DevActionResult(action, "ok", memoryId = "bot-memory-$memoriesMade")
+            }
+
+            else -> {
+                throw FloveServerException("INVALID:action")
+            }
+        }
     }
+
+    /** How many memories the bot added through `add_memory`; each gets an id `bot-memory-N`. */
+    var memoriesMade = 0
 
     override suspend fun doEverything(): List<DevActionResult> {
         check("doEverything")
@@ -769,3 +977,6 @@ class FakeRitualsDataSource(
 }
 
 private const val TWELVE_HOURS_SECONDS = 12L * 3600
+
+/** The fakes' "today": the date the memory fixtures are built around. */
+private val FAKE_TODAY: LocalDate = LocalDate.of(2026, 12, 20)
