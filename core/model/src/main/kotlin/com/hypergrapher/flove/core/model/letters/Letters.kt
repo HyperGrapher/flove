@@ -7,7 +7,10 @@ import java.time.Instant
 const val LETTER_TITLE_MAX = 80
 const val LETTER_BODY_MAX = 5000
 
-/** Sealed letters a free couple may keep waiting at once, per sender. Premium removes the limit (07-premium.md). */
+/**
+ * Letters a free sender may have that the partner has not opened yet (sealed or delivered, "any time" letters
+ * included, D-157). A slot frees when the partner opens one. Premium removes the limit (07-premium.md).
+ */
 const val FREE_SEALED_LETTER_LIMIT = 3
 
 /**
@@ -95,19 +98,61 @@ data class Letter(
 
     val isOpened: Boolean get() = status == LetterStatus.Opened
 
-    /** The card state the list shows. */
-    val cardState: LetterCardState
-        get() =
-            when (status) {
-                LetterStatus.Draft -> LetterCardState.Draft
-                LetterStatus.Sealed -> LetterCardState.Waiting
-                LetterStatus.Delivered -> LetterCardState.Ready
-                LetterStatus.Opened -> LetterCardState.Opened
+    /**
+     * The card state the list shows, as [me] sees it (H4). A letter to me that is delivered is ready to open; the same
+     * letter in the sender's list is only "delivered": the sender has nothing to open.
+     */
+    fun cardState(
+        me: String,
+        now: Instant? = null,
+    ): LetterCardState =
+        when (status) {
+            LetterStatus.Draft -> {
+                LetterCardState.Draft
             }
+
+            LetterStatus.Sealed -> {
+                if (now != null &&
+                    readableBy(me, now)
+                ) {
+                    LetterCardState.Ready
+                } else {
+                    LetterCardState.Waiting
+                }
+            }
+
+            LetterStatus.Delivered -> {
+                if (toUser == me) LetterCardState.Ready else LetterCardState.Delivered
+            }
+
+            LetterStatus.Opened -> {
+                LetterCardState.Opened
+            }
+        }
+
+    /** True for a letter I wrote. */
+    fun isFrom(me: String): Boolean = fromUser == me
+
+    /**
+     * A letter to me whose text I may read now: delivered or opened, or a date letter whose time has come (the server
+     * delivers it when it is opened, so it counts as ready before the job has run, L1).
+     */
+    fun readableBy(
+        me: String,
+        now: Instant,
+    ): Boolean =
+        toUser == me &&
+            (
+                isReady || isOpened ||
+                    (isWaiting && trigger == LetterTrigger.Date && openAt != null && !openAt.isAfter(now))
+            )
 }
 
-/** How a letter card looks: a draft, waiting, ready to open (glowing) or already opened. */
-enum class LetterCardState { Draft, Waiting, Ready, Opened }
+/**
+ * How a letter card looks: a draft, waiting, ready to open (glowing, for the receiver), delivered and not opened yet
+ * (for the sender) or already opened.
+ */
+enum class LetterCardState { Draft, Waiting, Ready, Delivered, Opened }
 
 /** What a letter's countdown says, in the largest unit that fits (the UI words it, with plurals). */
 sealed interface Countdown {
@@ -237,12 +282,6 @@ object LetterSections {
         letters
             .filter { it.fromUser == me }
             .sortedWith(compareBy<Letter> { if (it.isDraft) 0 else 1 }.thenByDescending { it.createdAt })
-
-    /** Letters to me that I have not opened: what the Us tile counts. Sealed (waiting) ones count too. */
-    fun waitingForMe(
-        letters: List<Letter>,
-        me: String,
-    ): Int = letters.count { it.toUser == me && !it.isDraft && !it.isOpened }
 
     private fun rank(letter: Letter): Int =
         when {

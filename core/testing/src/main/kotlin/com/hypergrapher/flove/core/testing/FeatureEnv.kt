@@ -89,6 +89,7 @@ class FeatureEnv(
             db.lettersDao(),
             session,
             couples,
+            questions,
             context,
             scope,
         )

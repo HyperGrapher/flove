@@ -288,6 +288,8 @@ class FakeStorageDataSource : StorageDataSource {
         paths.forEach { uploaded.remove(it) }
     }
 
+    override suspend fun deleteLetterPhotos(paths: List<String>) = deleteMemoryPhotos(paths)
+
     /** Paths that have no object: signing them fails, as it does on the server. */
     val missing = mutableSetOf<String>()
 
@@ -1014,6 +1016,16 @@ class FakeLettersDataSource(
     val bodies = mutableMapOf<String, LetterBody>()
     val threads = mutableMapOf<String, MutableList<ThreadMessage>>()
     val markedRead = mutableListOf<String>()
+
+    /** Every updateDraft call, so tests can check what was sent (the photo path and the clear flag). */
+    val updates = mutableListOf<LetterUpdate>()
+    var createCalls = 0
+
+    /** Every seal call, also the refused ones. */
+    var sealCalls = 0
+
+    /** Thrown by seal only (the draft is saved first), so tests can see a failure after the save. */
+    var sealError: Throwable? = null
     var error: Throwable? = null
     var sealedLimit: Int? = FREE_SEALED_LETTER_LIMIT
     var listCalls = 0
@@ -1044,6 +1056,7 @@ class FakeLettersDataSource(
         openAt: Instant?,
     ): String {
         failIfSet()
+        createCalls++
         val kind = LetterOccasion.fromKey(occasion) ?: LetterOccasion.Anytime
         val id = "letter-${++counter}"
         letters +=
@@ -1072,16 +1085,31 @@ class FakeLettersDataSource(
         body: String,
         openAt: Instant?,
         photoPath: String?,
+        clearPhoto: Boolean,
     ) {
         failIfSet()
         replace(find(letterId).copy(title = title, openAt = openAt))
-        bodies[letterId] = LetterBody(letterId, body, photoPath)
+        val kept = if (clearPhoto && photoPath == null) null else photoPath ?: bodies[letterId]?.photoPath
+        bodies[letterId] = LetterBody(letterId, body, kept)
+        updates += LetterUpdate(letterId, photoPath, clearPhoto)
+    }
+
+    override suspend fun deleteDraft(letterId: String): String? {
+        failIfSet()
+        val letter = find(letterId)
+        if (letter.fromUser != me) throw FloveServerException("NOT_FOUND")
+        if (!letter.isDraft) throw FloveServerException("CONFLICT")
+        letters.removeAll { it.id == letterId }
+        return bodies.remove(letterId)?.photoPath
     }
 
     override suspend fun seal(letterId: String) {
         failIfSet()
-        val waiting = letters.count { it.fromUser == me && it.isWaiting }
-        if (sealedLimit != null && waiting >= sealedLimit!!) throw FloveServerException("LIMIT_REACHED:sealed_letters")
+        sealCalls++
+        sealError?.let { throw it }
+        // D-157: letters the partner has not opened yet, "any time" letters included
+        val unopened = letters.count { it.fromUser == me && (it.isWaiting || it.isReady) }
+        if (sealedLimit != null && unopened >= sealedLimit!!) throw FloveServerException("LIMIT_REACHED:sealed_letters")
         val letter = find(letterId)
         val anytime = letter.trigger == LetterTrigger.Anytime
         replace(
@@ -1130,6 +1158,13 @@ class FakeLettersDataSource(
         markedRead += letterId
     }
 }
+
+/** One updateDraft call as the fake saw it. */
+data class LetterUpdate(
+    val letterId: String,
+    val photoPath: String?,
+    val clearPhoto: Boolean,
+)
 
 /** A photo encoder that turns every file into a tiny WebP-shaped byte array (tests never decode images). */
 class FakePhotoEncoder : PhotoEncoder {

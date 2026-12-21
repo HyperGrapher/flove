@@ -1,7 +1,9 @@
 package com.hypergrapher.flove.core.model.letters
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.Duration
 import java.time.Instant
@@ -167,24 +169,44 @@ class LetterSectionsTest {
     }
 
     @Test
-    fun waitingCountsUnopenedLettersToMeIncludingSealed() {
-        val letters =
-            listOf(
-                letter("a", partner, me, LetterStatus.Sealed),
-                letter("b", partner, me, LetterStatus.Delivered),
-                letter("c", partner, me, LetterStatus.Opened),
-                letter("d", partner, me, LetterStatus.Draft),
-                letter("e", me, partner, LetterStatus.Sealed),
-            )
-        assertEquals(2, LetterSections.waitingForMe(letters, me))
+    fun cardStateIsSeenFromTheViewer() {
+        // H4: the same delivered letter is ready for the receiver and only "delivered" for the sender
+        fun state(
+            status: LetterStatus,
+            from: String,
+            to: String,
+            viewer: String,
+        ) = letter("x", from, to, status).cardState(viewer)
+        assertEquals(LetterCardState.Draft, state(LetterStatus.Draft, me, partner, me))
+        assertEquals(LetterCardState.Waiting, state(LetterStatus.Sealed, me, partner, me))
+        assertEquals(LetterCardState.Waiting, state(LetterStatus.Sealed, partner, me, me))
+        assertEquals(LetterCardState.Ready, state(LetterStatus.Delivered, partner, me, me))
+        assertEquals(LetterCardState.Delivered, state(LetterStatus.Delivered, me, partner, me))
+        assertEquals(LetterCardState.Opened, state(LetterStatus.Opened, me, partner, me))
+        assertEquals(LetterCardState.Opened, state(LetterStatus.Opened, partner, me, me))
     }
 
     @Test
-    fun cardStateFollowsStatus() {
-        assertEquals(LetterCardState.Draft, letter("x", me, partner, LetterStatus.Draft).cardState)
-        assertEquals(LetterCardState.Waiting, letter("x", me, partner, LetterStatus.Sealed).cardState)
-        assertEquals(LetterCardState.Ready, letter("x", me, partner, LetterStatus.Delivered).cardState)
-        assertEquals(LetterCardState.Opened, letter("x", me, partner, LetterStatus.Opened).cardState)
+    fun aDueDateLetterToMeIsReadableBeforeTheJobHasDeliveredIt() {
+        // L1: the server delivers a due date letter when it is opened
+        val now = t0.plusSeconds(3600)
+        val due =
+            letter(
+                "x",
+                partner,
+                me,
+                LetterStatus.Sealed,
+            ).copy(trigger = LetterTrigger.Date, openAt = now.minusSeconds(60))
+        val later = due.copy(openAt = now.plusSeconds(60))
+        assertTrue(due.readableBy(me, now))
+        assertFalse(later.readableBy(me, now))
+        assertFalse(due.readableBy(partner, now))
+        // the list shows such a letter as ready, for the receiver only
+        assertEquals(LetterCardState.Ready, due.cardState(me, now))
+        assertEquals(LetterCardState.Waiting, due.cardState(me, now.minusSeconds(3600)))
+        assertEquals(LetterCardState.Waiting, due.copy(fromUser = me, toUser = partner).cardState(me, now))
+        assertTrue(letter("y", partner, me, LetterStatus.Delivered).readableBy(me, now))
+        assertFalse(letter("y", partner, me, LetterStatus.Sealed).readableBy(me, now))
     }
 
     @Test

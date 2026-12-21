@@ -122,10 +122,11 @@ data class FeedContext(
      */
     val memoriesComplete: Boolean = true,
     /**
-     * The letters the phone has opened (status `opened`). A delivered letter's row is Needs you until its id is in
-     * here: the receiver's own open clears it at once, the partner's rows never say what was in the letter.
+     * The letters to me that the phone has as delivered and not opened (M6). A `letter_delivered` row is Needs you
+     * only while its letter is in here: before the letter list has loaded nothing is, my own open clears it at once,
+     * and a letter I wrote never is.
      */
-    val openedLetterIds: Set<String> = emptySet(),
+    val deliveredLetterIds: Set<String> = emptySet(),
 )
 
 /** A feed event with its computed state. Needs you and unread are never stored (they can never go stale). */
@@ -345,8 +346,8 @@ object NeedsYouRules {
             }
 
             FeedTypes.LETTER_DELIVERED -> {
-                // until I have opened it (docs/design/05-feed.md §1, M12)
-                item.subjectId != null && item.subjectId !in context.openedLetterIds
+                // until I have opened it, and only for a letter the phone knows is delivered to me (05-feed.md §1, M12)
+                item.subjectId != null && item.subjectId in context.deliveredLetterIds
             }
 
             else -> {

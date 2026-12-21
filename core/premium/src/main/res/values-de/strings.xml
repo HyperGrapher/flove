@@ -20,8 +20,8 @@
   <string name="premium_feature_appreciations_body">So viele, wie dein Herz möchte</string>
   <string name="limit_appreciations_title">Das ist das kostenlose Limit für heute</string>
   <string name="limit_appreciations_body">Kostenlos kann jede:r pro Tag 5 Wertschätzungen senden. Mit Premium gibt es kein Limit.</string>
-  <string name="limit_letters_title">Drei Briefe warten schon</string>
-  <string name="limit_letters_body">Kostenlos könnt ihr 3 versiegelte Briefe gleichzeitig aufbewahren. Mit Premium gibt es kein Limit, und du kannst ein Foto anhängen.</string>
+  <string name="limit_letters_title">Drei Briefe sind noch ungeöffnet</string>
+  <string name="limit_letters_body">Kostenlos können 3 Briefe darauf warten, geöffnet zu werden. Mit Premium gibt es kein Limit, und du kannst ein Foto anhängen.</string>
   <string name="limit_photos_title">Diese Erinnerung ist voll</string>
   <string name="limit_photos_body">Kostenlose Erinnerungen fassen 10 Fotos. Mit Premium sind es 30.</string>
   <string name="limit_other_title">Du hast ein kostenloses Limit erreicht</string>

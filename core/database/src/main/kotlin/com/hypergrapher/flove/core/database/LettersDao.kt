@@ -13,9 +13,12 @@ interface LettersDao {
     @Query("SELECT * FROM letters ORDER BY createdAt DESC")
     fun observeAll(): Flow<List<LetterEntity>>
 
-    /** The letters the phone knows are opened: the feed's Needs you for delivered rows depends on them. */
-    @Query("SELECT id FROM letters WHERE status = 'opened'")
-    fun observeOpenedIds(): Flow<List<String>>
+    /**
+     * The letters to [me] that are delivered and not opened (M6): the feed's Needs you for a delivered row is exactly
+     * these. A letter the phone does not know yet, or one I wrote, is never in it.
+     */
+    @Query("SELECT id FROM letters WHERE status = 'delivered' AND toUser = :me")
+    fun observeDeliveredToIds(me: String): Flow<List<String>>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertAll(rows: List<LetterEntity>)

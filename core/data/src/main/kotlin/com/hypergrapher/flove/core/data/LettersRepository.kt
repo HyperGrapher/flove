@@ -12,7 +12,6 @@ import com.hypergrapher.flove.core.model.ThreadMessage
 import com.hypergrapher.flove.core.model.letters.Letter
 import com.hypergrapher.flove.core.model.letters.LetterBody
 import com.hypergrapher.flove.core.model.letters.LetterOccasion
-import com.hypergrapher.flove.core.model.letters.LetterSections
 import com.hypergrapher.flove.core.network.LettersDataSource
 import com.hypergrapher.flove.core.network.StorageDataSource
 import com.hypergrapher.flove.core.network.runCatchingFlove
@@ -55,6 +54,23 @@ data class LetterDraft(
     val newPhoto: ByteArray?,
     /** The photo a draft already has and keeps (null when there is none or it was removed). */
     val keptPhotoPath: String?,
+    /**
+     * The photo the draft had when it was loaded. When the draft ends up with another photo or none, the old object is
+     * removed from storage (L11) and the server clears the photo (M1).
+     */
+    val originalPhotoPath: String? = null,
+)
+
+/**
+ * What a save or a seal ended with. A failed seal still returns the draft's id and photo path (H3): the Writer keeps
+ * them, so a retry updates the same draft and does not upload the photo again.
+ */
+data class SealOutcome(
+    val letterId: String?,
+    val photoPath: String?,
+    val result: Outcome<Unit>,
+    /** True when the text and photo reached the draft on the server (a failure after that is the seal's). */
+    val saved: Boolean = false,
 )
 
 /**
@@ -72,18 +88,19 @@ class LettersRepository
         private val dao: LettersDao,
         private val session: SessionRepository,
         private val couples: CoupleRepository,
+        questions: QuestionsRepository,
         @ApplicationContext private val context: Context,
         @ApplicationScope scope: CoroutineScope,
     ) {
         /** Every letter the caller may see, as Room has it (newest first). */
         val letters: Flow<List<Letter>> = dao.observeAll().map { rows -> rows.map { it.toModel() } }
 
-        /** The letters the phone knows are opened (the feed's Needs you for delivered rows). */
-        fun observeOpenedIds(): Flow<Set<String>> = dao.observeOpenedIds().map { it.toSet() }.distinctUntilChanged()
+        /** Fires when a thread message may have arrived, so an open letter fetches its thread again (L8). */
+        val threadChanges: Flow<Unit> = questions.changes
 
-        /** Letters to me that I have not opened: the Us tile's count. */
-        fun observeWaitingForMe(me: String): Flow<Int> =
-            letters.map { LetterSections.waitingForMe(it, me) }.distinctUntilChanged()
+        /** The letters to [me] the phone knows are delivered and not opened (the feed's Needs you for delivered rows). */
+        fun observeDeliveredToIds(me: String): Flow<Set<String>> =
+            dao.observeDeliveredToIds(me).map { it.toSet() }.distinctUntilChanged()
 
         private val loadedState = MutableStateFlow(false)
 
@@ -143,35 +160,46 @@ class LettersRepository
         /**
          * Seals a letter: a new photo is uploaded first, then the draft is created or updated, and then it is sealed.
          * A draft that is left unsealed (for example at the limit) stays in "From you" to be finished later.
-         * Returns the letter's id.
          */
-        suspend fun seal(draft: LetterDraft): Outcome<String> {
+        suspend fun seal(draft: LetterDraft): SealOutcome {
+            val saved = save(draft, refreshAfter = false)
+            val id = saved.letterId
+            if (id == null || saved.result is Outcome.Failure) return saved
+            val sealed = runCatchingFlove { source.seal(id) }
+            refresh()
+            return saved.copy(result = sealed)
+        }
+
+        /** Saves the text, time and photo as a draft without sealing it ("Save as draft", the Writer's Back). */
+        suspend fun save(
+            draft: LetterDraft,
+            refreshAfter: Boolean = true,
+        ): SealOutcome {
             val coupleId =
                 couples
                     .observe()
                     .first()
                     ?.couple
-                    ?.id ?: return Outcome.Failure(FloveError.NotPaired)
-            val id =
-                when (val saved = saveDraft(coupleId, draft)) {
-                    is Outcome.Failure -> return saved
-                    is Outcome.Success -> saved.value
+                    ?.id
+            val outcome =
+                if (coupleId == null) {
+                    SealOutcome(draft.letterId, draft.keptPhotoPath, Outcome.Failure(FloveError.NotPaired))
+                } else {
+                    saveDraft(coupleId, draft)
                 }
-            val sealed = runCatchingFlove { source.seal(id) }
-            refresh()
-            return when (sealed) {
-                is Outcome.Failure -> Outcome.Failure(sealed.error)
-                is Outcome.Success -> Outcome.Success(id)
-            }
+            if (refreshAfter) refresh()
+            return outcome
         }
 
-        /** Uploads the new photo (if any), then creates or updates the draft. Returns the letter id. */
+        /** Uploads the new photo (if any), then creates or updates the draft. */
         private suspend fun saveDraft(
             coupleId: String,
             draft: LetterDraft,
-        ): Outcome<String> {
+        ): SealOutcome {
             val uploaded = draft.newPhoto?.let { bytes -> uploadPhoto(coupleId, bytes) }
-            if (uploaded is Outcome.Failure) return Outcome.Failure(uploaded.error)
+            if (uploaded is Outcome.Failure) {
+                return SealOutcome(draft.letterId, draft.keptPhotoPath, Outcome.Failure(uploaded.error))
+            }
             val photoPath = (uploaded as? Outcome.Success)?.value ?: draft.keptPhotoPath
             val id =
                 draft.letterId ?: when (
@@ -180,19 +208,47 @@ class LettersRepository
                             source.createDraft(draft.occasion.key, draft.title, draft.body, draft.openAt)
                         }
                 ) {
-                    is Outcome.Failure -> return Outcome.Failure(created.error)
+                    is Outcome.Failure -> return SealOutcome(null, photoPath, Outcome.Failure(created.error))
                     is Outcome.Success -> created.value
                 }
+            val clearPhoto = draft.originalPhotoPath != null && photoPath == null
+            val needsUpdate = draft.letterId != null || photoPath != null
             val updated =
-                if (draft.letterId != null || photoPath != null) {
-                    runCatchingFlove { source.updateDraft(id, draft.title, draft.body, draft.openAt, photoPath) }
+                if (needsUpdate) {
+                    runCatchingFlove {
+                        source.updateDraft(id, draft.title, draft.body, draft.openAt, photoPath, clearPhoto)
+                    }
                 } else {
                     Outcome.Success(Unit)
                 }
-            return when (updated) {
-                is Outcome.Failure -> Outcome.Failure(updated.error)
-                is Outcome.Success -> Outcome.Success(id)
-            }
+            if (updated is Outcome.Success) removeReplacedPhoto(draft.originalPhotoPath, photoPath)
+            return SealOutcome(id, photoPath, updated, saved = updated is Outcome.Success)
+        }
+
+        /** L11: the object of a photo the draft no longer has goes; a failure leaves it for the cleanup job (M21). */
+        private suspend fun removeReplacedPhoto(
+            original: String?,
+            now: String?,
+        ) {
+            if (original != null && original != now) runCatchingFlove { storage.deleteLetterPhotos(listOf(original)) }
+        }
+
+        /** Deletes a draft (M8). Its photo object goes too. */
+        suspend fun deleteDraft(letterId: String): Outcome<Unit> {
+            val deleted = runCatchingFlove { source.deleteDraft(letterId) }
+            val result =
+                when (deleted) {
+                    is Outcome.Failure -> {
+                        Outcome.Failure(deleted.error)
+                    }
+
+                    is Outcome.Success -> {
+                        deleted.value?.let { path -> runCatchingFlove { storage.deleteLetterPhotos(listOf(path)) } }
+                        Outcome.Success(Unit)
+                    }
+                }
+            refresh()
+            return result
         }
 
         private suspend fun uploadPhoto(
@@ -256,13 +312,46 @@ class LettersRepository
                 }
             }
 
+        /**
+         * Keeps an encoded photo in app storage, so the Writer still has it when the app was stopped and the picker's
+         * temporary access to the original is gone (C1). Returns the file's path.
+         */
+        suspend fun stashPhoto(bytes: ByteArray): String =
+            withContext(Dispatchers.IO) {
+                val dir = File(context.cacheDir, STASH_DIR).apply { mkdirs() }
+                File(dir, "${UUID.randomUUID()}.$WEBP").also { it.writeBytes(bytes) }.absolutePath
+            }
+
+        /** The bytes of a stashed photo, or null when the file is gone (the cache was cleared). */
+        suspend fun readStashedPhoto(path: String): ByteArray? =
+            withContext(Dispatchers.IO) {
+                val file = File(path)
+                if (file.parentFile?.name == STASH_DIR &&
+                    file.isFile
+                ) {
+                    runCatching { file.readBytes() }.getOrNull()
+                } else {
+                    null
+                }
+            }
+
+        /** Removes a stashed photo once the letter is sealed, saved or discarded. */
+        suspend fun discardStashedPhoto(path: String) {
+            withContext(Dispatchers.IO) {
+                val file = File(path)
+                if (file.parentFile?.name == STASH_DIR) file.delete()
+            }
+        }
+
         private companion object {
             const val WEBP = "webp"
             const val LETTER_PHOTO_DIR = "letter-photos"
+            const val STASH_DIR = "letter-drafts"
         }
     }
 
 /** A letter event arrived (sealed, delivered, opened): the list is fetched again. */
+@Singleton
 class LetterSyncAction
     @Inject
     constructor(

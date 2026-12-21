@@ -97,11 +97,11 @@ class FeedRepository
                 combine(
                     rituals.observeMyRatedDays(key.me),
                     memories.observeFeedInfo(key.me),
-                    letters.observeOpenedIds(),
+                    letters.observeDeliveredToIds(key.me),
                 ) { days, info, opened ->
                     Triple(days, info, opened)
                 },
-            ) { events, reads, infos, today, (ratedDays, memoryInfo, openedLetters) ->
+            ) { events, reads, infos, today, (ratedDays, memoryInfo, deliveredLetters) ->
                 FeedSnapshot(
                     me = key.me,
                     coupleId = key.coupleId,
@@ -109,7 +109,7 @@ class FeedRepository
                     items =
                         FeedBuilder.items(
                             events = events.map { it.toModel() },
-                            context = context(key.me, reads, infos, today, ratedDays, memoryInfo, openedLetters),
+                            context = context(key.me, reads, infos, today, ratedDays, memoryInfo, deliveredLetters),
                         ),
                 )
             }
@@ -130,7 +130,7 @@ class FeedRepository
             today: LocalDate,
             ratedDays: Set<LocalDate>,
             memoryInfo: MemoriesFeedInfo,
-            openedLetters: Set<String>,
+            deliveredLetters: Set<String>,
         ) = FeedContext(
             me = me,
             readEventIds = reads.toSet(),
@@ -143,7 +143,7 @@ class FeedRepository
             memoryIds = memoryInfo.ids,
             memoriesComplete = memoryInfo.complete,
             myMemorySideIds = memoryInfo.mySideIds,
-            openedLetterIds = openedLetters,
+            deliveredLetterIds = deliveredLetters,
         )
 
         /**

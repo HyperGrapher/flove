@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -24,6 +25,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.hypergrapher.flove.core.designsystem.EmptyState
 import com.hypergrapher.flove.core.designsystem.FloveButton
 import com.hypergrapher.flove.core.designsystem.FloveButtonSize
 import com.hypergrapher.flove.core.designsystem.FloveButtonVariant
@@ -86,9 +88,26 @@ fun LetterViewContent(
 ) {
     val spacing = FloveTheme.spacing
     val colors = FloveTheme.colors
-    Column(modifier.fillMaxSize().background(colors.bg).imePadding()) {
+    Column(
+        modifier
+            .fillMaxSize()
+            .background(colors.bg)
+            .imePadding()
+            .navigationBarsPadding(),
+    ) {
         FloveTopBar(title = stringResource(R.string.letters_title), onBack = actions.onBack)
-        val letter = state.letter ?: return@Column
+        val letter = state.letter
+        if (letter == null) {
+            // L5: nothing is shown until the list has been fetched once; a letter that is still missing then is gone
+            if (state.refreshed) {
+                EmptyState(
+                    title = stringResource(R.string.letters_view_not_found_title),
+                    body = stringResource(R.string.letters_view_not_found_body),
+                    modifier = Modifier.padding(top = spacing.s6),
+                )
+            }
+            return@Column
+        }
         val senderIsMe = letter.fromUser == state.myId
         Column(
             Modifier
@@ -103,11 +122,41 @@ fun LetterViewContent(
                 modifier = Modifier.align(Alignment.CenterHorizontally).padding(top = spacing.s4),
             )
             when {
-                letter.isWaiting -> SealedPart(letter, senderIsMe, state.partnerName)
+                senderIsMe -> SenderPart(letter, state, actions)
+                letter.isWaiting && !state.dueForMe -> SealedPart(letter, senderIsMe, state.partnerName)
                 state.envelopeOpen -> OpenedPart(letter, senderIsMe, state, actions)
                 else -> ReadyPart(letter, senderIsMe, state, actions)
             }
         }
+    }
+}
+
+/**
+ * My own letter (H4): what became of it (waiting, delivered and not opened, opened), my own text and photo, and the
+ * thread once the partner has it. It never offers "Open": that is the receiver's.
+ */
+@Composable
+private fun SenderPart(
+    letter: Letter,
+    state: LetterViewUiState,
+    actions: LetterViewActions,
+) {
+    OpenedPart(
+        letter,
+        senderIsMe = true,
+        state = state,
+        actions = actions,
+        showThread =
+            letter.isReady || letter.isOpened,
+    ) {
+        WaitingDetail(
+            letter,
+            senderIsMe = true,
+            viewer = state.myId.orEmpty(),
+            partnerName = state.partnerName,
+            now = state.now,
+        )
+        SenderStatus(letter, senderIsMe = true)
     }
 }
 
@@ -181,11 +230,14 @@ private fun OpenedPart(
     senderIsMe: Boolean,
     state: LetterViewUiState,
     actions: LetterViewActions,
+    showThread: Boolean = true,
+    status: @Composable () -> Unit = {},
 ) {
     val spacing = FloveTheme.spacing
     val colors = FloveTheme.colors
     Text(letter.title, style = FloveTheme.type.heading, color = colors.text)
     Text(letterCaption(letter, senderIsMe, state.partnerName), style = FloveTheme.type.caption, color = colors.text3)
+    status()
     val body = state.body
     AnimatedVisibility(visible = body != null, enter = fadeIn()) {
         Column(verticalArrangement = Arrangement.spacedBy(spacing.s4)) {
@@ -217,7 +269,7 @@ private fun OpenedPart(
             size = FloveButtonSize.Small,
         )
     }
-    if (body != null) ThreadSection(state, actions)
+    if (body != null && showThread) ThreadSection(state, actions)
 }
 
 /** The thread under the letter: the messages both of us wrote, and a reply field at the bottom. */

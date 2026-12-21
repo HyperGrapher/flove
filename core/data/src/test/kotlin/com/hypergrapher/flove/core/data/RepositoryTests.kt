@@ -7,9 +7,9 @@ import com.hypergrapher.flove.core.model.ProfilePatch
 import com.hypergrapher.flove.core.model.SessionState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withContext
@@ -60,8 +60,21 @@ class SessionRepositoryTest {
             env.auth.state.value = SessionState.Unknown
             env.auth.state.value = SessionState.SignedIn("me")
 
-            assertEquals(listOf<SessionState>(SessionState.SignedIn("me")), seen.drop(seen.indexOfFirst { it is SessionState.SignedIn }))
-            assertTrue("Unknown never came after the first sign-in", seen.dropWhile { it !is SessionState.SignedIn }.none { it is SessionState.Unknown })
+            assertEquals(
+                listOf<SessionState>(SessionState.SignedIn("me")),
+                seen.drop(
+                    seen.indexOfFirst {
+                        it is SessionState.SignedIn
+                    },
+                ),
+            )
+            assertTrue(
+                "Unknown never came after the first sign-in",
+                seen
+                    .dropWhile {
+                        it !is SessionState.SignedIn
+                    }.none { it is SessionState.Unknown },
+            )
             job.cancel()
         }
 

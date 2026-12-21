@@ -3,6 +3,10 @@ package com.hypergrapher.flove.core.data
 import com.hypergrapher.flove.core.common.Outcome
 import com.hypergrapher.flove.core.model.FeedEvent
 import com.hypergrapher.flove.core.model.feed.FeedTypes
+import com.hypergrapher.flove.core.model.letters.Letter
+import com.hypergrapher.flove.core.model.letters.LetterOccasion
+import com.hypergrapher.flove.core.model.letters.LetterStatus
+import com.hypergrapher.flove.core.model.letters.LetterTrigger
 import com.hypergrapher.flove.core.testing.sampleDailySet
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
@@ -143,6 +147,70 @@ class FeedRepositoryTest {
                     .single()
                     .needsYou,
             )
+            env.close()
+        }
+
+    private fun letterEvent(
+        id: String,
+        letter: String,
+    ) = event(id, type = FeedTypes.LETTER_DELIVERED, subject = letter).copy(subjectType = "letter")
+
+    private fun letter(
+        id: String,
+        from: String,
+        to: String,
+        status: LetterStatus,
+    ) = Letter(
+        id = id,
+        fromUser = from,
+        toUser = to,
+        title = "t$id",
+        occasion = LetterOccasion.Anytime,
+        trigger = LetterTrigger.Anytime,
+        openAt = null,
+        triggerMoods = emptyList(),
+        status = status,
+        sealedAt = Instant.ofEpochSecond(1_000),
+        deliveredAt = Instant.ofEpochSecond(1_000),
+        openedAt = null,
+        createdAt = Instant.ofEpochSecond(1_000),
+    )
+
+    @Test
+    fun m6DeliveredLetterRowsAreNotNeedsYouBeforeTheLetterListHasLoaded() =
+        runTest(UnconfinedTestDispatcher()) {
+            val env = env()
+            env.feedSource.events = (1..3).map { letterEvent("e$it", "old$it").copy(day = today.minusDays(9)) }
+            env.feed.refreshLatest("couple1")
+            val items =
+                env.feed.feed
+                    .filterNotNull()
+                    .first { it.items.size == 3 }
+                    .items
+            assertEquals(0, items.count { it.needsYou }) // empty Room: three old delivered rows give badge 0
+            env.close()
+        }
+
+    @Test
+    fun m6ADeliveredRowIsNeedsYouOnlyForALetterToMeThatIsNotOpened() =
+        runTest(UnconfinedTestDispatcher()) {
+            val env = env()
+            env.lettersSource.letters +=
+                listOf(
+                    letter("toMe", from = "partner", to = ME.id, status = LetterStatus.Delivered),
+                    letter("opened", from = "partner", to = ME.id, status = LetterStatus.Opened),
+                    letter("mine", from = ME.id, to = "partner", status = LetterStatus.Delivered),
+                )
+            env.feedSource.events =
+                listOf(letterEvent("e1", "toMe"), letterEvent("e2", "opened"), letterEvent("e3", "mine"))
+            env.letters.refresh()
+            env.feed.refreshLatest("couple1")
+            val items =
+                env.feed.feed
+                    .filterNotNull()
+                    .first { it.items.size == 3 }
+                    .items
+            assertEquals(listOf("toMe"), items.filter { it.needsYou }.map { it.event.subjectId })
             env.close()
         }
 

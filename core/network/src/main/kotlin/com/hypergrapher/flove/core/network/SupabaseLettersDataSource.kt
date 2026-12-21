@@ -52,6 +52,7 @@ class SupabaseLettersDataSource
             body: String,
             openAt: Instant?,
             photoPath: String?,
+            clearPhoto: Boolean,
         ) {
             postgrest.rpc(
                 "update_letter_draft",
@@ -61,9 +62,15 @@ class SupabaseLettersDataSource
                     put("p_body", body)
                     put("p_open_at", openAt?.toString()?.let(::JsonPrimitive) ?: JsonNull)
                     put("p_photo_path", photoPath?.let(::JsonPrimitive) ?: JsonNull)
+                    put("p_clear_photo", clearPhoto)
                 },
             )
         }
+
+        override suspend fun deleteDraft(letterId: String): String? =
+            postgrest
+                .rpc("delete_letter_draft", buildJsonObject { put("p_letter", letterId) })
+                .decodeAs<String?>()
 
         override suspend fun seal(letterId: String) {
             postgrest.rpc("seal_letter", buildJsonObject { put("p_letter", letterId) })

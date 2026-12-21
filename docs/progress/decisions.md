@@ -560,8 +560,8 @@ Letters have three ways to open: a date (`date`, `anniversary`), a mood the rece
 ### D-156: Mood triggers and occasion keys (M12)
 A mood letter lists its trigger moods in `trigger_moods` (text array, for example `sad`), so a letter can wait on more than one feeling later without a schema change. Occasions are stored as the keys in the design (`feel_sad`, `miss_me`, ...) and the clients show the translated labels from `values/` and `values-de/`.
 
-### D-157: The free limit counts sealed letters that are still waiting (M12)
-Free couples have three sealed letters waiting per sender (`FLOVE:LIMIT_REACHED:sealed_letters`). Letters that are delivered at once (`anytime`) are not counted, because nothing waits for them. Premium has no limit. **Question for Burak in the PR:** should a free sender be able to seal more than three letters when they are dated far apart, or should the limit count everything sealed?
+### D-157: The free limit counts letters your partner has not opened yet (M12, changed 2026-12-21)
+Burak decided on 2026-12-21: a free sender may have at most three letters that the partner has not opened yet, **"any time" letters included** (`FLOVE:LIMIT_REACHED:sealed_letters`). A letter counts from the moment it is sealed (`sealed`) and while it is delivered but not opened (`delivered`); a slot is free again when the partner opens the letter. The count is per sender and per couple (an earlier couple's letters do not count, review L10), and `seal_letter` checks it before anything else, so an "any time" letter is refused as well. Premium has no limit. Withdrawing a sealed letter is not decided; it is added only if Burak asks. The first version counted only waiting letters and let "any time" letters through, which made the limit easy to get around.
 
 ### D-158: Mood letters are delivered by a trigger on `moods` (M12)
 When a feeling is shared, `private.deliver_mood_letter()` delivers the oldest sealed mood letter from that sender that waits on this mood. One feeling delivers one letter, so a burst of shares does not open a pile of letters at once. Date letters are delivered by the 5-minute `deliver-letters` job.
@@ -599,5 +599,26 @@ The mockup glows the ready letter through its warm radial background and peach b
 ### D-169: The sealed chip is an icon when the German text would wrap (M12)
 The countdown row shows "313 T" and "8 Std" as text, and the sealed state as the lock icon alone in German, where "Verschlossen" wrapped onto two lines. The icon has the label as its content description.
 
-### D-170: Drafts cannot be deleted yet (M12)
-The backend has no delete function for drafts. A draft stays in "From you" until it is sealed; the list shows it as a draft and opens the Writer. Deleting a draft is a follow-up that needs a function and a test.
+### D-170: Drafts could not be deleted (M12, replaced by D-175)
+The first version had no delete function for drafts. Review M12 M8 found that a free sender's slots could then be blocked for good. See D-175.
+
+### D-171: Going to the background keeps the session and the route (M12 review C1)
+supabase-kt sets the session status to `Initializing` when the app stops and reloads it when it starts again. The app mapped that to `SessionState.Unknown`, the route to `Loading`, and so `MainTabs` left the composition: every back stack and view model was lost and forms lost their text (also while the photo picker, another app, was open). Now `SessionRepository` keeps the last known state and lets only the first, cold-start `Unknown` through; `AppStartViewModel` keeps `Main` when the route would drop to `Loading`; `runCatchingFlove` waits (at most 5 s) until the status is no longer `Initializing`, so a request never goes out without the sign-in; a request that fails as unauthenticated never clears cached data. `docs/design/01-architecture.md` §5 says so in one line.
+
+### D-172: How the sender sees a delivered or opened letter (M12 review H4, M4)
+Card states are seen from the viewer (`Letter.cardState(me)`): the receiver's delivered letter is "Ready to open", the sender's is "Delivered, not opened yet" (no glow, no Open button), and an opened one reads "Opened <date>" for the sender. The letter view has a sender branch: it shows the sender's own text and photo (the sender may read `letter_bodies` at any time) and the thread once the partner has the letter, and never calls `open_letter`. A waiting date letter reads "To <partner> · opens <date>" for the sender and "From <partner> · opens <date>" for the receiver. A date letter whose time has come is shown as ready to the receiver before the job has delivered it; the server delivers it when it is opened (L1).
+
+### D-173: Removing a draft's photo clears it on the server (M12 review M1, M7, L11)
+`update_letter_draft` got `p_clear_photo`; a null `p_photo_path` still means "keep the photo". A new photo path must be an object the caller uploaded and no other letter uses (`FLOVE:INVALID:photo`). The app deletes the object of a photo that was replaced or removed through the Storage API (the uploader may delete); Supabase blocks DELETE on `storage.objects` from SQL, so the SQL functions cannot. Objects of a failed upload that no letter points to stay until the cleanup of M21.
+
+### D-174: Back in the Writer asks before it throws text away (M12 review M3)
+Back (and the system Back) with something typed shows "Keep this letter?" with "Save as draft" and "Discard"; tapping outside keeps writing. Saving needs a title and a text (the server requires both); without them only "Discard" is offered. A date letter saved as a draft without a valid future time gets tomorrow at 20:00, which the Writer shows when the draft is opened again. Nothing typed leaves at once. The form (title, text, date, time, photo) lives in `SavedStateHandle`; the picked photo is kept as a file in app storage and the path is saved, because the picker's access ends with the process.
+
+### D-175: Drafts can be deleted (M12 review M8, replaces D-170)
+`delete_letter_draft(p_letter)`: the sender only, drafts only (`FLOVE:CONFLICT` otherwise); it deletes the row and the body and returns the photo path, which the app deletes through the Storage API. The Writer has "Delete draft" (with a confirmation), and a draft card in "From you" has a delete button with the same confirmation. A free sender can no longer lose slots to drafts they cannot remove.
+
+### D-176: Forms that keep their input when the app is stopped (M12 review C1)
+`SavedStateHandle` now holds: the letter Writer (title, text, date, time, photo file), the memory editor (title, place, my side, day, picked photos copied to app storage), Tonight (rating and line), the Reveal reply and the letter thread reply. Already kept before: the answer field (`rememberSaveable`), the appreciation sheet, the memory side draft, onboarding and pairing. **Not kept:** the sign-in, sign-up and password screens. A password must never go into a saved state, and the e-mail is one field that the person types again in a few seconds; these screens only exist before the first sign-in, where the app is not in the background for long.
+
+### D-177: A delivered letter row is Needs you only for a letter the phone has (M12 review M6)
+`FeedContext.deliveredLetterIds` is the set of letters Room has as delivered to me and not opened. A `letter_delivered` row is Needs you only while its letter is in it. Before the letter list has loaded, nothing is, so old delivered rows no longer count as Needs you on a fresh start; a letter I wrote never is.

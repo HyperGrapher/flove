@@ -84,6 +84,11 @@ class LettersViewModel
             viewModelScope.launch { letters.refresh() }
         }
 
+        /** Deletes a draft from its card (M8); the list follows the repository. */
+        fun onDeleteDraft(letterId: String) {
+            viewModelScope.launch { letters.deleteDraft(letterId) }
+        }
+
         fun selectTab(selected: LettersTab) {
             tab.value = selected
         }

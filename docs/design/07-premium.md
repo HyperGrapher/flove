@@ -10,7 +10,7 @@ One subscription covers both partners. The free tier stays generous. Premium is 
 | Tonight ritual, moods | Everything | Same |
 | Appreciations | 5 per person per day | Unlimited |
 | Memories | Unlimited memories, 10 photos each | 30 photos each |
-| Letters | 3 sealed letters waiting at once, text only | Unlimited, with a photo |
+| Letters | 3 letters your partner hasn't opened yet, text only | Unlimited, with a photo |
 | Streak | Shared streak, 1 freeze per week | 2 freezes per week |
 | Explore games | Free games (marked in content) | All 14 games |
 | Check-in, date ideas, love languages, bucket list, repair guide | Yes | Same |

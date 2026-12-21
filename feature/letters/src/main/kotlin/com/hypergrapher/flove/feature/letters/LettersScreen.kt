@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -41,6 +42,7 @@ import com.hypergrapher.flove.core.designsystem.FloveButtonSize
 import com.hypergrapher.flove.core.designsystem.FloveButtonVariant
 import com.hypergrapher.flove.core.designsystem.FloveCard
 import com.hypergrapher.flove.core.designsystem.FloveCardVariant
+import com.hypergrapher.flove.core.designsystem.FloveIconButton
 import com.hypergrapher.flove.core.designsystem.FloveIcons
 import com.hypergrapher.flove.core.designsystem.FloveTheme
 import com.hypergrapher.flove.core.designsystem.FloveTopBar
@@ -61,6 +63,7 @@ data class LettersActions(
     val onTab: (LettersTab) -> Unit,
     val onWrite: () -> Unit,
     val onOpenLetter: (Letter) -> Unit,
+    val onDeleteDraft: (Letter) -> Unit = {},
 )
 
 /**
@@ -78,6 +81,7 @@ fun LettersRoute(
     val state by viewModel.state.collectAsStateWithLifecycle()
     LifecycleEventEffect(Lifecycle.Event.ON_START) { viewModel.onStart() }
     var sheetOpen by rememberSaveable { mutableStateOf(false) }
+    var deleting by rememberSaveable { mutableStateOf<String?>(null) }
     LettersContent(
         state = state,
         actions =
@@ -88,9 +92,21 @@ fun LettersRoute(
                 onOpenLetter = { letter ->
                     if (letter.isDraft) onOpenWriter(null, letter.id) else onOpenLetter(letter.id)
                 },
+                onDeleteDraft = { letter -> deleting = letter.id },
             ),
         modifier = modifier,
     )
+    deleting?.let { id ->
+        FloveBottomSheet(onDismiss = { deleting = null }) {
+            DeleteContent(
+                onDelete = {
+                    viewModel.onDeleteDraft(id)
+                    deleting = null
+                },
+                onKeep = { deleting = null },
+            )
+        }
+    }
     if (sheetOpen) {
         LetterOccasionSheet(
             onPick = { occasion ->
@@ -136,9 +152,11 @@ fun LettersContent(
                 LetterRow(
                     letter = letter,
                     senderIsMe = letter.fromUser == state.myId,
+                    viewer = state.myId.orEmpty(),
                     partnerName = state.partnerName,
                     now = state.now,
                     onClick = { actions.onOpenLetter(letter) },
+                    onDelete = { actions.onDeleteDraft(letter) },
                 )
             }
             if (state.tab == LettersTab.ForYou && state.loaded) {
@@ -151,6 +169,7 @@ fun LettersContent(
             modifier =
                 Modifier
                     .fillMaxWidth()
+                    .navigationBarsPadding()
                     .padding(horizontal = spacing.screen)
                     .padding(bottom = spacing.s5),
             size = FloveButtonSize.Large,
@@ -196,13 +215,15 @@ private fun TrustLine() {
 private fun LetterRow(
     letter: Letter,
     senderIsMe: Boolean,
+    viewer: String,
     partnerName: String,
     now: Instant,
     onClick: () -> Unit,
+    onDelete: () -> Unit,
 ) {
     val colors = FloveTheme.colors
     val spacing = FloveTheme.spacing
-    val cardState = letter.cardState
+    val cardState = letter.cardState(viewer, now)
     val ready = cardState == LetterCardState.Ready
     FloveCard(
         modifier = Modifier.fillMaxWidth(),
@@ -225,9 +246,10 @@ private fun LetterRow(
                     color = colors.text3,
                     modifier = Modifier.padding(top = spacing.s1),
                 )
-                WaitingDetail(letter, senderIsMe, partnerName, now)
+                WaitingDetail(letter, senderIsMe, viewer, partnerName, now)
+                SenderStatus(letter, senderIsMe)
             }
-            Trailing(cardState, onOpen = onClick)
+            Trailing(cardState, onOpen = onClick, onDelete = onDelete)
         }
     }
 }
@@ -252,21 +274,54 @@ private fun LetterEyebrow(state: LetterCardState) {
             )
         }
 
-        LetterCardState.Waiting, LetterCardState.Opened -> {
+        LetterCardState.Waiting, LetterCardState.Delivered, LetterCardState.Opened -> {
             Unit
         }
     }
 }
 
-/** Countdown and condition of a waiting letter: a date shows its countdown, a mood names the sentence it waits on. */
+/** What the sender sees of their own letter once it left them: delivered and waiting to be opened, or opened (H4). */
 @Composable
-private fun WaitingDetail(
+internal fun SenderStatus(
     letter: Letter,
     senderIsMe: Boolean,
+) {
+    if (!senderIsMe) return
+    val text =
+        when {
+            letter.isReady -> {
+                stringResource(R.string.letters_delivered_unopened)
+            }
+
+            letter.isOpened -> {
+                stringResource(
+                    R.string.letters_opened_on,
+                    formatInstantDay(letter.openedAt ?: letter.createdAt),
+                )
+            }
+
+            else -> {
+                return
+            }
+        }
+    Text(
+        text,
+        style = FloveTheme.type.small,
+        color = FloveTheme.colors.text2,
+        modifier = Modifier.padding(top = FloveTheme.spacing.s2),
+    )
+}
+
+/** Countdown and condition of a waiting letter: a date shows its countdown, a mood names the sentence it waits on. */
+@Composable
+internal fun WaitingDetail(
+    letter: Letter,
+    senderIsMe: Boolean,
+    viewer: String,
     partnerName: String,
     now: Instant,
 ) {
-    if (!letter.isWaiting) return
+    if (!letter.isWaiting || letter.cardState(viewer, now) == LetterCardState.Ready) return
     val spacing = FloveTheme.spacing
     val openAt = letter.openAt
     if (openAt != null) {
@@ -371,6 +426,7 @@ private fun CountdownChip(
 private fun Trailing(
     state: LetterCardState,
     onOpen: () -> Unit,
+    onDelete: () -> Unit,
 ) {
     when (state) {
         LetterCardState.Ready -> {
@@ -386,7 +442,16 @@ private fun Trailing(
             Icon(FloveIcons.Lock, contentDescription = null, tint = FloveTheme.colors.text3)
         }
 
-        LetterCardState.Draft, LetterCardState.Opened -> {
+        LetterCardState.Draft -> {
+            FloveIconButton(
+                icon = FloveIcons.Trash2,
+                contentDescription = stringResource(R.string.letters_delete_draft),
+                onClick = onDelete,
+                tint = FloveTheme.colors.text3,
+            )
+        }
+
+        LetterCardState.Delivered, LetterCardState.Opened -> {
             Unit
         }
     }

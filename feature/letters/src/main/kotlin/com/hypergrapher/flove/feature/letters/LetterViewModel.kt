@@ -1,5 +1,6 @@
 package com.hypergrapher.flove.feature.letters
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.hypergrapher.flove.core.common.Clock
@@ -48,6 +49,10 @@ data class LetterViewUiState(
     val sending: Boolean = false,
     val sendFailed: Boolean = false,
     val now: Instant = Instant.EPOCH,
+    /** A date letter to me whose time has come: it opens even before the server job delivered it (L1). */
+    val dueForMe: Boolean = false,
+    /** The list was fetched once since this screen opened (L5): a letter that is still missing then does not exist. */
+    val refreshed: Boolean = false,
 )
 
 /** The state of one letter, the open action, and its thread. */
@@ -56,6 +61,7 @@ class LetterViewModel
     @AssistedInject
     constructor(
         @Assisted private val letterId: String,
+        private val handle: SavedStateHandle,
         private val letters: LettersRepository,
         profiles: ProfileRepository,
         private val signed: SignedUrls,
@@ -66,7 +72,8 @@ class LetterViewModel
             fun create(letterId: String): LetterViewModel
         }
 
-        private val page = MutableStateFlow(Page())
+        // the reply being typed stays in the saved state, so the app being stopped does not lose it (C1)
+        private val page = MutableStateFlow(Page(draft = handle[KEY_DRAFT] ?: ""))
 
         private val letter: Flow<Letter?> =
             letters.letters.map { all -> all.firstOrNull { it.id == letterId } }.distinctUntilChanged()
@@ -86,6 +93,7 @@ class LetterViewModel
 
         val state: StateFlow<LetterViewUiState> =
             combine(letter, letters.loaded, people, page, minutes) { current, loaded, who, p, now ->
+                val me = who.first
                 LetterViewUiState(
                     loaded = loaded,
                     letter = current,
@@ -102,21 +110,37 @@ class LetterViewModel
                     sending = p.sending,
                     sendFailed = p.sendFailed,
                     now = now,
+                    dueForMe = me != null && current != null && current.isWaiting && current.readableBy(me, now),
+                    refreshed = p.refreshed,
                 )
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), LetterViewUiState())
 
         init {
-            // A letter that is already opened (on entry, or after the open below) loads its text and thread once.
+            // A letter I wrote (any time after it is sealed) or one that is opened (on entry, or after the open below)
+            // loads its text and thread once (H4).
             viewModelScope.launch {
-                letter.map { it?.isOpened == true }.distinctUntilChanged().collect { opened ->
-                    if (opened) loadContent()
-                }
+                combine(letter, people) { current, who -> current != null && readable(current, who.first) }
+                    .distinctUntilChanged()
+                    .collect { readable -> if (readable) loadContent() }
+            }
+            // A thread message may have arrived (L8): the thread is fetched again, like Reveal's
+            viewModelScope.launch {
+                letters.threadChanges.collect { if (page.value.body != null) refreshThread() }
             }
         }
 
+        private fun readable(
+            current: Letter,
+            me: String?,
+        ): Boolean = current.isOpened || (me != null && current.fromUser == me && !current.isDraft)
+
         /** Refreshes the list, so a letter that became due while the app was closed shows as ready. */
         fun onStart() {
-            viewModelScope.launch { letters.refresh() }
+            viewModelScope.launch {
+                letters.refresh()
+                page.update { it.copy(refreshed = true) }
+                if (page.value.body != null) refreshThread()
+            }
         }
 
         /** Opens a ready letter: the flap turns over at once, the server marks it opened, then the text loads. */
@@ -144,7 +168,11 @@ class LetterViewModel
             viewModelScope.launch { loadContent() }
         }
 
-        fun onDraft(text: String) = page.update { it.copy(draft = text.take(MAX_MESSAGE_LENGTH), sendFailed = false) }
+        fun onDraft(text: String) {
+            val draft = text.take(MAX_MESSAGE_LENGTH)
+            page.update { it.copy(draft = draft, sendFailed = false) }
+            handle[KEY_DRAFT] = draft
+        }
 
         fun onSend() {
             val current = page.value
@@ -155,12 +183,22 @@ class LetterViewModel
                 when (val result = letters.postMessage(letterId, body)) {
                     is Outcome.Success -> {
                         page.update { it.copy(sending = false, draft = "", messages = it.messages + result.value) }
+                        handle[KEY_DRAFT] = ""
                     }
 
                     is Outcome.Failure -> {
                         page.update { it.copy(sending = false, sendFailed = true) }
                     }
                 }
+            }
+        }
+
+        /** The thread again, after an event or when the screen comes back. */
+        private suspend fun refreshThread() {
+            val thread = letters.thread(letterId)
+            if (thread is Outcome.Success) {
+                page.update { it.copy(messages = thread.value) }
+                letters.markRead(letterId)
             }
         }
 
@@ -201,11 +239,13 @@ class LetterViewModel
             val draft: String = "",
             val sending: Boolean = false,
             val sendFailed: Boolean = false,
+            val refreshed: Boolean = false,
         )
 
         private companion object {
             const val TICK_MILLIS = 60_000L
             const val STOP_TIMEOUT_MILLIS = 5_000L
             const val MAX_MESSAGE_LENGTH = 1_000
+            const val KEY_DRAFT = "draft"
         }
     }

@@ -361,6 +361,8 @@ class SupabaseStorageDataSource
                 .delete(paths)
         }
 
+        override suspend fun deleteLetterPhotos(paths: List<String>) = deleteMemoryPhotos(paths)
+
         override suspend fun signedMemoryPhotoUrl(path: String): String =
             supabase
                 .requireClient()

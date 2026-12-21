@@ -154,6 +154,9 @@ interface StorageDataSource {
         bytes: ByteArray,
     )
 
+    /** Deletes letter photo objects (a removed or replaced photo, a deleted draft); the uploader may delete. */
+    suspend fun deleteLetterPhotos(paths: List<String>)
+
     /** A signed URL for a letter photo, valid for about an hour. */
     suspend fun signedLetterPhotoUrl(path: String): String
 }
@@ -436,14 +439,21 @@ interface LettersDataSource {
         openAt: Instant?,
     ): String
 
-    /** Replaces a draft's title, body, time and photo (null keeps no photo). */
+    /**
+     * Replaces a draft's title, body and time. A null [photoPath] keeps the photo the draft has; [clearPhoto] removes
+     * it (M1).
+     */
     suspend fun updateDraft(
         letterId: String,
         title: String,
         body: String,
         openAt: Instant?,
         photoPath: String?,
+        clearPhoto: Boolean = false,
     )
+
+    /** Deletes a draft (the sender only) and returns the path of its photo object, or null (M8). */
+    suspend fun deleteDraft(letterId: String): String?
 
     /** Seals a draft: it waits on the server until its time or mood, or is delivered at once (anytime). */
     suspend fun seal(letterId: String)

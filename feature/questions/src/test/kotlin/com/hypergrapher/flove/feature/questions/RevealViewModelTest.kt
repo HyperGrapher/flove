@@ -1,5 +1,6 @@
 package com.hypergrapher.flove.feature.questions
 
+import androidx.lifecycle.SavedStateHandle
 import com.hypergrapher.flove.core.testing.FeatureEnv
 import com.hypergrapher.flove.core.testing.TEST_COUPLE
 import kotlinx.coroutines.flow.first
@@ -34,7 +35,7 @@ class RevealViewModelTest {
     }
 
     private fun vm(env: FeatureEnv) =
-        RevealViewModel("item1", env.questions, env.profiles, env.session, env.signedUrls, env.feed)
+        RevealViewModel("item1", SavedStateHandle(), env.questions, env.profiles, env.session, env.signedUrls, env.feed)
 
     @Test
     fun showsBothAnswersAndAMatchWhenTheyAreTheSame() =
@@ -64,7 +65,16 @@ class RevealViewModelTest {
             env.questionsSource.submitAnswer("set1", "q4", null, "my words")
             env.questionsSource.partnerAnswers("q4", text = "your words")
             env.questions.refreshToday()
-            val vm = RevealViewModel("item4", env.questions, env.profiles, env.session, env.signedUrls, env.feed)
+            val vm =
+                RevealViewModel(
+                    "item4",
+                    SavedStateHandle(),
+                    env.questions,
+                    env.profiles,
+                    env.session,
+                    env.signedUrls,
+                    env.feed,
+                )
             val state = vm.state.first { it.theirs != null && it.mine != null }
             assertNull(state.matched)
             assertEquals("your words", state.theirs?.text)
@@ -138,7 +148,16 @@ class RevealViewModelTest {
             env.coupleSource.snapshot = TEST_COUPLE
             env.profiles.refreshMe()
             env.couples.refresh()
-            val vm = RevealViewModel("gone", env.questions, env.profiles, env.session, env.signedUrls, env.feed)
+            val vm =
+                RevealViewModel(
+                    "gone",
+                    SavedStateHandle(),
+                    env.questions,
+                    env.profiles,
+                    env.session,
+                    env.signedUrls,
+                    env.feed,
+                )
             val state = vm.state.first { it.unavailable }
             assertNull(state.item)
             assertFalse(state.loadFailed)

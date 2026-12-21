@@ -20,8 +20,8 @@
   <string name="premium_feature_appreciations_body">Send as many as your heart wants</string>
   <string name="limit_appreciations_title">That\'s the free limit for today</string>
   <string name="limit_appreciations_body">Free couples can send 5 appreciations each per day. Premium removes the limit.</string>
-  <string name="limit_letters_title">Three letters are already waiting</string>
-  <string name="limit_letters_body">Free couples can keep 3 sealed letters at a time. Premium removes the limit and lets you add a photo.</string>
+  <string name="limit_letters_title">Three letters are still unopened</string>
+  <string name="limit_letters_body">Free couples can have 3 letters waiting to be opened. Premium removes the limit and lets you add a photo.</string>
   <string name="limit_photos_title">This memory is full</string>
   <string name="limit_photos_body">Free memories hold 10 photos. Premium makes room for 30.</string>
   <string name="limit_other_title">You\'ve reached a free limit</string>

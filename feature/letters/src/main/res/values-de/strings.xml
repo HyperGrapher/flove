@@ -16,6 +16,9 @@
     <string name="letters_from">Von %1$s · %2$s</string>
     <string name="letters_to">An %1$s · %2$s</string>
     <string name="letters_opens_on">Von %1$s · öffnet sich %2$s</string>
+    <string name="letters_opens_on_to">An %1$s · öffnet sich %2$s</string>
+    <string name="letters_delivered_unopened">Zugestellt, noch nicht geöffnet</string>
+    <string name="letters_opened_on">Geöffnet am %1$s</string>
     <plurals name="letters_opens_in_days">
         <item quantity="one">Öffnet sich in %1$d Tag</item>
         <item quantity="other">Öffnet sich in %1$d Tagen</item>
@@ -43,6 +46,10 @@
 
     <string name="letters_sheet_title">Öffne, wenn…</string>
     <string name="letters_sheet_body">Wähle einen Moment oder ein Datum.</string>
+    <string name="letters_writer_line_mood">Öffnet sich, wenn %1$s</string>
+    <string name="letters_writer_line_date">Öffnet sich an einem Datum deiner Wahl</string>
+    <string name="letters_writer_line_anniversary">Öffnet sich an unserem Jahrestag</string>
+    <string name="letters_writer_line_anytime">Wird zugestellt, sobald du ihn versiegelst</string>
     <string name="letters_occasion_date">Ein Datum</string>
     <string name="letters_occasion_feel_sad">du dich traurig fühlst</string>
     <string name="letters_occasion_miss_me">du mich vermisst</string>
@@ -66,14 +73,26 @@
     <string name="letters_seal_confirm_action">Versiegeln</string>
     <string name="letters_seal_confirm_back">Noch nicht</string>
     <string name="letters_error_title_empty">Gib ihm einen Titel</string>
-    <string name="letters_error_title_long">Halte den Titel unter 80 Zeichen</string>
+    <string name="letters_error_title_long">Halte den Titel auf höchstens 80 Zeichen</string>
     <string name="letters_error_body_empty">Schreib zuerst etwas</string>
-    <string name="letters_error_body_long">Halte den Brief unter 5000 Zeichen</string>
+    <string name="letters_error_body_long">Halte den Brief auf höchstens 5000 Zeichen</string>
     <string name="letters_error_date">Wähle einen Zeitpunkt in der Zukunft</string>
     <string name="letters_error_photo_premium">Fotos in Briefen brauchen Premium</string>
     <string name="letters_error_seal">Der Brief konnte nicht versiegelt werden. Versuch es noch einmal.</string>
-    <string name="letters_limit_title">Drei Briefe warten bereits</string>
-    <string name="letters_limit_body">Im kostenlosen Modus warten höchstens drei versiegelte Briefe gleichzeitig. Premium hebt das Limit auf.</string>
+    <string name="letters_error_save">Der Entwurf konnte nicht gespeichert werden. Versuch es noch einmal.</string>
+    <string name="letters_error_delete">Der Entwurf konnte nicht gelöscht werden. Versuch es noch einmal.</string>
+    <string name="letters_keep_title">Brief behalten?</string>
+    <string name="letters_keep_body">Speichere ihn als Entwurf, um später weiterzuschreiben, oder verwirf ihn.</string>
+    <string name="letters_keep_body_incomplete">Für einen Entwurf braucht der Brief einen Titel und etwas Text. Du kannst ihn verwerfen oder außerhalb tippen, um weiterzuschreiben.</string>
+    <string name="letters_keep_save">Als Entwurf speichern</string>
+    <string name="letters_keep_discard">Verwerfen</string>
+    <string name="letters_delete_draft">Entwurf löschen</string>
+    <string name="letters_delete_title">Entwurf löschen?</string>
+    <string name="letters_delete_body">Text und Foto sind dann endgültig weg.</string>
+    <string name="letters_delete_confirm">Löschen</string>
+    <string name="letters_delete_keep">Behalten</string>
+    <string name="letters_limit_title">Drei Briefe sind noch ungeöffnet</string>
+    <string name="letters_limit_body">Kostenlos können drei Briefe darauf warten, geöffnet zu werden. Sobald einer geöffnet ist, ist Platz für den nächsten. Premium hebt das Limit auf.</string>
     <string name="letters_limit_premium">Premium hebt es auf</string>
     <string name="letters_limit_not_now">Nicht jetzt</string>
 
@@ -89,6 +108,8 @@
     <string name="letters_view_send_error">Senden hat nicht geklappt. Versuch es noch einmal.</string>
     <string name="letters_view_open_error">Dieser Brief konnte nicht geöffnet werden. Versuch es noch einmal.</string>
     <string name="letters_view_load_error">Der Brief konnte nicht geladen werden. Versuch es noch einmal.</string>
+    <string name="letters_view_not_found_title">Diesen Brief gibt es nicht</string>
+    <string name="letters_view_not_found_body">Er wurde vielleicht gelöscht oder ist nicht für dich bestimmt.</string>
     <string name="letters_retry">Erneut versuchen</string>
     <string name="letters_done">Fertig</string>
     <string name="letters_writer_opens">Öffnet sich</string>

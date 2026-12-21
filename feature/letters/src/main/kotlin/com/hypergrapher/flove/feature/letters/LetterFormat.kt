@@ -1,7 +1,9 @@
 package com.hypergrapher.flove.feature.letters
 
+import android.text.format.DateFormat
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.hypergrapher.flove.core.model.letters.Letter
 import com.hypergrapher.flove.core.model.letters.LetterOccasion
@@ -12,6 +14,7 @@ import java.time.LocalTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
+import java.util.Locale
 
 /** The label of an "Open when…" preset (the write sheet's buttons). */
 @StringRes
@@ -59,8 +62,15 @@ internal fun formatInstantDay(
     zone: ZoneId = ZoneId.systemDefault(),
 ): String = formatDay(instant.atZone(zone).toLocalDate())
 
-/** A time of day as the phone's clock writes it ("18:30" or "6:30 PM"). */
-internal fun formatTime(time: LocalTime): String = time.format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT))
+/** A time of day as the phone's clock setting writes it: "18:30" on a 24-hour clock, "6:30 PM" on a 12-hour one (L7). */
+internal fun formatTime(
+    time: LocalTime,
+    is24Hour: Boolean,
+): String = time.format(DateTimeFormatter.ofPattern(if (is24Hour) "HH:mm" else "h:mm a", Locale.getDefault()))
+
+/** [formatTime] with the phone's own 12/24-hour setting. */
+@Composable
+internal fun phoneTime(time: LocalTime): String = formatTime(time, DateFormat.is24HourFormat(LocalContext.current))
 
 /** "From Deniz · Dec 14" for letters I received, "To Deniz · Dec 14" for mine, "Opens Oct 30" for a date letter. */
 @Composable
@@ -71,8 +81,9 @@ internal fun letterCaption(
 ): String {
     if (letter.isDraft) return stringResource(R.string.letters_draft_caption)
     if (letter.isWaiting && letter.trigger == LetterTrigger.Date) {
+        // M4: the sender's own letter is "To <partner>", the receiver's is "From <partner>"
         return stringResource(
-            R.string.letters_opens_on,
+            if (senderIsMe) R.string.letters_opens_on_to else R.string.letters_opens_on,
             partnerName,
             formatInstantDay(letter.openAt ?: letter.createdAt),
         )
@@ -84,3 +95,13 @@ internal fun letterCaption(
         stringResource(R.string.letters_from, partnerName, day)
     }
 }
+
+/** The line under the Writer's title: when this letter opens, in the words of its occasion (L12). */
+@Composable
+internal fun LetterOccasion.writerLine(): String =
+    when (this) {
+        LetterOccasion.Date -> stringResource(R.string.letters_writer_line_date)
+        LetterOccasion.Anniversary -> stringResource(R.string.letters_writer_line_anniversary)
+        LetterOccasion.Anytime -> stringResource(R.string.letters_writer_line_anytime)
+        else -> stringResource(R.string.letters_writer_line_mood, stringResource(labelRes()))
+    }

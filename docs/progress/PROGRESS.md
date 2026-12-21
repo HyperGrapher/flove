@@ -117,6 +117,15 @@ Share your feeling (`docs/reviews/review-M09-2026-12-19.md`, H1 to H3; decisions
 - **Not verified in the sandbox:** `supabase test db` (no Docker); CI runs it.
 - **Needs you for a feeling question** is computed when the feed list changes, so it ends at the next refresh after 12 hours.
 
+### Review M12 2026-12-21
+`docs/reviews/review-M12-2026-12-21.md` (C1, H1 to H4, M1 to M8, L1 to L12; decisions D-171 to D-177, D-157 and D-170 changed). Migration 20261231110200: `update_letter_draft` with `p_clear_photo` and the own-photo check, `delete_letter_draft`, the free limit of unopened letters in `seal_letter` (D-157), pgTAP `091_letters_review.test.sql`.
+
+- **Fixed:** C1 (the app no longer jumps to Home when it goes to the background; forms keep their input), H1 to H4, M1 to M8, L1 to L8, L10, L11, L12.
+- **Not verified in the sandbox:** `supabase test db` (no Docker; CI runs it), the photo picker and the process restart on a real phone.
+- **For M16:** unpairing and account deletion must wipe the Room cache (`letters`, `feed_*`, `memories`) or the next sign-in shows the old couple's rows until the first refresh (L9); the sign-out already clears Room.
+- **For M21:** photo objects of a failed upload that no letter points to are cleaned up by a job (L11, D-173).
+- **Not done:** withdrawing a sealed letter (not decided, D-157); the sign-in screens do not keep their input (D-176).
+
 ### Review M11 2026-12-20
 `docs/reviews/review-M11-2026-12-20.md` (H1 to H4, M1 to M8, L1 to L10; decisions D-143 to D-152). Migration 20261231100200: storage insert/update rules, photo positions, one photo row per batch, `ask_memory_side` and its push.
 

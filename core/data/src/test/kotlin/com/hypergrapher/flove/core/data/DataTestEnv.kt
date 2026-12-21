@@ -60,10 +60,12 @@ val COUPLE =
 class DataTestEnv(
     val scope: CoroutineScope,
     signedIn: Boolean = true,
+    /** The session state at the start, when a test needs the cold start (`Unknown`) rather than signed in or out. */
+    startState: SessionState? = null,
 ) {
     val context: Context = ApplicationProvider.getApplicationContext()
     val db = inMemoryFloveDatabase(context)
-    val auth = FakeAuthDataSource(if (signedIn) SessionState.SignedIn(ME.id) else SessionState.SignedOut)
+    val auth = FakeAuthDataSource(startState ?: if (signedIn) SessionState.SignedIn(ME.id) else SessionState.SignedOut)
     val profileSource =
         FakeProfileDataSource().apply {
             profiles[ME.id] = ME
@@ -99,6 +101,7 @@ class DataTestEnv(
             db.lettersDao(),
             session,
             couples,
+            questions,
             context,
             scope,
         )

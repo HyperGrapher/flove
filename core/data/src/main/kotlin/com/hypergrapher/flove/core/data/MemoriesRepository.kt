@@ -257,6 +257,7 @@ class MemoriesRepository
     }
 
 /** A memory event arrived (created, a side written, a photo added): the list is fetched again. */
+@Singleton
 class MemorySyncAction
     @Inject
     constructor(

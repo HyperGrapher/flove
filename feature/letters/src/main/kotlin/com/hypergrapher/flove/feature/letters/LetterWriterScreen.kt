@@ -1,5 +1,6 @@
 package com.hypergrapher.flove.feature.letters
 
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -12,6 +13,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -64,6 +67,13 @@ data class WriterActions(
     val onConfirmSeal: () -> Unit,
     val onConfirmDismiss: () -> Unit,
     val onLimitDismiss: () -> Unit,
+    val onKeepSave: () -> Unit = {},
+    val onKeepDismiss: () -> Unit = {},
+    val onDiscard: () -> Unit = {},
+    val onDelete: () -> Unit = {},
+    val onDeleteConfirm: () -> Unit = {},
+    val onDeleteDismiss: () -> Unit = {},
+    val onRetryLoad: () -> Unit = {},
 )
 
 /**
@@ -83,9 +93,11 @@ fun LetterWriterRoute(
         },
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    LaunchedEffect(state.sealed) {
-        if (state.sealed) onBack()
+    LaunchedEffect(state.sealed, state.closed) {
+        if (state.sealed || state.closed) onBack()
     }
+    // Back with something typed asks "Keep this letter?" instead of throwing it away (M3)
+    BackHandler(enabled = !state.sealed && !state.closed, onBack = viewModel::onBackTap)
     val picker =
         rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
             if (uri != null) viewModel.onPickPhoto(uri)
@@ -94,7 +106,7 @@ fun LetterWriterRoute(
     var showTime by rememberSaveable { mutableStateOf(false) }
     val actions =
         WriterActions(
-            onBack = onBack,
+            onBack = viewModel::onBackTap,
             onTitle = viewModel::onTitle,
             onBody = viewModel::onBody,
             onDate = viewModel::onDate,
@@ -108,6 +120,13 @@ fun LetterWriterRoute(
             onConfirmSeal = viewModel::onSealConfirm,
             onConfirmDismiss = viewModel::onConfirmDismiss,
             onLimitDismiss = viewModel::onLimitDismiss,
+            onKeepSave = viewModel::onSaveDraft,
+            onKeepDismiss = viewModel::onKeepDismiss,
+            onDiscard = viewModel::onDiscard,
+            onDelete = viewModel::onDeleteTap,
+            onDeleteConfirm = viewModel::onDeleteConfirm,
+            onDeleteDismiss = viewModel::onDeleteDismiss,
+            onRetryLoad = viewModel::onRetryLoad,
         )
     WriterContent(
         state = state,
@@ -119,6 +138,7 @@ fun LetterWriterRoute(
     if (showDate) {
         FloveDatePickerDialog(
             initial = state.date ?: LocalDate.now().plusDays(1),
+            minDate = LocalDate.now(),
             onPicked = {
                 viewModel.onDate(it)
                 showDate = false
@@ -139,6 +159,8 @@ fun LetterWriterRoute(
     }
     if (state.confirming) SealConfirmSheet(state.partnerName, actions)
     if (state.limitReached) LimitSheet(actions)
+    if (state.askKeep) KeepSheet(state.canSaveDraft, actions)
+    if (state.askDelete) DeleteSheet(actions)
 }
 
 /** The Writer without its view model: the form, the pills for date, time and photo, and the seal button. */
@@ -153,8 +175,16 @@ fun WriterContent(
     val spacing = FloveTheme.spacing
     val colors = FloveTheme.colors
     val occasion = state.occasion ?: LetterOccasion.Anytime
-    Column(modifier.fillMaxSize().background(colors.bg)) {
-        FloveTopBar(title = stringResource(occasion.labelRes()), onBack = actions.onBack)
+    Column(modifier.fillMaxSize().background(colors.bg).imePadding()) {
+        FloveTopBar(
+            title = stringResource(R.string.letters_write),
+            subtitle = occasion.writerLine(),
+            onBack = actions.onBack,
+        )
+        if (state.loadFailed) {
+            LoadFailed(actions.onRetryLoad)
+            return@Column
+        }
         Column(
             Modifier
                 .weight(1f)
@@ -182,11 +212,18 @@ fun WriterContent(
                 DateTimeRow(state, onPickDate, onPickTime)
             }
             PhotoRow(state, actions)
-            if (state.error == WriterError.Photo) {
-                Text(
-                    stringResource(R.string.letters_error_photo),
-                    style = FloveTheme.type.small,
-                    color = colors.error,
+            problemText(state, LetterProblem.PhotoNeedsPremium)?.let {
+                Text(it, style = FloveTheme.type.small, color = colors.error)
+            }
+            WriterErrorLine(state.error, actions)
+            if (state.isDraft) {
+                FloveButton(
+                    text = stringResource(R.string.letters_delete_draft),
+                    onClick = actions.onDelete,
+                    variant = FloveButtonVariant.Ghost,
+                    leadingIcon = FloveIcons.Trash2,
+                    enabled = !state.busy,
+                    modifier = Modifier.fillMaxWidth(),
                 )
             }
         }
@@ -197,13 +234,143 @@ fun WriterContent(
             size = FloveButtonSize.Large,
             leadingIcon = FloveIcons.Lock,
             loading = state.sealing,
-            enabled = !state.sealing,
+            enabled = !state.busy && !state.loading,
             modifier =
                 Modifier
                     .fillMaxWidth()
+                    .navigationBarsPadding()
                     .padding(horizontal = spacing.screen, vertical = spacing.s4),
         )
     }
+}
+
+/** Why a seal, a save or a delete failed (H2, L4): the text, and the way to Premium when that is what is missing. */
+@Composable
+private fun WriterErrorLine(
+    error: WriterError?,
+    actions: WriterActions,
+) {
+    val message =
+        when (error) {
+            null -> return
+            WriterError.Seal -> R.string.letters_error_seal
+            WriterError.Photo -> R.string.letters_error_photo
+            WriterError.Date -> R.string.letters_error_date
+            WriterError.Premium -> R.string.letters_error_photo_premium
+            WriterError.Save -> R.string.letters_error_save
+            WriterError.Delete -> R.string.letters_error_delete
+        }
+    Column(verticalArrangement = Arrangement.spacedBy(FloveTheme.spacing.s2)) {
+        Text(stringResource(message), style = FloveTheme.type.small, color = FloveTheme.colors.error)
+        if (error == WriterError.Premium) {
+            FlovePill(
+                text = stringResource(R.string.letters_premium),
+                tone = FlovePillTone.Premium,
+                icon = FloveIcons.Crown,
+                onClick = actions.onOpenPremium,
+            )
+        }
+    }
+}
+
+/** The draft or its text could not be read: nothing is editable (it would overwrite the draft), only Try again (L6). */
+@Composable
+private fun LoadFailed(onRetry: () -> Unit) {
+    val spacing = FloveTheme.spacing
+    Column(
+        Modifier.fillMaxWidth().padding(spacing.screen),
+        verticalArrangement = Arrangement.spacedBy(spacing.s4),
+    ) {
+        Text(
+            stringResource(R.string.letters_view_load_error),
+            style = FloveTheme.type.small,
+            color = FloveTheme.colors.text2,
+        )
+        FloveButton(
+            text = stringResource(R.string.letters_retry),
+            onClick = onRetry,
+            variant = FloveButtonVariant.Tonal,
+        )
+    }
+}
+
+/** Back with something typed: keep it as a draft or throw it away (M3). Save needs a title and a text. */
+@Composable
+internal fun KeepSheet(
+    canSave: Boolean,
+    actions: WriterActions,
+) {
+    FloveBottomSheet(onDismiss = actions.onKeepDismiss) {
+        KeepContent(canSave, onSave = actions.onKeepSave, onDiscard = actions.onDiscard)
+    }
+}
+
+/** The keep sheet without the sheet. */
+@Composable
+internal fun ColumnScope.KeepContent(
+    canSave: Boolean,
+    onSave: () -> Unit,
+    onDiscard: () -> Unit,
+) {
+    val spacing = FloveTheme.spacing
+    Text(stringResource(R.string.letters_keep_title), style = FloveTheme.type.heading, color = FloveTheme.colors.text)
+    Text(
+        stringResource(if (canSave) R.string.letters_keep_body else R.string.letters_keep_body_incomplete),
+        style = FloveTheme.type.small,
+        color = FloveTheme.colors.text2,
+        modifier = Modifier.padding(top = spacing.s2),
+    )
+    if (canSave) {
+        FloveButton(
+            text = stringResource(R.string.letters_keep_save),
+            onClick = onSave,
+            leadingIcon = FloveIcons.Lock,
+            modifier = Modifier.fillMaxWidth().padding(top = spacing.s5),
+        )
+    }
+    FloveButton(
+        text = stringResource(R.string.letters_keep_discard),
+        onClick = onDiscard,
+        variant = FloveButtonVariant.Ghost,
+        modifier = Modifier.fillMaxWidth().padding(top = spacing.s2),
+    )
+}
+
+/** "Delete draft": the text and the photo are gone for good, so it asks first (M8). */
+@Composable
+internal fun DeleteSheet(actions: WriterActions) {
+    FloveBottomSheet(onDismiss = actions.onDeleteDismiss) {
+        DeleteContent(onDelete = actions.onDeleteConfirm, onKeep = actions.onDeleteDismiss)
+    }
+}
+
+/** The delete confirmation without the sheet. */
+@Composable
+internal fun ColumnScope.DeleteContent(
+    onDelete: () -> Unit,
+    onKeep: () -> Unit,
+) {
+    val spacing = FloveTheme.spacing
+    Text(stringResource(R.string.letters_delete_title), style = FloveTheme.type.heading, color = FloveTheme.colors.text)
+    Text(
+        stringResource(R.string.letters_delete_body),
+        style = FloveTheme.type.small,
+        color = FloveTheme.colors.text2,
+        modifier = Modifier.padding(top = spacing.s2),
+    )
+    FloveButton(
+        text = stringResource(R.string.letters_delete_confirm),
+        onClick = onDelete,
+        variant = FloveButtonVariant.Danger,
+        leadingIcon = FloveIcons.Trash2,
+        modifier = Modifier.fillMaxWidth().padding(top = spacing.s5),
+    )
+    FloveButton(
+        text = stringResource(R.string.letters_delete_keep),
+        onClick = onKeep,
+        variant = FloveButtonVariant.Ghost,
+        modifier = Modifier.fillMaxWidth().padding(top = spacing.s2),
+    )
 }
 
 @Composable
@@ -226,7 +393,7 @@ private fun DateTimeRow(
                 onClick = onPickDate,
             )
             FlovePill(
-                text = formatTime(timeOf(state)),
+                text = phoneTime(timeOf(state)),
                 icon = FloveIcons.Clock,
                 onClick = onPickTime,
             )
@@ -322,7 +489,7 @@ internal fun ColumnScope.SealConfirmContent(
     )
 }
 
-/** Free couples keep three sealed letters waiting: the limit, and Premium as the way past it. */
+/** Free couples may have three letters the partner has not opened: the limit, and Premium as the way past it. */
 @Composable
 internal fun LimitSheet(actions: WriterActions) {
     FloveBottomSheet(onDismiss = actions.onLimitDismiss) {

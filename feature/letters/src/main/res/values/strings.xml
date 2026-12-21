@@ -16,6 +16,9 @@
     <string name="letters_from">From %1$s · %2$s</string>
     <string name="letters_to">To %1$s · %2$s</string>
     <string name="letters_opens_on">From %1$s · opens %2$s</string>
+    <string name="letters_opens_on_to">To %1$s · opens %2$s</string>
+    <string name="letters_delivered_unopened">Delivered, not opened yet</string>
+    <string name="letters_opened_on">Opened %1$s</string>
     <plurals name="letters_opens_in_days">
         <item quantity="one">Opens in %1$d day</item>
         <item quantity="other">Opens in %1$d days</item>
@@ -43,6 +46,10 @@
 
     <string name="letters_sheet_title">Open when…</string>
     <string name="letters_sheet_body">Pick a moment, or set a date.</string>
+    <string name="letters_writer_line_mood">Opens when %1$s</string>
+    <string name="letters_writer_line_date">Opens on a date you choose</string>
+    <string name="letters_writer_line_anniversary">Opens on our anniversary</string>
+    <string name="letters_writer_line_anytime">Delivered as soon as you seal it</string>
     <string name="letters_occasion_date">A date</string>
     <string name="letters_occasion_feel_sad">you feel sad</string>
     <string name="letters_occasion_miss_me">you miss me</string>
@@ -72,8 +79,20 @@
     <string name="letters_error_date">Pick a time in the future</string>
     <string name="letters_error_photo_premium">Photos in letters need Premium</string>
     <string name="letters_error_seal">The letter could not be sealed. Try again.</string>
-    <string name="letters_limit_title">Three letters are waiting</string>
-    <string name="letters_limit_body">Free couples keep three sealed letters waiting at once. Premium removes the limit.</string>
+    <string name="letters_error_save">The draft could not be saved. Try again.</string>
+    <string name="letters_error_delete">The draft could not be deleted. Try again.</string>
+    <string name="letters_keep_title">Keep this letter?</string>
+    <string name="letters_keep_body">Save it as a draft to finish later, or discard it.</string>
+    <string name="letters_keep_body_incomplete">A letter needs a title and some text to be saved as a draft. You can discard it, or tap outside to keep writing.</string>
+    <string name="letters_keep_save">Save as draft</string>
+    <string name="letters_keep_discard">Discard</string>
+    <string name="letters_delete_draft">Delete draft</string>
+    <string name="letters_delete_title">Delete this draft?</string>
+    <string name="letters_delete_body">The text and the photo are gone for good.</string>
+    <string name="letters_delete_confirm">Delete</string>
+    <string name="letters_delete_keep">Keep it</string>
+    <string name="letters_limit_title">Three letters are still unopened</string>
+    <string name="letters_limit_body">Free couples can have three letters waiting to be opened. When one is opened, there is room for the next. Premium removes the limit.</string>
     <string name="letters_limit_premium">Premium removes it</string>
     <string name="letters_limit_not_now">Not now</string>
 
@@ -89,6 +108,8 @@
     <string name="letters_view_send_error">Could not send. Try again.</string>
     <string name="letters_view_open_error">This letter could not be opened. Try again.</string>
     <string name="letters_view_load_error">The letter could not be loaded. Try again.</string>
+    <string name="letters_view_not_found_title">This letter isn’t here</string>
+    <string name="letters_view_not_found_body">It may have been deleted, or it isn’t yours to see.</string>
     <string name="letters_retry">Try again</string>
     <string name="letters_done">Done</string>
     <string name="letters_writer_opens">Opens</string>

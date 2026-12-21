@@ -1,5 +1,6 @@
 package com.hypergrapher.flove.feature.questions
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.hypergrapher.flove.core.common.FloveError
@@ -85,6 +86,7 @@ class RevealViewModel
     @AssistedInject
     constructor(
         @Assisted private val itemId: String,
+        private val handle: SavedStateHandle,
         private val questions: QuestionsRepository,
         profiles: ProfileRepository,
         private val session: SessionRepository,
@@ -96,7 +98,8 @@ class RevealViewModel
             fun create(itemId: String): RevealViewModel
         }
 
-        private val compose = MutableStateFlow(Compose())
+        // the reply being typed stays in the saved state, so the app being stopped does not lose it (C1)
+        private val compose = MutableStateFlow(Compose(draft = handle[KEY_DRAFT] ?: ""))
 
         private val item: Flow<DailyItem> = questions.observeItem(itemId).filterNotNull()
         private val itemOrNull: Flow<DailyItem?> = questions.observeItem(itemId)
@@ -201,7 +204,11 @@ class RevealViewModel
             visible.value = shown
         }
 
-        fun onDraft(text: String) = compose.update { it.copy(draft = text.take(MAX_MESSAGE_LENGTH), error = null) }
+        fun onDraft(text: String) {
+            val draft = text.take(MAX_MESSAGE_LENGTH)
+            compose.update { it.copy(draft = draft, error = null) }
+            handle[KEY_DRAFT] = draft
+        }
 
         fun onSend() {
             val body = compose.value.draft.trim()
@@ -211,7 +218,7 @@ class RevealViewModel
                 val result = questions.post(itemId, body)
                 compose.update {
                     when (result) {
-                        is Outcome.Success -> it.copy(sending = false, draft = "")
+                        is Outcome.Success -> it.copy(sending = false, draft = "").also { handle[KEY_DRAFT] = "" }
                         is Outcome.Failure -> it.copy(sending = false, error = result.error)
                     }
                 }
@@ -222,5 +229,6 @@ class RevealViewModel
         private companion object {
             const val STOP_TIMEOUT_MS = 5_000L
             const val MAX_MESSAGE_LENGTH = 1000
+            const val KEY_DRAFT = "draft"
         }
     }
