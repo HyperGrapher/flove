@@ -66,9 +66,9 @@ class TogetherCountdownTest {
     }
 
     @Test
-    fun aDayAndAHalfReadsDays() {
+    fun l2TheNextCalendarDayReadsTomorrow() {
         assertEquals(
-            TogetherCountdown.Days(1),
+            TogetherCountdown.Tomorrow,
             TogetherCountdowns.of(now.plusSeconds(36 * 3600), now, zone, allDay = false),
         )
     }
@@ -88,10 +88,124 @@ class TogetherCountdownTest {
     }
 
     @Test
-    fun anAllDayEventOfTomorrowCountsHoursToMidnight() {
+    fun l2AnAllDayEventOfTomorrowReadsTomorrow() {
         // Midnight of 22 December in Berlin is 23:00 UTC; from 09:00 UTC that is fourteen hours.
         val midnightTomorrow = Instant.parse("2026-12-21T23:00:00Z")
-        assertEquals(TogetherCountdown.Hours(14), TogetherCountdowns.of(midnightTomorrow, now, zone, allDay = true))
+        assertEquals(TogetherCountdown.Tomorrow, TogetherCountdowns.of(midnightTomorrow, now, zone, allDay = true))
+    }
+
+    @Test
+    fun l2DaysAreCalendarDays() {
+        // 22:00 on the 21st to 10:00 on the 23rd is a day and a half, and two calendar days.
+        val evening = Instant.parse("2026-12-21T21:00:00Z")
+        val start = Instant.parse("2026-12-23T09:00:00Z")
+        assertEquals(TogetherCountdown.Days(2), TogetherCountdowns.of(start, evening, zone, allDay = false))
+    }
+
+    @Test
+    fun h2AnEventIsOverAtItsEndOrTwoHoursIn() {
+        val open = NextTogether("e", "Dinner", EventKind.Date, allDay = false, startsAt = now)
+        assertFalse(open.isOver(now.plusSeconds(2 * 3600 - 1), zone))
+        assertTrue(open.isOver(now.plusSeconds(2 * 3600), zone))
+        val ending = open.copy(endsAt = now.plusSeconds(600))
+        assertTrue(ending.isOver(now.plusSeconds(600), zone))
+        val allDay = open.copy(allDay = true, startsAt = Instant.parse("2026-12-20T23:00:00Z"))
+        assertFalse(allDay.isOver(Instant.parse("2026-12-21T22:59:00Z"), zone))
+        assertTrue(allDay.isOver(Instant.parse("2026-12-21T23:00:00Z"), zone))
+    }
+}
+
+class OccurrenceTest {
+    private val zone = ZoneId.of("Europe/Berlin")
+
+    private fun snapshot(
+        base: String,
+        recurrence: Recurrence,
+        next: String? = null,
+        length: Long? = null,
+    ): EventSnapshot {
+        val start = Instant.parse(base)
+        return EventSnapshot(
+            event =
+                CalendarEvent(
+                    id = "e",
+                    title = "Dinner",
+                    notes = null,
+                    kind = EventKind.Date,
+                    allDay = false,
+                    together = true,
+                    recurrence = recurrence,
+                    who = Attendees.Both,
+                    reminders = emptyList(),
+                    auto = false,
+                    personId = null,
+                    createdBy = "me",
+                    hidden = false,
+                    myResponse = null,
+                    partnerResponse = null,
+                ),
+            startsAt = start,
+            endsAt = length?.let { start.plusSeconds(it) },
+            next = next?.let { OccurrenceTimes(Instant.parse(it), null) },
+        )
+    }
+
+    private fun EventSnapshot.dayShown(day: LocalDate?): LocalDate =
+        shownTimes(day, zone).startsAt.atZone(zone).toLocalDate()
+
+    @Test
+    fun h1ABirthdayShowsItsNextDayNotTheBirthYears() {
+        val birthday = snapshot("1994-03-13T23:00:00Z", Recurrence.Yearly, next = "2027-03-13T23:00:00Z")
+        assertEquals(LocalDate.of(2027, 3, 14), birthday.dayShown(null))
+        assertEquals(LocalDate.of(2028, 3, 14), birthday.dayShown(LocalDate.of(2028, 3, 14)))
+    }
+
+    @Test
+    fun h1AWeeklyEventOpenedFromALaterWeekShowsThatWeek() {
+        val walk = snapshot("2026-10-03T17:00:00Z", Recurrence.Weekly, length = 3600)
+        val times = walk.shownTimes(LocalDate.of(2026, 12, 19), zone)
+        // 19:00 in Berlin is 18:00 UTC in winter, and the length stays.
+        assertEquals(Instant.parse("2026-12-19T18:00:00Z"), times.startsAt)
+        assertEquals(Instant.parse("2026-12-19T19:00:00Z"), times.endsAt)
+    }
+
+    @Test
+    fun h1ADayTheEventDoesNotHappenOnFallsBackToTheNextThenTheBase() {
+        val moved = snapshot("2026-10-03T17:00:00Z", Recurrence.Weekly, next = "2026-12-26T18:00:00Z")
+        assertEquals(LocalDate.of(2026, 12, 26), moved.dayShown(LocalDate.of(2026, 12, 20)))
+        val past = snapshot("2026-10-03T17:00:00Z", Recurrence.None)
+        assertEquals(LocalDate.of(2026, 10, 3), past.dayShown(null))
+    }
+
+    @Test
+    fun h1MonthEndsAndLeapDaysFallOnTheLastDay() {
+        assertTrue(Recurrence.Monthly.fallsOn(LocalDate.of(2027, 1, 31), LocalDate.of(2027, 2, 28)))
+        assertFalse(Recurrence.Monthly.fallsOn(LocalDate.of(2027, 1, 31), LocalDate.of(2027, 2, 27)))
+        assertTrue(Recurrence.Yearly.fallsOn(LocalDate.of(2028, 2, 29), LocalDate.of(2029, 2, 28)))
+        assertFalse(Recurrence.Weekly.fallsOn(LocalDate.of(2027, 1, 4), LocalDate.of(2026, 12, 28)))
+    }
+
+    @Test
+    fun m2ADaylightSavingDayKeepsTheWallClock() {
+        assertEquals(Instant.parse("2027-03-28T18:00:00Z"), atMinutes(LocalDate.of(2027, 3, 28), 20 * 60, zone))
+        assertEquals(Instant.parse("2027-10-31T19:00:00Z"), atMinutes(LocalDate.of(2027, 10, 31), 20 * 60, zone))
+    }
+
+    @Test
+    fun onlyTheNextThreeAfterTodayAreComingUp() {
+        val today = LocalDate.of(2026, 12, 19)
+        val event = snapshot("2026-12-19T18:00:00Z", Recurrence.None).event
+        val occurrences =
+            listOf(5, 0, 2, 1, 9).map { ahead ->
+                val day = today.plusDays(ahead.toLong())
+                EventOccurrence(event, day, day.atTime(19, 0).atZone(zone).toInstant(), null)
+            }
+        assertEquals(
+            listOf(today.plusDays(1), today.plusDays(2), today.plusDays(5)),
+            comingUp(occurrences, today).map {
+                it.day
+            },
+        )
     }
 }
 
@@ -233,6 +347,13 @@ class EventDraftTest {
     @Test
     fun anAllDayEventIgnoresTheEnd() {
         assertTrue(draft(allDay = true, endsAt = start.minusSeconds(60)).problems().isEmpty())
+    }
+
+    @Test
+    fun m1AnAllDayEventHasItsOwnReminders() {
+        assertTrue(draft(reminders = listOf(-540, 900)).copy(allDay = true).problems().isEmpty())
+        assertEquals(setOf(DraftProblem.Reminders), draft(reminders = listOf(10)).copy(allDay = true).problems())
+        assertEquals(setOf(DraftProblem.Reminders), draft(reminders = listOf(900)).problems())
     }
 
     @Test

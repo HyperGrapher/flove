@@ -42,8 +42,9 @@ class CalendarScreenshotTest {
         name: String,
         device: FloveDevice,
         locale: FloveLocale,
+        scrollToEnd: Boolean = false,
         content: @androidx.compose.runtime.Composable () -> Unit,
-    ) = rule.captureScreen(name, device, locale, settleMillis = SETTLE_MILLIS) {
+    ) = rule.captureScreen(name, device, locale, scrollToEnd = scrollToEnd, settleMillis = SETTLE_MILLIS) {
         Box(Modifier.fillMaxSize().background(FloveTheme.colors.bg)) { content() }
     }
 
@@ -103,7 +104,55 @@ class CalendarScreenshotTest {
             )
         }
 
-    private companion object {
+    @Test fun comingUp_modern_en() =
+        shoot("Calendar_ComingUp", FloveDevice.Modern, FloveLocale.En) {
+            CalendarContent(comingUpState(), US_CLOCK, noCalendarActions())
+        }
+
+    @Test fun comingUp_small_de() =
+        shoot("Calendar_ComingUp", FloveDevice.Small, FloveLocale.De) {
+            CalendarContent(comingUpState(), GERMAN_CLOCK, noCalendarActions())
+        }
+
+    @Test fun comingUpEnd_small_de() =
+        shoot("Calendar_ComingUp", FloveDevice.Small, FloveLocale.De, scrollToEnd = true) {
+            CalendarContent(comingUpState(), GERMAN_CLOCK, noCalendarActions())
+        }
+
+    @Test fun editorTogether_modern_en() =
+        shoot("Editor_Together", FloveDevice.Modern, FloveLocale.En) {
+            EventEditorContent(editorState(timedForm().copy(notes = "")), US_CLOCK, noEditorActions())
+        }
+
+    @Test fun editorJustMe_small_de() =
+        shoot("Editor_JustMe", FloveDevice.Small, FloveLocale.De) {
+            EventEditorContent(
+                editorState(allDayForm().copy(together = false, who = Attendees.Me, reminders = listOf(900))),
+                GERMAN_CLOCK,
+                noEditorActions(),
+            )
+        }
+
+    @Test fun editorJustMeEnd_small_de() =
+        shoot("Editor_JustMe", FloveDevice.Small, FloveLocale.De, scrollToEnd = true) {
+            EventEditorContent(
+                editorState(allDayForm().copy(together = false, who = Attendees.Me, reminders = listOf(900))),
+                GERMAN_CLOCK,
+                noEditorActions(),
+            )
+        }
+
+    @Test fun detailBirthday_modern_en() =
+        shoot("Event_Birthday", FloveDevice.Modern, FloveLocale.En) {
+            EventContent(detailState(birthday(), LocalDate.of(2027, 3, 14)), US_CLOCK, noEventActions())
+        }
+
+    @Test fun detailWeekly_small_de() =
+        shoot("Event_Weekly", FloveDevice.Small, FloveLocale.De) {
+            EventContent(detailState(weekly(), TODAY), GERMAN_CLOCK, noEventActions())
+        }
+
+    companion object {
         const val SETTLE_MILLIS = 1500L
         const val ME = "me"
         const val PARTNER = "partner"
@@ -196,6 +245,7 @@ class CalendarScreenshotTest {
             now = Instant.parse("2026-12-16T10:00:00Z"),
             birthdayMissing = birthdayMissing,
             myId = ME,
+            myName = "Ada",
             myInitial = "A",
             partnerName = "Deniz",
             partnerInitial = "D",
@@ -243,22 +293,81 @@ class CalendarScreenshotTest {
             return EventSnapshot(e, at(LocalDate.of(2026, 12, 28), 0), null)
         }
 
-        fun detailState(snapshot: EventSnapshot) =
-            EventUiState(
-                loaded = true,
-                event = snapshot,
-                zone = ZONE,
-                myId = ME,
-                myInitial = "A",
-                partnerName = "Deniz",
-                partnerInitial = "D",
-            )
+        /** The month with nothing today but the next three events listed under it. */
+        fun comingUpState(): CalendarUiState {
+            val days = monthDays()
+            val later =
+                listOf(
+                    EventOccurrence(
+                        event("b", "Deniz", EventKind.Birthday, allDay = true, auto = true, createdBy = null),
+                        LocalDate.of(2026, 12, 24),
+                        at(LocalDate.of(2026, 12, 24), 0),
+                        null,
+                    ),
+                    EventOccurrence(
+                        event("n", "New Year's Eve at Ece's", EventKind.Plan, createdBy = PARTNER),
+                        LocalDate.of(2026, 12, 31),
+                        at(LocalDate.of(2026, 12, 31), 21),
+                        null,
+                    ),
+                    EventOccurrence(
+                        event("s", "Swimming", EventKind.Date, together = true, reminders = listOf(120)),
+                        LocalDate.of(2027, 1, 2),
+                        at(LocalDate.of(2027, 1, 2), 10),
+                        null,
+                    ),
+                )
+            return calendarState(LocalDate.of(2026, 12, 19), days - LocalDate.of(2026, 12, 19)).copy(comingUp = later)
+        }
+
+        fun birthday(): EventSnapshot {
+            val e =
+                event(
+                    "b",
+                    "Deniz",
+                    EventKind.Birthday,
+                    allDay = true,
+                    recurrence = Recurrence.Yearly,
+                    reminders = listOf(900),
+                    auto = true,
+                    createdBy = null,
+                ).copy(personId = PARTNER)
+            return EventSnapshot(e, at(LocalDate.of(1994, 3, 14), 0), null)
+        }
+
+        fun weekly(): EventSnapshot {
+            val e =
+                event(
+                    "w",
+                    "Walk by the river",
+                    EventKind.Date,
+                    together = true,
+                    recurrence = Recurrence.Weekly,
+                    reminders = listOf(60),
+                )
+            val start = LocalDate.of(2026, 10, 3)
+            return EventSnapshot(e, at(start, 17), at(start, 18))
+        }
+
+        fun detailState(
+            snapshot: EventSnapshot,
+            day: LocalDate? = null,
+        ) = EventUiState(
+            loaded = true,
+            event = snapshot,
+            times = snapshot.shownTimes(day, ZONE),
+            zone = ZONE,
+            myId = ME,
+            myInitial = "A",
+            partnerName = "Deniz",
+            partnerInitial = "D",
+        )
 
         fun noCalendarActions() =
             CalendarActions(
                 onBack = {},
                 onAdd = {},
-                onOpenEvent = {},
+                onOpenEvent = { _, _ -> },
                 onPreviousMonth = {},
                 onNextMonth = {},
                 onSelect = {},

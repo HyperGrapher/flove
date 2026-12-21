@@ -53,4 +53,11 @@ class NotificationPrefsTest {
         assertFalse(NotificationPrefs(quietStart = 1320).quietHoursOn)
         assertTrue(NotificationPrefs(quietStart = 1320, quietEnd = 420).quietHoursOn)
     }
+
+    // review M13 2026-12-22, H1: a reminder link carries the day of its occurrence
+    @Test
+    fun anEventLinkKeepsItsDay() {
+        assertEquals(OpenTarget.Event("abc", "2027-03-14"), OpenLinks.parse("flove://open/event/abc/2027-03-14"))
+        assertEquals(OpenTarget.Event("abc"), OpenLinks.parse("flove://open/event/abc"))
+    }
 }
