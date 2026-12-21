@@ -141,7 +141,7 @@ select throws_ok($$select public.update_memory((select id from public.memories),
   'FLOVE:INVALID:happened_on', 'a future day is refused on edit');
 select tests.clear_auth();
 
--- Events and pushes: created, Ben's first side, and every photo (feed only). Ben gets the push for the memory,
+-- Events and pushes: created, Ben's first side, and the photos (a feed row only for a later batch, see 081). Ben gets the push for the memory,
 -- Ada the push for Ben's side; photos never push. Ben's second write of his side emits nothing.
 select is((select count(*)::int from public.feed_events where type = 'memory_created' and subject_id = :'mem'), 1,
   'creating the memory emits one memory_created event');
@@ -149,8 +149,8 @@ select is((select payload ->> 'title' from public.feed_events where type = 'memo
   'First trip to Kaş', 'the event carries the title as it was at creation');
 select is((select count(*)::int from public.feed_events where type = 'memory_side_added' and subject_id = :'mem'), 1,
   'Ben''s first side emits one event, his edit none');
-select is((select count(*)::int from public.feed_events where type = 'memory_photo_added' and subject_id = :'mem'), 30,
-  'each photo emits memory_photo_added (the repeat of p1 did not)');
+select is((select count(*)::int from public.feed_events where type = 'memory_photo_added' and subject_id = :'mem'), 0,
+  'photos added right after the memory was created are covered by its created row (review M11 M6)');
 select is((select count(*)::int from public.notification_outbox where kind = 'memory_created' and user_id = :'b'), 1,
   'Ben gets one push for the memory');
 select is((select count(*)::int from public.notification_outbox where kind = 'memory_created' and user_id = :'a'), 0,
