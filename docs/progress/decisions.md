@@ -649,3 +649,30 @@ An event row is Needs you for me when I am an attendee, I have not answered, and
 
 ### D-186: An update sends every field (M13)
 `update_event` replaces all fields (title, notes, start, end, all day, kind, together, recurrence, who, reminders). A field that is left out is reset to its default, so the app always sends the whole form.
+
+### D-187: The calendar shows the chosen day's events under the month, not the mockup's "Coming up" list (M13)
+The mockup's "Coming up" list is replaced by a day list: the selected day starts as today, and tapping a day in the grid shows its events under it. The grid already marks the days with events, and one list shape serves every day. If Burak wants the mockup's list, it can be added in a later milestone; this is for him to confirm in the PR.
+
+### D-188: The Home card counts down with 30-second ticks (M13)
+`NextTogetherViewModel` emits the clock every 30 seconds and stops five seconds after the last subscriber. The card calls `calendar.refresh()` on init, so the server's answer and the Needs you rule are current when Home opens.
+
+### D-189: The countdown reads "Today!", and Home uses short units (M13)
+On the day itself the countdown says "Today!" on both the calendar card and Home. The calendar card shows the number with the full unit word under it ("3 days", German "3 Tage"); Home uses the short forms "15 min", "3 h", "2 d" (German "15 Min.", "3 Std.", "3 T").
+
+### D-190: The week starts on the locale's first day, with a region fallback (M13)
+The month grid starts on the first day of the week for the locale's region: Sunday for en-US, Monday for de-DE. A language without a region (for example "de") uses its usual region, because the JVM's `WeekFields` returned Sunday for plain German.
+
+### D-191: Editor defaults (M13)
+A new event is kind Plan, for both of us, starts at the next full hour in the couple's time zone, and has no end. Turning "All day" on clears the end and keeps the date; turning it off sets 19:00. Moving the start keeps the duration. "Make it a date" opens the editor with kind Date night and "We'll be together" on.
+
+### D-192: Reveal and Us entry points (M13)
+Reveal gets "Make it a date" beside "Save as memory". The Us tile "Calendar" sits in the second row, before Settings.
+
+### D-193: The Home card shows its label, countdown and title on separate lines (M13)
+At 360 dp the single line "Nächstes Wiedersehen: 15 Min." was cut off in German. `home_next_together` is now the label alone ("Next together", "Nächstes Wiedersehen"), the countdown is the heading and the event title sits below. The label uses the eyebrow style in the calendar colour, as the calendar card does.
+
+### D-194: The calendar's time column is 64 dp (M13)
+The time of an event ("7:00 PM") was cut to "7:00 P…" in 50 dp. `FloveSizes.calendarWhen` is 64 dp on both reference phones.
+
+### D-195: Event rows in the feed open the event (M13)
+An event that was created or changed opens the event detail from the feed, and the row's action reads "Respond" when the user is asked to answer. The response rows open the same detail.
