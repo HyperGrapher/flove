@@ -44,20 +44,25 @@ select is((select count(*)::int from public.feed_events where type = 'memory_pho
   'M6: a later batch of three photos gives one feed row');
 select is((select count(*)::int from public.notification_outbox where kind = 'memory_photo_added'), 0, 'photo rows never push');
 
+-- Counts the rows an update of one object touches (a data-modifying WITH cannot sit inside select is()).
+create function public.test_touch_object(p_name text) returns int language plpgsql as $$
+declare n int;
+begin
+  update storage.objects set metadata = '{}'::jsonb where bucket_id = 'couple-media' and name = p_name;
+  get diagnostics n = row_count;
+  return n;
+end $$;
+
 -- L1: storage. Only the uploader updates an object; a memory's folder takes files only from its creator.
 select tests.authenticate_as(:'b');
-select is((with u as (update storage.objects set metadata = '{}'::jsonb
-                      where bucket_id = 'couple-media' and name = :'cpl' || '/memories/' || :'mem' || '/p1.webp' returning 1)
-           select count(*)::int from u), 0, 'L1: Ben cannot overwrite Ada''s photo object');
+select is(public.test_touch_object(:'cpl' || '/memories/' || :'mem' || '/p1.webp'), 0, 'L1: Ben cannot overwrite Ada''s photo object');
 select throws_ok(format('insert into storage.objects (bucket_id, name, owner) values (%L, %L, %L::uuid)', 'couple-media',
   :'cpl' || '/memories/' || :'mem' || '/ben.webp', :'b'), '42501', null, 'L1: Ben cannot add a file to Ada''s memory folder');
 select lives_ok(format('insert into storage.objects (bucket_id, name, owner) values (%L, %L, %L::uuid)', 'couple-media',
   :'cpl' || '/other/ben.webp', :'b'), 'L1: Ben still writes elsewhere in the couple folder');
 select tests.clear_auth();
 select tests.authenticate_as(:'a');
-select is((with u as (update storage.objects set metadata = '{}'::jsonb
-                      where bucket_id = 'couple-media' and name = :'cpl' || '/memories/' || :'mem' || '/p1.webp' returning 1)
-           select count(*)::int from u), 1, 'L1: Ada updates her own object');
+select is(public.test_touch_object(:'cpl' || '/memories/' || :'mem' || '/p1.webp'), 1, 'L1: Ada updates her own object');
 select lives_ok(format('insert into storage.objects (bucket_id, name, owner) values (%L, %L, %L::uuid)', 'couple-media',
   :'cpl' || '/memories/' || :'mem' || '/p8-small.webp', :'a'), 'L1: Ada adds a file to her memory folder');
 select tests.clear_auth();
