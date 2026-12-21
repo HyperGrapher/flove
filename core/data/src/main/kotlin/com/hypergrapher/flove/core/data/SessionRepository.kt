@@ -6,11 +6,13 @@ import com.hypergrapher.flove.core.model.SessionState
 import com.hypergrapher.flove.core.network.AuthDataSource
 import com.hypergrapher.flove.core.network.runCatchingFlove
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -38,8 +40,14 @@ class SessionRepository
         @ApplicationScope scope: CoroutineScope,
         private val hooks: dagger.Lazy<Set<@JvmSuppressWildcards SignOutHook>> = dagger.Lazy { emptySet() },
     ) {
-        val state: StateFlow<SessionState> =
-            auth.sessionState.stateIn(scope, SharingStarted.Eagerly, SessionState.Unknown)
+        /**
+         * The auth library reports `Initializing` (our `Unknown`) every time the app goes to the background and loads
+         * the stored session again when it returns. That is the same session, so once a session was known an
+         * `Unknown` is ignored; only the first one (cold start) is passed on (review C1, D-171).
+         */
+        private val known: Flow<SessionState> = auth.sessionState.keepingKnownSession()
+
+        val state: StateFlow<SessionState> = known.stateIn(scope, SharingStarted.Eagerly, SessionState.Unknown)
 
         private val signingOutFlag = MutableStateFlow(false)
 
@@ -48,7 +56,7 @@ class SessionRepository
 
         init {
             scope.launch {
-                auth.sessionState.distinctUntilChanged().collect { onSessionChanged(it) }
+                known.collect { onSessionChanged(it) }
             }
         }
 
@@ -118,3 +126,14 @@ abstract class SignOutHooksModule {
     @dagger.multibindings.IntoSet
     abstract fun signedUrls(impl: SignedUrls): SignOutHook
 }
+
+/** Drops an `Unknown` that comes after a session was known, and repeats of the same state. */
+internal fun Flow<SessionState>.keepingKnownSession(): Flow<SessionState> =
+    flow {
+        var known = false
+        collect { state ->
+            if (state is SessionState.Unknown && known) return@collect
+            if (state !is SessionState.Unknown) known = true
+            emit(state)
+        }
+    }.distinctUntilChanged()

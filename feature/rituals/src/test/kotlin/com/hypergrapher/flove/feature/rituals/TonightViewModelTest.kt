@@ -1,5 +1,6 @@
 package com.hypergrapher.flove.feature.rituals
 
+import androidx.lifecycle.SavedStateHandle
 import com.hypergrapher.flove.core.model.rituals.MyRating
 import com.hypergrapher.flove.core.model.rituals.TonightState
 import com.hypergrapher.flove.core.testing.FeatureEnv
@@ -37,7 +38,10 @@ class TonightViewModelTest {
         return env
     }
 
-    private fun vm(env: FeatureEnv) = TonightViewModel(env.rituals, env.profiles)
+    private fun vm(
+        env: FeatureEnv,
+        handle: SavedStateHandle = SavedStateHandle(),
+    ) = TonightViewModel(handle, env.rituals, env.profiles)
 
     // review 2026-12-19: Rate the day has no mood; Save sends the rating and the line only
     @Test

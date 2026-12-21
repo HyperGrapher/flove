@@ -91,6 +91,15 @@ fun routeFor(
         else -> AppStartState.Loading
     }
 
+/**
+ * Once the five tabs are showing, a `Loading` never takes them away: going to the background never changes the route
+ * (review C1). Every other change (signed out, unpaired) goes through.
+ */
+internal fun keepMain(
+    previous: AppStartState,
+    now: AppStartState,
+): AppStartState = if (previous == AppStartState.Main && now == AppStartState.Loading) previous else now
+
 /** Being paired beats everything else: a partner who joined while we were still setting up ends set-up. */
 private fun routeSignedIn(info: SignedInInfo): AppStartState =
     when {
@@ -171,7 +180,8 @@ class AppStartViewModel
                     reset,
                     SignedInInfo(profile, couple, progress.done, progress.coupleOk),
                 )
-            }.stateIn(viewModelScope, SharingStarted.Eagerly, routeFor(config, SessionState.Unknown))
+            }.scan(routeFor(config, SessionState.Unknown)) { previous, now -> keepMain(previous, now) }
+                .stateIn(viewModelScope, SharingStarted.Eagerly, routeFor(config, SessionState.Unknown))
 
         private var notPairedRefresh: Job? = null
 

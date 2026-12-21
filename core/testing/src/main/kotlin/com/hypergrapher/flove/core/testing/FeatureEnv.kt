@@ -4,6 +4,7 @@ import android.content.Context
 import com.hypergrapher.flove.core.data.CoupleRepository
 import com.hypergrapher.flove.core.data.DevPartnerRepository
 import com.hypergrapher.flove.core.data.FeedRepository
+import com.hypergrapher.flove.core.data.LettersRepository
 import com.hypergrapher.flove.core.data.LocalCache
 import com.hypergrapher.flove.core.data.MemoriesRepository
 import com.hypergrapher.flove.core.data.MemoryUploads
@@ -79,6 +80,19 @@ class FeatureEnv(
     val memoriesSource = FakeMemoriesDataSource(me.id)
     val memoryFiles = FakeMemoryFileCleanup()
     val memories = MemoriesRepository(memoriesSource, storageSource, memoryFiles, db.memoriesDao(), session, scope)
+    val lettersSource = FakeLettersDataSource(me.id)
+    val letters =
+        LettersRepository(
+            lettersSource,
+            storageSource,
+            FakePhotoEncoder(),
+            db.lettersDao(),
+            session,
+            couples,
+            questions,
+            context,
+            scope,
+        )
     val uploadQueue = FakeMemoryUploadQueue()
     val uploads = MemoryUploads(context, uploadQueue, couples, memories)
     val feed =
@@ -89,6 +103,7 @@ class FeatureEnv(
             questions,
             rituals,
             memories,
+            letters,
             session,
             couples,
             clock,

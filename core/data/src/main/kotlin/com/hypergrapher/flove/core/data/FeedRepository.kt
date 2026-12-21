@@ -67,6 +67,7 @@ class FeedRepository
         private val questions: QuestionsRepository,
         private val rituals: RitualsRepository,
         private val memories: MemoriesRepository,
+        private val letters: LettersRepository,
         private val session: SessionRepository,
         private val couples: CoupleRepository,
         private val clock: Clock,
@@ -93,10 +94,14 @@ class FeedRepository
                 state.observeReadIds(key.coupleId, FEED_WINDOW),
                 state.observeItemInfo(key.me, key.coupleId, FEED_WINDOW),
                 todayOf(key),
-                combine(rituals.observeMyRatedDays(key.me), memories.observeFeedInfo(key.me)) { days, info ->
-                    days to info
+                combine(
+                    rituals.observeMyRatedDays(key.me),
+                    memories.observeFeedInfo(key.me),
+                    letters.observeDeliveredToIds(key.me),
+                ) { days, info, opened ->
+                    Triple(days, info, opened)
                 },
-            ) { events, reads, infos, today, (ratedDays, memoryInfo) ->
+            ) { events, reads, infos, today, (ratedDays, memoryInfo, deliveredLetters) ->
                 FeedSnapshot(
                     me = key.me,
                     coupleId = key.coupleId,
@@ -104,7 +109,7 @@ class FeedRepository
                     items =
                         FeedBuilder.items(
                             events = events.map { it.toModel() },
-                            context = context(key.me, reads, infos, today, ratedDays, memoryInfo),
+                            context = context(key.me, reads, infos, today, ratedDays, memoryInfo, deliveredLetters),
                         ),
                 )
             }
@@ -125,6 +130,7 @@ class FeedRepository
             today: LocalDate,
             ratedDays: Set<LocalDate>,
             memoryInfo: MemoriesFeedInfo,
+            deliveredLetters: Set<String>,
         ) = FeedContext(
             me = me,
             readEventIds = reads.toSet(),
@@ -137,6 +143,7 @@ class FeedRepository
             memoryIds = memoryInfo.ids,
             memoriesComplete = memoryInfo.complete,
             myMemorySideIds = memoryInfo.mySideIds,
+            deliveredLetterIds = deliveredLetters,
         )
 
         /**

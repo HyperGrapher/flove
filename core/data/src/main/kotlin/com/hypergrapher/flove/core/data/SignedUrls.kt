@@ -46,6 +46,9 @@ class SignedUrls
             signed(path) { storage.signedMemoryPhotoUrl(it) }
                 ?: fullPhotoPath(path)?.let { full -> signed(full) { storage.signedMemoryPhotoUrl(it) } }
 
+        /** A signed URL for a letter's photo in `couple-media`, or null when it cannot be fetched (M12). */
+        suspend fun letterPhoto(path: String): String? = signed(path) { storage.signedLetterPhotoUrl(it) }
+
         private suspend fun signed(
             path: String,
             fetch: suspend (String) -> String,

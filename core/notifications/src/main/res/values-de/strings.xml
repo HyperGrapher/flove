@@ -46,4 +46,8 @@
     <string name="notif_memory_side_added_body">Tippe, um beide Seiten zu lesen.</string>
     <string name="notif_memory_side_asked_title">%1$s möchte deine Seite lesen</string>
     <string name="notif_memory_side_asked_body">%1$s möchte deine Seite von „%2$s“ lesen. Tippe, um sie zu schreiben.</string>
+    <string name="notif_letter_sealed_title">%1$s hat einen Brief für dich versiegelt</string>
+    <string name="notif_letter_sealed_body">Er öffnet sich, wenn die Zeit gekommen ist. Tippe, um zu sehen, wann.</string>
+    <string name="notif_letter_delivered_title">Ein Brief von %1$s ist bereit</string>
+    <string name="notif_letter_delivered_body">Tippe, um ihn zu öffnen.</string>
 </resources>

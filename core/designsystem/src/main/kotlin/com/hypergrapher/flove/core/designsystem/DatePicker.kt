@@ -31,15 +31,18 @@ fun FloveDatePickerDialog(
     onPicked: (LocalDate) -> Unit,
     onDismiss: () -> Unit,
     maxDate: LocalDate? = null,
+    minDate: LocalDate? = null,
 ) {
     val colors = FloveTheme.colors
     val selectable =
-        remember(maxDate) {
+        remember(maxDate, minDate) {
             object : SelectableDates {
                 override fun isSelectableDate(utcTimeMillis: Long) =
-                    maxDate == null || utcTimeMillis <= maxDate.toPickerMillis()
+                    (maxDate == null || utcTimeMillis <= maxDate.toPickerMillis()) &&
+                        (minDate == null || utcTimeMillis >= minDate.toPickerMillis())
 
-                override fun isSelectableYear(year: Int) = maxDate == null || year <= maxDate.year
+                override fun isSelectableYear(year: Int) =
+                    (maxDate == null || year <= maxDate.year) && (minDate == null || year >= minDate.year)
             }
         }
     val pickerState =

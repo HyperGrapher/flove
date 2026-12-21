@@ -12,14 +12,11 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
-import androidx.compose.material3.TimePicker
-import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -29,12 +26,12 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
-import com.hypergrapher.flove.core.designsystem.FloveBottomSheet
 import com.hypergrapher.flove.core.designsystem.FloveButton
 import com.hypergrapher.flove.core.designsystem.FloveButtonVariant
 import com.hypergrapher.flove.core.designsystem.FloveCard
 import com.hypergrapher.flove.core.designsystem.FloveSwitch
 import com.hypergrapher.flove.core.designsystem.FloveTheme
+import com.hypergrapher.flove.core.designsystem.FloveTimeSheet
 import com.hypergrapher.flove.core.designsystem.FloveTopBar
 import com.hypergrapher.flove.core.designsystem.ListGroup
 import com.hypergrapher.flove.core.designsystem.ListRow
@@ -268,23 +265,12 @@ private fun TimeSheet(
     initialMinutes: Int,
     onConfirm: (Int) -> Unit,
     onDismiss: () -> Unit,
-) {
-    val context = LocalContext.current
-    val state =
-        rememberTimePickerState(
-            initialHour = initialMinutes / MINUTES_PER_HOUR,
-            initialMinute = initialMinutes % MINUTES_PER_HOUR,
-            is24Hour = DateFormat.is24HourFormat(context),
-        )
-    FloveBottomSheet(onDismiss = onDismiss) {
-        TimePicker(state = state, modifier = Modifier.align(Alignment.CenterHorizontally))
-        FloveButton(
-            text = stringResource(R.string.notif_settings_done),
-            onClick = { onConfirm(state.hour * MINUTES_PER_HOUR + state.minute) },
-            modifier = Modifier.fillMaxWidth().padding(top = FloveTheme.spacing.s4),
-        )
-    }
-}
+) = FloveTimeSheet(
+    initialMinutes = initialMinutes,
+    confirmText = stringResource(R.string.notif_settings_done),
+    onConfirm = onConfirm,
+    onDismiss = onDismiss,
+)
 
 private fun typeLabel(type: String): Int =
     when (type) {
@@ -302,6 +288,8 @@ private fun typeLabel(type: String): Int =
         PushTypes.MEMORY_CREATED -> R.string.notif_settings_type_memory_created
         PushTypes.MEMORY_SIDE_ADDED -> R.string.notif_settings_type_memory_side_added
         PushTypes.MEMORY_SIDE_ASKED -> R.string.notif_settings_type_memory_side_asked
+        PushTypes.LETTER_SEALED -> R.string.notif_settings_type_letter_sealed
+        PushTypes.LETTER_DELIVERED -> R.string.notif_settings_type_letter_delivered
         else -> R.string.notif_settings_type_premium_changed
     }
 

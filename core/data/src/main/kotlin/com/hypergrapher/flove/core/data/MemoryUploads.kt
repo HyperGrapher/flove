@@ -50,6 +50,7 @@ import javax.inject.Singleton
 private const val TAG = "MemoryUploads"
 private const val ROOT_DIR = "memory-uploads"
 private const val NOTICE_DIR = "memory-notices"
+private const val PICKS_DIR = "memory-picks"
 private const val WORK_PREFIX = "memory-photos:"
 private const val WORK_TAG = "memory-photos"
 private const val CLEANUP_WORK = "memory-photo-cleanup"
@@ -152,6 +153,38 @@ class MemoryUploads
                 if (staged > 0) queue.enqueue(memoryId, coupleId, behindRunning = true)
                 staged
             }
+
+        /**
+         * Copies a picked photo into app storage and returns the copy's address (C1): the picker's access to the
+         * original ends with the app process, but the editor's form must survive that. Null when it cannot be read.
+         */
+        suspend fun keepCopy(uri: Uri): Uri? =
+            withContext(Dispatchers.IO) {
+                val dir = File(context.cacheDir, PICKS_DIR).apply { mkdirs() }
+                val file = File(dir, "${java.util.UUID.randomUUID()}.pick")
+                val copied =
+                    runCatching {
+                        context.contentResolver.openInputStream(uri)?.use { input ->
+                            file.outputStream().use { input.copyTo(it) }
+                        } ?: error("no stream")
+                    }
+                if (copied.isSuccess) {
+                    Uri.fromFile(file)
+                } else {
+                    file.delete()
+                    null
+                }
+            }
+
+        /** Removes the copies [keepCopy] made once they are staged, discarded or removed from the form. */
+        suspend fun forgetCopies(uris: List<Uri>) {
+            withContext(Dispatchers.IO) {
+                uris.forEach { uri ->
+                    val file = uri.path?.let(::File)
+                    if (uri.scheme == "file" && file?.parentFile?.name == PICKS_DIR) file.delete()
+                }
+            }
+        }
 
         private suspend fun coupleId(): String? =
             couples

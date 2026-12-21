@@ -7,7 +7,9 @@ import com.hypergrapher.flove.core.model.ProfilePatch
 import com.hypergrapher.flove.core.model.SessionState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withContext
@@ -43,10 +45,68 @@ class SessionRepositoryTest {
         runTest(UnconfinedTestDispatcher()) {
             val env = DataTestEnv(backgroundScope, signedIn = false)
             assertEquals(SessionState.SignedOut, env.session.state.value)
-            env.auth.state.value = SessionState.Unknown
-            assertEquals(SessionState.Unknown, env.session.state.value)
             env.auth.state.value = SessionState.SignedIn("me")
             assertEquals(SessionState.SignedIn("me"), env.session.state.value)
+        }
+
+    // Review C1: the auth library reports Initializing whenever the app is in the background; that is the same session.
+    @Test
+    fun aSessionThatGoesThroughInitializingNeverShowsUnknown() =
+        runTest(UnconfinedTestDispatcher()) {
+            val env = DataTestEnv(backgroundScope)
+            val seen = mutableListOf<SessionState>()
+            val job = launch { env.session.state.collect { seen += it } }
+
+            env.auth.state.value = SessionState.Unknown
+            env.auth.state.value = SessionState.SignedIn("me")
+
+            assertEquals(
+                listOf<SessionState>(SessionState.SignedIn("me")),
+                seen.drop(
+                    seen.indexOfFirst {
+                        it is SessionState.SignedIn
+                    },
+                ),
+            )
+            assertTrue(
+                "Unknown never came after the first sign-in",
+                seen
+                    .dropWhile {
+                        it !is SessionState.SignedIn
+                    }.none { it is SessionState.Unknown },
+            )
+            job.cancel()
+        }
+
+    @Test
+    fun unknownAtColdStartIsPassedOnUntilTheSessionIsKnown() =
+        runTest(UnconfinedTestDispatcher()) {
+            val env = DataTestEnv(backgroundScope, signedIn = false)
+            val flow = MutableStateFlow<SessionState>(SessionState.Unknown)
+            val seen = mutableListOf<SessionState>()
+            val job = launch { flow.keepingKnownSession().collect { seen += it } }
+
+            flow.value = SessionState.SignedIn("me")
+            flow.value = SessionState.Unknown
+            flow.value = SessionState.SignedIn("me")
+
+            assertEquals(listOf(SessionState.Unknown, SessionState.SignedIn("me")), seen)
+            job.cancel()
+            env.close()
+        }
+
+    @Test
+    fun signedInThenInitializingThenSignedOutIsSignedOut() =
+        runTest(UnconfinedTestDispatcher()) {
+            val flow = MutableStateFlow<SessionState>(SessionState.SignedIn("me"))
+            val seen = mutableListOf<SessionState>()
+            val job = launch { flow.keepingKnownSession().collect { seen += it } }
+
+            flow.value = SessionState.Unknown
+            flow.value = SessionState.SignedOut
+
+            assertEquals(listOf(SessionState.SignedIn("me"), SessionState.SignedOut), seen)
+            job.cancel()
         }
 
     @Test

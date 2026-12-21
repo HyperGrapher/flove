@@ -2,9 +2,11 @@ package com.hypergrapher.flove.core.testing
 
 import android.content.Context
 import androidx.room.Room
+import com.hypergrapher.flove.core.data.EncodedPhoto
 import com.hypergrapher.flove.core.data.MemoryFileCleanup
 import com.hypergrapher.flove.core.data.MemoryUploadProgress
 import com.hypergrapher.flove.core.data.MemoryUploadQueue
+import com.hypergrapher.flove.core.data.PhotoEncoder
 import com.hypergrapher.flove.core.database.FloveDatabase
 import com.hypergrapher.flove.core.model.Answer
 import com.hypergrapher.flove.core.model.CoupleSnapshot
@@ -24,6 +26,12 @@ import com.hypergrapher.flove.core.model.ProfilePatch
 import com.hypergrapher.flove.core.model.QuestionKind
 import com.hypergrapher.flove.core.model.SessionState
 import com.hypergrapher.flove.core.model.ThreadMessage
+import com.hypergrapher.flove.core.model.letters.FREE_SEALED_LETTER_LIMIT
+import com.hypergrapher.flove.core.model.letters.Letter
+import com.hypergrapher.flove.core.model.letters.LetterBody
+import com.hypergrapher.flove.core.model.letters.LetterOccasion
+import com.hypergrapher.flove.core.model.letters.LetterStatus
+import com.hypergrapher.flove.core.model.letters.LetterTrigger
 import com.hypergrapher.flove.core.model.memories.Memory
 import com.hypergrapher.flove.core.model.memories.MemoryPhoto
 import com.hypergrapher.flove.core.model.memories.MemorySide
@@ -40,6 +48,7 @@ import com.hypergrapher.flove.core.network.DevPartnerDataSource
 import com.hypergrapher.flove.core.network.EmailCodePurpose
 import com.hypergrapher.flove.core.network.FeedDataSource
 import com.hypergrapher.flove.core.network.FloveServerException
+import com.hypergrapher.flove.core.network.LettersDataSource
 import com.hypergrapher.flove.core.network.MemoriesDataSource
 import com.hypergrapher.flove.core.network.MyCouple
 import com.hypergrapher.flove.core.network.PairingDataSource
@@ -59,6 +68,7 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onCompletion
 import kotlinx.coroutines.flow.onStart
+import java.io.File
 import java.time.Instant
 import java.time.LocalDate
 
@@ -263,10 +273,22 @@ class FakeStorageDataSource : StorageDataSource {
         uploaded[path] = bytes
     }
 
+    override suspend fun uploadLetterPhoto(
+        path: String,
+        bytes: ByteArray,
+    ) {
+        uploadError?.let { throw it }
+        uploaded[path] = bytes
+    }
+
+    override suspend fun signedLetterPhotoUrl(path: String): String = "https://example.test/letter/$path"
+
     override suspend fun deleteMemoryPhotos(paths: List<String>) {
         deleted += paths
         paths.forEach { uploaded.remove(it) }
     }
+
+    override suspend fun deleteLetterPhotos(paths: List<String>) = deleteMemoryPhotos(paths)
 
     /** Paths that have no object: signing them fails, as it does on the server. */
     val missing = mutableSetOf<String>()
@@ -980,3 +1002,176 @@ private const val TWELVE_HOURS_SECONDS = 12L * 3600
 
 /** The fakes' "today": the date the memory fixtures are built around. */
 private val FAKE_TODAY: LocalDate = LocalDate.of(2026, 12, 20)
+
+/**
+ * Letters in memory, with the server's rules that matter to the screens: drafts are the sender's alone, a body is
+ * the sender's, or the receiver's once delivered, a free couple keeps [sealedLimit] letters waiting, and an anytime
+ * letter is delivered at once. Tests set [letters] or [bodies] directly when they need another state.
+ */
+class FakeLettersDataSource(
+    private val me: String = "me",
+    private val partner: String = "partner",
+) : LettersDataSource {
+    val letters = mutableListOf<Letter>()
+    val bodies = mutableMapOf<String, LetterBody>()
+    val threads = mutableMapOf<String, MutableList<ThreadMessage>>()
+    val markedRead = mutableListOf<String>()
+
+    /** Every updateDraft call, so tests can check what was sent (the photo path and the clear flag). */
+    val updates = mutableListOf<LetterUpdate>()
+    var createCalls = 0
+
+    /** Every seal call, also the refused ones. */
+    var sealCalls = 0
+
+    /** Thrown by seal only (the draft is saved first), so tests can see a failure after the save. */
+    var sealError: Throwable? = null
+    var error: Throwable? = null
+    var sealedLimit: Int? = FREE_SEALED_LETTER_LIMIT
+    var listCalls = 0
+    private var counter = 0
+    private val now: Instant = Instant.parse("2026-12-20T10:00:00Z")
+
+    private fun failIfSet() {
+        error?.let { throw it }
+    }
+
+    private fun find(id: String): Letter = letters.first { it.id == id }
+
+    private fun replace(letter: Letter) {
+        val index = letters.indexOfFirst { it.id == letter.id }
+        letters[index] = letter
+    }
+
+    override suspend fun list(): List<Letter> {
+        failIfSet()
+        listCalls++
+        return letters.filter { it.fromUser == me || !it.isDraft }.sortedByDescending { it.createdAt }
+    }
+
+    override suspend fun createDraft(
+        occasion: String,
+        title: String,
+        body: String,
+        openAt: Instant?,
+    ): String {
+        failIfSet()
+        createCalls++
+        val kind = LetterOccasion.fromKey(occasion) ?: LetterOccasion.Anytime
+        val id = "letter-${++counter}"
+        letters +=
+            Letter(
+                id = id,
+                fromUser = me,
+                toUser = partner,
+                title = title,
+                occasion = kind,
+                trigger = if (kind.needsDate) LetterTrigger.Date else LetterTrigger.Anytime,
+                openAt = openAt,
+                triggerMoods = emptyList(),
+                status = LetterStatus.Draft,
+                sealedAt = null,
+                deliveredAt = null,
+                openedAt = null,
+                createdAt = now.plusSeconds(counter.toLong()),
+            )
+        bodies[id] = LetterBody(id, body, null)
+        return id
+    }
+
+    override suspend fun updateDraft(
+        letterId: String,
+        title: String,
+        body: String,
+        openAt: Instant?,
+        photoPath: String?,
+        clearPhoto: Boolean,
+    ) {
+        failIfSet()
+        replace(find(letterId).copy(title = title, openAt = openAt))
+        val kept = if (clearPhoto && photoPath == null) null else photoPath ?: bodies[letterId]?.photoPath
+        bodies[letterId] = LetterBody(letterId, body, kept)
+        updates += LetterUpdate(letterId, photoPath, clearPhoto)
+    }
+
+    override suspend fun deleteDraft(letterId: String): String? {
+        failIfSet()
+        val letter = find(letterId)
+        if (letter.fromUser != me) throw FloveServerException("NOT_FOUND")
+        if (!letter.isDraft) throw FloveServerException("CONFLICT")
+        letters.removeAll { it.id == letterId }
+        return bodies.remove(letterId)?.photoPath
+    }
+
+    override suspend fun seal(letterId: String) {
+        failIfSet()
+        sealCalls++
+        sealError?.let { throw it }
+        // D-157: letters the partner has not opened yet, "any time" letters included
+        val unopened = letters.count { it.fromUser == me && (it.isWaiting || it.isReady) }
+        if (sealedLimit != null && unopened >= sealedLimit!!) throw FloveServerException("LIMIT_REACHED:sealed_letters")
+        val letter = find(letterId)
+        val anytime = letter.trigger == LetterTrigger.Anytime
+        replace(
+            letter.copy(
+                status = if (anytime) LetterStatus.Delivered else LetterStatus.Sealed,
+                sealedAt = now,
+                deliveredAt = if (anytime) now else null,
+            ),
+        )
+    }
+
+    override suspend fun open(letterId: String) {
+        failIfSet()
+        val letter = find(letterId)
+        if (letter.toUser != me || letter.status == LetterStatus.Opened) return
+        if (letter.status != LetterStatus.Delivered) throw FloveServerException("CONFLICT")
+        replace(letter.copy(status = LetterStatus.Opened, openedAt = now))
+    }
+
+    override suspend fun body(letterId: String): LetterBody? {
+        failIfSet()
+        val letter = letters.firstOrNull { it.id == letterId } ?: return null
+        val mine = letter.fromUser == me
+        val readable = mine || letter.status == LetterStatus.Delivered || letter.status == LetterStatus.Opened
+        return if (readable) bodies[letterId] else null
+    }
+
+    override suspend fun thread(letterId: String): List<ThreadMessage> {
+        failIfSet()
+        return threads[letterId].orEmpty()
+    }
+
+    override suspend fun postMessage(
+        letterId: String,
+        authorId: String,
+        body: String,
+    ): ThreadMessage {
+        failIfSet()
+        val message = ThreadMessage("msg-${++counter}", letterId, authorId, body, now)
+        threads.getOrPut(letterId) { mutableListOf() }.add(message)
+        return message
+    }
+
+    override suspend fun markRead(letterId: String) {
+        failIfSet()
+        markedRead += letterId
+    }
+}
+
+/** One updateDraft call as the fake saw it. */
+data class LetterUpdate(
+    val letterId: String,
+    val photoPath: String?,
+    val clearPhoto: Boolean,
+)
+
+/** A photo encoder that turns every file into a tiny WebP-shaped byte array (tests never decode images). */
+class FakePhotoEncoder : PhotoEncoder {
+    override fun encode(file: File): EncodedPhoto? =
+        EncodedPhoto(bytes = FAKE_PHOTO_BYTES, width = FAKE_PHOTO_WIDTH, height = FAKE_PHOTO_HEIGHT)
+}
+
+private val FAKE_PHOTO_BYTES = "fake".toByteArray()
+private const val FAKE_PHOTO_WIDTH = 64
+private const val FAKE_PHOTO_HEIGHT = 48

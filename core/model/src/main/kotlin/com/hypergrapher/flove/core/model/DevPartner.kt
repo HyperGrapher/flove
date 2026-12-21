@@ -35,6 +35,6 @@ enum class DevPartnerActions(
     SendAppreciation("send_appreciation", "M09", true),
     AddMemory("add_memory", "M11", true),
     ReactMemory("react_memory", "M11", true),
-    SendLetter("send_letter", "M12", false),
+    SendLetter("send_letter", "M12", true),
     RespondPending("respond_pending", "M08", true),
 }

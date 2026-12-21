@@ -33,9 +33,15 @@ object FeedTypes {
     const val MEMORY_SIDE_ADDED = "memory_side_added"
     const val MEMORY_PHOTO_ADDED = "memory_photo_added"
     const val MEMORY_SIDE_ASKED = "memory_side_asked"
+    const val LETTER_SEALED = "letter_sealed"
+    const val LETTER_DELIVERED = "letter_delivered"
+    const val LETTER_OPENED = "letter_opened"
 
     /** Every memory event; their subject is the memory, and a row whose memory is gone is not shown. */
     val MEMORY_EVENTS = setOf(MEMORY_CREATED, MEMORY_SIDE_ADDED, MEMORY_PHOTO_ADDED, MEMORY_SIDE_ASKED)
+
+    /** Every letter event; their subject is the letter (docs/design/05-feed.md, M12). */
+    val LETTER_EVENTS = setOf(LETTER_SEALED, LETTER_DELIVERED, LETTER_OPENED)
 }
 
 /** Activity type of a feed event: the colour and icon of its row (docs/design/05-feed.md §1). */
@@ -56,6 +62,7 @@ object FeedActivity {
             FeedTypes.APPRECIATION_SENT, FeedTypes.APPRECIATION_HEARTED -> ActivityType.Appreciation
             FeedTypes.STREAK_MILESTONE, FeedTypes.STREAK_FREEZE_USED -> ActivityType.Streak
             in FeedTypes.MEMORY_EVENTS -> ActivityType.Memory
+            in FeedTypes.LETTER_EVENTS -> ActivityType.Letter
             else -> ActivityType.Nudge
         }
 
@@ -114,6 +121,12 @@ data class FeedContext(
      * is not in it is hidden only then; before the first fetch every memory row stays (review M11 L9).
      */
     val memoriesComplete: Boolean = true,
+    /**
+     * The letters to me that the phone has as delivered and not opened (M6). A `letter_delivered` row is Needs you
+     * only while its letter is in here: before the letter list has loaded nothing is, my own open clears it at once,
+     * and a letter I wrote never is.
+     */
+    val deliveredLetterIds: Set<String> = emptySet(),
 )
 
 /** A feed event with its computed state. Needs you and unread are never stored (they can never go stale). */
@@ -167,19 +180,61 @@ sealed interface FeedRow {
  * completed questions open the list; the other types have no screen of their own yet, so they open Home.
  */
 object FeedTargets {
+    /** Where a letter's row or push goes; null for the other event types. */
+    private fun letterTarget(event: FeedEvent): OpenTarget? {
+        val subject = event.subjectId
+        return when {
+            event.type == FeedTypes.LETTER_SEALED || event.type == FeedTypes.LETTER_OPENED -> {
+                OpenTarget.Letters
+            }
+
+            event.type == FeedTypes.LETTER_DELIVERED && subject != null -> {
+                OpenTarget.Letter(subject)
+            }
+
+            event.type == FeedTypes.THREAD_MESSAGE && event.subjectType == "letter" && subject != null -> {
+                OpenTarget.Letter(subject)
+            }
+
+            else -> {
+                null
+            }
+        }
+    }
+
     fun of(event: FeedEvent): OpenTarget {
         val subject = event.subjectId
         val aboutQuestion =
             event.type == FeedTypes.QUESTION_ANSWERED ||
                 (event.type == FeedTypes.THREAD_MESSAGE && event.subjectType == "question")
-        return when {
-            aboutQuestion && subject != null -> OpenTarget.Question(subject)
-            event.type == FeedTypes.QUESTIONS_COMPLETED -> OpenTarget.Questions
-            event.type == FeedTypes.DAY_RATED || event.type == FeedTypes.RITUAL_COMPLETED -> OpenTarget.Tonight
-            event.type == FeedTypes.FEELING_ASKED -> OpenTarget.Feeling
-            event.type == FeedTypes.STREAK_MILESTONE || event.type == FeedTypes.STREAK_FREEZE_USED -> OpenTarget.Us
-            event.type in FeedTypes.MEMORY_EVENTS && subject != null -> OpenTarget.Memory(subject)
-            else -> OpenTarget.Home
+        return letterTarget(event) ?: when {
+            aboutQuestion && subject != null -> {
+                OpenTarget.Question(subject)
+            }
+
+            event.type == FeedTypes.QUESTIONS_COMPLETED -> {
+                OpenTarget.Questions
+            }
+
+            event.type == FeedTypes.DAY_RATED || event.type == FeedTypes.RITUAL_COMPLETED -> {
+                OpenTarget.Tonight
+            }
+
+            event.type == FeedTypes.FEELING_ASKED -> {
+                OpenTarget.Feeling
+            }
+
+            event.type == FeedTypes.STREAK_MILESTONE || event.type == FeedTypes.STREAK_FREEZE_USED -> {
+                OpenTarget.Us
+            }
+
+            event.type in FeedTypes.MEMORY_EVENTS && subject != null -> {
+                OpenTarget.Memory(subject)
+            }
+
+            else -> {
+                OpenTarget.Home
+            }
         }
     }
 }
@@ -288,6 +343,11 @@ object NeedsYouRules {
             FeedTypes.MEMORY_CREATED, FeedTypes.MEMORY_SIDE_ASKED -> {
                 // until I have written my side of it (docs/design/05-feed.md §1)
                 item.subjectId != null && item.subjectId !in context.myMemorySideIds
+            }
+
+            FeedTypes.LETTER_DELIVERED -> {
+                // until I have opened it, and only for a letter the phone knows is delivered to me (05-feed.md §1, M12)
+                item.subjectId != null && item.subjectId in context.deliveredLetterIds
             }
 
             else -> {

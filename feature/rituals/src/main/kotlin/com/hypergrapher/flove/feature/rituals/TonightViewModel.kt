@@ -1,5 +1,6 @@
 package com.hypergrapher.flove.feature.rituals
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.hypergrapher.flove.core.common.FloveError
@@ -47,10 +48,12 @@ private data class Draft(
 class TonightViewModel
     @Inject
     constructor(
+        private val handle: SavedStateHandle,
         private val rituals: RitualsRepository,
         profiles: ProfileRepository,
     ) : ViewModel() {
-        private val draft = MutableStateFlow(Draft())
+        // The rating and the line live in the saved state too, so the app being stopped does not lose them (C1)
+        private val draft = MutableStateFlow(Draft(rating = handle[KEY_RATING], line = handle[KEY_LINE]))
         private val _saved = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
 
         /** Emits once after each successful save, so the screen can confirm it (review M09 L3). */
@@ -80,11 +83,14 @@ class TonightViewModel
         fun selectRating(rating: Int) {
             if (state.value.locked) return
             draft.update { it.copy(rating = rating) }
+            handle[KEY_RATING] = rating
         }
 
         fun setLine(text: String) {
             if (state.value.locked) return
-            draft.update { it.copy(line = text.take(RitualLimits.LINE_MAX)) }
+            val line = text.take(RitualLimits.LINE_MAX)
+            draft.update { it.copy(line = line) }
+            handle[KEY_LINE] = line
         }
 
         /** A starter ("The best part was…") goes on a new line of its own, after what is written. */
@@ -111,5 +117,7 @@ class TonightViewModel
 
         private companion object {
             const val STOP_TIMEOUT_MS = 5_000L
+            const val KEY_RATING = "rating"
+            const val KEY_LINE = "line"
         }
     }

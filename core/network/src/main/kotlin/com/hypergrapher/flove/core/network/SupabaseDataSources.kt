@@ -361,7 +361,27 @@ class SupabaseStorageDataSource
                 .delete(paths)
         }
 
+        override suspend fun deleteLetterPhotos(paths: List<String>) = deleteMemoryPhotos(paths)
+
         override suspend fun signedMemoryPhotoUrl(path: String): String =
+            supabase
+                .requireClient()
+                .storage
+                .from(COUPLE_MEDIA)
+                .createSignedUrl(path, SIGNED_URL_LIFETIME)
+
+        override suspend fun uploadLetterPhoto(
+            path: String,
+            bytes: ByteArray,
+        ) {
+            supabase
+                .requireClient()
+                .storage
+                .from(COUPLE_MEDIA)
+                .upload(path, bytes) { upsert = false }
+        }
+
+        override suspend fun signedLetterPhotoUrl(path: String): String =
             supabase
                 .requireClient()
                 .storage

@@ -196,8 +196,8 @@ class AvatarUploaderTest {
     @Test
     fun anUnknownSessionAsksForARetryInsteadOfFailingForGood_H5() =
         runTest(UnconfinedTestDispatcher()) {
-            val env = env()
-            env.auth.state.value = SessionState.Unknown
+            // a cold start: the stored session has not loaded yet
+            val env = DataTestEnv(backgroundScope, startState = SessionState.Unknown)
             env.uploader.sessionWaitMs = 50
             val file = photo()
             assertEquals(Outcome.Failure(FloveError.Network), env.uploader.upload(file, "me"))
@@ -208,8 +208,7 @@ class AvatarUploaderTest {
     @Test
     fun theUploadWaitsForTheStoredSessionToLoad_H5() =
         runTest(UnconfinedTestDispatcher()) {
-            val env = env()
-            env.auth.state.value = SessionState.Unknown
+            val env = DataTestEnv(backgroundScope, startState = SessionState.Unknown)
             val result = async { env.uploader.upload(photo("abc"), "me") }
             env.auth.state.value = SessionState.SignedIn("me")
             assertEquals(Outcome.Success(Unit), result.await())

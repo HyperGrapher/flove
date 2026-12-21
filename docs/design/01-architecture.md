@@ -128,6 +128,7 @@ The app keeps **one Realtime channel per couple** while in the foreground:
 2. Route: `Welcome` → (`Onboarding(step)` | `Pairing`) → `MainTabs`.
 3. Signing out clears Room, DataStore user keys, FCM token row, and returns to `Welcome` **without** the intro pager restarting from slide 1.
 4. Deep links: `flove://invite/{code}` (pairing), `flove://open/{type}/{id}` (from notifications), and the https invite link later (M22).
+5. Going to the background never changes the route; `Initializing` after the first session is the same session. The session status flips to `Initializing` when the app stops and reloads when it starts again; the app keeps the last known state (only the first, cold-start `Unknown` passes), keeps `MainTabs` when the route would drop to `Loading`, and lets network calls wait for the reloaded session (D-171).
 
 ## 6. Error handling and logging
 

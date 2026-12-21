@@ -6,12 +6,17 @@ import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.auth.Auth
+import io.github.jan.supabase.auth.auth
+import io.github.jan.supabase.auth.status.SessionStatus
 import io.github.jan.supabase.createSupabaseClient
 import io.github.jan.supabase.functions.Functions
 import io.github.jan.supabase.postgrest.Postgrest
 import io.github.jan.supabase.realtime.Realtime
 import io.github.jan.supabase.storage.Storage
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withTimeoutOrNull
 import javax.inject.Singleton
+import kotlin.time.Duration.Companion.seconds
 
 /** Holds the backend client, or null when the build has no keys. */
 class FloveSupabase(
@@ -33,8 +38,11 @@ internal fun createFloveClient(config: FloveBackendConfig): SupabaseClient =
 object SupabaseModule {
     @Provides
     @Singleton
-    fun provideFloveSupabase(config: FloveBackendConfig): FloveSupabase =
-        FloveSupabase(config, if (config.isConfigured) createFloveClient(config) else null)
+    fun provideFloveSupabase(config: FloveBackendConfig): FloveSupabase {
+        val client = if (config.isConfigured) createFloveClient(config) else null
+        client?.let { FloveSessionGate.awaitReady = { it.awaitSessionLoaded() } }
+        return FloveSupabase(config, client)
+    }
 }
 
 @Module
@@ -77,8 +85,18 @@ abstract class DataSourceBindingsModule {
     abstract fun memories(impl: SupabaseMemoriesDataSource): MemoriesDataSource
 
     @dagger.Binds
+    abstract fun letters(impl: SupabaseLettersDataSource): LettersDataSource
+
+    @dagger.Binds
     abstract fun realtime(impl: SupabaseRealtimeDataSource): RealtimeDataSource
 
     @dagger.Binds
     abstract fun push(impl: SupabasePushDataSource): PushDataSource
 }
+
+/** Waits (a few seconds at most) until the auth library has loaded the stored session, e.g. after the background. */
+internal suspend fun SupabaseClient.awaitSessionLoaded() {
+    withTimeoutOrNull(SESSION_WAIT) { auth.sessionStatus.first { it !is SessionStatus.Initializing } }
+}
+
+private val SESSION_WAIT = 5.seconds

@@ -76,4 +76,14 @@ class AppStartTest {
         assertEquals(AppStartState.LoadFailed, route(SignedInInfo(done, refreshDone = true, coupleRefreshed = false)))
         assertEquals(AppStartState.Pairing, route(SignedInInfo(done, refreshDone = true, coupleRefreshed = true)))
     }
+
+    // Review C1: going to the background never changes the route.
+    @Test
+    fun loadingNeverTakesTheFiveTabsAway() {
+        assertEquals(AppStartState.Main, keepMain(AppStartState.Main, AppStartState.Loading))
+        assertEquals(AppStartState.SignedOut, keepMain(AppStartState.Main, AppStartState.SignedOut))
+        assertEquals(AppStartState.Pairing, keepMain(AppStartState.Main, AppStartState.Pairing))
+        assertEquals(AppStartState.Loading, keepMain(AppStartState.SignedOut, AppStartState.Loading))
+        assertEquals(AppStartState.Main, keepMain(AppStartState.Loading, AppStartState.Main))
+    }
 }

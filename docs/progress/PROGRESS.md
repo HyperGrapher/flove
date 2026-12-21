@@ -16,10 +16,10 @@ Status values: `not started`, `in progress`, `in review` (PR ready, waiting for 
 | M06 | Question bank and premium foundation | done | [#9](https://github.com/HyperGrapher/flove/pull/9) | Branch `m06-content-premium`. 625 questions (414 free, 211 premium) in YAML, `build_content.py` and tests, `set_test_premium`, `question_history`, premium UI, DevTools. Decisions D-57 to D-64. |
 | M07 | Push notifications | in review | [#12](https://github.com/HyperGrapher/flove/pull/12) | Branch `m07-push`. Backend (outbox, `send-push`, cron, pgTAP and Deno tests), data layer, `core:notifications` (FCM service, token registrar, channels, deep links), Home pre-prompt, notification settings, DevTools push rows. Decisions D-77 to D-79. Sandbox Maven Central mirror: see D-79 and the note under M07. |
 | M08 | Partner feed | in review | [#15](https://github.com/HyperGrapher/flove/pull/15) | Branch `m08-feed`. Feed screen with chips, Needs-you rules, filter sheet with saved filters, date pill, New activity pill, tab badge, row navigation, read marks (Room + `mark_feed_read` RPCs), Test partner `respond_pending`. Decisions D-83 to D-85. Paging with RemoteMediator and server read sync are in the follow-up PR (D-85). |
-| M09 | Tonight ritual, appreciations, nudges | in review | | PR #17 (final push: dev APK for phone test) |
-| M10 | Streak and Us tab | in review | [#20](https://github.com/HyperGrapher/flove/pull/20) | Branch `m10-streak-us`. Shared streak with weekly freezes and milestones (migration `20261229100000_streak_us.sql`, 15-minute close job, `streak_state()`, `couple_stats()`), Us tab with streak card, week strip and space tiles, Jar of appreciations, Home streak pill and heart burst, feed rows and the `streak_milestone` push. Decisions D-109 to D-120. pgTAP runs in CI (Docker isn't available locally, D-120). |
-| M11 | Memories | in review | [#22](https://github.com/HyperGrapher/flove/pull/22) | Branch `m11-memories`. Memories tab (timeline and grid, On this day), memory detail with both sides, editor with photos (free 10, premium 30), full-screen viewer, Home On this day card, Reveal "Save as memory", feed rows, Settings switches and pushes for memories, Test partner memory actions. Photo uploads are WorkManager jobs that survive closing the app and network drops. Migration `20261231100000_memories.sql`, Room v8, decisions D-127 to D-142. pgTAP runs in CI. |
-| M12 | Open When letters | not started | | |
+| M09 | Tonight ritual, appreciations, nudges | done | [#17](https://github.com/HyperGrapher/flove/pull/17) | Merged 2026-12-20. |
+| M10 | Streak and Us tab | done | [#20](https://github.com/HyperGrapher/flove/pull/20) | Merged 2026-12-20. | Branch `m10-streak-us`. Shared streak with weekly freezes and milestones (migration `20261229100000_streak_us.sql`, 15-minute close job, `streak_state()`, `couple_stats()`), Us tab with streak card, week strip and space tiles, Jar of appreciations, Home streak pill and heart burst, feed rows and the `streak_milestone` push. Decisions D-109 to D-120. pgTAP runs in CI (Docker isn't available locally, D-120). |
+| M11 | Memories | done | [#22](https://github.com/HyperGrapher/flove/pull/22) | Merged 2026-12-21. | Branch `m11-memories`. Memories tab (timeline and grid, On this day), memory detail with both sides, editor with photos (free 10, premium 30), full-screen viewer, Home On this day card, Reveal "Save as memory", feed rows, Settings switches and pushes for memories, Test partner memory actions. Photo uploads are WorkManager jobs that survive closing the app and network drops. Migration `20261231100000_memories.sql`, Room v8, decisions D-127 to D-142. pgTAP runs in CI. |
+| M12 | Open When letters | ready for review | [#24](https://github.com/HyperGrapher/flove/pull/24) | Branch `m12-letters`. Letters backend (migrations 20261231110000 and 20261231110100), letters model, push and feed types, Room v9, the feature/letters module (list, Writer, letter view), the Us tile and the Test partner action. Decisions D-154 to D-170. Open question for Burak in the PR: D-157 (free limit). |
 | M13 | Shared calendar | not started | | |
 | M14 | Explore games | not started | | |
 | M15 | Explore extras | not started | | |
@@ -116,6 +116,15 @@ Share your feeling (`docs/reviews/review-M09-2026-12-19.md`, H1 to H3; decisions
 - **Fixed:** H1 (feelings any time, no link to the rating), H2 (12 hours or day end), H3 (Ask how they are asks, it does not nudge).
 - **Not verified in the sandbox:** `supabase test db` (no Docker); CI runs it.
 - **Needs you for a feeling question** is computed when the feed list changes, so it ends at the next refresh after 12 hours.
+
+### Review M12 2026-12-21
+`docs/reviews/review-M12-2026-12-21.md` (C1, H1 to H4, M1 to M8, L1 to L12; decisions D-171 to D-177, D-157 and D-170 changed). Migration 20261231110200: `update_letter_draft` with `p_clear_photo` and the own-photo check, `delete_letter_draft`, the free limit of unopened letters in `seal_letter` (D-157), pgTAP `091_letters_review.test.sql`.
+
+- **Fixed:** C1 (the app no longer jumps to Home when it goes to the background; forms keep their input), H1 to H4, M1 to M8, L1 to L8, L10, L11, L12.
+- **Not verified in the sandbox:** `supabase test db` (no Docker; CI runs it), the photo picker and the process restart on a real phone.
+- **For M16:** unpairing and account deletion must wipe the Room cache (`letters`, `feed_*`, `memories`) or the next sign-in shows the old couple's rows until the first refresh (L9); the sign-out already clears Room.
+- **For M21:** photo objects of a failed upload that no letter points to are cleaned up by a job (L11, D-173).
+- **Not done:** withdrawing a sealed letter (not decided, D-157); the sign-in screens do not keep their input (D-176).
 
 ### Review M11 2026-12-20
 `docs/reviews/review-M11-2026-12-20.md` (H1 to H4, M1 to M8, L1 to L10; decisions D-143 to D-152). Migration 20261231100200: storage insert/update rules, photo positions, one photo row per batch, `ask_memory_side` and its push.

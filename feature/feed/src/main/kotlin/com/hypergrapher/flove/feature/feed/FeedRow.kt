@@ -369,13 +369,12 @@ private fun singleText(
             }
         }
 
+        in FeedTypes.LETTER_EVENTS -> {
+            letterText(context, type, mine, name)
+        }
+
         FeedTypes.THREAD_MESSAGE -> {
-            when {
-                mine && quoted != null -> context.getString(R.string.feed_thread_message_mine, quoted)
-                mine -> context.getString(R.string.feed_thread_message_mine_untitled)
-                quoted != null -> context.getString(R.string.feed_thread_message, name, quoted)
-                else -> context.getString(R.string.feed_thread_message_untitled, name)
-            }
+            threadMessageText(context, mine, name, quoted)
         }
 
         FeedTypes.QUESTIONS_COMPLETED -> {
@@ -401,6 +400,19 @@ private fun singleText(
         else -> {
             ritualText(context, type, mine, name) ?: context.getString(R.string.feed_generic)
         }
+    }
+
+private fun threadMessageText(
+    context: android.content.Context,
+    mine: Boolean,
+    name: String,
+    quoted: String?,
+): String =
+    when {
+        mine && quoted != null -> context.getString(R.string.feed_thread_message_mine, quoted)
+        mine -> context.getString(R.string.feed_thread_message_mine_untitled)
+        quoted != null -> context.getString(R.string.feed_thread_message, name, quoted)
+        else -> context.getString(R.string.feed_thread_message_untitled, name)
     }
 
 /** Rows for the M11 memories, named by the memory's title. A memory that is gone shows the generic line. */
@@ -446,6 +458,48 @@ private fun memoryText(
         }
     }
 }
+
+/**
+ * Rows for the M12 letters. A row never says what the letter says: the event carries no text, and the names come from
+ * the actor, so a row of mine names no one.
+ */
+private fun letterText(
+    context: android.content.Context,
+    type: String,
+    mine: Boolean,
+    name: String,
+): String =
+    when (type) {
+        FeedTypes.LETTER_SEALED -> {
+            if (mine) {
+                context.getString(
+                    R.string.feed_letter_sealed_mine,
+                )
+            } else {
+                context.getString(R.string.feed_letter_sealed, name)
+            }
+        }
+
+        FeedTypes.LETTER_DELIVERED -> {
+            if (mine) {
+                context.getString(
+                    R.string.feed_letter_delivered_mine,
+                )
+            } else {
+                context.getString(R.string.feed_letter_delivered, name)
+            }
+        }
+
+        else -> {
+            if (mine) {
+                context.getString(
+                    R.string.feed_letter_opened_mine,
+                )
+            } else {
+                context.getString(R.string.feed_letter_opened, name)
+            }
+        }
+    }
 
 /** Rows for the M09 rituals: mood, day rating, appreciations and nudges. Null for every other type. */
 private fun ritualText(

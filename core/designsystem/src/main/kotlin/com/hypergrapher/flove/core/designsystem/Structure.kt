@@ -69,10 +69,12 @@ fun IconTile(
     tint: Color = FloveTheme.colors.violet2,
     large: Boolean = false,
     compact: Boolean = false,
+    /** A tile of its own size (the letter card's envelope, 62 dp); null keeps the standard sizes. */
+    size: Dp? = null,
 ) {
     val shape = RoundedCornerShape(if (compact) FloveTheme.radii.md else FloveTheme.radii.tile)
     val side =
-        if (large) {
+        size ?: if (large) {
             52.dp
         } else if (compact) {
             30.dp

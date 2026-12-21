@@ -47,4 +47,8 @@
     <string name="notif_memory_side_added_body">Tap to read both sides.</string>
     <string name="notif_memory_side_asked_title">%1$s would love your side</string>
     <string name="notif_memory_side_asked_body">%1$s would love to read your side of “%2$s”. Tap to write it.</string>
+    <string name="notif_letter_sealed_title">%1$s sealed a letter for you</string>
+    <string name="notif_letter_sealed_body">It opens when its time comes. Tap to see when.</string>
+    <string name="notif_letter_delivered_title">A letter from %1$s is ready</string>
+    <string name="notif_letter_delivered_body">Tap to open it.</string>
 </resources>

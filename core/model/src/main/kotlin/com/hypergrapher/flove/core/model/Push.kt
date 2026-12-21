@@ -19,6 +19,9 @@ object PushTypes {
     const val MEMORY_SIDE_ADDED = "memory_side_added"
     const val MEMORY_SIDE_ASKED = "memory_side_asked"
 
+    const val LETTER_SEALED = "letter_sealed"
+    const val LETTER_DELIVERED = "letter_delivered"
+
     /** Sent by the server's ritual reminder job (not a feed type, so no switch: its time is the setting). */
     const val RITUAL_REMINDER = "ritual_reminder"
 
@@ -40,6 +43,8 @@ object PushTypes {
             MEMORY_CREATED,
             MEMORY_SIDE_ADDED,
             MEMORY_SIDE_ASKED,
+            LETTER_SEALED,
+            LETTER_DELIVERED,
         )
 }
 
@@ -89,6 +94,14 @@ sealed interface OpenTarget {
     data class Memory(
         val memoryId: String,
     ) : OpenTarget
+
+    /** The Open When letters: For you and From you (M12). */
+    data object Letters : OpenTarget
+
+    /** One letter (its id), from a push, a feed row or the letter list (M12). */
+    data class Letter(
+        val letterId: String,
+    ) : OpenTarget
 }
 
 object OpenLinks {
@@ -108,6 +121,8 @@ object OpenLinks {
             "feeling" -> OpenTarget.Feeling
             "us" -> OpenTarget.Us
             "memory" -> parts.getOrNull(1)?.let(OpenTarget::Memory)
+            "letters" -> OpenTarget.Letters
+            "letter" -> parts.getOrNull(1)?.let(OpenTarget::Letter) ?: OpenTarget.Letters
             else -> null
         }
     }

@@ -1,6 +1,7 @@
 package com.hypergrapher.flove.feature.memories
 
 import android.net.Uri
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.hypergrapher.flove.core.common.Clock
@@ -39,6 +40,7 @@ import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.io.File
 import java.time.LocalDate
 import java.time.ZoneId
 import javax.inject.Inject
@@ -77,6 +79,7 @@ data class MemoryEditorState(
 class MemoryEditorViewModel
     @Inject
     constructor(
+        private val handle: SavedStateHandle,
         private val memories: MemoriesRepository,
         private val uploads: MemoryUploads,
         private val profiles: ProfileRepository,
@@ -86,8 +89,48 @@ class MemoryEditorViewModel
         signed: SignedUrls,
     ) : ViewModel() {
         private val photoUrls = MemoryPhotoUrls(signed)
-        private val form = MutableStateFlow(MemoryEditorState())
+
+        // True when the form was rebuilt from the saved state (the app process was stopped): what was typed stays.
+        private val restored: Boolean = handle.contains(KEY_DIRTY)
+        private val form = MutableStateFlow(restoredForm())
         private var opened = false
+
+        private fun restoredForm(): MemoryEditorState {
+            if (!restored) return MemoryEditorState()
+            val picked =
+                handle
+                    .get<ArrayList<String>>(KEY_PICKED)
+                    .orEmpty()
+                    .map(Uri::parse)
+                    // a copy that was cleared from the cache is gone: the photo cannot be uploaded any more
+                    .filter { it.scheme != "file" || File(it.path.orEmpty()).exists() }
+            val day: Long? = handle[KEY_DATE]
+            return MemoryEditorState(
+                title = handle[KEY_TITLE] ?: "",
+                place = handle[KEY_PLACE] ?: "",
+                side = handle[KEY_SIDE] ?: "",
+                date = day?.let(LocalDate::ofEpochDay) ?: LocalDate.now(),
+                dateChanged = handle[KEY_DATE_CHANGED] ?: false,
+                picked = picked,
+            )
+        }
+
+        /** Keeps what was typed and picked in the saved state, so the form survives the app being stopped (C1). */
+        private fun keep() {
+            val f = form.value
+            handle[KEY_DIRTY] = true
+            handle[KEY_TITLE] = f.title
+            handle[KEY_PLACE] = f.place
+            handle[KEY_SIDE] = f.side
+            handle[KEY_DATE] = f.date.toEpochDay()
+            handle[KEY_DATE_CHANGED] = f.dateChanged
+            handle[KEY_PICKED] = ArrayList(f.picked.map(Uri::toString))
+        }
+
+        private fun forget() {
+            listOf(KEY_DIRTY, KEY_TITLE, KEY_PLACE, KEY_SIDE, KEY_DATE, KEY_DATE_CHANGED, KEY_PICKED)
+                .forEach { handle.remove<Any>(it) }
+        }
 
         /** The couple's day (the server's rule, not the phone's calendar): null until the couple is known. */
         private val coupleDay: Flow<LocalDate?> =
@@ -159,7 +202,7 @@ class MemoryEditorViewModel
             if (opened) return
             opened = true
             if (memoryId == null) {
-                form.update { it.copy(title = prefillTitle.orEmpty().take(MEMORY_TITLE_MAX)) }
+                if (!restored) form.update { it.copy(title = prefillTitle.orEmpty().take(MEMORY_TITLE_MAX)) }
                 return
             }
             form.update { it.copy(memoryId = memoryId, loaded = false) }
@@ -173,31 +216,40 @@ class MemoryEditorViewModel
                 val me = profiles.observeMe().first()?.id
                 sideBefore = me?.let { memory.sideOf(it)?.body }.orEmpty()
                 form.update {
-                    it.copy(
-                        loaded = true,
-                        title = memory.title,
-                        date = memory.happenedOn,
-                        place = memory.placeName.orEmpty(),
-                        side = sideBefore,
-                    )
+                    // what was typed before the app was stopped wins over what the memory says
+                    if (restored) {
+                        it.copy(loaded = true)
+                    } else {
+                        it.copy(
+                            loaded = true,
+                            title = memory.title,
+                            date = memory.happenedOn,
+                            place = memory.placeName.orEmpty(),
+                            side = sideBefore,
+                        )
+                    }
                 }
             }
         }
 
         fun setTitle(title: String) {
             form.update { it.copy(title = title.take(MEMORY_TITLE_MAX), titleMissing = false) }
+            keep()
         }
 
         fun setDate(day: LocalDate) {
             form.update { it.copy(date = day, dateChanged = true) }
+            keep()
         }
 
         fun setPlace(place: String) {
             form.update { it.copy(place = place.take(MEMORY_PLACE_MAX)) }
+            keep()
         }
 
         fun setSide(side: String) {
             form.update { it.copy(side = side.take(SIDE_MAX)) }
+            keep()
         }
 
         /**
@@ -206,12 +258,20 @@ class MemoryEditorViewModel
          */
         fun addPicked(uris: List<Uri>): Int {
             val room = state.value.remaining
-            form.update { it.copy(picked = it.picked + uris.take(room)) }
+            // The picker's access ends with the app process: each photo is copied to app storage first (C1).
+            val taking = uris.take(room)
+            viewModelScope.launch {
+                val copies = taking.mapNotNull { uploads.keepCopy(it) }
+                form.update { it.copy(picked = it.picked + copies) }
+                keep()
+            }
             return (uris.size - room).coerceAtLeast(0)
         }
 
         fun removePicked(uri: Uri) {
             form.update { it.copy(picked = it.picked - uri) }
+            keep()
+            viewModelScope.launch { uploads.forgetCopies(listOf(uri)) }
         }
 
         /** Takes a photo off an edited memory at once; the photo is gone from the server when this succeeds. */
@@ -239,7 +299,9 @@ class MemoryEditorViewModel
                 val written = writeMemory(f, title)
                 if (written is Outcome.Success && f.picked.isNotEmpty()) {
                     uploads.stageAndEnqueue(written.value, f.picked)
+                    uploads.forgetCopies(f.picked)
                 }
+                if (written is Outcome.Success) forget()
                 return written.map { Unit }
             } finally {
                 form.update { it.copy(saving = false) }
@@ -272,5 +334,12 @@ class MemoryEditorViewModel
 
         private companion object {
             const val STOP_TIMEOUT_MS = 5_000L
+            const val KEY_DIRTY = "dirty"
+            const val KEY_TITLE = "title"
+            const val KEY_PLACE = "place"
+            const val KEY_SIDE = "side"
+            const val KEY_DATE = "date"
+            const val KEY_DATE_CHANGED = "dateChanged"
+            const val KEY_PICKED = "picked"
         }
     }

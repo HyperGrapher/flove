@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -26,7 +25,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -34,7 +32,6 @@ import com.hypergrapher.flove.core.designsystem.Avatar
 import com.hypergrapher.flove.core.designsystem.AvatarSize
 import com.hypergrapher.flove.core.designsystem.AvatarTone
 import com.hypergrapher.flove.core.designsystem.EmptyState
-import com.hypergrapher.flove.core.designsystem.FloveBrushes
 import com.hypergrapher.flove.core.designsystem.FloveButton
 import com.hypergrapher.flove.core.designsystem.FloveButtonSize
 import com.hypergrapher.flove.core.designsystem.FloveButtonVariant
@@ -43,12 +40,12 @@ import com.hypergrapher.flove.core.designsystem.FloveTextField
 import com.hypergrapher.flove.core.designsystem.FloveTheme
 import com.hypergrapher.flove.core.designsystem.FloveTopBar
 import com.hypergrapher.flove.core.designsystem.HeartBurst
+import com.hypergrapher.flove.core.designsystem.ThreadBubble
 import com.hypergrapher.flove.core.designsystem.isScrolledPastTopBarThreshold
 import com.hypergrapher.flove.core.designsystem.toAvatarImage
 import com.hypergrapher.flove.core.model.Answer
 import com.hypergrapher.flove.core.model.DailyItem
 import com.hypergrapher.flove.core.model.QuestionKind
-import com.hypergrapher.flove.core.model.ThreadMessage
 import com.hypergrapher.flove.core.model.withPartner
 
 class RevealActions(
@@ -227,7 +224,7 @@ private fun Thread(
     if (state.messages.isEmpty()) {
         Text(stringResource(R.string.reveal_thread_empty), style = FloveTheme.type.small, color = colors.text3)
     }
-    state.messages.forEach { Bubble(it, mine = it.authorId == state.myId) }
+    state.messages.forEach { ThreadBubble(it.body, mine = it.authorId == state.myId) }
     state.item?.let { item ->
         FloveButton(
             text = stringResource(R.string.reveal_save_as_memory),
@@ -255,31 +252,6 @@ private fun Thread(
         loading = state.sending,
     )
 }
-
-@Composable
-private fun Bubble(
-    message: ThreadMessage,
-    mine: Boolean,
-) {
-    val colors = FloveTheme.colors
-    val spacing = FloveTheme.spacing
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = if (mine) Arrangement.End else Arrangement.Start) {
-        Text(
-            message.body,
-            style = FloveTheme.type.body,
-            color = if (mine) colors.onAccent else colors.text,
-            textAlign = TextAlign.Start,
-            modifier =
-                Modifier
-                    .widthIn(max = spacing.s10 * BUBBLE_WIDTH_UNITS)
-                    .clip(RoundedCornerShape(FloveTheme.radii.lg))
-                    .then(if (mine) Modifier.background(FloveBrushes.love) else Modifier.background(colors.card2))
-                    .padding(horizontal = spacing.s4, vertical = spacing.s3),
-        )
-    }
-}
-
-private const val BUBBLE_WIDTH_UNITS = 6
 
 @Composable
 fun RevealRoute(

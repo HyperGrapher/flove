@@ -67,6 +67,26 @@ data class MemoryEditorKey(
     val prefillTitle: String? = null,
 ) : NavKey
 
+/** The Open When letters: For you and From you, pushed on top of the Us tab (M12). */
+@Serializable
+data object LettersKey : NavKey
+
+/** One letter (M12): its title while sealed, the text once it is delivered or opened. */
+@Serializable
+data class LetterKey(
+    val letterId: String,
+) : NavKey
+
+/**
+ * The Writer (M12): a new letter for the occasion [occasion] (a `LetterOccasion` key), or the draft [letterId] being
+ * finished.
+ */
+@Serializable
+data class LetterWriterKey(
+    val occasion: String? = null,
+    val letterId: String? = null,
+) : NavKey
+
 /** The full-screen photo viewer of a memory, starting at [index]. */
 @Serializable
 data class MemoryPhotosKey(

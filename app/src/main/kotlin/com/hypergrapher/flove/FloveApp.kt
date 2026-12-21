@@ -18,6 +18,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
+import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
@@ -26,6 +27,9 @@ import androidx.navigation3.ui.NavDisplay
 import com.hypergrapher.flove.core.model.OpenTarget
 import com.hypergrapher.flove.core.model.nav.HomeKey
 import com.hypergrapher.flove.core.model.nav.JarKey
+import com.hypergrapher.flove.core.model.nav.LetterKey
+import com.hypergrapher.flove.core.model.nav.LetterWriterKey
+import com.hypergrapher.flove.core.model.nav.LettersKey
 import com.hypergrapher.flove.core.model.nav.MemoriesKey
 import com.hypergrapher.flove.core.model.nav.MemoryEditorKey
 import com.hypergrapher.flove.core.model.nav.MemoryKey
@@ -47,6 +51,7 @@ import com.hypergrapher.flove.feature.feed.FeedBadgeViewModel
 import com.hypergrapher.flove.feature.feed.feedEntry
 import com.hypergrapher.flove.feature.home.homeEntry
 import com.hypergrapher.flove.feature.home.notificationSettingsEntry
+import com.hypergrapher.flove.feature.letters.letterEntries
 import com.hypergrapher.flove.feature.memories.memoriesEntry
 import com.hypergrapher.flove.feature.memories.memoryEntries
 import com.hypergrapher.flove.feature.onboarding.OnboardingRoute
@@ -205,18 +210,30 @@ internal fun MainTabs(
                         onOpenPhoto = { memoryId, index -> navigator.push(MemoryPhotosKey(memoryId, index)) },
                         onOpenPremium = { navigator.push(PremiumKey()) },
                     )
-                    usEntry(
-                        onOpenJar = { navigator.push(JarKey) },
-                        onOpenPremium = { navigator.push(PremiumKey()) },
-                        onOpenSettings = { navigator.push(NotificationSettingsKey) },
-                    )
-                    jarEntry(
-                        onBack = { navigator.back() },
-                        onOpenPremium = { navigator.push(PremiumKey()) },
-                    )
+                    usTabScreens(navigator)
                 },
         )
     }
+}
+
+/** The Us tab and the screens pushed from it: the jar, the letters, the letter view and the Writer. */
+private fun EntryProviderScope<NavKey>.usTabScreens(navigator: TabNavigator) {
+    usEntry(
+        onOpenLetters = { navigator.push(LettersKey) },
+        onOpenJar = { navigator.push(JarKey) },
+        onOpenPremium = { navigator.push(PremiumKey()) },
+        onOpenSettings = { navigator.push(NotificationSettingsKey) },
+    )
+    jarEntry(
+        onBack = { navigator.back() },
+        onOpenPremium = { navigator.push(PremiumKey()) },
+    )
+    letterEntries(
+        onBack = { navigator.back() },
+        onOpenLetter = { navigator.push(LetterKey(it)) },
+        onOpenWriter = { occasion, letterId -> navigator.push(LetterWriterKey(occasion, letterId)) },
+        onOpenPremium = { navigator.push(PremiumKey()) },
+    )
 }
 
 /** Pushes the screen a target names on the selected tab; Home just selects the Home tab. */
@@ -258,6 +275,17 @@ private fun TabNavigator.openTarget(
             select(TopLevelKeys.indexOf(MemoriesKey))
             push(MemoryKey(target.memoryId))
         }
+
+        OpenTarget.Letters -> {
+            select(TopLevelKeys.indexOf(UsKey))
+            push(LettersKey)
+        }
+
+        is OpenTarget.Letter -> {
+            select(TopLevelKeys.indexOf(UsKey))
+            push(LettersKey)
+            push(LetterKey(target.letterId))
+        }
     }
 }
 
@@ -270,5 +298,7 @@ private fun NavKey?.toOpenTarget(): OpenTarget? =
         is PremiumKey -> OpenTarget.Premium
         TonightKey -> OpenTarget.Tonight
         UsKey -> OpenTarget.Us
+        LettersKey -> OpenTarget.Letters
+        is LetterKey -> OpenTarget.Letter(letterId)
         else -> null
     }

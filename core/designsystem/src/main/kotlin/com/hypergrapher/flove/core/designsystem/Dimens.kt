@@ -55,6 +55,12 @@ data class FloveSizes(
     val memoryCover: Dp = 360.dp,
     /** The photo thumbnails on the cover (mockup `.thumbs i`). */
     val memoryThumb: Dp = 44.dp,
+    /** The envelope tile of a letter card (mockup `13-letters.html` `.ph`). */
+    val letterTile: Dp = 62.dp,
+    /** The envelope art at the top of a letter (its flap opens over one second). */
+    val letterEnvelope: Dp = 168.dp,
+    /** One "Open when…" moment in the write sheet (mockup `.tmpl button`). */
+    val letterOccasion: Dp = 56.dp,
 )
 
 val LocalFloveSizes = staticCompositionLocalOf { FloveSizes() }
