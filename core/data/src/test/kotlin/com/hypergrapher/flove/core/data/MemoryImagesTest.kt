@@ -55,11 +55,30 @@ class MemoryImageProcessorTest {
 
     @Test
     fun aLargePhotoIsScaledToTheMaximumAndKeepsItsShape() {
-        val encoded = processor.encode(jpeg("large.jpg", 4000, 3000))!!
+        val encoded = processor.encode(jpeg("large.jpg", 5000, 3750))!!
 
         assertEquals(2048, maxOf(encoded.width, encoded.height))
         assertEquals(1536, encoded.height)
         assertTrue(encoded.bytes.isNotEmpty())
+    }
+
+    // M5: a small file for the lists, at most 480 px on its long side, with the same shape.
+    @Test
+    fun everyPhotoComesWithASmallVersion() {
+        val encoded = processor.encode(jpeg("small-version.jpg", 5000, 3750))!!
+
+        assertTrue(encoded.small.isNotEmpty())
+        val small = android.graphics.BitmapFactory.decodeByteArray(encoded.small, 0, encoded.small.size)
+        assertEquals(480, maxOf(small.width, small.height))
+        assertEquals(360, minOf(small.width, small.height))
+    }
+
+    // M1: decoding at a power-of-two sample may end up to 5% under the maximum, never more.
+    @Test
+    fun aFourThousandPixelPhotoDecodesAtHalfSize() {
+        val encoded = processor.encode(jpeg("four-k.jpg", 4000, 3000))!!
+
+        assertEquals(2000 to 1500, encoded.width to encoded.height)
     }
 
     @Test

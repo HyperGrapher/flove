@@ -15,6 +15,7 @@ data class MemoryTitle(
 
 /** M11: the couple's memories, newest first. Writes come from a full refresh, never from single rows. */
 @Dao
+@Suppress("TooManyFunctions") // one table family; replaceAllIf is the guarded variant of replaceAll
 interface MemoriesDao {
     @Transaction
     @Query("SELECT * FROM memories ORDER BY happenedOn DESC, createdAt DESC")

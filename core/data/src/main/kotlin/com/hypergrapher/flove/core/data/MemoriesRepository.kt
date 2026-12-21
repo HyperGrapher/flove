@@ -93,8 +93,8 @@ class MemoriesRepository
 
         private var lastRefreshNanos = 0L
 
-        // One refresh at a time. A call that arrives while one runs waits for the next run, which covers every call made
-        // by then: a burst of events costs two downloads, not one per event (review M11 M4).
+        // One refresh at a time. A call that arrives while one runs waits for the next run, which covers every call
+        // made by then: a burst of events costs two downloads, not one per event (review M11 M4).
         private val refreshLock = Mutex()
         private val refreshRequests = AtomicLong(0)
         private var refreshServed = 0L
@@ -135,11 +135,16 @@ class MemoriesRepository
         private suspend fun refreshOnce(): Outcome<Unit> {
             lastRefreshNanos = System.nanoTime()
             val user = me() ?: return Outcome.Failure(FloveError.Unauthorized)
-            val memories =
-                when (val list = runCatchingFlove { source.list() }) {
-                    is Outcome.Failure -> return Outcome.Failure(list.error)
-                    is Outcome.Success -> list.value
-                }
+            return when (val list = runCatchingFlove { source.list() }) {
+                is Outcome.Failure -> Outcome.Failure(list.error)
+                is Outcome.Success -> store(user, list.value)
+            }
+        }
+
+        private suspend fun store(
+            user: String,
+            memories: List<Memory>,
+        ): Outcome<Unit> {
             // Signed out (or another account) while the list was on its way: the answer belongs to nobody here.
             val written =
                 dao.replaceAllIf(

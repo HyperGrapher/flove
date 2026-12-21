@@ -57,6 +57,7 @@ import com.hypergrapher.flove.core.designsystem.FloveTextArea
 import com.hypergrapher.flove.core.designsystem.FloveTextField
 import com.hypergrapher.flove.core.designsystem.FloveTheme
 import com.hypergrapher.flove.core.designsystem.FloveToastHost
+import com.hypergrapher.flove.core.designsystem.FloveToastState
 import com.hypergrapher.flove.core.designsystem.FloveTopBar
 import com.hypergrapher.flove.core.designsystem.ListGroup
 import com.hypergrapher.flove.core.designsystem.ListRow
@@ -115,20 +116,11 @@ fun MemoryEditorRoute(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
     val toast = rememberFloveToastState()
-    val saveFailed = stringResource(R.string.memory_save_failed)
-    val dateInvalid = stringResource(R.string.memory_date_invalid)
     val removeFailed = stringResource(R.string.memory_remove_failed)
     var showDatePicker by rememberSaveable { mutableStateOf(false) }
     // How many of the last picked photos did not fit; shown once as a toast (review M11 L3).
     var notFitting by rememberSaveable { mutableIntStateOf(0) }
-    val notFittingText =
-        if (notFitting >
-            0
-        ) {
-            pluralStringResource(R.plurals.memory_picked_over_limit, notFitting, notFitting, state.limit)
-        } else {
-            ""
-        }
+    val notFittingText = pluralStringResource(R.plurals.memory_picked_over_limit, notFitting, notFitting, state.limit)
     LaunchedEffect(notFitting) {
         if (notFitting > 0) {
             toast.show(notFittingText)
@@ -148,25 +140,7 @@ fun MemoryEditorRoute(
         rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
             if (uri != null) onPicked(listOf(uri))
         }
-    LaunchedEffect(viewModel) {
-        viewModel.saveResults.collect { result ->
-            when (result) {
-                is Outcome.Success -> {
-                    onBack()
-                }
-
-                // A missing title shows on its field; anything else is the server or the network.
-                is Outcome.Failure -> {
-                    val error = result.error
-                    when {
-                        error is FloveError.Validation && error.field == "title" -> Unit
-                        error is FloveError.Validation && error.field == "happened_on" -> toast.show(dateInvalid)
-                        else -> toast.show(saveFailed)
-                    }
-                }
-            }
-        }
-    }
+    SaveResultEffect(viewModel, toast, onBack)
     BackHandler(enabled = state.saving) {}
     val actions =
         MemoryEditorActions(
@@ -203,6 +177,36 @@ fun MemoryEditorRoute(
             },
             onDismiss = { showDatePicker = false },
         )
+    }
+}
+
+/** Closes the editor when a save worked; otherwise tells the person what went wrong. */
+@Composable
+private fun SaveResultEffect(
+    viewModel: MemoryEditorViewModel,
+    toast: FloveToastState,
+    onBack: () -> Unit,
+) {
+    val saveFailed = stringResource(R.string.memory_save_failed)
+    val dateInvalid = stringResource(R.string.memory_date_invalid)
+    LaunchedEffect(viewModel) {
+        viewModel.saveResults.collect { result ->
+            when (result) {
+                is Outcome.Success -> {
+                    onBack()
+                }
+
+                // A missing title shows on its field; anything else is the server or the network.
+                is Outcome.Failure -> {
+                    val error = result.error
+                    when {
+                        error is FloveError.Validation && error.field == "title" -> Unit
+                        error is FloveError.Validation && error.field == "happened_on" -> toast.show(dateInvalid)
+                        else -> toast.show(saveFailed)
+                    }
+                }
+            }
+        }
     }
 }
 

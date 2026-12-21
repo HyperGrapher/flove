@@ -133,9 +133,9 @@ fun MemoryPhotosContent(
 /**
  * One photo that zooms between its full size and four times that, pans while zoomed and zooms with a double tap.
  *
- * The gesture loop only takes events that are its own: two fingers, or one finger on a photo that is zoomed in. A single
- * finger at full size stays unconsumed, so the pager turns the page (review M11 H3: `detectTransformGestures` consumed
- * every drag, so swiping between photos did not work).
+ * The gesture loop only takes events that are its own: two fingers, or one finger on a photo that is zoomed in. A
+ * single finger at full size stays unconsumed, so the pager turns the page (review M11 H3: `detectTransformGestures`
+ * consumed every drag, so swiping between photos did not work).
  */
 @Composable
 private fun ZoomablePhoto(

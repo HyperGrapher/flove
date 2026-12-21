@@ -126,7 +126,7 @@ class MemoryEditorViewModel
                 combine(coupleDay, pending, ::Pair),
             ) { form, list, prem, urls, (day, waiting) ->
                 val existing = form.memoryId?.let { id -> list.firstOrNull { it.id == id }?.photos }.orEmpty()
-                val today = day ?: LocalDate.ofInstant(clock.now(), ZoneId.systemDefault())
+                val today = day ?: clock.now().atZone(ZoneId.systemDefault()).toLocalDate()
                 // A new memory whose day was never chosen follows the couple's today (it may roll over at 03:00).
                 val shown = if (form.dateChanged || form.memoryId != null) form.date else today
                 form.copy(
@@ -201,8 +201,8 @@ class MemoryEditorViewModel
         }
 
         /**
-         * Keeps the photos picked, up to what the memory may still take. Returns how many did not fit, so the screen can
-         * say so instead of dropping them silently (review M11 L3).
+         * Keeps the photos picked, up to what the memory may still take. Returns how many did not fit, so the screen
+         * can say so instead of dropping them silently (review M11 L3).
          */
         fun addPicked(uris: List<Uri>): Int {
             val room = state.value.remaining

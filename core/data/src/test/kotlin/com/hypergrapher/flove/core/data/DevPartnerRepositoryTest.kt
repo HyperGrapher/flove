@@ -1,6 +1,7 @@
 package com.hypergrapher.flove.core.data
 
 import com.hypergrapher.flove.core.common.Outcome
+import com.hypergrapher.flove.core.model.memories.smallPhotoPath
 import com.hypergrapher.flove.core.testing.FakeDevPartnerDataSource
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.TestScope
@@ -41,9 +42,12 @@ class DevPartnerRepositoryTest {
 
             assertTrue(outcome is Outcome.Success)
             assertEquals(listOf("act:add_memory", "act:add_memory_photo"), source.calls)
+            // the photo and its small version (review M11 M5)
+            assertEquals(2, env.storageSource.uploaded.size)
             val path =
                 env.storageSource.uploaded.keys
-                    .single()
+                    .single { !it.endsWith("_s.webp") }
+            assertTrue(env.storageSource.uploaded.containsKey(smallPhotoPath(path)))
             assertTrue(path, path.startsWith("$coupleId/memories/bot-memory-1/"))
             assertTrue(path, path.endsWith(".webp"))
             val bytes = env.storageSource.uploaded.getValue(path)

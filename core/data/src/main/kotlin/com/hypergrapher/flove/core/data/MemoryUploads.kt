@@ -319,9 +319,9 @@ internal data class UploadVerdict(
 /**
  * The logic of [MemoryPhotoUploadWorker] without WorkManager. Expedited work shows its notification at once on Android
  * 11 and older; from 12 on it runs quietly and is promoted to a foreground notification only when the upload takes
- * longer than [foregroundAfterMs]. That promotion is a nicety: when it throws (the app is in the background on Android
- * 12+, the service type is missing) the upload goes on without a notification, it never ends the upload (review M11 H1).
- * An unexpected exception from the upload is a retry until the attempts run out, not a final failure.
+ * longer than [foregroundAfterMs]. That promotion is a nicety: when it throws (the app is in the background on
+ * Android 12+, the service type is missing) the upload goes on without a notification, it never ends the upload
+ * (review M11 H1). An unexpected exception from the upload is a retry until the attempts run out, not a final failure.
  */
 @Suppress("TooGenericExceptionCaught")
 internal suspend fun runUploadWork(
