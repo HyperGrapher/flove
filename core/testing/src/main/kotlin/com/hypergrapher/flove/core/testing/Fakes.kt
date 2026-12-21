@@ -268,8 +268,12 @@ class FakeStorageDataSource : StorageDataSource {
         paths.forEach { uploaded.remove(it) }
     }
 
+    /** Paths that have no object: signing them fails, as it does on the server. */
+    val missing = mutableSetOf<String>()
+
     override suspend fun signedMemoryPhotoUrl(path: String): String {
         signCalls++
+        if (path in missing) throw FloveServerException("NOT_FOUND")
         return "https://example.test/sign/$path?token=$signCalls"
     }
 }

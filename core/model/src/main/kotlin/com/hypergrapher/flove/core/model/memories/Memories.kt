@@ -37,6 +37,10 @@ data class Memory(
  */
 fun smallPhotoPath(path: String): String = path.removeSuffix(".webp") + "_s.webp"
 
+/** The full photo a small path belongs to, or null when [path] is not a small path. */
+fun fullPhotoPath(path: String): String? =
+    path.takeIf { it.endsWith("_s.webp") }?.removeSuffix("_s.webp")?.plus(".webp")
+
 /** A photo of a memory. [path] is the storage object in `couple-media`; the image is loaded through a signed URL. */
 data class MemoryPhoto(
     val id: String,

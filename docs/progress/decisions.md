@@ -547,3 +547,6 @@ A side is part of the story both of you wrote; there is no remove function. Edit
 
 ### D-152: Upload recovery (M11 review M1, M8)
 Staged photos survive failed work: at app start every folder with staged photos whose memory is known is queued again (the list is fetched once if a memory is missing), a stalled upload offers "Try again" on the memory, and the encoder returns null instead of crashing on a huge or damaged photo. Sign-out cancels the work and deletes the staged files; cleanup work is tagged so it can be cancelled.
+
+### D-153: A missing small photo falls back to the full photo (M11 phone test)
+Photos that were uploaded without a `_s.webp` file (before small files existed, or by older Test partner actions) showed nothing in the timeline, the grid and the thumbnails over the detail cover, because signing the missing small object fails. `SignedUrls.memoryPhoto` now answers a small path whose object is missing with the signed URL of the full photo. The lists then load the full image for those photos only; new photos always have both files.

@@ -2,6 +2,7 @@ package com.hypergrapher.flove.core.data
 
 import com.hypergrapher.flove.core.common.Clock
 import com.hypergrapher.flove.core.common.getOrNull
+import com.hypergrapher.flove.core.model.memories.fullPhotoPath
 import com.hypergrapher.flove.core.network.StorageDataSource
 import com.hypergrapher.flove.core.network.runCatchingFlove
 import kotlinx.coroutines.sync.Mutex
@@ -36,8 +37,14 @@ class SignedUrls
         /** A signed URL for the avatar at [path], or null when it cannot be fetched (offline, no access). */
         suspend fun avatar(path: String): String? = signed(path) { storage.signedAvatarUrl(it) }
 
-        /** A signed URL for a memory photo at [path] (`couple-media`), or null when it cannot be fetched. */
-        suspend fun memoryPhoto(path: String): String? = signed(path) { storage.signedMemoryPhotoUrl(it) }
+        /**
+         * A signed URL for a memory photo at [path] (`couple-media`), or null when it cannot be fetched. A photo that
+         * has no small version (uploaded before small files existed, or by the Test partner's older actions) is
+         * answered with its full photo, so lists and thumbnails are never empty (review M11, phone test).
+         */
+        suspend fun memoryPhoto(path: String): String? =
+            signed(path) { storage.signedMemoryPhotoUrl(it) }
+                ?: fullPhotoPath(path)?.let { full -> signed(full) { storage.signedMemoryPhotoUrl(it) } }
 
         private suspend fun signed(
             path: String,
