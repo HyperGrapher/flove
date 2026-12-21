@@ -220,20 +220,27 @@ letter_bodies       letter_id pk, body (1..5000), photo_path text null   -- the 
 
 ### 4.9 Calendar (M13)
 
+Migration `20261231120000_calendar.sql` (decisions D-178 to D-186). Writes go through functions; the tables are select-only for members.
+
 ```
-events              id, couple_id, created_by, title (1..80), notes text null, starts_at timestamptz,
-                    ends_at timestamptz null, all_day bool, kind ('date','plan','trip','birthday','anniversary','other'),
-                    together bool (counts for "next time together"), recurrence ('none','weekly','monthly','yearly'),
-                    reminders int[] (minutes before), auto bool, hidden bool, created_at, updated_at
-event_responses     event_id, user_id, status ('yes','no','maybe'), updated_at
-event_reminders_sent event_id, occurrence date, minutes int   -- pk, dedupe
+events              id, couple_id, created_by (null for automatic events), title (1..80), notes text null (1..1000),
+                    starts_at timestamptz, ends_at timestamptz null (not before starts_at), all_day bool,
+                    kind ('date','plan','trip','birthday','anniversary','other'), together bool (counts for "next time
+                    together"), recurrence ('none','weekly','monthly','yearly'), who ('me','partner','both', seen from the
+                    creator), reminders int[] (minutes before: 0, 10, 30, 60, 120, 1440; at most 6), auto bool,
+                    auto_key text null (unique per couple: 'birthday:<user id>' or 'anniversary'), person_id (the
+                    birthday's person), hidden bool, created_at, updated_at
+event_responses     event_id, couple_id, user_id, status ('yes','no','maybe'), updated_at   -- pk (event_id, user_id)
+event_reminders_sent event_id, occurrence date, minutes int, sent_at   -- pk (event_id, occurrence, minutes); no API access
 ```
 
-- Auto events (`auto = true`): both birthdays (yearly) and the anniversary from `together_since` (yearly). Created on pairing; updated by triggers when a birthday or `together_since` changes (update the existing row, never duplicate). Hidden auto events stay hidden. Feb 29 birthdays fall on Feb 28 in non-leap years.
-- Occurrences are expanded by `events_between(from, to)` (SQL function) for the month view.
-- `pg_cron` every 5 minutes enqueues reminders for occurrences in the next window, deduped by `event_reminders_sent`.
-- `next_together()` returns the next occurrence of an event with `together = true`.
-- Events: `event_created` (Needs you until the partner answers), `event_response`, `event_reminder` (push only, silent in feed).
+Functions (all `FLOVE:CODE` errors): `create_event`, `update_event` (creator only; replaces every field, D-186), `delete_event` (creator only), `set_event_hidden` (automatic events only, D-183), `respond_event(id, yes|maybe|no)` (attendees only, not automatic events), `set_birthday(date)` (1900 to tomorrow, `FLOVE:INVALID:birthday`), `events_between(from, to)` (non-hidden occurrences, at most 800 days), `next_together()`, `event_list()` (the couple's events with the answers, for the app's copy and the Needs you rule).
+
+- **Automatic events** (D-178): a birthday (yearly, `person_id`, `who = both`) for each partner with a birthday, and the anniversary (yearly from `couples.together_since`). Triggers on `couple_members`, `couples.together_since` and `profiles.birthday` call `private.sync_auto_events`, which updates the row in place and never duplicates it; a cleared birthday deletes its row. A hidden automatic event stays hidden across re-syncs. Feb 29 falls on Feb 28 in other years.
+- **Recurrence** (D-179): `private.event_occurrences` expands weekly, monthly and yearly events in the couple's time zone and keeps the local time of day. Monthly events on the 29th to 31st fall on the last day of a shorter month.
+- **Reminders** (D-180): the `event-reminders` job runs every 5 minutes. An occurrence is due for an offset when `start - offset <= now < start + 5 min`; `event_reminders_sent` makes each reminder fire once. The outbox rows go to the attendees (kind `event_reminder`, switch `event_reminder`).
+- **Feed** (D-181, D-182): `event_created` and `event_updated` (payload `{title}`) are pushed to the attendees only; `event_response` (payload `{title, status}`) is a feed row without a push; `event_changed` (delete, hide, birthday or anniversary change) is a silent feed row that is not pushed and not shown, so the partner's app refetches the calendar.
+- `next_together()` returns the next occurrence of an event with `together = true` (automatic events are not "together" by default).
 
 ### 4.10 Explore (M14, M15)
 

@@ -622,3 +622,30 @@ Back (and the system Back) with something typed shows "Keep this letter?" with "
 
 ### D-177: A delivered letter row is Needs you only for a letter the phone has (M12 review M6)
 `FeedContext.deliveredLetterIds` is the set of letters Room has as delivered to me and not opened. A `letter_delivered` row is Needs you only while its letter is in it. Before the letter list has loaded, nothing is, so old delivered rows no longer count as Needs you on a fresh start; a letter I wrote never is.
+
+### D-178: Automatic events are made by triggers, not by accept_invite (M13)
+Birthdays and the anniversary are rows of `events` with `auto = true` and an `auto_key` that is unique per couple. Triggers on `couple_members` (insert), `couples.together_since` and `profiles.birthday` call `private.sync_auto_events`. `accept_invite` stays as it is: the triggers cover every way a couple forms, not only the invite. Birthdays repeat yearly with `who = both`, the anniversary yearly from `together_since`; neither counts as "together" by default. `set_birthday` accepts 1900 to tomorrow (`FLOVE:INVALID:birthday`).
+
+### D-179: Recurrence is expanded in SQL in the couple's time zone (M13)
+`private.event_occurrences` keeps the local time of day in the couple's time zone, so a 20:00 event stays at 20:00 across the daylight saving change in Berlin (the UTC time moves) and an Istanbul event keeps its UTC time all year. Monthly events on the 29th to 31st fall on the last day of shorter months, and a 29 February yearly event falls on 28 February in other years. Only weekly, monthly and yearly exist (the milestone's "out of scope"). `events_between` takes at most 800 days (`FLOVE:INVALID:range`).
+
+### D-180: A reminder fires once, in a five-minute window after its time (M13)
+The `event-reminders` job runs every five minutes. An occurrence is due for an offset when `start - offset <= now < start + 5 min`, and `event_reminders_sent` (event, occurrence, minutes) makes it fire once however often the job runs. The milestone asks for "the next 10 minutes"; a window that starts at the reminder time and ends five minutes after it catches every reminder even when the job runs late, and nothing is sent after the event has started. The offsets are fixed to the editor's choices: at the time, 10 minutes, 30 minutes, 1 hour, 2 hours, 1 day.
+
+### D-181: Event pushes go to the attendees (M13)
+`enqueue_push` pushes `event_created` and `event_updated` only to the people the event is for: "me" is the creator alone, so a "me" event is not pushed to the partner. The partner still sees it in the calendar and in the feed (the couple's feed is shared). Reminders go to the attendees too.
+
+### D-182: A silent `event_changed` row tells the partner's app to refetch (M13)
+Deleting an event, hiding an automatic event and a changed birthday or anniversary add a feed row of type `event_changed` with `silent = true`. It is not in `push_types`, so it produces no push, and the app reads it as a refresh signal and does not show it in the feed. No new calendar data travels in it.
+
+### D-183: Hiding is for automatic events only, and it is for the couple (M13)
+Only an automatic event can be hidden (`set_event_hidden`); the flag is on the row, so both partners see the same calendar. A re-sync keeps a hidden event hidden. M13 has no screen to bring a hidden event back; that is a known limit, to be settled with the birthday editing of M16.
+
+### D-184: Needs you for an event (M13)
+An event row is Needs you for me when I am an attendee, I have not answered, and the event starts no more than a day ago. An event I created for "me" alone is never Needs you. Answers (`event_response`) are never Needs you. The rule runs on the phone against `event_list()`, like the letter rule of D-177.
+
+### D-185: The Test partner plans, sets birthdays and answers events (M13)
+`plan_event` (title, minutes, "We'll be together" on, reminder 10 minutes), `set_birthday` (14 March 1994 by default) and `respond_events` (yes to each event the bot is asked to attend and has not answered; never its own events). `respond_events` is pending only while such an event exists, so the exact pending list of the M04A test (050) does not change; the other two are buttons only.
+
+### D-186: An update sends every field (M13)
+`update_event` replaces all fields (title, notes, start, end, all day, kind, together, recurrence, who, reminders). A field that is left out is reset to its default, so the app always sends the whole form.

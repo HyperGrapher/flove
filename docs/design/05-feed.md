@@ -32,9 +32,12 @@ Streak rows: `streak_milestone` (payload `{days}`) opens Us; the row reads "Your
 | `letter_sealed` | letter | yes ("Deniz sealed a letter for you") | yes | no | Letters | M12 |
 | `letter_delivered` | letter | yes | yes | yes, until opened | Letter | M12 |
 | `letter_opened` | letter | yes | no | no | Letters | M12 |
-| `event_created` / `event_updated` | calendar | yes | yes | yes, if the event asks me to respond | Event | M13 |
-| `event_response` | calendar | yes | no | no | Event | M13 |
-| `event_reminder` | calendar | no | yes | no | Event | M13 |
+| `event_created` / `event_updated` (payload `title`) | calendar | yes | yes, to the attendees only | yes, if I am an attendee who has not answered and it starts no more than a day ago (D-184) | Event | M13 |
+| `event_response` (payload `title`, `status`) | calendar | yes | no | no | Event | M13 |
+| `event_reminder` | calendar | no | yes, to the attendees | no | Event | M13 |
+| `event_changed` (silent, no payload) | calendar | no (refresh only; the app does not show it) | no | no | none | M13 |
+
+Calendar rows: "<name> planned <title>" and "<name> changed <title>"; "<name> said Yes|Maybe|No to <title>". A "me" event is in the feed of both partners; planning it pushes nothing, and its reminder goes to its creator (D-181).
 | `game_turn` | game | yes | yes | yes, if it's my turn | Game | M14 |
 | `game_finished` | game | yes | yes | no | GameResult | M14 |
 | `checkin_done` | ritual | yes | yes | yes, if I have not done this week's | CheckIn | M15 |
