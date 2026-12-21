@@ -89,6 +89,7 @@ select tests.authenticate_as(:'a');
 select ok(public.ask_memory_side(:'mem'::uuid), 'M2: Ada asks Ben for his side');
 select is((select count(*)::int from public.feed_events where type = 'memory_side_asked' and subject_id = :'mem' and actor_id = :'a'), 1,
   'M2: the ask is one feed event about the memory');
+select tests.clear_auth();
 select is((select count(*)::int from public.notification_outbox where kind = 'memory_side_asked' and user_id = :'b'), 1,
   'M2: Ben gets one push');
 select is((select count(*)::int from public.notification_outbox where kind = 'memory_side_asked' and user_id = :'a'), 0,
@@ -97,6 +98,7 @@ select is((select open_link from public.notification_outbox where kind = 'memory
   'flove://open/memory/' || :'mem', 'M2: the push opens the memory');
 select is((select body_args ->> 'title' from public.notification_outbox where kind = 'memory_side_asked' and user_id = :'b'),
   'Kaş trip', 'M2: the push names the memory');
+select tests.authenticate_as(:'a');
 select is((select count(*)::int from public.nudges), 0, 'M2: the ask is outside the nudge quota');
 select throws_ok(format('select public.ask_memory_side(%L::uuid)', :'mem'), 'FLOVE:LIMIT_REACHED:ask_pace',
   'M2: a second ask within 12 hours is refused');
