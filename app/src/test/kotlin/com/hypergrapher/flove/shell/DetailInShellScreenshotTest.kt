@@ -11,7 +11,14 @@ import androidx.navigation3.runtime.NavKey
 import com.hypergrapher.flove.core.designsystem.FloveTheme
 import com.hypergrapher.flove.core.model.DailySet
 import com.hypergrapher.flove.core.model.NotificationPrefs
+import com.hypergrapher.flove.core.model.memories.Memory
+import com.hypergrapher.flove.core.model.memories.MemoryPhoto
+import com.hypergrapher.flove.core.model.memories.MemorySide
 import com.hypergrapher.flove.core.model.nav.JarKey
+import com.hypergrapher.flove.core.model.nav.MemoriesKey
+import com.hypergrapher.flove.core.model.nav.MemoryEditorKey
+import com.hypergrapher.flove.core.model.nav.MemoryKey
+import com.hypergrapher.flove.core.model.nav.MemoryPhotosKey
 import com.hypergrapher.flove.core.model.nav.NotificationSettingsKey
 import com.hypergrapher.flove.core.model.nav.PremiumKey
 import com.hypergrapher.flove.core.model.nav.QuestionsKey
@@ -38,6 +45,15 @@ import com.hypergrapher.flove.feature.home.HomeContent
 import com.hypergrapher.flove.feature.home.HomeUiState
 import com.hypergrapher.flove.feature.home.NotificationSettingsContent
 import com.hypergrapher.flove.feature.home.NotificationSettingsUi
+import com.hypergrapher.flove.feature.memories.MEMORIES_ADD_TAG
+import com.hypergrapher.flove.feature.memories.MemoriesContent
+import com.hypergrapher.flove.feature.memories.MemoriesUiState
+import com.hypergrapher.flove.feature.memories.MemoryDetailContent
+import com.hypergrapher.flove.feature.memories.MemoryDetailState
+import com.hypergrapher.flove.feature.memories.MemoryEditorActions
+import com.hypergrapher.flove.feature.memories.MemoryEditorContent
+import com.hypergrapher.flove.feature.memories.MemoryEditorState
+import com.hypergrapher.flove.feature.memories.MemoryPhotosContent
 import com.hypergrapher.flove.feature.premium.PremiumActions
 import com.hypergrapher.flove.feature.premium.PremiumContent
 import com.hypergrapher.flove.feature.premium.PremiumUiState
@@ -62,6 +78,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.time.Instant
 import java.time.LocalDate
+import java.util.Locale
 
 /**
  * Every pushed screen inside the shell (review M09 H3). A [TabNavigator] with the stack `[Home, <screen>]` decides
@@ -319,6 +336,127 @@ class DetailInShellScreenshotTest {
             )
         rule.captureScreen("DetailRoot_Us", FloveDevice.Small, FloveLocale.De, scrollToEnd = true) {
             MainShell(navigator.selectedIndex, {}, 0, showTabBar = navigator.showsTabBar) { UsContent(us) }
+        }
+        rule.assertLastContentClearOfTabBar()
+    }
+
+    // review M11 H4: the Memories tab keeps its bar, and its add button sits above it (with system bars)
+    private val stamp = Instant.parse("2026-12-19T20:00:00Z")
+
+    private fun memory(
+        id: String,
+        title: String,
+        on: LocalDate,
+        photos: Int,
+        sides: List<String>,
+    ) = Memory(
+        id = id,
+        title = title,
+        happenedOn = on,
+        placeName = "Karaköy",
+        createdBy = "partner",
+        coverPhotoId = if (photos > 0) "$id-p0" else null,
+        photos = List(photos) { MemoryPhoto("$id-p$it", id, "couple1/memories/$id/$it.webp", 1200, 900, it) },
+        sides = sides.map { MemorySide(id, it, "A side of $title", stamp) },
+        createdAt = stamp,
+        updatedAt = stamp,
+    )
+
+    private val memoriesList =
+        listOf(
+            memory("m1", "Rooftop dinner, finally", LocalDate.of(2026, 12, 6), 5, listOf("me", "partner")),
+            memory("m2", "First trip to Kaş", LocalDate.of(2026, 12, 1), 3, listOf("partner")),
+            memory("m3", "Rainy day at home", LocalDate.of(2026, 11, 22), 0, listOf("me")),
+            memory("m4", "The market in Kadıköy", LocalDate.of(2026, 11, 9), 2, listOf("me", "partner")),
+            memory("m5", "A very long walk by the sea", LocalDate.of(2026, 10, 18), 1, listOf("partner")),
+        )
+
+    private fun memoriesTab(
+        name: String,
+        device: FloveDevice,
+        locale: FloveLocale,
+    ) {
+        val navigator =
+            TabNavigator(
+                TopLevelKeys,
+                TopLevelKeys.map { mutableListOf(it) },
+                mutableIntStateOf(TopLevelKeys.indexOf(MemoriesKey)),
+            )
+        val state =
+            MemoriesUiState(
+                memories = memoriesList,
+                myId = "me",
+                myName = "Ada",
+                partnerId = "partner",
+                partnerName = "Deniz",
+            )
+        rule.captureScreen(name, device, locale, systemBars = true) {
+            MainShell(navigator.selectedIndex, {}, 0, showTabBar = navigator.showsTabBar) {
+                MemoriesContent(state, onView = {}, onOpenMemory = {}, onAddMemory = {})
+            }
+        }
+        rule.assertNotUnderTabBar(MEMORIES_ADD_TAG)
+    }
+
+    @Test fun memoriesTab_modern_en() = memoriesTab("DetailMemories_Tab", FloveDevice.Modern, FloveLocale.En)
+
+    @Test fun memoriesTab_small_de() = memoriesTab("DetailMemories_Tab", FloveDevice.Small, FloveLocale.De)
+
+    private fun memoryDetail(
+        name: String,
+        device: FloveDevice,
+        locale: FloveLocale,
+        memory: Memory,
+    ) {
+        shoot(name, device, locale, MemoryKey(memory.id), scrollToEnd = true) {
+            MemoryDetailContent(
+                state =
+                    MemoryDetailState(
+                        memory = memory,
+                        myId = "me",
+                        myName = "Ada",
+                        partnerId = "partner",
+                        partnerName = "Deniz",
+                    ),
+                locale = if (locale == FloveLocale.De) Locale.GERMANY else Locale.US,
+                onBack = {},
+                onMore = {},
+                onOpenPhoto = {},
+                onWriteSide = {},
+                onAskPartner = {},
+            )
+        }
+        rule.assertLastContentClearOfTabBar()
+    }
+
+    @Test fun memoryBoth_small_de() =
+        memoryDetail(
+            "DetailMemory_Both",
+            FloveDevice.Small,
+            FloveLocale.De,
+            memoriesList[0],
+        )
+
+    @Test fun memoryMySideMissing_small_de() =
+        memoryDetail("DetailMemory_MySideMissing", FloveDevice.Small, FloveLocale.De, memoriesList[1])
+
+    @Test fun memoryMySideMissing_modern_en() =
+        memoryDetail("DetailMemory_MySideMissing", FloveDevice.Modern, FloveLocale.En, memoriesList[1])
+
+    @Test fun memoryEditor_small_de() {
+        shoot("DetailMemory_Editor", FloveDevice.Small, FloveLocale.De, MemoryEditorKey(null), scrollToEnd = true) {
+            MemoryEditorContent(
+                state = MemoryEditorState(date = LocalDate.of(2026, 12, 20), today = LocalDate.of(2026, 12, 20)),
+                actions = MemoryEditorActions(),
+            )
+        }
+        rule.assertLastContentClearOfTabBar()
+    }
+
+    @Test fun memoryViewer_small_de() {
+        val memory = memoriesList[0]
+        shoot("DetailMemory_Viewer", FloveDevice.Small, FloveLocale.De, MemoryPhotosKey(memory.id, 0)) {
+            MemoryPhotosContent(photos = memory.photos, urls = emptyMap(), startIndex = 0, onBack = {})
         }
         rule.assertLastContentClearOfTabBar()
     }

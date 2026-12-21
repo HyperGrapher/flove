@@ -71,4 +71,10 @@ class MemoryModelTest {
         assertEquals(10, MemoryLimits.photos(premium = false))
         assertEquals(30, MemoryLimits.photos(premium = true))
     }
+
+    // M5: the small photo sits next to the full one.
+    @Test
+    fun theSmallPathIsTheFullPathWithASuffix() {
+        assertEquals("c/memories/m/abc.webp".let { "c/memories/m/abc_s.webp" }, smallPhotoPath("c/memories/m/abc.webp"))
+    }
 }

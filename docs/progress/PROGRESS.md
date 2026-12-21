@@ -117,6 +117,14 @@ Share your feeling (`docs/reviews/review-M09-2026-12-19.md`, H1 to H3; decisions
 - **Not verified in the sandbox:** `supabase test db` (no Docker); CI runs it.
 - **Needs you for a feeling question** is computed when the feed list changes, so it ends at the next refresh after 12 hours.
 
+### Review M11 2026-12-20
+`docs/reviews/review-M11-2026-12-20.md` (H1 to H4, M1 to M8, L1 to L10; decisions D-143 to D-152). Migration 20261231100200: storage insert/update rules, photo positions, one photo row per batch, `ask_memory_side` and its push.
+
+- **Fixed:** H1 to H4, M1 to M8, L1 to L6, L8, L9.
+- **Decision only:** L7 (no remove-my-side function, D-151).
+- **For M16:** unpairing and account deletion must delete the couple's whole storage folder (`{couple}/memories/...`), not only the files the app knows about (L10).
+- **Not verified in the sandbox:** `supabase test db` (no Docker; CI runs it) and photos on the phone (screenshots show none, D-140).
+
 ### Review M10 2026-12-20
 `docs/reviews/review-M10-2026-12-20.md` (H1, M1 to M4, L1 to L9; decisions D-121 to D-126). Migration 20261230100000: `run_start` and `milestone_run_start`, `streak_open`, a cheaper `close_streak_days`, freezes clamped, the answers trigger on insert only.
 

@@ -3,6 +3,8 @@ package com.hypergrapher.flove.core.data
 import com.hypergrapher.flove.core.common.FloveError
 import com.hypergrapher.flove.core.common.Outcome
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
@@ -143,5 +145,41 @@ class MemoriesRepositoryTest {
                     .first()
                     .map { it.title },
             )
+        }
+
+    // M4: a burst of sync events costs one fetch plus at most one more, never one per event.
+    @Test
+    fun fiveRefreshesAtOnceCostAtMostTwoFetches() =
+        runTest(UnconfinedTestDispatcher()) {
+            val env = DataTestEnv(backgroundScope)
+            env.memoriesSource.listDelayMs = 500
+            env.memoriesSource.create("One", null, null, null)
+
+            val jobs = List(5) { async { env.memories.refresh() } }
+            jobs.awaitAll()
+
+            assertTrue("fetches: ${env.memoriesSource.listCalls}", env.memoriesSource.listCalls <= 2)
+            assertEquals(
+                1,
+                env.memories.memories
+                    .first()
+                    .size,
+            )
+        }
+
+    // M2: asking for the partner's side goes to the server; its refusals reach the caller as errors.
+    @Test
+    fun askingForASideCallsTheServerAndPassesItsRefusal() =
+        runTest(UnconfinedTestDispatcher()) {
+            val env = DataTestEnv(backgroundScope)
+            val id = (env.memories.create("Lake day", null, null, null) as Outcome.Success).value
+
+            assertTrue(env.memories.askForSide(id) is Outcome.Success)
+            assertEquals(listOf(id), env.memoriesSource.asked)
+
+            env.memoriesSource.error =
+                com.hypergrapher.flove.core.network
+                    .FloveServerException("CONFLICT")
+            assertTrue(env.memories.askForSide(id) is Outcome.Failure)
         }
 }

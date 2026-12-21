@@ -27,7 +27,8 @@ Each event has a `type`, an `ActivityType` (colour and icon from `03-design-syst
 Streak rows: `streak_milestone` (payload `{days}`) opens Us; the row reads "Your streak reached N days" (plural by locale). `streak_freeze_used` (payload `{day}`) reads "A freeze kept your streak going". Both use the amber streak colour and the flame icon.
 | `memory_created` | memory | yes | yes | yes, until I add my side | Memory | M11 |
 | `memory_side_added` | memory | yes | yes | no | Memory | M11 |
-| `memory_photo_added` | memory | yes (collapsed per memory) | no | no | Memory | M11 |
+| `memory_side_asked` (payload `title`) | memory | yes | yes (own push) | yes, until I add my side | Memory | M11 |
+| `memory_photo_added` | memory | yes (one row per photo batch) | no | no | Memory | M11 |
 | `letter_sealed` | letter | yes ("Deniz sealed a letter for you") | yes | no | Letters | M12 |
 | `letter_delivered` | letter | yes | yes | yes, until opened | Letter | M12 |
 | `letter_opened` | letter | yes | no | no | Letters | M12 |
@@ -97,3 +98,5 @@ Tapping a row marks it read and opens its subject (see "Opens" above).
 - Unit: grouping by day, collapse of thread messages, every "Needs you" rule, filter combinations.
 - Screenshot: feed with mixed rows (small and modern), empty, filtered empty, Needs you only, date pill visible.
 - pgTAP: `feed_events` RLS (only my couple), `mark_feed_read` writes only for me, payloads never contain hidden values (test per emitting function).
+
+Memory rows (review M11): `memory_photo_added` is written once per batch of photos, not per photo (decision D-146): `add_memory_photo` skips it when the same person already has a `memory_created` or `memory_photo_added` event for that memory in the last 30 minutes. `memory_side_asked` is written by `ask_memory_side` (at most once per 12 hours per memory) and is Needs-you for the person asked until their side exists (D-147). The feed hides rows of deleted memories only while the memory list is complete; a list at its cap of 500 keeps older rows (D-149).

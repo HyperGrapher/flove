@@ -41,6 +41,7 @@ class MemoryFeedTest {
         memoryIds: Set<String> = setOf("m1"),
         sided: Set<String> = emptySet(),
         titles: Map<String, String> = mapOf("m1" to "Lake day"),
+        complete: Boolean = true,
     ) = FeedContext(
         me = me,
         readEventIds = emptySet(),
@@ -50,6 +51,7 @@ class MemoryFeedTest {
         now = noon,
         memoryIds = memoryIds,
         myMemorySideIds = sided,
+        memoriesComplete = complete,
     )
 
     @Test
@@ -105,5 +107,22 @@ class MemoryFeedTest {
     fun memoryPushLinksParseToTheMemory() {
         assertEquals(OpenTarget.Memory("m1"), OpenLinks.parse("flove://open/memory/m1"))
         assertEquals(null, OpenLinks.parse("flove://open/memory"))
+    }
+
+    // M2: the ask is a Needs-you row until my side is written.
+    @Test
+    fun anAskForMySideIsNeedsYouUntilItIsWritten() {
+        val asked = memoryEvent("e1", FeedTypes.MEMORY_SIDE_ASKED)
+        assertEquals(ActivityType.Memory, FeedActivity.of(FeedTypes.MEMORY_SIDE_ASKED, "memory"))
+        assertTrue(FeedBuilder.items(listOf(asked), context()).single().needsYou)
+        assertFalse(FeedBuilder.items(listOf(asked), context(sided = setOf("m1"))).single().needsYou)
+    }
+
+    // L9: with a capped list (500) a missing memory may just be older than the cap, so its rows stay.
+    @Test
+    fun rowsStayWhenTheMemoryListMayBeIncomplete() {
+        val old = memoryEvent("e1", FeedTypes.MEMORY_CREATED, memory = "old")
+        val items = FeedBuilder.items(listOf(old), context(memoryIds = setOf("m1"), complete = false))
+        assertEquals(1, items.size)
     }
 }

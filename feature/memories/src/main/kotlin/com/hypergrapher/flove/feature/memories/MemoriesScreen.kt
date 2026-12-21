@@ -32,6 +32,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -215,6 +216,7 @@ private fun BoxScope.AddMemoryButton(onClick: () -> Unit) {
         modifier =
             Modifier
                 .align(Alignment.BottomEnd)
+                .testTag(MEMORIES_ADD_TAG)
                 .padding(
                     end = FloveTheme.spacing.screen,
                     bottom = FloveTabBarDefaults.floatingActionBottomPadding,
@@ -353,6 +355,9 @@ private fun MemoryGridBlock(
 }
 
 private const val GRID_COLUMNS = 3
+
+/** Test tag of the add button, so shell tests can check it clears the tab bar (review M11 H4). */
+const val MEMORIES_ADD_TAG = "memories_add"
 
 /** The month heading over the list (mockup `.month`: the page colour at 85%). */
 private const val HEADER_ALPHA = 0.85f

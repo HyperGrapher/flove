@@ -320,6 +320,13 @@ class FakeMemoriesDataSource(
 
     /** Fails only `addPhoto`, e.g. with the photo limit. */
     var addPhotoError: Throwable? = null
+
+    /** How often `list` ran, and how long (virtual ms) each run takes, so tests can overlap refreshes. */
+    var listCalls = 0
+
+    /** The day each `create` was given (null = the server decides). */
+    val createdOn = mutableListOf<LocalDate?>()
+    var listDelayMs = 0L
     private var counter = 0
     private val now: Instant = Instant.parse("2026-12-20T10:00:00Z")
 
@@ -330,6 +337,8 @@ class FakeMemoriesDataSource(
     private fun find(id: String): Memory = memories.first { it.id == id }
 
     override suspend fun list(): List<Memory> {
+        listCalls++
+        if (listDelayMs > 0) kotlinx.coroutines.delay(listDelayMs)
         failIfSet()
         return memories.sortedWith(compareByDescending<Memory> { it.happenedOn }.thenByDescending { it.createdAt })
     }
@@ -341,6 +350,7 @@ class FakeMemoriesDataSource(
         side: String?,
     ): String {
         failIfSet()
+        createdOn += happenedOn
         val id = "memory-${++counter}"
         memories +=
             Memory(

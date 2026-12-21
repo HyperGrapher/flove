@@ -1,0 +1,109 @@
+package com.hypergrapher.flove.feature.memories
+
+import android.content.Context
+import androidx.lifecycle.viewModelScope
+import androidx.test.core.app.ApplicationProvider
+import com.hypergrapher.flove.core.model.Couple
+import com.hypergrapher.flove.core.model.CoupleSnapshot
+import com.hypergrapher.flove.core.model.PremiumSource
+import com.hypergrapher.flove.core.testing.FeatureEnv
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import java.time.Instant
+import java.time.LocalDate
+import kotlin.time.Duration.Companion.seconds
+
+/** Review M11 H2: the editor's "today" is the couple's day, not the phone's calendar. */
+@RunWith(RobolectricTestRunner::class)
+@OptIn(ExperimentalCoroutinesApi::class)
+class MemoryEditorViewModelTest {
+    @get:Rule val main = MainDispatcherRule()
+
+    private val context: Context = ApplicationProvider.getApplicationContext()
+
+    // Los Angeles, 21:00 on Dec 20: the couple's day is Dec 20 while the UTC calendar already says Dec 21.
+    private val couple =
+        CoupleSnapshot(
+            Couple("couple1", "America/Los_Angeles", 0, null, true, PremiumSource.None, null),
+            partnerId = "partner",
+        )
+
+    private suspend fun newEditor(env: FeatureEnv): MemoryEditorViewModel {
+        env.clock.current = Instant.parse("2026-12-21T05:00:00Z")
+        env.coupleSource.snapshot = couple
+        env.couples.refresh()
+        return MemoryEditorViewModel(
+            env.memories,
+            env.uploads,
+            env.profiles,
+            env.couples,
+            env.clock,
+            env.premium,
+            env.signedUrls,
+        ).also { it.open(null, null) }
+    }
+
+    /** The state once the couple's day is known (Room answers on its own threads, so this waits in real time). */
+    private suspend fun settled(vm: MemoryEditorViewModel): MemoryEditorState =
+        vm.state.first { it.today == LocalDate.of(2026, 12, 20) }
+
+    @Test
+    fun aNewMemoryStartsOnTheCouplesDayAndThePickerStopsThere() =
+        runTest(main.dispatcher, timeout = 30.seconds) {
+            val env = FeatureEnv(context, backgroundScope)
+            val vm = newEditor(env)
+            try {
+                val state = settled(vm)
+
+                assertEquals(LocalDate.of(2026, 12, 20), state.date)
+                assertEquals(LocalDate.of(2026, 12, 20), state.today)
+            } finally {
+                vm.viewModelScope.cancel()
+            }
+        }
+
+    @Test
+    fun anUntouchedDateIsLeftToTheServer() =
+        runTest(main.dispatcher, timeout = 30.seconds) {
+            val env = FeatureEnv(context, backgroundScope)
+            val vm = newEditor(env)
+            try {
+                settled(vm)
+                vm.setTitle("Late walk")
+
+                vm.save()
+                vm.state.first { env.memoriesSource.createdOn.isNotEmpty() }
+
+                assertNull("the server's own today decides", env.memoriesSource.createdOn.single())
+            } finally {
+                vm.viewModelScope.cancel()
+            }
+        }
+
+    @Test
+    fun aDayThePersonPickedIsSent() =
+        runTest(main.dispatcher, timeout = 30.seconds) {
+            val env = FeatureEnv(context, backgroundScope)
+            val vm = newEditor(env)
+            try {
+                settled(vm)
+                vm.setTitle("Last week")
+                vm.setDate(LocalDate.of(2026, 12, 13))
+
+                vm.save()
+                vm.state.first { env.memoriesSource.createdOn.isNotEmpty() }
+
+                assertEquals(LocalDate.of(2026, 12, 13), env.memoriesSource.createdOn.single())
+            } finally {
+                vm.viewModelScope.cancel()
+            }
+        }
+}

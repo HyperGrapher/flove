@@ -517,3 +517,33 @@ The mockup's polaroid art is not in `art/README.md` yet, so the empty state show
 
 ### D-142: The editor and the full-screen viewer have screenshot tests (M11)
 The editor is split into `MemoryEditorContent` (state and callbacks only) and a route that wires the view model, so the screenshots need no view model. Its scroll state is shared with the top bar, so the bar gets its background once the photo grid scrolls under it (the design's scrolled state).
+
+### D-143: Photo uploads run as a data-sync foreground service (M11 review H1)
+The upload work is expedited, and WorkManager's foreground notification needs the `dataSync` service type on Android 14 and up. The manifest merges `SystemForegroundService` with `foregroundServiceType="dataSync"` and declares `FOREGROUND_SERVICE_DATA_SYNC`. A failing `setForeground` is logged and ignored: the upload goes on without a notification instead of being cancelled. The worker logic is the plain function `runUploadWork`, tested without `work-testing`.
+
+### D-144: The editor's day is the couple's day (M11 review H2, corrects D-135)
+D-135 was wrong between midnight and the couple's day start: the phone's date is a day later than the server's. A new memory starts on the couple's today (`CoupleRepository.coupleToday`), the picker allows nothing after it, and a date nobody changed is sent as null so the server decides. A rejected `happened_on` shows its own message.
+
+### D-145: The viewer handles its own gestures (M11 review H3)
+`detectTransformGestures` took every drag, so the pager never saw a swipe. The viewer's loop consumes a gesture only with two fingers or while zoomed. Pan is clamped to the zoomed photo, and a double tap toggles 2.5x.
+
+### D-146: One feed row per photo batch (M11 review M6)
+`memory_photo_added` is written only when the same person has no `memory_created` or `memory_photo_added` event for that memory in the last 30 minutes. Photo positions are max+1 (L2).
+
+### D-147: Asking for a memory side has its own event and push (M11 review M2)
+`ask_memory_side(memory)` writes `memory_side_asked`, at most once per 12 hours per memory. It is Needs-you until the asked person writes their side, with its own push text and Settings switch. The generic nudge is no longer used for it.
+
+### D-148: Photos have a 480 px small file (M11 review M5)
+Each photo is encoded twice: 2048 px (q80) and 480 px (q75, `{uuid}_s.webp`). Both are uploaded before the full path is registered, the small path is derived from it, lists and grids sign the small one, the cover and the viewer the full one. Deleting a photo or a memory deletes both. Photos that exist only as full files (the dev partner's, older ones) show nothing until a refresh; new photos always have both.
+
+### D-149: `list_memories` returns at most 500 and the feed knows it (M11 review M4, L9)
+The list is capped at 500, newest first. The feed treats the list as complete only below the cap (`FeedContext.memoriesComplete`), so rows of older memories are not hidden. `refresh()` coalesces overlapping calls (a burst of five events costs at most two fetches), Home only refreshes On this day, and a refresh that finishes after sign-out writes nothing.
+
+### D-150: Storage rules for memory photos (M11 review L1)
+Inside `{couple}/memories/{memory}`, only the memory's creator (or a tester account, so the Test partner can upload) may insert objects, and only the uploader may update them. Other couple paths keep the old rules.
+
+### D-151: No way to remove my own side (M11 review L7)
+A side is part of the story both of you wrote; there is no remove function. Editing it is allowed. Revisit if Burak wants one.
+
+### D-152: Upload recovery (M11 review M1, M8)
+Staged photos survive failed work: at app start every folder with staged photos whose memory is known is queued again (the list is fetched once if a memory is missing), a stalled upload offers "Try again" on the memory, and the encoder returns null instead of crashing on a huge or damaged photo. Sign-out cancels the work and deletes the staged files; cleanup work is tagged so it can be cancelled.
