@@ -8,7 +8,7 @@
 
 ## Scope
 
-**In:** `feature/settings` with all groups, profile editing (photo, name, birthday), couple settings with `couple_settings_changed` event, notifications (move the temporary screen here), language (System default / English / Deutsch via `AppCompatDelegate.setApplicationLocales`, also saved to `profiles.locale`), unpair flow (export offer, confirmation by typing the partner's name, push to partner), `delete-account` and `export-data` Edge Functions, account deletion flow (re-authentication by password or Google, final confirmation), OSS licences screen (AboutLibraries or `oss-licenses` equivalent that does not need Play services), remove the temporary Home overflow menu; DevTools entry under Settings for testers.
+**In:** `feature/settings` with all groups, profile editing (photo, name, birthday), couple settings with `couple_settings_changed` event, notifications (move the temporary screen here), language (System default / English / Deutsch via `AppCompatDelegate.setApplicationLocales`, also saved to `profiles.locale`), unpair flow (export offer, confirmation by typing the partner's name, push to partner), `delete-account` and `export-data` Edge Functions, account deletion flow (re-authentication by password or Google, final confirmation), OSS licences screen (AboutLibraries or `oss-licenses` equivalent that does not need Play services), remove the temporary Home overflow menu; "Hidden calendar events" to bring back hidden birthdays and the anniversary (`set_event_hidden`, M13 review L11); DevTools entry under Settings for testers.
 
 **Out:** privacy policy hosting (M22 adds the real URL; show placeholders now), email change (keep simple: show email, no change), Play subscription management (M23).
 

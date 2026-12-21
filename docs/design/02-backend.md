@@ -227,7 +227,7 @@ events              id, couple_id, created_by (null for automatic events), title
                     starts_at timestamptz, ends_at timestamptz null (not before starts_at), all_day bool,
                     kind ('date','plan','trip','birthday','anniversary','other'), together bool (counts for "next time
                     together"), recurrence ('none','weekly','monthly','yearly'), who ('me','partner','both', seen from the
-                    creator), reminders int[] (minutes before: 0, 10, 30, 60, 120, 1440; at most 6), auto bool,
+                    creator), reminders int[] (minutes before: 0, 10, 30, 60, 120, 1440; all-day: -540, 900), armed_at, auto bool,
                     auto_key text null (unique per couple: 'birthday:<user id>' or 'anniversary'), person_id (the
                     birthday's person), hidden bool, created_at, updated_at
 event_responses     event_id, couple_id, user_id, status ('yes','no','maybe'), updated_at   -- pk (event_id, user_id)
@@ -240,7 +240,8 @@ Functions (all `FLOVE:CODE` errors): `create_event`, `update_event` (creator onl
 - **Recurrence** (D-179): `private.event_occurrences` expands weekly, monthly and yearly events in the couple's time zone and keeps the local time of day. Monthly events on the 29th to 31st fall on the last day of a shorter month.
 - **Reminders** (D-180): the `event-reminders` job runs every 5 minutes. An occurrence is due for an offset when `start - offset <= now < start + 5 min`; `event_reminders_sent` makes each reminder fire once. The outbox rows go to the attendees (kind `event_reminder`, switch `event_reminder`).
 - **Feed** (D-181, D-182): `event_created` and `event_updated` (payload `{title}`) are pushed to the attendees only; `event_response` (payload `{title, status}`) is a feed row without a push; `event_changed` (delete, hide, birthday or anniversary change) is a silent feed row that is not pushed and not shown, so the partner's app refetches the calendar.
-- `next_together()` returns the next occurrence of an event with `together = true` (automatic events are not "together" by default).
+- `next_together()` returns the next occurrence, not yet over, of an event with `together = true` that neither partner said No to (automatic events are not "together").
+- **Review fixes** (`20261231120200_calendar_review_fixes.sql`, D-196 to D-205): a person's event is `together` exactly when `who = 'both'`; all-day reminders count from local midnight and are due for three hours; none is sent whose time had passed at `armed_at`; moving an event re-arms reminders and removes the partner's answer; automatic events remind the day before; a changed couple time zone keeps all-day dates; `get_event` also returns the next occurrence.
 
 ### 4.10 Explore (M14, M15)
 

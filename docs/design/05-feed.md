@@ -37,6 +37,8 @@ Streak rows: `streak_milestone` (payload `{days}`) opens Us; the row reads "Your
 | `event_reminder` | calendar | no | yes, to the attendees | no | Event | M13 |
 | `event_changed` (silent, no payload) | calendar | no (refresh only; the app does not show it) | no | no | none | M13 |
 
+One event counts once in Needs you: only its newest asking row. An event opened from a reminder names the occurrence's day.
+
 Calendar rows: "<name> planned <title>" and "<name> changed <title>"; "<name> said Yes|Maybe|No to <title>". A "me" event is in the feed of both partners; planning it pushes nothing, and its reminder goes to its creator (D-181).
 | `game_turn` | game | yes | yes | yes, if it's my turn | Game | M14 |
 | `game_finished` | game | yes | yes | no | GameResult | M14 |

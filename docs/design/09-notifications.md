@@ -41,6 +41,8 @@ Details of tables, vault secrets and retry in `02-backend.md` §4.4.
 - Priority HIGH only for visible notifications (FCM may deprioritize apps that send HIGH without showing anything); silent messages use NORMAL.
 - Unknown `title_key` (an older app version): show a generic "Deniz did something in Flove" from a fallback key.
 
+Event reminders (M13): the title key says how far ahead (`notif_event_reminder_{now,10m,30m,1h,2h,today,tomorrow}_title`), a birthday or the anniversary carries `kind` (and `own`) so the app words it, and the link is `flove://open/event/<id>/<yyyy-mm-dd>`.
+
 ## 3. On the phone
 
 - `FloveMessagingService.onMessageReceived`: parse, enqueue an expedited `SyncWorker` with the event type (same `SyncDispatcher` as realtime), then show the notification unless silent or the app is in the foreground **on that subject's screen**.

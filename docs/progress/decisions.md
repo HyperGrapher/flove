@@ -676,3 +676,45 @@ The time of an event ("7:00 PM") was cut to "7:00 P…" in 50 dp. `FloveSizes.ca
 
 ### D-195: Event rows in the feed open the event (M13)
 An event that was created or changed opens the event detail from the feed, and the row's action reads "Respond" when the user is asked to answer. The response rows open the same detail.
+
+### D-196: The detail shows the occurrence that was tapped (M13 review H1, 2026-12-21)
+Decision: the calendar, the reminder link (`flove://open/event/<id>/<yyyy-mm-dd>`) and the feed open the detail with a day. The app computes that occurrence's times from the event's recurrence in the couple's zone. A day the event does not fall on, or no day, falls back to the next occurrence from today (`get_event` returns it), then to the first one. Repeating events also say since when.
+Why: a birthday showed the birth year's date and weekday.
+
+### D-197: The next "together" card moves on by itself (M13 review H2, 2026-12-21; updates D-188)
+Decision: `next_together()` keeps a running event until its end (two hours after the start without one). The app hides an ended event at once and reads the next one once. It also reads when the app comes to the front (at most once a minute) and when Home or the calendar opens.
+Why: the card said "Today!" until something else refreshed the calendar.
+Instead of: a scheduled refresh at the start time, or realtime.
+
+### D-198: All-day reminders are sent at 9:00 (M13 review M1, L7, 2026-12-21; updates D-180)
+Decision: an all-day event offers "On the day (9:00)" (`-540`) and "The day before (9:00)" (`900`), counted back from local midnight and due for three hours. Old all-day offsets were converted. A reminder whose time had passed when the event was scheduled (`events.armed_at`) is never sent, and the title says how far ahead it is.
+Why: every offset counted from 00:00, so reminders arrived in the night.
+
+### D-199: Moving an event re-arms reminders and asks again (M13 review M3, 2026-12-21)
+Decision: a new start, all-day flag, recurrence or reminder list re-arms the reminders. A new start, all-day flag or recurrence also removes the partner's answer, and the push says the time changed. The push's dedupe key holds the start.
+Why: a moved dinner never reminded again and kept a "Yes" to the old time.
+
+### D-200: The event editor keeps its input and asks before discarding (M13 review M4, 2026-12-21)
+Decision: the form is in `SavedStateHandle` (the editor joins D-176's list). Back with changes opens "Discard this event?".
+
+### D-201: A changed couple time zone keeps the dates (M13 review M8, 2026-12-21)
+Decision: a trigger on `couples.timezone` moves all-day events to the same local date in the new zone and syncs birthdays and the anniversary again. Timed events keep their instant.
+
+### D-202: "Coming up" under the day list (Burak, 2026-12-22; replaces D-187)
+Decision: while today is selected, the next three events after today (within 90 days) are listed under the day list, with their date in the time column. Nothing upcoming leaves the section out.
+
+### D-203: Birthdays and the anniversary remind both of us (Burak, 2026-12-22; updates D-178)
+Decision: automatic events get "The day before (9:00)" on insert and once on the existing rows. A re-sync keeps what the row has. The `event_reminder` notification switch turns it off.
+
+### D-204: "We'll be together" means both of us (Burak, 2026-12-22; updates D-191)
+Decision: with the switch on, the event is for both and "Who's in it" is hidden. Off, it is "Just me" or "Just <partner>". A new event starts with the switch on. The server refuses any other combination for events a person makes. So there is no longer a "both, but not together" event.
+Why: an event for one person could be the couple's next time together.
+
+### D-205: Smaller choices of the M13 review fixes (2026-12-21)
+Decision:
+- `next_together` skips an event either partner said No to (L4).
+- "Repeats" is four chips in two columns, not a segmented control, which cut off "Wöchentlich" and "Monatlich" on a 360 dp phone.
+- The calendar's cards no longer pad their content twice, so the day list starts on screen on a small phone (L9).
+- On the answers screen "Make it a date" wraps to its own line when both buttons don't fit (L14).
+- The zone note keeps the zone id ("Europe/Berlin").
+- The Home card still opens the calendar, not the event.
