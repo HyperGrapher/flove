@@ -73,14 +73,9 @@ class FakeCalendarDataSource(
         val baseDay = base.toLocalDate()
         val duration = snapshot.endsAt?.let { Duration.between(snapshot.startsAt, it) }
         val result = mutableListOf<EventOccurrence>()
-        for (k in 0 until MAX_OCCURRENCES) {
-            val day =
-                when (snapshot.event.recurrence) {
-                    Recurrence.None -> if (k == 0) baseDay else break
-                    Recurrence.Weekly -> baseDay.plusWeeks(k.toLong())
-                    Recurrence.Monthly -> baseDay.plusMonths(k.toLong())
-                    Recurrence.Yearly -> baseDay.plusYears(k.toLong())
-                }
+        val count = if (snapshot.event.recurrence == Recurrence.None) 1 else MAX_OCCURRENCES
+        for (k in 0 until count) {
+            val day = occurrenceDay(snapshot.event.recurrence, baseDay, k)
             if (day.isAfter(to)) break
             if (!day.isBefore(from)) {
                 val start = day.atTime(base.toLocalTime()).atZone(zone).toInstant()
@@ -90,10 +85,22 @@ class FakeCalendarDataSource(
         return result
     }
 
+    private fun occurrenceDay(
+        recurrence: Recurrence,
+        baseDay: LocalDate,
+        k: Int,
+    ): LocalDate =
+        when (recurrence) {
+            Recurrence.None -> baseDay
+            Recurrence.Weekly -> baseDay.plusWeeks(k.toLong())
+            Recurrence.Monthly -> baseDay.plusMonths(k.toLong())
+            Recurrence.Yearly -> baseDay.plusYears(k.toLong())
+        }
+
     override suspend fun event(id: String): EventSnapshot {
         failIfSet()
         calls += "event"
-        return events[id] ?: throw IllegalStateException("FLOVE:NOT_FOUND")
+        return checkNotNull(events[id]) { "FLOVE:NOT_FOUND" }
     }
 
     override suspend fun answerStates(): List<EventAnswerState> {

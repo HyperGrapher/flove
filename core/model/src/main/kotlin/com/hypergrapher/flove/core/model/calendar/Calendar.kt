@@ -195,9 +195,17 @@ enum class DraftProblem {
 }
 
 /** The editor's starting values for a new event (the next full hour, in the couple's time zone). */
-fun defaultStart(now: Instant, zone: ZoneId): Instant {
+fun defaultStart(
+    now: Instant,
+    zone: ZoneId,
+): Instant {
     val local = now.atZone(zone)
-    return local.plusHours(1).withMinute(0).withSecond(0).withNano(0).toInstant()
+    return local
+        .plusHours(1)
+        .withMinute(0)
+        .withSecond(0)
+        .withNano(0)
+        .toInstant()
 }
 
 /**
@@ -205,11 +213,22 @@ fun defaultStart(now: Instant, zone: ZoneId): Instant {
  * takes the region it is usually spoken in, so the answer does not depend on the platform's locale data.
  */
 fun weekStartFor(locale: Locale): DayOfWeek {
-    val withRegion = if (locale.country.isEmpty()) Locale(locale.language, USUAL_REGION[locale.language].orEmpty()) else locale
+    val withRegion =
+        if (locale.country.isEmpty()) {
+            Locale(
+                locale.language,
+                USUAL_REGION[locale.language].orEmpty(),
+            )
+        } else {
+            locale
+        }
     return WeekFields.of(withRegion).firstDayOfWeek
 }
 
 private val USUAL_REGION = mapOf("de" to "DE", "en" to "US")
+
+private const val DAYS_IN_WEEK = 7
+private const val SECONDS_PER_MINUTE = 60L
 
 /** A month as rows of seven days, starting on [weekStart]; null cells fall outside the month. */
 fun monthGrid(
@@ -217,12 +236,12 @@ fun monthGrid(
     weekStart: DayOfWeek,
 ): List<List<LocalDate?>> {
     val first = month.atDay(1)
-    val leading = (first.dayOfWeek.value - weekStart.value + 7) % 7
+    val leading = (first.dayOfWeek.value - weekStart.value + DAYS_IN_WEEK) % DAYS_IN_WEEK
     val cells = mutableListOf<LocalDate?>()
     repeat(leading) { cells.add(null) }
     for (day in 1..month.lengthOfMonth()) cells.add(month.atDay(day))
-    while (cells.size % 7 != 0) cells.add(null)
-    return cells.chunked(7)
+    while (cells.size % DAYS_IN_WEEK != 0) cells.add(null)
+    return cells.chunked(DAYS_IN_WEEK)
 }
 
 /** The countdown to the next "together" event: what the card and Home show. */
@@ -261,7 +280,7 @@ object TogetherCountdowns {
         return when {
             left >= Duration.ofDays(1) -> TogetherCountdown.Days(left.toDays())
             left >= Duration.ofHours(1) -> TogetherCountdown.Hours(left.toHours())
-            else -> TogetherCountdown.Minutes(maxOf(1L, (left.seconds + 59) / 60))
+            else -> TogetherCountdown.Minutes(maxOf(1L, (left.seconds + SECONDS_PER_MINUTE - 1) / SECONDS_PER_MINUTE))
         }
     }
 }

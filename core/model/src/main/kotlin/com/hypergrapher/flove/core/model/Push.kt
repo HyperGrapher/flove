@@ -21,6 +21,9 @@ object PushTypes {
 
     const val LETTER_SEALED = "letter_sealed"
     const val LETTER_DELIVERED = "letter_delivered"
+    const val EVENT_CREATED = "event_created"
+    const val EVENT_UPDATED = "event_updated"
+    const val EVENT_REMINDER = "event_reminder"
 
     /** Sent by the server's ritual reminder job (not a feed type, so no switch: its time is the setting). */
     const val RITUAL_REMINDER = "ritual_reminder"
@@ -102,6 +105,14 @@ sealed interface OpenTarget {
     data class Letter(
         val letterId: String,
     ) : OpenTarget
+
+    /** The shared calendar (M13). */
+    data object Calendar : OpenTarget
+
+    /** One event (its id), from a push, a feed row or the calendar (M13). */
+    data class Event(
+        val eventId: String,
+    ) : OpenTarget
 }
 
 object OpenLinks {
@@ -123,6 +134,8 @@ object OpenLinks {
             "memory" -> parts.getOrNull(1)?.let(OpenTarget::Memory)
             "letters" -> OpenTarget.Letters
             "letter" -> parts.getOrNull(1)?.let(OpenTarget::Letter) ?: OpenTarget.Letters
+            "calendar" -> OpenTarget.Calendar
+            "event" -> parts.getOrNull(1)?.let(OpenTarget::Event) ?: OpenTarget.Calendar
             else -> null
         }
     }

@@ -37,4 +37,7 @@ enum class DevPartnerActions(
     ReactMemory("react_memory", "M11", true),
     SendLetter("send_letter", "M12", true),
     RespondPending("respond_pending", "M08", true),
+    PlanEvent("plan_event", "M13", true),
+    SetBirthday("set_birthday", "M13", true),
+    RespondEvents("respond_events", "M13", true),
 }

@@ -56,7 +56,11 @@ class SupabaseCalendarDataSource
             postgrest.rpc("event_list").decodeAs<List<EventListDto>>().map { it.toState() }
 
         override suspend fun nextTogether(): NextTogether? =
-            postgrest.rpc("next_together").decodeAs<List<NextTogetherDto>>().firstOrNull()?.toModel()
+            postgrest
+                .rpc("next_together")
+                .decodeAs<List<NextTogetherDto>>()
+                .firstOrNull()
+                ?.toModel()
 
         override suspend fun create(draft: EventDraft): String =
             postgrest

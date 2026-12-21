@@ -61,6 +61,14 @@ data class FloveSizes(
     val letterEnvelope: Dp = 168.dp,
     /** One "Open when…" moment in the write sheet (mockup `.tmpl button`). */
     val letterOccasion: Dp = 56.dp,
+    /** A day cell of the month grid (mockup `15-calendar.html` `.grid span`). */
+    val calendarDay: Dp = 40.dp,
+    /** The dot under a day that has events, by kind (mockup `.grid span i u`). */
+    val calendarDot: Dp = 4.dp,
+    /** The coloured bar at the side of an event row (mockup `.ev .bar`). */
+    val calendarBar: Dp = 3.dp,
+    /** The date column of an event row (mockup `.ev .when`). */
+    val calendarWhen: Dp = 64.dp,
 )
 
 val LocalFloveSizes = staticCompositionLocalOf { FloveSizes() }

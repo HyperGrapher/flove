@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="calendar_title">Unser Kalender</string>
+    <string name="calendar_add">Termin hinzufügen</string>
+    <string name="calendar_plan">Etwas planen</string>
+    <string name="calendar_previous_month">Vorheriger Monat</string>
+    <string name="calendar_next_month">Nächster Monat</string>
+    <string name="calendar_next_together">Nächstes Wiedersehen</string>
+    <string name="calendar_countdown_today">Heute!</string>
+    <plurals name="calendar_unit_days">
+        <item quantity="one">Tag</item>
+        <item quantity="other">Tage</item>
+    </plurals>
+    <plurals name="calendar_unit_hours">
+        <item quantity="one">Stunde</item>
+        <item quantity="other">Stunden</item>
+    </plurals>
+    <plurals name="calendar_unit_minutes">
+        <item quantity="one">Minute</item>
+        <item quantity="other">Minuten</item>
+    </plurals>
+    <string name="calendar_short_days">%1$d T</string>
+    <string name="calendar_short_hours">%1$d Std.</string>
+    <string name="calendar_short_minutes">%1$d Min.</string>
+    <string name="calendar_nothing_on_day">An diesem Tag ist nichts geplant</string>
+    <string name="calendar_all_day">Ganztägig</string>
+    <string name="calendar_timezone_note">Zeiten in %1$s.</string>
+    <string name="calendar_load_failed">Der Kalender konnte nicht geladen werden.</string>
+    <string name="calendar_retry">Erneut versuchen</string>
+
+    <string name="calendar_birthday_prompt_title">Trag deinen Geburtstag ein</string>
+    <string name="calendar_birthday_prompt_body">Er steht jedes Jahr in beiden Kalendern.</string>
+    <string name="calendar_birthday_prompt_action">Datum wählen</string>
+    <string name="calendar_birthday_title">Geburtstag von %1$s</string>
+    <string name="calendar_anniversary_title">Unser Jahrestag</string>
+
+    <string name="calendar_kind_date">Date-Abend</string>
+    <string name="calendar_kind_plan">Plan</string>
+    <string name="calendar_kind_trip">Ausflug</string>
+    <string name="calendar_kind_birthday">Geburtstag</string>
+    <string name="calendar_kind_anniversary">Jahrestag</string>
+    <string name="calendar_kind_other">Sonstiges</string>
+
+    <string name="calendar_together_label">Wir sind zusammen</string>
+    <string name="calendar_together_hint">Erscheint auf dem Start als nächstes Wiedersehen.</string>
+    <string name="calendar_who_me">Nur ich</string>
+    <string name="calendar_who_partner">Nur %1$s</string>
+    <string name="calendar_who_both">Wir beide</string>
+    <string name="calendar_recurrence_none">Nie</string>
+    <string name="calendar_recurrence_weekly">Wöchentlich</string>
+    <string name="calendar_recurrence_monthly">Monatlich</string>
+    <string name="calendar_recurrence_yearly">Jährlich</string>
+    <string name="calendar_reminder_at_start">Zum Beginn</string>
+    <string name="calendar_reminder_minutes">%1$d Min. vorher</string>
+    <plurals name="calendar_reminder_hours">
+        <item quantity="one">%1$d Stunde vorher</item>
+        <item quantity="other">%1$d Stunden vorher</item>
+    </plurals>
+    <string name="calendar_reminder_day">1 Tag vorher</string>
+
+    <string name="calendar_editor_new">Neuer Termin</string>
+    <string name="calendar_editor_edit">Termin bearbeiten</string>
+    <string name="calendar_field_title">Titel</string>
+    <string name="calendar_field_title_hint">Essen, ein Spaziergang, ein Ausflug</string>
+    <string name="calendar_field_notes">Notizen</string>
+    <string name="calendar_section_when">Wann</string>
+    <string name="calendar_section_kind">Art</string>
+    <string name="calendar_section_who">Wer ist dabei</string>
+    <string name="calendar_section_repeat">Wiederholung</string>
+    <string name="calendar_section_reminders">Erinnerungen</string>
+    <string name="calendar_date">Datum</string>
+    <string name="calendar_starts_at">Beginn</string>
+    <string name="calendar_end_add">Ende hinzufügen</string>
+    <string name="calendar_ends_date">Endet am</string>
+    <string name="calendar_ends_time">Endet um</string>
+    <string name="calendar_end_remove">Ende entfernen</string>
+    <string name="calendar_save">Speichern</string>
+    <string name="calendar_error_title_missing">Gib dem Termin einen Titel.</string>
+    <string name="calendar_error_title_long">Der Titel darf höchstens %1$d Zeichen haben.</string>
+    <string name="calendar_error_notes_long">Die Notizen dürfen höchstens %1$d Zeichen haben.</string>
+    <string name="calendar_error_end">Das Ende muss nach dem Beginn liegen.</string>
+    <string name="calendar_error_reminders">Wähle höchstens %1$d Erinnerungen.</string>
+    <string name="calendar_not_found">Dieser Termin ist nicht mehr da.</string>
+
+    <string name="calendar_event_title">Termin</string>
+    <string name="calendar_event_edit">Bearbeiten</string>
+    <string name="calendar_event_repeats">Wiederholung</string>
+    <string name="calendar_event_reminders">Erinnerungen</string>
+    <string name="calendar_event_who">Wer ist dabei</string>
+    <string name="calendar_event_notes">Notizen</string>
+    <string name="calendar_event_delete">Termin löschen</string>
+    <string name="calendar_event_delete_body">Er ist für euch beide weg.</string>
+    <string name="calendar_event_delete_confirm">Löschen</string>
+    <string name="calendar_event_keep">Behalten</string>
+    <string name="calendar_event_hide">Aus unserem Kalender ausblenden</string>
+    <string name="calendar_event_hide_body">Er verschwindet für euch beide.</string>
+    <string name="calendar_event_hidden">Aus unserem Kalender ausgeblendet</string>
+    <string name="calendar_answers">Antworten</string>
+    <string name="calendar_answer_question">Bist du dabei?</string>
+    <string name="calendar_answer_you">Du</string>
+    <string name="calendar_answer_waiting">Wartet noch</string>
+    <string name="calendar_answer_yes">Ja</string>
+    <string name="calendar_answer_maybe">Vielleicht</string>
+    <string name="calendar_answer_no">Nein</string>
+
+    <string name="calendar_pick_date">Datum wählen</string>
+    <string name="calendar_pick_time">Uhrzeit wählen</string>
+    <string name="calendar_set">Übernehmen</string>
+    <string name="calendar_cancel">Abbrechen</string>
+    <string name="calendar_birthday_picker_title">Dein Geburtstag</string>
+</resources>

@@ -122,7 +122,12 @@ class FeedRepository
                                     ratedDays = side.ratedDays,
                                     memoryInfo = side.memoryInfo,
                                     deliveredLetters = side.deliveredLetters,
-                                    awaitingEvents = CalendarRules.awaitingMyAnswer(side.eventStates, key.me, clock.now()),
+                                    awaitingEvents =
+                                        CalendarRules.awaitingMyAnswer(
+                                            side.eventStates,
+                                            key.me,
+                                            clock.now(),
+                                        ),
                                 ),
                         ),
                 )

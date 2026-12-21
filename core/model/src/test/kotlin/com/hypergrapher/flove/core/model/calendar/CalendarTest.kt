@@ -99,7 +99,18 @@ class MonthGridTest {
     @Test
     fun englishWeeksStartOnSunday() {
         val rows = monthGrid(YearMonth.of(2026, 12), weekStartFor(Locale.US))
-        assertEquals(listOf<LocalDate?>(null, null, LocalDate.of(2026, 12, 1), LocalDate.of(2026, 12, 2), LocalDate.of(2026, 12, 3), LocalDate.of(2026, 12, 4), LocalDate.of(2026, 12, 5)), rows[0])
+        assertEquals(
+            listOf<LocalDate?>(
+                null,
+                null,
+                LocalDate.of(2026, 12, 1),
+                LocalDate.of(2026, 12, 2),
+                LocalDate.of(2026, 12, 3),
+                LocalDate.of(2026, 12, 4),
+                LocalDate.of(2026, 12, 5),
+            ),
+            rows[0],
+        )
     }
 
     @Test
@@ -110,8 +121,15 @@ class MonthGridTest {
         // 1 December 2026 is a Tuesday, so the German first week starts with one blank (Monday 30 November).
         val rows = monthGrid(YearMonth.of(2026, 12), DayOfWeek.MONDAY)
         assertEquals(
-            listOf<LocalDate?>(null, LocalDate.of(2026, 12, 1), LocalDate.of(2026, 12, 2), LocalDate.of(2026, 12, 3),
-                LocalDate.of(2026, 12, 4), LocalDate.of(2026, 12, 5), LocalDate.of(2026, 12, 6)),
+            listOf<LocalDate?>(
+                null,
+                LocalDate.of(2026, 12, 1),
+                LocalDate.of(2026, 12, 2),
+                LocalDate.of(2026, 12, 3),
+                LocalDate.of(2026, 12, 4),
+                LocalDate.of(2026, 12, 5),
+                LocalDate.of(2026, 12, 6),
+            ),
             rows[0],
         )
     }
@@ -142,7 +160,10 @@ class EventTimesTest {
         // 18:00 UTC is 20:00 in Berlin in summer time, and 21:00 in Istanbul.
         val instant = Instant.parse("2027-06-10T18:00:00Z")
         assertEquals("20:00", EventTimes.clock(instant, berlin, twentyFourHour = true, locale = Locale.GERMANY))
-        assertEquals("21:00", EventTimes.clock(instant, ZoneId.of("Europe/Istanbul"), twentyFourHour = true, locale = Locale.GERMANY))
+        assertEquals(
+            "21:00",
+            EventTimes.clock(instant, ZoneId.of("Europe/Istanbul"), twentyFourHour = true, locale = Locale.GERMANY),
+        )
     }
 
     @Test
@@ -280,9 +301,21 @@ class CalendarRulesTest {
     fun askedToAnswerNeedsAnAttendingCreatorOtherThanMe() {
         val event =
             CalendarEvent(
-                id = "e", title = "t", notes = null, kind = EventKind.Plan, allDay = false, together = false,
-                recurrence = Recurrence.None, who = Attendees.Both, reminders = emptyList(), auto = false,
-                personId = null, createdBy = "ben", hidden = false, myResponse = null, partnerResponse = null,
+                id = "e",
+                title = "t",
+                notes = null,
+                kind = EventKind.Plan,
+                allDay = false,
+                together = false,
+                recurrence = Recurrence.None,
+                who = Attendees.Both,
+                reminders = emptyList(),
+                auto = false,
+                personId = null,
+                createdBy = "ben",
+                hidden = false,
+                myResponse = null,
+                partnerResponse = null,
             )
         assertTrue(event.asksMeToAnswer(me))
         assertFalse(event.copy(createdBy = me).asksMeToAnswer(me))

@@ -1,6 +1,5 @@
 package com.hypergrapher.flove.core.data
 
-import com.hypergrapher.flove.core.common.Clock
 import com.hypergrapher.flove.core.common.FloveError
 import com.hypergrapher.flove.core.common.Outcome
 import com.hypergrapher.flove.core.database.CalendarDao
@@ -50,7 +49,6 @@ class CalendarRepository
         private val dao: CalendarDao,
         private val profiles: ProfileRepository,
         private val session: SessionRepository,
-        private val clock: Clock,
         @ApplicationScope scope: CoroutineScope,
     ) {
         private val changeCount = MutableStateFlow(0L)
@@ -60,11 +58,16 @@ class CalendarRepository
 
         private val nextState = MutableStateFlow<NextTogether?>(null)
 
-        /** The next event flagged "We'll be together" (Home and the calendar's card). Null until fetched or when none. */
+        /**
+         * The next event flagged "We'll be together" (Home and the calendar's card). Null until fetched or when none.
+         */
         val nextTogether: StateFlow<NextTogether?> = nextState.asStateFlow()
 
         /** Every event the phone has, for the feed's Needs you rule (which is checked against the clock). */
-        fun observeAnswerStates(): Flow<List<EventAnswerState>> = dao.observeAll().map { rows -> rows.map { it.toModel() } }
+        fun observeAnswerStates(): Flow<List<EventAnswerState>> =
+            dao.observeAll().map { rows ->
+                rows.map { it.toModel() }
+            }
 
         init {
             scope.launch {
@@ -83,7 +86,10 @@ class CalendarRepository
         private var refreshServed = 0L
         private var lastResult: Outcome<Unit> = Outcome.Success(Unit)
 
-        /** Fetches the event list and the next "together" event. A partner's change is an event; the sync actions call this. */
+        /**
+         * Fetches the event list and the next "together" event. A partner's change is an event; the sync actions call
+         * this.
+         */
         suspend fun refresh(): Outcome<Unit> {
             val ticket = refreshRequests.incrementAndGet()
             return refreshLock.withLock {
@@ -98,26 +104,47 @@ class CalendarRepository
 
         private suspend fun refreshOnce(): Outcome<Unit> {
             val user = me() ?: return Outcome.Failure(FloveError.Unauthorized)
-            val states =
-                when (val result = runCatchingFlove { source.answerStates() }) {
-                    is Outcome.Failure -> return Outcome.Failure(result.error)
-                    is Outcome.Success -> result.value
+            return when (val fetched = fetchLists()) {
+                is Outcome.Failure -> fetched
+                is Outcome.Success -> store(user, fetched.value)
+            }
+        }
+
+        /** The two lists a refresh reads: the answer states and the next "together" event, or the first error. */
+        private suspend fun fetchLists(): Outcome<Fetched> =
+            when (val states = runCatchingFlove { source.answerStates() }) {
+                is Outcome.Failure -> {
+                    states
                 }
-            val next =
-                when (val result = runCatchingFlove { source.nextTogether() }) {
-                    is Outcome.Failure -> return Outcome.Failure(result.error)
-                    is Outcome.Success -> result.value
+
+                is Outcome.Success -> {
+                    when (val next = runCatchingFlove { source.nextTogether() }) {
+                        is Outcome.Failure -> next
+                        is Outcome.Success -> Outcome.Success(Fetched(states.value, next.value))
+                    }
                 }
+            }
+
+        /** Stores the answer states while I am still signed in as [user], then shows the next event. */
+        private suspend fun store(
+            user: String,
+            fetched: Fetched,
+        ): Outcome<Unit> {
             val written =
                 dao.replaceAllIf(
                     stillCurrent = { me() == user },
-                    rows = states.map { it.toEntity() },
+                    rows = fetched.states.map { it.toEntity() },
                 )
             if (!written) return Outcome.Failure(FloveError.Unauthorized)
-            nextState.value = next
+            nextState.value = fetched.next
             changeCount.value = changeCount.value + 1
             return Outcome.Success(Unit)
         }
+
+        private class Fetched(
+            val states: List<EventAnswerState>,
+            val next: NextTogether?,
+        )
 
         /** The events that happen between [from] and [to] (inclusive, the couple's days), with each side's answer. */
         suspend fun occurrences(

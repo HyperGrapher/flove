@@ -249,6 +249,10 @@ object FeedTargets {
                 OpenTarget.Memory(subject)
             }
 
+            event.type in FeedTypes.EVENT_EVENTS && subject != null -> {
+                OpenTarget.Event(subject)
+            }
+
             else -> {
                 OpenTarget.Home
             }
@@ -352,9 +356,7 @@ object NeedsYouRules {
             }
 
             FeedTypes.FEELING_ASKED -> {
-                // asked within the last 12 hours and not answered by sharing a feeling since
-                Duration.between(item.createdAt, context.now) < FEELING_ASK_WINDOW &&
-                    (context.myLastFeelingAt?.isBefore(item.createdAt) ?: true)
+                feelingNeedsYou(item, context)
             }
 
             FeedTypes.MEMORY_CREATED, FeedTypes.MEMORY_SIDE_ASKED -> {
@@ -377,6 +379,14 @@ object NeedsYouRules {
             }
         }
     }
+
+    /** A "how are you feeling?" question is Needs you for 12 hours, and until I share a feeling after it was asked. */
+    private fun feelingNeedsYou(
+        item: FeedEvent,
+        context: FeedContext,
+    ): Boolean =
+        Duration.between(item.createdAt, context.now) < FEELING_ASK_WINDOW &&
+            (context.myLastFeelingAt?.isBefore(item.createdAt) ?: true)
 
     /** How long a "how are you feeling?" question stays Needs you. */
     val FEELING_ASK_WINDOW: Duration = Duration.ofHours(12)
@@ -460,11 +470,24 @@ object FeedBuilder {
                     needsYou = NeedsYouRules.needsYou(event, ctx),
                     title =
                         event.subjectId?.let { ctx.titles[it] }
-                            ?: if (event.type in FeedTypes.EVENT_EVENTS) NeedsYouRules.payloadField(event, "title") else null,
+                            ?: if (event.type in
+                                FeedTypes.EVENT_EVENTS
+                            ) {
+                                NeedsYouRules.payloadField(event, "title")
+                            } else {
+                                null
+                            },
                     body = if (event.type == FeedTypes.APPRECIATION_SENT) NeedsYouRules.bodyOf(event) else null,
                     hearted = event.type == FeedTypes.APPRECIATION_SENT && event.subjectId in hearted,
                     mood = if (event.type == FeedTypes.MOOD_SET) NeedsYouRules.moodOf(event) else null,
-                    answer = if (event.type == FeedTypes.EVENT_RESPONSE) NeedsYouRules.payloadField(event, "status") else null,
+                    answer =
+                        if (event.type ==
+                            FeedTypes.EVENT_RESPONSE
+                        ) {
+                            NeedsYouRules.payloadField(event, "status")
+                        } else {
+                            null
+                        },
                 )
             }
     }

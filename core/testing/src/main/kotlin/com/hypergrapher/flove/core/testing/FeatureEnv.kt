@@ -95,7 +95,7 @@ class FeatureEnv(
             scope,
         )
     val calendarSource = FakeCalendarDataSource()
-    val calendar = CalendarRepository(calendarSource, db.calendarDao(), profiles, session, clock, scope)
+    val calendar = CalendarRepository(calendarSource, db.calendarDao(), profiles, session, scope)
     val uploadQueue = FakeMemoryUploadQueue()
     val uploads = MemoryUploads(context, uploadQueue, couples, memories)
     val feed =
