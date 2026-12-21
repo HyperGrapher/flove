@@ -120,6 +120,8 @@ fun FloveTextField(
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     keyboardActions: KeyboardActions = KeyboardActions.Default,
     contentType: ContentType? = null,
+    /** One line by default; a long value (a letter's title) wraps when this is false. */
+    singleLine: Boolean = true,
 ) {
     val c = FloveTheme.colors
     val interaction = remember { MutableInteractionSource() }
@@ -132,7 +134,7 @@ fun FloveTextField(
             value = value,
             onValueChange = onValueChange,
             enabled = enabled,
-            singleLine = true,
+            singleLine = singleLine,
             interactionSource = interaction,
             textStyle = FloveTheme.type.body.copy(color = c.text),
             cursorBrush = SolidColor(c.violet2),

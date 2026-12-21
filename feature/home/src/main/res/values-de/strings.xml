@@ -74,6 +74,8 @@
     <string name="notif_settings_type_memory_created">Wenn dein Gegenüber eine Erinnerung anlegt</string>
     <string name="notif_settings_type_memory_side_added">Wenn dein Gegenüber die eigene Seite einer Erinnerung schreibt</string>
     <string name="notif_settings_type_memory_side_asked">Wenn dein Gegenüber um deine Seite einer Erinnerung bittet</string>
+    <string name="notif_settings_type_letter_sealed">Wenn dein Gegenüber dir einen Brief versiegelt</string>
+    <string name="notif_settings_type_letter_delivered">Wenn ein Brief von deinem Gegenüber zum Öffnen bereit ist</string>
     <string name="home_feeling_shared">%1$s sieht, wie es dir geht</string>
   <plurals name="home_streak">
     <item quantity="one">%1$d-Tag-Serie</item>

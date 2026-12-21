@@ -27,6 +27,8 @@ data class FloveTypography(
     val heading: TextStyle = style(20, 26, FontWeight.Bold, -0.01),
     val section: TextStyle = style(17, 24, FontWeight.Bold, 0.0),
     val body: TextStyle = style(15, 23, FontWeight.Normal, 0.0),
+    /** A letter's text and other long reading (M12): larger than body, with air between lines. */
+    val reading: TextStyle = style(17, 28, FontWeight.Normal, 0.0),
     val label: TextStyle = style(15, 20, FontWeight.SemiBold, 0.0),
     val small: TextStyle = style(13, 19, FontWeight.Normal, 0.0),
     val caption: TextStyle = style(12, 17, FontWeight.Normal, 0.0),

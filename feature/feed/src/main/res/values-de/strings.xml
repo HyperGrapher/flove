@@ -82,6 +82,12 @@
   <string name="feed_memory_photo_added_mine">Du hast Fotos zu „%1$s“ hinzugefügt</string>
   <string name="feed_memory_side_asked">%1$s möchte deine Seite von „%2$s“ lesen</string>
   <string name="feed_memory_side_asked_mine">Du hast um die Seite zu „%1$s“ gebeten</string>
+  <string name="feed_letter_sealed">%1$s hat einen Brief für dich versiegelt</string>
+  <string name="feed_letter_sealed_mine">Du hast einen Brief versiegelt</string>
+  <string name="feed_letter_delivered">Ein Brief von %1$s ist bereit zum Öffnen</string>
+  <string name="feed_letter_delivered_mine">Dein Brief ist bereit zum Öffnen</string>
+  <string name="feed_letter_opened">%1$s hat deinen Brief geöffnet</string>
+  <string name="feed_letter_opened_mine">Du hast einen Brief geöffnet</string>
   <string name="feed_locked_answers">Die Antworten von %1$s bleiben verborgen, bis du antwortest</string>
   <string name="feed_meta">%1$s · %2$s</string>
   <string name="feed_time_now">jetzt</string>
