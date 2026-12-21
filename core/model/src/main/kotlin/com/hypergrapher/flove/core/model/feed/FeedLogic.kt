@@ -179,12 +179,34 @@ sealed interface FeedRow {
  * completed questions open the list; the other types have no screen of their own yet, so they open Home.
  */
 object FeedTargets {
+    /** Where a letter's row or push goes; null for the other event types. */
+    private fun letterTarget(event: FeedEvent): OpenTarget? {
+        val subject = event.subjectId
+        return when {
+            event.type == FeedTypes.LETTER_SEALED || event.type == FeedTypes.LETTER_OPENED -> {
+                OpenTarget.Letters
+            }
+
+            event.type == FeedTypes.LETTER_DELIVERED && subject != null -> {
+                OpenTarget.Letter(subject)
+            }
+
+            event.type == FeedTypes.THREAD_MESSAGE && event.subjectType == "letter" && subject != null -> {
+                OpenTarget.Letter(subject)
+            }
+
+            else -> {
+                null
+            }
+        }
+    }
+
     fun of(event: FeedEvent): OpenTarget {
         val subject = event.subjectId
         val aboutQuestion =
             event.type == FeedTypes.QUESTION_ANSWERED ||
                 (event.type == FeedTypes.THREAD_MESSAGE && event.subjectType == "question")
-        return when {
+        return letterTarget(event) ?: when {
             aboutQuestion && subject != null -> {
                 OpenTarget.Question(subject)
             }
@@ -207,18 +229,6 @@ object FeedTargets {
 
             event.type in FeedTypes.MEMORY_EVENTS && subject != null -> {
                 OpenTarget.Memory(subject)
-            }
-
-            event.type == FeedTypes.LETTER_SEALED || event.type == FeedTypes.LETTER_OPENED -> {
-                OpenTarget.Letters
-            }
-
-            event.type == FeedTypes.LETTER_DELIVERED && subject != null -> {
-                OpenTarget.Letter(subject)
-            }
-
-            event.type == FeedTypes.THREAD_MESSAGE && event.subjectType == "letter" && subject != null -> {
-                OpenTarget.Letter(subject)
             }
 
             else -> {

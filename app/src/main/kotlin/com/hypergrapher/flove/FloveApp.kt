@@ -18,6 +18,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
+import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
@@ -209,25 +210,30 @@ internal fun MainTabs(
                         onOpenPhoto = { memoryId, index -> navigator.push(MemoryPhotosKey(memoryId, index)) },
                         onOpenPremium = { navigator.push(PremiumKey()) },
                     )
-                    usEntry(
-                        onOpenLetters = { navigator.push(LettersKey) },
-                        onOpenJar = { navigator.push(JarKey) },
-                        onOpenPremium = { navigator.push(PremiumKey()) },
-                        onOpenSettings = { navigator.push(NotificationSettingsKey) },
-                    )
-                    jarEntry(
-                        onBack = { navigator.back() },
-                        onOpenPremium = { navigator.push(PremiumKey()) },
-                    )
-                    letterEntries(
-                        onBack = { navigator.back() },
-                        onOpenLetter = { navigator.push(LetterKey(it)) },
-                        onOpenWriter = { occasion, letterId -> navigator.push(LetterWriterKey(occasion, letterId)) },
-                        onOpenPremium = { navigator.push(PremiumKey()) },
-                    )
+                    usTabScreens(navigator)
                 },
         )
     }
+}
+
+/** The Us tab and the screens pushed from it: the jar, the letters, the letter view and the Writer. */
+private fun EntryProviderScope<NavKey>.usTabScreens(navigator: TabNavigator) {
+    usEntry(
+        onOpenLetters = { navigator.push(LettersKey) },
+        onOpenJar = { navigator.push(JarKey) },
+        onOpenPremium = { navigator.push(PremiumKey()) },
+        onOpenSettings = { navigator.push(NotificationSettingsKey) },
+    )
+    jarEntry(
+        onBack = { navigator.back() },
+        onOpenPremium = { navigator.push(PremiumKey()) },
+    )
+    letterEntries(
+        onBack = { navigator.back() },
+        onOpenLetter = { navigator.push(LetterKey(it)) },
+        onOpenWriter = { occasion, letterId -> navigator.push(LetterWriterKey(occasion, letterId)) },
+        onOpenPremium = { navigator.push(PremiumKey()) },
+    )
 }
 
 /** Pushes the screen a target names on the selected tab; Home just selects the Home tab. */

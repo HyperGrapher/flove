@@ -118,7 +118,11 @@ val MIGRATION_8_9 =
     object : androidx.room.migration.Migration(8, 9) {
         override fun migrate(connection: androidx.sqlite.SQLiteConnection) {
             connection.execSQL(
-                "CREATE TABLE IF NOT EXISTS `letters` (`id` TEXT NOT NULL, `fromUser` TEXT NOT NULL, `toUser` TEXT NOT NULL, `title` TEXT NOT NULL, `occasion` TEXT NOT NULL, `triggerKind` TEXT NOT NULL, `openAt` INTEGER, `triggerMoods` TEXT NOT NULL, `status` TEXT NOT NULL, `sealedAt` INTEGER, `deliveredAt` INTEGER, `openedAt` INTEGER, `createdAt` INTEGER NOT NULL, PRIMARY KEY(`id`))",
+                "CREATE TABLE IF NOT EXISTS `letters` (`id` TEXT NOT NULL, `fromUser` TEXT NOT NULL, " +
+                    "`toUser` TEXT NOT NULL, `title` TEXT NOT NULL, `occasion` TEXT NOT NULL, " +
+                    "`triggerKind` TEXT NOT NULL, `openAt` INTEGER, `triggerMoods` TEXT NOT NULL, " +
+                    "`status` TEXT NOT NULL, `sealedAt` INTEGER, `deliveredAt` INTEGER, `openedAt` INTEGER, " +
+                    "`createdAt` INTEGER NOT NULL, PRIMARY KEY(`id`))",
             )
         }
     }

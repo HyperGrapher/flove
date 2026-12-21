@@ -1133,5 +1133,9 @@ class FakeLettersDataSource(
 
 /** A photo encoder that turns every file into a tiny WebP-shaped byte array (tests never decode images). */
 class FakePhotoEncoder : PhotoEncoder {
-    override fun encode(file: File): EncodedPhoto? = EncodedPhoto(bytes = byteArrayOf(1, 2, 3), width = 64, height = 48)
+    override fun encode(file: File): EncodedPhoto? =
+        EncodedPhoto(bytes = byteArrayOf(1, 2, 3), width = FAKE_PHOTO_WIDTH, height = FAKE_PHOTO_HEIGHT)
 }
+
+private const val FAKE_PHOTO_WIDTH = 64
+private const val FAKE_PHOTO_HEIGHT = 48

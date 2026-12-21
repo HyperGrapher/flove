@@ -151,16 +151,28 @@ class LettersRepository
                     .observe()
                     .first()
                     ?.couple
-                    ?.id
-                    ?: return Outcome.Failure(FloveError.NotPaired)
-            var photoPath = draft.keptPhotoPath
-            draft.newPhoto?.let { bytes ->
-                val path = "$coupleId/letters/${UUID.randomUUID()}.$WEBP"
-                when (val uploaded = runCatchingFlove { storage.uploadLetterPhoto(path, bytes) }) {
-                    is Outcome.Failure -> return Outcome.Failure(uploaded.error)
-                    is Outcome.Success -> photoPath = path
+                    ?.id ?: return Outcome.Failure(FloveError.NotPaired)
+            val id =
+                when (val saved = saveDraft(coupleId, draft)) {
+                    is Outcome.Failure -> return saved
+                    is Outcome.Success -> saved.value
                 }
+            val sealed = runCatchingFlove { source.seal(id) }
+            refresh()
+            return when (sealed) {
+                is Outcome.Failure -> Outcome.Failure(sealed.error)
+                is Outcome.Success -> Outcome.Success(id)
             }
+        }
+
+        /** Uploads the new photo (if any), then creates or updates the draft. Returns the letter id. */
+        private suspend fun saveDraft(
+            coupleId: String,
+            draft: LetterDraft,
+        ): Outcome<String> {
+            val uploaded = draft.newPhoto?.let { bytes -> uploadPhoto(coupleId, bytes) }
+            if (uploaded is Outcome.Failure) return Outcome.Failure(uploaded.error)
+            val photoPath = (uploaded as? Outcome.Success)?.value ?: draft.keptPhotoPath
             val id =
                 draft.letterId ?: when (
                     val created =
@@ -171,18 +183,26 @@ class LettersRepository
                     is Outcome.Failure -> return Outcome.Failure(created.error)
                     is Outcome.Success -> created.value
                 }
-            if (draft.letterId != null || photoPath != null) {
-                val updated =
-                    runCatchingFlove {
-                        source.updateDraft(id, draft.title, draft.body, draft.openAt, photoPath)
-                    }
-                if (updated is Outcome.Failure) return Outcome.Failure(updated.error)
-            }
-            val sealed = runCatchingFlove { source.seal(id) }
-            refresh()
-            return when (sealed) {
-                is Outcome.Failure -> Outcome.Failure(sealed.error)
+            val updated =
+                if (draft.letterId != null || photoPath != null) {
+                    runCatchingFlove { source.updateDraft(id, draft.title, draft.body, draft.openAt, photoPath) }
+                } else {
+                    Outcome.Success(Unit)
+                }
+            return when (updated) {
+                is Outcome.Failure -> Outcome.Failure(updated.error)
                 is Outcome.Success -> Outcome.Success(id)
+            }
+        }
+
+        private suspend fun uploadPhoto(
+            coupleId: String,
+            bytes: ByteArray,
+        ): Outcome<String> {
+            val path = "$coupleId/letters/${UUID.randomUUID()}.$WEBP"
+            return when (val uploaded = runCatchingFlove { storage.uploadLetterPhoto(path, bytes) }) {
+                is Outcome.Failure -> Outcome.Failure(uploaded.error)
+                is Outcome.Success -> Outcome.Success(path)
             }
         }
 

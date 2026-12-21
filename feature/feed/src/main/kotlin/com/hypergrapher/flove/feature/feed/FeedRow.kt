@@ -369,7 +369,7 @@ private fun singleText(
             }
         }
 
-        FeedTypes.LETTER_SEALED, FeedTypes.LETTER_DELIVERED, FeedTypes.LETTER_OPENED -> {
+        in FeedTypes.LETTER_EVENTS -> {
             letterText(context, type, mine, name)
         }
 
