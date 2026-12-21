@@ -201,17 +201,22 @@ memory_sides        memory_id, user_id, body (1..2000), updated_at   -- pk (memo
 ### 4.8 Letters (M12)
 
 ```
-letters             id, couple_id, from_user, to_user, title (1..80), occasion text,
-                    trigger ('date','mood','anytime'), open_at timestamptz null, trigger_mood text null,
-                    status ('draft','sealed','delivered','opened'), photo_path null,
-                    sealed_at, delivered_at, opened_at, created_at
-letter_bodies       letter_id pk, body (1..5000)
+letters             id, couple_id, from_user, to_user, title (1..80), occasion text
+                    ('date','feel_sad','miss_me','cant_sleep','anniversary','anytime'),
+                    trigger_kind ('date','mood','anytime'), open_at timestamptz null, trigger_moods text[],
+                    status ('draft','sealed','delivered','opened'), sealed_at, delivered_at, opened_at,
+                    created_at, updated_at
+letter_bodies       letter_id pk, body (1..5000), photo_path text null   -- the sealed content
 ```
 
-- The **body lives in its own table**. Policy: the sender can always read it; the receiver only when the letter's status is `delivered` or `opened`. The receiver can see sealed letters' titles, occasion and countdown, never the body.
-- `seal_letter(id)`: free tier allows 3 letters in `sealed` state at once and no photo; premium unlimited and photo. Emits `letter_sealed`.
-- Delivery: `pg_cron` every 5 minutes delivers `date` letters whose `open_at` passed; `set_mood` delivers `mood` letters whose `trigger_mood` matches the receiver's new mood; `anytime` letters are `delivered` immediately at sealing (the receiver chooses when to open). Delivery emits `letter_delivered` (push to receiver, and a quiet confirmation to the sender).
-- `open_letter(id)` → `opened`, emits `letter_opened`.
+- Migration `20261231110000_letters.sql` (D-154 to D-160). Names differ from the first draft of this table: `trigger_kind` (not `trigger`) and `trigger_moods` (a list, because `feel_sad` waits for `sad` or `bad_day`). The photo path is on `letter_bodies`, not `letters`, so the receiver cannot learn that a sealed letter has a photo.
+- The **body and the photo live in `letter_bodies`**. Policy: the sender can always read them; the receiver only when the letter's status is `delivered` or `opened`. Drafts are visible to the sender only. The receiver sees sealed letters' titles, occasion and countdown, never the body.
+- The photo object `{couple}/letters/{uuid}.webp` is readable from storage by the sender, and by the receiver once delivered. The storage select policy for `couple-media` carves out that folder; other folders keep the couple rule.
+- `create_letter_draft(occasion, title, body, open_at)` and `update_letter_draft(id, title, body, open_at, photo_path)` write a draft. Date letters (`date`, `anniversary`) need a future `open_at`. `seal_letter(id)`: free tier allows 3 letters in `sealed` state per sender and no photo; premium unlimited and photo. `anytime` letters are delivered at sealing and do not count as waiting. Emits `letter_sealed` (not for `anytime`) or `letter_delivered`.
+- Delivery: `deliver-letters` (`pg_cron` every 5 minutes) delivers due `date` letters; a trigger on `moods` delivers the **oldest** sealed `mood` letter whose `trigger_moods` contain the receiver's new mood (one per share). `open_letter` delivers a due date letter itself, silently, when the job has not run yet. Delivery emits `letter_delivered` with the sender as actor, so the receiver is pushed and the sender sees it only with "Include mine".
+- `open_letter(id)` → `opened` (once; later calls change nothing), emits `letter_opened` (feed only). Only the receiver; `CONFLICT` before delivery.
+- `letter_list()` returns the couple's letters without drafts that the caller did not write, newest first, at most 500, without bodies.
+- Threads: `thread_messages` with `subject_type = 'letter'` are readable and writable by both partners once the letter is delivered or opened (`can_read_thread`).
 
 ### 4.9 Calendar (M13)
 
