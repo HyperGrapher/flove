@@ -59,6 +59,7 @@ import com.hypergrapher.flove.core.designsystem.SkeletonBox
 import com.hypergrapher.flove.core.model.memories.Memory
 import com.hypergrapher.flove.core.model.memories.MemoryGrouping
 import com.hypergrapher.flove.core.model.memories.MemoryMonth
+import com.hypergrapher.flove.core.model.memories.smallPhotoPath
 import com.hypergrapher.flove.core.model.nav.MemoriesKey
 import java.util.Locale
 
@@ -119,7 +120,12 @@ fun MemoriesContent(
                 modifier = Modifier.fillMaxSize(),
                 contentPadding =
                     androidx.compose.foundation.layout.PaddingValues(
-                        bottom = FloveTabBarDefaults.contentBottomPadding,
+                        bottom =
+                            if (memories != null) {
+                                FloveTabBarDefaults.contentBottomPaddingWithAction
+                            } else {
+                                FloveTabBarDefaults.contentBottomPadding
+                            },
                     ),
             ) {
                 item(key = "view") {
@@ -134,7 +140,7 @@ fun MemoriesContent(
                     item(key = "on-this-day") {
                         OnThisDayCard(
                             memory = onThisDay,
-                            photoUrl = onThisDay.coverPath?.let { state.urls[it] },
+                            photoUrl = onThisDay.coverPath?.let { state.urls[smallPhotoPath(it)] },
                             onClick = { onOpenMemory(onThisDay.id) },
                             modifier = Modifier.padding(horizontal = spacing.screen, vertical = spacing.s2),
                         )
@@ -172,7 +178,7 @@ private fun LazyListScope.memoryList(
             item(key = "empty") {
                 EmptyState(
                     title = stringResource(R.string.memories_empty_title),
-                    body = stringResource(R.string.memories_empty_body),
+                    body = stringResource(R.string.memories_empty_body, state.photoLimit),
                     modifier =
                         Modifier.padding(
                             horizontal = FloveTheme.spacing.screen,
@@ -211,7 +217,7 @@ private fun BoxScope.AddMemoryButton(onClick: () -> Unit) {
                 .align(Alignment.BottomEnd)
                 .padding(
                     end = FloveTheme.spacing.screen,
-                    bottom = FloveTabBarDefaults.Height + FloveTabBarDefaults.BottomOffset + FloveTheme.spacing.s4,
+                    bottom = FloveTabBarDefaults.floatingActionBottomPadding,
                 ),
         pulse = false,
         icon = FloveIcons.Plus,

@@ -10,7 +10,7 @@
     <string name="memories_view_grid">Raster</string>
     <string name="memories_add">Erinnerung hinzufügen</string>
     <string name="memories_empty_title">Deine erste Erinnerung</string>
-    <string name="memories_empty_body">Halte einen Tag fest, der dir wichtig ist: bis zu zehn Fotos und deine Seite dazu.</string>
+    <string name="memories_empty_body">Halte einen Tag fest, der dir wichtig ist: bis zu %1$d Fotos und deine Seite dazu.</string>
     <plurals name="memories_on_this_day">
         <item quantity="one">An diesem Tag · vor %1$d Jahr</item>
         <item quantity="other">An diesem Tag · vor %1$d Jahren</item>
@@ -34,13 +34,20 @@
     <string name="memory_side_edit">Deine Seite bearbeiten</string>
     <string name="memory_side_mine_empty">Woran erinnerst du dich am liebsten? %1$s kann es lesen, sobald du speicherst.</string>
     <string name="memory_side_partner_empty">%1$s hat noch nicht geschrieben.</string>
-    <string name="memory_side_ask">%1$s erinnern</string>
+    <string name="memory_side_ask">%1$s fragen</string>
     <string name="memory_side_hint">Woran erinnerst du dich am liebsten?</string>
     <string name="memory_side_save">Deine Seite speichern</string>
     <string name="memory_side_save_failed">Deine Seite konnte nicht gespeichert werden. Versuch es noch einmal.</string>
-    <string name="memory_nudge_sent">Erinnerung an %1$s gesendet.</string>
-    <string name="memory_nudge_limit">Für heute hast du %1$s schon genug erinnert.</string>
-    <string name="memory_nudge_failed">Die Erinnerung konnte nicht gesendet werden. Versuch es noch einmal.</string>
+    <string name="memory_ask_sent">%1$s um die eigene Seite gebeten.</string>
+    <string name="memory_ask_limit">Du hast %1$s eben erst gefragt. Versuch es später noch einmal.</string>
+    <string name="memory_ask_conflict">%1$s hat die eigene Seite schon geschrieben.</string>
+    <string name="memory_ask_failed">Die Anfrage konnte nicht gesendet werden. Versuch es noch einmal.</string>
+    <string name="memory_upload_stalled">Einige Fotos konnten nicht hochgeladen werden</string>
+    <string name="memory_upload_retry">Noch einmal versuchen</string>
+    <plurals name="memory_photos_over_limit">
+        <item quantity="one">%1$d Foto passte nicht mehr in das Limit</item>
+        <item quantity="other">%1$d Fotos passten nicht mehr in das Limit</item>
+    </plurals>
     <string name="memory_repeat_footer">Wir zeigen das nächstes Jahr am %1$s wieder.</string>
     <string name="memory_uploading">%1$d von %2$d Fotos werden hochgeladen</string>
     <string name="memory_no_photos">Noch keine Fotos</string>
@@ -70,5 +77,10 @@
     <string name="memory_photo_remove">Foto entfernen</string>
     <string name="memory_save">Erinnerung speichern</string>
     <string name="memory_save_failed">Die Erinnerung konnte nicht gespeichert werden. Prüfe deine Verbindung und versuch es noch einmal.</string>
+    <string name="memory_date_invalid">Dieser Tag liegt noch in der Zukunft. Wähle einen anderen Tag.</string>
+    <plurals name="memory_picked_over_limit">
+        <item quantity="one">1 Foto passte nicht mehr hinein (Limit %2$d)</item>
+        <item quantity="other">%1$d Fotos passten nicht mehr hinein (Limit %2$d)</item>
+    </plurals>
     <string name="memory_remove_failed">Das Foto konnte nicht entfernt werden. Versuch es noch einmal.</string>
 </resources>

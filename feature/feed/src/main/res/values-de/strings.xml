@@ -80,6 +80,8 @@
   <string name="feed_memory_side_added_mine">Du hast deine Seite zu „%1$s“ geschrieben</string>
   <string name="feed_memory_photo_added">%1$s hat Fotos zu „%2$s“ hinzugefügt</string>
   <string name="feed_memory_photo_added_mine">Du hast Fotos zu „%1$s“ hinzugefügt</string>
+  <string name="feed_memory_side_asked">%1$s möchte deine Seite von „%2$s“ lesen</string>
+  <string name="feed_memory_side_asked_mine">Du hast um die Seite zu „%1$s“ gebeten</string>
   <string name="feed_locked_answers">Die Antworten von %1$s bleiben verborgen, bis du antwortest</string>
   <string name="feed_meta">%1$s · %2$s</string>
   <string name="feed_time_now">jetzt</string>

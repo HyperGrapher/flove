@@ -7,6 +7,7 @@ import android.content.Context
 import android.content.pm.ServiceInfo
 import android.net.Uri
 import android.os.Build
+import android.util.Log
 import androidx.work.BackoffPolicy
 import androidx.work.Constraints
 import androidx.work.CoroutineWorker
@@ -28,13 +29,17 @@ import dagger.Module
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.supervisorScope
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.util.concurrent.TimeUnit
@@ -42,7 +47,9 @@ import javax.inject.Inject
 import javax.inject.Provider
 import javax.inject.Singleton
 
+private const val TAG = "MemoryUploads"
 private const val ROOT_DIR = "memory-uploads"
+private const val NOTICE_DIR = "memory-notices"
 private const val WORK_PREFIX = "memory-photos:"
 private const val WORK_TAG = "memory-photos"
 private const val CLEANUP_WORK = "memory-photo-cleanup"
@@ -63,6 +70,15 @@ internal fun memoryUploadDir(
     memoryId: String,
 ): File = File(File(context.filesDir, ROOT_DIR), memoryId)
 
+private fun noticeFile(
+    context: Context,
+    memoryId: String,
+): File = File(File(context.filesDir, NOTICE_DIR), memoryId)
+
+/** True when the folder still holds a photo that was not uploaded. */
+private fun File.hasStagedPhotos(): Boolean =
+    listFiles { file -> file.extension == STAGED_EXTENSION }?.isNotEmpty() == true
+
 /** How far a memory's upload has got: photos done of the total, while it is queued or running. */
 data class MemoryUploadProgress(
     val done: Int,
@@ -74,19 +90,41 @@ interface MemoryFileCleanup {
     fun schedule(paths: List<String>)
 }
 
+/** The background queue of the uploads, one work per memory. WorkManager in the app, a fake in tests. */
+interface MemoryUploadQueue {
+    /**
+     * Queues the upload of [memoryId]'s staged photos. [behindRunning] puts a new batch behind work that is running;
+     * otherwise a pending work is kept and a finished one is replaced (a retry).
+     */
+    fun enqueue(
+        memoryId: String,
+        coupleId: String,
+        behindRunning: Boolean,
+    )
+
+    /** The upload of a memory while it is queued or running; null when nothing is pending. */
+    fun progress(memoryId: String): Flow<MemoryUploadProgress?>
+
+    fun cancelAll()
+}
+
 /**
  * Photos of a memory go through this phone first: the picked files are copied into app storage at Save (the picker's
  * permission ends with its screen), then one expedited background work per memory uploads them (docs/plan/M11).
  * Leaving the app or losing the network does not lose a photo: the work retries with backoff and resumes its journal.
+ * A work that ends for good leaves its files; they are queued again at app start ([recover]) or by "Try again".
  */
 @Singleton
 class MemoryUploads
     @Inject
     constructor(
         @ApplicationContext private val context: Context,
-        private val workManager: Provider<WorkManager>,
+        private val queue: MemoryUploadQueue,
         private val couples: CoupleRepository,
+        private val memories: MemoriesRepository,
     ) : SignOutHook {
+        private val noticeVersion = MutableStateFlow(0)
+
         /**
          * Copies the picked photos of [memoryId] into app storage and queues their upload. Returns how many were
          * copied; a picked file that cannot be read is skipped.
@@ -96,12 +134,7 @@ class MemoryUploads
             uris: List<Uri>,
         ): Int =
             withContext(Dispatchers.IO) {
-                val coupleId =
-                    couples
-                        .observe()
-                        .first()
-                        ?.couple
-                        ?.id ?: return@withContext 0
+                val coupleId = coupleId() ?: return@withContext 0
                 val dir = memoryUploadDir(context, memoryId).apply { mkdirs() }
                 val batch = System.currentTimeMillis()
                 var staged = 0
@@ -115,13 +148,113 @@ class MemoryUploads
                         }
                     if (copied.isSuccess) staged++ else file.delete()
                 }
-                if (staged > 0) enqueue(memoryId, coupleId)
+                // A new batch waits behind the running one, which then finds its own files gone.
+                if (staged > 0) queue.enqueue(memoryId, coupleId, behindRunning = true)
                 staged
             }
 
-        private fun enqueue(
+        private suspend fun coupleId(): String? =
+            couples
+                .observe()
+                .first()
+                ?.couple
+                ?.id
+
+        /** Photos of [memoryId] that are on this phone and not on the server yet; the editor counts them (L3). */
+        fun stagedCount(memoryId: String): Int =
+            memoryUploadDir(context, memoryId)
+                .listFiles { file -> file.extension == STAGED_EXTENSION }
+                ?.size ?: 0
+
+        /** The upload of a memory's photos while it is queued or running; null when nothing is pending. */
+        fun progress(memoryId: String): Flow<MemoryUploadProgress?> = queue.progress(memoryId)
+
+        /**
+         * True when photos of the memory wait on this phone and no work will upload them (it ended for good, or the app
+         * was killed before it ran): the detail offers "Try again" (review M11 M1).
+         */
+        fun stalled(memoryId: String): Flow<Boolean> =
+            queue
+                .progress(memoryId)
+                .map { it == null && memoryUploadDir(context, memoryId).hasStagedPhotos() }
+                .distinctUntilChanged()
+
+        /** Queues the upload of a memory's staged photos again. */
+        suspend fun retry(memoryId: String) {
+            val coupleId = coupleId() ?: return
+            queue.enqueue(memoryId, coupleId, behindRunning = false)
+        }
+
+        /**
+         * At app start: every folder with staged photos whose memory is in my list is queued again; the folder of a
+         * memory that is gone (after the list was fetched anew) is deleted.
+         */
+        suspend fun recover() {
+            val folders =
+                withContext(Dispatchers.IO) {
+                    File(context.filesDir, ROOT_DIR)
+                        .listFiles { file -> file.isDirectory }
+                        ?.filter { dir -> dir.hasStagedPhotos().also { if (!it) dir.deleteRecursively() } }
+                        .orEmpty()
+                }
+            if (folders.isEmpty()) return
+            val coupleId = coupleId() ?: return
+            var known = memories.memories.first().mapTo(mutableSetOf()) { it.id }
+            var listIsCurrent = false
+            // The cached list may be older than the memory (or empty on a new install): look at the server's once.
+            if (folders.any { it.name !in known } && memories.refresh() is Outcome.Success) {
+                known = memories.memories.first().mapTo(mutableSetOf()) { it.id }
+                listIsCurrent = true
+            }
+            folders.forEach { folder ->
+                when {
+                    folder.name in known -> {
+                        queue.enqueue(folder.name, coupleId, behindRunning = false)
+                    }
+
+                    listIsCurrent -> {
+                        withContext(Dispatchers.IO) { folder.deleteRecursively() }
+                    }
+                }
+            }
+        }
+
+        /** How many photos of the memory the server refused because of the limit, until the person has seen it. */
+        fun limitNotice(memoryId: String): Flow<Int> =
+            combine(queue.progress(memoryId), noticeVersion) { _, _ ->
+                noticeFile(context, memoryId)
+                    .takeIf { it.exists() }
+                    ?.readText()
+                    ?.trim()
+                    ?.toIntOrNull() ?: 0
+            }.distinctUntilChanged()
+
+        fun dismissLimitNotice(memoryId: String) {
+            noticeFile(context, memoryId).delete()
+            noticeVersion.value++
+        }
+
+        /** A photo belongs to whoever picked it: sign-out cancels the uploads and removes the staged files. */
+        override suspend fun onUserGone() {
+            queue.cancelAll()
+            withContext(Dispatchers.IO) {
+                File(context.filesDir, ROOT_DIR).deleteRecursively()
+                File(context.filesDir, NOTICE_DIR).deleteRecursively()
+            }
+        }
+    }
+
+/** The WorkManager side of [MemoryUploadQueue]. */
+@Singleton
+class WorkManagerMemoryUploadQueue
+    @Inject
+    constructor(
+        private val workManager: Provider<WorkManager>,
+    ) : MemoryUploadQueue {
+        override fun enqueue(
             memoryId: String,
             coupleId: String,
+            behindRunning: Boolean,
         ) {
             val request =
                 OneTimeWorkRequestBuilder<MemoryPhotoUploadWorker>()
@@ -131,12 +264,11 @@ class MemoryUploads
                     .setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)
                     .addTag(WORK_TAG)
                     .build()
-            // A second batch for the same memory waits behind the first one, which then finds its own files gone.
-            workManager.get().enqueueUniqueWork("$WORK_PREFIX$memoryId", ExistingWorkPolicy.APPEND_OR_REPLACE, request)
+            val policy = if (behindRunning) ExistingWorkPolicy.APPEND_OR_REPLACE else ExistingWorkPolicy.KEEP
+            workManager.get().enqueueUniqueWork("$WORK_PREFIX$memoryId", policy, request)
         }
 
-        /** The upload of a memory's photos while it is queued or running; null when nothing is pending. */
-        fun progress(memoryId: String): Flow<MemoryUploadProgress?> =
+        override fun progress(memoryId: String): Flow<MemoryUploadProgress?> =
             workManager
                 .get()
                 .getWorkInfosFlow(WorkQuery.Builder.fromUniqueWorkNames(listOf("$WORK_PREFIX$memoryId")).build())
@@ -149,10 +281,8 @@ class MemoryUploads
                     }
                 }
 
-        /** A photo belongs to whoever picked it: sign-out cancels the uploads and removes the staged files. */
-        override suspend fun onUserGone() {
+        override fun cancelAll() {
             workManager.get().cancelAllWorkByTag(WORK_TAG)
-            withContext(Dispatchers.IO) { File(context.filesDir, ROOT_DIR).deleteRecursively() }
         }
     }
 
@@ -170,8 +300,85 @@ class WorkManagerMemoryFileCleanup
                     .setInputData(workDataOf(KEY_PATHS to paths.joinToString("\n")))
                     .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
                     .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, BACKOFF_SECONDS, TimeUnit.SECONDS)
+                    // Tagged so that sign-out cancels it: the next account must not inherit these deletes (M8).
+                    .addTag(WORK_TAG)
                     .build()
             workManager.get().enqueueUniqueWork(CLEANUP_WORK, ExistingWorkPolicy.APPEND, request)
+        }
+    }
+
+/** How one run of the upload work ended: done, to be tried again later, or given up. */
+internal enum class UploadResult { Success, Retry, Failure }
+
+internal data class UploadVerdict(
+    val result: UploadResult,
+    /** Photos the server refused because of the limit (shown to the person as a note). */
+    val overLimit: Int = 0,
+)
+
+/**
+ * The logic of [MemoryPhotoUploadWorker] without WorkManager. Expedited work shows its notification at once on Android
+ * 11 and older; from 12 on it runs quietly and is promoted to a foreground notification only when the upload takes
+ * longer than [foregroundAfterMs]. That promotion is a nicety: when it throws (the app is in the background on Android
+ * 12+, the service type is missing) the upload goes on without a notification, it never ends the upload (review M11 H1).
+ * An unexpected exception from the upload is a retry until the attempts run out, not a final failure.
+ */
+@Suppress("TooGenericExceptionCaught")
+internal suspend fun runUploadWork(
+    attempt: Int,
+    foregroundAfterMs: Long = FOREGROUND_AFTER_MS,
+    promote: suspend (done: Int, total: Int) -> Unit,
+    upload: suspend (report: suspend (done: Int, total: Int) -> Unit) -> Outcome<Int>,
+): UploadVerdict =
+    supervisorScope {
+        var done = 0
+        var total = 0
+        val promotion =
+            launch {
+                delay(foregroundAfterMs)
+                try {
+                    promote(done, total)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    Log.w(TAG, "No foreground notification for the upload: ${e.javaClass.simpleName}")
+                }
+            }
+        val outcome =
+            try {
+                upload { d, t ->
+                    done = d
+                    total = t
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w(TAG, "The upload threw: ${e.javaClass.simpleName}")
+                null
+            } finally {
+                promotion.cancel()
+            }
+        val canRetry = attempt < MAX_ATTEMPTS
+        when (outcome) {
+            is Outcome.Success -> {
+                UploadVerdict(UploadResult.Success, outcome.value)
+            }
+
+            is Outcome.Failure -> {
+                UploadVerdict(
+                    if (outcome.error.isWorthRetrying() &&
+                        canRetry
+                    ) {
+                        UploadResult.Retry
+                    } else {
+                        UploadResult.Failure
+                    },
+                )
+            }
+
+            null -> {
+                UploadVerdict(if (canRetry) UploadResult.Retry else UploadResult.Failure)
+            }
         }
     }
 
@@ -186,38 +393,28 @@ class MemoryPhotoUploadWorker(
     override suspend fun doWork(): Result {
         val memoryId = inputData.getString(KEY_MEMORY) ?: return Result.failure()
         val coupleId = inputData.getString(KEY_COUPLE) ?: return Result.failure()
-        return coroutineScope {
-            var done = 0
-            var total = 0
-            // Expedited work shows its notification at once on Android 11 and older; from 12 on it runs quietly
-            // and is promoted to a foreground notification only when the upload takes longer than five seconds.
-            val promote =
-                launch {
-                    delay(FOREGROUND_AFTER_MS)
-                    setForeground(foreground(done, total))
+        val verdict =
+            runUploadWork(
+                attempt = runAttemptCount,
+                promote = { done, total -> setForeground(foreground(done, total)) },
+            ) { report ->
+                uploader.run(memoryUploadDir(applicationContext, memoryId), memoryId, coupleId) { done, total ->
+                    report(done, total)
+                    setProgress(workDataOf(KEY_DONE to done, KEY_TOTAL to total))
                 }
-            val outcome =
-                try {
-                    uploader.run(memoryUploadDir(applicationContext, memoryId), memoryId, coupleId) { d, t ->
-                        done = d
-                        total = t
-                        setProgress(workDataOf(KEY_DONE to d, KEY_TOTAL to t))
-                    }
-                } finally {
-                    promote.cancel()
-                }
-            when (outcome) {
-                is Outcome.Success -> {
-                    Result.success()
-                }
+            }
+        return when (verdict.result) {
+            UploadResult.Success -> {
+                if (verdict.overLimit > 0) recordLimitNotice(applicationContext, memoryId, verdict.overLimit)
+                Result.success()
+            }
 
-                is Outcome.Failure -> {
-                    if (outcome.error.isWorthRetrying() && runAttemptCount < MAX_ATTEMPTS) {
-                        Result.retry()
-                    } else {
-                        Result.failure()
-                    }
-                }
+            UploadResult.Retry -> {
+                Result.retry()
+            }
+
+            UploadResult.Failure -> {
+                Result.failure()
             }
         }
     }
@@ -255,6 +452,23 @@ class MemoryPhotoUploadWorker(
         }
 }
 
+/** Remembers that photos did not fit the limit, so the memory's screen can tell the person (review M11 L3). */
+private fun recordLimitNotice(
+    context: Context,
+    memoryId: String,
+    count: Int,
+) {
+    val file = noticeFile(context, memoryId)
+    file.parentFile?.mkdirs()
+    val before =
+        file
+            .takeIf { it.exists() }
+            ?.readText()
+            ?.trim()
+            ?.toIntOrNull() ?: 0
+    file.writeText((before + count).toString())
+}
+
 /** Deletes storage files that a failed call left behind; retried with backoff while the network is down. */
 class CleanupMemoryFilesWorker(
     context: Context,
@@ -289,4 +503,7 @@ abstract class MemoryUploadsModule {
 
     @Binds
     abstract fun cleanup(impl: WorkManagerMemoryFileCleanup): MemoryFileCleanup
+
+    @Binds
+    abstract fun queue(impl: WorkManagerMemoryUploadQueue): MemoryUploadQueue
 }

@@ -3,33 +3,44 @@ package com.hypergrapher.flove.feature.memories
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.hypergrapher.flove.core.common.Clock
 import com.hypergrapher.flove.core.common.FloveError
 import com.hypergrapher.flove.core.common.Outcome
 import com.hypergrapher.flove.core.common.flatMap
 import com.hypergrapher.flove.core.common.map
+import com.hypergrapher.flove.core.data.CoupleRepository
 import com.hypergrapher.flove.core.data.MemoriesRepository
 import com.hypergrapher.flove.core.data.MemoryUploads
 import com.hypergrapher.flove.core.data.PremiumRepository
 import com.hypergrapher.flove.core.data.ProfileRepository
 import com.hypergrapher.flove.core.data.SignedUrls
+import com.hypergrapher.flove.core.data.coupleToday
 import com.hypergrapher.flove.core.model.memories.MEMORY_PLACE_MAX
 import com.hypergrapher.flove.core.model.memories.MEMORY_TITLE_MAX
 import com.hypergrapher.flove.core.model.memories.Memory
 import com.hypergrapher.flove.core.model.memories.MemoryLimits
 import com.hypergrapher.flove.core.model.memories.MemoryPhoto
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.time.LocalDate
+import java.time.ZoneId
 import javax.inject.Inject
 
 /** What the editor shows. A new memory has no [memoryId]; [loaded] is false until an edited memory is found. */
@@ -37,7 +48,12 @@ data class MemoryEditorState(
     val memoryId: String? = null,
     val loaded: Boolean = true,
     val title: String = "",
+    /** The day shown. A new memory starts on the couple's today; see [dateChanged]. */
     val date: LocalDate = LocalDate.now(),
+    /** The couple's today: the latest day the date picker allows (the server refuses later days). */
+    val today: LocalDate = LocalDate.now(),
+    /** The person picked a day. A new memory whose day was not changed asks the server for its own today. */
+    val dateChanged: Boolean = false,
     val place: String = "",
     val side: String = "",
     val titleMissing: Boolean = false,
@@ -48,10 +64,12 @@ data class MemoryEditorState(
     val picked: List<Uri> = emptyList(),
     val urls: Map<String, String> = emptyMap(),
     val premium: Boolean = false,
+    /** Photos of an earlier save that are still on this phone, on their way to the server (review M11 L3). */
+    val pending: Int = 0,
 ) {
     /** How many photos the memory may still take. */
     val limit: Int get() = MemoryLimits.photos(premium)
-    val remaining: Int get() = (limit - existing.size - picked.size).coerceAtLeast(0)
+    val remaining: Int get() = (limit - existing.size - pending - picked.size).coerceAtLeast(0)
 }
 
 /** The memory editor (M11): a memory's title, date, place, my side and photos; photos upload after saving. */
@@ -62,6 +80,8 @@ class MemoryEditorViewModel
         private val memories: MemoriesRepository,
         private val uploads: MemoryUploads,
         private val profiles: ProfileRepository,
+        couples: CoupleRepository,
+        private val clock: Clock,
         premium: PremiumRepository,
         signed: SignedUrls,
     ) : ViewModel() {
@@ -69,19 +89,60 @@ class MemoryEditorViewModel
         private val form = MutableStateFlow(MemoryEditorState())
         private var opened = false
 
+        /** The couple's day (the server's rule, not the phone's calendar): null until the couple is known. */
+        private val coupleDay: Flow<LocalDate?> =
+            couples
+                .coupleToday(clock)
+                .map<LocalDate, LocalDate?> { it }
+                .onStart { emit(null) }
+
+        /** Photos of this memory that wait on the phone; refreshed whenever its upload changes. */
+        private val pending: Flow<Int> =
+            form
+                .map { it.memoryId }
+                .distinctUntilChanged()
+                .flatMapLatest { id ->
+                    if (id == null) {
+                        flowOf(0)
+                    } else {
+                        uploads.progress(id).map { uploads.stagedCount(id) }.onStart { emit(uploads.stagedCount(id)) }
+                    }
+                }
+
+        private val saved = MutableSharedFlow<Outcome<Unit>>(extraBufferCapacity = 1)
+
+        /** How a save ended; the screen closes on success and tells the person on failure. */
+        val saveResults: SharedFlow<Outcome<Unit>> = saved.asSharedFlow()
+
         /** Which side of the memory I wrote before editing, so an unchanged side is not sent again. */
         private var sideBefore = ""
 
         val state: StateFlow<MemoryEditorState> =
-            combine(form, memories.memories, premium.state, photoUrls.urls) { form, list, prem, urls ->
+            combine(
+                form,
+                memories.memories,
+                premium.state,
+                photoUrls.urls,
+                combine(coupleDay, pending, ::Pair),
+            ) { form, list, prem, urls, (day, waiting) ->
                 val existing = form.memoryId?.let { id -> list.firstOrNull { it.id == id }?.photos }.orEmpty()
-                form.copy(existing = existing, premium = prem.isPremium, urls = urls)
+                val today = day ?: LocalDate.ofInstant(clock.now(), ZoneId.systemDefault())
+                // A new memory whose day was never chosen follows the couple's today (it may roll over at 03:00).
+                val shown = if (form.dateChanged || form.memoryId != null) form.date else today
+                form.copy(
+                    existing = existing,
+                    premium = prem.isPremium,
+                    urls = urls,
+                    date = shown,
+                    today = today,
+                    pending = waiting,
+                )
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), MemoryEditorState())
 
         init {
             viewModelScope.launch {
                 state
-                    .map { it.existing.map { photo -> photo.path } }
+                    .map { it.existing.map { photo -> photo.smallPath } }
                     .distinctUntilChanged()
                     .collect { photoUrls.ensure(it) }
             }
@@ -128,7 +189,7 @@ class MemoryEditorViewModel
         }
 
         fun setDate(day: LocalDate) {
-            form.update { it.copy(date = day) }
+            form.update { it.copy(date = day, dateChanged = true) }
         }
 
         fun setPlace(place: String) {
@@ -139,9 +200,14 @@ class MemoryEditorViewModel
             form.update { it.copy(side = side.take(SIDE_MAX)) }
         }
 
-        /** Keeps the photos picked, up to what the memory may still take. */
-        fun addPicked(uris: List<Uri>) {
-            form.update { it.copy(picked = it.picked + uris.take(state.value.remaining)) }
+        /**
+         * Keeps the photos picked, up to what the memory may still take. Returns how many did not fit, so the screen can
+         * say so instead of dropping them silently (review M11 L3).
+         */
+        fun addPicked(uris: List<Uri>): Int {
+            val room = state.value.remaining
+            form.update { it.copy(picked = it.picked + uris.take(room)) }
+            return (uris.size - room).coerceAtLeast(0)
         }
 
         fun removePicked(uri: Uri) {
@@ -153,9 +219,15 @@ class MemoryEditorViewModel
 
         /**
          * Saves the memory: creates it or updates it (with my side when it changed), then queues the picked photos for
-         * upload. The title is required; the server checks the rest.
+         * upload. The title is required; the server checks the rest. It runs in the view model's scope, so leaving the
+         * screen cannot cancel it between the memory and its photos (review M11 L8); the result is on [saveResults].
          */
-        suspend fun save(): Outcome<Unit> {
+        fun save() {
+            if (form.value.saving) return
+            viewModelScope.launch { saved.emit(saveNow()) }
+        }
+
+        private suspend fun saveNow(): Outcome<Unit> {
             val f = form.value
             val title = f.title.trim()
             if (title.isEmpty()) {
@@ -181,7 +253,14 @@ class MemoryEditorViewModel
         ): Outcome<String> {
             val place = f.place.trim().ifEmpty { null }
             val side = f.side.trim()
-            val memoryId = f.memoryId ?: return memories.create(title, f.date, place, side.ifEmpty { null })
+            // A day nobody chose is left to the server: its couple day is the one rule that decides what "today" is.
+            val memoryId =
+                f.memoryId ?: return memories.create(
+                    title,
+                    f.date.takeIf { f.dateChanged },
+                    place,
+                    side.ifEmpty { null },
+                )
             return memories.update(memoryId, title, f.date, place).flatMap {
                 if (side.isEmpty() || side == sideBefore) {
                     Outcome.Success(memoryId)

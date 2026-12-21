@@ -17,6 +17,7 @@ import com.hypergrapher.flove.core.model.AvatarLink
 import com.hypergrapher.flove.core.model.TodayCardState
 import com.hypergrapher.flove.core.model.feed.CoupleDay
 import com.hypergrapher.flove.core.model.memories.OnThisDayMemory
+import com.hypergrapher.flove.core.model.memories.smallPhotoPath
 import com.hypergrapher.flove.core.model.millisUntil
 import com.hypergrapher.flove.core.model.rituals.FeelingsState
 import com.hypergrapher.flove.core.model.rituals.NudgeRefusal
@@ -126,7 +127,7 @@ class HomeViewModel
             memories.onThisDay
                 .map { it.firstOrNull() }
                 .distinctUntilChanged()
-                .map { memory -> memory to memory?.coverPath?.let { signedUrls.memoryPhoto(it) } }
+                .map { memory -> memory to memory?.coverPath?.let { signedUrls.memoryPhoto(smallPhotoPath(it)) } }
 
         private val withStreak =
             combine(base, streak.streak, onThisDayCard) { head, streakState, (memory, photo) ->
@@ -248,7 +249,7 @@ class HomeViewModel
         /** Review M09 M3: Home came to the foreground, so Tonight and the streak are fetched again. */
         fun onStart() {
             viewModelScope.launch {
-                memories.refreshUnlessFresh()
+                memories.refreshOnThisDay()
                 rituals.refresh()
                 streak.refresh()
                 celebrateNewMilestone()

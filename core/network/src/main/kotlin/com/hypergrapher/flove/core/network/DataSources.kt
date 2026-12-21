@@ -173,6 +173,12 @@ interface MemoriesDataSource {
         body: String,
     )
 
+    /**
+     * `ask_memory_side`: asks my partner for their side. Refused as `CONFLICT` when they already wrote one and as
+     * `LIMIT_REACHED:ask_pace` within 12 hours of the last ask for the same memory.
+     */
+    suspend fun askForSide(memoryId: String)
+
     /** `add_memory_photo`: registers an uploaded photo. Idempotent for the same [path]; returns the photo's id. */
     suspend fun addPhoto(
         memoryId: String,

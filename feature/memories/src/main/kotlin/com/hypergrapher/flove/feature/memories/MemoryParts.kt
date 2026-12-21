@@ -39,6 +39,7 @@ import com.hypergrapher.flove.core.designsystem.PhotoImage
 import com.hypergrapher.flove.core.model.memories.Memory
 import com.hypergrapher.flove.core.model.memories.MemoryPhoto
 import com.hypergrapher.flove.core.model.memories.OnThisDayMemory
+import com.hypergrapher.flove.core.model.memories.smallPhotoPath
 import java.time.LocalDate
 import java.util.Locale
 
@@ -61,7 +62,12 @@ fun OnThisDayCard(
             .clickable(role = Role.Button, onClick = onClick),
     ) {
         memory.coverPath?.let { path ->
-            PhotoImage(model = photoUrl, cacheKey = path, modifier = Modifier.matchParentSize())
+            // The card takes the small version (the VM signs `smallPhotoPath(coverPath)`).
+            PhotoImage(
+                model = photoUrl,
+                cacheKey = photoCacheKey(smallPhotoPath(path), full = false),
+                modifier = Modifier.matchParentSize(),
+            )
         }
         Box(Modifier.matchParentSize().background(FloveBrushes.photoScrim))
         FlovePill(
@@ -96,6 +102,12 @@ internal fun dateAndPlace(
     return if (place.isNullOrBlank()) date else "$place · $date"
 }
 
+/** Coil's cache key of a photo: the storage path and the size, so a thumbnail never stands in for the full photo. */
+internal fun photoCacheKey(
+    path: String,
+    full: Boolean,
+): String = if (full) "$path#l" else "$path#s"
+
 /** The cover of a memory: its photo, or the night gradient with a picture mark while it has none. */
 @Composable
 internal fun CoverPhoto(
@@ -104,6 +116,7 @@ internal fun CoverPhoto(
     modifier: Modifier = Modifier,
     contentDescription: String? = null,
     shape: Shape = RectangleShape,
+    full: Boolean = false,
 ) {
     if (photo == null) {
         Box(modifier.clip(shape).background(FloveBrushes.night), contentAlignment = Alignment.Center) {
@@ -115,9 +128,11 @@ internal fun CoverPhoto(
             )
         }
     } else {
+        // Covers in lists and grids load the small version; only the detail's big cover loads the full one (M5).
+        val path = if (full) photo.path else photo.smallPath
         PhotoImage(
-            model = urls[photo.path],
-            cacheKey = photo.path,
+            model = urls[path],
+            cacheKey = photoCacheKey(path, full),
             modifier = modifier,
             contentDescription = contentDescription,
             shape = shape,

@@ -135,6 +135,7 @@ class FeedRepository
             myRatedDays = ratedDays,
             now = clock.now(),
             memoryIds = memoryInfo.ids,
+            memoriesComplete = memoryInfo.complete,
             myMemorySideIds = memoryInfo.mySideIds,
         )
 

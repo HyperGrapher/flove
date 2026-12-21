@@ -6,6 +6,7 @@ import com.hypergrapher.flove.core.data.DevPartnerRepository
 import com.hypergrapher.flove.core.data.FeedRepository
 import com.hypergrapher.flove.core.data.LocalCache
 import com.hypergrapher.flove.core.data.MemoriesRepository
+import com.hypergrapher.flove.core.data.MemoryUploads
 import com.hypergrapher.flove.core.data.PairingCelebration
 import com.hypergrapher.flove.core.data.PairingRepository
 import com.hypergrapher.flove.core.data.PremiumRepository
@@ -78,6 +79,8 @@ class FeatureEnv(
     val memoriesSource = FakeMemoriesDataSource(me.id)
     val memoryFiles = FakeMemoryFileCleanup()
     val memories = MemoriesRepository(memoriesSource, storageSource, memoryFiles, db.memoriesDao(), session, scope)
+    val uploadQueue = FakeMemoryUploadQueue()
+    val uploads = MemoryUploads(context, uploadQueue, couples, memories)
     val feed =
         FeedRepository(
             db.feedEventDao(),

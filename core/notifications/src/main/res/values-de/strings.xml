@@ -44,4 +44,6 @@
     <string name="notif_memory_created_body">Tippe, um sie zu öffnen und deine Seite zu schreiben.</string>
     <string name="notif_memory_side_added_title">%1$s hat die eigene Seite einer Erinnerung geschrieben</string>
     <string name="notif_memory_side_added_body">Tippe, um beide Seiten zu lesen.</string>
+    <string name="notif_memory_side_asked_title">%1$s möchte deine Seite lesen</string>
+    <string name="notif_memory_side_asked_body">%1$s möchte deine Seite von „%2$s“ lesen. Tippe, um sie zu schreiben.</string>
 </resources>

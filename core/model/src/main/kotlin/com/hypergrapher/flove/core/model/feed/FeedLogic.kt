@@ -32,9 +32,10 @@ object FeedTypes {
     const val MEMORY_CREATED = "memory_created"
     const val MEMORY_SIDE_ADDED = "memory_side_added"
     const val MEMORY_PHOTO_ADDED = "memory_photo_added"
+    const val MEMORY_SIDE_ASKED = "memory_side_asked"
 
     /** Every memory event; their subject is the memory, and a row whose memory is gone is not shown. */
-    val MEMORY_EVENTS = setOf(MEMORY_CREATED, MEMORY_SIDE_ADDED, MEMORY_PHOTO_ADDED)
+    val MEMORY_EVENTS = setOf(MEMORY_CREATED, MEMORY_SIDE_ADDED, MEMORY_PHOTO_ADDED, MEMORY_SIDE_ASKED)
 }
 
 /** Activity type of a feed event: the colour and icon of its row (docs/design/05-feed.md §1). */
@@ -108,6 +109,11 @@ data class FeedContext(
     val memoryIds: Set<String> = emptySet(),
     /** The memories I have written my side of; a partner's new memory is Needs you until I have. */
     val myMemorySideIds: Set<String> = emptySet(),
+    /**
+     * The phone's memory list is complete (fetched, and shorter than the server's cap). A memory row for a memory that
+     * is not in it is hidden only then; before the first fetch every memory row stays (review M11 L9).
+     */
+    val memoriesComplete: Boolean = true,
 )
 
 /** A feed event with its computed state. Needs you and unread are never stored (they can never go stale). */
@@ -279,7 +285,7 @@ object NeedsYouRules {
                     (context.myLastFeelingAt?.isBefore(item.createdAt) ?: true)
             }
 
-            FeedTypes.MEMORY_CREATED -> {
+            FeedTypes.MEMORY_CREATED, FeedTypes.MEMORY_SIDE_ASKED -> {
                 // until I have written my side of it (docs/design/05-feed.md §1)
                 item.subjectId != null && item.subjectId !in context.myMemorySideIds
             }
@@ -327,7 +333,7 @@ object NeedsYouRules {
 private fun isDeletedMemory(
     event: FeedEvent,
     context: FeedContext,
-): Boolean = event.type in FeedTypes.MEMORY_EVENTS && event.subjectId !in context.memoryIds
+): Boolean = context.memoriesComplete && event.type in FeedTypes.MEMORY_EVENTS && event.subjectId !in context.memoryIds
 
 /** Turns the raw events into the feed's state: unread, Needs you, rows grouped by couple day. */
 object FeedBuilder {

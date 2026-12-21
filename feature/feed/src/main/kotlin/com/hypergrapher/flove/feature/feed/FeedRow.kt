@@ -390,7 +390,11 @@ private fun singleText(
             context.getString(R.string.feed_premium_changed)
         }
 
-        FeedTypes.MEMORY_CREATED, FeedTypes.MEMORY_SIDE_ADDED, FeedTypes.MEMORY_PHOTO_ADDED -> {
+        FeedTypes.MEMORY_CREATED,
+        FeedTypes.MEMORY_SIDE_ADDED,
+        FeedTypes.MEMORY_PHOTO_ADDED,
+        FeedTypes.MEMORY_SIDE_ASKED,
+        -> {
             memoryText(context, type, mine, name, quoted)
         }
 
@@ -414,6 +418,14 @@ private fun memoryText(
                 context.getString(R.string.feed_memory_side_added_mine, quoted)
             } else {
                 context.getString(R.string.feed_memory_side_added, name, quoted)
+            }
+        }
+
+        FeedTypes.MEMORY_SIDE_ASKED -> {
+            if (mine) {
+                context.getString(R.string.feed_memory_side_asked_mine, quoted)
+            } else {
+                context.getString(R.string.feed_memory_side_asked, name, quoted)
             }
         }
 

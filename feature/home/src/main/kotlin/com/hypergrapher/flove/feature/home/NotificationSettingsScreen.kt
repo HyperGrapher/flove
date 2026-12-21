@@ -301,6 +301,7 @@ private fun typeLabel(type: String): Int =
         PushTypes.STREAK_MILESTONE -> R.string.notif_settings_type_streak_milestone
         PushTypes.MEMORY_CREATED -> R.string.notif_settings_type_memory_created
         PushTypes.MEMORY_SIDE_ADDED -> R.string.notif_settings_type_memory_side_added
+        PushTypes.MEMORY_SIDE_ASKED -> R.string.notif_settings_type_memory_side_asked
         else -> R.string.notif_settings_type_premium_changed
     }
 

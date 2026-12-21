@@ -30,7 +30,15 @@ internal object DevSamplePhoto {
                 bitmap.compress(webpFormat(), MEMORY_WEBP_QUALITY, out)
                 out.toByteArray()
             }
+        val small =
+            Bitmap.createScaledBitmap(bitmap, MEMORY_SMALL_PX, MEMORY_SMALL_PX * HEIGHT / WIDTH, true)
+        val smallBytes =
+            ByteArrayOutputStream().use { out ->
+                small.compress(webpFormat(), MEMORY_SMALL_WEBP_QUALITY, out)
+                out.toByteArray()
+            }
         bitmap.recycle()
-        return EncodedPhoto(bytes, WIDTH, HEIGHT)
+        small.recycle()
+        return EncodedPhoto(bytes, WIDTH, HEIGHT, smallBytes)
     }
 }

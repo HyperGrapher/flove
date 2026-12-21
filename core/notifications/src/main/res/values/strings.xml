@@ -45,4 +45,6 @@
     <string name="notif_memory_created_body">Tap to see it and write your side.</string>
     <string name="notif_memory_side_added_title">%1$s wrote their side of a memory</string>
     <string name="notif_memory_side_added_body">Tap to read both sides.</string>
+    <string name="notif_memory_side_asked_title">%1$s would love your side</string>
+    <string name="notif_memory_side_asked_body">%1$s would love to read your side of “%2$s”. Tap to write it.</string>
 </resources>

@@ -13,6 +13,7 @@ import com.hypergrapher.flove.core.testing.FakeCoupleDataSource
 import com.hypergrapher.flove.core.testing.FakeFeedDataSource
 import com.hypergrapher.flove.core.testing.FakeMemoriesDataSource
 import com.hypergrapher.flove.core.testing.FakeMemoryFileCleanup
+import com.hypergrapher.flove.core.testing.FakeMemoryUploadQueue
 import com.hypergrapher.flove.core.testing.FakePairingDataSource
 import com.hypergrapher.flove.core.testing.FakeProfileDataSource
 import com.hypergrapher.flove.core.testing.FakeQuestionsDataSource
@@ -87,6 +88,8 @@ class DataTestEnv(
     val memoriesSource = FakeMemoriesDataSource(ME.id)
     val memoryFiles = FakeMemoryFileCleanup()
     val memories = MemoriesRepository(memoriesSource, storageSource, memoryFiles, db.memoriesDao(), session, scope)
+    val uploadQueue = FakeMemoryUploadQueue()
+    val uploads = MemoryUploads(context, uploadQueue, couples, memories)
     val feed =
         FeedRepository(
             db.feedEventDao(),

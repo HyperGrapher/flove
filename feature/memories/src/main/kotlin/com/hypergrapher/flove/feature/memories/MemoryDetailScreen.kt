@@ -111,9 +111,10 @@ fun MemoryDetailRoute(
     var busy by remember { mutableStateOf(false) }
     val saveFailed = stringResource(R.string.memory_side_save_failed)
     val deleteFailed = stringResource(R.string.memory_delete_failed)
-    val nudgeFailed = stringResource(R.string.memory_nudge_failed)
-    val nudgeLimit = stringResource(R.string.memory_nudge_limit, state.partnerName)
-    val nudgeSent = stringResource(R.string.memory_nudge_sent, state.partnerName)
+    val askFailed = stringResource(R.string.memory_ask_failed)
+    val askLimit = stringResource(R.string.memory_ask_limit, state.partnerName)
+    val askSent = stringResource(R.string.memory_ask_sent, state.partnerName)
+    val askConflict = stringResource(R.string.memory_ask_conflict, state.partnerName)
     val gone = stringResource(R.string.memory_gone)
 
     LaunchedEffect(state.gone) {
@@ -135,19 +136,26 @@ fun MemoryDetailRoute(
                 sheet = DetailSheet.Side
             },
             onAskPartner = {
-                val id = memoryId
                 scope.launch {
-                    when (val result = viewModel.askPartner()) {
+                    when (val result = viewModel.askPartner(memoryId)) {
                         is Outcome.Success -> {
-                            toast.show(nudgeSent)
+                            toast.show(askSent)
                         }
 
                         is Outcome.Failure -> {
-                            toast.show(if (result.error is FloveError.LimitReached) nudgeLimit else nudgeFailed)
+                            toast.show(
+                                when (result.error) {
+                                    is FloveError.LimitReached -> askLimit
+                                    FloveError.Conflict -> askConflict
+                                    else -> askFailed
+                                },
+                            )
                         }
                     }
                 }
             },
+            onRetryUpload = { viewModel.retryUpload(memoryId) },
+            onDismissOverLimit = { viewModel.dismissOverLimit(memoryId) },
         )
         FloveToastHost(toast)
     }
@@ -295,6 +303,8 @@ fun MemoryDetailContent(
     onWriteSide: () -> Unit,
     onAskPartner: () -> Unit,
     modifier: Modifier = Modifier,
+    onRetryUpload: () -> Unit = {},
+    onDismissOverLimit: () -> Unit = {},
 ) {
     val c = FloveTheme.colors
     val spacing = FloveTheme.spacing
@@ -309,6 +319,7 @@ fun MemoryDetailContent(
                         urls = state.urls,
                         modifier = Modifier.matchParentSize(),
                         contentDescription = stringResource(R.string.memory_cover_cd, memory.title),
+                        full = true,
                     )
                 } else {
                     Box(Modifier.matchParentSize().background(FloveBrushes.night))
@@ -328,7 +339,15 @@ fun MemoryDetailContent(
                 }
             }
             if (memory != null) {
-                DetailBody(memory, state, locale, onWriteSide = onWriteSide, onAskPartner = onAskPartner)
+                DetailBody(
+                    memory,
+                    state,
+                    locale,
+                    onWriteSide = onWriteSide,
+                    onAskPartner = onAskPartner,
+                    onRetryUpload = onRetryUpload,
+                    onDismissOverLimit = onDismissOverLimit,
+                )
             }
             Spacer(Modifier.navigationBarsPadding().height(spacing.s10))
         }
@@ -348,6 +367,8 @@ private fun DetailBody(
     locale: Locale,
     onWriteSide: () -> Unit,
     onAskPartner: () -> Unit,
+    onRetryUpload: () -> Unit,
+    onDismissOverLimit: () -> Unit,
 ) {
     val c = FloveTheme.colors
     val spacing = FloveTheme.spacing
@@ -356,6 +377,7 @@ private fun DetailBody(
     Column(Modifier.fillMaxWidth().padding(horizontal = spacing.screen)) {
         Text(memory.title, style = FloveTheme.type.title, color = c.text)
         FlowPills(memory, state, locale)
+        UploadNotices(state, onRetryUpload, onDismissOverLimit)
         SectionHeader(
             title = stringResource(R.string.memory_sides_title),
             modifier = Modifier.padding(top = spacing.s6),
@@ -439,6 +461,50 @@ private fun FlowPills(
                 text = stringResource(R.string.memory_uploading, progress.done, progress.total),
                 tone = FlovePillTone.Violet,
                 icon = FloveIcons.Clock,
+            )
+        }
+    }
+}
+
+/** Photos that wait on the phone after a failed upload (with "Try again"), and photos the limit did not take. */
+@Composable
+private fun UploadNotices(
+    state: MemoryDetailState,
+    onRetry: () -> Unit,
+    onDismissOverLimit: () -> Unit,
+) {
+    val c = FloveTheme.colors
+    val spacing = FloveTheme.spacing
+    if (state.uploadStalled && state.isCreator) {
+        FloveCard(
+            modifier = Modifier.fillMaxWidth().padding(top = spacing.s4),
+            variant = FloveCardVariant.Flat,
+        ) {
+            Text(stringResource(R.string.memory_upload_stalled), style = FloveTheme.type.small, color = c.text)
+            FloveButton(
+                text = stringResource(R.string.memory_upload_retry),
+                onClick = onRetry,
+                variant = FloveButtonVariant.Soft,
+                leadingIcon = FloveIcons.Send,
+                modifier = Modifier.fillMaxWidth().padding(top = spacing.s3),
+            )
+        }
+    }
+    if (state.overLimit > 0 && state.isCreator) {
+        FloveCard(
+            modifier = Modifier.fillMaxWidth().padding(top = spacing.s4),
+            variant = FloveCardVariant.Flat,
+        ) {
+            Text(
+                pluralStringResource(R.plurals.memory_photos_over_limit, state.overLimit, state.overLimit),
+                style = FloveTheme.type.small,
+                color = c.text,
+            )
+            FloveButton(
+                text = stringResource(DesignR.string.action_ok),
+                onClick = onDismissOverLimit,
+                variant = FloveButtonVariant.Ghost,
+                modifier = Modifier.fillMaxWidth().padding(top = spacing.s3),
             )
         }
     }
@@ -548,8 +614,8 @@ private fun CoverThumbs(
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(spacing.s2)) {
         shown.forEachIndexed { index, photo ->
             PhotoImage(
-                model = urls[photo.path],
-                cacheKey = photo.path,
+                model = urls[photo.smallPath],
+                cacheKey = photoCacheKey(photo.smallPath, full = false),
                 modifier =
                     Modifier
                         .size(thumb)

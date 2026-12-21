@@ -2,6 +2,7 @@ package com.hypergrapher.flove.core.data
 
 import com.hypergrapher.flove.core.common.FloveError
 import com.hypergrapher.flove.core.common.Outcome
+import com.hypergrapher.flove.core.model.memories.smallPhotoPath
 import com.hypergrapher.flove.core.network.FloveServerException
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -27,7 +28,11 @@ class MemoryPhotoUploaderTest {
     /** Every staged file is "a picture" except one whose content says it is not. */
     private class FakeEncoder : PhotoEncoder {
         override fun encode(file: File): EncodedPhoto? =
-            if (file.readText() == "not a picture") null else EncodedPhoto(file.readBytes(), 1200, 800)
+            when (file.readText()) {
+                "not a picture" -> null
+                "explodes" -> throw OutOfMemoryError("bitmap too large")
+                else -> EncodedPhoto(file.readBytes(), 1200, 800, "small ${file.name}".toByteArray())
+            }
     }
 
     private fun stage(
@@ -54,7 +59,7 @@ class MemoryPhotoUploaderTest {
             val outcome = uploader(env).run(dir, memory, "couple1") { done, total -> progress += done to total }
 
             assertTrue(outcome is Outcome.Success)
-            assertEquals(2, env.storageSource.uploaded.size)
+            assertEquals("two photos, each with its small file", 4, env.storageSource.uploaded.size)
             assertTrue(
                 env.storageSource.uploaded.keys
                     .all { it.startsWith("couple1/memories/$memory/") },
@@ -91,7 +96,7 @@ class MemoryPhotoUploaderTest {
             val second = work.run(dir, memory, "couple1") { _, _ -> }
 
             assertTrue(second is Outcome.Success)
-            assertEquals(2, env.storageSource.uploaded.size)
+            assertEquals("two photos, each with its small file", 4, env.storageSource.uploaded.size)
             assertEquals(
                 2,
                 env.memories.memories
@@ -113,11 +118,11 @@ class MemoryPhotoUploaderTest {
             assertEquals(Outcome.Failure(FloveError.Network), work.run(dir, memory, "couple1") { _, _ -> })
             val uploadedPath =
                 env.storageSource.uploaded.keys
-                    .single()
+                    .single { !it.endsWith("_s.webp") }
 
             env.memoriesSource.error = null
             assertTrue(work.run(dir, memory, "couple1") { _, _ -> } is Outcome.Success)
-            assertEquals(setOf(uploadedPath), env.storageSource.uploaded.keys)
+            assertEquals(setOf(uploadedPath, smallPhotoPath(uploadedPath)), env.storageSource.uploaded.keys)
             assertEquals(
                 uploadedPath,
                 env.memories.memories
@@ -141,7 +146,7 @@ class MemoryPhotoUploaderTest {
             val outcome = uploader(env).run(dir, memory, "couple1") { _, _ -> }
 
             assertTrue(outcome is Outcome.Success)
-            assertEquals(1, env.storageSource.deleted.size)
+            assertEquals("the photo and its small file", 2, env.storageSource.deleted.size)
             assertFalse(dir.exists())
         }
 
@@ -157,7 +162,75 @@ class MemoryPhotoUploaderTest {
                 }
 
             assertTrue(uploader(env).run(dir, memory, "couple1") { _, _ -> } is Outcome.Success)
-            assertEquals(1, env.storageSource.uploaded.size)
+            assertEquals("one photo and its small file", 2, env.storageSource.uploaded.size)
             assertFalse(dir.exists())
+        }
+
+    // M5: a photo has a small version next to it; both go up before the photo is registered, both are deleted together.
+    @Test
+    fun aRunUploadsTheFullAndTheSmallFileOnceAndRegistersTheFullPath() =
+        runTest(UnconfinedTestDispatcher()) {
+            val env = DataTestEnv(backgroundScope)
+            val memory = (env.memories.create("Small and large", null, null, null) as Outcome.Success).value
+            val dir = folder.newFolder("both").also { stage(it, "001") }
+
+            val outcome = uploader(env).run(dir, memory, "couple1") { _, _ -> }
+
+            assertTrue(outcome is Outcome.Success)
+            val paths =
+                env.storageSource.uploaded.keys
+                    .toList()
+            assertEquals(2, paths.size)
+            val full = paths.single { !it.endsWith("_s.webp") }
+            assertTrue(paths.contains(smallPhotoPath(full)))
+            val photo =
+                env.memories.memories
+                    .first()
+                    .single()
+                    .photos
+                    .single()
+            assertEquals(full, photo.path)
+            assertEquals(smallPhotoPath(full), photo.smallPath)
+        }
+
+    @Test
+    fun anEncoderThatBlowsUpDropsOnlyThatPhoto() =
+        runTest(UnconfinedTestDispatcher()) {
+            val env = DataTestEnv(backgroundScope)
+            val memory = (env.memories.create("Heavy", null, null, null) as Outcome.Success).value
+            val dir =
+                folder.newFolder("boom").also {
+                    stage(it, "001", content = "explodes")
+                    stage(it, "002")
+                }
+
+            val outcome = uploader(env).run(dir, memory, "couple1") { _, _ -> }
+
+            assertTrue(outcome is Outcome.Success)
+            assertEquals(
+                "only the second photo arrived",
+                1,
+                env.memories.memories
+                    .first()
+                    .single()
+                    .photos.size,
+            )
+        }
+
+    @Test
+    fun aPhotoOverTheLimitIsDroppedAndCounted() =
+        runTest(UnconfinedTestDispatcher()) {
+            val env = DataTestEnv(backgroundScope)
+            val memory = (env.memories.create("Full", null, null, null) as Outcome.Success).value
+            env.memoriesSource.addPhotoError = FloveServerException("LIMIT_REACHED:photos")
+            val dir = folder.newFolder("limit").also { stage(it, "001") }
+
+            val outcome = uploader(env).run(dir, memory, "couple1") { _, _ -> }
+
+            assertEquals(1, (outcome as Outcome.Success).value)
+            assertTrue(
+                "both files of the refused photo are removed from the bucket",
+                env.storageSource.uploaded.isEmpty(),
+            )
         }
 }

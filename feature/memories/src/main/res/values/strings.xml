@@ -10,7 +10,7 @@
     <string name="memories_view_grid">Grid</string>
     <string name="memories_add">Add memory</string>
     <string name="memories_empty_title">Your first memory</string>
-    <string name="memories_empty_body">Keep a day that mattered: up to ten photos, and your side of the story.</string>
+    <string name="memories_empty_body">Keep a day that mattered: up to %1$d photos, and your side of the story.</string>
     <plurals name="memories_on_this_day">
         <item quantity="one">On this day · %1$d year ago</item>
         <item quantity="other">On this day · %1$d years ago</item>
@@ -38,9 +38,16 @@
     <string name="memory_side_hint">What do you remember most?</string>
     <string name="memory_side_save">Save your side</string>
     <string name="memory_side_save_failed">Your side couldn\'t be saved. Try again.</string>
-    <string name="memory_nudge_sent">Reminder sent to %1$s.</string>
-    <string name="memory_nudge_limit">You\'ve reminded %1$s enough for today.</string>
-    <string name="memory_nudge_failed">The reminder couldn\'t be sent. Try again.</string>
+    <string name="memory_ask_sent">Asked %1$s for their side.</string>
+    <string name="memory_ask_limit">You asked %1$s a moment ago. Try again later.</string>
+    <string name="memory_ask_conflict">%1$s already wrote their side.</string>
+    <string name="memory_ask_failed">The ask couldn\'t be sent. Try again.</string>
+    <string name="memory_upload_stalled">Some photos couldn\'t be uploaded</string>
+    <string name="memory_upload_retry">Try again</string>
+    <plurals name="memory_photos_over_limit">
+        <item quantity="one">%1$d photo didn\'t fit the photo limit</item>
+        <item quantity="other">%1$d photos didn\'t fit the photo limit</item>
+    </plurals>
     <string name="memory_repeat_footer">We\'ll show this again on %1$s next year.</string>
     <string name="memory_uploading">Uploading %1$d of %2$d photos</string>
     <string name="memory_no_photos">No photos yet</string>
@@ -70,5 +77,10 @@
     <string name="memory_photo_remove">Remove photo</string>
     <string name="memory_save">Save memory</string>
     <string name="memory_save_failed">The memory couldn\'t be saved. Check your connection and try again.</string>
+    <string name="memory_date_invalid">That day hasn\'t happened yet. Pick another day.</string>
+    <plurals name="memory_picked_over_limit">
+        <item quantity="one">1 photo didn\'t fit (limit %2$d)</item>
+        <item quantity="other">%1$d photos didn\'t fit (limit %2$d)</item>
+    </plurals>
     <string name="memory_remove_failed">The photo couldn\'t be removed. Try again.</string>
 </resources>

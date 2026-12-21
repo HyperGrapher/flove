@@ -60,4 +60,20 @@ interface MemoriesDao {
         insertPhotos(photos)
         insertSides(sides)
     }
+
+    /**
+     * Like [replaceAll], but only while [stillCurrent] is true inside the transaction: a refresh that was running at
+     * sign-out must not write the previous couple's memories back (review M11 M8). Returns whether it wrote.
+     */
+    @Transaction
+    suspend fun replaceAllIf(
+        stillCurrent: () -> Boolean,
+        memories: List<MemoryEntity>,
+        photos: List<MemoryPhotoEntity>,
+        sides: List<MemorySideEntity>,
+    ): Boolean {
+        if (!stillCurrent()) return false
+        replaceAll(memories, photos, sides)
+        return true
+    }
 }

@@ -2,15 +2,25 @@ package com.hypergrapher.flove.feature.memories
 
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
 import java.time.LocalDate
 import java.time.Month
 import java.util.Locale
 
+@RunWith(RobolectricTestRunner::class)
 class MemoryFormatTest {
     @Test
     fun aShortDateIsMonthAndDay() {
         assertEquals("Dec 6", MemoryFormat.monthDay(LocalDate.of(2026, 12, 6), Locale.US))
-        assertEquals("Dez. 6", MemoryFormat.monthDay(LocalDate.of(2026, 12, 6), Locale.GERMANY))
+        assertEquals("6. Dez.", MemoryFormat.monthDay(LocalDate.of(2026, 12, 6), Locale.GERMANY))
+    }
+
+    /** Review M11 M7: German puts the day first. */
+    @Test
+    fun aGermanShortDateReadsDayThenMonth() {
+        assertEquals("19. Dez.", MemoryFormat.monthDay(LocalDate.of(2026, 12, 19), Locale.GERMAN))
+        assertEquals("Dec 19", MemoryFormat.monthDay(LocalDate.of(2026, 12, 19), Locale.ENGLISH))
     }
 
     @Test

@@ -72,6 +72,10 @@ class SupabaseMemoriesDataSource
             )
         }
 
+        override suspend fun askForSide(memoryId: String) {
+            postgrest.rpc("ask_memory_side", buildJsonObject { put("p_memory", memoryId) })
+        }
+
         override suspend fun addPhoto(
             memoryId: String,
             path: String,

@@ -1,6 +1,7 @@
 package com.hypergrapher.flove.feature.memories
 
 import android.net.Uri
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -31,6 +32,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -114,21 +116,68 @@ fun MemoryEditorRoute(
     val scope = rememberCoroutineScope()
     val toast = rememberFloveToastState()
     val saveFailed = stringResource(R.string.memory_save_failed)
+    val dateInvalid = stringResource(R.string.memory_date_invalid)
     val removeFailed = stringResource(R.string.memory_remove_failed)
     var showDatePicker by rememberSaveable { mutableStateOf(false) }
+    // How many of the last picked photos did not fit; shown once as a toast (review M11 L3).
+    var notFitting by rememberSaveable { mutableIntStateOf(0) }
+    val notFittingText =
+        if (notFitting >
+            0
+        ) {
+            pluralStringResource(R.plurals.memory_picked_over_limit, notFitting, notFitting, state.limit)
+        } else {
+            ""
+        }
+    LaunchedEffect(notFitting) {
+        if (notFitting > 0) {
+            toast.show(notFittingText)
+            notFitting = 0
+        }
+    }
+    val onPicked: (List<Uri>) -> Unit = { uris ->
+        if (uris.isNotEmpty()) notFitting = viewModel.addPicked(uris)
+    }
     val picker =
         rememberLauncherForActivityResult(
             ActivityResultContracts.PickMultipleVisualMedia(maxItems = state.remaining.coerceAtLeast(2)),
-        ) { uris -> if (uris.isNotEmpty()) viewModel.addPicked(uris) }
+            onPicked,
+        )
+    // With one place left the multi picker (at least two) would hand over a photo that cannot be kept (L3).
+    val singlePicker =
+        rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+            if (uri != null) onPicked(listOf(uri))
+        }
+    LaunchedEffect(viewModel) {
+        viewModel.saveResults.collect { result ->
+            when (result) {
+                is Outcome.Success -> {
+                    onBack()
+                }
+
+                // A missing title shows on its field; anything else is the server or the network.
+                is Outcome.Failure -> {
+                    val error = result.error
+                    when {
+                        error is FloveError.Validation && error.field == "title" -> Unit
+                        error is FloveError.Validation && error.field == "happened_on" -> toast.show(dateInvalid)
+                        else -> toast.show(saveFailed)
+                    }
+                }
+            }
+        }
+    }
+    BackHandler(enabled = state.saving) {}
     val actions =
         MemoryEditorActions(
-            onBack = onBack,
+            onBack = { if (!state.saving) onBack() },
             onTitle = viewModel::setTitle,
             onPlace = viewModel::setPlace,
             onSide = viewModel::setSide,
             onDate = { showDatePicker = true },
             onAddPhotos = {
-                picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                val imagesOnly = PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                if (state.remaining == 1) singlePicker.launch(imagesOnly) else picker.launch(imagesOnly)
             },
             onRemoveSaved = { photo ->
                 scope.launch {
@@ -137,16 +186,7 @@ fun MemoryEditorRoute(
             },
             onRemovePicked = viewModel::removePicked,
             onOpenPremium = onOpenPremium,
-            onSave = {
-                scope.launch {
-                    when (val result = viewModel.save()) {
-                        is Outcome.Success -> onBack()
-
-                        // A missing title shows on its field; anything else is the server or the network.
-                        is Outcome.Failure -> if (result.error !is FloveError.Validation) toast.show(saveFailed)
-                    }
-                }
-            },
+            onSave = viewModel::save,
         )
 
     Box(modifier.fillMaxSize()) {
@@ -156,7 +196,7 @@ fun MemoryEditorRoute(
     if (showDatePicker) {
         FloveDatePickerDialog(
             initial = state.date,
-            maxDate = LocalDate.now(),
+            maxDate = state.today,
             onPicked = {
                 viewModel.setDate(it)
                 showDatePicker = false
@@ -332,8 +372,8 @@ private fun BoxScope.EditorPhotoTile(
     when (tile) {
         is EditorTile.Saved -> {
             PhotoImage(
-                model = state.urls[tile.photo.path],
-                cacheKey = tile.photo.path,
+                model = state.urls[tile.photo.smallPath],
+                cacheKey = photoCacheKey(tile.photo.smallPath, full = false),
                 modifier = Modifier.fillMaxSize(),
                 shape = RoundedCornerShape(FloveTheme.radii.md),
             )

@@ -31,6 +31,12 @@ data class Memory(
     fun sideOf(userId: String): MemorySide? = sides.firstOrNull { it.userId == userId }
 }
 
+/**
+ * The storage path of the small version (480 px) that sits next to a full photo: `{uuid}.webp` becomes `{uuid}_s.webp`
+ * (review M11 M5). Grids, covers and thumbnails load it; the viewer loads the full photo.
+ */
+fun smallPhotoPath(path: String): String = path.removeSuffix(".webp") + "_s.webp"
+
 /** A photo of a memory. [path] is the storage object in `couple-media`; the image is loaded through a signed URL. */
 data class MemoryPhoto(
     val id: String,
@@ -40,6 +46,9 @@ data class MemoryPhoto(
     val height: Int,
     val position: Int,
 ) {
+    /** The small version's storage path (see [smallPhotoPath]). */
+    val smallPath: String get() = smallPhotoPath(path)
+
     /** Width over height, for the photo's frame before the image has loaded. */
     val aspectRatio: Float get() = if (height > 0) width.toFloat() / height.toFloat() else 1f
 }

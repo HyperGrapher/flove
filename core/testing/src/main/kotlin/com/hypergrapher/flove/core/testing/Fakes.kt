@@ -3,6 +3,8 @@ package com.hypergrapher.flove.core.testing
 import android.content.Context
 import androidx.room.Room
 import com.hypergrapher.flove.core.data.MemoryFileCleanup
+import com.hypergrapher.flove.core.data.MemoryUploadProgress
+import com.hypergrapher.flove.core.data.MemoryUploadQueue
 import com.hypergrapher.flove.core.database.FloveDatabase
 import com.hypergrapher.flove.core.model.Answer
 import com.hypergrapher.flove.core.model.CoupleSnapshot
@@ -54,6 +56,7 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onCompletion
 import kotlinx.coroutines.flow.onStart
 import java.time.Instant
@@ -280,6 +283,33 @@ class FakeMemoryFileCleanup : MemoryFileCleanup {
     }
 }
 
+/** The upload queue without WorkManager: records what was queued and lets a test say what is running. */
+class FakeMemoryUploadQueue : MemoryUploadQueue {
+    data class Queued(
+        val memoryId: String,
+        val coupleId: String,
+        val behindRunning: Boolean,
+    )
+
+    val queued = mutableListOf<Queued>()
+    val running = MutableStateFlow<Map<String, MemoryUploadProgress>>(emptyMap())
+    var cancelAllCalls = 0
+
+    override fun enqueue(
+        memoryId: String,
+        coupleId: String,
+        behindRunning: Boolean,
+    ) {
+        queued += Queued(memoryId, coupleId, behindRunning)
+    }
+
+    override fun progress(memoryId: String): Flow<MemoryUploadProgress?> = running.map { it[memoryId] }
+
+    override fun cancelAll() {
+        cancelAllCalls++
+    }
+}
+
 /** An in-memory couple's memories: the functions' answers without the database. */
 class FakeMemoriesDataSource(
     private val me: String = "me",
@@ -287,6 +317,9 @@ class FakeMemoriesDataSource(
     val memories = mutableListOf<Memory>()
     var onThisDay: List<OnThisDayMemory> = emptyList()
     var error: Throwable? = null
+
+    /** Fails only `addPhoto`, e.g. with the photo limit. */
+    var addPhotoError: Throwable? = null
     private var counter = 0
     private val now: Instant = Instant.parse("2026-12-20T10:00:00Z")
 
@@ -346,6 +379,14 @@ class FakeMemoriesDataSource(
         memories[index] = memories[index].copy(sides = others + MemorySide(memoryId, me, body, now))
     }
 
+    /** Memories whose side was asked for, in order. */
+    val asked = mutableListOf<String>()
+
+    override suspend fun askForSide(memoryId: String) {
+        failIfSet()
+        asked += memoryId
+    }
+
     override suspend fun addPhoto(
         memoryId: String,
         path: String,
@@ -353,6 +394,7 @@ class FakeMemoriesDataSource(
         height: Int,
     ): String {
         failIfSet()
+        addPhotoError?.let { throw it }
         val memory = find(memoryId)
         val existing = memory.photos.firstOrNull { it.path == path }
         if (existing != null) return existing.id

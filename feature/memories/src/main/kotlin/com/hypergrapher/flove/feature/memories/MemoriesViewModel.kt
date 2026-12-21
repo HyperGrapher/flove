@@ -3,10 +3,14 @@ package com.hypergrapher.flove.feature.memories
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.hypergrapher.flove.core.data.MemoriesRepository
+import com.hypergrapher.flove.core.data.PremiumRepository
 import com.hypergrapher.flove.core.data.ProfileRepository
 import com.hypergrapher.flove.core.data.SignedUrls
+import com.hypergrapher.flove.core.model.memories.FREE_PHOTO_LIMIT
 import com.hypergrapher.flove.core.model.memories.Memory
+import com.hypergrapher.flove.core.model.memories.MemoryLimits
 import com.hypergrapher.flove.core.model.memories.OnThisDayMemory
+import com.hypergrapher.flove.core.model.memories.smallPhotoPath
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -33,6 +37,8 @@ data class MemoriesUiState(
     /** Signed URLs of the photos on screen, by storage path. */
     val urls: Map<String, String> = emptyMap(),
     val view: MemoriesView = MemoriesView.Timeline,
+    /** How many photos a memory may hold (10, or 30 with Premium): the empty state names it. */
+    val photoLimit: Int = FREE_PHOTO_LIMIT,
 )
 
 @HiltViewModel
@@ -41,6 +47,7 @@ class MemoriesViewModel
     constructor(
         private val memories: MemoriesRepository,
         profiles: ProfileRepository,
+        premium: PremiumRepository,
         signed: SignedUrls,
     ) : ViewModel() {
         private val photoUrls = MemoryPhotoUrls(signed)
@@ -54,25 +61,36 @@ class MemoriesViewModel
                 People(me?.id, me?.displayName.orEmpty(), partner?.id, partner?.displayName.orEmpty())
             }
 
+        private data class Shown(
+            val list: List<Memory>?,
+            val onThisDay: List<OnThisDayMemory>,
+            val urls: Map<String, String>,
+            val view: MemoriesView,
+        )
+
+        private val shown = combine(loaded, memories.onThisDay, photoUrls.urls, view, ::Shown)
+
         val state: StateFlow<MemoriesUiState> =
-            combine(loaded, memories.onThisDay, people, photoUrls.urls, view) { list, onThisDay, who, urls, shown ->
+            combine(shown, people, premium.state) { now, who, prem ->
                 MemoriesUiState(
-                    memories = list,
-                    onThisDay = onThisDay.firstOrNull(),
+                    memories = now.list,
+                    onThisDay = now.onThisDay.firstOrNull(),
                     myId = who.myId,
                     myName = who.myName,
                     partnerId = who.partnerId,
                     partnerName = who.partnerName,
-                    urls = urls,
-                    view = shown,
+                    urls = now.urls,
+                    view = now.view,
+                    photoLimit = MemoryLimits.photos(prem.isPremium),
                 )
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), MemoriesUiState())
 
         init {
             // The timeline needs the covers; the grid needs every photo. Each is signed once.
             viewModelScope.launch {
-                combine(memories.memories, view) { list, shown -> photoPaths(list, shown) }
-                    .distinctUntilChanged()
+                combine(memories.memories, view, memories.onThisDay) { list, shown, onThisDay ->
+                    photoPaths(list, shown) + onThisDay.mapNotNull { it.coverPath?.let(::smallPhotoPath) }
+                }.distinctUntilChanged()
                     .collect { photoUrls.ensure(it) }
             }
         }
@@ -101,8 +119,8 @@ class MemoriesViewModel
                 shown: MemoriesView,
             ): List<String> =
                 when (shown) {
-                    MemoriesView.Timeline -> list.mapNotNull { it.cover?.path }
-                    MemoriesView.Grid -> list.flatMap { memory -> memory.photos.map { it.path } }
+                    MemoriesView.Timeline -> list.mapNotNull { it.cover?.smallPath }
+                    MemoriesView.Grid -> list.flatMap { memory -> memory.photos.map { it.smallPath } }
                 }
         }
     }

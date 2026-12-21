@@ -9,6 +9,7 @@ import com.hypergrapher.flove.core.database.toModel
 import com.hypergrapher.flove.core.model.SessionState
 import com.hypergrapher.flove.core.model.memories.Memory
 import com.hypergrapher.flove.core.model.memories.OnThisDayMemory
+import com.hypergrapher.flove.core.model.memories.smallPhotoPath
 import com.hypergrapher.flove.core.network.MemoriesDataSource
 import com.hypergrapher.flove.core.network.StorageDataSource
 import com.hypergrapher.flove.core.network.runCatchingFlove
@@ -27,7 +28,10 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import java.time.LocalDate
+import java.util.concurrent.atomic.AtomicLong
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -38,6 +42,11 @@ data class MemoriesFeedInfo(
     val titles: Map<String, String>,
     val ids: Set<String>,
     val mySideIds: Set<String>,
+    /**
+     * The phone's list is the whole truth: it was fetched, and it is shorter than the server's cap. Only then does a
+     * memory missing from it mean "deleted" (review M11 L9).
+     */
+    val complete: Boolean = true,
 )
 
 /**
@@ -61,20 +70,20 @@ class MemoriesRepository
 
         /** The feed's view of the memories, for titles, Needs you and rows of deleted memories. */
         fun observeFeedInfo(me: String): Flow<MemoriesFeedInfo> =
-            combine(dao.observeTitles(), dao.observeSidedIds(me)) { titles, sided ->
+            combine(dao.observeTitles(), dao.observeSidedIds(me), loadedState) { titles, sided, loaded ->
                 MemoriesFeedInfo(
                     titles = titles.associate { it.id to it.title },
                     ids = titles.mapTo(mutableSetOf()) { it.id },
                     mySideIds = sided.toSet(),
+                    complete = loaded && titles.size < MEMORY_LIST_CAP,
                 )
             }.distinctUntilChanged()
 
+        private val loadedState = MutableStateFlow(false)
         private val onThisDayState = MutableStateFlow<List<OnThisDayMemory>>(emptyList())
 
         /** Memories from earlier years on today's month and day (Home's card); empty when there are none. */
         val onThisDay: StateFlow<List<OnThisDayMemory>> = onThisDayState.asStateFlow()
-
-        private val loadedState = MutableStateFlow(false)
 
         /**
          * True once the list was fetched (or is known from Room). Before that the screens show a placeholder,
@@ -83,6 +92,13 @@ class MemoriesRepository
         val loaded: StateFlow<Boolean> = loadedState.asStateFlow()
 
         private var lastRefreshNanos = 0L
+
+        // One refresh at a time. A call that arrives while one runs waits for the next run, which covers every call made
+        // by then: a burst of events costs two downloads, not one per event (review M11 M4).
+        private val refreshLock = Mutex()
+        private val refreshRequests = AtomicLong(0)
+        private var refreshServed = 0L
+        private var lastResult: Outcome<Unit> = Outcome.Success(Unit)
 
         init {
             scope.launch {
@@ -105,18 +121,34 @@ class MemoriesRepository
          * when it opens ([refreshUnlessFresh]).
          */
         suspend fun refresh(): Outcome<Unit> {
+            val ticket = refreshRequests.incrementAndGet()
+            return refreshLock.withLock {
+                if (refreshServed >= ticket) {
+                    lastResult
+                } else {
+                    refreshServed = refreshRequests.get()
+                    refreshOnce().also { lastResult = it }
+                }
+            }
+        }
+
+        private suspend fun refreshOnce(): Outcome<Unit> {
             lastRefreshNanos = System.nanoTime()
-            if (me() == null) return Outcome.Failure(FloveError.Unauthorized)
+            val user = me() ?: return Outcome.Failure(FloveError.Unauthorized)
             val memories =
                 when (val list = runCatchingFlove { source.list() }) {
                     is Outcome.Failure -> return Outcome.Failure(list.error)
                     is Outcome.Success -> list.value
                 }
-            dao.replaceAll(
-                memories = memories.map { it.toEntity() },
-                photos = memories.flatMap { memory -> memory.photos.map { it.toEntity() } },
-                sides = memories.flatMap { memory -> memory.sides.map { it.toEntity() } },
-            )
+            // Signed out (or another account) while the list was on its way: the answer belongs to nobody here.
+            val written =
+                dao.replaceAllIf(
+                    stillCurrent = { me() == user },
+                    memories = memories.map { it.toEntity() },
+                    photos = memories.flatMap { memory -> memory.photos.map { it.toEntity() } },
+                    sides = memories.flatMap { memory -> memory.sides.map { it.toEntity() } },
+                )
+            if (!written) return Outcome.Failure(FloveError.Unauthorized)
             loadedState.value = true
             refreshOnThisDay()
             return Outcome.Success(Unit)
@@ -130,8 +162,9 @@ class MemoriesRepository
 
         /** Home's card: the memories of today's month and day from earlier years. */
         suspend fun refreshOnThisDay() {
-            if (me() == null) return
-            runCatchingFlove { source.onThisDay() }.getOrNull()?.let { onThisDayState.value = it }
+            val user = me() ?: return
+            val found = runCatchingFlove { source.onThisDay() }.getOrNull() ?: return
+            if (me() == user) onThisDayState.value = found
         }
 
         /** Creates a memory with my side; returns its id. Photos are added afterwards by the upload work. */
@@ -167,6 +200,9 @@ class MemoriesRepository
             if (result is Outcome.Success) refresh()
             return result
         }
+
+        /** Asks my partner to write their side of the memory (a push; at most once per memory per 12 hours). */
+        suspend fun askForSide(memoryId: String): Outcome<Unit> = runCatchingFlove { source.askForSide(memoryId) }
 
         /** Registers a photo the upload has put in the bucket; returns the photo's id. */
         suspend fun addPhoto(
@@ -209,7 +245,9 @@ class MemoriesRepository
         /** A failed delete is left to the background: the rows are gone, the files follow when the network allows. */
         private suspend fun deleteFiles(paths: List<String>) {
             if (paths.isEmpty()) return
-            if (runCatchingFlove { storage.deleteMemoryPhotos(paths) } is Outcome.Failure) files.schedule(paths)
+            // Each photo has a small version next to it (review M11 M5); both files go.
+            val both = paths.flatMap { listOf(it, smallPhotoPath(it)) }
+            if (runCatchingFlove { storage.deleteMemoryPhotos(both) } is Outcome.Failure) files.schedule(both)
         }
     }
 
@@ -244,3 +282,6 @@ abstract class MemorySyncModule {
 }
 
 private const val FRESH_NANOS = 5_000_000_000L
+
+/** `list_memories` answers at most this many memories (newest day first); paging comes with M21. */
+const val MEMORY_LIST_CAP = 500

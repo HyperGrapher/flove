@@ -4,6 +4,7 @@ import com.hypergrapher.flove.core.common.Outcome
 import com.hypergrapher.flove.core.model.DevActionResult
 import com.hypergrapher.flove.core.model.DevPartnerStatus
 import com.hypergrapher.flove.core.model.SessionState
+import com.hypergrapher.flove.core.model.memories.smallPhotoPath
 import com.hypergrapher.flove.core.network.DevPartnerDataSource
 import com.hypergrapher.flove.core.network.FloveServerException
 import com.hypergrapher.flove.core.network.StorageDataSource
@@ -60,6 +61,7 @@ class DevPartnerRepository
                 val photo = DevSamplePhoto.encode()
                 val path = "$coupleId/memories/$memoryId/${UUID.randomUUID()}.webp"
                 storage.uploadMemoryPhoto(path, photo.bytes)
+                storage.uploadMemoryPhoto(smallPhotoPath(path), photo.small)
                 // The ids are UUIDs and the sizes are numbers, so the JSON needs no escaping.
                 val args =
                     """{"memory_id":"$memoryId","path":"$path","width":${photo.width},"height":${photo.height}}"""

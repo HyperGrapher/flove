@@ -75,7 +75,10 @@ class MemoriesRepositoryTest {
             env.memories.refresh()
 
             assertTrue(env.memories.delete(id) is Outcome.Success)
-            assertEquals(listOf("couple1/memories/$id/a.webp"), env.storageSource.deleted)
+            assertEquals(
+                listOf("couple1/memories/$id/a.webp", "couple1/memories/$id/a_s.webp"),
+                env.storageSource.deleted,
+            )
             assertTrue(
                 env.memories.memories
                     .first()
@@ -91,7 +94,10 @@ class MemoriesRepositoryTest {
             val photo = (env.memories.addPhoto(id, "couple1/memories/$id/b.webp", 10, 10) as Outcome.Success).value
 
             assertTrue(env.memories.removePhoto(photo) is Outcome.Success)
-            assertEquals(listOf("couple1/memories/$id/b.webp"), env.storageSource.deleted)
+            assertEquals(
+                listOf("couple1/memories/$id/b.webp", "couple1/memories/$id/b_s.webp"),
+                env.storageSource.deleted,
+            )
             assertTrue(
                 env.memories.memories
                     .first()
