@@ -9,6 +9,7 @@ import com.hypergrapher.flove.core.model.PremiumSource
 import com.hypergrapher.flove.core.model.Profile
 import com.hypergrapher.flove.core.model.SessionState
 import com.hypergrapher.flove.core.testing.FakeAuthDataSource
+import com.hypergrapher.flove.core.testing.FakeCalendarDataSource
 import com.hypergrapher.flove.core.testing.FakeCoupleDataSource
 import com.hypergrapher.flove.core.testing.FakeFeedDataSource
 import com.hypergrapher.flove.core.testing.FakeLettersDataSource
@@ -105,6 +106,8 @@ class DataTestEnv(
             context,
             scope,
         )
+    val calendarSource = FakeCalendarDataSource()
+    val calendar = CalendarRepository(calendarSource, db.calendarDao(), profiles, session, clock, scope)
     val uploadQueue = FakeMemoryUploadQueue()
     val uploads = MemoryUploads(context, uploadQueue, couples, memories)
     val feed =
@@ -116,6 +119,7 @@ class DataTestEnv(
             rituals,
             memories,
             letters,
+            calendar,
             session,
             couples,
             clock,

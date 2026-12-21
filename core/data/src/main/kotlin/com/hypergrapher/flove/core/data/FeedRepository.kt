@@ -11,6 +11,8 @@ import com.hypergrapher.flove.core.database.toModel
 import com.hypergrapher.flove.core.model.FeedCursor
 import com.hypergrapher.flove.core.model.FeedEvent
 import com.hypergrapher.flove.core.model.SessionState
+import com.hypergrapher.flove.core.model.calendar.CalendarRules
+import com.hypergrapher.flove.core.model.calendar.EventAnswerState
 import com.hypergrapher.flove.core.model.feed.CoupleDay
 import com.hypergrapher.flove.core.model.feed.FeedBuilder
 import com.hypergrapher.flove.core.model.feed.FeedContext
@@ -68,6 +70,7 @@ class FeedRepository
         private val rituals: RitualsRepository,
         private val memories: MemoriesRepository,
         private val letters: LettersRepository,
+        private val calendar: CalendarRepository,
         private val session: SessionRepository,
         private val couples: CoupleRepository,
         private val clock: Clock,
@@ -98,10 +101,11 @@ class FeedRepository
                     rituals.observeMyRatedDays(key.me),
                     memories.observeFeedInfo(key.me),
                     letters.observeDeliveredToIds(key.me),
-                ) { days, info, opened ->
-                    Triple(days, info, opened)
+                    calendar.observeAnswerStates(),
+                ) { days, info, opened, eventStates ->
+                    FeedSide(days, info, opened, eventStates)
                 },
-            ) { events, reads, infos, today, (ratedDays, memoryInfo, deliveredLetters) ->
+            ) { events, reads, infos, today, side ->
                 FeedSnapshot(
                     me = key.me,
                     coupleId = key.coupleId,
@@ -109,7 +113,17 @@ class FeedRepository
                     items =
                         FeedBuilder.items(
                             events = events.map { it.toModel() },
-                            context = context(key.me, reads, infos, today, ratedDays, memoryInfo, deliveredLetters),
+                            context =
+                                context(
+                                    me = key.me,
+                                    reads = reads,
+                                    infos = infos,
+                                    today = today,
+                                    ratedDays = side.ratedDays,
+                                    memoryInfo = side.memoryInfo,
+                                    deliveredLetters = side.deliveredLetters,
+                                    awaitingEvents = CalendarRules.awaitingMyAnswer(side.eventStates, key.me, clock.now()),
+                                ),
                         ),
                 )
             }
@@ -123,6 +137,14 @@ class FeedRepository
                 }
             }.distinctUntilChanged()
 
+        /** What the feed's rules read besides the events themselves (one combine, so it stays a single flow). */
+        private data class FeedSide(
+            val ratedDays: Set<LocalDate>,
+            val memoryInfo: MemoriesFeedInfo,
+            val deliveredLetters: Set<String>,
+            val eventStates: List<EventAnswerState>,
+        )
+
         private fun context(
             me: String,
             reads: List<String>,
@@ -131,6 +153,7 @@ class FeedRepository
             ratedDays: Set<LocalDate>,
             memoryInfo: MemoriesFeedInfo,
             deliveredLetters: Set<String>,
+            awaitingEvents: Set<String>,
         ) = FeedContext(
             me = me,
             readEventIds = reads.toSet(),
@@ -144,6 +167,7 @@ class FeedRepository
             memoriesComplete = memoryInfo.complete,
             myMemorySideIds = memoryInfo.mySideIds,
             deliveredLetterIds = deliveredLetters,
+            awaitingEventIds = awaitingEvents,
         )
 
         /**

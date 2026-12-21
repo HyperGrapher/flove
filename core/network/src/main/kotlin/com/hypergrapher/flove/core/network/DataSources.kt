@@ -16,6 +16,12 @@ import com.hypergrapher.flove.core.model.Profile
 import com.hypergrapher.flove.core.model.ProfilePatch
 import com.hypergrapher.flove.core.model.SessionState
 import com.hypergrapher.flove.core.model.ThreadMessage
+import com.hypergrapher.flove.core.model.calendar.EventAnswer
+import com.hypergrapher.flove.core.model.calendar.EventAnswerState
+import com.hypergrapher.flove.core.model.calendar.EventDraft
+import com.hypergrapher.flove.core.model.calendar.EventOccurrence
+import com.hypergrapher.flove.core.model.calendar.EventSnapshot
+import com.hypergrapher.flove.core.model.calendar.NextTogether
 import com.hypergrapher.flove.core.model.letters.Letter
 import com.hypergrapher.flove.core.model.letters.LetterBody
 import com.hypergrapher.flove.core.model.memories.Memory
@@ -476,4 +482,47 @@ interface LettersDataSource {
 
     /** Marks the letter's thread read for me. */
     suspend fun markRead(letterId: String)
+}
+
+/** The calendar (M13, docs/design/02-backend.md 4.9). Writes return after the server accepted them. */
+interface CalendarDataSource {
+    /** The couple's events that happen between [from] and [to] (inclusive, in the couple's time zone), not hidden. */
+    suspend fun occurrences(
+        from: LocalDate,
+        to: LocalDate,
+    ): List<EventOccurrence>
+
+    /** One event in full: its base times and both answers. */
+    suspend fun event(id: String): EventSnapshot
+
+    /** The couple's events (not hidden) with my answer, for the phone's copy and the feed's Needs you rule. */
+    suspend fun answerStates(): List<EventAnswerState>
+
+    /** The next event flagged "We'll be together", or null. */
+    suspend fun nextTogether(): NextTogether?
+
+    /** Creates an event and returns its id. */
+    suspend fun create(draft: EventDraft): String
+
+    /** Replaces every field of an event (the creator only). */
+    suspend fun update(
+        id: String,
+        draft: EventDraft,
+    )
+
+    suspend fun delete(id: String)
+
+    suspend fun respond(
+        id: String,
+        answer: EventAnswer,
+    )
+
+    /** Hides or shows an automatic event (a birthday or the anniversary). */
+    suspend fun setHidden(
+        id: String,
+        hidden: Boolean,
+    )
+
+    /** My birthday, or null to clear it. */
+    suspend fun setBirthday(day: LocalDate?)
 }

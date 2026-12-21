@@ -1,0 +1,314 @@
+package com.hypergrapher.flove.core.model.calendar
+
+import java.time.DayOfWeek
+import java.time.Duration
+import java.time.Instant
+import java.time.LocalDate
+import java.time.YearMonth
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.time.temporal.WeekFields
+import java.util.Locale
+
+/** The longest title and notes an event keeps (the server enforces the same, docs/design/02-backend.md 4.9). */
+const val EVENT_TITLE_MAX = 80
+const val EVENT_NOTES_MAX = 1000
+
+/** The reminders an event may have, in minutes before its start (the editor's choices, D-180). */
+val REMINDER_OFFSETS: List<Int> = listOf(0, 10, 30, 60, 120, 1440)
+const val EVENT_REMINDERS_MAX = 6
+
+/** The longest range one calendar request may ask for (the server limit). */
+const val CALENDAR_RANGE_MAX_DAYS = 800L
+
+/** What an event is. Birthdays and the anniversary are made by the couple's data, so the editor does not offer them. */
+enum class EventKind(
+    val key: String,
+) {
+    Date("date"),
+    Plan("plan"),
+    Trip("trip"),
+    Birthday("birthday"),
+    Anniversary("anniversary"),
+    Other("other"),
+    ;
+
+    companion object {
+        fun fromKey(key: String?): EventKind = entries.firstOrNull { it.key == key } ?: Other
+    }
+}
+
+/** The kinds the editor offers. */
+val PICKABLE_EVENT_KINDS: List<EventKind> = listOf(EventKind.Date, EventKind.Plan, EventKind.Trip, EventKind.Other)
+
+enum class Recurrence(
+    val key: String,
+) {
+    None("none"),
+    Weekly("weekly"),
+    Monthly("monthly"),
+    Yearly("yearly"),
+    ;
+
+    companion object {
+        fun fromKey(key: String?): Recurrence = entries.firstOrNull { it.key == key } ?: None
+    }
+}
+
+/**
+ * Who is in an event, seen by its creator: [Me] is the creator alone, [Partner] is the other one alone, [Both] is
+ * both of them. The people who look at it see the same event with the two swapped (see [attendanceFor]).
+ */
+enum class Attendees(
+    val key: String,
+) {
+    Me("me"),
+    Partner("partner"),
+    Both("both"),
+    ;
+
+    companion object {
+        fun fromKey(key: String?): Attendees = entries.firstOrNull { it.key == key } ?: Both
+    }
+}
+
+/** Who is in an event, from the point of view of one person of the couple. */
+data class Attendance(
+    val me: Boolean,
+    val partner: Boolean,
+)
+
+/** Who is in the event, for the person looking at it; [creatorIsMe] says whether that person created it. */
+fun Attendees.attendanceFor(creatorIsMe: Boolean): Attendance {
+    val creatorAttends = this == Attendees.Me || this == Attendees.Both
+    val otherAttends = this == Attendees.Partner || this == Attendees.Both
+    return if (creatorIsMe) {
+        Attendance(me = creatorAttends, partner = otherAttends)
+    } else {
+        Attendance(me = otherAttends, partner = creatorAttends)
+    }
+}
+
+enum class EventAnswer(
+    val key: String,
+) {
+    Yes("yes"),
+    Maybe("maybe"),
+    No("no"),
+    ;
+
+    companion object {
+        fun fromKey(key: String?): EventAnswer? = entries.firstOrNull { it.key == key }
+    }
+}
+
+/** An event without its times: what the calendar, the detail and the feed show. */
+data class CalendarEvent(
+    val id: String,
+    val title: String,
+    val notes: String?,
+    val kind: EventKind,
+    val allDay: Boolean,
+    val together: Boolean,
+    val recurrence: Recurrence,
+    val who: Attendees,
+    val reminders: List<Int>,
+    /** A birthday or the anniversary: made by the couple's data, never edited, only hidden. */
+    val auto: Boolean,
+    val personId: String?,
+    /** The creator, or null for an automatic event (nobody owns it). */
+    val createdBy: String?,
+    val hidden: Boolean,
+    val myResponse: EventAnswer?,
+    val partnerResponse: EventAnswer?,
+) {
+    /** Who is in this event, for [me]. An automatic event is for both of us. */
+    fun attendanceFor(me: String): Attendance = who.attendanceFor(creatorIsMe = createdBy == me)
+
+    /** Whether [me] is asked to answer it (an attendee, but not the creator, and not an automatic event). */
+    fun asksMeToAnswer(me: String): Boolean = createdBy != null && createdBy != me && attendanceFor(me).me
+}
+
+/** The next event flagged "We'll be together": what the Home countdown and the calendar card show. */
+data class NextTogether(
+    val eventId: String,
+    val title: String,
+    val kind: EventKind,
+    val allDay: Boolean,
+    val startsAt: Instant,
+)
+
+/** An event on one day. A recurring event has one occurrence per day it happens on. */
+data class EventOccurrence(
+    val event: CalendarEvent,
+    val day: LocalDate,
+    val startsAt: Instant,
+    val endsAt: Instant?,
+)
+
+/** One event in full: the base times (the first occurrence) are what the editor edits. */
+data class EventSnapshot(
+    val event: CalendarEvent,
+    val startsAt: Instant,
+    val endsAt: Instant?,
+)
+
+/** What the editor sends. [endsAt] is null for an all-day event and for an event without an end. */
+data class EventDraft(
+    val title: String,
+    val notes: String,
+    val allDay: Boolean,
+    val startsAt: Instant,
+    val endsAt: Instant?,
+    val kind: EventKind,
+    val together: Boolean,
+    val recurrence: Recurrence,
+    val who: Attendees,
+    val reminders: List<Int>,
+) {
+    /** The title as the server keeps it (trimmed). */
+    val cleanTitle: String get() = title.trim()
+
+    /** The notes as the server keeps them, or null when blank. */
+    val cleanNotes: String? get() = notes.trim().ifEmpty { null }
+
+    /** Every rule the editor checks, in the order the form shows them. Empty means the draft can be saved. */
+    fun problems(): Set<DraftProblem> =
+        buildSet {
+            val title = cleanTitle
+            if (title.isEmpty()) add(DraftProblem.TitleMissing)
+            if (title.length > EVENT_TITLE_MAX) add(DraftProblem.TitleTooLong)
+            if (notes.trim().length > EVENT_NOTES_MAX) add(DraftProblem.NotesTooLong)
+            if (!allDay && endsAt != null && !endsAt.isAfter(startsAt)) add(DraftProblem.EndNotAfterStart)
+            if (reminders.size > EVENT_REMINDERS_MAX || reminders.any { it !in REMINDER_OFFSETS }) {
+                add(DraftProblem.Reminders)
+            }
+        }
+}
+
+enum class DraftProblem {
+    TitleMissing,
+    TitleTooLong,
+    NotesTooLong,
+    EndNotAfterStart,
+    Reminders,
+}
+
+/** The editor's starting values for a new event (the next full hour, in the couple's time zone). */
+fun defaultStart(now: Instant, zone: ZoneId): Instant {
+    val local = now.atZone(zone)
+    return local.plusHours(1).withMinute(0).withSecond(0).withNano(0).toInstant()
+}
+
+/**
+ * The first day of the week for a locale: Sunday in English, Monday in German. A language without a region ("de")
+ * takes the region it is usually spoken in, so the answer does not depend on the platform's locale data.
+ */
+fun weekStartFor(locale: Locale): DayOfWeek {
+    val withRegion = if (locale.country.isEmpty()) Locale(locale.language, USUAL_REGION[locale.language].orEmpty()) else locale
+    return WeekFields.of(withRegion).firstDayOfWeek
+}
+
+private val USUAL_REGION = mapOf("de" to "DE", "en" to "US")
+
+/** A month as rows of seven days, starting on [weekStart]; null cells fall outside the month. */
+fun monthGrid(
+    month: YearMonth,
+    weekStart: DayOfWeek,
+): List<List<LocalDate?>> {
+    val first = month.atDay(1)
+    val leading = (first.dayOfWeek.value - weekStart.value + 7) % 7
+    val cells = mutableListOf<LocalDate?>()
+    repeat(leading) { cells.add(null) }
+    for (day in 1..month.lengthOfMonth()) cells.add(month.atDay(day))
+    while (cells.size % 7 != 0) cells.add(null)
+    return cells.chunked(7)
+}
+
+/** The countdown to the next "together" event: what the card and Home show. */
+sealed interface TogetherCountdown {
+    /** It has started, or it is an all-day event of today. */
+    data object Today : TogetherCountdown
+
+    data class Days(
+        val days: Long,
+    ) : TogetherCountdown
+
+    data class Hours(
+        val hours: Long,
+    ) : TogetherCountdown
+
+    data class Minutes(
+        val minutes: Long,
+    ) : TogetherCountdown
+}
+
+object TogetherCountdowns {
+    /**
+     * The countdown from [now] to [startsAt]: whole days from a day on, whole hours from an hour on, and minutes
+     * (rounded up, never zero) below that. An event that has started, or an all-day event of today, reads "Today".
+     */
+    fun of(
+        startsAt: Instant,
+        now: Instant,
+        zone: ZoneId,
+        allDay: Boolean,
+    ): TogetherCountdown {
+        val today = now.atZone(zone).toLocalDate()
+        val day = startsAt.atZone(zone).toLocalDate()
+        if (!startsAt.isAfter(now) || (allDay && day == today)) return TogetherCountdown.Today
+        val left = Duration.between(now, startsAt)
+        return when {
+            left >= Duration.ofDays(1) -> TogetherCountdown.Days(left.toDays())
+            left >= Duration.ofHours(1) -> TogetherCountdown.Hours(left.toHours())
+            else -> TogetherCountdown.Minutes(maxOf(1L, (left.seconds + 59) / 60))
+        }
+    }
+}
+
+/** Clock times for the couple's time zone, in the phone's 24 h or 12 h style. */
+object EventTimes {
+    /** "20:00" in 24 h, "8:00 PM" in 12 h, shown in [zone] (the couple's time zone, D-179). */
+    fun clock(
+        instant: Instant,
+        zone: ZoneId,
+        twentyFourHour: Boolean,
+        locale: Locale,
+    ): String {
+        val pattern = if (twentyFourHour) "HH:mm" else "h:mm a"
+        return instant.atZone(zone).format(DateTimeFormatter.ofPattern(pattern, locale))
+    }
+}
+
+/** The state of one event row as the phone has it, for the feed's Needs you rule. */
+data class EventAnswerState(
+    val eventId: String,
+    val createdBy: String?,
+    val who: Attendees,
+    val startsAt: Instant,
+    val myResponse: EventAnswer?,
+)
+
+object CalendarRules {
+    /** How long an event still asks for an answer after it started (the server refuses later ones as well). */
+    val ANSWER_WINDOW: Duration = Duration.ofDays(1)
+
+    /**
+     * The events [me] is asked to answer: the partner created them, I am an attendee, I have not answered, and they
+     * start no more than a day ago (D-184).
+     */
+    fun awaitingMyAnswer(
+        states: List<EventAnswerState>,
+        me: String,
+        now: Instant,
+    ): Set<String> =
+        states
+            .filter { state ->
+                state.createdBy != null &&
+                    state.createdBy != me &&
+                    state.myResponse == null &&
+                    !state.startsAt.isBefore(now.minus(ANSWER_WINDOW)) &&
+                    state.who.attendanceFor(creatorIsMe = false).me
+            }.map { it.eventId }
+            .toSet()
+}
