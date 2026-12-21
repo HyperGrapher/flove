@@ -461,13 +461,27 @@ object FeedBuilder {
             events.filter { it.type == FeedTypes.APPRECIATION_HEARTED }.mapNotNullTo(
                 mutableSetOf(),
             ) { it.subjectId }
+        // One "Needs you" row per event: the newest of its planned and changed rows asks (review M13 L6).
+        val askingEventRows =
+            events
+                .filter { it.type == FeedTypes.EVENT_CREATED || it.type == FeedTypes.EVENT_UPDATED }
+                .filter { NeedsYouRules.needsYou(it, ctx) }
+                .groupBy { it.subjectId }
+                .values
+                .map { rows -> rows.maxBy { it.createdAt }.id }
+                .toSet()
         return events
             .filterNot { it.silent || isDeletedMemory(it, ctx) }
             .map { event ->
                 FeedItem(
                     event = event,
                     unread = NeedsYouRules.unread(event, ctx),
-                    needsYou = NeedsYouRules.needsYou(event, ctx),
+                    needsYou =
+                        NeedsYouRules.needsYou(event, ctx) &&
+                            (
+                                (event.type != FeedTypes.EVENT_CREATED && event.type != FeedTypes.EVENT_UPDATED) ||
+                                    event.id in askingEventRows
+                            ),
                     title =
                         event.subjectId?.let { ctx.titles[it] }
                             ?: if (event.type in

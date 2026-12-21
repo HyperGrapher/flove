@@ -493,4 +493,14 @@ class FeedLogicTest {
         assertEquals(ActivityType.Appreciation, FeedActivity.of(FeedTypes.APPRECIATION_HEARTED, null))
         assertEquals(ActivityType.Nudge, FeedActivity.of(FeedTypes.NUDGE_SENT, null))
     }
+
+    @Test
+    fun l6APlannedAndChangedEventAsksOnce() {
+        val created = event("c", FeedTypes.EVENT_CREATED, subjectId = "e1", at = noon)
+        val updated = event("u", FeedTypes.EVENT_UPDATED, subjectId = "e1", at = noon.plusSeconds(60))
+        val context =
+            FeedContext(me = me, readEventIds = emptySet(), myAnswers = emptySet(), awaitingEventIds = setOf("e1"))
+        val items = FeedBuilder.items(listOf(updated, created), context)
+        assertEquals(listOf("u"), items.filter { it.needsYou }.map { it.event.id })
+    }
 }
