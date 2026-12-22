@@ -805,3 +805,42 @@ Decision: without an end, a timed event leaves Home and "next time together" at 
 ### D-210: Faster checks: affected modules for steps, full run on the final push (Burak, 2026-12-22; updates D-83)
 Decision: `ciCheck` is split into `ciLint` (formatting, detekt, design tokens, Flove B check, Android lint) and `ciTest` (unit and screenshot tests). CI runs them, and the APK build, as three jobs at the same time instead of one after the other. New tasks `affectedLint`, `affectedTest` and `affectedCheck` check only the modules a branch changed and every module that uses them (rules in `docs/design/11-ci-cd.md` §2). Claude Code runs `affectedCheck` before each step push; CI runs the affected tasks for PRs with the `tests-only` label. The final push (label removed) and master run the full `ciCheck`. PR runs now save their Gradle cache, so the next push of the same PR restores every compile, lint and test task whose inputs did not change.
 Why: checks were the slowest part of a milestone (7.5 to 11 minutes of checks, then 4.5 to 6.5 minutes of APK build, in one job), and every push of a PR recompiled everything that differed from master because PR runs only read the cache. The full run before review keeps the same safety net.
+
+### D-211: Answer options carry an icon (M14)
+Decision: an option in the game YAML may name an `icon` from `content/games/option-icons.txt`; the script checks it, and the app shows a sparkle when there is none. The icon is part of the prompt revision.
+Why: the answer tiles, the reveal and the results read faster with a picture, and guessing one from the text in the app would be wrong half the time.
+
+### D-212: A card opens only when both have completed it (M14; stricter than 02-backend.md §4.10)
+Decision: in live rounds and Deep Talk, a card opens when both partners have answered or passed it in every role, not "in the same role".
+Why: in Know Me, seeing the partner's own answer after answering for myself would give away the guess I still have to make.
+
+### D-213: Quiet game events (M14)
+Decision: answers, reactions and ended rounds send a silent `game_changed` so the other phone refreshes. `game_reaction` writes at most one feed row per round in 30 minutes.
+Why: a reveal has up to 12 cards and a reaction on each would flood the feed.
+
+### D-214: Games are stored on the phone as whole documents, answers in a queue (M14)
+Decision: Room holds Explore and each round as the JSON the server returned, plus a queue of answers. An answer shows at once and is sent in order; without internet it waits. After five server errors, or when the server refuses it, it is dropped and the round is fetched again.
+Why: a round is always read and shown as a whole, so tables per card would only add mapping code.
+
+### D-215: When the intro shows (M14)
+Decision: the intro (how it plays, own time or together) shows for the first round of a type and always from the type page. Later starts from Explore's cards open the round directly.
+Why: the steps help once; after that they are one tap too many.
+
+### D-216: How live play behaves (M14)
+Decision: "Together now" turns an open round into a live one only if nobody has answered yet. The 5-second ring runs only while both are in the round. A live turn finishes by itself after the last card. The phone that opens a card sends the signal and waits 0.4 s, so both cards turn together.
+Why: nobody should lose a pick to a timer while playing alone, and "Finish" has no meaning once every card was opened together.
+
+### D-217: Where the screens differ from the mockups (M14; Burak allowed improvements)
+Decision: "Pick for tonight" shows two decks side by side instead of one. Reveal and waiting are centred on tall phones. The results page has a coloured heading with a count per section, in-sync bars split into one segment per guess, and every card of the round to open. The "Discuss" button is left out: each card has "Tell me more". There are four reactions.
+Why: the same information reads faster, and a general "Discuss" had no card to belong to.
+
+### D-218: Taking a prompt to a call (M14)
+Decision: "Plan a call" after Deep Talk opens the calendar editor as a Plan, with the question as its title. Nothing is created until it is saved.
+
+### D-219: A reveal counts as seen once the finished round was on screen (M14)
+Decision: leaving halfway through the reveal is fine; opening the round again goes to its results, where every card can be opened.
+Why: "needs you" in the feed must not stay because someone skipped to the results.
+
+### D-220: Shared game words live in `core/ui` (M14)
+Decision: names of types, areas and depths, the comfort sheet and the premium sheet are in `core/ui`, used by `feature/explore` and `feature/games`. A round is its own module.
+Why: features must not depend on each other, and both need the same words in two languages.

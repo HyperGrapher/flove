@@ -133,6 +133,16 @@ Shared pieces of the streak card, the Us tab and the Jar. All of them are in the
 - `StatTile(value, caption, accent)`: a card with a gradient number (or an accent colour) and a caption. Two in a row under "Together so far".
 - `CoupleHeader(myName, partnerName, subtitle, myImage, partnerImage)`: both avatars at size Xl, names with a gradient "&", a soft rose and violet glow behind.
 
+### Explore and games (M14): `core/designsystem/games`
+
+All of them are in the component gallery under "Games". Every loop and burst stops, and every flip becomes a fade, with the system's animations off.
+
+- **Style:** `GameType.color` and `.icon`, `TypeMark` (the moving mark of each type), `ArtBackground` (image with scrim, or the code-made placeholder), `ParticleBurst` (hearts, stars, confetti).
+- **Explore:** `MoveHero`, `PickHero` (two decks to choose between), `PresenceStrip`, `InPlayCard`, `GameTypeCard`, `DeckCard`, `BigDeckCard`, `StoryCard`, `TypePlate`.
+- **Pages:** `GameHero`, `StepList`, `KindNote`, `ModeCard`, `LevelRow`, `RoundRow`, `TypeTab`, `PromptRow`, `FoldCard`, `PlayedBox`.
+- **Playing:** `GameTopBar`, `SegmentProgress`, `PartnerPill`, `PromptCard`, `ChoiceTiles`, `ScaleHearts`, `TwoWayPick` with `TimerRing`, `WhoPicker`, `RungLadder`, `WaitingOrbit`, `SealedStack`.
+- **Reveal and results:** `FlipCard` with `RevealFront` and `RevealBack`, `VerdictPill`, `ReactionBar`, `RevealDots`, `AnswerBubble`, `ResultHero`, `SyncRing`, `ResultHeading`, `LearnedCard`, `AreaSyncBar`, `DebateRow`, `SharedChip`, `QuoteCard`, `ExchangeCard`.
+
 ### Inputs
 
 `FloveTextField`: 54 dp, `bg2` fill, `line2` border, radius `lg`, label above in `small` 600 `text2`. Focus: violet border and a 4 dp violet 18% ring. Error: `error` border and message below. Password field with show/hide icon. `FloveTextArea`: min 110 dp, grows to 6 lines, counter at bottom right when a limit exists. `OtpField`: six 48 × 56 dp boxes, numeric keyboard, paste support, auto-advance.

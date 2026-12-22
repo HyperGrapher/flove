@@ -21,7 +21,7 @@ Status values: `not started`, `in progress`, `in review` (PR ready, waiting for 
 | M11 | Memories | done | [#22](https://github.com/HyperGrapher/flove/pull/22) | Merged 2026-12-21. | Branch `m11-memories`. Memories tab (timeline and grid, On this day), memory detail with both sides, editor with photos (free 10, premium 30), full-screen viewer, Home On this day card, Reveal "Save as memory", feed rows, Settings switches and pushes for memories, Test partner memory actions. Photo uploads are WorkManager jobs that survive closing the app and network drops. Migration `20261231100000_memories.sql`, Room v8, decisions D-127 to D-142. pgTAP runs in CI. |
 | M12 | Open When letters | ready for review | [#24](https://github.com/HyperGrapher/flove/pull/24) | Branch `m12-letters`. Letters backend (migrations 20261231110000 and 20261231110100), letters model, push and feed types, Room v9, the feature/letters module (list, Writer, letter view), the Us tile and the Test partner action. Decisions D-154 to D-170. Open question for Burak in the PR: D-157 (free limit). |
 | M13 | Shared calendar | in progress | [#27](https://github.com/HyperGrapher/flove/pull/27) | Branch `m13-calendar`. #27 replaces [#26](https://github.com/HyperGrapher/flove/pull/26), which was closed when its head branch was renamed; same commits. Migrations `20261231120000_calendar.sql` and `20261231120100_dev_calendar.sql`, pgTAP `100_calendar` and `101_calendar_review` (905 tests in the full suite on the local stand-in). The calendar module (month, day list, birthday prompt, editor, detail), the Home countdown card, the Us tile, Reveal "Make it a date", the feed rows, the pushes and the Test partner actions. Decisions D-178 to D-205. The review fixes are in (see Review M13 2026-12-22). The phone test is not run yet. |
-| M14 | Explore games | not started | | |
+| M14 | Explore and games, part 1 | in progress | [#32](https://github.com/HyperGrapher/flove/pull/32) | Branch `m14-explore-games`. Explore tab, game type pages, Know Me, This or That, Who's More Likely and Deep Talk Ladder from intro to results, live play, comfort level, our games, feed rows and pushes, Test partner actions. Decisions D-211 to D-220. |
 | M15 | Explore and games, part 2 | not started | | |
 | M16 | Explore extras | not started | | |
 | M17 | Settings and account | not started | | |
@@ -166,3 +166,10 @@ Share your feeling (`docs/reviews/review-M09-2026-12-19.md`, H1 to H3; decisions
 - **Open for Burak:** whether the ritual reminder should default on (D-94).
 
 - Phone test fixes (2026-12-22, D-209): an event without an end is past once it starts; past events are dimmed in the calendar.
+
+### M14
+- **Backend:** migrations `20261231130000_games.sql`, `20261231130100_dev_games.sql` and the content migration for 8 decks. pgTAP covers the catalog, drawing, reveal rule, snapshots, limits and the bot.
+- **Android:** `core/designsystem/games` (marks, cards, inputs, reveal, results, all in the gallery), games data layer (one document per round in Room, an offline answer queue, the live room), `feature/explore` (Explore, type page, deck sheet, our games) and `feature/games` (intro, play, waiting, reveal, results, past round, threads).
+- **Images:** `art/generated/` is empty, so every background is the code-made placeholder. `python3 tools/art/convert.py` converts images once they exist.
+- **Left for M15:** the other three types, What we've learned, the history charts.
+- Decisions D-211 to D-220.
