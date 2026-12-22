@@ -10,7 +10,7 @@
 
 **In:** game content in `content/games/*.yaml` (14 games, EN/DE, 5 free + 9 premium, rewritten not copied), game tables and functions, results per mechanic, streak hook (a finished turn counts as a core action), `feature/explore` (Explore tab: Your turn, mechanic chips, game cards with premium crown), `feature/games` (game shell, prompt kinds, results), feed rows and Needs you (`game_turn` when it's my turn), pushes.
 
-**Out:** check-in, date ideas, love languages, bucket list, repair guide (M15; their Explore entries are absent until then).
+**Out:** check-in, date ideas, love languages, bucket list, repair guide (M16; their Explore entries are absent until then).
 
 ## Backend
 

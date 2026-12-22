@@ -10,7 +10,7 @@
 
 **In:** tables and functions from §4.5, `ritual-reminder` cron, `feature/rituals` (Tonight screen, Appreciation composer sheet, Jar data source used in M10), Home cards (partner mood, Tonight status, Thinking of you), hero heart nudge with toast, feed rows + Needs you rule (`day_rated`), push keys for all new types, notification prefs entries for new types, ritual reminder time setting in the temporary notification settings.
 
-**Out:** the Jar screen (M10), mood-based letter delivery (M12 hooks into `mood_set`), widgets (M17).
+**Out:** the Jar screen (M10), mood-based letter delivery (M12 hooks into `mood_set`), widgets (M18).
 
 ## Backend
 

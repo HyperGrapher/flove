@@ -1,8 +1,8 @@
-# M20: Our soundtrack (optional)
+# M21: Our soundtrack (optional)
 
-**Goal:** partners can share a song with a note and keep a list of "our songs". **Optional:** only build it if Burak says so in the chat or the PR; otherwise skip to M21 and mark M20 "skipped" in `PROGRESS.md`.
+**Goal:** partners can share a song with a note and keep a list of "our songs". **Optional:** only build it if Burak says so in the chat or the PR; otherwise skip to M22 and mark M21 "skipped" in `PROGRESS.md`.
 
-**Depends on:** M19. **Branch:** `m20-soundtrack`.
+**Depends on:** M20. **Branch:** `m21-soundtrack`.
 
 ## Scope
 

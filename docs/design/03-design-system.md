@@ -59,6 +59,10 @@ One colour per content type, used for feed icons, tiles, chips and notification 
 | nudge | `#E8457A` | `hand-heart` |
 | streak | `#FBBF24` | `flame` |
 
+### Game type colours (M14)
+
+Each of the seven game types has its own colour, used for its mark, card edge, chips and reveal accents (inside Explore only; the feed keeps the `game` activity colour): Know Me `#A78BFA`, This or That `#FBBF24`, Who's More Likely `#F472B6`, Deep Talk Ladder `#E8457A`, Same Page `#22D3EE`, Wish List `#34D399`, Grow Together `#FF9A76`. Exposed as `FloveTheme.gameColors` (or an enum like `ActivityType`) in `core/designsystem`. Details and components: `13-explore-games.md`.
+
 ## 3. Typography
 
 Font: **Plus Jakarta Sans** (SIL Open Font License), weights 400, 500, 600, 700, 800, bundled as TTF in `core/designsystem/src/main/res/font/` from the `google/fonts` GitHub repository (`ofl/plusjakartasans`). It covers German umlauts and ß, and the Turkish letters needed later (ğ ı İ ş ç ö ü). Do not use downloadable Google Fonts: the S7 Edge may lack an up-to-date Play services font provider. Put `OFL.txt` next to the fonts.
@@ -151,7 +155,7 @@ Shared pieces of the streak card, the Us tab and the Jar. All of them are in the
 - `FloveBottomSheet`: `surface`, 28 dp top radius, grab handle 40 × 4 dp, max 80% height. Use Material 3 `ModalBottomSheet` styled with tokens.
 - `FloveToast`: in-app message 104 dp above the bottom, `card2` at 96%, auto-dismiss 3 s. Use one host per screen (`SnackbarHost` styled).
 - `EmptyState`: image (from `art/`), title, body, optional button. Centered with 48 dp top padding.
-- `ImagePlaceholder`: the mockup's dashed "IMG" box. **Only** for images not generated yet; a lint-style test fails the build at M21 if any screen still uses it.
+- `ImagePlaceholder`: the mockup's dashed "IMG" box. **Only** for images not generated yet; a lint-style test fails the build at M22 if any screen still uses it.
 
 ## 6. Motion
 
@@ -167,7 +171,7 @@ Tokens `FloveMotion`: `fast` 120 ms, `medium` 240 ms, `slow` 400 ms; easing `sta
 
 - Icons: **Lucide** (ISC licence), the same set as the mockups. Convert only the icons used into `ImageVector`s in `core/designsystem/icons/FloveIcons.kt` (a small Gradle task or a script under `tools/` converts SVGs from the `lucide-static` npm package or the Lucide GitHub repo). Stroke 2, 24 viewbox. Do not add `material-icons-extended`.
 - Art lives in `art/` (sources and prompts) and is copied, resized and converted to WebP into `core/designsystem/src/main/res/drawable-nodpi/`. See `art/README.md` for the list, the twelve images still to be generated and their names. Until an image exists, screens use `ImagePlaceholder` with the same size.
-- Reuse the old app images **sparingly**: `home-hero-bg` only on Welcome and the Home hero; `home-game-card-asset-1..3` only as card assets on Home and Explore.
+- Reuse the old app images **sparingly**: `home-hero-bg` only on Welcome and the Home hero; `home-game-card-asset-1..3` only as card assets on Home and Explore (in Explore on at most three deck cards). Explore surfaces use background images with text on top (`13-explore-games.md` §12, `art/README.md`).
 - App icon: adaptive icon built from `art/source/flove-app-icon.png` (foreground heart on transparent at 66% safe zone, background = `warm` gradient as a vector drawable), plus a monochrome layer for Android 13 themed icons. Legacy `mipmap` PNGs for API 26-27 are generated from the same source. Notification small icon: white heart silhouette vector from `art/source/notification-heart.png` (convert to a vector path; PNGs are a fallback).
 
 ## 8. Screen sizes
@@ -192,7 +196,7 @@ Edge-to-edge: draw behind system bars on all API levels (`enableEdgeToEdge()`), 
 - Every icon-only button has a `contentDescription` from string resources.
 - Selected state is never shown by colour alone (radio dot, check mark, bold label).
 - Focus order follows reading order; custom controls use `Modifier.semantics { role = ... }`.
-- TalkBack pass on the main flows in M21.
+- TalkBack pass on the main flows in M22.
 
 ## 10. Where the mockups simplify
 

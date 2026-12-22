@@ -35,16 +35,19 @@ Streak rows: `streak_milestone` (payload `{days}`) opens Us; the row reads "Your
 | `event_created` / `event_updated` | calendar | yes | yes | yes, if the event asks me to respond | Event | M13 |
 | `event_response` | calendar | yes | no | no | Event | M13 |
 | `event_reminder` | calendar | no | yes | no | Event | M13 |
-| `game_turn` | game | yes | yes | yes, if it's my turn | Game | M14 |
-| `game_finished` | game | yes | yes | no | GameResult | M14 |
-| `checkin_done` | ritual | yes | yes | yes, if I have not done this week's | CheckIn | M15 |
-| `date_idea_match` | game | yes | yes | no | DateIdeas | M15 |
-| `bucket_item_added` / `bucket_item_done` | memory | yes | no | no | BucketList | M15 |
-| `couple_settings_changed` (day start, start date) | nudge | yes | no | no | Settings | M16 |
-| `location_consent_changed` | location | yes | yes | yes, if partner asked and I have not answered | Location | M19 |
-| `place_arrive` / `place_leave` | location | yes | yes | no | Map | M19 |
-| `song_shared` | music | yes | yes | no | Song | M20 (optional) |
-| `premium_changed` | nudge | yes ("Your Premium plan changed") | yes | no | Premium | M06 / M23 |
+| `game_turn` (payload `round_id`, `type`, `deck`) | game | yes ("Deniz played Little Things. Your turn") | yes | yes, while it's my turn in an open round | Round | M14 |
+| `game_finished` (same payload) | game | yes ("Little Things is ready to reveal") | yes, to the partner who finished first | yes, until I opened the reveal | Round (reveal) | M14 |
+| `game_nudge` | game | yes | yes | no (the `game_turn` row already is) | Round | M14 |
+| `game_reaction` | game | yes (grouped per round) | no | no | Past round | M14 |
+| `game_experiment_set` | game | yes ("You're trying: time just for us") | no | no | Learned | M15 |
+| `checkin_done` | ritual | yes | yes | yes, if I have not done this week's | CheckIn | M16 |
+| `date_idea_match` | game | yes | yes | no | DateIdeas | M16 |
+| `bucket_item_added` / `bucket_item_done` | memory | yes | no | no | BucketList | M16 |
+| `couple_settings_changed` (day start, start date) | nudge | yes | no | no | Settings | M17 |
+| `location_consent_changed` | location | yes | yes | yes, if partner asked and I have not answered | Location | M20 |
+| `place_arrive` / `place_leave` | location | yes | yes | no | Map | M20 |
+| `song_shared` | music | yes | yes | no | Song | M21 (optional) |
+| `premium_changed` | nudge | yes ("Your Premium plan changed") | yes | no | Premium | M06 / M24 |
 
 `payload` holds only what a row needs to render without extra fetches and never secrets: for example `{ "question_key": "q.en.dream_trip", "kind": "guess" }`, `{ "mood": "tired" }`, `{ "title": "Picnic" }`. Hidden content is never in the payload (no answer values, no letter text, no partner rating).
 

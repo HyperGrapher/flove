@@ -10,7 +10,7 @@
 
 **In:** memory tables, storage policies for `couple-media/{couple_id}/memories/`, functions, events, `feature/memories` (Memories tab timeline + grid, Memory detail, Memory editor, full-screen photo viewer), `UploadWorker` generalized for memory photos with progress, `on_this_day()`, Home "On this day" card, Reveal's "Save as memory" action, feed rows and the Needs you rule for `memory_created` (until I add my side).
 
-**Out:** Places view (M19), sharing memories outside the app.
+**Out:** Places view (M20), sharing memories outside the app.
 
 ## Backend
 
@@ -21,7 +21,7 @@
 
 ## Android
 
-1. **Memories tab**: On this day card (if any), `SegmentedControl` Timeline / Grid (Places hidden until M19), month sticky headers, memory cards with cover, title, date, sides indicator, "Add yours" rose pill when my side is missing; 56 dp gradient add button above the tab bar; empty state.
+1. **Memories tab**: On this day card (if any), `SegmentedControl` Timeline / Grid (Places hidden until M20), month sticky headers, memory cards with cover, title, date, sides indicator, "Add yours" rose pill when my side is missing; 56 dp gradient add button above the tab bar; empty state.
 2. **Editor**: title, date (default today), place name (text), photos (Photo Picker multiple, up to the limit; reorder by drag is optional), my side. Save creates the memory first, then uploads photos in the background (WorkManager, `setExpedited`, retry with backoff, notification while uploading > 5 s). Resize to max 2048 px, WebP q80, strip EXIF (re-encode), keep width/height.
 3. **Detail**: full-bleed cover, thumbnails strip, sides (mine violet edge, partner rose edge), empty side dashed card with "Write your side" / "Ask {partner}" (sends a nudge with context), creator menu (edit, delete with confirm).
 4. **Photo viewer**: full screen pager, pinch-zoom (simple `transformable`), signed URLs via Coil with path cache keys, larger signed URL size only on demand.

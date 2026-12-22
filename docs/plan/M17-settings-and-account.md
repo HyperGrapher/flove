@@ -1,8 +1,8 @@
-# M16: Settings and account
+# M17: Settings and account
 
 **Goal:** a complete Settings screen: profile, couple settings (start date, day start), notifications, language, sign-out, unpair, delete account, data export, about and licences. Replaces all temporary menus.
 
-**Depends on:** M15. **Branch:** `m16-settings`.
+**Depends on:** M16. **Branch:** `m17-settings`.
 
 **Read first:** mockup `19-settings.html`; `04-screens.md` (Settings); `02-backend.md` §4.1 (unpair), §4.12 (account); `08-i18n.md` §1 (per-app language); `09-notifications.md` §6.
 
@@ -10,7 +10,7 @@
 
 **In:** `feature/settings` with all groups, profile editing (photo, name, birthday), couple settings with `couple_settings_changed` event, notifications (move the temporary screen here), language (System default / English / Deutsch via `AppCompatDelegate.setApplicationLocales`, also saved to `profiles.locale`), unpair flow (export offer, confirmation by typing the partner's name, push to partner), `delete-account` and `export-data` Edge Functions, account deletion flow (re-authentication by password or Google, final confirmation), OSS licences screen (AboutLibraries or `oss-licenses` equivalent that does not need Play services), remove the temporary Home overflow menu; DevTools entry under Settings for testers.
 
-**Out:** privacy policy hosting (M22 adds the real URL; show placeholders now), email change (keep simple: show email, no change), Play subscription management (M23).
+**Out:** privacy policy hosting (M23 adds the real URL; show placeholders now), email change (keep simple: show email, no change), Play subscription management (M24).
 
 ## Backend
 
@@ -26,7 +26,7 @@
 4. Unpair: explain consequences, offer export, type partner's name to confirm, call `unpair`, go to Pairing.
 5. Delete account: explain, offer export, re-authenticate, confirm, call function, sign out locally, show a goodbye screen.
 6. Export: call function, show progress, then share sheet / save via `ACTION_CREATE_DOCUMENT`.
-7. About: version name and code, links (placeholders until M22), licences.
+7. About: version name and code, links (placeholders until M23), licences.
 
 ## Strings
 
@@ -52,4 +52,4 @@ All settings texts, confirmations and warnings: EN/DE.
 
 ## Test partner bot (from M04A)
 
-Extend the bot (`docs/plan/M04a-solo-testing.md`): the bot's side of unpair; account deletion of the bot is already in `dev_remove_partner`. Register the handler in `dev_partner_act` and `dev_partner_do_everything`, add the button to the Test partner screen (enable the one marked "available from M16"), add a pgTAP case, and mention it in the PR.
+Extend the bot (`docs/plan/M04a-solo-testing.md`): the bot's side of unpair; account deletion of the bot is already in `dev_remove_partner`. Register the handler in `dev_partner_act` and `dev_partner_do_everything`, add the button to the Test partner screen (enable the one marked "available from M17"), add a pgTAP case, and mention it in the PR.

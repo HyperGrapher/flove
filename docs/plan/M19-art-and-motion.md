@@ -1,8 +1,8 @@
-# M18: Art and motion
+# M19: Art and motion
 
 **Goal:** replace every image placeholder with final art, finish the app icon and notification icon, and polish motion and empty states so the app feels lively and finished.
 
-**Depends on:** M17. **Branch:** `m18-art-motion`.
+**Depends on:** M18. **Branch:** `m19-art-motion`.
 
 **Read first:** `art/README.md` (the 12 images, names, prompts), `03-design-system.md` §6–7, every mockup's "Image to generate" note.
 

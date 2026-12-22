@@ -8,7 +8,7 @@
 
 ## Scope
 
-**In:** events tables and functions, auto events (birthdays need `profiles.birthday`, collected by a small "Your birthday" prompt card on the Calendar screen, and editable in Settings in M16; onboarding stays at 4 steps), `events_between`, `next_together`, `event-reminders` cron, `accept_invite` creating auto events, `feature/calendar` (month view, day list, event detail, editor, responses), Home "Next together" countdown card, Reveal "Make it a date" action, Us tile, feed rows and Needs you (respond to an event).
+**In:** events tables and functions, auto events (birthdays need `profiles.birthday`, collected by a small "Your birthday" prompt card on the Calendar screen, and editable in Settings in M17; onboarding stays at 4 steps), `events_between`, `next_together`, `event-reminders` cron, `accept_invite` creating auto events, `feature/calendar` (month view, day list, event detail, editor, responses), Home "Next together" countdown card, Reveal "Make it a date" action, Us tile, feed rows and Needs you (respond to an event).
 
 **Out:** device calendar sync (could come later), recurring rules beyond weekly/monthly/yearly.
 

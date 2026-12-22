@@ -1,8 +1,8 @@
-# M19: Location and places
+# M20: Location and places
 
 **Goal:** premium location sharing that only works when both partners say yes: live sharing while the app is open, an "On my way" trip mode, and up to 5 places that report arrivals and departures.
 
-**Depends on:** M18. **Branch:** `m19-location`.
+**Depends on:** M19. **Branch:** `m20-location`.
 
 **Read first:** `docs/design/06-location.md` (all), mockups `16-location.html`, `17-map.html`, `02-backend.md` §4.11.
 
@@ -60,4 +60,4 @@ Section H of `docs/setup/before-you-start.md`: Google Maps API key restricted to
 
 ## Test partner bot (from M04A)
 
-Extend the bot (`docs/plan/M04a-solo-testing.md`): consent, start/stop sharing, On my way (canned positions). Live location itself still needs two real phones (`docs/setup/testing-alone.md`). Register the handler in `dev_partner_act` and `dev_partner_do_everything`, add the button to the Test partner screen (enable the one marked "available from M19"), add a pgTAP case, and mention it in the PR.
+Extend the bot (`docs/plan/M04a-solo-testing.md`): consent, start/stop sharing, On my way (canned positions). Live location itself still needs two real phones (`docs/setup/testing-alone.md`). Register the handler in `dev_partner_act` and `dev_partner_do_everything`, add the button to the Test partner screen (enable the one marked "available from M20"), add a pgTAP case, and mention it in the PR.

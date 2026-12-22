@@ -16,8 +16,9 @@ Splash (system splash API, no custom screen)
                                      ├─ Home ─► Questions ─► Reveal(questionId) ─► Thread
                                      │       ├► Tonight
                                      │       └► (cards deep-link into other tabs)
-                                     ├─ Explore ─► CheckIn, Game(gameId) ─► GameResult,
-                                     │             DateIdeas, LoveLanguages, BucketList, RepairGuide
+                                     ├─ Explore ─► GameType(type) ─► Round(roundId) (intro, play, waiting, reveal, results),
+                                     │             GameHistory ─► PastRound(roundId), Learned,
+                                     │             CheckIn, DateIdeas, Cup, BucketList, RepairGuide
                                      ├─ Feed ─► (each row opens its subject)
                                      ├─ Memories ─► Memory(id) ─► MemoryEditor
                                      └─ Us ─► Letters ─► Letter(id) / WriteLetter
@@ -117,20 +118,14 @@ Full spec in `05-feed.md`.
 
 ## 4. Together
 
-### Explore — `09-explore.html` — M14, M15
+### Explore and games — `explore-games/` — M14, M15, M16
 
-- Weekly check-in card at the top (M15), "Your turn" games (rose edge), then filter chips by mechanic (7 mechanics, each with a colour) and the game list as cards with mechanic art (placeholders until generated), duration, premium crown badge for premium games (shown, not hidden).
-- Date ideas: only matches are listed here (both swiped yes); swiping happens in DateIdeas.
-- Love languages quiz, bucket list, repair guide as tiles.
-
-### Game — `10-game.html` — M14
-
-Shared shell for all mechanics: `ProgressBar`, partner status pill ("Deniz is on 3 of 8"), one big prompt, large square choice tiles (2 × 2; on small screens 2 × 2 with smaller icons) or a text area. Picked tile scales 1.04 and glows rose. Turn-based: partner's answers stay locked until I finish. **GameResult**: both scores together, matches celebrated, no competitive "who's ahead".
+Everything about the Explore tab, the game type page, rounds (intro, play, waiting, reveal, results), history, past rounds, What we've learned and the Explore extras is specified in `13-explore-games.md`, with the mockups in `docs/mockups/explore-games/` (`explore.html`, `type.html`, `play-*.html`, `history.html`, `past-game.html`, `learned.html`, `m16-*.html`). The older `09-explore.html` and `10-game.html` are replaced.
 
 ### Memories — `11-memories.html` — M11
 
 - "On this day" big photo card on top when one exists.
-- `SegmentedControl`: Timeline / Grid / Places (Places only with location, M19; hidden before).
+- `SegmentedControl`: Timeline / Grid / Places (Places only with location, M20; hidden before).
 - Timeline grouped by month with sticky month headers. Each item: cover photo, title, date, whose sides are written; a missing side for me shows a rose "Add yours".
 - Add button: 56 dp `love` gradient rounded square floating above the tab bar on the right.
 - Empty state: polaroid-stack art.
@@ -148,7 +143,7 @@ Full-bleed cover with extra photos as thumbnails over it (tap to view full scree
 - Couple header: both avatars, names, "Together since 3 March 2024".
 - Shared streak card in the `warm` gradient: count, this week's 7 days (done, frozen in `sky`, missed), "1 freeze left this week".
 - Stats you did together (answers revealed, memories, letters, dates).
-- Tiles: Letters (M12), Calendar (M13), Jar (M09 data, screen M10), Location (M19, with Premium tag and consent status), Premium, Settings. Tiles for features not built yet are absent.
+- Tiles: Letters (M12), Calendar (M13), Jar (M09 data, screen M10), Location (M20, with Premium tag and consent status), Premium, Settings. Tiles for features not built yet are absent.
 
 ### Letters — `13-letters.html` — M12
 
@@ -169,22 +164,22 @@ Full-bleed cover with extra photos as thumbnails over it (tap to view full scree
 
 Appreciations as a jar: a grid of folded notes, newest first, heart button on each. "Add a note" sheet (max 280). Free limit shown when reached. Jar art (placeholder until generated).
 
-### Location — `16-location.html`, Map — `17-map.html` — M19
+### Location — `16-location.html`, Map — `17-map.html` — M20
 
 Full spec in `06-location.md`.
 
-### Premium — `18-premium.html` — M06 (screen), M23 (purchase)
+### Premium — `18-premium.html` — M06 (screen), M24 (purchase)
 
 - Crown art, "Flove Premium for both of you".
 - Green "Free forever" box first (questions, tonight, moods, memories, streak).
 - Premium list (question packs and history, all games, unlimited letters with photos, 30 photos per memory, location and places, widget styles, unlimited appreciations).
-- Plans: monthly and yearly cards with a 7-day trial note. **Until M23** the buttons are replaced by "Coming soon" text, and testers see "Turn on test premium" which opens DevTools. Prices shown in M23 come from Play (`ProductDetails`), never hard-coded.
+- Plans: monthly and yearly cards with a 7-day trial note. **Until M24** the buttons are replaced by "Coming soon" text, and testers see "Turn on test premium" which opens DevTools. Prices shown in M24 come from Play (`ProductDetails`), never hard-coded.
 - If premium is active: "Premium is on for both of you" with source ("Test" or "Google Play") and renewal date.
 
-### Settings — `19-settings.html` — M16
+### Settings — `19-settings.html` — M17
 
 Groups:
-- **Profile**: photo, name, birthday, love language (shown, set by the quiz).
+- **Profile**: photo, name, birthday.
 - **Couple**: start date, day start time (both partners see the change, feed event), unpair.
 - **Notifications**: per-type switches with type colours, quiet hours (from–to), ritual reminder time.
 - **Language**: System default / English / Deutsch.
@@ -196,7 +191,7 @@ Groups:
 
 Testers only; the entry does not exist for other users. Contents: test premium on/off for my couple (calls `set_test_premium(bool)`, server checks `is_tester`), component gallery, app info (build, Supabase URL host, FCM token present yes/no), "Send me a test push", recent logs (copy), "Show onboarding again" (local only). No data wipes.
 
-## 6. Widgets — `20-widgets.html` — M17
+## 6. Widgets — `20-widgets.html` — M18
 
 Four Glance widgets: Days together (2 × 2), Countdown to next together (2 × 2), Partner mood with a tap-to-nudge heart (4 × 1), Today's questions status (4 × 1). Free style is the `love` gradient; premium adds the glass style and the warm style. Refresh rules in `09-notifications.md`. Widget data comes from a small Room query; tapping opens the matching screen.
 

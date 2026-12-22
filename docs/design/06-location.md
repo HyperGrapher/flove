@@ -1,6 +1,6 @@
 # Location sharing and places
 
-Mockups: `16-location.html` (consent) and `17-map.html` (map and places). Built in **M19**, premium only. Burak asked to keep live location and geofences, but only when **both** partners switch it on, and simplified where needed. This is that simplified version.
+Mockups: `16-location.html` (consent) and `17-map.html` (map and places). Built in **M20**, premium only. Burak asked to keep live location and geofences, but only when **both** partners switch it on, and simplified where needed. This is that simplified version.
 
 ## 1. Promise (shown on the Location screen, in plain words)
 
@@ -54,7 +54,7 @@ Mockups: `16-location.html` (consent) and `17-map.html` (map and places). Built 
 - No work at all when sharing is not active.
 - On the S7 Edge, test that the foreground service notification shows and can stop the trip.
 
-## 8. Google Play requirements (M22)
+## 8. Google Play requirements (M23)
 
 - Data safety form: precise location, shared with the partner, not sold, deletable.
 - Background location declaration with a short video, needed only because of places. If Play rejects it, Places can be turned off by a remote flag (`app_config` table) while live mode keeps working.
@@ -64,4 +64,4 @@ Mockups: `16-location.html` (consent) and `17-map.html` (map and places). Built 
 - pgTAP: partner row hidden unless both consented, not paused, not expired, premium; consent off deletes the row; max 5 places; `report_place_event` rejected without consent.
 - Unit: mode state machine, On-my-way stop conditions, geofence registration diff.
 - Screenshot: consent screen in each state (none, me only, partner only, both, paused), map panel without a real map (map replaced by a placeholder in tests).
-- Manual phone test script in `docs/plan/M19-location.md`.
+- Manual phone test script in `docs/plan/M20-location.md`.

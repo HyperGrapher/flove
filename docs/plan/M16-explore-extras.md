@@ -1,8 +1,8 @@
-# M15: Explore extras
+# M16: Explore extras
 
 **Goal:** the rest of Explore: the weekly check-in, date ideas (swipe and matches), the love languages quiz, a shared bucket list, and the repair guide.
 
-**Depends on:** M14. **Branch:** `m15-explore-extras`.
+**Depends on:** M14. **Branch:** `m16-explore-extras`.
 
 **Read first:** mockup `09-explore.html`; `02-backend.md` §4.10 (check-ins, date ideas, bucket, love languages); `12-content.md` §5.
 
@@ -48,4 +48,4 @@ All texts EN/DE; content in YAML.
 
 ## Test partner bot (from M04A)
 
-Extend the bot (`docs/plan/M04a-solo-testing.md`): weekly check-in, date-idea swipes and matches, bucket-list item. Register the handler in `dev_partner_act` and `dev_partner_do_everything`, add the button to the Test partner screen (enable the one marked "available from M15"), add a pgTAP case, and mention it in the PR.
+Extend the bot (`docs/plan/M04a-solo-testing.md`): weekly check-in, date-idea swipes and matches, bucket-list item. Register the handler in `dev_partner_act` and `dev_partner_do_everything`, add the button to the Test partner screen (enable the one marked "available from M16"), add a pgTAP case, and mention it in the PR.

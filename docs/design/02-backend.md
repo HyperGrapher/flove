@@ -11,8 +11,8 @@ supabase/
 │  ├─ send-push/
 │  ├─ delete-account/
 │  ├─ export-data/
-│  ├─ spotify-search/     (optional, M20)
-│  └─ play-billing/       (M23)
+│  ├─ spotify-search/     (optional, M21)
+│  └─ play-billing/       (M24)
 ├─ tests/database/        pgTAP tests (*.test.sql), run with `supabase test db`
 └─ seed.sql               local-only seed (fake users, sample content) for tests and local runs
 ```
@@ -21,8 +21,8 @@ supabase/
 
 | Project | Used by | When |
 |---|---|---|
-| `flove-dev` (Supabase free tier) | Every PR build and every `master` build until M22 | Now |
-| `flove-prod` | Play Store builds | Created in M22 |
+| `flove-dev` (Supabase free tier) | Every PR build and every `master` build until M23 | Now |
+| `flove-prod` | Play Store builds | Created in M23 |
 
 Migrations are applied to `flove-dev` by CI **when a PR is pushed** (so the PR's APK works) and again on merge (no-op). That only works because of two rules:
 
@@ -116,7 +116,7 @@ answers               id, couple_id, set_id, question_id, user_id, choice int nu
 ### 4.3 Threads and reads (M05, reused everywhere)
 
 ```
-thread_messages     id, couple_id, subject_type ('question','ritual','game','letter','memory'), subject_id uuid,
+thread_messages     id, couple_id, subject_type ('question','ritual','game','letter','memory'), subject_id uuid (for 'game': a game_round_prompts id),
                     author_id, body text (1..1000), created_at
 reads               user_id, subject_type, subject_id, last_read_at   -- pk (user_id, subject_type, subject_id)
 ```
@@ -174,7 +174,7 @@ couple_streaks      couple_id pk, run_start date null, milestone_run_start date 
 streak_days         couple_id, day date, status ('done','frozen','missed')   -- pk (couple_id, day), for the week strip
 ```
 
-- A day **counts** when **both** partners did at least one core action that couple day: answered ≥ 1 daily question or rated the day. Game turns join in M14. The answer and rating triggers upsert `couple_activity` and call `private.note_activity`, which settles the day as soon as both have acted.
+- A day **counts** when **both** partners did at least one core action that couple day: answered ≥ 1 daily question or rated the day. A finished game turn counts too (from M14). The answer and rating triggers upsert `couple_activity` and call `private.note_activity`, which settles the day as soon as both have acted.
 - A day that is not done when the couple day has ended (only one partner acted, or neither) is **frozen** when it follows a running streak and a freeze is left: the freeze is spent and the streak goes on. Otherwise it is **missed** and the streak resets to 0.
 - Freezes per ISO week: 1 for free couples, 2 for premium (`07-premium.md`). The week's allowance is refilled when the first day of a new ISO week is settled (`freeze_week`).
 - A late answer or rating on a day that was already settled reopens that day: it counts when both have acted and a frozen day gives its freeze back.
@@ -235,30 +235,101 @@ event_reminders_sent event_id, occurrence date, minutes int   -- pk, dedupe
 - `next_together()` returns the next occurrence of an event with `together = true`.
 - Events: `event_created` (Needs you until the partner answers), `event_response`, `event_reminder` (push only, silent in feed).
 
-### 4.10 Explore (M14, M15)
+### 4.10 Explore and games (M14, M15, M16)
+
+How the games behave is in `13-explore-games.md`; the content format in `12-content.md` §3. This section is the data. Writes go through functions; tables are select-only for members unless said otherwise.
+
+**Catalog** (content; readable by every signed-in user, written only by content migrations and, later, the admin panel):
 
 ```
-games               id, key unique, mechanic ('know_me','open_up','closer','future_us','repair','quick_sparks','values'),
-                    premium bool, minutes int, sort int, active bool
-game_texts          game_id, locale, title, description
-game_prompts        id, game_id, key, position, kind ('choice','scale','text','rank','consent')
-game_prompt_texts   prompt_id, locale, prompt, options text[] null
-game_sessions       id, couple_id, game_id, started_by, status ('active','results','abandoned'), created_at, updated_at
-game_responses      session_id, prompt_id, user_id, value jsonb, created_at   -- pk (session_id, prompt_id, user_id)
-game_turns          session_id, user_id, finished_at null   -- pk
-checkins            id, couple_id, week text (ISO week), started_by, created_at   -- unique (couple_id, week)
-checkin_answers     checkin_id, user_id, question_key, value jsonb
-date_ideas          id, key, premium, tags   + date_idea_texts(locale, title, description)
-date_idea_votes     couple_id, idea_id, user_id, vote ('yes','no','maybe')
-bucket_items        id, couple_id, created_by, title, done_at null, done_by null
-love_language_results user_id, scores jsonb, primary_language text, created_at
+game_types            key text pk ('know_me','this_or_that','most_likely','deep_talk','same_page','wish_list','grow_together'),
+                      sort int, round_size int, round_min int, round_max int, live_ok bool, active bool
+game_decks            id uuid pk, key text unique (stable forever), type_key fk, premium bool, sort int,
+                      flow ('standard','checkup') default 'standard' (checkup only for grow_together), art_key text null,
+                      stage_tags text[] default '{}', active bool, origin ('seed','admin'), seed_hash text null,
+                      admin_edited_at timestamptz null, created_at, updated_at
+game_deck_texts       deck_id, locale, title (1..40), description (1..140)   -- pk (deck_id, locale)
+game_prompts          id uuid pk, deck_id fk, key text unique (stable forever), kind ('choice','scale','who','text','rank',
+                      'consent','area_rating'), depth smallint 1..3, area text, area2 text null, tone text, measure text,
+                      sensitivity ('normal','sensitive','consent'), guess_safe bool, stage_tags text[], ai_eligible bool,
+                      active bool, rev int (current revision), origin ('seed','admin'), seed_hash text null,
+                      admin_edited_at timestamptz null, created_at, updated_at
+game_prompt_revisions prompt_id, rev int, kind, depth, area, area2, tone, measure, ai_eligible,
+                      body jsonb, created_at   -- pk (prompt_id, rev); insert-only (a trigger rejects update and delete)
 ```
 
-- Game responses follow the reveal rule (partner rows visible after the caller finished their turn). `finish_turn(session)` emits `game_turn` and, when both finished, computes results with `private.game_results(session)` per mechanic and emits `game_finished`.
-- Results per mechanic (ported from the old `exploreGamesV2/results.ts`): `know_me` counts matches of guesses, `quick_sparks` shows agreement per prompt, `closer` only reveals items **both** consented to, `future_us` and `values` compare rankings (top-3 overlap), `open_up` and `repair` show both answers side by side.
+- `body` holds every locale: `{"en": {"self": "...", "guess": "...", "hint": "...", "low": "...", "high": "...", "options": [{"key": "coffee", "label": "..."}]}, "de": {...}}`. Option keys are the same in every locale and never change meaning. `guess` only for Know Me, `low`/`high` only for sliders.
+- **Snapshots, not copies:** a round stores `(prompt_id, rev)` for each drawn prompt. Editing a prompt's text, options, depth or tags (seed or admin) inserts a new revision and bumps `game_prompts.rev`; old revisions never change, so every answered prompt keeps showing exactly what was asked. A prompt's `kind` and its option keys can't change once any revision was drawn: that needs a new prompt (`private.revise_prompt` raises `FLOVE:INVALID:prompt_kind`). Retiring = `active = false` (never delete).
+- **Seed vs admin:** content migrations (`12-content.md` §4) upsert through `private.seed_game_deck(...)` and `private.seed_game_prompt(...)`: insert when the key is new; when it exists, `origin = 'seed'` and `admin_edited_at is null`, and the YAML hash changed, update and add a revision; otherwise (edited in the admin panel) leave it. The admin panel (later milestone) sets `admin_edited_at` on every edit and uses the same `private.revise_prompt`.
+- **No cap on prompts:** decks grow weekly. Counts are always computed (`count(*)` of active prompts), never stored.
+
+**Play** (per couple; RLS members only):
+
+```
+game_prefs            user_id pk, comfort smallint 1..3 default 2, insights_consent_at timestamptz null (unused until
+                      insights), updated_at   -- own row only; the partner never reads it
+game_rounds           id uuid pk, couple_id, deck_id, type_key, mode ('async','live'), status ('active','complete','ended'),
+                      depth_cap smallint, size smallint, premium_at_finish bool null, started_by, created_at,
+                      completed_at null, ended_at null, ended_by null
+                      -- unique (couple_id, deck_id) where status = 'active'
+game_round_players    round_id, user_id, finished_at null, revealed_at null, last_nudged_at null   -- pk (round_id, user_id)
+game_round_prompts    id uuid pk, round_id, position smallint, prompt_id, rev int   -- unique (round_id, position), (round_id, prompt_id)
+game_answers          round_prompt_id, user_id, role ('self','guess'), value jsonb null, passed bool, locale text,
+                      private_insights bool default false, answered_at, deleted_at null
+                      -- pk (round_prompt_id, user_id, role)
+game_reactions        round_prompt_id, user_id, reaction ('love','laugh','wow','proud'), created_at   -- pk (round_prompt_id, user_id)
+game_results          round_id pk, summary jsonb, rules_version int, computed_at
+game_seen             couple_id, prompt_id, round_id, seen_at   -- pk (couple_id, prompt_id)
+game_growth           round_id, user_id, focus_area text, wish text (1..200), created_at   -- pk (round_id, user_id); M15
+game_experiments      id, couple_id, round_id, area text, title text (1..200), from_user_id, starts_on date, ends_on date,
+                      status ('active','tried','not_tried','changed'), status_by null, updated_at, created_at   -- M15
+```
+
+- `value` by kind: `choice` `{"option":"key"}`, `scale` `{"n":1..5}`, `who` `{"who":"me"|"partner"|"both"}` (answerer's view), `text` `{"text":"1..500"}`, `rank` `{"top":["k1","k2","k3"]}`, `consent` `{"consent":"yes"|"maybe"|"no"}`, `area_rating` `{"n":1..4}` (1 Thriving … 4 Wish we had more). A pass has `passed = true` and no value. Know Me prompts have a `self` and a `guess` row per person; all other kinds only `self`.
+- **Reveal rule** (RLS via `private.game_answer_visible`): my rows always; a partner row when (a) the round is `complete`, or (b) the round is `live` or the type is `deep_talk` and I have answered (or passed) the same round prompt in the same role; and **never** for kinds `consent` and `area_rating`. Deleted answers have no value (`delete_my_answer` clears it).
+- `game_growth` rows become readable to the partner once both finished. `game_results` readable by members once `complete`.
+
+**Functions** (all `FLOVE:CODE` errors; the app never writes tables directly):
+
+- `explore_state()`: open rounds with both progress counts and whose turn, rounds ready for my reveal, per deck `total` (active prompts), `seen`, `fresh` (unseen within the shared cap), `new_since_last` (added after the couple's last round in that deck), the shared comfort level (not the partner's), premium state, whether a free check-up is available this month, story counts, last three rounds.
+- `deck_prompts(deck_key)`: the deck sheet list: seen prompts with text, up to three unseen teasers, the remaining count.
+- `set_game_comfort(level)`.
+- `start_round(deck_key, mode)`: returns the open round of that deck, else creates one: checks premium (`FLOVE:PREMIUM_REQUIRED`), the monthly free check-up (`FLOVE:LIMIT:grow_monthly`), `live` only for `live_ok` types, sets `depth_cap`, calls `private.draw_round` (`13-explore-games.md` §7.6; `FLOVE:DECK_EMPTY` below 4 eligible prompts), marks drawn prompts seen.
+- `get_round(round_id)`: round, players' progress, prompts with the revision body in the caller's locale (falling back to `en`), the caller's answers, the partner answers the reveal rule allows, reactions, results when complete.
+- `answer(round_prompt_id, role, value)` and `pass_prompt(round_prompt_id, role)`: validate value against the revision's kind and option keys; allowed until the caller finished (Deep Talk and live: until the partner answered that prompt).
+- `finish_turn(round_id)`: every prompt answered or passed in every role; emits `game_turn` to the partner, or, when both finished, sets `complete`, `premium_at_finish`, stores `private.game_results(round)` and emits `game_finished`. Counts as a core action for the streak (`private.note_activity`).
+- `mark_revealed(round_id)`, `react(round_prompt_id, reaction or null)` (emits `game_reaction`, grouped, no push), `nudge_round(round_id)` (once per round per day, `FLOVE:LIMIT:nudge`; emits `game_nudge`), `end_round(round_id)` (unmarks unanswered prompts as seen).
+- `delete_my_answer(round_prompt_id, role)` (clears the value, sets `deleted_at`, recomputes results) and `set_answer_private(round_prompt_id, role, bool)`.
+- `game_history(before, limit)`: finished rounds with their result line; for free couples only the last 10 plus rounds with `premium_at_finish` (`07-premium.md`).
+- M15: `set_growth(round_id, focus_area, wish)` (check-up flow, before `finish_turn`), `start_experiment(round_id, from_user_id)`, `set_experiment_status(id, status)`, `learned_summary()` (love map per area, things learned, strengths, wishes, current experiment).
+
+**Results** (`private.game_results`, deterministic from answers and revisions, so recomputing after a deleted answer is safe; `rules_version` = 1):
+
+- `know_me`: per guess `in_sync` (same option; scale within 1) or `new`; totals, the list of new things (prompt id, whose answer, option key or scale), per-area in-sync counts.
+- `this_or_that`: per prompt same or `debate`; totals.
+- `most_likely`: answers normalised to people; agree / both said me / differ; totals.
+- `deep_talk`: no score; per prompt both answered; count of threads.
+- `same_page`: sliders aligned when within 1 step; rank shared picks; the one biggest gap (largest slider distance, then fewest shared picks).
+- `wish_list`: **only** the keys both said `yes` to. Nothing else about consent answers is stored in the summary.
+- `grow_together`: check-up: strength areas (both rated 1 or 2), both focus areas and wishes, whether the focus areas match, a `gentle` flag when both rated most areas 3 or 4. Ratings themselves are not in the summary. Talk decks: like `same_page`.
+
+**Explore extras (M16):**
+
+```
+checkins              id, couple_id, week text (ISO week), started_by, created_at   -- unique (couple_id, week)
+checkin_answers       checkin_id, user_id, question_key, value jsonb
+date_ideas            id, key, premium, tags   + date_idea_texts(locale, title, description)
+date_idea_votes       couple_id, idea_id, user_id, vote ('yes','no','maybe')
+bucket_items          id, couple_id, created_by, title, source ('manual','wish_list','same_page','date_idea'), source_key null,
+                      done_at null, done_by null
+cup_results           id, user_id, scores jsonb (seven ways, 1..5 each), top3 text[], created_at   -- history of snapshots
+```
+
+- Check-in reveal after both answered; when an experiment is active, the check-in adds "Did we try our experiment?" and its answer sets the experiment's status.
 - Date ideas: `matches` view returns ideas where both voted `yes`.
+- What fills your cup replaces the love languages quiz (D-G05): results are snapshots, the latest of each partner is shown to both; `profiles.love_language` stays unused (null).
 
-### 4.11 Location (M19)
+### 4.11 Location (M20)
 
 See `06-location.md`.
 
@@ -273,7 +344,7 @@ place_events        id, couple_id, user_id, place_id, kind ('arrive','leave'), c
 - Max 5 places per couple. `report_place_event(place_id, kind)` emits `place_arrive`/`place_leave` for the partner (only if both consented).
 - A nightly job deletes expired `live_locations` and `place_events` older than 30 days.
 
-### 4.12 Account (M16)
+### 4.12 Account (M17)
 
 - `delete-account` Edge Function (authenticated): unpairs if needed, deletes the user's storage objects, rows authored by the user that are not shared history, then `auth.admin.deleteUser`. Shared rows (memories created by the partner, the partner's answers) stay with the partner's data until the couple is ended; an ended couple with no remaining members is deleted by a nightly job together with its storage folder.
 - `export-data` Edge Function: builds a JSON file (profile, couple, answers, ratings, memories with sides, letters sent and opened, events) plus a list of signed photo URLs valid 7 days, stores it at `{couple_id}/exports/{user_id}-{timestamp}.json`, returns a signed URL. The app offers to share or save it.
@@ -281,6 +352,7 @@ place_events        id, couple_id, user_id, place_id, kind ('arrive','leave'), c
 ## 5. Realtime
 
 - Enable the Realtime publication for: `feed_events`, `thread_messages`, `couples`, `live_locations`.
+- Games (M14): a private Realtime channel per couple, `games:<couple_id>`, for presence and `flip` broadcasts, authorised by an RLS policy on `realtime.messages` that allows members of that couple only (`13-explore-games.md` §8). No game table is in the publication; the app re-fetches `get_round` after a broadcast or a feed event.
 - Clients subscribe with filters (`couple_id=eq.<id>`); RLS decides what each client receives.
 
 ## 6. Edge Functions
@@ -290,8 +362,8 @@ place_events        id, couple_id, user_id, place_id, kind ('arrive','leave'), c
 | `send-push` | Shared hook secret header (called by Postgres) | `FCM_SERVICE_ACCOUNT` (JSON) | Claims outbox rows, sends FCM HTTP v1 messages per token, deletes tokens FCM reports as unregistered (only that token), records the result. |
 | `delete-account` | User JWT | service role (built in) | Account deletion cascade. |
 | `export-data` | User JWT | service role | Data export. |
-| `spotify-search` | User JWT | `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET` | Optional M20. |
-| `play-billing` | User JWT + Pub/Sub push | `PLAY_SERVICE_ACCOUNT` | M23 purchase verification and real-time notifications. |
+| `spotify-search` | User JWT | `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET` | Optional M21. |
+| `play-billing` | User JWT + Pub/Sub push | `PLAY_SERVICE_ACCOUNT` | M24 purchase verification and real-time notifications. |
 
 Functions are TypeScript for Deno, use `npm:`/`jsr:` imports pinned to exact versions, and have unit tests run with `deno test` in CI where practical.
 

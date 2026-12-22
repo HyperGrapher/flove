@@ -8,9 +8,9 @@
 
 ## Scope
 
-**In:** `content/` question packs (400+ free in 8 categories, 200+ premium in 4), `tools/content/build_content.py` + tests, generated content migrations, the starter questions from M05 moved into `content/` (same keys), `set_test_premium`, `premium_changed` event, `PremiumState`, `PremiumGate`, limit-error sheet, Premium screen (no purchase), DevTools (premium switch, gallery, app info, logs, show onboarding), Settings entry point stub for DevTools (a temporary overflow menu item on Home until M16, testers only), question history screen (premium).
+**In:** `content/` question packs (400+ free in 8 categories, 200+ premium in 4), `tools/content/build_content.py` + tests, generated content migrations, the starter questions from M05 moved into `content/` (same keys), `set_test_premium`, `premium_changed` event, `PremiumState`, `PremiumGate`, limit-error sheet, Premium screen (no purchase), DevTools (premium switch, gallery, app info, logs, show onboarding), Settings entry point stub for DevTools (a temporary overflow menu item on Home until M17, testers only), question history screen (premium).
 
-**Out:** Play Billing (M23), widget styles (M17), other premium features (their milestones apply `PremiumGate`).
+**Out:** Play Billing (M24), widget styles (M18), other premium features (their milestones apply `PremiumGate`).
 
 ## Content
 
@@ -28,7 +28,7 @@
 ## Android
 
 1. `core/premium`: `PremiumRepository` (from the `couples` row; realtime `couples` UPDATE refresh), `PremiumState`, `PremiumGate` composable, `LimitReachedSheet`.
-2. `feature/premium`: Premium screen per mockup with crown placeholder, free-forever box, premium list, plan cards showing "Coming soon" (prices not shown before M23), tester link "Turn on test premium", active state with source.
+2. `feature/premium`: Premium screen per mockup with crown placeholder, free-forever box, premium list, plan cards showing "Coming soon" (prices not shown before M24), tester link "Turn on test premium", active state with source.
 3. `feature/devtools`: entry only when `profiles.is_tester`; screens from `04-screens.md`. Log ring buffer in `core/common` (`Log` wrapper writes last 500 lines, no message bodies or answers).
 4. Question history screen behind `PremiumGate`, reached from Questions' top bar.
 5. Hook `SyncDispatcher` for `premium_changed`.

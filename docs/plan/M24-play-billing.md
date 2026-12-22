@@ -1,8 +1,8 @@
-# M23: Google Play Billing (last)
+# M24: Google Play Billing (last)
 
 **Goal:** real subscriptions through Google Play, verified on the server, shared by the couple, with restore and renewal handling. The tester switch keeps working for testers.
 
-**Depends on:** M22 (app on the internal track). **Branch:** `m23-billing`.
+**Depends on:** M23 (app on the internal track). **Branch:** `m24-billing`.
 
 **Read first:** `docs/design/07-premium.md` §6; Google Play Billing Library docs (current major version); Play Developer API `purchases.subscriptionsv2`; Real-time developer notifications.
 

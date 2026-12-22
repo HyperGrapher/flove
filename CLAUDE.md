@@ -7,7 +7,7 @@ Flove is a couples app: two partners answer daily questions, keep a shared feed,
 | Path | What |
 |---|---|
 | `docs/design/` | The design: overview, architecture, backend, design system, screens, feed, location, premium, i18n, notifications, testing, CI/CD, content. **The source of truth.** |
-| `docs/plan/` | One file per milestone (M00–M23) and `README.md` with the order and the per-milestone workflow. |
+| `docs/plan/` | One file per milestone (M00–M24) and `README.md` with the order and the per-milestone workflow. |
 | `docs/progress/` | `PROGRESS.md` (status per milestone) and `decisions.md` (every deviation, with its reason). |
 | `docs/mockups/` | HTML mockups of the key screens (open `index.html`); tokens in `assets/css/flove.css`. Visual reference, not code to copy. |
 | `docs/setup/` | What Burak sets up (secrets, Supabase, Google, Firebase) and the Claude Code environment. |

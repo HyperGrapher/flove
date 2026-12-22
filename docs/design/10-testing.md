@@ -15,7 +15,7 @@ Claude Code runs in a cloud Linux sandbox with no phone, no emulator display and
 | Static checks | ktlint via Spotless, detekt, Android Lint, `supabase db lint` | Sandbox + CI | Style, common bugs, missing translations |
 | On-device | Dev APK on Burak's S7 Edge and his girlfriend's phone | Their phones | Real rendering, performance, push, sign-in, camera/photo picker, location, widgets |
 
-No instrumented (`androidTest`) tests on an emulator in CI for v1: GitHub-hosted emulators are slow and flaky and would not run in the Claude Code sandbox. A small emulator smoke test may be added in M21 if it proves stable.
+No instrumented (`androidTest`) tests on an emulator in CI for v1: GitHub-hosted emulators are slow and flaky and would not run in the Claude Code sandbox. A small emulator smoke test may be added in M22 if it proves stable.
 
 ## 2. Screenshot tests (the main way Claude "sees")
 

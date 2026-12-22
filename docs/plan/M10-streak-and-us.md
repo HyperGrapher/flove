@@ -10,7 +10,7 @@
 
 **In:** streak tables, triggers from answers/ratings (game turns hook added in M14), `streak-close-days` cron, `streak_state()` RPC, milestones and freeze events, `feature/us` (Us tab with couple header, streak card and week strip, stats, tiles), Jar screen, streak in the Home hero, stats RPC.
 
-**Out:** tiles for Letters/Calendar/Location (added by their milestones), Settings screen (M16; the Settings tile opens the temporary menu screens until then).
+**Out:** tiles for Letters/Calendar/Location (added by their milestones), Settings screen (M17; the Settings tile opens the temporary menu screens until then).
 
 ## Backend
 
