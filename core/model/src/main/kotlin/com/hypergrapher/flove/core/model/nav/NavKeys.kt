@@ -111,6 +111,7 @@ data class EventEditorKey(
     val presetKind: String? = null,
     val presetTogether: Boolean = false,
     val presetNotes: String? = null,
+    val presetTitle: String? = null,
 ) : NavKey
 
 /** One game type (M14): how a round goes, its decks and our rounds. [type] is a `GameType` key. */

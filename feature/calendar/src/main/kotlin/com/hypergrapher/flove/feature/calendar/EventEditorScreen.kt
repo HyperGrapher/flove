@@ -93,13 +93,14 @@ fun EventEditorRoute(
     presetKind: String?,
     presetTogether: Boolean,
     presetNotes: String?,
+    presetTitle: String?,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: EventEditorViewModel =
         hiltViewModel<EventEditorViewModel, EventEditorViewModel.Factory>(
             key = "editor-$eventId-$presetKind-$presetTogether",
         ) { factory ->
-            factory.create(eventId, presetKind, presetTogether, presetNotes)
+            factory.create(eventId, presetKind, presetTogether, presetNotes, presetTitle)
         },
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
