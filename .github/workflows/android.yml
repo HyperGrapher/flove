@@ -57,6 +57,23 @@ jobs:
           # PR runs save their cache too (it stays with the PR), so the next push restores the tasks that did not change.
           cache-read-only: false
 
+      - name: TEMP check the affected selection (removed before review)
+        if: matrix.part == 'lint'
+        run: |
+          probe() {
+            echo "=== $1"
+            ./gradlew affectedCheck -Pflove.affectedBase=HEAD --dry-run 2>&1 \
+              | grep -E "^affected:|^:[a-zA-Z:]+:(lint[A-Za-z]*|test[A-Za-z]*|verifyRoborazziDebug|partnerBVariantCheck) SKIPPED" \
+              | grep -vE "lintAnalyze|lintReport|lintVital|testDebugUnitTestKotlin|Lint" || true
+            git checkout -q -- . && git clean -fdq -- core feature app docs
+          }
+          probe "nothing changed"
+          echo "// probe" >> feature/us/build.gradle.kts; probe "feature/us build file"
+          echo "<!-- probe -->" >> feature/us/src/main/res/values/strings.xml; probe "feature/us strings"
+          echo "package probe" > core/model/src/main/Probe.kt; probe "new file in core/model"
+          echo "probe" >> docs/plan/README.md; probe "docs only"
+          ./gradlew affectedCheck -Pflove.affectedBase=HEAD -Pflove.affected=all --dry-run 2>&1 | grep -E "^affected:" || true
+
       # No secrets in this job: Gradle runs the PR's code here (review M23).
       - name: Checks (${{ matrix.part }}, ${{ inputs.scope }})
         env:
