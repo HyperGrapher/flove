@@ -27,7 +27,7 @@
 1. `feature/questions` module + `QuestionsRepository` (Room entities for set, items, answers, thread messages, reads).
 2. **Questions screen**: progress ring, "Day changes at 00:00" from couple settings, 4 cards with kind tones and three states; one expanded at a time; Guess/Pick one with `OptionRow`s; Yes/No as two big options; Write with `FloveTextArea` (1–1000). Submit is optimistic; on error the card returns to editing with the message.
 3. **Reveal screen** per question: match header, two answer cards (flip-in), heart burst once on match (remember shown state in DataStore per question), thread chat with input, auto-scroll, read marker on open.
-4. **Home Today card**: progress dots for me and partner (partner progress = count of partner answers, which the server can expose as a count without values: add `today_progress()` RPC returning my count and partner count), button label by state, card art (`home-game-card-asset-1..3`).
+4. **Home Today card**: progress dots for me and partner (partner progress = count of partner answers, which the server can expose as a count without values: add `today_progress()` RPC returning my count and partner count), button label by state, drawn card art (`SceneArt`).
 5. **Live updates**: `SyncDispatcher` maps `question_answered`, `questions_completed`, `thread_message` to refreshes; Realtime keeps Questions, Reveal and Home live while in foreground.
 6. `{partner}` substitution with the partner's display name; German grammar safe (name only, no articles).
 7. The couple day: when the day rolls over while the app is open, Home and Questions refresh (timer to `couple_next_day_start`).

@@ -43,6 +43,16 @@ data class FloveColors(
     /** Light rose and violet used for text on the soft button fills. */
     val roseText: Color = Color(0xFFFFB3CC),
     val violetText: Color = Color(0xFFD6C8FF),
+    /** Small text in an accent colour on a card that carries light. */
+    val amberText: Color = Color(0xFFFDE29A),
+    val pinkText: Color = Color(0xFFFBCFE8),
+    val peachText: Color = Color(0xFFFFC7B0),
+    val mintText: Color = Color(0xFFA7F3D0),
+    val indigoText: Color = Color(0xFFC7D2FE),
+    /** The base under a hero's light, and the two dark papers of face-down cards. */
+    val heroBase: Color = Color(0xFF1A1424),
+    val nightViolet: Color = Color(0xFF2A2140),
+    val nightRose: Color = Color(0xFF3A1A2A),
     /** Tonight only: the evening accent (docs/design/03-design-system.md, the night palette). */
     val indigo: Color = Color(0xFF818CF8),
     val indigoSoft: Color = Color(0xFF818CF8).copy(alpha = 0.16f),

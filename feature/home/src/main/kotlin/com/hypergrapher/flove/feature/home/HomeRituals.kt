@@ -2,9 +2,11 @@ package com.hypergrapher.flove.feature.home
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -18,18 +20,24 @@ import com.hypergrapher.flove.core.designsystem.FloveButtonVariant
 import com.hypergrapher.flove.core.designsystem.FloveCard
 import com.hypergrapher.flove.core.designsystem.FloveCardVariant
 import com.hypergrapher.flove.core.designsystem.FloveIcons
+import com.hypergrapher.flove.core.designsystem.FlovePill
+import com.hypergrapher.flove.core.designsystem.FlovePillTone
 import com.hypergrapher.flove.core.designsystem.FloveTheme
+import com.hypergrapher.flove.core.designsystem.HeartFilled
 import com.hypergrapher.flove.core.designsystem.IconTile
 import com.hypergrapher.flove.core.designsystem.LocalWindowClass
 import com.hypergrapher.flove.core.designsystem.Mood
+import com.hypergrapher.flove.core.designsystem.Scene
+import com.hypergrapher.flove.core.designsystem.SceneArt
+import com.hypergrapher.flove.core.designsystem.heartWaves
 import com.hypergrapher.flove.core.designsystem.moodOfKey
 import com.hypergrapher.flove.core.model.rituals.Feeling
 import com.hypergrapher.flove.core.model.rituals.TonightState
 import com.hypergrapher.flove.core.model.rituals.TonightStatus
 
 /**
- * Home's rituals: the partner's mood and Tonight side by side, then "Thinking of you" (docs/design/04-screens.md).
- * Two half-width cards on wide screens, stacked on compact ones.
+ * Home's rituals: the partner's mood, Tonight, then "Thinking of you" (docs/design/04-screens.md). One card per row, so
+ * a sentence like "Deniz hasn't shared a feeling yet" keeps to two lines in both languages.
  */
 @Composable
 fun RitualCards(
@@ -43,19 +51,9 @@ fun RitualCards(
     animate: Boolean = true,
 ) {
     val spacing = FloveTheme.spacing
-    val compact = LocalWindowClass.current.compact
-    val tonight = state.tonight
-    val feeling = state.feelings.partner
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(spacing.s3)) {
-        if (compact) {
-            PartnerFeelingCard(feeling, state.partnerName, onShareFeeling, onAskHow, Modifier.fillMaxWidth())
-            TonightCard(tonight, state.partnerName, onOpenTonight, Modifier.fillMaxWidth())
-        } else {
-            Row(horizontalArrangement = Arrangement.spacedBy(spacing.s3)) {
-                PartnerFeelingCard(feeling, state.partnerName, onShareFeeling, onAskHow, Modifier.weight(1f))
-                TonightCard(tonight, state.partnerName, onOpenTonight, Modifier.weight(1f))
-            }
-        }
+        PartnerFeelingCard(state.feelings.partner, state.partnerName, onShareFeeling, onAskHow, Modifier.fillMaxWidth())
+        TonightCard(state.tonight, state.partnerName, onOpenTonight, Modifier.fillMaxWidth())
         ThinkingOfYouCard(
             partnerName = state.partnerName,
             nudgesToday = state.nudgesToday,
@@ -81,7 +79,12 @@ private fun PartnerFeelingCard(
     val spacing = FloveTheme.spacing
     val c = FloveTheme.colors
     val picked: Mood? = moodOfKey(feeling?.mood)
-    FloveCard(modifier = modifier, variant = FloveCardVariant.Default) {
+    FloveCard(
+        modifier = modifier,
+        accent = if (picked != null) c.amber else c.violet2,
+        edge = picked != null,
+        art = "home-feeling",
+    ) {
         Column(verticalArrangement = Arrangement.spacedBy(spacing.s3)) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -90,38 +93,40 @@ private fun PartnerFeelingCard(
                 IconTile(
                     icon = picked?.icon ?: FloveIcons.Heart,
                     tint = if (picked != null) c.amber else c.violet2,
-                    compact = true,
+                    large = true,
                 )
                 Column(Modifier.weight(1f)) {
                     Text(
                         picked?.let { stringResource(it.sentence, partnerName) }
                             ?: stringResource(R.string.home_feeling_none, partnerName),
-                        style = FloveTheme.type.heading,
+                        style = FloveTheme.type.section,
                         color = c.text,
                     )
                     if (feeling != null) {
                         Text(
                             stringResource(R.string.home_feeling_since, timeOf(feeling.createdAt)),
                             style = FloveTheme.type.caption,
-                            color = c.text3,
+                            color = c.text2,
                         )
                     }
                 }
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(spacing.s2), modifier = Modifier.fillMaxWidth()) {
+            @OptIn(ExperimentalLayoutApi::class)
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(spacing.s2),
+                verticalArrangement = Arrangement.spacedBy(spacing.s2),
+            ) {
                 FloveButton(
                     text = stringResource(R.string.home_feeling_share),
                     onClick = onShareMine,
                     variant = FloveButtonVariant.Violet,
                     size = FloveButtonSize.Small,
-                    modifier = Modifier.weight(1f),
                 )
                 FloveButton(
                     text = stringResource(R.string.home_mood_ask),
                     onClick = onAskHow,
                     variant = FloveButtonVariant.Tonal,
                     size = FloveButtonSize.Small,
-                    modifier = Modifier.weight(1f),
                 )
             }
         }
@@ -148,12 +153,26 @@ private fun TonightCard(
     val spacing = FloveTheme.spacing
     val c = FloveTheme.colors
     val status = tonight?.status ?: TonightStatus.NotRated
-    FloveCard(modifier = modifier, variant = FloveCardVariant.Indigo, onClick = onOpen) {
-        Column(verticalArrangement = Arrangement.spacedBy(spacing.s2)) {
-            IconTile(icon = FloveIcons.Moon, tint = c.indigo, compact = true)
-            Text(stringResource(R.string.home_tonight_title), style = FloveTheme.type.caption, color = c.text3)
-            Text(stringResource(headlineOf(status)), style = FloveTheme.type.heading, color = c.text)
-            Text(detailOf(status, partnerName), style = FloveTheme.type.caption, color = c.text2)
+    val scene = if (LocalWindowClass.current.compact) FloveTheme.sizes.sceneSmall else FloveTheme.sizes.sceneCard
+    FloveCard(
+        modifier = modifier,
+        variant = FloveCardVariant.Indigo,
+        onClick = onOpen,
+        stars = true,
+        art = "home-tonight",
+        scene = { SceneArt(Scene.Moon, size = scene) },
+    ) {
+        Column(
+            Modifier.padding(end = scene + spacing.s2).heightIn(min = scene),
+            verticalArrangement = Arrangement.spacedBy(spacing.s1, Alignment.CenterVertically),
+        ) {
+            Text(
+                stringResource(R.string.home_tonight_title).uppercase(),
+                style = FloveTheme.type.eyebrow,
+                color = c.indigoText,
+            )
+            Text(stringResource(headlineOf(status)), style = FloveTheme.type.cardTitle, color = c.text)
+            Text(detailOf(status, partnerName), style = FloveTheme.type.small, color = c.text2)
         }
     }
 }
@@ -187,30 +206,34 @@ private fun ThinkingOfYouCard(
 ) {
     val spacing = FloveTheme.spacing
     val c = FloveTheme.colors
-    FloveCard(modifier = Modifier.fillMaxWidth()) {
-        Column(verticalArrangement = Arrangement.spacedBy(spacing.s3)) {
+    FloveCard(modifier = Modifier.fillMaxWidth(), variant = FloveCardVariant.Rose, art = "home-thinking") {
+        Column(verticalArrangement = Arrangement.spacedBy(spacing.s4)) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(spacing.s3),
+                horizontalArrangement = Arrangement.spacedBy(spacing.s4),
             ) {
                 BigLoveButton(
                     contentDescription = stringResource(R.string.home_thinking_action, partnerName),
                     onClick = onNudge,
+                    modifier = Modifier.heartWaves(c.rose, animate),
                     pulse = animate,
                 )
                 Column(Modifier.weight(1f)) {
-                    Text(stringResource(R.string.home_thinking_title), style = FloveTheme.type.label, color = c.text)
+                    Text(stringResource(R.string.home_thinking_title), style = FloveTheme.type.section, color = c.text)
                     Text(
                         stringResource(R.string.home_thinking_body, partnerName),
-                        style = FloveTheme.type.caption,
+                        style = FloveTheme.type.small,
                         color = c.text2,
                     )
+                    if (nudgesToday > 0) {
+                        FlovePill(
+                            stringResource(R.string.home_thinking_count, nudgesToday),
+                            Modifier.padding(top = spacing.s2),
+                            tone = FlovePillTone.Rose,
+                            icon = FloveIcons.HeartFilled,
+                        )
+                    }
                 }
-                Text(
-                    stringResource(R.string.home_thinking_count, nudgesToday),
-                    style = FloveTheme.type.caption,
-                    color = c.text3,
-                )
             }
             FloveButton(
                 text = stringResource(R.string.home_appreciate),

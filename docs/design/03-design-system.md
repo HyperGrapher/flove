@@ -112,7 +112,13 @@ One family, pill shape, three heights: `Small` 36 dp, `Medium` 48 dp (default), 
 
 ### Cards: `FloveCard`
 
-Fill `card`, border 1 dp `line`, radius `xl`, padding `s4`. Variants: `Large` (radius `x2l`, padding `s5`), `Flat` (`bg2`), `Violet` and `Rose` (160° gradient from the accent at 16% into `card` at 55%, accent border), `Warm` (the same gradient in peach, for the shared streak card, M10), `Pressable` (scale 0.985 on press). A card can hold an **asset image** at its right edge: 92 dp, rotated 6°, partly outside the card, with a violet glow (see `home-game-card-asset-*.png`). On screens under 380 dp wide the asset shrinks to 72 dp.
+Every card is lit (D-232, the look Explore set): a soft light in the card's colour from the top right corner and a faint one opposite over `card`, a border in the same colour, radius `card` (22 dp; `Large` has `cardLarge`, 24 dp), padding `s4`. Variants name the colour: `Default` (violet, faint), `Violet`, `Rose`, `Indigo`, `Warm` (peach); `accent` takes any other one. `Flat` stays unlit. Pressing scales it to 0.97.
+
+- `edge`: a coloured line at the left, when the row is about somebody or something that waits.
+- `scene`: a drawn picture at the right edge (`SceneArt`, 104 dp, 76 dp on compact screens). `stars` for the night cards.
+- `art`: the name of a background image from `art/README.md`. Until the file exists the card shows its light and its scene.
+
+`SceneArt` draws the small pictures of the app (question cards, moon, jar, envelopes, photos, calendar, hearts, flame, bell, bubbles, cloud) on a Canvas. They move gently while on screen and stand still with animations off. Empty and error states use one at 144 dp.
 
 `GlassSurface`: for overlays on images (date pill, map controls). On API 31+ it uses `Modifier.blur` on a captured background (`graphicsLayer` render effect) at 14 dp with white 12% border; on API 26–30 it is a solid `surface` at 92% alpha. Same API for both; the caller never checks the SDK.
 
@@ -180,8 +186,8 @@ Tokens `FloveMotion`: `fast` 120 ms, `medium` 240 ms, `slow` 400 ms; easing `sta
 ## 7. Icons and art
 
 - Icons: **Lucide** (ISC licence), the same set as the mockups. Convert only the icons used into `ImageVector`s in `core/designsystem/icons/FloveIcons.kt` (a small Gradle task or a script under `tools/` converts SVGs from the `lucide-static` npm package or the Lucide GitHub repo). Stroke 2, 24 viewbox. Do not add `material-icons-extended`.
-- Art lives in `art/` (sources and prompts) and is copied, resized and converted to WebP into `core/designsystem/src/main/res/drawable-nodpi/`. See `art/README.md` for the list, the twelve images still to be generated and their names. Until an image exists, screens use `ImagePlaceholder` with the same size.
-- Reuse the old app images **sparingly**: `home-hero-bg` only on Welcome and the Home hero; `home-game-card-asset-1..3` only as card assets on Home and Explore (in Explore on at most three deck cards). Explore surfaces use background images with text on top (`13-explore-games.md` §12, `art/README.md`).
+- Art lives in `art/` (sources and prompts) and is copied, resized and converted to WebP into `core/designsystem/src/main/res/drawable-nodpi/`. See `art/README.md` for the list and the images still to be generated. Until an image exists, screens draw their own light or a `SceneArt`; no "IMG" boxes.
+- `home-hero-bg` is used on Welcome and as the full-bleed hero of Home. The old card images are gone (D-232); small pictures are drawn with `SceneArt`. Explore surfaces use background images with text on top (`13-explore-games.md` §12, `art/README.md`).
 - App icon: adaptive icon built from `art/source/flove-app-icon.png` (foreground heart on transparent at 66% safe zone, background = `warm` gradient as a vector drawable), plus a monochrome layer for Android 13 themed icons. Legacy `mipmap` PNGs for API 26-27 are generated from the same source. Notification small icon: white heart silhouette vector from `art/source/notification-heart.png` (convert to a vector path; PNGs are a fallback).
 
 ## 8. Screen sizes
@@ -192,8 +198,8 @@ Rules for small screens (width < 380 dp **or** height < 700 dp, exposed as `Loca
 
 - Side padding 16 dp instead of 20.
 - `hero` text drops to 30 sp, `title` to 22 sp.
-- Hero images cap at 34% of the screen height.
-- Card assets shrink to 72 dp; two-column grids stay two columns but tiles drop text to `small`.
+- Hero images cap at 34% of the screen height, except the Home hero, which is as tall as its text needs (D-231).
+- Card scenes shrink to 76 dp; two-column grids stay two columns but tiles drop text to `small`.
 - Sticky bottom actions (Submit, Save) stay visible above the keyboard (`imePadding`) and above the tab bar.
 - Nothing important below a fold that cannot scroll: every screen scrolls.
 - No horizontal text truncation for primary labels; allow two lines.

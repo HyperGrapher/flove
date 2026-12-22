@@ -16,10 +16,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -83,11 +86,12 @@ fun BigLoveButton(
     icon: ImageVector = FloveIcons.HeartFilled,
     shape: Shape = CircleShape,
 ) {
+    val rose = FloveTheme.colors.rose
     Box(
         modifier
             .size(56.dp)
             .scale(pulseScale(pulse))
-            .shadow(12.dp, shape, ambientColor = FloveTheme.colors.rose, spotColor = FloveTheme.colors.rose)
+            .drawBehind { roundGlow(rose) }
             .background(FloveBrushes.love, shape)
             .semantics { this.contentDescription = contentDescription }
             .clickable(role = Role.Button, onClick = onClick),
@@ -95,4 +99,15 @@ fun BigLoveButton(
     ) {
         Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(26.dp))
     }
+}
+
+/** Rose light under a round button. Drawn, because a coloured shadow leaves a dark notch on some phones. */
+private fun DrawScope.roundGlow(color: Color) {
+    val at = center.copy(y = center.y + size.height * 0.12f)
+    val radius = size.minDimension * 0.85f
+    drawCircle(
+        Brush.radialGradient(listOf(color.copy(alpha = 0.55f), Color.Transparent), at, radius),
+        radius,
+        at,
+    )
 }

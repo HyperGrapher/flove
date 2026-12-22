@@ -41,6 +41,8 @@ import com.hypergrapher.flove.core.designsystem.FloveTextField
 import com.hypergrapher.flove.core.designsystem.FloveTheme
 import com.hypergrapher.flove.core.designsystem.FloveTopBar
 import com.hypergrapher.flove.core.designsystem.HeartBurst
+import com.hypergrapher.flove.core.designsystem.Scene
+import com.hypergrapher.flove.core.designsystem.SceneArt
 import com.hypergrapher.flove.core.designsystem.ThreadBubble
 import com.hypergrapher.flove.core.designsystem.isScrolledPastTopBarThreshold
 import com.hypergrapher.flove.core.designsystem.toAvatarImage
@@ -102,6 +104,7 @@ fun RevealContent(
                 EmptyState(
                     title = stringResource(R.string.reveal_unavailable_title),
                     body = stringResource(R.string.reveal_unavailable_body),
+                    image = { SceneArt(Scene.Questions, size = FloveTheme.sizes.sceneEmpty) },
                     action = {
                         FloveButton(stringResource(R.string.reveal_unavailable_back), onClick = actions.onBack)
                     },
@@ -110,6 +113,7 @@ fun RevealContent(
                 EmptyState(
                     title = stringResource(R.string.reveal_load_failed_title),
                     body = stringResource(R.string.reveal_load_failed_body),
+                    image = { SceneArt(Scene.Cloud, size = FloveTheme.sizes.sceneEmpty) },
                     action = {
                         FloveButton(
                             stringResource(R.string.reveal_load_failed_retry),

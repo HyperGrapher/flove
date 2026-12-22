@@ -28,6 +28,8 @@ import com.hypergrapher.flove.core.designsystem.FlovePill
 import com.hypergrapher.flove.core.designsystem.FlovePillTone
 import com.hypergrapher.flove.core.designsystem.FloveTheme
 import com.hypergrapher.flove.core.designsystem.FloveTopBar
+import com.hypergrapher.flove.core.designsystem.Scene
+import com.hypergrapher.flove.core.designsystem.SceneArt
 import com.hypergrapher.flove.core.designsystem.isScrolledPastTopBarThreshold
 import com.hypergrapher.flove.core.model.HistoryAnswer
 import com.hypergrapher.flove.core.model.HistoryItem
@@ -103,6 +105,7 @@ private fun HistoryBody(
             EmptyState(
                 title = stringResource(R.string.history_load_failed),
                 body = stringResource(DesignR.string.error_network),
+                image = { SceneArt(Scene.Cloud, size = FloveTheme.sizes.sceneEmpty) },
                 action = {
                     FloveButton(
                         text = stringResource(R.string.questions_retry),
@@ -117,6 +120,7 @@ private fun HistoryBody(
             EmptyState(
                 title = stringResource(R.string.history_empty_title),
                 body = stringResource(R.string.history_empty_body),
+                image = { SceneArt(Scene.Questions, size = FloveTheme.sizes.sceneEmpty) },
             )
         }
 

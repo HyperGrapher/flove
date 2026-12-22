@@ -627,7 +627,7 @@ interface GamesDataSource {
     suspend fun markThreadRead(promptId: String)
 }
 
-/** Where somebody is while Explore or a round is on their screen; never what they type. */
+/** Where somebody is while Home, Explore or a round is on their screen; never what they type. */
 @Serializable
 data class GamePlace(
     val user: String,
@@ -636,6 +636,7 @@ data class GamePlace(
 ) {
     companion object {
         const val EXPLORE = "explore"
+        const val HOME = "home"
         const val ROUND = "round"
     }
 }

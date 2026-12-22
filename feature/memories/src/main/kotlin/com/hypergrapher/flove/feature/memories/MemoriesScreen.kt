@@ -51,12 +51,17 @@ import com.hypergrapher.flove.core.designsystem.FloveButton
 import com.hypergrapher.flove.core.designsystem.FloveButtonVariant
 import com.hypergrapher.flove.core.designsystem.FloveCard
 import com.hypergrapher.flove.core.designsystem.FloveIcons
+import com.hypergrapher.flove.core.designsystem.FlovePill
+import com.hypergrapher.flove.core.designsystem.FlovePillTone
 import com.hypergrapher.flove.core.designsystem.FloveTabBarDefaults
 import com.hypergrapher.flove.core.designsystem.FloveTheme
 import com.hypergrapher.flove.core.designsystem.FloveTopBar
-import com.hypergrapher.flove.core.designsystem.ImagePlaceholder
+import com.hypergrapher.flove.core.designsystem.PhotoStack
+import com.hypergrapher.flove.core.designsystem.Scene
+import com.hypergrapher.flove.core.designsystem.SceneArt
 import com.hypergrapher.flove.core.designsystem.SegmentedControl
 import com.hypergrapher.flove.core.designsystem.SkeletonBox
+import com.hypergrapher.flove.core.designsystem.TimelineStop
 import com.hypergrapher.flove.core.model.memories.Memory
 import com.hypergrapher.flove.core.model.memories.MemoryGrouping
 import com.hypergrapher.flove.core.model.memories.MemoryMonth
@@ -185,7 +190,7 @@ private fun LazyListScope.memoryList(
                             horizontal = FloveTheme.spacing.screen,
                             vertical = FloveTheme.spacing.s8,
                         ),
-                    image = { ImagePlaceholder(Modifier.size(FloveTheme.sizes.art)) },
+                    image = { SceneArt(Scene.Photos, size = FloveTheme.sizes.sceneEmpty) },
                 )
             }
         }
@@ -195,9 +200,14 @@ private fun LazyListScope.memoryList(
                 stickyHeader(key = "month-${month.year}-${month.month}") {
                     MonthHeader(MemoryFormat.monthHeading(month.year, month.month, locale))
                 }
-                items(month.memories, key = { it.id }) { memory ->
+                itemsIndexed(month.memories, key = { _, memory -> memory.id }) { index, memory ->
                     if (state.view == MemoriesView.Timeline) {
-                        MemoryRow(memory, state, onOpen = onOpenMemory)
+                        MemoryRow(
+                            memory,
+                            state,
+                            onOpen = onOpenMemory,
+                            last = month == months.last() && index == month.memories.lastIndex,
+                        )
                     } else {
                         MemoryGridBlock(memory, state, onOpen = onOpenMemory)
                     }
@@ -236,73 +246,69 @@ private fun MonthHeader(heading: String) {
             .fillMaxWidth()
             .background(c.bg.copy(alpha = HEADER_ALPHA))
             .padding(horizontal = FloveTheme.spacing.screen, vertical = FloveTheme.spacing.s2),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(
-            FloveIcons.Calendar,
-            contentDescription = null,
-            tint = c.violet2,
-            modifier = Modifier.size(FloveTheme.spacing.s4),
-        )
-        Spacer(Modifier.width(FloveTheme.spacing.s2))
-        Text(heading, style = FloveTheme.type.small.copy(fontWeight = FontWeight.ExtraBold), color = c.text)
-    }
+    ) { FlovePill(heading, tone = FlovePillTone.Violet, icon = FloveIcons.Calendar) }
 }
 
-/** One memory as a card: the cover, its title, the date and place, and whose sides are written (mockup `.mem`). */
+/**
+ * One memory on the timeline: a dot on the rail and a card with the cover, the date and place, the title, and whose
+ * sides are written (mockup `.mem`). A side of mine that is missing lights the card and the dot in rose.
+ */
 @Composable
 private fun MemoryRow(
     memory: Memory,
     state: MemoriesUiState,
     onOpen: (String) -> Unit,
+    last: Boolean,
 ) {
     val c = FloveTheme.colors
-    val locale = LocalConfiguration.current.locales[0]
-    val day = MemoryFormat.monthDay(memory.happenedOn, locale)
-    FloveCard(
-        modifier =
-            Modifier.fillMaxWidth().padding(
-                horizontal = FloveTheme.spacing.screen,
-                vertical = FloveTheme.spacing.s2,
-            ),
-        onClick = { onOpen(memory.id) },
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            CoverPhoto(
-                photo = memory.cover,
-                urls = state.urls,
-                modifier = Modifier.size(FloveTheme.sizes.memoryPhoto),
-                contentDescription = memory.title,
-                shape = RoundedCornerShape(FloveTheme.radii.lg),
-            )
-            Spacer(Modifier.width(FloveTheme.spacing.s4))
-            Column(Modifier.weight(1f)) {
-                Text(
-                    memory.placeName?.takeIf { it.isNotBlank() }?.let {
-                        stringResource(
-                            R.string.memories_date_place,
-                            day,
-                            it,
-                        )
-                    }
-                        ?: day,
-                    style = FloveTheme.type.caption,
-                    color = c.text3,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                Text(
-                    memory.title,
-                    style = FloveTheme.type.label,
-                    color = c.text,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(top = FloveTheme.spacing.s1),
-                )
-                Spacer(Modifier.height(FloveTheme.spacing.s2))
-                SideStatus(memory, state)
+    val myId = state.myId
+    val partnerId = state.partnerId
+    val mineMissing =
+        myId != null && memory.sideOf(myId) == null && partnerId != null && memory.sideOf(partnerId) != null
+    val light = if (mineMissing) c.rose else c.violet2
+    TimelineStop(light, Modifier.padding(horizontal = FloveTheme.spacing.screen), last = last) {
+        FloveCard(
+            modifier = Modifier.weight(1f).padding(vertical = FloveTheme.spacing.s2),
+            accent = light,
+            onClick = { onOpen(memory.id) },
+            padding = FloveTheme.spacing.s3,
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                PhotoStack(memory.photos.size, Modifier.size(FloveTheme.sizes.memoryPhoto)) {
+                    CoverPhoto(photo = memory.cover, urls = state.urls, contentDescription = memory.title)
+                }
+                Spacer(Modifier.width(FloveTheme.spacing.s4))
+                MemoryText(memory, state, Modifier.weight(1f))
             }
         }
+    }
+}
+
+@Composable
+private fun MemoryText(
+    memory: Memory,
+    state: MemoriesUiState,
+    modifier: Modifier = Modifier,
+) {
+    val c = FloveTheme.colors
+    val day = MemoryFormat.monthDay(memory.happenedOn, LocalConfiguration.current.locales[0])
+    val place = memory.placeName?.takeIf { it.isNotBlank() }
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(FloveTheme.spacing.s1)) {
+        Text(
+            if (place != null) stringResource(R.string.memories_date_place, day, place) else day,
+            style = FloveTheme.type.caption,
+            color = c.text2,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+        Text(
+            memory.title,
+            style = FloveTheme.type.cardTitle,
+            color = c.text,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
+        Box(Modifier.padding(top = FloveTheme.spacing.s1)) { SideStatus(memory, state) }
     }
 }
 
@@ -345,8 +351,8 @@ private fun MemoryGridBlock(
         }
         Text(
             stringResource(R.string.memories_grid_caption, memory.title, photoCount(memory.photos.size)),
-            style = FloveTheme.type.caption,
-            color = c.text3,
+            style = FloveTheme.type.small,
+            color = c.text2,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.padding(top = FloveTheme.spacing.s2),

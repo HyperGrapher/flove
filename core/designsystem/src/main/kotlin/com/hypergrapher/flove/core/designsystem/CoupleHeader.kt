@@ -1,9 +1,11 @@
 package com.hypergrapher.flove.core.designsystem
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -19,7 +21,8 @@ import androidx.compose.ui.text.withStyle
 
 /**
  * The top of the Us tab (14-us.html `.head`): both avatars, the two names with a gradient "&", and a line under them.
- * A rose glow sits at the top centre and a violet one at the right, behind everything.
+ * Rose light falls from the top left and violet from the top right, under the status bar;
+ * both are gone at the bottom edge.
  */
 @Composable
 fun CoupleHeader(
@@ -40,43 +43,32 @@ fun CoupleHeader(
     Column(
         modifier
             .fillMaxWidth()
-            .glow(c.rose.copy(alpha = ROSE_GLOW_ALPHA), Offset(0.5f, 0f), GLOW_RADIUS_FRACTION)
-            .glow(c.violet.copy(alpha = VIOLET_GLOW_ALPHA), Offset(0.9f, 0.3f), GLOW_RADIUS_FRACTION)
-            .padding(horizontal = FloveTheme.spacing.screen, vertical = FloveTheme.spacing.s6),
+            .background(Glow(c.rose.copy(alpha = ROSE_GLOW_ALPHA), 0.3f, 0f, 0.9f, 1f, end = 1f))
+            .background(Glow(c.violet.copy(alpha = VIOLET_GLOW_ALPHA), 0.8f, 0f, 0.9f, 0.95f, end = 1f))
+            .statusBarsPadding()
+            // the settings cog has the first row to itself, so it never sits on an avatar
+            .padding(horizontal = FloveTheme.spacing.screen)
+            .padding(top = FloveTheme.spacing.s8 + FloveTheme.spacing.s5, bottom = FloveTheme.spacing.s6),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(FloveTheme.spacing.s3),
     ) {
-        AvatarPair(
-            myInitial = myName.take(1),
-            partnerInitial = partnerName.take(1),
-            size = AvatarSize.Xl,
-            myImage = myImage,
-            partnerImage = partnerImage,
+        JoinedFaces(
+            my = HeroPerson(myName, myImage),
+            partner = HeroPerson(partnerName, partnerImage),
+            modifier = Modifier.cardIn(0),
         )
-        Text(names, style = FloveTheme.type.title, color = c.text, textAlign = TextAlign.Center)
+        Text(names, Modifier.cardIn(1), style = FloveTheme.type.gameTitle, color = c.text, textAlign = TextAlign.Center)
         if (subtitle != null) {
-            Text(subtitle, style = FloveTheme.type.small, color = c.text2, textAlign = TextAlign.Center)
+            Text(
+                subtitle,
+                Modifier.cardIn(2),
+                style = FloveTheme.type.small,
+                color = c.text2,
+                textAlign = TextAlign.Center,
+            )
         }
     }
 }
 
-/** A soft radial glow centred at [centreFraction] of the box (x and y from 0 to 1), [radiusFraction] of its width. */
-private fun Modifier.glow(
-    color: Color,
-    centreFraction: Offset,
-    radiusFraction: Float,
-): Modifier =
-    drawBehind {
-        drawRect(
-            brush =
-                Brush.radialGradient(
-                    colors = listOf(color, Color.Transparent),
-                    center = Offset(size.width * centreFraction.x, size.height * centreFraction.y),
-                    radius = size.width * radiusFraction,
-                ),
-        )
-    }
-
 private const val ROSE_GLOW_ALPHA = 0.28f
 private const val VIOLET_GLOW_ALPHA = 0.25f
-private const val GLOW_RADIUS_FRACTION = 0.7f

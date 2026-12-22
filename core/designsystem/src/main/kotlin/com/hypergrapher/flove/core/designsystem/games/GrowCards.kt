@@ -48,11 +48,15 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.hypergrapher.flove.core.designsystem.FloveIcons
 import com.hypergrapher.flove.core.designsystem.FloveTheme
+import com.hypergrapher.flove.core.designsystem.Glow
+import com.hypergrapher.flove.core.designsystem.cardIn
 import com.hypergrapher.flove.core.designsystem.color
 import com.hypergrapher.flove.core.designsystem.floveGlow
+import com.hypergrapher.flove.core.designsystem.glowSurface
 import com.hypergrapher.flove.core.designsystem.icon
 import com.hypergrapher.flove.core.designsystem.pressScale
 import com.hypergrapher.flove.core.designsystem.style
+import com.hypergrapher.flove.core.designsystem.tintedCard
 import kotlin.math.min
 
 // Grow Together: how things feel, the one thing to grow, the wish for it and the week it is tried.

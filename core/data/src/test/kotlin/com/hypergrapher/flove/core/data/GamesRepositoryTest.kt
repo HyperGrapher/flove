@@ -225,6 +225,26 @@ class GamesRepositoryTest {
         }
 
     @Test
+    fun aPartnerOnHomeIsHereButNotReadyToPlay() =
+        runTest(UnconfinedTestDispatcher()) {
+            val env = env()
+            val home = launch { env.gamesLive.stayOnHome() }
+            until { env.gamesRoom.open == 1 }
+            assertEquals(
+                GamePlace.HOME,
+                env.gamesRoom.shown
+                    .last()
+                    .screen,
+            )
+            env.gamesRoom.places.value = listOf(GamePlace(ME.id, "home"), GamePlace(PARTNER.id, "home"))
+            until { env.gamesLive.partnerHere.value }
+            assertNull(env.gamesLive.partner.value)
+            env.gamesRoom.places.value = listOf(GamePlace(ME.id, "home"))
+            until { !env.gamesLive.partnerHere.value }
+            home.cancel()
+        }
+
+    @Test
     fun aFlipFetchesTheRoundBeforeTheCardTurns() =
         runTest(UnconfinedTestDispatcher()) {
             val env = env()

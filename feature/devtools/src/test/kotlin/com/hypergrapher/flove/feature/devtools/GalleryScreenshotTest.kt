@@ -72,6 +72,10 @@ class GalleryScreenshotTest {
 
     @Test fun photos_small_de() = capture(GallerySection.Photos, FloveDevice.TallSmall, FloveLocale.De)
 
+    @Test fun scenes_modern_en() = capture(GallerySection.Scenes, FloveDevice.TallModern, FloveLocale.En)
+
+    @Test fun scenes_small_de() = capture(GallerySection.Scenes, FloveDevice.TallSmall, FloveLocale.De)
+
     @Test fun gamesMarks_modern_en() = capture(GallerySection.GamesMarks, FloveDevice.TallModern, FloveLocale.En)
 
     @Test fun gamesExplore_modern_en() = capture(GallerySection.GamesExplore, FloveDevice.TallModern, FloveLocale.En)

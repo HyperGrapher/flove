@@ -1,5 +1,7 @@
-package com.hypergrapher.flove.core.designsystem.games
+package com.hypergrapher.flove.core.designsystem
 
+import androidx.compose.animation.core.Easing
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.withInfiniteAnimationFrameMillis
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.FloatState
@@ -39,3 +41,34 @@ internal fun rememberLoop(
 /** Tells whether any part of the element is on screen, also inside a scrolling column. */
 internal fun Modifier.onVisible(onChange: (Boolean) -> Unit): Modifier =
     onGloballyPositioned { onChange(!it.boundsInWindow().isEmpty) }
+
+/**
+ * The value at [progress] (0..1) between CSS-style key frames; [easing] applies to each step between two frames, as in
+ * CSS. Frames are `at to value`, in order.
+ */
+internal fun keyframe(
+    progress: Float,
+    easing: Easing,
+    vararg frames: Pair<Float, Float>,
+): Float {
+    val after = frames.indexOfFirst { it.first >= progress }
+    return when {
+        after == -1 -> {
+            frames.last().second
+        }
+
+        after == 0 -> {
+            frames.first().second
+        }
+
+        else -> {
+            val (from, start) = frames[after - 1]
+            val (to, end) = frames[after]
+            val t = if (to == from) 1f else (progress - from) / (to - from)
+            start + (end - start) * easing.transform(t.coerceIn(0f, 1f))
+        }
+    }
+}
+
+internal val Standard: Easing = FloveMotion.standard
+internal val Linear: Easing = LinearEasing

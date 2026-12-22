@@ -161,7 +161,7 @@ private fun ComposerSheet(
 ) {
     val spacing = FloveTheme.spacing
     val c = FloveTheme.colors
-    FloveBottomSheet(onDismiss = onDismiss) {
+    FloveBottomSheet(onDismiss = onDismiss, accent = FloveTheme.colors.rose) {
         Column(
             Modifier.fillMaxWidth().padding(horizontal = spacing.screen).padding(bottom = spacing.s6),
             verticalArrangement = Arrangement.spacedBy(spacing.s3),
@@ -207,7 +207,7 @@ private fun LimitSheet(
 ) {
     val spacing = FloveTheme.spacing
     val c = FloveTheme.colors
-    FloveBottomSheet(onDismiss = onDismiss) {
+    FloveBottomSheet(onDismiss = onDismiss, accent = FloveTheme.colors.rose) {
         Column(
             Modifier.fillMaxWidth().padding(horizontal = spacing.screen).padding(bottom = spacing.s6),
             horizontalAlignment = Alignment.CenterHorizontally,

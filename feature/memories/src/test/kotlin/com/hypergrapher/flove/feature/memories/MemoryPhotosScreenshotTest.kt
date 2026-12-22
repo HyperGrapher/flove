@@ -15,6 +15,8 @@ import org.robolectric.annotation.GraphicsMode
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [35])
 class MemoryPhotosScreenshotTest {
+    @get:Rule val photosRule = PaintedPhotos()
+
     @get:Rule val rule = createComposeRule()
 
     private val photos = MemoryFixtures.both.photos
@@ -26,7 +28,7 @@ class MemoryPhotosScreenshotTest {
     ) = rule.captureScreen(name, device, locale, settleMillis = SETTLE_MILLIS) {
         MemoryPhotosContent(
             photos = photos,
-            urls = photos.mapIndexed { index, photo -> photo.path to MemoryFixtures.photoUrl(index) }.toMap(),
+            urls = photos.map { photo -> photo.path to MemoryFixtures.PHOTO }.toMap(),
             startIndex = 1,
             onBack = {},
         )

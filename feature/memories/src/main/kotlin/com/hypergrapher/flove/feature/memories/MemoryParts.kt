@@ -1,6 +1,7 @@
 package com.hypergrapher.flove.feature.memories
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -11,7 +12,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -27,6 +27,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import com.hypergrapher.flove.core.designsystem.Avatar
 import com.hypergrapher.flove.core.designsystem.AvatarPair
 import com.hypergrapher.flove.core.designsystem.AvatarSize
@@ -36,6 +37,9 @@ import com.hypergrapher.flove.core.designsystem.FloveIcons
 import com.hypergrapher.flove.core.designsystem.FlovePill
 import com.hypergrapher.flove.core.designsystem.FloveTheme
 import com.hypergrapher.flove.core.designsystem.PhotoImage
+import com.hypergrapher.flove.core.designsystem.Scene
+import com.hypergrapher.flove.core.designsystem.SceneArt
+import com.hypergrapher.flove.core.designsystem.cardClick
 import com.hypergrapher.flove.core.model.memories.Memory
 import com.hypergrapher.flove.core.model.memories.MemoryPhoto
 import com.hypergrapher.flove.core.model.memories.OnThisDayMemory
@@ -57,10 +61,18 @@ fun OnThisDayCard(
         modifier
             .fillMaxWidth()
             .height(FloveTheme.sizes.onThisDayHeight)
-            .clip(RoundedCornerShape(FloveTheme.radii.x2l))
+            .cardClick(onClick)
+            .clip(RoundedCornerShape(FloveTheme.radii.cardLarge))
             .background(FloveBrushes.night)
-            .clickable(role = Role.Button, onClick = onClick),
+            .border(1.dp, c.violetLine, RoundedCornerShape(FloveTheme.radii.cardLarge)),
     ) {
+        if (memory.coverPath == null) {
+            SceneArt(
+                Scene.Photos,
+                Modifier.align(Alignment.CenterEnd).padding(end = FloveTheme.spacing.s4),
+                size = FloveTheme.sizes.sceneEmpty,
+            )
+        }
         memory.coverPath?.let { path ->
             // The card takes the small version (the VM signs `smallPhotoPath(coverPath)`).
             PhotoImage(

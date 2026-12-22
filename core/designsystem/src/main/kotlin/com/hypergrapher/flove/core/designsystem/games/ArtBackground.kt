@@ -16,6 +16,8 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import com.hypergrapher.flove.core.designsystem.FloveTheme
+import com.hypergrapher.flove.core.designsystem.Glow
+import com.hypergrapher.flove.core.designsystem.mix
 
 /** Which part of the background carries text, so it gets the dark gradient. */
 enum class ArtScrim { Bottom, Start }
@@ -102,7 +104,7 @@ private val Stars =
         Triple(0.57f, 0.03f, 0.5f),
     )
 
-private fun DrawScope.stars(color: Color) {
+internal fun DrawScope.stars(color: Color) {
     Stars.forEach { (x, y, s) ->
         drawCircle(
             color.mix(0.4f, Color.White).copy(alpha = 0.28f * s),

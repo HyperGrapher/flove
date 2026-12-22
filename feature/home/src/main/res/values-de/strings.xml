@@ -1,12 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <string name="home_together_names">%1$s &amp; %2$s</string>
-  <string name="home_together_since">Zusammen seit %1$s</string>
-  <plurals name="home_days_together">
-    <item quantity="one">%1$d Tag zusammen</item>
-    <item quantity="other">%1$d Tage zusammen</item>
-  </plurals>
-  <string name="home_coming_soon_hint">Hier erscheinen bald deine Serie und mehr.</string>
   <string name="today_card_title">Fragen von heute</string>
   <string name="today_card_start">Starten</string>
   <string name="today_card_continue">Weiter (%1$d von %2$d)</string>
@@ -127,4 +121,32 @@
   <string name="notif_settings_type_game_turn">Wenn du in einem Spiel dran bist</string>
   <string name="notif_settings_type_game_finished">Wenn ein Spiel aufgedeckt werden kann</string>
   <string name="notif_settings_type_game_nudge">Wenn dein Gegenüber dich an ein Spiel erinnert</string>
+    <string name="home_hero_since">seit dem %1$s</string>
+    <string name="home_partner_here">%1$s ist da</string>
+    <string name="home_greeting_morning">Guten Morgen, %1$s</string>
+    <string name="home_greeting_day">Hallo, %1$s</string>
+    <string name="home_greeting_evening">Guten Abend, %1$s</string>
+    <string name="home_greeting_night">Noch wach, %1$s?</string>
+    <string name="home_next_new">Neue Fragen für euch beide</string>
+    <string name="home_next_your_turn">%1$s hat geantwortet. Du bist dran.</string>
+    <string name="home_next_almost">Du hast angefangen. Machst du fertig?</string>
+    <string name="home_next_evening">Wie war dein Tag wirklich?</string>
+    <string name="home_next_open">Ihr habt beide geantwortet. Schau nach.</string>
+    <string name="home_next_waiting">%1$s ist noch dran. Magst du etwas Liebes sagen?</string>
+    <string name="home_next_answer">Fragen beantworten</string>
+    <string name="home_next_continue">Weiter antworten</string>
+    <plurals name="home_days_label">
+        <item quantity="one">Tag zusammen</item>
+        <item quantity="other">Tage zusammen</item>
+    </plurals>
+    <plurals name="home_streak_label">
+        <item quantity="one">Tag in Folge</item>
+        <item quantity="other">Tage in Folge</item>
+    </plurals>
+    <string name="notif_settings_group_questions">Fragen</string>
+    <string name="notif_settings_group_daily">Jeden Tag</string>
+    <string name="notif_settings_group_memories">Erinnerungen und Briefe</string>
+    <string name="notif_settings_group_games">Spiele</string>
+    <string name="notif_settings_group_couple">Ihr zwei</string>
+    <string name="notif_settings_group_times">Zeiten</string>
 </resources>

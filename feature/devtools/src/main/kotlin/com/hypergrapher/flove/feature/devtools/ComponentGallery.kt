@@ -90,6 +90,8 @@ import com.hypergrapher.flove.core.designsystem.PhotoImage
 import com.hypergrapher.flove.core.designsystem.PhotoRemoveButton
 import com.hypergrapher.flove.core.designsystem.ProgressBar
 import com.hypergrapher.flove.core.designsystem.ProgressRing
+import com.hypergrapher.flove.core.designsystem.Scene
+import com.hypergrapher.flove.core.designsystem.SceneArt
 import com.hypergrapher.flove.core.designsystem.SectionHeader
 import com.hypergrapher.flove.core.designsystem.SegmentedControl
 import com.hypergrapher.flove.core.designsystem.SkeletonBox
@@ -126,6 +128,7 @@ enum class GallerySection(
     Photos("Photos, dates and dashed outlines"),
     Icons("Icons"),
     Brand("Brand: mark, hero and pager dots"),
+    Scenes("Scenes, heroes and card parts"),
     GamesMarks("Games: type marks at rest and at four moments"),
     GamesExplore("Games: Explore"),
     GamesDecks("Games: decks and story"),
@@ -182,6 +185,7 @@ fun GallerySectionContent(
             GallerySection.Photos -> Photos()
             GallerySection.Icons -> Icons()
             GallerySection.Brand -> Brand()
+            GallerySection.Scenes -> ScenesGallery()
             else -> GamesSectionContent(section)
         }
     }
@@ -345,11 +349,11 @@ private fun CardsAndPills() {
             }
         }
     }
-    FloveCard(Modifier.fillMaxWidth(), variant = FloveCardVariant.Violet, asset = {
-        ImagePlaceholder(Modifier.size(92.dp))
+    FloveCard(Modifier.fillMaxWidth(), variant = FloveCardVariant.Violet, scene = {
+        SceneArt(Scene.Questions, size = FloveTheme.sizes.sceneCard)
     }) {
         Text(
-            "Card with asset slot",
+            "Card with a scene",
             style = FloveTheme.type.section,
             color = FloveTheme.colors.text,
             modifier = Modifier.padding(end = 80.dp),

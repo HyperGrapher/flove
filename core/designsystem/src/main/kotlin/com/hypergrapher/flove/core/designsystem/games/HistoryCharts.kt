@@ -44,8 +44,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.hypergrapher.flove.core.designsystem.FloveColors
 import com.hypergrapher.flove.core.designsystem.FloveTheme
+import com.hypergrapher.flove.core.designsystem.Glow
 import com.hypergrapher.flove.core.designsystem.color
+import com.hypergrapher.flove.core.designsystem.glowSurface
 import com.hypergrapher.flove.core.designsystem.icon
+import com.hypergrapher.flove.core.designsystem.onVisible
+import com.hypergrapher.flove.core.designsystem.over
 import com.hypergrapher.flove.core.designsystem.style
 import com.hypergrapher.flove.core.model.games.GameType
 import kotlin.math.min
@@ -72,7 +76,7 @@ fun ChartCard(
         modifier
             .fillMaxWidth()
             .glowSurface(
-                RoundedCornerShape(26.dp),
+                RoundedCornerShape(FloveTheme.radii.panel),
                 c.card,
                 c.line2,
                 Glow(c.violet.copy(alpha = 0.14f), 1f, 0f, 1f, 0.8f, 0.6f),

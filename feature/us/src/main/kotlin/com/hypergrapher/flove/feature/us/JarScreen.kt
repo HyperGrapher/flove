@@ -39,14 +39,14 @@ import androidx.navigation3.runtime.NavKey
 import com.hypergrapher.flove.core.designsystem.EmptyState
 import com.hypergrapher.flove.core.designsystem.FloveButton
 import com.hypergrapher.flove.core.designsystem.FloveCard
-import com.hypergrapher.flove.core.designsystem.FloveCardVariant
 import com.hypergrapher.flove.core.designsystem.FloveIconButton
 import com.hypergrapher.flove.core.designsystem.FloveIcons
 import com.hypergrapher.flove.core.designsystem.FloveTheme
 import com.hypergrapher.flove.core.designsystem.FloveToastHost
 import com.hypergrapher.flove.core.designsystem.FloveTopBar
 import com.hypergrapher.flove.core.designsystem.HeartFilled
-import com.hypergrapher.flove.core.designsystem.ImagePlaceholder
+import com.hypergrapher.flove.core.designsystem.Scene
+import com.hypergrapher.flove.core.designsystem.SceneArt
 import com.hypergrapher.flove.core.designsystem.rememberFloveToastState
 import com.hypergrapher.flove.core.model.nav.JarKey
 import com.hypergrapher.flove.core.model.rituals.Appreciation
@@ -88,7 +88,7 @@ fun JarRoute(
                 onOpenPremium = onOpenPremium,
             )
         }
-        FloveToastHost(toast)
+        FloveToastHost(toast, accent = FloveTheme.colors.rose)
     }
 }
 
@@ -121,10 +121,7 @@ fun JarContent(
                     body = stringResource(R.string.jar_empty_body, state.partnerName),
                     modifier = Modifier.padding(horizontal = spacing.screen),
                     image = {
-                        ImagePlaceholder(
-                            Modifier.fillMaxWidth(JAR_ART_FRACTION),
-                            label = stringResource(R.string.us_tile_jar),
-                        )
+                        SceneArt(Scene.Jar, size = FloveTheme.sizes.sceneEmpty, fill = 0f)
                     },
                     action = {
                         FloveButton(
@@ -154,12 +151,22 @@ fun JarContent(
                     verticalArrangement = Arrangement.spacedBy(spacing.s3),
                 ) {
                     item(span = { GridItemSpan(GRID_COLUMNS) }) {
-                        FloveButton(
-                            text = stringResource(R.string.jar_add_note),
-                            onClick = onAdd,
-                            modifier = Modifier.fillMaxWidth(),
-                            leadingIcon = FloveIcons.Plus,
-                        )
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(spacing.s3),
+                        ) {
+                            SceneArt(
+                                Scene.Jar,
+                                size = FloveTheme.sizes.sceneEmpty,
+                                fill = jarFill(state.notesInJar),
+                            )
+                            FloveButton(
+                                text = stringResource(R.string.jar_add_note),
+                                onClick = onAdd,
+                                modifier = Modifier.fillMaxWidth(),
+                                leadingIcon = FloveIcons.Plus,
+                            )
+                        }
                     }
                     items(notes, key = { it.id }) { note ->
                         JarNote(
@@ -184,11 +191,12 @@ private fun JarNote(
     onHeart: () -> Unit,
 ) {
     val colors = FloveTheme.colors
-    FloveCard(Modifier.fillMaxWidth(), variant = FloveCardVariant.Default) {
+    // The light is the writer's colour, as on the avatars: violet for me, rose for my partner.
+    FloveCard(Modifier.fillMaxWidth(), accent = if (fromMe) colors.violet2 else colors.rose) {
         Column(verticalArrangement = Arrangement.spacedBy(FloveTheme.spacing.s2)) {
             Text(
                 note.body,
-                style = FloveTheme.type.small,
+                style = FloveTheme.type.body,
                 color = colors.text,
                 maxLines = NOTE_MAX_LINES,
                 overflow = TextOverflow.Ellipsis,
@@ -200,7 +208,7 @@ private fun JarNote(
                     stringResource(R.string.jar_from_partner, partnerName)
                 },
                 style = FloveTheme.type.caption,
-                color = colors.text3,
+                color = if (fromMe) colors.violet2 else colors.roseText,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -248,4 +256,3 @@ fun EntryProviderScope<NavKey>.jarEntry(
 
 private const val GRID_COLUMNS = 2
 private const val NOTE_MAX_LINES = 6
-private const val JAR_ART_FRACTION = 0.5f

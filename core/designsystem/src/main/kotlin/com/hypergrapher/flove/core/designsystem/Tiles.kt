@@ -40,20 +40,17 @@ fun SpaceTile(
     onClick: () -> Unit,
 ) {
     val c = FloveTheme.colors
-    val shape = RoundedCornerShape(FloveTheme.radii.xl)
     Box(
         modifier
-            .clip(shape)
-            .background(c.card)
-            .border(1.dp, c.line, shape)
-            .clickable(role = Role.Button, onClick = onClick)
+            .cardClick(onClick)
+            .cardLight(RoundedCornerShape(FloveTheme.radii.card), tint)
             .padding(FloveTheme.spacing.s3),
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(FloveTheme.spacing.s3)) {
+        Column(verticalArrangement = Arrangement.spacedBy(FloveTheme.spacing.s2)) {
             IconTile(icon, tint = tint)
             Text(
                 title,
-                style = FloveTheme.type.small.copy(fontWeight = FontWeight.Bold),
+                style = FloveTheme.type.cardName,
                 color = c.text,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -62,7 +59,7 @@ fun SpaceTile(
                 Text(
                     subtitle,
                     style = FloveTheme.type.caption,
-                    color = c.text3,
+                    color = c.text2,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -106,19 +103,17 @@ fun StatTile(
     val c = FloveTheme.colors
     Column(
         modifier
-            .clip(RoundedCornerShape(FloveTheme.radii.xl))
-            .background(c.card)
-            .border(1.dp, c.line, RoundedCornerShape(FloveTheme.radii.xl))
+            .cardLight(RoundedCornerShape(FloveTheme.radii.card), accent ?: c.rose)
             .padding(FloveTheme.spacing.s4),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(FloveTheme.spacing.s1),
     ) {
         if (accent == null) {
-            GradientText(value, style = FloveTheme.type.title, modifier = Modifier.fillMaxWidth())
+            GradientText(value, style = FloveTheme.type.numberSmall)
         } else {
-            Text(value, style = FloveTheme.type.title, color = accent, textAlign = TextAlign.Center)
+            Text(value, style = FloveTheme.type.numberSmall, color = accent, textAlign = TextAlign.Center)
         }
-        Text(caption, style = FloveTheme.type.caption, color = c.text3, textAlign = TextAlign.Center)
+        Text(caption, style = FloveTheme.type.caption, color = c.text2, textAlign = TextAlign.Center)
     }
 }
 

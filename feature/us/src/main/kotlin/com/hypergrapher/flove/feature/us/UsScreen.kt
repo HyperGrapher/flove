@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -14,6 +13,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -28,7 +28,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
@@ -47,13 +46,17 @@ import com.hypergrapher.flove.core.designsystem.FlovePillTone
 import com.hypergrapher.flove.core.designsystem.FloveTabBarDefaults
 import com.hypergrapher.flove.core.designsystem.FloveTheme
 import com.hypergrapher.flove.core.designsystem.FloveToastHost
-import com.hypergrapher.flove.core.designsystem.IconTile
+import com.hypergrapher.flove.core.designsystem.LocalWindowClass
+import com.hypergrapher.flove.core.designsystem.Scene
+import com.hypergrapher.flove.core.designsystem.SceneArt
 import com.hypergrapher.flove.core.designsystem.SectionHeader
 import com.hypergrapher.flove.core.designsystem.SpaceTile
 import com.hypergrapher.flove.core.designsystem.StatTile
+import com.hypergrapher.flove.core.designsystem.StatusBarShade
 import com.hypergrapher.flove.core.designsystem.StreakWeek
-import com.hypergrapher.flove.core.designsystem.WarmIconTile
+import com.hypergrapher.flove.core.designsystem.cardIn
 import com.hypergrapher.flove.core.designsystem.color
+import com.hypergrapher.flove.core.designsystem.rememberCountUp
 import com.hypergrapher.flove.core.designsystem.rememberFloveToastState
 import com.hypergrapher.flove.core.designsystem.toAvatarImage
 import com.hypergrapher.flove.core.model.ActivityType
@@ -102,7 +105,7 @@ fun UsRoute(
                 onOpenPremium = onOpenPremium,
             )
         }
-        FloveToastHost(toast)
+        FloveToastHost(toast, accent = FloveTheme.colors.rose)
     }
 }
 
@@ -125,7 +128,6 @@ fun UsContent(
         Column(
             Modifier
                 .fillMaxSize()
-                .statusBarsPadding()
                 .verticalScroll(scroll)
                 .padding(bottom = FloveTabBarDefaults.contentBottomPadding),
         ) {
@@ -135,13 +137,12 @@ fun UsContent(
                 subtitle = headerSubtitle(state, dateFormat),
                 myImage = state.myAvatar.toAvatarImage(),
                 partnerImage = state.partnerAvatar.toAvatarImage(),
-                modifier = Modifier.padding(top = spacing.s8),
             )
             Column(
                 Modifier.padding(horizontal = spacing.screen),
                 verticalArrangement = Arrangement.spacedBy(spacing.s3),
             ) {
-                state.streak?.let { streak -> StreakCard(streak, state.partnerName) }
+                state.streak?.let { streak -> StreakCard(streak, state.partnerName, Modifier.cardIn(FIRST_CARD)) }
                 SpaceSection(state, onOpenLetters, onOpenJar, onOpenPremium, onOpenSettings, onOpenCalendar)
                 SectionHeader(
                     title = stringResource(R.string.us_jar_title),
@@ -159,11 +160,18 @@ fun UsContent(
                 TogetherSection(state.stats)
             }
         }
+        StatusBarShade({ scroll.value })
         FloveIconButton(
             icon = FloveIcons.Settings,
             contentDescription = stringResource(R.string.us_settings_cd),
             onClick = onOpenSettings,
-            modifier = Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(FloveTheme.spacing.s3),
+            // its own dark disc: the tiles scroll under it
+            modifier =
+                Modifier
+                    .align(Alignment.TopEnd)
+                    .statusBarsPadding()
+                    .padding(FloveTheme.spacing.s3)
+                    .background(FloveTheme.colors.bg.copy(alpha = COG_DISC), CircleShape),
         )
     }
 }
@@ -205,7 +213,7 @@ private fun SpaceSection(
             )
             SpaceTile(
                 icon = FloveIcons.Crown,
-                tint = colors.peach,
+                tint = colors.amber,
                 title = stringResource(R.string.us_tile_premium),
                 subtitle =
                     stringResource(
@@ -215,24 +223,26 @@ private fun SpaceSection(
                 onClick = onOpenPremium,
             )
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(spacing.s3)) {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(spacing.s3),
+            modifier = Modifier.height(IntrinsicSize.Max),
+        ) {
             SpaceTile(
                 icon = FloveIcons.CalendarHeart,
                 tint = ActivityType.Calendar.color,
                 title = stringResource(R.string.us_tile_calendar),
                 subtitle = stringResource(R.string.us_tile_calendar_hint),
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.weight(1f).fillMaxHeight(),
                 onClick = onOpenCalendar,
             )
             SpaceTile(
                 icon = FloveIcons.Settings,
-                tint = colors.text2,
+                tint = colors.indigo,
                 title = stringResource(R.string.us_tile_settings),
                 subtitle = stringResource(R.string.us_tile_settings_hint),
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.weight(1f).fillMaxHeight(),
                 onClick = onOpenSettings,
             )
-            Spacer(Modifier.weight(1f))
         }
     }
 }
@@ -250,16 +260,20 @@ private fun lettersSubtitle(state: UsUiState): String =
 @Composable
 private fun TogetherSection(stats: CoupleStats?) {
     SectionHeader(stringResource(R.string.us_together_title))
-    Row(horizontalArrangement = Arrangement.spacedBy(FloveTheme.spacing.s3)) {
+    val things = rememberCountUp((stats?.questionsRevealed ?: 0) + (stats?.daysRatedTogether ?: 0))
+    Row(
+        Modifier.height(IntrinsicSize.Max),
+        horizontalArrangement = Arrangement.spacedBy(FloveTheme.spacing.s3),
+    ) {
         StatTile(
-            value = ((stats?.questionsRevealed ?: 0) + (stats?.daysRatedTogether ?: 0)).toString(),
+            value = things.toString(),
             caption = stringResource(R.string.us_stat_things),
-            modifier = Modifier.weight(1f),
+            modifier = Modifier.weight(1f).fillMaxHeight(),
         )
         StatTile(
             value = "${stats?.answersMatched ?: 0}/${stats?.answersCompared ?: 0}",
             caption = stringResource(R.string.us_stat_matched),
-            modifier = Modifier.weight(1f),
+            modifier = Modifier.weight(1f).fillMaxHeight(),
             accent = FloveTheme.colors.mint,
         )
     }
@@ -276,13 +290,14 @@ private fun headerSubtitle(
 }
 
 /**
- * The shared streak in the warm card (14-us.html `.streak`): the flame tile, the count, the freezes left as a pill, the
- * hint for today and the week strip.
+ * The shared streak in the warm card (14-us.html `.streak`): the flame, the count, the hint for today, the week
+ * strip and the freezes left as a pill.
  */
 @Composable
 private fun StreakCard(
     streak: StreakState,
     partnerName: String,
+    modifier: Modifier = Modifier,
 ) {
     val hint = UsLogic.hint(streak.today)
     val hintText =
@@ -293,28 +308,35 @@ private fun StreakCard(
             StreakHint.Counted -> stringResource(R.string.us_hint_counted)
         }
     val week = UsLogic.week(streak)
-    FloveCard(Modifier.fillMaxWidth(), variant = FloveCardVariant.Warm) {
-        Row(horizontalArrangement = Arrangement.spacedBy(FloveTheme.spacing.s4)) {
-            WarmIconTile(FloveIcons.Flame, contentDescription = stringResource(R.string.us_streak_card_cd))
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(FloveTheme.spacing.s2)) {
-                Text(
-                    if (streak.current > 0) {
-                        pluralStringResource(R.plurals.us_streak_title, streak.current, streak.current)
-                    } else {
-                        stringResource(R.string.us_streak_none)
-                    },
-                    style = FloveTheme.type.heading,
-                    color = FloveTheme.colors.text,
-                )
-                Text(hintText, style = FloveTheme.type.caption, color = FloveTheme.colors.text2)
-                StreakWeek(week, modifier = Modifier.padding(top = FloveTheme.spacing.s1))
-                FlovePill(
-                    text = pluralStringResource(R.plurals.us_freezes_left, streak.freezesLeft, streak.freezesLeft),
-                    tone = FlovePillTone.Neutral,
-                    icon = FloveIcons.Snowflake,
-                    iconTint = FloveTheme.colors.sky,
-                )
+    val scene = if (LocalWindowClass.current.compact) FloveTheme.sizes.sceneSmall else FloveTheme.sizes.sceneCard
+    val shown = rememberCountUp(streak.current)
+    FloveCard(modifier.fillMaxWidth(), variant = FloveCardVariant.Warm, art = "us-streak") {
+        Column(verticalArrangement = Arrangement.spacedBy(FloveTheme.spacing.s4)) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(FloveTheme.spacing.s3),
+            ) {
+                SceneArt(Scene.Flame, size = scene)
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(FloveTheme.spacing.s1)) {
+                    Text(
+                        if (streak.current > 0) {
+                            pluralStringResource(R.plurals.us_streak_title, streak.current, shown)
+                        } else {
+                            stringResource(R.string.us_streak_none)
+                        },
+                        style = FloveTheme.type.gameTitle,
+                        color = FloveTheme.colors.text,
+                    )
+                    Text(hintText, style = FloveTheme.type.small, color = FloveTheme.colors.text2)
+                }
             }
+            StreakWeek(week)
+            FlovePill(
+                text = pluralStringResource(R.plurals.us_freezes_left, streak.freezesLeft, streak.freezesLeft),
+                tone = FlovePillTone.Neutral,
+                icon = FloveIcons.Snowflake,
+                iconTint = FloveTheme.colors.sky,
+            )
         }
     }
 }
@@ -323,12 +345,12 @@ private fun StreakCard(
 @Composable
 private fun LatestNote(state: UsUiState) {
     val note = state.latestNote
-    FloveCard(Modifier.fillMaxWidth()) {
+    FloveCard(Modifier.fillMaxWidth(), variant = FloveCardVariant.Rose, art = "us-jar") {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(FloveTheme.spacing.s4),
         ) {
-            IconTile(FloveIcons.Gift, tint = ActivityType.Appreciation.color, large = true)
+            SceneArt(Scene.Jar, size = FloveTheme.sizes.sceneSmall, fill = jarFill(state.stats?.notesInJar ?: 0))
             if (note == null) {
                 Text(
                     stringResource(R.string.us_jar_latest_none),
@@ -340,7 +362,7 @@ private fun LatestNote(state: UsUiState) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(FloveTheme.spacing.s1)) {
                     Text(
                         note.body,
-                        style = FloveTheme.type.small,
+                        style = FloveTheme.type.body,
                         color = FloveTheme.colors.text,
                         maxLines = 3,
                         overflow = TextOverflow.Ellipsis,
@@ -359,6 +381,16 @@ private fun LatestNote(state: UsUiState) {
         }
     }
 }
+
+/** How full the drawn jar is: every note is a heart, up to the brim. */
+internal fun jarFill(notes: Int): Float = (notes / FULL_JAR).coerceIn(0f, 1f)
+
+private const val COG_DISC = 0.72f
+
+private const val FULL_JAR = 10f
+
+/** The cards follow the header's own entrance. */
+private const val FIRST_CARD = 3
 
 /** Registers the Us tab's root destination with the app's Navigation 3 host. */
 fun EntryProviderScope<NavKey>.usEntry(

@@ -44,9 +44,12 @@ import com.hypergrapher.flove.core.designsystem.FloveIcons
 import com.hypergrapher.flove.core.designsystem.FloveMotion
 import com.hypergrapher.flove.core.designsystem.FloveTheme
 import com.hypergrapher.flove.core.designsystem.HeartFilled
+import com.hypergrapher.flove.core.designsystem.cardIn
 import com.hypergrapher.flove.core.designsystem.floveGlow
+import com.hypergrapher.flove.core.designsystem.over
 import com.hypergrapher.flove.core.designsystem.pressScale
 import com.hypergrapher.flove.core.designsystem.rememberAnimationsEnabled
+import com.hypergrapher.flove.core.designsystem.tintedCard
 
 private const val SELECTED_SCALE = 1.03f
 private const val UNPICKED_SCALE = 0.96f
@@ -131,7 +134,7 @@ private fun ChoiceTile(
     modifier: Modifier = Modifier,
 ) {
     val c = FloveTheme.colors
-    val shape = RoundedCornerShape(22.dp)
+    val shape = RoundedCornerShape(FloveTheme.radii.card)
     val scale by springTo(if (selected) SELECTED_SCALE else 1f, "tile")
     val border by animateColorAsState(if (selected) color else c.line2, label = "tileBorder")
     Box(
@@ -315,7 +318,7 @@ private fun BigPick(
     val c = FloveTheme.colors
     val on = selected == option.key
     val off = selected != null && !on
-    val shape = RoundedCornerShape(26.dp)
+    val shape = RoundedCornerShape(FloveTheme.radii.panel)
     val scale by springTo(
         when {
             on -> SELECTED_SCALE
@@ -457,7 +460,7 @@ private fun WhoTile(
     face: @Composable () -> Unit,
 ) {
     val c = FloveTheme.colors
-    val shape = RoundedCornerShape(22.dp)
+    val shape = RoundedCornerShape(FloveTheme.radii.card)
     val lift by springTo(if (selected) 1f else 0f, "who")
     Column(
         modifier

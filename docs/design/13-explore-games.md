@@ -217,7 +217,7 @@ Rounds never expire. Either partner can End round from the close sheet (confirm)
 
 ## 8. Live mode and presence (M14)
 
-- Presence uses a private Supabase Realtime channel per couple (`games:<couple_id>`, authorised by an RLS policy on `realtime.messages` for members). Each app tracks `{user, screen, round_id}` while Explore or a round is on screen. Presence only shows that the partner is in Explore or in a round, never what they type.
+- Presence uses a private Supabase Realtime channel per couple (`games:<couple_id>`, authorised by an RLS policy on `realtime.messages` for members). Each app tracks `{user, screen, round_id}` while Explore or a round is on screen. Presence only shows that the partner is in Explore or in a round, never what they type. Home joins the same channel as `home` (D-231): it shows on Home that the partner has Flove open, and it never counts as "ready to play" in Explore or in a round.
 - Live rounds (`mode = 'live'`) reveal per prompt. When both are in the same round, a broadcast `flip` makes the card turn for both at once; when one leaves, the round simply continues async. The server stays the source of truth: the app re-fetches `get_round` after every broadcast.
 - This or That live: the 5-second ring per pair; a pair with no pick is passed.
 - Both local times are shown wherever times appear in Explore: "Thursday 20:00 for you, 19:00 for Deniz".

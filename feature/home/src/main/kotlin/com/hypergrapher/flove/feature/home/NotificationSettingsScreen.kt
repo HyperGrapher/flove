@@ -4,6 +4,7 @@ import android.content.Context
 import android.text.format.DateFormat
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -17,6 +18,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -29,12 +31,16 @@ import androidx.navigation3.runtime.NavKey
 import com.hypergrapher.flove.core.designsystem.FloveButton
 import com.hypergrapher.flove.core.designsystem.FloveButtonVariant
 import com.hypergrapher.flove.core.designsystem.FloveCard
+import com.hypergrapher.flove.core.designsystem.FloveIcons
 import com.hypergrapher.flove.core.designsystem.FloveSwitch
 import com.hypergrapher.flove.core.designsystem.FloveTheme
 import com.hypergrapher.flove.core.designsystem.FloveTimeSheet
 import com.hypergrapher.flove.core.designsystem.FloveTopBar
 import com.hypergrapher.flove.core.designsystem.ListGroup
 import com.hypergrapher.flove.core.designsystem.ListRow
+import com.hypergrapher.flove.core.designsystem.Scene
+import com.hypergrapher.flove.core.designsystem.SceneArt
+import com.hypergrapher.flove.core.designsystem.SectionHeader
 import com.hypergrapher.flove.core.model.NotificationPrefs
 import com.hypergrapher.flove.core.model.PushTypes
 import com.hypergrapher.flove.core.model.nav.NotificationSettingsKey
@@ -103,6 +109,7 @@ fun NotificationSettingsContent(
                 )
             }
             TypeSwitches(state.prefs, state.loaded, onSetType)
+            SectionHeader(stringResource(R.string.notif_settings_group_times))
             QuietHoursGroup(state.prefs, state.loaded, onSetQuietHours) { editingQuiet = it }
             RitualReminderGroup(
                 minute = state.prefs.ritualReminder,
@@ -150,19 +157,24 @@ private fun TypeSwitches(
     loaded: Boolean,
     onChange: (String, Boolean) -> Unit,
 ) {
-    ListGroup {
-        PushTypes.switchable.forEachIndexed { index, type ->
-            ListRow(
-                title = stringResource(typeLabel(type)),
-                divider = index < PushTypes.switchable.lastIndex,
-                trailing = {
-                    FloveSwitch(
-                        checked = prefs.isOn(type),
-                        onCheckedChange = { onChange(type, it) },
-                        enabled = loaded,
-                    )
-                },
-            )
+    PushGroup.entries.forEach { group ->
+        SectionHeader(stringResource(group.title))
+        ListGroup {
+            group.types.forEachIndexed { index, type ->
+                ListRow(
+                    title = stringResource(typeLabel(type)),
+                    icon = typeLook(type).icon,
+                    tint = typeLook(type).color,
+                    divider = index < group.types.lastIndex,
+                    trailing = {
+                        FloveSwitch(
+                            checked = prefs.isOn(type),
+                            onCheckedChange = { onChange(type, it) },
+                            enabled = loaded,
+                        )
+                    },
+                )
+            }
         }
     }
 }
@@ -177,6 +189,8 @@ private fun QuietHoursGroup(
     ListGroup {
         ListRow(
             title = stringResource(R.string.notif_settings_quiet_title),
+            icon = FloveIcons.Moon,
+            tint = FloveTheme.colors.indigo,
             subtitle = stringResource(R.string.notif_settings_quiet_hint),
             divider = prefs.quietHoursOn,
             trailing = {
@@ -217,6 +231,8 @@ private fun RitualReminderGroup(
     ListGroup {
         ListRow(
             title = stringResource(R.string.notif_settings_ritual),
+            icon = FloveIcons.Bell,
+            tint = FloveTheme.colors.amber,
             subtitle = stringResource(R.string.notif_settings_ritual_hint),
             divider = minute != null,
             trailing = {
@@ -240,16 +256,20 @@ private fun RitualReminderGroup(
 
 @Composable
 private fun DeniedBanner(context: Context) {
-    FloveCard(Modifier.fillMaxWidth()) {
-        Column(
-            Modifier.padding(FloveTheme.spacing.s4),
-            verticalArrangement = Arrangement.spacedBy(FloveTheme.spacing.s2),
-        ) {
-            Text(
-                stringResource(R.string.notif_settings_denied),
-                style = FloveTheme.type.small,
-                color = FloveTheme.colors.text2,
-            )
+    FloveCard(Modifier.fillMaxWidth(), accent = FloveTheme.colors.amber) {
+        Column(verticalArrangement = Arrangement.spacedBy(FloveTheme.spacing.s4)) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(FloveTheme.spacing.s3),
+            ) {
+                SceneArt(Scene.Bell, size = FloveTheme.sizes.sceneSmall, animate = false)
+                Text(
+                    stringResource(R.string.notif_settings_denied),
+                    Modifier.weight(1f),
+                    style = FloveTheme.type.small,
+                    color = FloveTheme.colors.text,
+                )
+            }
             FloveButton(
                 text = stringResource(R.string.notif_settings_open),
                 onClick = { context.startActivity(NotificationPermissions.settingsIntent(context)) },

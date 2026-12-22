@@ -37,6 +37,8 @@ data class FloveTypography(
     /** Big counters (streak, days together). */
     val number: TextStyle = style(38, 44, FontWeight.ExtraBold, -0.02),
     val numberSmall: TextStyle = style(30, 36, FontWeight.ExtraBold, -0.02),
+    /** The days together on the Home hero, the one number of the page. */
+    val heroNumber: TextStyle = style(68, 70, FontWeight.ExtraBold, -0.04),
     val pill: TextStyle = style(12.5, 16, FontWeight.SemiBold, 0.0),
     val chip: TextStyle = style(13.5, 18, FontWeight.SemiBold, 0.0),
     val badge: TextStyle = style(10.5, 12, FontWeight.ExtraBold, 0.0),
@@ -60,6 +62,7 @@ data class FloveTypography(
         /** Styles for screens narrower than 380 dp or shorter than 700 dp. */
         fun compact() =
             FloveTypography(
+                heroNumber = style(56, 58, FontWeight.ExtraBold, -0.04),
                 hero = style(30, 35, FontWeight.ExtraBold, -0.025),
                 title = style(22, 28, FontWeight.ExtraBold, -0.02),
                 gameTitle = style(26, 31, FontWeight.ExtraBold, -0.025),

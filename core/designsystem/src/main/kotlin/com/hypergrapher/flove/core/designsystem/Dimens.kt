@@ -31,6 +31,12 @@ data class FloveRadii(
     val lg: Dp = 16.dp,
     val xl: Dp = 20.dp,
     val x2l: Dp = 28.dp,
+    /** Cards and tiles that carry light (Explore, Home, Us). */
+    val card: Dp = 22.dp,
+    /** Wide cards with their own actions. */
+    val cardLarge: Dp = 24.dp,
+    /** Panels that hold a chart or a whole choice. */
+    val panel: Dp = 26.dp,
     /** Icon tiles. */
     val tile: Dp = 14.dp,
     /** Pills, buttons, avatars. */
@@ -45,6 +51,12 @@ val LocalFloveRadii = staticCompositionLocalOf { FloveRadii() }
 data class FloveSizes(
     /** The moon art at the top of Tonight. */
     val art: Dp = 112.dp,
+    /** A drawn scene beside the text of a card, on a tile, and at the top of an empty page. */
+    val sceneCard: Dp = 104.dp,
+    val sceneSmall: Dp = 76.dp,
+    val sceneEmpty: Dp = 144.dp,
+    /** The heart between the two on the Home hero. */
+    val heroHeart: Dp = 58.dp,
     /** The numbered step markers on Tonight. */
     val stepMark: Dp = 26.dp,
     /** The "On this day" card of Memories and Home (mockup `11-memories.html` `.otd`). */

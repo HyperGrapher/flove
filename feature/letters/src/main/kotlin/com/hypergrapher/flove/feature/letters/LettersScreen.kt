@@ -27,6 +27,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -46,10 +47,9 @@ import com.hypergrapher.flove.core.designsystem.FloveIconButton
 import com.hypergrapher.flove.core.designsystem.FloveIcons
 import com.hypergrapher.flove.core.designsystem.FloveTheme
 import com.hypergrapher.flove.core.designsystem.FloveTopBar
-import com.hypergrapher.flove.core.designsystem.IconTile
+import com.hypergrapher.flove.core.designsystem.Scene
+import com.hypergrapher.flove.core.designsystem.SceneArt
 import com.hypergrapher.flove.core.designsystem.SegmentedControl
-import com.hypergrapher.flove.core.designsystem.floaty
-import com.hypergrapher.flove.core.designsystem.rememberAnimationsEnabled
 import com.hypergrapher.flove.core.model.letters.Countdown
 import com.hypergrapher.flove.core.model.letters.Letter
 import com.hypergrapher.flove.core.model.letters.LetterCardState
@@ -191,14 +191,14 @@ private fun LettersEmpty(tab: LettersTab) {
                 if (forYou) R.string.letters_empty_for_you_body else R.string.letters_empty_from_you_body,
             ),
         modifier = Modifier.padding(top = FloveTheme.spacing.s6),
-        image = { IconTile(icon = FloveIcons.Mail, tint = FloveTheme.colors.peach, large = true) },
+        image = { SceneArt(Scene.Envelope, size = FloveTheme.sizes.sceneEmpty) },
     )
 }
 
 @Composable
 private fun TrustLine() {
     val spacing = FloveTheme.spacing
-    FloveCard(variant = FloveCardVariant.Flat, modifier = Modifier.padding(top = spacing.s2)) {
+    FloveCard(variant = FloveCardVariant.Flat, modifier = Modifier.fillMaxWidth().padding(top = spacing.s2)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(spacing.s3)) {
             Icon(FloveIcons.ShieldCheck, contentDescription = null, tint = FloveTheme.colors.mint)
             Text(
@@ -227,29 +227,39 @@ private fun LetterRow(
     val ready = cardState == LetterCardState.Ready
     FloveCard(
         modifier = Modifier.fillMaxWidth(),
-        variant = if (ready) FloveCardVariant.Warm else FloveCardVariant.Default,
+        accent = letterLight(cardState),
+        edge = ready,
         onClick = onClick,
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(spacing.s4)) {
-            EnvelopeTile(ready = ready)
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(spacing.s3)) {
+            EnvelopeScene(cardState)
             Column(Modifier.weight(1f)) {
                 LetterEyebrow(cardState)
                 Text(
                     letter.title,
-                    style = FloveTheme.type.label,
+                    style = FloveTheme.type.cardTitle,
                     color = colors.text,
                     modifier = Modifier.padding(top = spacing.s1),
                 )
                 Text(
                     letterCaption(letter, senderIsMe, partnerName),
                     style = FloveTheme.type.caption,
-                    color = colors.text3,
+                    color = colors.text2,
                     modifier = Modifier.padding(top = spacing.s1),
                 )
                 WaitingDetail(letter, senderIsMe, viewer, partnerName, now)
                 SenderStatus(letter, senderIsMe)
+                if (ready) {
+                    FloveButton(
+                        text = stringResource(R.string.letters_view_open),
+                        onClick = onClick,
+                        modifier = Modifier.padding(top = spacing.s2),
+                        variant = FloveButtonVariant.Premium,
+                        size = FloveButtonSize.Small,
+                    )
+                }
             }
-            Trailing(cardState, onOpen = onClick, onDelete = onDelete)
+            Trailing(cardState, onDelete = onDelete)
         }
     }
 }
@@ -425,19 +435,9 @@ private fun CountdownChip(
 @Composable
 private fun Trailing(
     state: LetterCardState,
-    onOpen: () -> Unit,
     onDelete: () -> Unit,
 ) {
     when (state) {
-        LetterCardState.Ready -> {
-            FloveButton(
-                text = stringResource(R.string.letters_view_open),
-                onClick = onOpen,
-                variant = FloveButtonVariant.Premium,
-                size = FloveButtonSize.Small,
-            )
-        }
-
         LetterCardState.Waiting -> {
             Icon(FloveIcons.Lock, contentDescription = null, tint = FloveTheme.colors.text3)
         }
@@ -451,24 +451,29 @@ private fun Trailing(
             )
         }
 
-        LetterCardState.Delivered, LetterCardState.Opened -> {
+        LetterCardState.Ready, LetterCardState.Delivered, LetterCardState.Opened -> {
             Unit
         }
     }
 }
 
-/** The envelope tile of a letter card: the mail icon, floating while the letter is ready to open. */
+/** Warm when it is ready, a touch of peach while it waits, plain once it is read or still a draft. */
 @Composable
-private fun EnvelopeTile(ready: Boolean) {
-    val animate = rememberAnimationsEnabled()
-    IconTile(
-        icon = if (ready) FloveIcons.MailOpen else FloveIcons.Mail,
-        tint = FloveTheme.colors.peach,
-        modifier = if (ready && animate) Modifier.floaty() else Modifier,
-        large = true,
-        size = FloveTheme.sizes.letterTile,
+private fun letterLight(state: LetterCardState): Color? =
+    when (state) {
+        LetterCardState.Ready, LetterCardState.Waiting -> FloveTheme.colors.peach
+        LetterCardState.Delivered -> FloveTheme.colors.rose
+        LetterCardState.Draft, LetterCardState.Opened -> null
+    }
+
+/** The drawn envelope of a letter card: sealed, or open once it was read. Only a letter that is ready moves. */
+@Composable
+private fun EnvelopeScene(state: LetterCardState) =
+    SceneArt(
+        if (state == LetterCardState.Opened) Scene.EnvelopeOpen else Scene.Envelope,
+        size = FloveTheme.sizes.sceneSmall,
+        animate = state == LetterCardState.Ready,
     )
-}
 
 /** The write sheet: the "Open when…" presets, each one a letter kind. Picking one opens the Writer. */
 @Composable
@@ -476,7 +481,7 @@ internal fun LetterOccasionSheet(
     onPick: (LetterOccasion) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    FloveBottomSheet(onDismiss = onDismiss) {
+    FloveBottomSheet(onDismiss = onDismiss, accent = FloveTheme.colors.peach) {
         OccasionSheetContent(onPick)
     }
 }
