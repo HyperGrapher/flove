@@ -22,6 +22,8 @@ import java.util.Locale
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [35])
 class MemoryDetailScreenshotTest {
+    @get:Rule val photosRule = PaintedPhotos()
+
     @get:Rule val rule = createComposeRule()
 
     private fun state(
@@ -33,7 +35,7 @@ class MemoryDetailScreenshotTest {
         myName = "Burak",
         partnerId = "partner",
         partnerName = "Deniz",
-        urls = memory.photos.mapIndexed { index, photo -> photo.path to MemoryFixtures.photoUrl(index) }.toMap(),
+        urls = memory.photos.flatMap { listOf(it.path, it.smallPath) }.associateWith { MemoryFixtures.PHOTO },
         uploading = uploading,
     )
 

@@ -4,6 +4,7 @@ plugins {
 }
 
 dependencies {
+    testImplementation(libs.coil.compose)
     implementation(project(":core:data"))
     implementation(libs.androidx.compose.material3)
     testImplementation(project(":core:testing"))

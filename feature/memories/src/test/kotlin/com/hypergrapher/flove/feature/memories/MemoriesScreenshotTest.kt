@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import com.hypergrapher.flove.core.designsystem.FloveTheme
+import com.hypergrapher.flove.core.model.memories.smallPhotoPath
 import com.hypergrapher.flove.core.testing.FloveDevice
 import com.hypergrapher.flove.core.testing.FloveLocale
 import com.hypergrapher.flove.core.testing.captureScreen
@@ -20,6 +21,8 @@ import org.robolectric.annotation.GraphicsMode
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [35])
 class MemoriesScreenshotTest {
+    @get:Rule val photosRule = PaintedPhotos()
+
     @get:Rule val rule = createComposeRule()
 
     private fun state(
@@ -36,9 +39,9 @@ class MemoriesScreenshotTest {
         urls =
             buildMap {
                 (
-                    MemoryFixtures.timeline.flatMap { it.photos }.map { it.path } +
-                        MemoryFixtures.onThisDay.coverPath.orEmpty()
-                ).forEachIndexed { index, path -> put(path, MemoryFixtures.photoUrl(index)) }
+                    MemoryFixtures.timeline.flatMap { it.photos }.map { it.smallPath } +
+                        smallPhotoPath(MemoryFixtures.onThisDay.coverPath.orEmpty())
+                ).forEach { path -> put(path, MemoryFixtures.PHOTO) }
             },
         view = view,
     )

@@ -46,7 +46,9 @@ fun CoupleHeader(
             .background(Glow(c.rose.copy(alpha = ROSE_GLOW_ALPHA), 0.3f, 0f, 0.9f, 1f, end = 1f))
             .background(Glow(c.violet.copy(alpha = VIOLET_GLOW_ALPHA), 0.8f, 0f, 0.9f, 0.95f, end = 1f))
             .statusBarsPadding()
-            .padding(horizontal = FloveTheme.spacing.screen, vertical = FloveTheme.spacing.s6),
+            // the settings cog has the first row to itself, so it never sits on an avatar
+            .padding(horizontal = FloveTheme.spacing.screen)
+            .padding(top = FloveTheme.spacing.s8 + FloveTheme.spacing.s5, bottom = FloveTheme.spacing.s6),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(FloveTheme.spacing.s3),
     ) {

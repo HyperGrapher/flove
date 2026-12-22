@@ -21,6 +21,8 @@ import org.robolectric.annotation.GraphicsMode
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [35])
 class MemoryEditorScreenshotTest {
+    @get:Rule val photosRule = PaintedPhotos()
+
     @get:Rule val rule = createComposeRule()
 
     private val both = MemoryFixtures.both
@@ -37,9 +39,9 @@ class MemoryEditorScreenshotTest {
 
     private fun urls(photos: List<MemoryPhoto>) =
         photos
-            .mapIndexed { index, photo ->
+            .map { photo ->
                 photo.path to
-                    MemoryFixtures.photoUrl(index)
+                    MemoryFixtures.PHOTO
             }.toMap()
 
     /** [scrollToEnd] frames what lies below the photo grid: the limit text and my side. */

@@ -161,9 +161,8 @@ fun PhotoStack(
                 Modifier
                     .matchParentSize()
                     .graphicsLayer {
-                        rotationZ = 6f
-                        scaleX = 0.96f
-                        scaleY = 0.96f
+                        rotationZ = 9f
+                        translationX = 3.dp.toPx()
                     }.background(c.violet.copy(alpha = 0.35f).over(c.card), shape)
                     .border(1.dp, c.violetLine, shape),
             )

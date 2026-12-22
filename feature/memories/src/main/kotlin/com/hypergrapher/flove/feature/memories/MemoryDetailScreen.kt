@@ -157,7 +157,7 @@ fun MemoryDetailRoute(
             onRetryUpload = { viewModel.retryUpload(memoryId) },
             onDismissOverLimit = { viewModel.dismissOverLimit(memoryId) },
         )
-        FloveToastHost(toast)
+        FloveToastHost(toast, accent = FloveTheme.colors.violet2)
     }
 
     val memory = state.memory
@@ -524,16 +524,8 @@ private fun SideCard(
 ) {
     val c = FloveTheme.colors
     val spacing = FloveTheme.spacing
-    val shape = RoundedCornerShape(FloveTheme.radii.xl)
-    Box(
-        modifier
-            .fillMaxWidth()
-            .clip(shape)
-            .background(c.card)
-            .border(1.dp, c.line, shape)
-            .then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier),
-    ) {
-        EdgedContent(edge) {
+    FloveCard(modifier.fillMaxWidth(), accent = edge, edge = true, onClick = onClick) {
+        Column {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Avatar(initial, size = AvatarSize.Xs, tone = tone)
                 Spacer(Modifier.width(spacing.s2))

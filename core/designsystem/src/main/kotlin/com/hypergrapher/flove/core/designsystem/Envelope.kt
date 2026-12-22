@@ -11,7 +11,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.util.lerp
 import kotlin.math.PI
@@ -56,13 +59,36 @@ fun LetterEnvelope(
                 close()
             }
         val flapFirst = progress >= HALF
+        // light behind it, warmer while it opens
+        val reach = w * GLOW_REACH
+        val lit = lerp(GLOW_CLOSED, GLOW_OPEN, progress)
+        drawCircle(
+            Brush.radialGradient(listOf(colors.peach.copy(alpha = lit), Color.Transparent), center, reach),
+            reach,
+        )
+        val back = Brush.verticalGradient(listOf(colors.rosePress, colors.rose), bodyTop, h)
+        val front =
+            Brush.linearGradient(
+                listOf(colors.rose, colors.violet),
+                Offset(0f, bodyTop),
+                Offset(
+                    w,
+                    h * FRONT_END,
+                ),
+            )
+        val flapFill =
+            Brush.verticalGradient(
+                listOf(colors.peach, colors.roseIcon),
+                bodyTop - flapDepth,
+                bodyTop + flapDepth,
+            )
         drawRoundRect(
-            color = colors.rose,
+            brush = back,
             topLeft = Offset(0f, bodyTop),
             size = Size(w, h - bodyTop),
             cornerRadius = CornerRadius(h * CORNER),
         )
-        if (flapFirst) drawPath(flap, colors.peach)
+        if (flapFirst) drawPath(flap, flapFill)
         val paperTop = lerp(h * PAPER_CLOSED_TOP, h * PAPER_OPEN_TOP, progress)
         drawRoundRect(
             color = colors.text,
@@ -70,25 +96,41 @@ fun LetterEnvelope(
             size = Size(w * (1f - 2f * PAPER_INSET), h * PAPER_BOTTOM - paperTop),
             cornerRadius = CornerRadius(h * CORNER / 2f),
         )
-        val pocket =
-            Path().apply {
-                moveTo(0f, bodyTop)
-                lineTo(w / 2f, h * POCKET_APEX)
-                lineTo(w, bodyTop)
-                lineTo(w, h)
-                lineTo(0f, h)
-                close()
-            }
-        // The pocket is rose like the back, so the peach flap is the one shape that reads against it.
-        drawPath(pocket, colors.rose)
-        if (!flapFirst) drawPath(flap, colors.peach)
-        val seal = 1f - progress * SEAL_FADE
-        if (seal > 0f) {
-            val center = Offset(w / 2f, bodyTop + flapDepth * SEAL_AT)
-            drawCircle(color = colors.rosePress.copy(alpha = seal), radius = h * SEAL_RADIUS, center = center)
-            drawPath(heart(center.x, center.y, h * HEART_SIZE), colors.onAccent.copy(alpha = seal))
-        }
+        val corner = h * CORNER
+        val pocket = pocket(w, h, bodyTop, corner)
+        // The pocket is rose into violet, so the peach flap is the one shape that reads against it.
+        drawPath(pocket, front)
+        if (!flapFirst) drawPath(flap, flapFill)
+        waxSeal(1f - progress * SEAL_FADE, Offset(w / 2f, bodyTop + flapDepth * SEAL_AT), colors)
     }
+}
+
+/** The front of the envelope: a V at the top, round corners at the bottom. */
+private fun pocket(
+    w: Float,
+    h: Float,
+    top: Float,
+    corner: Float,
+): Path =
+    Path().apply {
+        moveTo(0f, top)
+        lineTo(w / 2f, h * POCKET_APEX)
+        lineTo(w, top)
+        lineTo(w, h - corner)
+        quadraticTo(w, h, w - corner, h)
+        lineTo(corner, h)
+        quadraticTo(0f, h, 0f, h - corner)
+        close()
+    }
+
+private fun DrawScope.waxSeal(
+    alpha: Float,
+    at: Offset,
+    colors: FloveColors,
+) {
+    if (alpha <= 0f) return
+    drawCircle(colors.rosePress.copy(alpha = alpha), size.height * SEAL_RADIUS, at)
+    drawPath(heart(at.x, at.y, size.height * HEART_SIZE), colors.onAccent.copy(alpha = alpha))
 }
 
 private fun heart(
@@ -117,3 +159,7 @@ private const val SEAL_RADIUS = 0.10f
 private const val SEAL_FADE = 2f
 private const val HEART_SIZE = 0.10f
 private const val HALF = 0.5f
+private const val GLOW_REACH = 0.52f
+private const val GLOW_CLOSED = 0.4f
+private const val GLOW_OPEN = 0.7f
+private const val FRONT_END = 1.3f

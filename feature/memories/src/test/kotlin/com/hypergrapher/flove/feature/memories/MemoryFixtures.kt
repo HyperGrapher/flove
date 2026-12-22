@@ -13,8 +13,8 @@ internal object MemoryFixtures {
     private val stamp: Instant = Instant.parse("2026-12-19T20:00:00Z")
 
     /** Stands in for a signed photo URL: the bundled art, loaded through its resource URI. */
-    fun photoUrl(index: Int): String =
-        "android.resource://com.hypergrapher.flove.core.designsystem/drawable/card_asset_${index % 3 + 1}"
+    const val PHOTO =
+        "android.resource://com.hypergrapher.flove.core.designsystem/drawable/home_hero_bg"
 
     private fun photos(
         memoryId: String,
