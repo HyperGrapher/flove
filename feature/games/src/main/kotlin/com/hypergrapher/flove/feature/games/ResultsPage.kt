@@ -26,6 +26,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -64,7 +65,6 @@ import com.hypergrapher.flove.core.ui.games.promptAreaRes
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
-import java.util.Locale
 
 private const val SELF = RoundPrompt.ROLE_SELF
 private const val DEEPEST = 3
@@ -226,8 +226,8 @@ private fun timeText(
     zone: ZoneId,
 ): String {
     val context = LocalContext.current
-    return remember(at, zone, context) {
-        val locale = Locale.getDefault()
+    val locale = LocalConfiguration.current.locales[0]
+    return remember(at, zone, context, locale) {
         val skeleton = if (DateFormat.is24HourFormat(context)) "MMMdHm" else "MMMdhma"
         DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, skeleton), locale).format(at.atZone(zone))
     }

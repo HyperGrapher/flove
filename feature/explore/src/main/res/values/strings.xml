@@ -92,7 +92,6 @@
     <string name="explore_unlock">Unlock</string>
     <string name="explore_your_rounds">Your rounds</string>
     <string name="explore_no_rounds">No rounds yet. Your first one will show here.</string>
-    <string name="explore_sheet_meta">%1$s · %2$s · %3$s</string>
     <plurals name="explore_sheet_prompts">
         <item quantity="one">%1$d prompt</item>
         <item quantity="other">%1$d prompts</item>

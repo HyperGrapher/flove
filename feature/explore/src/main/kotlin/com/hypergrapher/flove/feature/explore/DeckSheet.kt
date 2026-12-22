@@ -121,12 +121,11 @@ private fun SheetTitle(deck: GameDeck) {
         Column(Modifier.weight(1f)) {
             Text(deck.title, style = FloveTheme.type.heading, color = FloveTheme.colors.text)
             Text(
-                stringResource(
-                    R.string.explore_sheet_meta,
-                    type?.let { stringResource(it.nameRes) }.orEmpty(),
+                listOfNotNull(
+                    type?.let { stringResource(it.nameRes) },
                     stringResource(depthRangeRes(deck.minDepth, deck.maxDepth)),
                     pluralStringResource(R.plurals.explore_sheet_prompts, deck.total, deck.total),
-                ),
+                ).joinToString(" · "),
                 style = FloveTheme.type.caption,
                 color = FloveTheme.colors.text2,
             )

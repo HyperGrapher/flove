@@ -92,7 +92,6 @@
     <string name="explore_unlock">Freischalten</string>
     <string name="explore_your_rounds">Eure Runden</string>
     <string name="explore_no_rounds">Noch keine Runden. Eure erste erscheint hier.</string>
-    <string name="explore_sheet_meta">%1$s · %2$s · %3$s</string>
     <plurals name="explore_sheet_prompts">
         <item quantity="one">%1$d Frage</item>
         <item quantity="other">%1$d Fragen</item>

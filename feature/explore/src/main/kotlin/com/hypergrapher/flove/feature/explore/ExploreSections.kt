@@ -63,7 +63,6 @@ import com.hypergrapher.flove.core.ui.games.nameRes
 import com.hypergrapher.flove.core.ui.games.partner
 import java.time.ZoneId
 import java.time.format.TextStyle
-import java.util.Locale
 import kotlin.math.ceil
 import kotlin.math.floor
 import kotlin.math.roundToInt
@@ -387,6 +386,7 @@ internal fun StoryChartCard(
     onClick: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
+    val locale = LocalConfiguration.current.locales[0]
     val trend = story.trend.filter { it.total > 0 }
     val first = trend.firstOrNull()
     val last = trend.lastOrNull()
@@ -401,7 +401,7 @@ internal fun StoryChartCard(
                         .atZone(
                             ZoneId.systemDefault(),
                         ).month
-                        .getDisplayName(TextStyle.SHORT, Locale.getDefault())
+                        .getDisplayName(TextStyle.SHORT, locale)
                 stringResource(R.string.explore_story_latest, it.count, it.total, month)
             }.orEmpty(),
         if (first != null && last != null) {

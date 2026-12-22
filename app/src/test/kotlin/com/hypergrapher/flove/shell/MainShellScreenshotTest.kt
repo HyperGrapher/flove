@@ -3,8 +3,12 @@ package com.hypergrapher.flove.shell
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import com.hypergrapher.flove.core.testing.FloveDevice
 import com.hypergrapher.flove.core.testing.FloveLocale
+import com.hypergrapher.flove.core.testing.GameFixtures
 import com.hypergrapher.flove.core.testing.captureScreen
-import com.hypergrapher.flove.feature.explore.ExploreScreen
+import com.hypergrapher.flove.feature.explore.ExploreActions
+import com.hypergrapher.flove.feature.explore.ExploreContent
+import com.hypergrapher.flove.feature.explore.ExploreRoutes
+import com.hypergrapher.flove.feature.explore.ExploreUiState
 import com.hypergrapher.flove.feature.feed.FeedContent
 import com.hypergrapher.flove.feature.feed.FeedUiState
 import com.hypergrapher.flove.feature.home.HomeContent
@@ -30,7 +34,7 @@ class MainShellScreenshotTest {
     private val tabs: List<Pair<String, @androidx.compose.runtime.Composable () -> Unit>> =
         listOf(
             "home" to { HomeContent(homeSample, animate = false) },
-            "explore" to { ExploreScreen() },
+            "explore" to { ExploreContent(exploreSample, ExploreRoutes(), ExploreActions()) },
             "feed" to { FeedContent(FeedUiState(loaded = true, today = java.time.LocalDate.of(2026, 12, 17))) },
             "memories" to {
                 MemoriesContent(
@@ -42,6 +46,8 @@ class MainShellScreenshotTest {
             },
             "us" to { UsContent(UsUiState(myId = "me", myName = "Ada", partnerName = "Deniz", daysTogether = 412)) },
         )
+
+    private val exploreSample = ExploreUiState(GameFixtures.newCouple, GameFixtures.people, now = GameFixtures.now)
 
     private val homeSample =
         HomeUiState(

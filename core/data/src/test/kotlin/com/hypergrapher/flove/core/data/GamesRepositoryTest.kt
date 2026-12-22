@@ -177,7 +177,15 @@ class GamesRepositoryTest {
             )
 
             env.gamesSource.error = null
-            val watching = launch { env.games.watching("r") { kotlinx.coroutines.awaitCancellation() } }
+            val onScreen = kotlinx.coroutines.CompletableDeferred<Unit>()
+            val watching =
+                launch {
+                    env.games.watching("r") {
+                        onScreen.complete(Unit)
+                        kotlinx.coroutines.awaitCancellation()
+                    }
+                }
+            onScreen.await()
             env.gamesSource.rounds["r"] = round().let { it.copy(card = it.card.copy(partnerDone = 2)) }
             env.games.refresh()
             assertEquals(2, env.shown().card.partnerDone)

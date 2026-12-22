@@ -172,7 +172,7 @@ internal fun androidx.compose.foundation.layout.BoxScope.ExploreOverlays(
 }
 
 @Composable
-internal fun ExploreContent(
+fun ExploreContent(
     state: ExploreUiState,
     routes: ExploreRoutes,
     actions: ExploreActions,
