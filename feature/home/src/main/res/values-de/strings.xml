@@ -82,10 +82,46 @@
     <item quantity="other">%1$d-Tage-Serie</item>
   </plurals>
   <string name="home_streak_start">Eure Serie starten</string>
-    <string name="home_next_together">Nächstes Wiedersehen</string>
     <string name="home_countdown_tomorrow">Morgen</string>
     <string name="home_countdown_today">Heute!</string>
     <string name="home_countdown_days">%1$d T</string>
     <string name="home_countdown_hours">%1$d Std.</string>
     <string name="home_countdown_minutes">%1$d Min.</string>
+    <string name="home_coming_up">Demnächst</string>
+    <string name="home_coming_up_calendar">Kalender</string>
+    <string name="home_next_together">Nächstes Mal zusammen</string>
+    <string name="home_coming_up_all_day">Ganztägig</string>
+    <string name="home_coming_up_meta">%1$s · %2$s</string>
+    <string name="home_coming_up_empty_title">Noch nichts geplant</string>
+    <string name="home_coming_up_empty_body">Plane etwas, auf das ihr euch freut.</string>
+    <string name="home_birthday_today">%1$s hat heute Geburtstag</string>
+    <string name="home_birthday_tomorrow">%1$s hat morgen Geburtstag</string>
+    <string name="home_own_birthday_today">Du hast heute Geburtstag</string>
+    <string name="home_own_birthday_tomorrow">Du hast morgen Geburtstag</string>
+    <string name="home_anniversary_today">Heute ist unser Jahrestag</string>
+    <string name="home_anniversary_tomorrow">Morgen ist unser Jahrestag</string>
+    <plurals name="home_birthday_days">
+        <item quantity="one">%1$s hat in %2$d Tag Geburtstag</item>
+        <item quantity="other">%1$s hat in %2$d Tagen Geburtstag</item>
+    </plurals>
+    <plurals name="home_birthday_months">
+        <item quantity="one">%1$s hat in %2$d Monat Geburtstag</item>
+        <item quantity="other">%1$s hat in %2$d Monaten Geburtstag</item>
+    </plurals>
+    <plurals name="home_own_birthday_days">
+        <item quantity="one">Du hast in %2$d Tag Geburtstag</item>
+        <item quantity="other">Du hast in %2$d Tagen Geburtstag</item>
+    </plurals>
+    <plurals name="home_own_birthday_months">
+        <item quantity="one">Du hast in %2$d Monat Geburtstag</item>
+        <item quantity="other">Du hast in %2$d Monaten Geburtstag</item>
+    </plurals>
+    <plurals name="home_anniversary_days">
+        <item quantity="one">Unser Jahrestag in %2$d Tag</item>
+        <item quantity="other">Unser Jahrestag in %2$d Tagen</item>
+    </plurals>
+    <plurals name="home_anniversary_months">
+        <item quantity="one">Unser Jahrestag in %2$d Monat</item>
+        <item quantity="other">Unser Jahrestag in %2$d Monaten</item>
+    </plurals>
 </resources>

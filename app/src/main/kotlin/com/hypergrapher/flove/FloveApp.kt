@@ -53,6 +53,7 @@ import com.hypergrapher.flove.feature.calendar.calendarEntries
 import com.hypergrapher.flove.feature.explore.exploreEntry
 import com.hypergrapher.flove.feature.feed.FeedBadgeViewModel
 import com.hypergrapher.flove.feature.feed.feedEntry
+import com.hypergrapher.flove.feature.home.ComingUpActions
 import com.hypergrapher.flove.feature.home.homeEntry
 import com.hypergrapher.flove.feature.home.notificationSettingsEntry
 import com.hypergrapher.flove.feature.letters.letterEntries
@@ -195,7 +196,7 @@ internal fun MainTabs(
                         onOpenTonight = { navigator.push(TonightKey) },
                         onOpenUs = { navigator.select(TopLevelKeys.indexOf(UsKey)) },
                         onOpenMemory = { navigator.push(MemoryKey(it)) },
-                        onOpenCalendar = { navigator.push(CalendarKey) },
+                        comingUpActions = navigator.comingUpActions(),
                     )
                     tonightEntry(onBack = { navigator.back() })
                     notificationSettingsEntry(onBack = { navigator.back() })
@@ -230,6 +231,14 @@ internal fun MainTabs(
         )
     }
 }
+
+/** Where Home's "Coming up" leads: the calendar, one day of an event, or the editor. */
+private fun TabNavigator.comingUpActions() =
+    ComingUpActions(
+        onOpenCalendar = { push(CalendarKey) },
+        onOpenEvent = { id, day -> push(EventKey(id, day.toString())) },
+        onPlan = { push(EventEditorKey(presetTogether = true)) },
+    )
 
 /** The Us tab and the screens pushed from it: the jar, the letters, the letter view and the Writer. */
 private fun EntryProviderScope<NavKey>.usTabScreens(navigator: TabNavigator) {

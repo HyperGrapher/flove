@@ -5,7 +5,7 @@
     <string name="calendar_plan">Etwas planen</string>
     <string name="calendar_previous_month">Vorheriger Monat</string>
     <string name="calendar_next_month">Nächster Monat</string>
-    <string name="calendar_next_together">Nächstes Wiedersehen</string>
+    <string name="calendar_next_together">Nächstes Mal zusammen</string>
     <string name="calendar_countdown_today">Heute!</string>
     <plurals name="calendar_unit_days">
         <item quantity="one">Tag</item>

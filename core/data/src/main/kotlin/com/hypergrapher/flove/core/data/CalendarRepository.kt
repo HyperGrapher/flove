@@ -12,6 +12,7 @@ import com.hypergrapher.flove.core.model.calendar.EventAnswerState
 import com.hypergrapher.flove.core.model.calendar.EventDraft
 import com.hypergrapher.flove.core.model.calendar.EventOccurrence
 import com.hypergrapher.flove.core.model.calendar.EventSnapshot
+import com.hypergrapher.flove.core.model.calendar.HOME_RANGE_DAYS
 import com.hypergrapher.flove.core.model.calendar.NextTogether
 import com.hypergrapher.flove.core.network.CalendarDataSource
 import com.hypergrapher.flove.core.network.runCatchingFlove
@@ -34,6 +35,7 @@ import kotlinx.coroutines.sync.withLock
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneOffset
 import java.util.concurrent.atomic.AtomicLong
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -67,6 +69,11 @@ class CalendarRepository
          */
         val nextTogether: StateFlow<NextTogether?> = nextState.asStateFlow()
 
+        private val upcomingState = MutableStateFlow<List<EventOccurrence>?>(null)
+
+        /** The events from today on, for Home's "Coming up" (D-208). Null until fetched. */
+        val upcoming: StateFlow<List<EventOccurrence>?> = upcomingState.asStateFlow()
+
         /** Every event the phone has, for the feed's Needs you rule (which is checked against the clock). */
         fun observeAnswerStates(): Flow<List<EventAnswerState>> =
             dao.observeAll().map { rows ->
@@ -78,7 +85,12 @@ class CalendarRepository
                 session.state
                     .map { it is SessionState.SignedIn }
                     .distinctUntilChanged()
-                    .collect { signedIn -> if (!signedIn) nextState.value = null }
+                    .collect { signedIn ->
+                        if (!signedIn) {
+                            nextState.value = null
+                            upcomingState.value = null
+                        }
+                    }
             }
         }
 
@@ -128,19 +140,21 @@ class CalendarRepository
             }
         }
 
-        /** The two lists a refresh reads: the answer states and the next "together" event, or the first error. */
+        /** What a refresh reads: the answer states, the next "together" event and the events ahead. */
         private suspend fun fetchLists(): Outcome<Fetched> =
-            when (val states = runCatchingFlove { source.answerStates() }) {
-                is Outcome.Failure -> {
-                    states
-                }
-
-                is Outcome.Success -> {
-                    when (val next = runCatchingFlove { source.nextTogether() }) {
-                        is Outcome.Failure -> next
-                        is Outcome.Success -> Outcome.Success(Fetched(states.value, next.value))
-                    }
-                }
+            runCatchingFlove {
+                // A day of slack on the left: the couple's today may still be yesterday in UTC.
+                val from =
+                    clock
+                        .now()
+                        .atZone(ZoneOffset.UTC)
+                        .toLocalDate()
+                        .minusDays(1)
+                Fetched(
+                    states = source.answerStates(),
+                    next = source.nextTogether(),
+                    upcoming = source.occurrences(from, from.plusDays(HOME_RANGE_DAYS)),
+                )
             }
 
         /** Stores the answer states while I am still signed in as [user], then shows the next event. */
@@ -155,6 +169,7 @@ class CalendarRepository
                 )
             if (!written) return Outcome.Failure(FloveError.Unauthorized)
             nextState.value = fetched.next
+            upcomingState.value = fetched.upcoming
             changeCount.value = changeCount.value + 1
             return Outcome.Success(Unit)
         }
@@ -162,6 +177,7 @@ class CalendarRepository
         private class Fetched(
             val states: List<EventAnswerState>,
             val next: NextTogether?,
+            val upcoming: List<EventOccurrence>,
         )
 
         /** The events that happen between [from] and [to] (inclusive, the couple's days), with each side's answer. */

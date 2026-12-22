@@ -85,8 +85,8 @@ fun HomeContent(
     onOpenTonight: () -> Unit = {},
     onOpenUs: () -> Unit = {},
     onOpenMemory: (String) -> Unit = {},
-    onOpenCalendar: () -> Unit = {},
-    nextTogether: NextTogetherUiState = NextTogetherUiState(),
+    comingUp: ComingUpUiState = ComingUpUiState(),
+    comingUpActions: ComingUpActions = ComingUpActions(),
     onNudge: () -> Unit = {},
     onAppreciate: () -> Unit = {},
     onShareFeeling: () -> Unit = {},
@@ -134,7 +134,7 @@ fun HomeContent(
                 onAskHow = onAskHow,
                 animate = animate,
             )
-            NextTogetherCard(state = nextTogether, onClick = onOpenCalendar)
+            ComingUpSection(comingUp, state.partnerName, comingUpActions)
             if (showNotificationPrompt) {
                 NotificationPromptCard(
                     partnerName = state.partnerName,
@@ -322,7 +322,7 @@ fun HomeRoute(
     onOpenTonight: () -> Unit = {},
     onOpenUs: () -> Unit = {},
     onOpenMemory: (String) -> Unit = {},
-    onOpenCalendar: () -> Unit = {},
+    comingUpActions: ComingUpActions = ComingUpActions(),
     modifier: Modifier = Modifier,
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
@@ -377,8 +377,8 @@ fun HomeRoute(
             onOpenTonight = onOpenTonight,
             onOpenUs = onOpenUs,
             onOpenMemory = onOpenMemory,
-            onOpenCalendar = onOpenCalendar,
-            nextTogether = rememberNextTogether(),
+            comingUp = rememberComingUp(),
+            comingUpActions = comingUpActions,
             onNudge = viewModel::sendNudge,
             onAppreciate = { appreciating = true },
             onShareFeeling = { feeling = true },
@@ -481,7 +481,7 @@ fun EntryProviderScope<NavKey>.homeEntry(
     onOpenTonight: () -> Unit = {},
     onOpenUs: () -> Unit = {},
     onOpenMemory: (String) -> Unit = {},
-    onOpenCalendar: () -> Unit = {},
+    comingUpActions: ComingUpActions = ComingUpActions(),
 ) {
     entry<HomeKey> {
         HomeRoute(
@@ -491,7 +491,7 @@ fun EntryProviderScope<NavKey>.homeEntry(
             onOpenTonight = onOpenTonight,
             onOpenUs = onOpenUs,
             onOpenMemory = onOpenMemory,
-            onOpenCalendar = onOpenCalendar,
+            comingUpActions = comingUpActions,
         )
     }
 }
