@@ -17,6 +17,13 @@ class FakeUserPreferences : UserPreferences {
         celebrated.value += itemId
     }
 
+    private val gameIntros = MutableStateFlow<Set<String>>(emptySet())
+    override val seenGameIntros: Flow<Set<String>> = gameIntros
+
+    override suspend fun markGameIntroSeen(typeKey: String) {
+        gameIntros.value += typeKey
+    }
+
     private val streakCelebrated = MutableStateFlow<String?>(null)
     override val celebratedStreakEvent: Flow<String?> = streakCelebrated
 
@@ -66,6 +73,7 @@ class FakeUserPreferences : UserPreferences {
         invite.value = null
         celebrated.value = emptySet()
         streakCelebrated.value = null
+        gameIntros.value = emptySet()
         filters.value = null
         resetPending.value = false
     }

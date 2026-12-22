@@ -74,7 +74,7 @@ sealed interface RoundSheet {
     ) : RoundSheet
 }
 
-enum class RoundNotice { Offline, Failed, Nudged, DeckEmpty, CardWasOpen, AnswersMissing, AnswerNotSaved }
+enum class RoundNotice { Offline, Failed, Nudged, DeckEmpty, CardWasOpen, AnswersMissing, AnswerNotSaved, NudgedToday }
 
 data class RoundUiState(
     val round: GameRound? = null,
@@ -710,6 +710,7 @@ internal fun noticeOf(result: Outcome<*>): RoundNotice? =
     when ((result as? Outcome.Failure)?.error) {
         null -> null
         FloveError.Network -> RoundNotice.Offline
+        FloveError.LimitReached("nudge") -> RoundNotice.NudgedToday
         FloveError.Validation("deck_empty") -> RoundNotice.DeckEmpty
         else -> RoundNotice.Failed
     }

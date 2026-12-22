@@ -181,6 +181,36 @@ class GamesRepositoryTest {
             )
         }
 
+    // review M14 L7
+    @Test
+    fun oldRoundsLeaveTheCacheAndAnotherCouplesCacheGoes() =
+        runTest(UnconfinedTestDispatcher()) {
+            val env = env()
+            env.gamesSource.rounds["s"] = round("s")
+            env.games.refreshRound("s")
+            env.gamesSource.state = ExploreState(open = listOf(round("s").card))
+            env.clock.current = env.clock.current.plus(java.time.Duration.ofDays(31))
+            env.games.refreshExplore()
+            assertNull(
+                env.games
+                    .observeRound("r")
+                    .first(),
+            )
+            assertTrue(env.games.observeRound("s").first() != null)
+
+            env.gamesSource.error = IOException("offline")
+            env.games.answer("s", "p1", "self", x)
+            env.coupleSource.snapshot = COUPLE.copy(couple = COUPLE.couple.copy(id = "couple2"))
+            env.couples.refresh()
+            env.games.refreshExplore()
+            assertNull(env.db.gamesDao().nextInQueue())
+            assertNull(
+                env.games
+                    .observeRound("s")
+                    .first(),
+            )
+        }
+
     @Test
     fun aServerErrorIsTriedFiveTimesAndThenLetGo() =
         runTest(UnconfinedTestDispatcher()) {

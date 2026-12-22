@@ -1,5 +1,6 @@
 package com.hypergrapher.flove.core.database
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 
@@ -11,6 +12,8 @@ import androidx.room.PrimaryKey
 data class GameDocumentEntity(
     @PrimaryKey val key: String,
     val json: String,
+    /** When it was last written; old rounds leave the cache by this (review M14 L7). */
+    @ColumnInfo(defaultValue = "0") val writtenAt: Long = 0,
 )
 
 /** M14: my answers on their way to the server, sent oldest first. They survive the app being closed. */

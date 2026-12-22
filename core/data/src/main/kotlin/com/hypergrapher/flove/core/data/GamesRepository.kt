@@ -1,5 +1,6 @@
 package com.hypergrapher.flove.core.data
 
+import com.hypergrapher.flove.core.common.Clock
 import com.hypergrapher.flove.core.common.FloveError
 import com.hypergrapher.flove.core.common.FloveLog
 import com.hypergrapher.flove.core.common.Outcome
@@ -33,12 +34,14 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.json.Json
+import java.time.Duration
 import java.time.Instant
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicInteger
@@ -71,6 +74,8 @@ class GamesRepository
         private val source: GamesDataSource,
         private val dao: GamesDao,
         private val session: SessionRepository,
+        private val couples: CurrentCouple,
+        private val clock: Clock,
         private val sendLater: GameSendLater,
     ) {
         private val json = Json { ignoreUnknownKeys = true }
@@ -94,10 +99,33 @@ class GamesRepository
         val explore: Flow<ExploreState?> =
             dao.observeDocument(EXPLORE).distinctUntilChanged().map { decode(it, ExploreState.serializer()) }
 
-        suspend fun refreshExplore(): Outcome<Unit> =
-            exploreLock.withLock {
+        suspend fun refreshExplore(): Outcome<Unit> {
+            dropOtherCouplesCache()
+            return exploreLock.withLock {
                 store(EXPLORE, ExploreState.serializer()) { source.exploreState() }
+                    .also { if (it is Outcome.Success) pruneOldRounds() }
             }
+        }
+
+        /** After re-pairing nothing of the couple before stays, neither cached nor waiting to be sent (L7). */
+        private suspend fun dropOtherCouplesCache() {
+            val couple = couples.coupleId.first() ?: return
+            val stored = dao.document(COUPLE)
+            if (stored == couple) return
+            val marker = document(COUPLE, couple)
+            if (stored == null) dao.put(marker) else dao.startOver(marker)
+        }
+
+        private suspend fun pruneOldRounds() {
+            val state = decode(dao.document(EXPLORE), ExploreState.serializer()) ?: return
+            val keep = (state.open + state.reveal + state.recent).map { roundKey(it.id) }
+            dao.pruneRounds(keep, clock.now().minus(ROUND_KEPT).toEpochMilli())
+        }
+
+        private fun document(
+            key: String,
+            json: String,
+        ) = GameDocumentEntity(key, json, clock.now().toEpochMilli())
 
         suspend fun deckPrompts(deckKey: String): Outcome<DeckPrompts> =
             runCatchingFlove { source.deckPrompts(deckKey) }
@@ -289,6 +317,7 @@ class GamesRepository
          * [refused] tells the screen.
          */
         suspend fun sendQueue() {
+            dropOtherCouplesCache()
             queueLock.withLock {
                 val run = QueueRun()
                 var row = dao.nextInQueue()
@@ -365,7 +394,7 @@ class GamesRepository
             val document =
                 stored?.let {
                     val next = PendingAnswers.apply(it, listOf(turn))
-                    GameDocumentEntity(roundKey(row.roundId), json.encodeToString(GameRound.serializer(), next))
+                    document(roundKey(row.roundId), json.encodeToString(GameRound.serializer(), next))
                 }
             dao.confirm(row.id, document)
         }
@@ -400,8 +429,8 @@ class GamesRepository
                 }
 
                 is Outcome.Success -> {
-                    val document = GameDocumentEntity(key, json.encodeToString(serializer, fetched.value))
-                    if (dao.putIf({ me() == user }, document)) {
+                    val written = document(key, json.encodeToString(serializer, fetched.value))
+                    if (dao.putIf({ me() == user }, written)) {
                         Outcome.Success(Unit)
                     } else {
                         Outcome.Failure(FloveError.Unauthorized)
@@ -419,7 +448,9 @@ class GamesRepository
         private companion object {
             const val EXPLORE = "explore"
             const val LEARNED = "learned"
+            const val COUPLE = "couple"
             const val MAX_ATTEMPTS = 5
+            val ROUND_KEPT: Duration = Duration.ofDays(30)
 
             fun roundKey(id: String) = "round:$id"
         }

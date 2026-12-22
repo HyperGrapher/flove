@@ -115,7 +115,7 @@ class DataTestEnv(
     val gamesSource = FakeGamesDataSource()
     val gamesRoom = FakeGamesRoomDataSource()
     var gameRetries = 0
-    val games = GamesRepository(gamesSource, db.gamesDao(), session) { gameRetries++ }
+    val games = GamesRepository(gamesSource, db.gamesDao(), session, couples, clock) { gameRetries++ }
     val gamesLive = GamesLive(gamesRoom, games, session, couples, foreground, scope)
     val feed =
         FeedRepository(

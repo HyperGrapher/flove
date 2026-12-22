@@ -40,7 +40,7 @@ class ExploreViewModelsTest {
     }
 
     private fun TestScope.explore(env: FeatureEnv): ExploreViewModel {
-        val vm = ExploreViewModel(env.games, env.gamesLive, env.gamePeople, env.clock)
+        val vm = ExploreViewModel(env.games, env.gamesLive, env.gamePeople, env.clock, env.preferences)
         backgroundScope.launch { vm.state.collect {} }
         backgroundScope.launch { vm.whileOnScreen() }
         return vm
@@ -50,6 +50,38 @@ class ExploreViewModelsTest {
         runTest(main.dispatcher, timeout = 30.seconds, testBody = body)
 
     private fun ExploreState.fresh() = copy(decks = decks.map { it.copy(openRound = null, lastPlayedAt = null) })
+
+    // review M14 L4
+    @Test
+    fun theSecondPartnerStillSeesTheIntro() =
+        test {
+            val state = GameFixtures.newCouple.fresh()
+            val played = state.copy(decks = state.decks.map { it.copy(lastPlayedAt = Instant.EPOCH) })
+            val env = env(played)
+            val vm = explore(env)
+            val deck =
+                vm.state
+                    .first { it.explore != null }
+                    .explore!!
+                    .decks
+                    .first { !it.premium }
+            vm.onStart(deck)
+            assertEquals(ExploreNav.Intro(deck.key, false), vm.nav.first())
+            env.close()
+        }
+
+    // review M14 L8
+    @Test
+    fun aFailedRefreshOverACachedExploreSaysSo() =
+        test {
+            val env = env(GameFixtures.newCouple)
+            env.games.refreshExplore()
+            env.gamesSource.error = java.io.IOException("offline")
+            val vm = explore(env)
+            val state = vm.state.first { it.notice == ExploreNotice.Offline }
+            assertEquals(false, state.failed)
+            env.close()
+        }
 
     @Test
     fun theFirstRoundOfATypeShowsHowItGoesAndLaterOnesStart() =
@@ -122,6 +154,7 @@ class ExploreViewModelsTest {
                     .explore!!
                     .decks
                     .first { !it.premium }
+            env.preferences.markGameIntroSeen(deck.typeKey)
             env.gamesSource.refuse = "start"
             env.gamesSource.refusal = IOException("offline")
             vm.onStart(deck)

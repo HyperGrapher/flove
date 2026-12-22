@@ -292,6 +292,21 @@ class RoundViewModelTest {
             env.close()
         }
 
+    // review M14 L5
+    @Test
+    fun aSecondNudgeSaysNudgedToday() =
+        test {
+            val round = GameFixtures.knowMe
+            val env = env(round)
+            val vm = open(env, round)
+            vm.on(RoundPage.Reveal(0, false))
+            env.gamesSource.refuse = "nudge"
+            env.gamesSource.refusal = IllegalStateException("FLOVE:LIMIT:nudge")
+            vm.onNudge()
+            vm.state.first { it.notice == RoundNotice.NudgedToday }
+            env.close()
+        }
+
     @Test
     fun theSameReactionAgainTakesItBack() =
         test {

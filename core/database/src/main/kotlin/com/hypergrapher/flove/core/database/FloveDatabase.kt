@@ -128,7 +128,7 @@ val MIGRATION_8_9 =
     }
 
 /** The Room schema version; the migration test upgrades to this one (review M09 L6). */
-const val FLOVE_DB_VERSION = 11
+const val FLOVE_DB_VERSION = 12
 
 /**
  * Room is the screens' source of truth (docs/design/01-architecture.md §4.1). Every schema change needs a
@@ -157,6 +157,16 @@ val MIGRATION_10_11 =
                     "`roundId` TEXT NOT NULL, `action` TEXT NOT NULL, `promptId` TEXT, `role` TEXT, `value` TEXT, " +
                     "`attempts` INTEGER NOT NULL)",
             )
+        }
+    }
+
+/** Review M14 L7: cached rounds know when they were written, so old ones can go. */
+val MIGRATION_11_12 =
+    object : androidx.room.migration.Migration(11, 12) {
+        override fun migrate(connection: androidx.sqlite.SQLiteConnection) {
+            connection.execSQL("ALTER TABLE `game_documents` ADD COLUMN `writtenAt` INTEGER NOT NULL DEFAULT 0")
+            // what is cached now counts as written today
+            connection.execSQL("UPDATE `game_documents` SET `writtenAt` = CAST(strftime('%s', 'now') AS INTEGER) * 1000")
         }
     }
 
@@ -222,6 +232,7 @@ abstract class FloveDatabase : RoomDatabase() {
                 MIGRATION_8_9,
                 MIGRATION_9_10,
                 MIGRATION_10_11,
+                MIGRATION_11_12,
             )
     }
 }

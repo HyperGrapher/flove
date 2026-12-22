@@ -128,6 +128,7 @@ internal fun BoxScope.RoundToast(
             RoundNotice.Offline -> stringResource(R.string.round_n_offline)
             RoundNotice.Failed -> stringResource(R.string.round_n_failed)
             RoundNotice.Nudged -> stringResource(R.string.round_n_nudged)
+            RoundNotice.NudgedToday -> stringResource(R.string.round_nudged)
             RoundNotice.DeckEmpty -> stringResource(R.string.round_n_deck_empty)
             RoundNotice.CardWasOpen -> stringResource(R.string.round_n_card_open)
             RoundNotice.AnswersMissing -> stringResource(R.string.round_n_missing)
