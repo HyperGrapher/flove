@@ -326,7 +326,8 @@ internal fun Wishes(
 internal fun experimentWishes(state: RoundUiState): List<ExperimentWish> {
     val round = state.round
     val growth = round?.body?.growth
-    return listOf(state.people.myId to growth?.mine, state.people.partnerId to growth?.theirs).mapNotNull { (id, wish) ->
+    val wishes = listOf(state.people.myId to growth?.mine, state.people.partnerId to growth?.theirs)
+    return wishes.mapNotNull { (id, wish) ->
         if (wish == null) return@mapNotNull null
         val area = round?.prompts?.firstOrNull { it.key == wish.focusArea }
         ExperimentWish(id, wish.focusArea, wish.wish, area?.body?.self, area?.body?.icon)

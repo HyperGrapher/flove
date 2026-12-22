@@ -321,7 +321,7 @@ private fun Strengths(strengths: List<Strength>) {
             horizontalArrangement = Arrangement.spacedBy(FloveTheme.spacing.s2),
             verticalArrangement = Arrangement.spacedBy(FloveTheme.spacing.s2),
         ) {
-            strengths.forEachIndexed { i, it -> SharedChip(it.title, optionIcon(it.icon), accent = mint, index = i) }
+            strengths.forEachIndexed { i, one -> SharedChip(one.title, optionIcon(one.icon), accent = mint, index = i) }
         }
     }
 }

@@ -150,7 +150,7 @@ object RoundRules {
         theirs: GameValue?,
     ): Set<String> = mine?.top.orEmpty().intersect(theirs?.top.orEmpty().toSet())
 
-    /** The cards a result names: shared wishes, or the areas we both find strong. The answers themselves stay private. */
+    /** The cards a result names: shared wishes, or areas we both find strong. The answers stay private. */
     fun named(round: GameRound): List<RoundPrompt> {
         val ids =
             round.card.summary

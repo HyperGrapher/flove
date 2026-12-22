@@ -34,7 +34,6 @@ import androidx.compose.ui.text.style.TextAlign
 import com.hypergrapher.flove.core.designsystem.AvatarSize
 import com.hypergrapher.flove.core.designsystem.FloveButton
 import com.hypergrapher.flove.core.designsystem.FloveButtonVariant
-import com.hypergrapher.flove.core.designsystem.FloveChip
 import com.hypergrapher.flove.core.designsystem.FloveIcons
 import com.hypergrapher.flove.core.designsystem.FloveTheme
 import com.hypergrapher.flove.core.designsystem.games.AreaSyncBar
@@ -54,14 +53,12 @@ import com.hypergrapher.flove.core.designsystem.games.SyncRing
 import com.hypergrapher.flove.core.designsystem.games.TypeMark
 import com.hypergrapher.flove.core.designsystem.games.color
 import com.hypergrapher.flove.core.designsystem.games.icon
-import com.hypergrapher.flove.core.designsystem.optionIcon
 import com.hypergrapher.flove.core.model.games.CardVerdict
 import com.hypergrapher.flove.core.model.games.GameRound
 import com.hypergrapher.flove.core.model.games.GameSummary
 import com.hypergrapher.flove.core.model.games.GameType
 import com.hypergrapher.flove.core.model.games.RoundPrompt
 import com.hypergrapher.flove.core.model.games.RoundRules
-import com.hypergrapher.flove.core.ui.games.RatingLabels
 import com.hypergrapher.flove.core.ui.games.faces
 import com.hypergrapher.flove.core.ui.games.nameRes
 import com.hypergrapher.flove.core.ui.games.partner
@@ -222,12 +219,8 @@ private fun heroLine(
     round: GameRound,
 ): String =
     when {
-        type == GameType.WishList -> {
-            stringResource(if (s.count > 0) R.string.round_line_wish else R.string.round_wish_none_text)
-        }
-
-        round.card.checkUp -> {
-            stringResource(if (s.count > 0) R.string.round_line_check else R.string.round_line_check_none)
+        RoundPages.together(round) -> {
+            togetherLine(type, s.count > 0)
         }
 
         type in LineTypes && s.total > 0 -> {
@@ -266,6 +259,21 @@ private fun heroLine(
             pluralStringResource(R.plurals.round_line_deep, s.count, s.count)
         }
     }
+
+/** The line under a wish list or a check-up. */
+@Composable
+private fun togetherLine(
+    type: GameType,
+    any: Boolean,
+): String =
+    stringResource(
+        when {
+            type == GameType.WishList && any -> R.string.round_line_wish
+            type == GameType.WishList -> R.string.round_wish_none_text
+            any -> R.string.round_line_check
+            else -> R.string.round_line_check_none
+        },
+    )
 
 @Composable
 private fun ringLabel(
@@ -620,94 +628,6 @@ private fun Cards(
                 }
                 OwnAnswer(prompt, state, actions)
             }
-        }
-    }
-}
-
-/** Wishes and ratings: only what I said myself, with nothing about the partner's side. */
-@Composable
-private fun OwnAnswers(
-    round: GameRound,
-    state: RoundUiState,
-    actions: RoundActions,
-    modifier: Modifier,
-) {
-    val answered = round.prompts.filter { it.mine[SELF]?.value != null }
-    if (answered.isEmpty()) return
-    var open by rememberSaveable { mutableStateOf<String?>(null) }
-    val partner = state.people.partner
-    Section(modifier) {
-        ResultHeading(
-            FloveIcons.Lock,
-            stringResource(R.string.round_sec_own),
-            FloveTheme.colors.text2,
-            note = stringResource(R.string.round_sec_own_note, partner),
-        )
-        answered.forEach { prompt ->
-            val expanded = open == prompt.id
-            FoldCard(
-                prompt.question(partner),
-                optionIcon(prompt.body.icon),
-                FloveTheme.colors.text2,
-                expanded,
-                stringResource(if (expanded) R.string.round_expanded else R.string.round_collapsed),
-                { open = if (expanded) null else prompt.id },
-            ) {
-                Text(
-                    prompt.ownWords(partner),
-                    style = FloveTheme.type.label,
-                    color = FloveTheme.colors.text,
-                )
-                OwnAnswer(prompt, state, actions)
-            }
-        }
-    }
-}
-
-@Composable
-private fun RoundPrompt.ownWords(partner: String): String {
-    val rating = mine[SELF]?.value?.n?.takeIf { kind == RoundRules.KIND_AREA }
-    return rating?.let { RatingLabels.getOrNull(it - 1) }?.let { stringResource(it) }
-        ?: body.words(mine[SELF], true, partner)
-}
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun OwnAnswer(
-    prompt: RoundPrompt,
-    state: RoundUiState,
-    actions: RoundActions,
-) {
-    val mine = prompt.mine.values.filter { it.value != null }
-    if (mine.isEmpty()) return
-    val private = mine.all { it.private }
-    Column(
-        Modifier.padding(top = FloveTheme.spacing.s2),
-        verticalArrangement = Arrangement.spacedBy(FloveTheme.spacing.s2),
-    ) {
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(FloveTheme.spacing.s2),
-            verticalArrangement = Arrangement.spacedBy(FloveTheme.spacing.s2),
-        ) {
-            FloveChip(
-                stringResource(R.string.round_private),
-                private,
-                { actions.onKeepPrivate(prompt, !private) },
-                icon = FloveIcons.EyeOff,
-            )
-            FloveChip(
-                stringResource(R.string.round_delete),
-                false,
-                { actions.onSheet(RoundSheet.DeleteAnswer(prompt.id)) },
-                icon = FloveIcons.Trash2,
-            )
-        }
-        if (private) {
-            Text(
-                stringResource(R.string.round_private_note, state.people.partner),
-                style = FloveTheme.type.caption,
-                color = FloveTheme.colors.text2,
-            )
         }
     }
 }

@@ -92,13 +92,25 @@ internal fun ColumnScope.DeckSheet(
             }
         }
     }
+    DeckAction(deck, state, onStart, onUnlock, onComfort)
+}
+
+/** What this deck offers now: start it, open it with Premium, or go deeper first. */
+@Composable
+private fun DeckAction(
+    deck: GameDeck,
+    state: ExploreUiState,
+    onStart: () -> Unit,
+    onUnlock: () -> Unit,
+    onComfort: () -> Unit,
+) {
     val button = Modifier.fillMaxWidth().padding(top = FloveTheme.spacing.s4)
     if (deck.freeFrom != null || (!deck.playable && deck.opensAt != null)) {
         Text(
             seenLine(deck),
             Modifier.fillMaxWidth().padding(top = FloveTheme.spacing.s4),
             style = FloveTheme.type.small,
-            color = c.text2,
+            color = FloveTheme.colors.text2,
             textAlign = TextAlign.Center,
         )
     }

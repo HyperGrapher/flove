@@ -94,12 +94,15 @@ object RoundPages {
         round: GameRound,
         place: RoundPlace,
     ): RoundPage {
-        if (place.past || (place.results && together(round))) return RoundPage.Results(fresh = !place.past)
-        if (together(round)) return RoundPage.Together
-        val at = beginReveal(round, place)
+        val at = if (place.past) place else beginReveal(round, place)
         val prompt = round.prompts.getOrNull(at.revealAt)
-        if (at.results || prompt == null) return RoundPage.Results(fresh = true)
-        return RoundPage.Reveal(at.revealAt, prompt.id in at.seen)
+        return when {
+            place.past -> RoundPage.Results(fresh = false)
+            at.results -> RoundPage.Results(fresh = true)
+            together(round) -> RoundPage.Together
+            prompt == null -> RoundPage.Results(fresh = true)
+            else -> RoundPage.Reveal(at.revealAt, prompt.id in at.seen)
+        }
     }
 
     /** Wishes and ratings are never shown card by card: that would tell which ones are not shared. */
@@ -164,10 +167,17 @@ object RoundPages {
     fun previous(
         round: GameRound,
         place: RoundPlace,
-    ): RoundPlace? {
+    ): RoundPlace? =
         if (round.card.checkUp) {
-            return CheckUpStage.entries.getOrNull(place.stage.ordinal - 1)?.let { place.copy(stage = it) }
+            CheckUpStage.entries.getOrNull(place.stage.ordinal - 1)?.let { place.copy(stage = it) }
+        } else {
+            previousCard(round, place)
         }
+
+    private fun previousCard(
+        round: GameRound,
+        place: RoundPlace,
+    ): RoundPlace? {
         val at = place.index ?: round.prompts.size
         if (place.index != null && place.role != round.roles.first()) return place.copy(role = round.roles.first())
         val before = (at - 1 downTo 0).firstOrNull { RoundRules.editable(round, round.prompts[it]) } ?: return null

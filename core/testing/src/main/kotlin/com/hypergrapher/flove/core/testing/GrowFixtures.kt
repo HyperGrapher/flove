@@ -23,6 +23,8 @@ import java.time.LocalDate
 /** Rounds of Same Page, Wish List and Grow Together, and What we've learned, as the server returns them. */
 @Suppress("TooManyFunctions")
 object GrowFixtures {
+    private val nextMonth: LocalDate = LocalDate.parse("2027-01-01")
+
     private fun self(value: GameValue) = mapOf("self" to GameAnswer(value))
 
     private fun line(
@@ -199,7 +201,7 @@ object GrowFixtures {
                     items = listOf("laughing", "heard", "appreciated", "goals").map { ResultItem(it, "strength") },
                 ),
             ).let {
-                val next = it.body.deckInfo?.copy(freeFrom = LocalDate.of(2027, 1, 1))
+                val next = it.body.deckInfo?.copy(freeFrom = nextMonth)
                 it.copy(body = it.body.copy(growth = growth, deckInfo = next))
             }
 
@@ -327,7 +329,7 @@ object GrowFixtures {
                     when (it.key) {
                         "how-are-we-doing" -> {
                             it.copy(
-                                freeFrom = LocalDate.of(2027, 1, 1),
+                                freeFrom = nextMonth,
                                 lastPlayedAt = GameFixtures.now,
                             )
                         }

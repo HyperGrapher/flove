@@ -87,7 +87,7 @@ data class SharedWishItem(
     val at: GameTime = Instant.EPOCH,
 )
 
-/** `learned_summary()`. The lists are null for a free couple, which sees the love map, the counts and the experiment. */
+/** `learned_summary()`. A free couple has no lists, only the love map, the counts and the experiment. */
 @Serializable
 data class LearnedSummary(
     val premium: Boolean = false,
@@ -130,7 +130,7 @@ object LoveMapRules {
     /** Eight cards fill a petal. More prompts will come, so a share of all of them would make the flower shrink. */
     private const val FULL_PETAL = 8f
 
-    /** The headline names areas only with this many guesses in them, so one lucky guess does not make a strong point. */
+    /** The headline names areas only with this many guesses, so one lucky guess is not a strong point. */
     private const val ENOUGH_GUESSES = 3
     private const val GOOD_SHARE = 0.6f
 
