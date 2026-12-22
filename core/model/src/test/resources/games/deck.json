@@ -1,0 +1,80 @@
+{
+ "deck": {
+  "art": "deck-little-things",
+  "key": "little-things",
+  "seen": 8,
+  "sort": 1,
+  "type": "know_me",
+  "fresh": 8,
+  "title": "Little Things",
+  "total": 16,
+  "premium": false,
+  "eligible": 16,
+  "max_depth": 1,
+  "min_depth": 1,
+  "open_round": null,
+  "description": "Everyday habits, comfort and funny self-knowledge",
+  "last_played_at": "2026-12-22T16:49:11.103866+00:00",
+  "new_since_last": 0
+ },
+ "seen": [
+  {
+   "area": "fun_play",
+   "text": "If you were a kitchen appliance, you'd be…",
+   "depth": 1
+  },
+  {
+   "area": "love_map",
+   "text": "Which small thing makes your morning better?",
+   "depth": 1
+  },
+  {
+   "area": "novelty",
+   "text": "How much do you secretly enjoy getting lost in a new city?",
+   "depth": 1
+  },
+  {
+   "area": "fun_play",
+   "text": "Your karaoke move?",
+   "depth": 1
+  },
+  {
+   "area": "love_map",
+   "text": "Window seat or aisle, honestly?",
+   "depth": 1
+  },
+  {
+   "area": "everyday_life",
+   "text": "How much do you love a freshly made bed?",
+   "depth": 1
+  },
+  {
+   "area": "fondness",
+   "text": "Which small compliment makes your day?",
+   "depth": 1
+  },
+  {
+   "area": "everyday_life",
+   "text": "How you pack for a trip:",
+   "depth": 1
+  }
+ ],
+ "teasers": [
+  {
+   "area": "everyday_life",
+   "text": "What do you do first when you get home?",
+   "depth": 1
+  },
+  {
+   "area": "love_map",
+   "text": "On your birthday you'd most like…",
+   "depth": 1
+  },
+  {
+   "area": "love_map",
+   "text": "Your go-to comfort food after a long week?",
+   "depth": 1
+  }
+ ],
+ "remaining": 5
+}
