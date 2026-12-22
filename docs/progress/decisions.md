@@ -815,7 +815,7 @@ Decision: in live rounds and Deep Talk, a card opens when both partners have ans
 Why: in Know Me, seeing the partner's own answer after answering for myself would give away the guess I still have to make.
 
 ### D-213: Quiet game events (M14)
-Decision: answers, reactions and ended rounds send a silent `game_changed` so the other phone refreshes. `game_reaction` writes at most one feed row per round in 30 minutes.
+Decision: answers, reactions and ended rounds send a silent `game_changed` so the other phone refreshes. `game_reaction` writes at most one feed row per round and person in 30 minutes (review M14 L6: per person on purpose, so a partner's reaction is never silenced by mine).
 Why: a reveal has up to 12 cards and a reaction on each would flood the feed.
 
 ### D-214: Games are stored on the phone as whole documents, answers in a queue (M14)
