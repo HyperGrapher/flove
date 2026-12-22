@@ -14,8 +14,8 @@ FOLDERS = {
     "know-me": "know_me", "this-or-that": "this_or_that", "most-likely": "most_likely", "deep-talk": "deep_talk",
     "same-page": "same_page", "wish-list": "wish_list", "grow-together": "grow_together",
 }
-# Only these types are compiled; the others are checked and wait for their milestone (M15).
-GAME_TYPES_LIVE = {"know_me", "this_or_that", "most_likely", "deep_talk"}
+# Only these types are compiled; a type left out is checked and waits for its milestone.
+GAME_TYPES_LIVE = set(FOLDERS.values())
 KINDS = {
     "know_me": {"choice", "scale"}, "this_or_that": {"choice"}, "most_likely": {"who"}, "deep_talk": {"text"},
     "same_page": {"scale", "rank"}, "wish_list": {"consent"}, "grow_together": {"area_rating", "choice", "rank", "text"},
@@ -30,7 +30,7 @@ SENSITIVITIES = {"normal", "sensitive", "consent"}
 STAGES = {"new", "long_distance", "living_together", "kids"}
 DECK_FIELDS = {"deck", "type", "premium", "sort", "flow", "art", "stage", "active", "en", "prompts"}
 PROMPT_FIELDS = {"key", "kind", "depth", "area", "area2", "tone", "measure", "guess_safe", "sensitivity", "stage", "ai",
-                 "special", "options", "en", "active"}
+                 "special", "options", "en", "active", "icon"}
 TEXT_FIELDS = {"self", "guess", "hint", "low", "high"}
 OPTION_FIELDS = {"key", "en", "icon"}
 DECK_RE = re.compile(r"^[a-z0-9-]{1,60}$")
@@ -115,6 +115,11 @@ def _check_prompt(errors: list[str], where: str, game: str, p: dict, icons: set[
         errors.append(f"{where}: `sensitivity: consent` belongs to wish_list, and every wish has it")
     if game == "wish_list" and p.get("ai", True) is not False:
         errors.append(f"{where}: Wish List prompts need `ai: false`")
+    if "icon" in p:
+        if kind not in ("consent", "area_rating"):
+            errors.append(f"{where}: only wishes and check-up areas have an icon of their own")
+        elif p["icon"] not in icons:
+            errors.append(f"{where}: has the icon {p['icon']!r}, which is not in option-icons.txt")
     if kind in ("choice", "rank"):
         _check_options(errors, where, game, kind, p.get("options"), icons)
     elif p.get("options") is not None:
@@ -218,6 +223,8 @@ def shape(p: dict) -> str:
 
 def body(p: dict) -> dict:
     out = {k: p["en"][k] for k in ("self", "guess", "hint", "low", "high") if k in p["en"]}
+    if "icon" in p:
+        out["icon"] = p["icon"]
     if p.get("options"):
         out["options"] = [{"key": o["key"], "label": o["en"], **({"icon": o["icon"]} if "icon" in o else {})}
                           for o in p["options"]]

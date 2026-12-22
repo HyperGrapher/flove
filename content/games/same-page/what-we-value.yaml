@@ -15,11 +15,11 @@ prompts:
     measure: preference
     sensitivity: normal
     options:
-      - { key: calm, en: "Calm" }
-      - { key: lively, en: "Lively and full of people" }
-      - { key: creative, en: "A creative mess" }
-      - { key: cosy, en: "Organised and cosy" }
-      - { key: open_family, en: "Open for family" }
+      - { key: calm, en: "Calm", icon: leaf }
+      - { key: lively, en: "Lively and full of people", icon: party-popper }
+      - { key: creative, en: "A creative mess", icon: palette }
+      - { key: cosy, en: "Organised and cosy", icon: sofa }
+      - { key: open_family, en: "Open for family", icon: door-open }
     en:
       self: "Our home should feel…"
       hint: "Which home from your childhood felt best, and why?"
@@ -42,11 +42,11 @@ prompts:
     measure: preference
     sensitivity: normal
     options:
-      - { key: cooking, en: "Cooking" }
-      - { key: dishes, en: "Dishes" }
-      - { key: laundry, en: "Laundry" }
-      - { key: trips, en: "Planning trips" }
-      - { key: paperwork, en: "Paperwork" }
+      - { key: cooking, en: "Cooking", icon: cooking-pot }
+      - { key: dishes, en: "Dishes", icon: droplets }
+      - { key: laundry, en: "Laundry", icon: shirt }
+      - { key: trips, en: "Planning trips", icon: map }
+      - { key: paperwork, en: "Paperwork", icon: file-text }
     en:
       self: "Jobs you'd happily take forever:"
   - key: wv_alone_time
@@ -91,11 +91,11 @@ prompts:
     measure: preference
     sensitivity: normal
     options:
-      - { key: fun, en: "Having fun" }
-      - { key: real_talks, en: "Real talks" }
-      - { key: rest, en: "Resting" }
-      - { key: new, en: "Doing something new" }
-      - { key: closeness, en: "Being close" }
+      - { key: fun, en: "Having fun", icon: laugh }
+      - { key: real_talks, en: "Real talks", icon: messages-square }
+      - { key: rest, en: "Resting", icon: bed }
+      - { key: new, en: "Doing something new", icon: rocket }
+      - { key: closeness, en: "Being close", icon: heart }
     en:
       self: "What matters most in a week together?"
   - key: wv_money_talk
@@ -139,12 +139,12 @@ prompts:
     measure: preference
     sensitivity: normal
     options:
-      - { key: honesty, en: "Honesty" }
-      - { key: humour, en: "Humour" }
-      - { key: kindness, en: "Kindness" }
-      - { key: curiosity, en: "Curiosity" }
-      - { key: loyalty, en: "Loyalty" }
-      - { key: calm, en: "Calm" }
+      - { key: honesty, en: "Honesty", icon: shield }
+      - { key: humour, en: "Humour", icon: laugh }
+      - { key: kindness, en: "Kindness", icon: hand-heart }
+      - { key: curiosity, en: "Curiosity", icon: telescope }
+      - { key: loyalty, en: "Loyalty", icon: handshake }
+      - { key: calm, en: "Calm", icon: leaf }
     en:
       self: "Values we live by at home:"
   - key: wv_tidiness
@@ -188,11 +188,11 @@ prompts:
     measure: preference
     sensitivity: normal
     options:
-      - { key: outside, en: "Time outside" }
-      - { key: friends, en: "Friends" }
-      - { key: culture, en: "A film, show or museum" }
-      - { key: sleep_in, en: "Sleeping in" }
-      - { key: project, en: "A project together" }
+      - { key: outside, en: "Time outside", icon: trees }
+      - { key: friends, en: "Friends", icon: users }
+      - { key: culture, en: "A film, show or museum", icon: landmark }
+      - { key: sleep_in, en: "Sleeping in", icon: bed }
+      - { key: project, en: "A project together", icon: hammer }
     en:
       self: "Our weekends should include…"
   - key: wv_when_upset

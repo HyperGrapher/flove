@@ -9,6 +9,7 @@ en: { title: "Closer, With Care", description: "Small wishes for affection and t
 prompts:
   - key: cc_phones_down
     kind: consent
+    icon: smartphone
     depth: 1
     area: affection
     tone: warm
@@ -19,6 +20,7 @@ prompts:
       self: "A phones-down hour together every week"
   - key: cc_ten_words
     kind: consent
+    icon: languages
     depth: 1
     area: novelty
     tone: warm
@@ -29,6 +31,7 @@ prompts:
       self: "Learning ten words of each other's language"
   - key: cc_same_sunset
     kind: consent
+    icon: sunset
     depth: 1
     area: distance
     tone: warm
@@ -39,6 +42,7 @@ prompts:
       self: "Watching the sunset at the same time from wherever we are"
   - key: cc_slow_dance
     kind: consent
+    icon: music
     depth: 1
     area: affection
     tone: warm
@@ -49,6 +53,7 @@ prompts:
       self: "Slow dancing in the kitchen, or on a video call"
   - key: cc_hand_holding
     kind: consent
+    icon: hand-heart
     depth: 1
     area: affection
     tone: warm
@@ -59,6 +64,7 @@ prompts:
       self: "More hand-holding when we're out"
   - key: cc_sleep_on_call
     kind: consent
+    icon: moon-star
     depth: 1
     area: distance
     tone: warm
@@ -69,6 +75,7 @@ prompts:
       self: "Falling asleep on a call together"
   - key: cc_monthly_letter
     kind: consent
+    icon: pen-line
     depth: 1
     area: fondness
     tone: warm
@@ -79,6 +86,7 @@ prompts:
       self: "A handwritten letter each month"
   - key: cc_breakfast_call
     kind: consent
+    icon: egg-fried
     depth: 1
     area: distance
     tone: warm
@@ -89,6 +97,7 @@ prompts:
       self: "Breakfast together on a video call, once a week"
   - key: cc_hello_hug
     kind: consent
+    icon: heart-handshake
     depth: 1
     area: affection
     tone: warm
@@ -99,6 +108,7 @@ prompts:
       self: "A long hug when we meet, before anything else"
   - key: cc_daily_compliment
     kind: consent
+    icon: message-circle-heart
     depth: 1
     area: fondness
     tone: warm
@@ -109,6 +119,7 @@ prompts:
       self: "One honest compliment a day"
   - key: cc_pause_code
     kind: consent
+    icon: pause
     depth: 2
     area: conflict_repair
     tone: warm
@@ -119,6 +130,7 @@ prompts:
       self: "A code word that means “let's pause and come back in 20 minutes”"
   - key: cc_photo_of_day
     kind: consent
+    icon: camera
     depth: 1
     area: communication
     tone: warm
@@ -129,6 +141,7 @@ prompts:
       self: "Sending each other a photo of our day, every day"
   - key: cc_favourite_dish
     kind: consent
+    icon: cooking-pot
     depth: 1
     area: fondness
     tone: warm
@@ -139,6 +152,7 @@ prompts:
       self: "Cooking each other's favourite dish"
   - key: cc_morning_message
     kind: consent
+    icon: sunrise
     depth: 1
     area: communication
     tone: warm
@@ -149,6 +163,7 @@ prompts:
       self: "A good-morning message before anything else"
   - key: cc_shared_playlist
     kind: consent
+    icon: disc-3
     depth: 1
     area: fun_play
     tone: warm
@@ -159,6 +174,7 @@ prompts:
       self: "A shared playlist we both keep adding to"
   - key: cc_aimless_walk
     kind: consent
+    icon: footprints
     depth: 1
     area: communication
     tone: warm
@@ -169,6 +185,7 @@ prompts:
       self: "A long walk with no destination, just talking"
   - key: cc_film_then_call
     kind: consent
+    icon: clapperboard
     depth: 1
     area: distance
     tone: warm
@@ -179,6 +196,7 @@ prompts:
       self: "Watching the same film at the same time, then a call"
   - key: cc_read_aloud
     kind: consent
+    icon: book-open
     depth: 1
     area: affection
     tone: warm
@@ -189,6 +207,7 @@ prompts:
       self: "Reading to each other before sleep"
   - key: cc_weekly_thanks
     kind: consent
+    icon: sparkles
     depth: 2
     area: fondness
     tone: warm
@@ -199,6 +218,7 @@ prompts:
       self: "Saying one thing we're grateful for about each other each week"
   - key: cc_foot_rub
     kind: consent
+    icon: sofa
     depth: 1
     area: affection
     tone: warm
@@ -209,6 +229,7 @@ prompts:
       self: "A foot rub after a long day"
   - key: cc_monthly_date
     kind: consent
+    icon: calendar-heart
     depth: 1
     area: fun_play
     tone: warm
@@ -219,6 +240,7 @@ prompts:
       self: "A proper date once a month, dressed up"
   - key: cc_no_plans_evening
     kind: consent
+    icon: cloud-sun
     depth: 1
     area: affection
     tone: warm
@@ -229,6 +251,7 @@ prompts:
       self: "One evening a week with no plans except each other"
   - key: cc_hidden_notes
     kind: consent
+    icon: mail-open
     depth: 1
     area: fondness
     tone: warm
@@ -239,6 +262,7 @@ prompts:
       self: "Hiding small notes for each other to find"
   - key: cc_memory_box
     kind: consent
+    icon: package-open
     depth: 1
     area: shared_dreams
     tone: warm
