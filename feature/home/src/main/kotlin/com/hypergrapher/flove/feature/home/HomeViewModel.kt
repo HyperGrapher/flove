@@ -6,6 +6,7 @@ import com.hypergrapher.flove.core.common.Clock
 import com.hypergrapher.flove.core.common.FloveError
 import com.hypergrapher.flove.core.common.Outcome
 import com.hypergrapher.flove.core.data.CoupleRepository
+import com.hypergrapher.flove.core.data.GamesLive
 import com.hypergrapher.flove.core.data.MemoriesRepository
 import com.hypergrapher.flove.core.data.PairingCelebration
 import com.hypergrapher.flove.core.data.ProfileRepository
@@ -45,6 +46,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.time.LocalDate
+import java.time.ZoneId
 import java.time.temporal.ChronoUnit
 import javax.inject.Inject
 
@@ -76,6 +78,10 @@ data class HomeUiState(
     val onThisDay: OnThisDayMemory? = null,
     /** The signed URL of its cover, once it is known. */
     val onThisDayPhoto: String? = null,
+    /** My partner has Flove open right now (Home, Explore or a round, D-231). */
+    val partnerHere: Boolean = false,
+    /** The hour on this phone, for the greeting and for what comes next. */
+    val hour: Int = 12,
 )
 
 /** What "Ask how they are" came back as: asked, too soon after the last ask (once an hour), or failed. */
@@ -99,6 +105,7 @@ class HomeViewModel
         private val pendingOpen: PendingOpen,
         private val streak: StreakRepository,
         private val memories: MemoriesRepository,
+        private val live: GamesLive,
     ) : ViewModel() {
         /** Avatar links change when a path changes; the signed URL is looked up (and cached) per path. */
         private fun avatars(path: kotlinx.coroutines.flow.Flow<String?>) =
@@ -130,11 +137,12 @@ class HomeViewModel
                 .map { memory -> memory to memory?.coverPath?.let { signedUrls.memoryPhoto(smallPhotoPath(it)) } }
 
         private val withStreak =
-            combine(base, streak.streak, onThisDayCard) { head, streakState, (memory, photo) ->
+            combine(base, streak.streak, onThisDayCard, live.partnerHere) { head, streakState, (memory, photo), here ->
                 head.copy(
                     streakCurrent = streakState?.current,
                     onThisDay = memory,
                     onThisDayPhoto = photo,
+                    partnerHere = here,
                 )
             }
 
@@ -161,6 +169,7 @@ class HomeViewModel
                     tonight = tonight,
                     nudgesToday = nudges,
                     feelings = feelings,
+                    hour = clock.now().atZone(ZoneId.systemDefault()).hour,
                 )
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), HomeUiState())
 
@@ -178,6 +187,9 @@ class HomeViewModel
 
         /** One item per "Ask how they are": the toast reacts to it. */
         val askFeedback: SharedFlow<AskFeedback> = askResult.asSharedFlow()
+
+        /** Runs while Home is on screen: my partner sees that I am here, and I see them. */
+        suspend fun whileOnScreen(): Nothing = live.stayOnHome()
 
         /** "Ask how they are": the partner is asked to share a feeling; once an hour. It is not the nudge. */
         fun askFeeling() {

@@ -136,7 +136,7 @@ private fun HeroNumber(
     }
 }
 
-/** The art with its scrim: dark behind the status bar and the text in the middle, open at the horizon, then the page. */
+/** The art with its scrim: dark behind the status bar and the text, open at the horizon, then the page. */
 @Composable
 private fun HeroArt(
     scroll: () -> Int,

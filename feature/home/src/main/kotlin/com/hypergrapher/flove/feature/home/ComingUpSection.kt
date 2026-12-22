@@ -19,12 +19,16 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import com.hypergrapher.flove.core.designsystem.DateLeaf
 import com.hypergrapher.flove.core.designsystem.FloveCard
 import com.hypergrapher.flove.core.designsystem.FloveCardVariant
 import com.hypergrapher.flove.core.designsystem.FloveIcons
 import com.hypergrapher.flove.core.designsystem.FloveTheme
 import com.hypergrapher.flove.core.designsystem.IconTile
 import com.hypergrapher.flove.core.designsystem.ListGroup
+import com.hypergrapher.flove.core.designsystem.LocalWindowClass
+import com.hypergrapher.flove.core.designsystem.Scene
+import com.hypergrapher.flove.core.designsystem.SceneArt
 import com.hypergrapher.flove.core.designsystem.SectionHeader
 import com.hypergrapher.flove.core.designsystem.color
 import com.hypergrapher.flove.core.model.ActivityType
@@ -65,7 +69,7 @@ fun ComingUpSection(
 ) {
     if (!state.loaded) return
     val board = state.board
-    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(FloveTheme.spacing.s2)) {
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(FloveTheme.spacing.s3)) {
         SectionHeader(
             stringResource(R.string.home_coming_up),
             actionText = stringResource(R.string.home_coming_up_calendar),
@@ -95,6 +99,7 @@ private fun MainCard(
     val spacing = FloveTheme.spacing
     val colors = FloveTheme.colors
     val clock = rememberClockStyle()
+    val scene = if (LocalWindowClass.current.compact) FloveTheme.sizes.sceneSmall else FloveTheme.sizes.sceneCard
     val day = next.startsAt.atZone(state.zone).toLocalDate()
     val date = shortDate(next.startsAt, state.zone, clock.locale)
     val time =
@@ -107,35 +112,34 @@ private fun MainCard(
         }
     FloveCard(
         modifier = Modifier.fillMaxWidth(),
-        variant = FloveCardVariant.Indigo,
+        accent = ActivityType.Calendar.color,
+        edge = true,
         onClick = { actions.onOpenEvent(next.eventId, day) },
+        art = "home-next-together",
+        scene = { SceneArt(Scene.Calendar, size = scene) },
     ) {
-        Row(
-            Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(spacing.s3),
+        Column(
+            Modifier.padding(end = scene + spacing.s2).heightIn(min = scene),
+            verticalArrangement = Arrangement.spacedBy(spacing.s1, Alignment.CenterVertically),
         ) {
-            Column(Modifier.weight(1f)) {
-                Text(
-                    text = stringResource(R.string.home_next_together),
-                    style = FloveTheme.type.eyebrow,
-                    color = ActivityType.Calendar.color,
-                )
-                Text(text = countdownText(state.countdown), style = FloveTheme.type.title, color = colors.text)
-                Text(
-                    text = next.title,
-                    style = FloveTheme.type.label,
-                    color = colors.text,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                Text(
-                    text = stringResource(R.string.home_coming_up_meta, date, time),
-                    style = FloveTheme.type.caption,
-                    color = colors.text2,
-                )
-            }
-            IconTile(icon = FloveIcons.CalendarHeart, tint = ActivityType.Calendar.color, large = true)
+            Text(
+                text = stringResource(R.string.home_next_together).uppercase(clock.locale),
+                style = FloveTheme.type.eyebrow,
+                color = ActivityType.Calendar.color,
+            )
+            Text(text = countdownText(state.countdown), style = FloveTheme.type.number, color = colors.text)
+            Text(
+                text = next.title,
+                style = FloveTheme.type.cardName,
+                color = colors.text,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                text = stringResource(R.string.home_coming_up_meta, date, time),
+                style = FloveTheme.type.small,
+                color = colors.text2,
+            )
         }
     }
 }
@@ -163,11 +167,11 @@ private fun OccasionCard(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(spacing.s3),
         ) {
-            IconTile(icon = kindIcon(event.kind), tint = kindColor(event.kind))
+            IconTile(icon = kindIcon(event.kind), tint = kindColor(event.kind), large = true)
             Column(Modifier.weight(1f)) {
                 Text(
                     text = occasionText(occurrence, state, partnerName),
-                    style = FloveTheme.type.label,
+                    style = FloveTheme.type.cardName,
                     color = colors.text,
                 )
                 Text(
@@ -235,24 +239,15 @@ private fun UpcomingRow(
             .fillMaxWidth()
             .clickable(role = Role.Button) { actions.onOpenEvent(event.id, occurrence.day) }
             .heightIn(min = spacing.s8)
-            .padding(horizontal = spacing.s4, vertical = spacing.s2),
+            .padding(horizontal = spacing.s4, vertical = spacing.s3),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(spacing.s3),
     ) {
-        Column(Modifier.width(spacing.s8), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(
-                text = occurrence.day.dayOfMonth.toString(),
-                style = FloveTheme.type.section,
-                color = kindColor(event.kind),
-            )
-            Text(
-                text = occurrence.day.format(DateTimeFormatter.ofPattern("MMM", clock.locale)),
-                style = FloveTheme.type.caption,
-                color = colors.text2,
-                textAlign = TextAlign.Center,
-                maxLines = 1,
-            )
-        }
+        DateLeaf(
+            day = occurrence.day.dayOfMonth.toString(),
+            month = occurrence.day.format(DateTimeFormatter.ofPattern("MMM", clock.locale)),
+            color = kindColor(event.kind),
+        )
         Column(Modifier.weight(1f)) {
             Text(
                 text = eventTitle(event, CoupleNames(state.myId, "", partnerName)),
@@ -277,17 +272,17 @@ private fun UpcomingRow(
 private fun NothingPlannedCard(onPlan: () -> Unit) {
     val spacing = FloveTheme.spacing
     val colors = FloveTheme.colors
-    FloveCard(modifier = Modifier.fillMaxWidth(), variant = FloveCardVariant.Indigo, onClick = onPlan) {
+    FloveCard(modifier = Modifier.fillMaxWidth(), accent = ActivityType.Calendar.color, onClick = onPlan) {
         Row(
             Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(spacing.s3),
         ) {
-            IconTile(icon = FloveIcons.CalendarPlus, tint = ActivityType.Calendar.color)
+            SceneArt(Scene.Calendar, size = FloveTheme.sizes.sceneSmall)
             Column(Modifier.weight(1f)) {
                 Text(
                     text = stringResource(R.string.home_coming_up_empty_title),
-                    style = FloveTheme.type.label,
+                    style = FloveTheme.type.section,
                     color = colors.text,
                 )
                 Text(

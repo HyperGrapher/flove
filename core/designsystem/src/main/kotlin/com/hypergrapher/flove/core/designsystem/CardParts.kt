@@ -40,6 +40,7 @@ fun FaceSteps(
     done: Int,
     total: Int,
     modifier: Modifier = Modifier,
+    initial: String = name,
     image: AvatarImage? = null,
 ) {
     val c = FloveTheme.colors
@@ -49,7 +50,7 @@ fun FaceSteps(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(FloveTheme.spacing.s2),
     ) {
-        Avatar(name, size = AvatarSize.Xs, tone = tone, image = image)
+        Avatar(initial, size = AvatarSize.Xs, tone = tone, image = image)
         Row(horizontalArrangement = Arrangement.spacedBy(FloveTheme.spacing.s1)) {
             repeat(total) { i ->
                 Box(

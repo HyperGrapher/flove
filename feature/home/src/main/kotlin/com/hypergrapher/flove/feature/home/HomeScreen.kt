@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.ContextWrapper
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,6 +15,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -58,6 +60,8 @@ import com.hypergrapher.flove.core.designsystem.FloveToastHost
 import com.hypergrapher.flove.core.designsystem.FloveToastState
 import com.hypergrapher.flove.core.designsystem.HeartBurst
 import com.hypergrapher.flove.core.designsystem.HeroHeart
+import com.hypergrapher.flove.core.designsystem.StatusBarShade
+import com.hypergrapher.flove.core.designsystem.cardIn
 import com.hypergrapher.flove.core.designsystem.rememberFloveToastState
 import com.hypergrapher.flove.core.designsystem.toAvatarImage
 import com.hypergrapher.flove.core.model.nav.HomeKey
@@ -69,7 +73,7 @@ import kotlinx.coroutines.launch
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 
-/** The paired Home placeholder: both of you, and how long you have been together. The real Home comes in M05. */
+/** Home without its view model: the hero, then what today holds for the two of you (docs/design/04-screens.md). */
 @Composable
 fun HomeContent(
     state: HomeUiState,
@@ -95,66 +99,61 @@ fun HomeContent(
     animate: Boolean = true,
 ) {
     val spacing = FloveTheme.spacing
-    val colors = FloveTheme.colors
-    val dateFormat = remember { DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG) }
     val scroll = rememberScrollState()
     Box(modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
         Column(
             Modifier
                 .fillMaxSize()
-                .statusBarsPadding()
                 .verticalScroll(scroll)
-                .padding(horizontal = spacing.screen)
-                .padding(top = spacing.s8, bottom = FloveTabBarDefaults.contentBottomPadding),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(spacing.s3),
+                .padding(bottom = FloveTabBarDefaults.contentBottomPadding),
         ) {
-            HomeHero(
+            HomeHeroSection(
                 state = state,
-                dateFormat = dateFormat,
-                onNudge = onNudge,
-                onOpenUs = onOpenUs,
-                pulse =
-                    animate && scroll.value < PULSE_SCROLL_LIMIT,
-            )
-            TodayCard(state.today, state.partnerName, onOpenQuestions)
-            state.onThisDay?.let { memory ->
-                OnThisDayCard(
-                    memory = memory,
-                    photoUrl = state.onThisDayPhoto,
-                    onClick = { onOpenMemory(memory.id) },
-                )
-            }
-            RitualCards(
-                state = state,
-                onOpenTonight = onOpenTonight,
-                onNudge = onNudge,
-                onAppreciate = onAppreciate,
-                onShareFeeling = onShareFeeling,
-                onAskHow = onAskHow,
+                actions = HomeHeroActions(onNudge, onOpenUs, onOpenQuestions, onOpenTonight, onAppreciate),
+                scroll = { scroll.value },
                 animate = animate,
+                menu = { HomeMenu(onOpenPremium, onOpenNotifications) },
             )
-            ComingUpSection(comingUp, state.partnerName, comingUpActions)
-            if (showNotificationPrompt) {
-                NotificationPromptCard(
-                    partnerName = state.partnerName,
-                    onAllow = onAllowNotifications,
-                    onLater = onLaterNotifications,
-                    deniedForGood = notificationDeniedForGood,
+            Column(
+                Modifier.padding(horizontal = spacing.screen),
+                verticalArrangement = Arrangement.spacedBy(spacing.s3),
+            ) {
+                TodayCard(state, onOpenQuestions, Modifier.cardIn(FIRST_CARD))
+                state.onThisDay?.let { memory ->
+                    OnThisDayCard(
+                        memory = memory,
+                        photoUrl = state.onThisDayPhoto,
+                        onClick = { onOpenMemory(memory.id) },
+                    )
+                }
+                RitualCards(
+                    state = state,
+                    onOpenTonight = onOpenTonight,
+                    onNudge = onNudge,
+                    onAppreciate = onAppreciate,
+                    onShareFeeling = onShareFeeling,
+                    onAskHow = onAskHow,
+                    modifier = Modifier.cardIn(FIRST_CARD + 1),
+                    animate = animate,
                 )
+                ComingUpSection(comingUp, state.partnerName, comingUpActions)
+                if (showNotificationPrompt) {
+                    NotificationPromptCard(
+                        partnerName = state.partnerName,
+                        onAllow = onAllowNotifications,
+                        onLater = onLaterNotifications,
+                        deniedForGood = notificationDeniedForGood,
+                    )
+                }
             }
-            Text(
-                stringResource(R.string.home_coming_soon_hint),
-                style = FloveTheme.type.small,
-                color = colors.text3,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.padding(top = spacing.s6),
-            )
         }
-        HomeMenu(onOpenPremium, onOpenNotifications, Modifier.align(Alignment.TopEnd).statusBarsPadding())
+        StatusBarShade({ scroll.value })
         HeartBurst(trigger = burstTrigger, modifier = Modifier.padding(top = spacing.s8))
     }
 }
+
+/** The cards follow the hero's own entrance. */
+private const val FIRST_CARD = 4
 
 /** The temporary overflow menu (Settings arrives in M16): Premium for everybody, notification settings. */
 @Composable
@@ -170,7 +169,9 @@ private fun HomeMenu(
         DropdownMenu(
             expanded = open,
             onDismissRequest = { open = false },
+            shape = RoundedCornerShape(FloveTheme.radii.lg),
             containerColor = colors.surface,
+            border = BorderStroke(1.dp, colors.line2),
         ) {
             DropdownMenuItem(
                 text = {
@@ -204,94 +205,7 @@ private fun HomeMenu(
     }
 }
 
-/** The couple's header: both avatars, the hero heart that nudges the partner, names and days together. */
-@Composable
-private fun HomeHero(
-    state: HomeUiState,
-    dateFormat: DateTimeFormatter,
-    onNudge: () -> Unit,
-    onOpenUs: () -> Unit,
-    pulse: Boolean,
-) {
-    val colors = FloveTheme.colors
-    val spacing = FloveTheme.spacing
-    // the hero heart sits between the avatars, joined by a line; one tap buzzes the partner (M09, review M7)
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .padding(top = spacing.s4)
-            .drawBehind {
-                val inset = AvatarSize.Xl.size.toPx() / 2
-                val y = size.height / 2
-                drawLine(
-                    brush =
-                        Brush.horizontalGradient(
-                            listOf(colors.indigo.copy(alpha = 0.8f), colors.rose.copy(alpha = 0.8f)),
-                        ),
-                    start = Offset(inset, y),
-                    end = Offset(size.width - inset, y),
-                    strokeWidth = 2.dp.toPx(),
-                )
-            },
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Avatar(state.myName, size = AvatarSize.Xl, tone = AvatarTone.Me, image = state.myAvatar.toAvatarImage())
-        HeroHeart(
-            contentDescription = stringResource(R.string.home_thinking_action, state.partnerName),
-            onClick = onNudge,
-            pulse = pulse,
-        )
-        Avatar(
-            state.partnerName,
-            size = AvatarSize.Xl,
-            tone = AvatarTone.Partner,
-            image = state.partnerAvatar.toAvatarImage(),
-        )
-    }
-    Text(
-        stringResource(R.string.home_together_names, state.myName, state.partnerName),
-        style = FloveTheme.type.title,
-        color = colors.text,
-        textAlign = TextAlign.Center,
-        modifier = Modifier.fillMaxWidth().padding(top = spacing.s3),
-    )
-    state.togetherSince?.let { since ->
-        Text(
-            stringResource(R.string.home_together_since, since.format(dateFormat)),
-            style = FloveTheme.type.body,
-            color = colors.text2,
-            textAlign = TextAlign.Center,
-        )
-    }
-    state.daysTogether?.let { days ->
-        Text(
-            pluralStringResource(R.plurals.home_days_together, days.toInt(), days.toInt()),
-            style = FloveTheme.type.label,
-            color = colors.roseText,
-            textAlign = TextAlign.Center,
-        )
-    }
-    // the shared streak: the flame and the count; a tap opens the Us tab (M10)
-    state.streakCurrent?.let { count ->
-        FlovePill(
-            text =
-                if (count > 0) {
-                    pluralStringResource(R.plurals.home_streak, count, count)
-                } else {
-                    stringResource(R.string.home_streak_start)
-                },
-            modifier = Modifier.padding(top = spacing.s1),
-            icon = FloveIcons.Flame,
-            iconTint = colors.peach,
-            onClick = onOpenUs,
-        )
-    }
-}
-
 /** The nudge toast texts, read in composition so the effect never looks up resources itself. */
-private const val PULSE_SCROLL_LIMIT = 500
-
 private data class NudgeTexts(
     val sent: String,
     val tooSoon: String,
@@ -314,6 +228,13 @@ private fun FeelingSheetRequest(
     }
 }
 
+/** While Home is on: fresh data on every start, and my partner sees that I am here. */
+@Composable
+private fun OnScreen(viewModel: HomeViewModel) {
+    LifecycleEventEffect(Lifecycle.Event.ON_START) { viewModel.onStart() }
+    LaunchedEffect(viewModel) { viewModel.whileOnScreen() }
+}
+
 @Composable
 fun HomeRoute(
     onOpenQuestions: () -> Unit,
@@ -334,7 +255,7 @@ fun HomeRoute(
     var appreciating by rememberSaveable { mutableStateOf(false) }
     var feeling by rememberSaveable { mutableStateOf(false) }
     FeelingSheetRequest(viewModel) { feeling = true }
-    LifecycleEventEffect(Lifecycle.Event.ON_START) { viewModel.onStart() }
+    OnScreen(viewModel)
     val appreciationSentText = stringResource(R.string.home_appreciation_sent, state.partnerName)
     NudgeToasts(viewModel, state.partnerName, toast)
     AskToasts(viewModel, state.partnerName, toast)
@@ -403,7 +324,7 @@ fun HomeRoute(
                 onOpenPremium = onOpenPremium,
             )
         }
-        FloveToastHost(toast)
+        FloveToastHost(toast, accent = FloveTheme.colors.rose)
     }
 }
 

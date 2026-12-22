@@ -1,12 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <string name="home_together_names">%1$s &amp; %2$s</string>
-  <string name="home_together_since">Together since %1$s</string>
-  <plurals name="home_days_together">
-    <item quantity="one">%1$d day together</item>
-    <item quantity="other">%1$d days together</item>
-  </plurals>
-  <string name="home_coming_soon_hint">Your streak and more will live here.</string>
   <string name="today_card_title">Today\'s questions</string>
   <string name="today_card_start">Start</string>
   <string name="today_card_continue">Continue (%1$d of %2$d)</string>
@@ -127,4 +121,26 @@
   <string name="notif_settings_type_game_turn">When it is your turn in a game</string>
   <string name="notif_settings_type_game_finished">When a game is ready to reveal</string>
   <string name="notif_settings_type_game_nudge">When your partner nudges you about a game</string>
+    <string name="home_hero_since">since %1$s</string>
+    <string name="home_partner_here">%1$s is here</string>
+    <string name="home_greeting_morning">Good morning, %1$s</string>
+    <string name="home_greeting_day">Hello, %1$s</string>
+    <string name="home_greeting_evening">Good evening, %1$s</string>
+    <string name="home_greeting_night">Still up, %1$s?</string>
+    <string name="home_next_new">New questions for the two of you</string>
+    <string name="home_next_your_turn">%1$s has answered. Your turn.</string>
+    <string name="home_next_almost">You started. Finish it?</string>
+    <string name="home_next_evening">How was today, really?</string>
+    <string name="home_next_open">You both answered. Go and look.</string>
+    <string name="home_next_waiting">%1$s is still answering. Say something kind?</string>
+    <string name="home_next_answer">Answer today\'s questions</string>
+    <string name="home_next_continue">Keep answering</string>
+    <plurals name="home_days_label">
+        <item quantity="one">day together</item>
+        <item quantity="other">days together</item>
+    </plurals>
+    <plurals name="home_streak_label">
+        <item quantity="one">day in a row</item>
+        <item quantity="other">days in a row</item>
+    </plurals>
 </resources>

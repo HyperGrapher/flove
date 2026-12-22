@@ -8,6 +8,8 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import com.hypergrapher.flove.core.designsystem.FloveTheme
 import com.hypergrapher.flove.core.model.TodayCardState
 import com.hypergrapher.flove.core.model.memories.OnThisDayMemory
+import com.hypergrapher.flove.core.model.rituals.Feeling
+import com.hypergrapher.flove.core.model.rituals.FeelingsState
 import com.hypergrapher.flove.core.testing.FloveDevice
 import com.hypergrapher.flove.core.testing.FloveLocale
 import com.hypergrapher.flove.core.testing.captureScreen
@@ -17,6 +19,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import java.time.Instant
 import java.time.LocalDate
 
 @RunWith(RobolectricTestRunner::class)
@@ -100,4 +103,56 @@ class HomeScreenshotTest {
             FloveLocale.De,
             home(TodayCardState.Start, 0, 0).copy(onThisDay = onThisDay),
         )
+
+    /** The hero with everything on: the partner here, both moods, the streak, the evening. */
+    private val full =
+        home(TodayCardState.SeeAnswers, 4, 4).copy(
+            partnerHere = true,
+            hour = 20,
+            streakCurrent = 18,
+            feelings =
+                FeelingsState(
+                    mine = Feeling("happy", Instant.parse("2026-12-16T18:00:00Z"), Instant.MAX),
+                    partner = Feeling("tired", Instant.parse("2026-12-16T18:00:00Z"), Instant.MAX),
+                ),
+            nudgesToday = 3,
+        )
+
+    private fun shootHero(
+        name: String,
+        device: FloveDevice,
+        locale: FloveLocale,
+        state: HomeUiState = full,
+        fontScale: Float = 1f,
+    ) = rule.captureScreen(name, device, locale, fontScale = fontScale, systemBars = true, settleMillis = SETTLE) {
+        Box(Modifier.fillMaxSize().background(FloveTheme.colors.bg)) {
+            HomeContent(state, animate = false, showNotificationPrompt = device == FloveDevice.TallSmall)
+        }
+    }
+
+    @Test fun hero_modern_en() = shootHero("Home_Hero", FloveDevice.Modern, FloveLocale.En)
+
+    @Test fun hero_small_de() = shootHero("Home_Hero", FloveDevice.Small, FloveLocale.De)
+
+    @Test fun page_modern_en() = shootHero("Home_Page", FloveDevice.TallModern, FloveLocale.En)
+
+    @Test fun page_small_de() = shootHero("Home_Page", FloveDevice.TallSmall, FloveLocale.De)
+
+    @Test fun heroLargeText_small_de() =
+        shootHero("Home_HeroLargeText", FloveDevice.Small, FloveLocale.De, fontScale = LARGE_TEXT)
+
+    /** Without a start date the names are the title; the night greets differently. */
+    @Test fun heroNoDate_small_de() =
+        shootHero(
+            "Home_HeroNoDate",
+            FloveDevice.Small,
+            FloveLocale.De,
+            home(TodayCardState.WaitingForPartner, 4, 2)
+                .copy(togetherSince = null, daysTogether = null, hour = 1, streakCurrent = 0),
+        )
+
+    private companion object {
+        const val SETTLE = 3_000L
+        const val LARGE_TEXT = 1.6f
+    }
 }

@@ -10,40 +10,66 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import com.hypergrapher.flove.core.designsystem.CardAsset
+import com.hypergrapher.flove.core.designsystem.AvatarTone
 import com.hypergrapher.flove.core.designsystem.Dot
 import com.hypergrapher.flove.core.designsystem.DotTone
+import com.hypergrapher.flove.core.designsystem.FaceSteps
 import com.hypergrapher.flove.core.designsystem.FloveButton
 import com.hypergrapher.flove.core.designsystem.FloveButtonSize
 import com.hypergrapher.flove.core.designsystem.FloveButtonVariant
 import com.hypergrapher.flove.core.designsystem.FloveCard
+import com.hypergrapher.flove.core.designsystem.FloveCardVariant
 import com.hypergrapher.flove.core.designsystem.FloveTheme
+import com.hypergrapher.flove.core.designsystem.LocalWindowClass
+import com.hypergrapher.flove.core.designsystem.Scene
+import com.hypergrapher.flove.core.designsystem.SceneArt
+import com.hypergrapher.flove.core.designsystem.toAvatarImage
 import com.hypergrapher.flove.core.model.TodayCardState
 
-/** Home's "Today's questions" card: progress dots for both of you, and one button that follows the state. */
+/** Home's "Today's questions" card: how far each of us is, and one button that follows the state. */
 @Composable
 internal fun TodayCard(
-    today: TodayCardUi?,
-    partnerName: String,
+    state: HomeUiState,
     onOpen: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val spacing = FloveTheme.spacing
     val colors = FloveTheme.colors
-    FloveCard(modifier.fillMaxWidth(), onClick = onOpen, asset = { CardAsset(index = 1) }) {
+    val today = state.today
+    val scene = if (LocalWindowClass.current.compact) FloveTheme.sizes.sceneSmall else FloveTheme.sizes.sceneCard
+    FloveCard(
+        modifier.fillMaxWidth(),
+        variant = FloveCardVariant.Violet,
+        onClick = onOpen,
+        art = "home-today",
+        scene = { SceneArt(Scene.Questions, size = scene) },
+    ) {
         Column(
-            Modifier.padding(end = spacing.s10 + spacing.s10),
+            Modifier.padding(end = scene + spacing.s2),
             verticalArrangement = Arrangement.spacedBy(spacing.s3),
         ) {
-            Text(stringResource(R.string.today_card_title), style = FloveTheme.type.section, color = colors.text)
+            Text(stringResource(R.string.today_card_title), style = FloveTheme.type.cardTitle, color = colors.text)
             if (today == null) {
                 Text(stringResource(R.string.today_card_loading), style = FloveTheme.type.small, color = colors.text2)
             } else {
                 Column(verticalArrangement = Arrangement.spacedBy(spacing.s2)) {
-                    DotRow(stringResource(R.string.today_card_you), today.myCount, today.total)
-                    DotRow(partnerName, today.partnerCount, today.total)
+                    FaceSteps(
+                        stringResource(R.string.today_card_you),
+                        AvatarTone.Me,
+                        today.myCount,
+                        today.total,
+                        initial = state.myName,
+                        image = state.myAvatar.toAvatarImage(),
+                    )
+                    FaceSteps(
+                        state.partnerName,
+                        AvatarTone.Partner,
+                        today.partnerCount,
+                        today.total,
+                        image = state.partnerAvatar.toAvatarImage(),
+                    )
                 }
-                val (label, variant) = cardAction(today.state, partnerName)
+                val (label, variant) = cardAction(today.state, state.partnerName)
                 FloveButton(label, onOpen, variant = variant, size = FloveButtonSize.Small)
             }
         }
@@ -71,26 +97,6 @@ private fun cardAction(
 
         TodayCardState.WaitingForPartner -> {
             stringResource(R.string.today_card_waiting, partnerName) to
-                FloveButtonVariant.Ghost
+                FloveButtonVariant.Tonal
         }
     }
-
-@Composable
-private fun DotRow(
-    name: String,
-    done: Int,
-    total: Int,
-) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(FloveTheme.spacing.s1),
-    ) {
-        repeat(total) { index -> Dot(tone = if (index < done) DotTone.Mint else DotTone.Dim) }
-        Text(
-            name,
-            style = FloveTheme.type.caption,
-            color = FloveTheme.colors.text2,
-            modifier = Modifier.padding(start = FloveTheme.spacing.s2),
-        )
-    }
-}

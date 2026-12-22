@@ -46,7 +46,8 @@ internal class SceneInk(
     private val sparkle: Path =
         PathParser()
             .parsePathString(
-                "M5 0C5.6 3.2 6.8 4.4 10 5C6.8 5.6 5.600 6.800 5 10C4.400 6.800 3.200 5.600 0 5C3.200 4.400 4.400 3.200 5 0Z",
+                "M5 0C5.6 3.2 6.8 4.4 10 5C6.8 5.6 5.600 6.800 5 10C4.400 6.800 3.200 5.600 0 5C3.200 " +
+                    "4.400 4.400 3.200 5 0Z",
             ).toPath()
 
     private val crescent: Path =
@@ -65,13 +66,15 @@ internal class SceneInk(
     private val flame: Path =
         PathParser()
             .parsePathString(
-                "M52 8C55 24 76 34 76 60C76 78 64 90 50 90C36 90 24 78 24 61C24 48 31 40 36 32C38 40 41 43 45 44C43 30 45 18 52 8Z",
+                "M52 8C55 24 76 34 76 60C76 78 64 90 50 90C36 90 24 78 24 61C24 48 31 40 36 32C38 40 41 43 " +
+                    "45 44C43 30 45 18 52 8Z",
             ).toPath()
 
     private val flameCore: Path =
         PathParser()
             .parsePathString(
-                "M51 46C53 55 63 59 63 70C63 79 57 84 50 84C43 84 37 79 37 71C37 65 40 61 43 57C45 61 47 61 48 61C47 55 48 50 51 46Z",
+                "M51 46C53 55 63 59 63 70C63 79 57 84 50 84C43 84 37 79 37 71C37 65 40 61 43 57C45 61 47 " +
+                    "61 48 61C47 55 48 50 51 46Z",
             ).toPath()
 
     private val bell: Path =
@@ -82,7 +85,8 @@ internal class SceneInk(
     private val cloud: Path =
         PathParser()
             .parsePathString(
-                "M30 72C19 72 12 64 12 55C12 46 19 39 28 39C31 27 41 20 52 20C66 20 76 30 77 43C84 44 89 50 89 57C89 66 82 72 74 72Z",
+                "M30 72C19 72 12 64 12 55C12 46 19 39 28 39C31 27 41 20 52 20C66 20 76 30 77 43C84 44 89 " +
+                    "50 89 57C89 66 82 72 74 72Z",
             ).toPath()
 
     private val pocket: Path = Path().apply { lines(14f to 40f, 50f to 66f, 86f to 40f, 86f to 84f, 14f to 84f) }

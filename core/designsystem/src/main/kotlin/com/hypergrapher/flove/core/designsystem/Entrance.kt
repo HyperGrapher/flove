@@ -21,7 +21,7 @@ import kotlin.math.roundToInt
 
 /** A tap on a whole card: it gives a little, and has no ripple. */
 @Composable
-internal fun Modifier.cardClick(
+fun Modifier.cardClick(
     onClick: () -> Unit,
     role: Role = Role.Button,
 ): Modifier {

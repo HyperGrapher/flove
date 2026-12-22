@@ -21,7 +21,8 @@ import androidx.compose.ui.text.withStyle
 
 /**
  * The top of the Us tab (14-us.html `.head`): both avatars, the two names with a gradient "&", and a line under them.
- * Rose light falls from the top left and violet from the top right, under the status bar; both are gone at the bottom edge.
+ * Rose light falls from the top left and violet from the top right, under the status bar;
+ * both are gone at the bottom edge.
  */
 @Composable
 fun CoupleHeader(

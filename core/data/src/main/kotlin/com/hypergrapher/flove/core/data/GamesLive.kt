@@ -34,7 +34,8 @@ data class PartnerPlace(
 )
 
 /**
- * Who has Home, Explore or a round open right now, and the cards that open for both at once (docs/design/13-explore-games.md
+ * Who has Home, Explore or a round open right now, and the cards that open for both at once
+ * (docs/design/13-explore-games.md
  * §8). The room is only open while one of those is on (and the app in front); it is never needed to play.
  */
 @Singleton
@@ -56,8 +57,13 @@ class GamesLive
         private val outgoing = MutableSharedFlow<CardFlip>(extraBufferCapacity = BUFFER)
         private val incoming = MutableSharedFlow<CardFlip>(extraBufferCapacity = BUFFER)
 
-        /** Null while my partner has none of these screens open. */
+        private val hereState = MutableStateFlow(false)
+
+        /** Null while my partner has no game screen open; being on Home is not an invitation to play. */
         val partner: StateFlow<PartnerPlace?> = partnerState.asStateFlow()
+
+        /** My partner has Flove open: Home, Explore or a round. */
+        val partnerHere: StateFlow<Boolean> = hereState.asStateFlow()
 
         /** Cards the partner's phone just turned; the round is fetched before this is sent on. */
         val flips: SharedFlow<CardFlip> = incoming.asSharedFlow()
@@ -80,8 +86,14 @@ class GamesLive
                     val open = inFront && playing
                     if (couple != null && user != null && open) couple to user else null
                 }.distinctUntilChanged()
-                    .flatMapLatest { key -> key?.let { (couple, user) -> room(couple, user) } ?: flowOf(null) }
-                    .collect { partnerState.value = it }
+                    .flatMapLatest { key -> key?.let { (couple, user) -> room(couple, user) } ?: flowOf(emptyList()) }
+                    .collect { places ->
+                        val games = places.filter { it.screen != GamePlace.HOME }
+                        // two places while a screen changes: a round says more than Explore
+                        val place = games.firstOrNull { it.roundId != null } ?: games.firstOrNull()
+                        partnerState.value = place?.let { PartnerPlace(it.roundId) }
+                        hereState.value = places.isNotEmpty()
+                    }
             }
         }
 
@@ -121,7 +133,7 @@ class GamesLive
         private fun room(
             coupleId: String,
             me: String,
-        ): Flow<PartnerPlace?> =
+        ): Flow<List<GamePlace>> =
             flow {
                 val here = screens.map { it.lastOrNull() }.filterNotNull().map { GamePlace(me, it.screen, it.roundId) }
                 var attempt = 0
@@ -131,12 +143,7 @@ class GamesLive
                             attempt = 0
                             when (event) {
                                 is GamesRoomEvent.Present -> {
-                                    // two places while a screen changes: a round says more than Explore
-                                    val partner = event.places.filter { it.user != me }
-                                    emit(
-                                        (partner.firstOrNull { it.roundId != null } ?: partner.firstOrNull())
-                                            ?.let { PartnerPlace(it.roundId) },
-                                    )
+                                    emit(event.places.filter { it.user != me })
                                 }
 
                                 is GamesRoomEvent.Flip -> {
@@ -152,7 +159,7 @@ class GamesLive
                         @Suppress("TooGenericExceptionCaught") _: Exception,
                     ) {
                         // presence is a nicety: nobody is shown until the room opens again
-                        emit(null)
+                        emit(emptyList())
                         delay(backoff.delayFor(attempt++))
                     }
                 }
