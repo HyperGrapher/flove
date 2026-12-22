@@ -232,13 +232,10 @@ class RoundViewModelTest {
             val prompts = round.prompts.map { if (it.id == "k2") it.copy(messages = 1) else it }
             env.gamesSource.rounds[round.card.id] = round.copy(body = round.body.copy(prompts = prompts))
             ThreadSyncAction(env.questions, env.games).refresh("couple1")
-            val state = vm.state.first { (it.sheet as? RoundSheet.Thread)?.messages?.size == 1 }
-            assertEquals(
-                1,
-                state.round!!
-                    .prompt("k2")!!
-                    .messages,
-            )
+            // the sheet has the new message, and the card counts it
+            vm.state.first {
+                (it.sheet as? RoundSheet.Thread)?.messages?.size == 1 && it.round?.prompt("k2")?.messages == 1
+            }
             env.close()
         }
 
