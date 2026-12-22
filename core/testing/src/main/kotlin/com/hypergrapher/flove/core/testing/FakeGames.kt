@@ -19,13 +19,19 @@ import com.hypergrapher.flove.core.network.GamesDataSource
 import com.hypergrapher.flove.core.network.GamesRoomDataSource
 import com.hypergrapher.flove.core.network.GamesRoomEvent
 import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.time.Instant
+import java.util.concurrent.CopyOnWriteArrayList
+
+private const val POLL_MILLIS = 10L
 
 /** The game functions on an in-memory [state] and [rounds]; answers are stored on the round like the server does. */
 @Suppress("TooManyFunctions") // one per server function
@@ -38,7 +44,12 @@ class FakeGamesDataSource : GamesDataSource {
     var startedRound = "round1"
 
     /** Every write, in order, in a short form ("answer p1 self x"). */
-    val calls = mutableListOf<String>()
+    val calls: MutableList<String> = CopyOnWriteArrayList()
+
+    /** Waits for a write that starts with [start]; it need not change the screen, so waiting for a state can hang. */
+    suspend fun awaitCall(start: String) {
+        withContext(Dispatchers.Default) { while (calls.none { it.startsWith(start) }) delay(POLL_MILLIS) }
+    }
 
     /** Every call fails with this until it is cleared. */
     var error: Throwable? = null

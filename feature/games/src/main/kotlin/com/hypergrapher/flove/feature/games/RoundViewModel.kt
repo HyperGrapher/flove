@@ -202,14 +202,20 @@ class RoundViewModel
 
         init {
             viewModelScope.launch {
-                val first = round.filterNotNull().first()
-                local.update { it.copy(place = it.place ?: RoundPages.start(first)) }
-                if (promptId != null && first.prompt(promptId)?.open == true) onThread(promptId)
+                // one collector for both: the place is known before anything looks at the round, or it is never marked
+                round.filterNotNull().collect {
+                    if (local.value.place == null) open(it)
+                    onRoundChanged(it)
+                }
             }
             viewModelScope.launch {
                 live.flips.collect { if (it.roundId == roundId) turnOver(it.promptId) }
             }
-            viewModelScope.launch { round.filterNotNull().collect(::onRoundChanged) }
+        }
+
+        private fun open(first: GameRound) {
+            local.update { it.copy(place = RoundPages.start(first)) }
+            if (promptId != null && first.prompt(promptId)?.open == true) onThread(promptId)
         }
 
         private fun pageOf(
