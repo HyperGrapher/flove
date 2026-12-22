@@ -135,7 +135,7 @@ feed_reads          user_id, event_id, read_at   -- pk (user_id, event_id)
 notification_prefs  user_id pk, types jsonb (type -> bool), quiet_start int null, quiet_end int null, ritual_reminder int null (minutes)
 push_tokens         id, user_id, token text unique, device_label text, created_at, updated_at
 notification_outbox id, user_id, feed_event_id null, kind text, title_key text, body_key text, body_args jsonb,
-                    open_link text null, collapse_key text null, silent bool, dedupe_key text unique,
+                    open_link text null, collapse_key text null, silent bool, quiet bool, dedupe_key text unique,
                     status ('pending','sending','sent','skipped','failed'), attempts int, next_attempt_at timestamptz,
                     last_error text, sent_at timestamptz, created_at, updated_at
 private.push_types  type pk, title_key, body_key, open_target ('home','questions','question','premium'), with_subject
@@ -239,9 +239,10 @@ Functions (all `FLOVE:CODE` errors): `create_event`, `update_event` (creator onl
 - **Automatic events** (D-178): a birthday (yearly, `person_id`, `who = both`) for each partner with a birthday, and the anniversary (yearly from `couples.together_since`). Triggers on `couple_members`, `couples.together_since` and `profiles.birthday` call `private.sync_auto_events`, which updates the row in place and never duplicates it; a cleared birthday deletes its row. A hidden automatic event stays hidden across re-syncs. Feb 29 falls on Feb 28 in other years.
 - **Recurrence** (D-179): `private.event_occurrences` expands weekly, monthly and yearly events in the couple's time zone and keeps the local time of day. Monthly events on the 29th to 31st fall on the last day of a shorter month.
 - **Reminders** (D-180): the `event-reminders` job runs every 5 minutes. An occurrence is due for an offset when `start - offset <= now < start + 5 min`; `event_reminders_sent` makes each reminder fire once. The outbox rows go to the attendees (kind `event_reminder`, switch `event_reminder`).
-- **Feed** (D-181, D-182): `event_created` and `event_updated` (payload `{title}`) are pushed to the attendees only; `event_response` (payload `{title, status}`) is a feed row without a push; `event_changed` (delete, hide, birthday or anniversary change) is a silent feed row that is not pushed and not shown, so the partner's app refetches the calendar.
+- **Feed** (D-181, D-182): `event_created` and `event_updated` (payload `{title}`, plus `just_me` for a "Just me" event) are pushed to the attendees, and a new "Just me" event to the partner too (D-206); `event_response` (payload `{title, status}`) is a feed row without a push; `event_changed` (delete, hide, birthday or anniversary change) is a silent feed row that is not pushed and not shown, so the partner's app refetches the calendar.
 - `next_together()` returns the next occurrence, not yet over, of an event with `together = true` that neither partner said No to (automatic events are not "together").
 - **Review fixes** (`20261231120200_calendar_review_fixes.sql`, D-196 to D-205): a person's event is `together` exactly when `who = 'both'`; all-day reminders count from local midnight and are due for three hours; none is sent whose time had passed at `armed_at`; moving an event re-arms reminders and removes the partner's answer; automatic events remind the day before; a changed couple time zone keeps all-day dates; `get_event` also returns the next occurrence.
+- **Follow-up** (`20261231120300_calendar_followup.sql`, D-206, D-207): quiet hours set `quiet` instead of `silent` on reminders; the "Just me" rules above. Home's "Coming up" reads `events_between` once per refresh.
 
 ### 4.10 Explore (M14, M15)
 

@@ -135,6 +135,13 @@ Share your feeling (`docs/reviews/review-M09-2026-12-19.md`, H1 to H3; decisions
 - **Not verified in the sandbox:** `supabase test db` (no Docker; the suite ran against a local Postgres stand-in, CI runs the real one), the keyboard and notifications on a real phone.
 
 
+### M13 follow-up 2026-12-22
+`docs/prompts/followup-M13-2026-12-22.md` (decisions D-206 to D-208). Migration `20261231120300_calendar_followup.sql`, pgTAP `102_calendar_followup`.
+
+- **Done:** quiet reminders, "Just me" events reach the partner, Home "Coming up", German "Nächstes Mal zusammen".
+- **Not verified:** the cause of the missing reminder (no flove-dev access), `supabase test db` (local Postgres stand-in), a phone.
+- **Not reproduced:** the missing feed row for the partner; the catch-up tests pass without a fix.
+
 ### Review M11 2026-12-20
 `docs/reviews/review-M11-2026-12-20.md` (H1 to H4, M1 to M8, L1 to L10; decisions D-143 to D-152). Migration 20261231100200: storage insert/update rules, photo positions, one photo row per batch, `ask_memory_side` and its push.
 

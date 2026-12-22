@@ -32,10 +32,12 @@ Streak rows: `streak_milestone` (payload `{days}`) opens Us; the row reads "Your
 | `letter_sealed` | letter | yes ("Deniz sealed a letter for you") | yes | no | Letters | M12 |
 | `letter_delivered` | letter | yes | yes | yes, until opened | Letter | M12 |
 | `letter_opened` | letter | yes | no | no | Letters | M12 |
-| `event_created` / `event_updated` (payload `title`) | calendar | yes | yes, to the attendees only | yes, if I am an attendee who has not answered and it starts no more than a day ago (D-184) | Event | M13 |
+| `event_created` / `event_updated` (payload `title`) | calendar | yes | yes, to the attendees; a new "Just me" event also tells the partner (D-206) | yes, if I am an attendee who has not answered and it starts no more than a day ago (D-184) | Event | M13 |
 | `event_response` (payload `title`, `status`) | calendar | yes | no | no | Event | M13 |
 | `event_reminder` | calendar | no | yes, to the attendees | no | Event | M13 |
 | `event_changed` (silent, no payload) | calendar | no (refresh only; the app does not show it) | no | no | none | M13 |
+
+A "Just me" event's rows carry `just_me` in the payload. The partner reads "Deniz added Dentist (just for Deniz)" with an Open button, never Respond or Needs you (D-206).
 
 One event counts once in Needs you: only its newest asking row. An event opened from a reminder names the occurrence's day.
 

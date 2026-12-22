@@ -718,3 +718,15 @@ Decision:
 - On the answers screen "Make it a date" wraps to its own line when both buttons don't fit (L14).
 - The zone note keeps the zone id ("Europe/Berlin").
 - The Home card still opens the calendar, not the event.
+
+### D-206: "Just me" events reach the partner (Burak, 2026-12-22; updates D-181)
+Decision: a new "Just me" event pushes the partner once ("Deniz added Dentist to the calendar") and reads in their feed as the other one's own plan, with Open. No Respond, no Needs you, no reminders for them. A change to it is a feed row only: a push for every edit of someone else's errand would be noise.
+
+### D-207: A reminder in quiet hours is shown quietly, not dropped (2026-12-22)
+Decision: the outbox has `quiet` beside `silent`. Event reminders in quiet hours are `quiet` and shown on a low-importance channel. Other push types keep today's behaviour (silent).
+Why: a reminder has no feed row, so a silent one was lost. This is the likely cause of the missing 2-hour reminder in Burak's phone test; flove-dev could not be queried to confirm it.
+
+### D-208: Home "Coming up" (Burak, 2026-12-22; updates D-188)
+Decision: it replaces the "Next together" card. A main card (next time together), a warm card for each birthday and the anniversary within 92 days, then three events a person made. "Together" includes meeting remotely (D-204), so German says "Nächstes Mal zusammen", not "Wiedersehen".
+Smaller choices: the three rows leave out birthdays and the anniversary, so those never take a slot or show twice; the repository reads 400 days ahead so the three rows fill in a quiet calendar; countdown texts stay as they were.
+

@@ -77,7 +77,8 @@ Top to bottom:
 2. **Daily questions card**: "Today's questions", progress dots for me and partner (4 each), card art stacked right, one button whose label follows state: "Start" / "Continue (2 of 4)" / "See answers" / "Waiting for Deniz".
 3. **Partner feeling** + **Tonight** side by side (two half-width cards; stack vertically under 380 dp).
 4. **Thinking of you** row: one-tap nudge.
-5. **Next together** countdown (M13) and **On this day** memory (M11), shown only when they exist.
+5. **On this day** memory (M11), shown only when one exists.
+6. **Coming up** (M13, D-208), after the feeling and Tonight cards: the next time together as the main card with its countdown; birthdays and the anniversary within three months in their own warm cards; then the next three events (date, title, time, who). Each opens its occurrence, the header opens the calendar. With nothing ahead, one card opens the editor.
 
 Before a feature's milestone lands, its card is simply absent (not a placeholder). The top bar shows the couple day ("Today · resets at 00:00").
 
