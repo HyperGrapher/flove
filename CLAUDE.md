@@ -16,14 +16,14 @@ Flove is a couples app: two partners answer daily questions, keep a shared feed,
 | `art/` | Image sources and the list of images to generate. |
 | `content/` | Question bank, games, date ideas (YAML, EN + DE), turned into migrations by `tools/content/`. |
 | `supabase/` | Migrations, pgTAP tests, Edge Functions, `config.toml`. |
-| `.github/workflows/` | `release.yml` (per PR: build, dev APK pre-release, PR comment), `android.yml` (build), `supabase.yml` (DB tests, deploy to flove-dev). |
+| `.github/workflows/` | `release.yml` (per PR: build, dev APK pre-release, PR comment), `android.yml` (lint, tests and the two APKs as parallel jobs), `supabase.yml` (DB tests, deploy to flove-dev). |
 
 ## Start of every session
 
 1. Read this file, `docs/progress/PROGRESS.md`, `docs/progress/decisions.md`.
 2. Read the milestone file and everything under its "Read first", including the mockups it names.
 3. `git fetch origin && git checkout master && git pull`, then branch `mNN-short-name` (names are in each milestone file). If a PR for this milestone already exists, continue on its branch.
-4. Check the build works: `./gradlew assembleDebug` (from M00 on). If the Android SDK or a download host is missing, see `docs/setup/claude-code-environment.md`, and tell Burak exactly which host or step failed. Don't look for other download routes.
+4. Check the build works: `./gradlew assembleDebug`. If the Android SDK or a download host is missing, see `docs/setup/claude-code-environment.md`, and tell Burak exactly which host or step failed. Don't look for other download routes.
 
 ## How to work
 
@@ -52,4 +52,4 @@ Flove is a couples app: two partners answer daily questions, keep a shared feed,
 
 ## Definition of done
 
-See `docs/design/10-testing.md` §6 and the common acceptance criteria in `docs/plan/README.md`. In short: CI green, dev APK published, screenshots reviewed, strings EN+DE, RLS + tests for new tables, docs and progress updated, phone test script in the PR.
+See `docs/design/10-testing.md` §6 and the common acceptance criteria in `docs/plan/README.md`. In short: CI's full run green (no `tests-only` label), dev APK published, screenshots reviewed, strings EN+DE, RLS + tests for new tables, docs and progress updated, phone test script in the PR.
