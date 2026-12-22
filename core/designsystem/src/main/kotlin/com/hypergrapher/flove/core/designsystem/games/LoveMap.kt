@@ -114,7 +114,7 @@ fun LoveMapChart(
         Canvas(
             Modifier
                 .fillMaxWidth()
-                .height(if (LocalWindowClass.current.compact) 270.dp else 310.dp)
+                .height(if (LocalWindowClass.current.compact) 236.dp else 250.dp)
                 .semantics { contentDescription = description }
                 .pointerInput(petals.size) {
                     detectTapGestures {

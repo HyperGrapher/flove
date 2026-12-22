@@ -139,6 +139,11 @@ fun ColumnScope.GamePremiumSheet(
                 subtitle = stringResource(R.string.game_premium_decks_text),
             )
             ListRow(
+                stringResource(R.string.game_premium_check_up),
+                icon = FloveIcons.CalendarCheck,
+                subtitle = stringResource(R.string.game_premium_check_up_text),
+            )
+            ListRow(
                 stringResource(R.string.game_premium_history),
                 icon = FloveIcons.History,
                 subtitle = stringResource(R.string.game_premium_history_text),

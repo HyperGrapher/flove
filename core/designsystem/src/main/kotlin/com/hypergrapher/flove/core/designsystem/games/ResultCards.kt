@@ -78,6 +78,8 @@ fun LearnedCard(
     accent: Color = FloveTheme.colors.violet2,
     icon: ImageVector = FloveIcons.Sparkles,
     onClick: (() -> Unit)? = null,
+    /** The question, when [label] does not say it. */
+    note: String? = null,
 ) {
     val c = FloveTheme.colors
     val shape = RoundedCornerShape(FloveTheme.radii.xl)
@@ -102,6 +104,9 @@ fun LearnedCard(
             Text(label, style = FloveTheme.type.mood, color = accent, maxLines = 2)
         }
         Text(text, Modifier.padding(top = 10.dp), style = FloveTheme.type.label, color = c.text)
+        if (note != null) {
+            Text(note, Modifier.padding(top = 4.dp), style = FloveTheme.type.caption, color = c.text2)
+        }
     }
 }
 

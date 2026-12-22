@@ -7,6 +7,7 @@ import java.time.ZoneId
 /** The two of us as the game screens show us. */
 data class GamePeople(
     val myId: String = "",
+    val partnerId: String = "",
     val myName: String = "",
     val partnerName: String = "",
     val myAvatar: AvatarLink? = null,

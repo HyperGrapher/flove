@@ -37,6 +37,7 @@ class GamePeopleSource
             ) { me, partner, mine, theirs ->
                 GamePeople(
                     myId = me?.id.orEmpty(),
+                    partnerId = partner?.id.orEmpty(),
                     myName = me?.displayName.orEmpty(),
                     partnerName = partner?.displayName.orEmpty(),
                     myAvatar = mine,

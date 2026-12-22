@@ -41,6 +41,7 @@ data class Experiment(
     val dayIndex: Int get() = ChronoUnit.DAYS.between(startsOn, today).toInt()
 
     companion object {
+        const val DAYS = 7
         const val STATUS_ACTIVE = "active"
         const val STATUS_TRIED = "tried"
         const val STATUS_NOT_TRIED = "not_tried"

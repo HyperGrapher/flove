@@ -15,12 +15,18 @@
  },
  "game_decks": {
   "after-midnight": "fd92514a57fc491a",
+  "closer-with-care": "555e6f73bcfd58ad",
+  "how-are-we-doing": "5ff3b8018ac8cb65",
   "inner-weather": "f75b5254e81c73df",
+  "little-adventures": "c3de5e391e98cda4",
   "little-things": "4106d08988ab2881",
+  "map-future": "790bc1b9ceccd8a5",
+  "repair-kit": "e0b052d4a4aed70b",
   "sweet-and-silly": "30b94514cf78ae1c",
   "tiny-debates": "c899ae7b51b264d3",
   "us-in-the-wild": "e4fb66433ddbbfa2",
   "warm-up-to-real": "7419c100ff7174ee",
+  "what-we-value": "3c514830c9e804f0",
   "wyr-us": "4b5f16485da706e3"
  },
  "game_prompts": {
@@ -71,6 +77,150 @@
   "am_tradition": {
    "hash": "c9d588011e0e12f9",
    "shape": "text"
+  },
+  "cc_aimless_walk": {
+   "hash": "a0af3b8b8cfdcee4",
+   "shape": "consent"
+  },
+  "cc_breakfast_call": {
+   "hash": "ba0088b5ba97b7fe",
+   "shape": "consent"
+  },
+  "cc_daily_compliment": {
+   "hash": "3335f84077610e2e",
+   "shape": "consent"
+  },
+  "cc_favourite_dish": {
+   "hash": "24f447f91504afcc",
+   "shape": "consent"
+  },
+  "cc_film_then_call": {
+   "hash": "cb9e8933f28eafdd",
+   "shape": "consent"
+  },
+  "cc_foot_rub": {
+   "hash": "e9b551724ad73ef7",
+   "shape": "consent"
+  },
+  "cc_hand_holding": {
+   "hash": "c2cc150a6e41a504",
+   "shape": "consent"
+  },
+  "cc_hello_hug": {
+   "hash": "bbc6400bcd55d2ad",
+   "shape": "consent"
+  },
+  "cc_hidden_notes": {
+   "hash": "b537ba7fea06d003",
+   "shape": "consent"
+  },
+  "cc_memory_box": {
+   "hash": "1cddddb4f6b7879f",
+   "shape": "consent"
+  },
+  "cc_monthly_date": {
+   "hash": "9da3d10b5c68dda0",
+   "shape": "consent"
+  },
+  "cc_monthly_letter": {
+   "hash": "bcb69b7a2f7e6d48",
+   "shape": "consent"
+  },
+  "cc_morning_message": {
+   "hash": "fdde40a800036c56",
+   "shape": "consent"
+  },
+  "cc_no_plans_evening": {
+   "hash": "937eb4f53c113218",
+   "shape": "consent"
+  },
+  "cc_pause_code": {
+   "hash": "7ff2caa5235b662a",
+   "shape": "consent"
+  },
+  "cc_phones_down": {
+   "hash": "57e28a9ca3809a89",
+   "shape": "consent"
+  },
+  "cc_photo_of_day": {
+   "hash": "6de71487e546b537",
+   "shape": "consent"
+  },
+  "cc_read_aloud": {
+   "hash": "cd99d5b8f9de38ac",
+   "shape": "consent"
+  },
+  "cc_same_sunset": {
+   "hash": "e052fb42765cc31e",
+   "shape": "consent"
+  },
+  "cc_shared_playlist": {
+   "hash": "86c93f579609e159",
+   "shape": "consent"
+  },
+  "cc_sleep_on_call": {
+   "hash": "9c10c5707afc6718",
+   "shape": "consent"
+  },
+  "cc_slow_dance": {
+   "hash": "f15e5523a60ce894",
+   "shape": "consent"
+  },
+  "cc_ten_words": {
+   "hash": "b6dc166895fd2d79",
+   "shape": "consent"
+  },
+  "cc_weekly_thanks": {
+   "hash": "f465659b0eea6ccc",
+   "shape": "consent"
+  },
+  "hd_affection": {
+   "hash": "cfe1d00df3061f0f",
+   "shape": "area_rating"
+  },
+  "hd_appreciated": {
+   "hash": "96b5832a091568d8",
+   "shape": "area_rating"
+  },
+  "hd_close_apart": {
+   "hash": "10bd654f16fbeb96",
+   "shape": "area_rating"
+  },
+  "hd_counting_on": {
+   "hash": "8391111cb77c1122",
+   "shape": "area_rating"
+  },
+  "hd_disagreements": {
+   "hash": "e53b63d2993ee691",
+   "shape": "area_rating"
+  },
+  "hd_goals": {
+   "hash": "a00c2b1bbc812a52",
+   "shape": "area_rating"
+  },
+  "hd_heard": {
+   "hash": "988265be95d4dff5",
+   "shape": "area_rating"
+  },
+  "hd_laughing": {
+   "hash": "41fc298bddfa09bb",
+   "shape": "area_rating"
+  },
+  "hd_new_things": {
+   "hash": "558d65f8c5cf3397",
+   "shape": "area_rating"
+  },
+  "hd_room_to_be": {
+   "hash": "c482970a76298158",
+   "shape": "area_rating"
+  },
+  "hd_sharing_load": {
+   "hash": "25765617a7f1ffe0",
+   "shape": "area_rating"
+  },
+  "hd_time_for_us": {
+   "hash": "10d6047f97accc63",
+   "shape": "area_rating"
   },
   "iw_alone_time": {
    "hash": "165680592bb0397b",
@@ -136,6 +286,102 @@
    "hash": "8d1b0b8193e29622",
    "shape": "choice:busy:inside:talk:write"
   },
+  "la_adventure_jar": {
+   "hash": "bb41e113c7625691",
+   "shape": "consent"
+  },
+  "la_bike_ride": {
+   "hash": "728bc7716637bbfc",
+   "shape": "consent"
+  },
+  "la_camping": {
+   "hash": "c348ef2e9ca8f5b7",
+   "shape": "consent"
+  },
+  "la_class": {
+   "hash": "36353a6fd1fd3ce1",
+   "shape": "consent"
+  },
+  "la_escape_room": {
+   "hash": "6fe840a69cb7510d",
+   "shape": "consent"
+  },
+  "la_language_day": {
+   "hash": "9b4ed6a5898a17b7",
+   "shape": "consent"
+  },
+  "la_letters_year": {
+   "hash": "9f58d2222a4bf8ce",
+   "shape": "consent"
+  },
+  "la_market_cook": {
+   "hash": "b588462cfa88be90",
+   "shape": "consent"
+  },
+  "la_museum_tour": {
+   "hash": "a6dfa1b1a259d4c3",
+   "shape": "consent"
+  },
+  "la_new_town": {
+   "hash": "5683e8b2a6f6d241",
+   "shape": "consent"
+  },
+  "la_no_plan_trip": {
+   "hash": "d5016e421f7f2b20",
+   "shape": "consent"
+  },
+  "la_odd_picnic": {
+   "hash": "1599c6eb777ddcbd",
+   "shape": "consent"
+  },
+  "la_photo_walk": {
+   "hash": "3701bae03947c02b",
+   "shape": "consent"
+  },
+  "la_plant_race": {
+   "hash": "69f440bd732cce73",
+   "shape": "consent"
+  },
+  "la_puzzle_week": {
+   "hash": "9382df0a3dda5802",
+   "shape": "consent"
+  },
+  "la_same_recipe": {
+   "hash": "db97662cf648cb9e",
+   "shape": "consent"
+  },
+  "la_small_concert": {
+   "hash": "f043ca2c244779a9",
+   "shape": "consent"
+  },
+  "la_stargazing": {
+   "hash": "d947fa61bf2ee020",
+   "shape": "consent"
+  },
+  "la_sunrise_swim": {
+   "hash": "99242e0bbc6338e6",
+   "shape": "consent"
+  },
+  "la_sunrise_walk": {
+   "hash": "066b465128cc69be",
+   "shape": "consent"
+  },
+  "la_swap_playlists": {
+   "hash": "8c72b593c3d5f269",
+   "shape": "consent"
+  },
+  "la_unknown_food": {
+   "hash": "0582f97cd050e117",
+   "shape": "consent"
+  },
+  "la_video_dance": {
+   "hash": "5fe0970ee5dade4d",
+   "shape": "consent"
+  },
+  "la_volunteer": {
+   "hash": "9e49115f55ef4488",
+   "shape": "consent"
+  },
   "lt_birthday_style": {
    "hash": "383ce4064380dbab",
    "shape": "choice:dinner:normal:party:trip"
@@ -199,6 +445,118 @@
   "lt_window_aisle": {
    "hash": "9a38c9146ba039a0",
    "shape": "choice:aisle:asleep:window"
+  },
+  "mf_anniversary": {
+   "hash": "2b313d5882b7e34a",
+   "shape": "rank:letters:night_in:ritual:short_trip:special_dinner:surprise"
+  },
+  "mf_apart_ritual": {
+   "hash": "bced855623f3e469",
+   "shape": "rank:day_photo:goodnight_call:playlist:post_letters:same_film"
+  },
+  "mf_big_changes": {
+   "hash": "3273eddf524f1ab2",
+   "shape": "scale"
+  },
+  "mf_city_nature": {
+   "hash": "5aa250ce8b4a744d",
+   "shape": "scale"
+  },
+  "mf_day_plans": {
+   "hash": "b0f3e4af8e9aaefe",
+   "shape": "scale"
+  },
+  "mf_dream_trip": {
+   "hash": "4effaf59a1e7edb5",
+   "shape": "rank:city_month:northern_lights:rail:safari:tiny_island"
+  },
+  "mf_first_language": {
+   "hash": "70022d0a673b1d4b",
+   "shape": "scale"
+  },
+  "mf_holidays": {
+   "hash": "12ce5fd9a74e13dc",
+   "shape": "scale"
+  },
+  "mf_home_five_years": {
+   "hash": "986fdba6d61b6b31",
+   "shape": "rank:by_sea:near_family:somewhere_new:where_one_lives:wherever_work"
+  },
+  "mf_home_week": {
+   "hash": "7706265cab0be6ac",
+   "shape": "scale"
+  },
+  "mf_learn_next_year": {
+   "hash": "653bb2ab12495064",
+   "shape": "rank:cuisine:dance:instrument:language:sport"
+  },
+  "mf_next_adventure": {
+   "hash": "48426e2d45ba5011",
+   "shape": "rank:festival:new_city:no_signal:roots:skill"
+  },
+  "mf_phones_dinner": {
+   "hash": "d2e236667db7980e",
+   "shape": "scale"
+  },
+  "mf_spend_save": {
+   "hash": "8056a5fd70e3a837",
+   "shape": "scale"
+  },
+  "mf_visits": {
+   "hash": "c9c8d4007d1f69a5",
+   "shape": "scale"
+  },
+  "mf_weekends": {
+   "hash": "e49cb26e2c5e7fc0",
+   "shape": "scale"
+  },
+  "rk_after_makeup": {
+   "hash": "6850141e8868845d",
+   "shape": "choice:hug:nice_thing:normal:talk_again"
+  },
+  "rk_apart_disagree": {
+   "hash": "29b636a9f4f0fee9",
+   "shape": "text"
+  },
+  "rk_argue_style": {
+   "hash": "8d5f7c48e2648a5c",
+   "shape": "choice:explain:louder:quieter:step_away"
+  },
+  "rk_calm_down": {
+   "hash": "d0f21c2a95134fac",
+   "shape": "choice:music:quiet:someone_else:walk"
+  },
+  "rk_fair_promises": {
+   "hash": "d619f752a79815d1",
+   "shape": "rank:end_kind:no_names:not_by_text:one_topic:pause"
+  },
+  "rk_gentle_start": {
+   "hash": "48d72fd0cd68cb4a",
+   "shape": "text"
+  },
+  "rk_learned_self": {
+   "hash": "5d771110dd0bc08d",
+   "shape": "text"
+  },
+  "rk_okay_gesture": {
+   "hash": "0f0edbbf36994628",
+   "shape": "text"
+  },
+  "rk_pause_word": {
+   "hash": "5c90711b95a2ee16",
+   "shape": "text"
+  },
+  "rk_repair_real": {
+   "hash": "058517ed3d35ccde",
+   "shape": "rank:affection:change:laugh:sorry:why"
+  },
+  "rk_time_before": {
+   "hash": "097042662dd61b11",
+   "shape": "choice:depends:hour:minutes:night"
+  },
+  "rk_too_upset": {
+   "hash": "5a1d51c5b05abf38",
+   "shape": "text"
   },
   "ss_animal_voice": {
    "hash": "42e9a496f706b0fd",
@@ -504,6 +862,70 @@
    "hash": "f0930f643d048786",
    "shape": "text"
   },
+  "wv_alone_time": {
+   "hash": "40049490506f83d3",
+   "shape": "scale"
+  },
+  "wv_big_purchases": {
+   "hash": "0580ac4c3f696210",
+   "shape": "scale"
+  },
+  "wv_family_visits": {
+   "hash": "df8c39c0bbbff601",
+   "shape": "scale"
+  },
+  "wv_friends_time": {
+   "hash": "a0a47ec329c3b284",
+   "shape": "scale"
+  },
+  "wv_gifts": {
+   "hash": "2c6de560cdcada10",
+   "shape": "scale"
+  },
+  "wv_holidays_family": {
+   "hash": "7ecdb4c88638b899",
+   "shape": "scale"
+  },
+  "wv_home_feel": {
+   "hash": "ca3b2fce7d79f6b3",
+   "shape": "rank:calm:cosy:creative:lively:open_family"
+  },
+  "wv_home_values": {
+   "hash": "78d1c01dd3826ace",
+   "shape": "rank:calm:curiosity:honesty:humour:kindness:loyalty"
+  },
+  "wv_jobs_forever": {
+   "hash": "d3c34c304a575747",
+   "shape": "rank:cooking:dishes:laundry:paperwork:trips"
+  },
+  "wv_money_talk": {
+   "hash": "0f3e6c4c63dfebe1",
+   "shape": "scale"
+  },
+  "wv_plans_others": {
+   "hash": "fad5735d591e5fac",
+   "shape": "scale"
+  },
+  "wv_tidiness": {
+   "hash": "ace2313b0c72e9c9",
+   "shape": "scale"
+  },
+  "wv_week_together": {
+   "hash": "088a1e18e25686d7",
+   "shape": "rank:closeness:fun:new:real_talks:rest"
+  },
+  "wv_weekend_must": {
+   "hash": "fcea2f4d2a3d31dc",
+   "shape": "rank:culture:friends:outside:project:sleep_in"
+  },
+  "wv_when_upset": {
+   "hash": "670e6b48d870c3e8",
+   "shape": "scale"
+  },
+  "wv_work_us": {
+   "hash": "5c5f284326472846",
+   "shape": "scale"
+  },
   "wy_1920_2080": {
    "hash": "fcb5446ff379c628",
    "shape": "choice:future:past"
@@ -603,7 +1025,8 @@
  },
  "migrations": {
   "20261218100201_content_v1.sql": "41cc334d908b5d6e",
-  "20261231130200_content_v2.sql": "85ceedd4ca125cf8"
+  "20261231130200_content_v2.sql": "85ceedd4ca125cf8",
+  "20261231140200_content_v3.sql": "c210ee53d4e1d34e"
  },
  "questions": {
   "after_stress": "ceab8390b71b8ebb",
@@ -1232,5 +1655,5 @@
   "when_down": "782e37eb3deb73c7",
   "worry_to_share": "d5857290b72ddb90"
  },
- "version": 2
+ "version": 3
 }

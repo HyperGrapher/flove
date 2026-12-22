@@ -312,6 +312,8 @@ fun SharedWish(
     modifier: Modifier = Modifier,
     index: Int = 0,
     note: String? = null,
+    /** Whose it is when only one of us said it; both of us otherwise. */
+    face: (@Composable () -> Unit)? = null,
     actions: (@Composable () -> Unit)? = null,
 ) {
     val c = FloveTheme.colors
@@ -333,7 +335,7 @@ fun SharedWish(
                 Text(text, style = FloveTheme.type.label, color = c.text)
                 if (note != null) Text(note, style = FloveTheme.type.caption, color = c.text2)
             }
-            BothFaces(faces)
+            if (face != null) face() else BothFaces(faces)
         }
         actions?.invoke()
     }
