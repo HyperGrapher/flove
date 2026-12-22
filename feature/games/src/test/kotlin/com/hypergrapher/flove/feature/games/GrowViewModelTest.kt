@@ -146,7 +146,7 @@ class GrowViewModelTest {
             vm.onDraft(RoundUiState.WISH, " kept Thursdays free ")
             vm.until { it.wish.isNotBlank() }
             vm.onStage()
-            vm.until { env.gamesSource.calls.any { call -> call.startsWith("finish") } }
+            env.gamesSource.awaitCall("finish")
             val sent = env.gamesSource.calls.filter { it.startsWith("growth") || it.startsWith("finish") }
             assertEquals(listOf("growth g1 time kept Thursdays free", "finish g1"), sent)
         }

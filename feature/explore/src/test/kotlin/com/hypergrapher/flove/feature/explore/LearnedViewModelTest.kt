@@ -12,7 +12,6 @@ import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -49,7 +48,7 @@ class LearnedViewModelTest {
         open { vm, env ->
             vm.state.first { it.learned?.experiment != null }
             vm.onStatus(Experiment.STATUS_TRIED)
-            vm.state.first { !it.busy && env.gamesSource.calls.any { c -> c.startsWith("experiment e1 tried") } }
+            env.gamesSource.awaitCall("experiment e1 tried")
         }
 
     @Test
@@ -65,7 +64,7 @@ class LearnedViewModelTest {
             vm.state.first { it.choosing }
             vm.onPick(wishes[1])
             vm.state.first { !it.choosing }
-            assertTrue(env.gamesSource.calls.any { it.startsWith("experiment g1 partner") })
+            env.gamesSource.awaitCall("experiment g1 partner")
         }
 
     @Test
