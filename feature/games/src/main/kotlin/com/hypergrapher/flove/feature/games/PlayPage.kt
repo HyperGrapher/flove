@@ -178,7 +178,7 @@ internal fun PartnerLine(
 
             card.partnerFinishedAt != null -> {
                 stringResource(R.string.round_pill_finished, partner, card.size) to
-                    stringResource(R.string.round_pill_sealed)
+                    stringResource(if (card.sharedOnly) R.string.round_pill_shared else R.string.round_pill_sealed)
             }
 
             else -> {

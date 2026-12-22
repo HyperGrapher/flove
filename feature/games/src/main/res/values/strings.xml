@@ -30,6 +30,7 @@
     <string name="round_cd_progress">Card %1$d of %2$d</string>
     <string name="round_pill_finished">%1$s finished all %2$d</string>
     <string name="round_pill_sealed">" · sealed until you finish"</string>
+    <string name="round_pill_shared">" · nothing shows until you both finish"</string>
     <string name="round_pill_on">%1$s answered %2$d of %3$d</string>
     <string name="round_pill_open_each">" · each opens after you write yours"</string>
     <string name="round_pill_not_started">%1$s hasn\'t started yet</string>
@@ -69,12 +70,15 @@
     <string name="round_cd_timer">Five seconds to pick</string>
     <string name="round_ready_title">That\'s all of them</string>
     <string name="round_ready_text_open">Look back if you like. Once you finish, your answers are sealed until %1$s has played.</string>
+    <string name="round_ready_text_open_shared">Look back if you like. Once %1$s has played too, only what you share will show.</string>
     <string name="round_ready_text_reveal">%1$s has already played. Finish, and your cards are ready to flip.</string>
+    <string name="round_ready_text_shared">%1$s has finished. Finish too, and you\'ll see what you share.</string>
     <string name="round_ready_text_deep">You can still change what %1$s hasn\'t answered yet. Finish when it feels right.</string>
     <string name="round_finish">Finish my turn</string>
     <string name="round_look_back">Look back</string>
     <string name="round_wait_title">You\'re done!</string>
     <string name="round_wait_text">%1$s has %2$d to go. Your answers stay sealed until then, and you flip them together.</string>
+    <string name="round_wait_text_shared">%1$s is still going. Only what you share will show, nothing else.</string>
     <string name="round_wait_text_deep">Each card opens the moment %1$s has written too, today or next week.</string>
     <string name="round_wait_opening">Opening your cards…</string>
     <string name="round_wait_opening_text">It works as soon as you\'re online.</string>

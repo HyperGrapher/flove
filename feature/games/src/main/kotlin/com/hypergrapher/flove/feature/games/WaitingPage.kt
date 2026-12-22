@@ -62,16 +62,21 @@ internal fun ReadyPage(
             stringResource(
                 when {
                     type == GameType.DeepTalk -> R.string.round_ready_text_deep
+                    // nothing is flipped in Wish List and the check-up (H1)
+                    round.card.sharedOnly && round.card.partnerFinishedAt != null -> R.string.round_ready_text_shared
+                    round.card.sharedOnly -> R.string.round_ready_text_open_shared
                     round.card.partnerFinishedAt != null -> R.string.round_ready_text_reveal
                     else -> R.string.round_ready_text_open
                 },
                 partner,
             ),
         )
-        SealedStack(
-            round.prompts.size,
-            Modifier.align(Alignment.CenterHorizontally).padding(vertical = FloveTheme.spacing.s2),
-        )
+        if (!round.card.sharedOnly) {
+            SealedStack(
+                round.prompts.size,
+                Modifier.align(Alignment.CenterHorizontally).padding(vertical = FloveTheme.spacing.s2),
+            )
+        }
     }
 }
 
@@ -107,19 +112,21 @@ internal fun WaitingPage(
         } else {
             Headline(
                 stringResource(R.string.round_wait_title),
-                if (card.perPrompt) {
-                    stringResource(R.string.round_wait_text_deep, partner)
-                } else {
-                    stringResource(R.string.round_wait_text, partner, left)
+                when {
+                    card.perPrompt -> stringResource(R.string.round_wait_text_deep, partner)
+                    card.sharedOnly -> stringResource(R.string.round_wait_text_shared, partner)
+                    else -> stringResource(R.string.round_wait_text, partner, left)
                 },
             )
         }
-        SealedStack(
-            round.prompts.count {
-                !it.open
-            },
-            Modifier.align(Alignment.CenterHorizontally).padding(vertical = FloveTheme.spacing.s2),
-        )
+        if (!card.sharedOnly) {
+            SealedStack(
+                round.prompts.count {
+                    !it.open
+                },
+                Modifier.align(Alignment.CenterHorizontally).padding(vertical = FloveTheme.spacing.s2),
+            )
+        }
         if (!opening) NudgeRows(card.canNudge, partner, actions)
         val open = round.prompts.filter { it.open }
         if (open.isNotEmpty()) {

@@ -23,6 +23,11 @@
     <string name="explore_move_turn">Your turn</string>
     <string name="explore_move_turn_waiting">%1$s played %2$s</string>
     <string name="explore_move_turn_waiting_text">Play your cards, then reveal them together.</string>
+    <string name="explore_move_shared">Ready for you</string>
+    <string name="explore_move_shared_title">%1$s is done</string>
+    <string name="explore_move_shared_text">You have both played. See what you share.</string>
+    <string name="explore_move_shared_button">See what we share</string>
+    <string name="explore_move_turn_shared_text">Play yours, then see what you share.</string>
     <string name="explore_move_turn_open">%1$s is waiting to be played</string>
     <string name="explore_move_turn_open_text">%1$d of %2$d done. Pick it up any time.</string>
     <string name="explore_move_turn_button">Play your turn</string>

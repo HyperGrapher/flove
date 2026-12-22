@@ -23,6 +23,11 @@
     <string name="explore_move_turn">Du bist dran</string>
     <string name="explore_move_turn_waiting">%1$s hat %2$s gespielt</string>
     <string name="explore_move_turn_waiting_text">Spiel deine Karten, dann deckt ihr gemeinsam auf.</string>
+    <string name="explore_move_shared">Bereit für euch</string>
+    <string name="explore_move_shared_title">%1$s ist fertig</string>
+    <string name="explore_move_shared_text">Ihr habt beide gespielt. Schaut, was ihr teilt.</string>
+    <string name="explore_move_shared_button">Gemeinsames ansehen</string>
+    <string name="explore_move_turn_shared_text">Spiel deine Karten, dann seht ihr, was ihr teilt.</string>
     <string name="explore_move_turn_open">%1$s ist noch offen</string>
     <string name="explore_move_turn_open_text">%1$d von %2$d geschafft. Spiel weiter, wann du magst.</string>
     <string name="explore_move_turn_button">Deinen Zug spielen</string>
