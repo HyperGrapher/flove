@@ -7,25 +7,30 @@ Adapted from the phone-webcam repo's `release.yml` + `android.yml` (Android only
 | File | Runs on | Does |
 |---|---|---|
 | `release.yml` | PR to `master` (opened, pushed, reopened, closed), push to `master`, manual | Calls `android.yml`; publishes a **pre-release `dev-pr-N`** with `Flove-dev-pr-N.apk` and `Flove-B-dev-pr-N.apk` (Flove B, see M04A) for a PR, or a **release `v0.1.n`** for `master`; posts a PR comment with the result; deletes the dev build when the PR closes. Skips everything until `./gradlew` exists. |
-| `android.yml` | Called by `release.yml` | JDK 21, Gradle cache, decodes the keystore, writes `google-services.json` from a secret, runs `./gradlew ciCheck`, assembles the signed release APK (debug APK if signing secrets are missing) and the Flove B APK (`assemblePartnerB`, same key), uploads both APKs, reports and a failure summary. |
+| `android.yml` | Called by `release.yml` | Jobs at the same time: **lint** (`ciLint`), **test** (`ciTest`) and two **apk** jobs, one per APK so the two R8 runs don't wait for each other (decode the keystore, write `google-services.json` from a secret, assemble the signed release APK, debug APK if signing secrets are missing, or the Flove B APK with `assemblePartnerB`, same key; upload it). Gradle gets a 6 GB heap on CI. With the `tests-only` label: `affectedLint` and `affectedTest`, no apk job. Gradle cache on every run, PR runs included. Each job uploads its reports and, on failure, a summary. |
 | `supabase.yml` | PR / push touching `supabase/**`, `content/**`, `tools/content/**` | Local Supabase in Docker: content check, `db reset`, `test db` (pgTAP), `db lint`, Deno tests. Then deploys migrations, functions and function secrets to **flove-dev**. Skips until `supabase/config.toml` exists; deploy skips until secrets exist. |
 | `.github/scripts/junit_failures.py` | Helper | Lists failing tests for the PR comment. |
 
-## 2. The `ciCheck` Gradle task (M00 creates it)
+## 2. The `ciCheck` Gradle task (M00 creates it, D-210 splits it)
 
 A root task that depends on everything CI must check, so the workflow never changes when modules are added:
 
 ```
-ciCheck = spotlessCheck + detekt + :app:lintRelease + testDebugUnitTest (all modules)
-          + verifyRoborazziDebug (all modules with screenshots) + stringResourcesCheck
+ciLint  = spotlessCheck + detekt + designTokenCheck + :app:lintRelease + :app:partnerBVariantCheck
+          + lintDebug (every library module)
+ciTest  = testDebugUnitTest / test (all modules) + verifyRoborazziDebug (modules with screenshots,
+          instead of testDebugUnitTest) + stringResourcesCheck (a test in :core:testing)
+ciCheck = ciLint + ciTest
 ```
 
-Claude Code runs the same `./gradlew ciCheck` in its sandbox before every push.
+`affectedLint`, `affectedTest` and `affectedCheck` are the same, but only for the **affected modules**: the modules with a file changed on the branch (committed since it left `origin/master`, uncommitted or new), plus every module that depends on one of them, directly or not (test dependencies included, so a change in `:core:data` reaches every module whose tests use `:core:testing`). A changed `strings.xml` adds `:core:testing` (its string check), without the modules that use it. For `:app` the affected run uses `lintDebug` instead of `lintRelease`. Formatting, detekt and design tokens always run for the whole repo. Every module is checked when a shared build file changed (`build-logic/`, `gradle/`, `config/`, the root `build.gradle.kts`, `settings.gradle.kts`, `gradle.properties`), when git can't compare with the base, or with `-Pflove.affected=all`. `-Pflove.affectedBase=<ref>` changes the base (CI passes `HEAD^1`, the PR's merge parent). The build prints a line `affected: …` that names them.
+
+Claude Code runs `./gradlew affectedCheck` before each step push, and the module's own tests while it works. The full `ciCheck` runs in CI on the final push of a PR (no `tests-only` label) and on every master build, so nothing reaches review or master without it.
 
 ## 3. What Burak gets on his phone
 
 1. Claude Code opens a PR for a milestone.
-2. Within about 10–20 minutes the PR gets a comment: "✅ Build passed" with a link to the pre-release, plus links to the screenshots changed in the PR (the repo is private, so images cannot be embedded).
+2. Within about 10 minutes the PR gets a comment: "✅ Build passed" with a link to the pre-release, plus links to the screenshots changed in the PR (the repo is private, so images cannot be embedded).
 3. On the phone: open the link, download `Flove-dev-pr-N.apk` (and `Flove-B-dev-pr-N.apk` if you want to be partner B on the same phone, `docs/setup/testing-alone.md`), install (allow "install unknown apps" for the browser once).
 4. Every push to the PR replaces the pre-release with a newer APK (same tag). The app updates in place because every build has the same app id and the same signing key.
 5. When the PR is merged, `master` builds `v0.1.n` as a normal release, and the dev pre-release is deleted.
@@ -39,7 +44,7 @@ Claude Code runs the same `./gradlew ciCheck` in its sandbox before every push.
 A Claude Code web session may not be able to read Actions logs through its network proxy. So:
 - `release.yml`'s `report` job writes **one PR comment** (updated in place on every push, marked `<!-- flove-ci-report -->`) with pass/fail, failed Gradle tasks, failing test names with their first message line, and the last 150 log lines. Claude Code reads PR comments with `gh api repos/HyperGrapher/flove/issues/<n>/comments`.
 - Claude Code also subscribes to the PR's activity, so CI results and review comments wake it.
-- Best practice is still to run `./gradlew ciCheck` and `supabase test db` locally before pushing, so CI rarely finds something new.
+- Best practice is still to run `./gradlew affectedCheck` and `supabase test db` locally before pushing, so CI rarely finds something new.
 
 ## 5. Secrets (GitHub → Settings → Secrets and variables → Actions)
 

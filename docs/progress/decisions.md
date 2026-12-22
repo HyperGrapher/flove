@@ -801,3 +801,7 @@ Smaller choices: the three rows leave out birthdays and the anniversary, so thos
 
 ### D-209: An event without an end is past once it starts (Burak, 2026-12-22; updates D-197)
 Decision: without an end, a timed event leaves Home and "next time together" at its start, not two hours later. In the calendar, past events (ended, or started without an end; all-day ones from the next day) read dimmed.
+
+### D-210: Faster checks: affected modules for steps, full run on the final push (Burak, 2026-12-22; updates D-83)
+Decision: `ciCheck` is split into `ciLint` (formatting, detekt, design tokens, Flove B check, Android lint) and `ciTest` (unit and screenshot tests). CI runs them, and the APK build, as three jobs at the same time instead of one after the other. New tasks `affectedLint`, `affectedTest` and `affectedCheck` check only the modules a branch changed and every module that uses them (rules in `docs/design/11-ci-cd.md` §2). Claude Code runs `affectedCheck` before each step push; CI runs the affected tasks for PRs with the `tests-only` label. The final push (label removed) and master run the full `ciCheck`. PR runs now save their Gradle cache, so the next push of the same PR restores every compile, lint and test task whose inputs did not change.
+Why: checks were the slowest part of a milestone (7.5 to 11 minutes of checks, then 4.5 to 6.5 minutes of APK build, in one job), and every push of a PR recompiled everything that differed from master because PR runs only read the cache. The full run before review keeps the same safety net.

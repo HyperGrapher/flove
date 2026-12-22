@@ -16,24 +16,25 @@ Flove is a couples app: two partners answer daily questions, keep a shared feed,
 | `art/` | Image sources and the list of images to generate. |
 | `content/` | Question bank, games, date ideas (YAML, EN + DE), turned into migrations by `tools/content/`. |
 | `supabase/` | Migrations, pgTAP tests, Edge Functions, `config.toml`. |
-| `.github/workflows/` | `release.yml` (per PR: build, dev APK pre-release, PR comment), `android.yml` (build), `supabase.yml` (DB tests, deploy to flove-dev). |
+| `.github/workflows/` | `release.yml` (per PR: build, dev APK pre-release, PR comment), `android.yml` (lint, tests and the two APKs as parallel jobs), `supabase.yml` (DB tests, deploy to flove-dev). |
 
 ## Start of every session
 
 1. Read this file, `docs/progress/PROGRESS.md`, `docs/progress/decisions.md`.
 2. Read the milestone file and everything under its "Read first", including the mockups it names.
 3. `git fetch origin && git checkout master && git pull`, then branch `mNN-short-name` (names are in each milestone file). If a PR for this milestone already exists, continue on its branch.
-4. Check the build works: `./gradlew assembleDebug` (from M00 on). If the Android SDK or a download host is missing, see `docs/setup/claude-code-environment.md`, and tell Burak exactly which host or step failed. Don't look for other download routes.
+4. Check the build works: `./gradlew assembleDebug`. If the Android SDK or a download host is missing, see `docs/setup/claude-code-environment.md`, and tell Burak exactly which host or step failed. Don't look for other download routes.
 
 ## How to work
 
 - **One milestone = one branch = one PR** titled `MNN: Title`. Work on one milestone PR at a time (CI deploys its migrations to the shared dev database).
 - **Commit in meaningful steps**, each one compiling: schema, repository, screen, tests, strings. Prefixes `feat:`, `fix:`, `test:`, `docs:`, `build:`, `chore:`. Push early and open a **draft PR** so a dev APK exists while you work.
-- **Before each push:** `./gradlew ciCheck`. For backend changes also `supabase db reset && supabase test db` when Docker works in the sandbox (otherwise say in the PR that only CI ran them).
+- **Checks while you work:** after a change, run the tests of the module you are in (`./gradlew :feature:explore:testDebugUnitTest`, or `:feature:explore:verifyRoborazziDebug` for a module with screenshots). Gradle skips what didn't change.
+- **Before each push:** `./gradlew affectedCheck`. It runs formatting, detekt and design tokens, plus lint and tests of the modules this branch changed and every module that uses them (`docs/progress/decisions.md` D-210). The full `./gradlew ciCheck` runs in CI on the final push; run it locally only to reproduce a CI failure. For backend changes also `supabase db reset && supabase test db` when Docker works in the sandbox (otherwise say in the PR that only CI ran them).
 - **Look at your UI.** After any UI change, record screenshots (`./gradlew :<module>:recordRoborazziDebug`), open the PNGs with the Read tool, compare with the mockup and `docs/design/03-design-system.md`, and fix what's off. Always check the `small_de` version (S7 Edge size, German) for clipping, overlap and truncation. Commit the updated screenshots.
-- **Steps vs. final push:** while a milestone is in progress, add the PR label `tests-only`. CI then runs the checks (`ciCheck`, screenshot tests) and skips the APK build and publish, so small steps (a pill, a fix) don't wait for an APK. On the final push, remove the label; that run builds and publishes the dev APK for Burak's phone test (`docs/progress/decisions.md` D-83).
+- **Steps vs. final push:** while a milestone is in progress, add the PR label `tests-only`. CI then runs `affectedLint` and `affectedTest` (the same modules as `affectedCheck`) and skips the APK build and publish, so small steps (a pill, a fix) don't wait for an APK. On the final push, remove the label; that run checks every module (`ciCheck`, lint and tests on separate machines) and builds and publishes the dev APK for Burak's phone test (`docs/progress/decisions.md` D-83, D-210).
 - **After pushing:** subscribe to the PR's activity. CI writes one PR comment (`<!-- flove-ci-report -->`) with the result, the APK link, failed tests and changed screenshots. Read it with `gh api repos/HyperGrapher/flove/issues/<n>/comments`. Fix failures in the same PR.
-- **Finish:** fill the PR description from `docs/prompts/pr-template.md` (phone test script included), update `PROGRESS.md` and `decisions.md`, then mark the PR ready for review when CI is green. **Never merge.** Burak tests the APK and merges.
+- **Finish:** fill the PR description from `docs/prompts/pr-template.md` (phone test script included), update `PROGRESS.md` and `decisions.md`, then mark the PR ready for review when CI's full run (no `tests-only` label) is green. **Never merge.** Burak tests the APK and merges.
 - Phone-test findings and review comments are fixed in the same PR.
 
 ## Rules
@@ -51,4 +52,4 @@ Flove is a couples app: two partners answer daily questions, keep a shared feed,
 
 ## Definition of done
 
-See `docs/design/10-testing.md` §6 and the common acceptance criteria in `docs/plan/README.md`. In short: CI green, dev APK published, screenshots reviewed, strings EN+DE, RLS + tests for new tables, docs and progress updated, phone test script in the PR.
+See `docs/design/10-testing.md` §6 and the common acceptance criteria in `docs/plan/README.md`. In short: CI's full run green (no `tests-only` label), dev APK published, screenshots reviewed, strings EN+DE, RLS + tests for new tables, docs and progress updated, phone test script in the PR.

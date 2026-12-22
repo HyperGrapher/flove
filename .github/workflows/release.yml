@@ -5,8 +5,9 @@ name: release
 # Push / merge to master  -> a versioned release v<VERSION file>.<n>, for example v0.1.7.
 # Every build is signed with the same release key (GitHub secrets), so each APK installs over the last one.
 # Until the Android project exists (no ./gradlew), the build jobs are skipped and nothing is published.
-# A pull request with the label `tests-only` runs the checks but builds and publishes no APK. Use it for
-# milestone steps; remove the label on the final push so the APK for the phone test is built.
+# A pull request with the label `tests-only` runs the checks only for the modules it changes (and the modules that
+# use them) and builds and publishes no APK. Use it for milestone steps; remove the label on the final push, which
+# checks every module and builds the APK for the phone test (D-83, D-210).
 on:
   pull_request:
     types: [opened, synchronize, reopened, closed, labeled, unlabeled]
@@ -33,6 +34,7 @@ jobs:
       publish: ${{ steps.m.outputs.publish }}
       has_android: ${{ steps.m.outputs.has_android }}
       build_apk: ${{ steps.m.outputs.build_apk }}
+      scope: ${{ steps.m.outputs.scope }}
     steps:
       - uses: actions/checkout@v4
       - id: m
@@ -41,12 +43,15 @@ jobs:
           HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
           TESTS_ONLY: ${{ contains(github.event.pull_request.labels.*.name, 'tests-only') }}
         run: |
-          # The checks always run. The APK is built and published unless the PR carries the tests-only label.
+          # The checks always run. The tests-only label checks only the affected modules and builds no APK;
+          # everything else (final push of a PR, master) checks every module and builds and publishes the APK.
           if [ "$GITHUB_EVENT_NAME" = "pull_request" ] && [ "$TESTS_ONLY" = "true" ]; then
             echo "build_apk=false" >> "$GITHUB_OUTPUT"
-            echo "PR has the tests-only label: running the checks without building an APK."
+            echo "scope=affected" >> "$GITHUB_OUTPUT"
+            echo "PR has the tests-only label: checking the affected modules without building an APK."
           else
             echo "build_apk=true" >> "$GITHUB_OUTPUT"
+            echo "scope=ci" >> "$GITHUB_OUTPUT"
           fi
           if [ -f gradlew ] && [ -f settings.gradle.kts ]; then
             echo "has_android=true" >> "$GITHUB_OUTPUT"
@@ -77,6 +82,7 @@ jobs:
     with:
       version_name: ${{ needs.meta.outputs.version }}
       build_apk: ${{ needs.meta.outputs.build_apk == 'true' }}
+      scope: ${{ needs.meta.outputs.scope }}
     secrets: inherit
 
   publish:
@@ -91,7 +97,8 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: Flove-apk
+          pattern: Flove-apk-*
+          merge-multiple: true
           path: apk
       - name: Name the APKs
         run: |
@@ -159,7 +166,8 @@ jobs:
         if: needs.android.result != 'success'
         continue-on-error: true
         with:
-          name: Flove-ci-failure
+          pattern: Flove-ci-failure-*
+          merge-multiple: true
           path: failure
       - name: Write and post the comment
         run: |
@@ -168,9 +176,9 @@ jobs:
           {
             echo "$marker"
             if [ "$BUILD" = "success" ] && [ "$BUILD_APK" = "false" ]; then
-              echo "### ✅ Checks passed for \`${SHA:0:7}\` (tests-only: no APK)"
+              echo "### ✅ Checks passed for \`${SHA:0:7}\` (tests-only: affected modules, no APK)"
               echo
-              echo "The \`tests-only\` label is on this PR, so no APK was built. Remove the label and push to build the dev APK for the phone test."
+              echo "The \`tests-only\` label is on this PR, so only the modules it changes and the modules that use them were checked, and no APK was built. Remove the label and push to check every module and build the dev APK for the phone test."
             elif [ "$BUILD" = "success" ]; then
               echo "### ✅ Build passed for \`${SHA:0:7}\`"
               if [ "$PUBLISHED" = "success" ]; then
@@ -184,10 +192,11 @@ jobs:
               echo "### ❌ Build failed for \`${SHA:0:7}\` ($BUILD)"
               echo
               echo "Run: $RUN_URL"
-              if [ -f failure/summary.md ]; then
+              for f in failure/summary-*.md; do
+                [ -f "$f" ] || continue
                 echo
-                cat failure/summary.md
-              fi
+                cat "$f"
+              done
             fi
             # Screenshots changed in this PR, as links. The repo is private: GitHub's image proxy fetches
             # images without a login, so inline <img> tags for private repo files do not load. Links open
