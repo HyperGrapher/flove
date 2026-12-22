@@ -116,7 +116,7 @@ Display names EN/DE are app strings (`game_area_<key>`).
 
 ### 4.4 Deep Talk Ladder (M14)
 
-**Job:** escalating, reciprocal self-disclosure (Aron's 36 questions). Six prompts on rungs warm-up (depth 1), closer (2), deep (3), never past the round's depth cap: with cap 3 two prompts per rung, cap 2 three per rung on rungs 1–2, cap 1 six warm-ups. Prompts are ordered by rung.
+**Job:** escalating, reciprocal self-disclosure (Aron's 36 questions). Six prompts on rungs warm-up (depth 1), closer (2), deep (3), never past the round's depth cap. The rungs are the depths the deck has up to the cap, and the six prompts are split evenly across them (three rungs: 2 each; two rungs: 3 each; one rung: 6). Prompts are ordered by rung.
 
 **Reveal is per prompt:** a prompt's answers open as soon as both have written (rung locks show "Deniz is on rung 2"). Written answers can be edited until the partner has answered that prompt. **Results:** your six exchanges side by side, reactions and Tell me more on each, and **Take it to a call**: one prompt suggested for your next call, which opens the calendar event editor (M13) with the prompt as the title.
 
@@ -137,7 +137,7 @@ Display names EN/DE are app strings (`game_area_<key>`).
 **Job:** the "weak points" game, done kindly: strengths first, weak spots as wishes. Two deck flows (`game_decks.flow`):
 
 - **Check-up** (How Are We Doing): 1. rate every area item of the deck privately on four warm steps (Thriving, Good, Could grow, Wish we had more), with a private note on screen; 2. pick one area to grow this month; 3. finish "I'd love it if we…" (1–200 characters, the partner will see it). **Reveal and results:** shared strengths first (areas both rated Thriving or Good, celebrated), then both wishes side by side ("You both chose this" when the areas match), then "Turn it into a 1-week experiment": pick one wish → an experiment for 7 days, shown on What we've learned and asked about in the weekly check-in (M16). **Ratings are never shown to the partner** (D-G07). If both rated most areas low, results open with a calm note and a link to the repair guide (M16; until then the note alone), without diagnosing anything.
-- **Talk** (Repair Kit): `choice`, `rank` and `text` prompts about how each of you argues, pauses and makes up, revealed side by side like Same Page; results end with "Our pause word" when the deck has that prompt: both words side by side and "Use this one", which saves the couple's pause word (shown in the repair guide, M16).
+- **Talk** (Repair Kit): `choice`, `rank` and `text` prompts about how each of you argues, pauses and makes up, revealed side by side like Same Page; results end with "Our pause word" when the deck has a prompt marked `special: pause_word`: both words side by side and "Use this one", which saves the couple's pause word (shown in the repair guide, M16).
 
 Free couples can start a check-up once per calendar month (couple time zone); premium any time (D-G04).
 
@@ -208,7 +208,7 @@ Per type (§4): hero with count-up and the shared SyncRing (one ring, two avatar
 4. Spread areas: no area twice before every eligible area had a turn; keep `reflective` and `growth` tones to at most half of a light type's round. Deep Talk orders by rung (§4.4). Random within those rules.
 5. Not enough unseen: fill with the least recently seen. Deck fully seen: Explore and the deck card say "All seen, starting with the oldest" and rounds keep working. Fewer than 4 eligible prompts at all: `FLOVE:DECK_EMPTY` (the deck card says "Coming soon" and can't be started).
 6. Each drawn prompt is stored with its **current revision** (`game_round_prompts.rev`) and marked seen for the couple.
-7. Check-up decks (`flow = checkup`) are the exception: every round uses all their active area items, in deck order, and seen doesn't apply (the same check-up every month is the point).
+7. Check-up decks (`flow = checkup`) are the exception: every round uses all their active area items that fit the couple's stage, in deck order, and seen doesn't apply (the same check-up every month is the point).
 
 ### 7.7 Ending and leaving
 

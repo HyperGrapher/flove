@@ -1,0 +1,271 @@
+deck: map-future
+type: same_page
+premium: false
+sort: 1
+flow: standard
+art: deck-map-future
+stage: []
+en: { title: "Map of Our Future", description: "Where, how and what next" }
+de: { title: "Karte unserer Zukunft", description: "Wo, wie und was als Nächstes" }
+prompts:
+  - key: mf_spend_save
+    kind: scale
+    depth: 2
+    area: everyday_life
+    tone: reflective
+    measure: preference
+    sensitivity: normal
+    en:
+      self: "Money for good times: spend it on memories now, or save it for later?"
+      low: "Memories now"
+      high: "Save for later"
+      hint: "What's one memory you'd happily pay for again?"
+    de:
+      self: "Geld für schöne Zeiten: jetzt für Erinnerungen ausgeben oder für später sparen?"
+      low: "Erinnerungen jetzt"
+      high: "Für später sparen"
+      hint: "Für welche Erinnerung würdest du sofort wieder Geld ausgeben?"
+  - key: mf_next_adventure
+    kind: rank
+    depth: 2
+    area: novelty
+    tone: reflective
+    measure: preference
+    sensitivity: normal
+    options:
+      - { key: new_city, en: "A city we don't know", de: "Eine Stadt, die wir nicht kennen" }
+      - { key: no_signal, en: "Nature with no signal", de: "Natur ohne Empfang" }
+      - { key: festival, en: "A festival", de: "Ein Festival" }
+      - { key: skill, en: "A skill we learn together", de: "Etwas, das wir zusammen lernen" }
+      - { key: roots, en: "Where one of us grew up", de: "Wo einer von uns aufgewachsen ist" }
+    en:
+      self: "Our next adventure should be…"
+      hint: "Pick a month for the one you both chose."
+    de:
+      self: "Unser nächstes Abenteuer sollte sein…"
+      hint: "Sucht euch einen Monat für das aus, was ihr beide gewählt habt."
+  - key: mf_city_nature
+    kind: scale
+    depth: 2
+    area: shared_dreams
+    tone: reflective
+    measure: preference
+    sensitivity: normal
+    en:
+      self: "Where we live someday:"
+      low: "City buzz"
+      high: "Quiet nature"
+    de:
+      self: "Wo wir eines Tages wohnen:"
+      low: "Stadttrubel"
+      high: "Ruhige Natur"
+  - key: mf_visits
+    kind: scale
+    depth: 2
+    area: distance
+    tone: reflective
+    measure: preference
+    sensitivity: normal
+    stage: [long_distance]
+    en:
+      self: "While we live apart, how often should we see each other?"
+      low: "When it fits"
+      high: "As often as we can"
+      hint: "What makes a visit feel worth the trip?"
+    de:
+      self: "Solange wir getrennt wohnen, wie oft sollten wir uns sehen?"
+      low: "Wenn es passt"
+      high: "So oft wie möglich"
+      hint: "Was macht einen Besuch die Reise wert?"
+  - key: mf_home_five_years
+    kind: rank
+    depth: 2
+    area: shared_dreams
+    tone: reflective
+    measure: preference
+    sensitivity: normal
+    options:
+      - { key: where_one_lives, en: "Where one of us lives now", de: "Wo einer von uns jetzt lebt" }
+      - { key: somewhere_new, en: "Somewhere new for both", de: "Irgendwo neu für uns beide" }
+      - { key: near_family, en: "Close to family", de: "Nah bei der Familie" }
+      - { key: by_sea, en: "By the sea", de: "Am Meer" }
+      - { key: wherever_work, en: "Wherever work takes us", de: "Wo die Arbeit uns hinführt" }
+    en:
+      self: "Where could home be in five years?"
+    de:
+      self: "Wo könnte unser Zuhause in fünf Jahren sein?"
+  - key: mf_day_plans
+    kind: scale
+    depth: 2
+    area: communication
+    tone: reflective
+    measure: preference
+    sensitivity: normal
+    en:
+      self: "Day-to-day plans:"
+      low: "Surprise me"
+      high: "Keep me posted"
+    de:
+      self: "Pläne im Alltag:"
+      low: "Überrasch mich"
+      high: "Halt mich auf dem Laufenden"
+  - key: mf_holidays
+    kind: scale
+    depth: 2
+    area: novelty
+    tone: reflective
+    measure: preference
+    sensitivity: normal
+    en:
+      self: "Holidays:"
+      low: "Our favourite place again"
+      high: "Somewhere new"
+    de:
+      self: "Urlaub:"
+      low: "Wieder unser Lieblingsort"
+      high: "Irgendwo Neues"
+  - key: mf_weekends
+    kind: scale
+    depth: 2
+    area: everyday_life
+    tone: reflective
+    measure: preference
+    sensitivity: normal
+    en:
+      self: "Our weekends together:"
+      low: "Slow and lazy"
+      high: "Full of plans"
+    de:
+      self: "Unsere gemeinsamen Wochenenden:"
+      low: "Langsam und faul"
+      high: "Voller Pläne"
+  - key: mf_anniversary
+    kind: rank
+    depth: 2
+    area: shared_dreams
+    tone: warm
+    measure: preference
+    sensitivity: normal
+    options:
+      - { key: short_trip, en: "A short trip", de: "Ein kurzer Ausflug" }
+      - { key: special_dinner, en: "A special dinner", de: "Ein besonderes Essen" }
+      - { key: ritual, en: "Our own little ritual", de: "Unser eigenes kleines Ritual" }
+      - { key: letters, en: "Letters to each other", de: "Briefe aneinander" }
+      - { key: surprise, en: "A surprise, taking turns", de: "Eine Überraschung, abwechselnd" }
+      - { key: night_in, en: "A cosy night in", de: "Ein gemütlicher Abend zu Hause" }
+    en:
+      self: "How we celebrate our anniversary:"
+    de:
+      self: "Wie wir unseren Jahrestag feiern:"
+  - key: mf_learn_next_year
+    kind: rank
+    depth: 2
+    area: novelty
+    tone: reflective
+    measure: preference
+    sensitivity: normal
+    options:
+      - { key: cuisine, en: "Cooking a new cuisine", de: "Eine neue Küche kochen" }
+      - { key: language, en: "Each other's language", de: "Die Sprache des anderen" }
+      - { key: dance, en: "A dance", de: "Einen Tanz" }
+      - { key: instrument, en: "An instrument", de: "Ein Instrument" }
+      - { key: sport, en: "A sport", de: "Einen Sport" }
+    en:
+      self: "Something to learn together in the next year:"
+    de:
+      self: "Etwas, das wir im nächsten Jahr zusammen lernen:"
+  - key: mf_apart_ritual
+    kind: rank
+    depth: 2
+    area: distance
+    tone: warm
+    measure: preference
+    sensitivity: normal
+    stage: [long_distance]
+    options:
+      - { key: goodnight_call, en: "A goodnight call", de: "Ein Gute-Nacht-Anruf" }
+      - { key: same_film, en: "Films at the same time", de: "Filme zur selben Zeit" }
+      - { key: post_letters, en: "Letters by post", de: "Briefe per Post" }
+      - { key: day_photo, en: "A photo of our day", de: "Ein Foto von unserem Tag" }
+      - { key: playlist, en: "A shared playlist", de: "Eine gemeinsame Playlist" }
+    en:
+      self: "A ritual for the days we're apart:"
+    de:
+      self: "Ein Ritual für die Tage, an denen wir getrennt sind:"
+  - key: mf_home_week
+    kind: scale
+    depth: 2
+    area: family_friends
+    tone: reflective
+    measure: preference
+    sensitivity: normal
+    en:
+      self: "Our home in a normal week:"
+      low: "Just us"
+      high: "Friends dropping by"
+    de:
+      self: "Unser Zuhause in einer normalen Woche:"
+      low: "Nur wir"
+      high: "Freunde schauen vorbei"
+  - key: mf_big_changes
+    kind: scale
+    depth: 2
+    area: shared_dreams
+    tone: reflective
+    measure: preference
+    sensitivity: normal
+    en:
+      self: "Big life changes:"
+      low: "Plan them slowly"
+      high: "Jump when it feels right"
+    de:
+      self: "Große Veränderungen im Leben:"
+      low: "Langsam planen"
+      high: "Springen, wenn es sich richtig anfühlt"
+  - key: mf_phones_dinner
+    kind: scale
+    depth: 2
+    area: everyday_life
+    tone: reflective
+    measure: preference
+    sensitivity: normal
+    en:
+      self: "Phones at dinner together:"
+      low: "Away, always"
+      high: "Fine now and then"
+    de:
+      self: "Handys beim gemeinsamen Essen:"
+      low: "Immer weg"
+      high: "Ab und zu okay"
+  - key: mf_dream_trip
+    kind: rank
+    depth: 2
+    area: novelty
+    tone: warm
+    measure: preference
+    sensitivity: normal
+    options:
+      - { key: northern_lights, en: "Northern lights", de: "Polarlichter" }
+      - { key: safari, en: "A safari", de: "Eine Safari" }
+      - { key: tiny_island, en: "A tiny island", de: "Eine kleine Insel" }
+      - { key: rail, en: "Across a continent by train", de: "Mit dem Zug über einen Kontinent" }
+      - { key: city_month, en: "A month in one city", de: "Ein Monat in einer Stadt" }
+    en:
+      self: "A once-in-a-lifetime trip together:"
+    de:
+      self: "Eine Reise zusammen, einmal im Leben:"
+  - key: mf_first_language
+    kind: scale
+    depth: 2
+    area: family_friends
+    tone: reflective
+    measure: preference
+    sensitivity: normal
+    en:
+      self: "Speaking each other's first language with family:"
+      low: "Not needed"
+      high: "Let's both learn"
+    de:
+      self: "Mit der Familie die Muttersprache des anderen sprechen:"
+      low: "Nicht nötig"
+      high: "Lernen wir beide"

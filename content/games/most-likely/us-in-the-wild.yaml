@@ -1,0 +1,230 @@
+deck: us-in-the-wild
+type: most_likely
+premium: true
+sort: 2
+flow: standard
+art: deck-us-in-the-wild
+stage: []
+en: { title: "Us in the Wild", description: "Travel, parties, family dinners and small emergencies" }
+de: { title: "Wir unterwegs", description: "Reisen, Partys, Familienessen und kleine Notfälle" }
+prompts:
+  - key: uw_waiter
+    kind: who
+    depth: 1
+    area: family_friends
+    tone: playful
+    measure: perception
+    sensitivity: normal
+    en:
+      self: "…make friends with the waiter"
+    de:
+      self: "…sich mit der Bedienung anfreunden"
+  - key: uw_pack_early
+    kind: who
+    depth: 1
+    area: everyday_life
+    tone: playful
+    measure: perception
+    sensitivity: normal
+    en:
+      self: "…pack three days early"
+    de:
+      self: "…drei Tage vorher packen"
+  - key: uw_family_dog
+    kind: who
+    depth: 1
+    area: family_friends
+    tone: playful
+    measure: perception
+    sensitivity: normal
+    en:
+      self: "…win over the family dog first"
+    de:
+      self: "…zuerst den Familienhund für sich gewinnen"
+  - key: uw_calm_flight
+    kind: who
+    depth: 1
+    area: trust
+    tone: warm
+    measure: perception
+    sensitivity: normal
+    en:
+      self: "…stay calm when the flight is cancelled"
+    de:
+      self: "…ruhig bleiben, wenn der Flug ausfällt"
+  - key: uw_leave_last
+    kind: who
+    depth: 1
+    area: fun_play
+    tone: playful
+    measure: perception
+    sensitivity: normal
+    en:
+      self: "…be the last to leave the party"
+    de:
+      self: "…als Letztes die Party verlassen"
+  - key: uw_sunset_photos
+    kind: who
+    depth: 1
+    area: fun_play
+    tone: playful
+    measure: perception
+    sensitivity: normal
+    en:
+      self: "…take 200 photos of one sunset"
+    de:
+      self: "…200 Fotos von einem Sonnenuntergang machen"
+  - key: uw_strange_menu
+    kind: who
+    depth: 1
+    area: novelty
+    tone: playful
+    measure: perception
+    sensitivity: normal
+    en:
+      self: "…order the strangest thing on the menu"
+    de:
+      self: "…das Seltsamste auf der Karte bestellen"
+  - key: uw_train_strangers
+    kind: who
+    depth: 1
+    area: family_friends
+    tone: playful
+    measure: perception
+    sensitivity: normal
+    en:
+      self: "…start chatting with strangers on a train"
+    de:
+      self: "…im Zug mit Fremden ins Gespräch kommen"
+  - key: uw_spare_charger
+    kind: who
+    depth: 1
+    area: trust
+    tone: playful
+    measure: perception
+    sensitivity: normal
+    en:
+      self: "…have a spare charger for both of us"
+    de:
+      self: "…für uns beide ein Ersatz-Ladekabel dabeihaben"
+  - key: uw_local_words
+    kind: who
+    depth: 1
+    area: novelty
+    tone: playful
+    measure: perception
+    sensitivity: normal
+    en:
+      self: "…learn a few words of the local language"
+    de:
+      self: "…ein paar Wörter der Landessprache lernen"
+  - key: uw_paper_map
+    kind: who
+    depth: 1
+    area: fun_play
+    tone: playful
+    measure: perception
+    sensitivity: normal
+    en:
+      self: "…trust a paper map over the phone"
+    de:
+      self: "…einer Papierkarte mehr trauen als dem Handy"
+  - key: uw_wedding_dance
+    kind: who
+    depth: 1
+    area: fun_play
+    tone: playful
+    measure: perception
+    sensitivity: normal
+    en:
+      self: "…be first on the dance floor at a wedding"
+    de:
+      self: "…bei einer Hochzeit als Erstes auf der Tanzfläche sein"
+  - key: uw_family_seconds
+    kind: who
+    depth: 1
+    area: family_friends
+    tone: playful
+    measure: perception
+    sensitivity: normal
+    en:
+      self: "…take seconds at a family dinner, just to be polite"
+    de:
+      self: "…beim Familienessen nachnehmen, nur aus Höflichkeit"
+  - key: uw_souvenirs
+    kind: who
+    depth: 1
+    area: family_friends
+    tone: playful
+    measure: perception
+    sensitivity: normal
+    en:
+      self: "…bring home a souvenir for everyone"
+    de:
+      self: "…für alle ein Souvenir mitbringen"
+  - key: uw_sunrise_hill
+    kind: who
+    depth: 1
+    area: novelty
+    tone: playful
+    measure: perception
+    sensitivity: normal
+    en:
+      self: "…drag us up a hill for the sunrise"
+    de:
+      self: "…uns für den Sonnenaufgang auf einen Hügel schleppen"
+  - key: uw_hangry_snacks
+    kind: who
+    depth: 1
+    area: support
+    tone: warm
+    measure: perception
+    sensitivity: normal
+    en:
+      self: "…have snacks ready when someone gets hungry and grumpy"
+    de:
+      self: "…Snacks dabeihaben, wenn jemand hungrig und grummelig wird"
+  - key: uw_karaoke_signup
+    kind: who
+    depth: 1
+    area: fun_play
+    tone: playful
+    measure: perception
+    sensitivity: normal
+    en:
+      self: "…sign us both up for karaoke"
+    de:
+      self: "…uns beide fürs Karaoke anmelden"
+  - key: uw_airport_early
+    kind: who
+    depth: 1
+    area: everyday_life
+    tone: playful
+    measure: perception
+    sensitivity: normal
+    en:
+      self: "…want to be at the airport three hours early"
+    de:
+      self: "…drei Stunden vor Abflug am Flughafen sein wollen"
+  - key: uw_pet_cats
+    kind: who
+    depth: 1
+    area: fun_play
+    tone: playful
+    measure: perception
+    sensitivity: normal
+    en:
+      self: "…stop to pet every cat on the street"
+    de:
+      self: "…für jede Katze auf der Straße stehen bleiben"
+  - key: uw_umbrella
+    kind: who
+    depth: 1
+    area: affection
+    tone: warm
+    measure: perception
+    sensitivity: normal
+    en:
+      self: "…share the umbrella and still get us both wet"
+    de:
+      self: "…den Schirm teilen und uns trotzdem beide nass werden lassen"

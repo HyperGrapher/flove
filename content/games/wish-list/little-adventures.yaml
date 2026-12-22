@@ -1,0 +1,298 @@
+deck: little-adventures
+type: wish_list
+premium: true
+sort: 2
+flow: standard
+art: deck-little-adventures
+stage: []
+en: { title: "Little Adventures", description: "New things to try together, near or far" }
+de: { title: "Kleine Abenteuer", description: "Neues, das ihr zusammen ausprobiert, nah oder fern" }
+prompts:
+  - key: la_class
+    kind: consent
+    depth: 1
+    area: novelty
+    tone: warm
+    measure: wish
+    sensitivity: consent
+    ai: false
+    en:
+      self: "Taking a class together, even online, in something neither of us can do"
+    de:
+      self: "Zusammen einen Kurs machen, auch online, in etwas, das keiner von uns kann"
+  - key: la_no_plan_trip
+    kind: consent
+    depth: 1
+    area: novelty
+    tone: warm
+    measure: wish
+    sensitivity: consent
+    ai: false
+    en:
+      self: "A trip with no plan, just a direction"
+    de:
+      self: "Eine Reise ohne Plan, nur mit einer Richtung"
+  - key: la_same_recipe
+    kind: consent
+    depth: 1
+    area: distance
+    tone: warm
+    measure: wish
+    sensitivity: consent
+    ai: false
+    en:
+      self: "Cooking the same recipe on a video call"
+    de:
+      self: "Dasselbe Rezept beim Videocall kochen"
+  - key: la_swap_playlists
+    kind: consent
+    depth: 1
+    area: fun_play
+    tone: warm
+    measure: wish
+    sensitivity: consent
+    ai: false
+    en:
+      self: "Swapping playlists for a week"
+    de:
+      self: "Eine Woche lang die Playlists tauschen"
+  - key: la_sunrise_walk
+    kind: consent
+    depth: 1
+    area: novelty
+    tone: warm
+    measure: wish
+    sensitivity: consent
+    ai: false
+    en:
+      self: "A sunrise walk, together or on the phone"
+    de:
+      self: "Ein Spaziergang zum Sonnenaufgang, zusammen oder am Telefon"
+  - key: la_unknown_food
+    kind: consent
+    depth: 1
+    area: novelty
+    tone: warm
+    measure: wish
+    sensitivity: consent
+    ai: false
+    en:
+      self: "Trying a food neither of us knows"
+    de:
+      self: "Ein Essen probieren, das keiner von uns kennt"
+  - key: la_video_dance
+    kind: consent
+    depth: 1
+    area: fun_play
+    tone: warm
+    measure: wish
+    sensitivity: consent
+    ai: false
+    en:
+      self: "Learning a dance from a video"
+    de:
+      self: "Einen Tanz nach einem Video lernen"
+  - key: la_new_town
+    kind: consent
+    depth: 1
+    area: novelty
+    tone: warm
+    measure: wish
+    sensitivity: consent
+    ai: false
+    en:
+      self: "Visiting a town neither of us has seen"
+    de:
+      self: "Eine Stadt besuchen, die keiner von uns kennt"
+  - key: la_stargazing
+    kind: consent
+    depth: 1
+    area: novelty
+    tone: warm
+    measure: wish
+    sensitivity: consent
+    ai: false
+    en:
+      self: "A night of stargazing, far from city lights"
+    de:
+      self: "Eine Nacht Sterne schauen, weit weg von den Lichtern der Stadt"
+  - key: la_odd_picnic
+    kind: consent
+    depth: 1
+    area: fun_play
+    tone: warm
+    measure: wish
+    sensitivity: consent
+    ai: false
+    en:
+      self: "A picnic somewhere unexpected"
+    de:
+      self: "Ein Picknick an einem unerwarteten Ort"
+  - key: la_museum_tour
+    kind: consent
+    depth: 1
+    area: distance
+    tone: warm
+    measure: wish
+    sensitivity: consent
+    ai: false
+    en:
+      self: "An online museum tour together"
+    de:
+      self: "Eine Online-Museumsführung zusammen"
+  - key: la_volunteer
+    kind: consent
+    depth: 1
+    area: shared_dreams
+    tone: warm
+    measure: wish
+    sensitivity: consent
+    ai: false
+    en:
+      self: "Volunteering together for a day"
+    de:
+      self: "Einen Tag zusammen ehrenamtlich helfen"
+  - key: la_photo_walk
+    kind: consent
+    depth: 1
+    area: fun_play
+    tone: warm
+    measure: wish
+    sensitivity: consent
+    ai: false
+    en:
+      self: "A photo walk where we each shoot the same five things"
+    de:
+      self: "Ein Fotospaziergang, bei dem jeder dieselben fünf Dinge fotografiert"
+  - key: la_camping
+    kind: consent
+    depth: 1
+    area: novelty
+    tone: warm
+    measure: wish
+    sensitivity: consent
+    ai: false
+    en:
+      self: "One night camping, even in a garden"
+    de:
+      self: "Eine Nacht zelten, notfalls im Garten"
+  - key: la_puzzle_week
+    kind: consent
+    depth: 1
+    area: fun_play
+    tone: warm
+    measure: wish
+    sensitivity: consent
+    ai: false
+    en:
+      self: "Building a big puzzle together over a week"
+    de:
+      self: "Eine Woche lang zusammen ein großes Puzzle legen"
+  - key: la_language_day
+    kind: consent
+    depth: 1
+    area: novelty
+    tone: warm
+    measure: wish
+    sensitivity: consent
+    ai: false
+    en:
+      self: "A day where we only speak one of our languages"
+    de:
+      self: "Ein Tag, an dem wir nur eine unserer Sprachen sprechen"
+  - key: la_bike_ride
+    kind: consent
+    depth: 1
+    area: novelty
+    tone: warm
+    measure: wish
+    sensitivity: consent
+    ai: false
+    en:
+      self: "A bike ride to somewhere new"
+    de:
+      self: "Eine Radtour an einen neuen Ort"
+  - key: la_market_cook
+    kind: consent
+    depth: 1
+    area: novelty
+    tone: warm
+    measure: wish
+    sensitivity: consent
+    ai: false
+    en:
+      self: "Exploring a market and cooking what we find"
+    de:
+      self: "Über einen Markt bummeln und kochen, was wir finden"
+  - key: la_escape_room
+    kind: consent
+    depth: 1
+    area: fun_play
+    tone: warm
+    measure: wish
+    sensitivity: consent
+    ai: false
+    en:
+      self: "An escape room, in person or online"
+    de:
+      self: "Ein Escape Room, vor Ort oder online"
+  - key: la_plant_race
+    kind: consent
+    depth: 1
+    area: fun_play
+    tone: warm
+    measure: wish
+    sensitivity: consent
+    ai: false
+    en:
+      self: "Each growing a plant from seed and comparing"
+    de:
+      self: "Jeder zieht eine Pflanze aus dem Samen, dann vergleichen wir"
+  - key: la_letters_year
+    kind: consent
+    depth: 1
+    area: shared_dreams
+    tone: warm
+    measure: wish
+    sensitivity: consent
+    ai: false
+    en:
+      self: "Writing letters to each other to open in a year"
+    de:
+      self: "Uns Briefe schreiben, die wir in einem Jahr öffnen"
+  - key: la_small_concert
+    kind: consent
+    depth: 1
+    area: novelty
+    tone: warm
+    measure: wish
+    sensitivity: consent
+    ai: false
+    en:
+      self: "A small concert by a band we don't know"
+    de:
+      self: "Ein kleines Konzert einer Band, die wir nicht kennen"
+  - key: la_sunrise_swim
+    kind: consent
+    depth: 1
+    area: novelty
+    tone: warm
+    measure: wish
+    sensitivity: consent
+    ai: false
+    en:
+      self: "A swim in a lake or the sea at sunrise"
+    de:
+      self: "Bei Sonnenaufgang im See oder Meer schwimmen"
+  - key: la_adventure_jar
+    kind: consent
+    depth: 1
+    area: fun_play
+    tone: warm
+    measure: wish
+    sensitivity: consent
+    ai: false
+    en:
+      self: "Drawing a random adventure from a jar once a month"
+    de:
+      self: "Einmal im Monat ein zufälliges Abenteuer aus einem Glas ziehen"

@@ -1,0 +1,324 @@
+deck: little-things
+type: know_me
+premium: false
+sort: 1
+flow: standard
+art: deck-little-things
+stage: []
+en: { title: "Little Things", description: "Everyday habits, comfort and funny self-knowledge" }
+de: { title: "Kleinigkeiten", description: "Alltag, Gemütlichkeit und lustige Selbsterkenntnis" }
+prompts:
+  - key: lt_free_saturday
+    kind: choice
+    depth: 1
+    area: love_map
+    area2: fun_play
+    tone: playful
+    measure: preference
+    guess_safe: true
+    sensitivity: normal
+    options:
+      - { key: still_in_bed, en: "Still in bed, proudly", de: "Noch im Bett, und stolz drauf" }
+      - { key: exploring, en: "Out exploring", de: "Draußen unterwegs" }
+      - { key: project, en: "Deep in a project", de: "Tief in einem Projekt" }
+      - { key: planning_us, en: "Making plans for us", de: "Schon am Pläneschmieden für uns" }
+    en:
+      self: "Your free Saturday, no plans. By noon you are…"
+      guess: "{partner}'s free Saturday, no plans. By noon {partner} is…"
+      hint: "What did a perfect lazy day look like when you were a kid?"
+    de:
+      self: "Freier Samstag ohne Pläne. Mittags bist du…"
+      guess: "Freier Samstag ohne Pläne. Mittags ist {partner}…"
+      hint: "Wie sah ein perfekter fauler Tag aus, als du klein warst?"
+  - key: lt_kitchen_appliance
+    kind: choice
+    depth: 1
+    area: fun_play
+    area2: love_map
+    tone: playful
+    measure: perception
+    guess_safe: true
+    sensitivity: normal
+    options:
+      - { key: coffee, en: "The coffee machine: runs everything", de: "Die Kaffeemaschine: hält alles am Laufen" }
+      - { key: toaster, en: "The toaster: warm and simple", de: "Der Toaster: warm und unkompliziert" }
+      - { key: blender, en: "The blender: a bit of chaos", de: "Der Mixer: ein bisschen Chaos" }
+      - { key: fridge, en: "The fridge: calm, always there", de: "Der Kühlschrank: ruhig, immer da" }
+    en:
+      self: "If you were a kitchen appliance, you'd be…"
+      guess: "If {partner} were a kitchen appliance, {partner} would be…"
+      hint: "Which appliance would you pick for me, and why?"
+    de:
+      self: "Wenn du ein Küchengerät wärst, wärst du…"
+      guess: "Wenn {partner} ein Küchengerät wäre, dann…"
+      hint: "Welches Gerät wäre ich für dich, und warum?"
+  - key: lt_comfort_food
+    kind: choice
+    depth: 1
+    area: love_map
+    area2: everyday_life
+    tone: warm
+    measure: preference
+    guess_safe: true
+    sensitivity: normal
+    options:
+      - { key: soup, en: "A warm bowl of soup", de: "Eine warme Suppe" }
+      - { key: pizza, en: "Pizza, always", de: "Pizza, immer" }
+      - { key: sweet, en: "Something sweet", de: "Etwas Süßes" }
+      - { key: home, en: "Whatever tastes like home", de: "Alles, was nach Zuhause schmeckt" }
+    en:
+      self: "Your go-to comfort food after a long week?"
+      guess: "{partner}'s go-to comfort food after a long week?"
+      hint: "Who used to cook it for you?"
+    de:
+      self: "Dein Seelenfutter nach einer langen Woche?"
+      guess: "Was isst {partner} am liebsten nach einer langen Woche?"
+      hint: "Wer hat das früher für dich gekocht?"
+  - key: lt_morning_better
+    kind: choice
+    depth: 1
+    area: love_map
+    area2: everyday_life
+    tone: warm
+    measure: preference
+    guess_safe: true
+    sensitivity: normal
+    options:
+      - { key: quiet_drink, en: "Coffee or tea in silence", de: "Kaffee oder Tee in Ruhe" }
+      - { key: music, en: "Music on right away", de: "Sofort Musik an" }
+      - { key: move, en: "A short walk or run", de: "Ein kurzer Spaziergang oder Lauf" }
+      - { key: message, en: "A sweet message", de: "Eine liebe Nachricht" }
+    en:
+      self: "Which small thing makes your morning better?"
+      guess: "Which small thing makes {partner}'s morning better?"
+    de:
+      self: "Welche Kleinigkeit macht deinen Morgen besser?"
+      guess: "Welche Kleinigkeit macht den Morgen von {partner} besser?"
+  - key: lt_lost_city
+    kind: scale
+    depth: 1
+    area: novelty
+    area2: love_map
+    tone: playful
+    measure: preference
+    guess_safe: true
+    sensitivity: normal
+    en:
+      self: "How much do you secretly enjoy getting lost in a new city?"
+      guess: "How much does {partner} secretly enjoy getting lost in a new city?"
+      hint: "Tell the story of the best wrong turn you ever took."
+    de:
+      self: "Wie sehr genießt du es heimlich, dich in einer neuen Stadt zu verlaufen?"
+      guess: "Wie sehr genießt {partner} es heimlich, sich in einer neuen Stadt zu verlaufen?"
+      hint: "Erzähl von der besten falschen Abzweigung, die du je genommen hast."
+  - key: lt_karaoke
+    kind: choice
+    depth: 1
+    area: fun_play
+    tone: playful
+    measure: preference
+    guess_safe: true
+    sensitivity: normal
+    options:
+      - { key: ballad, en: "A big power ballad", de: "Eine große Powerballade" }
+      - { key: pop, en: "A 2000s pop hit", de: "Ein Pop-Hit aus den 2000ern" }
+      - { key: first_language, en: "A song in my first language", de: "Ein Lied in meiner Muttersprache" }
+      - { key: drinks, en: "Holding everyone's drinks", de: "Die Getränke aller halten" }
+    en:
+      self: "Your karaoke move?"
+      guess: "{partner}'s karaoke move?"
+    de:
+      self: "Dein Karaoke-Auftritt?"
+      guess: "Was macht {partner} beim Karaoke?"
+  - key: lt_home_first
+    kind: choice
+    depth: 1
+    area: everyday_life
+    area2: love_map
+    tone: playful
+    measure: preference
+    guess_safe: true
+    sensitivity: normal
+    options:
+      - { key: shoes_music, en: "Shoes off, music on", de: "Schuhe aus, Musik an" }
+      - { key: kitchen, en: "Straight to the kitchen", de: "Direkt in die Küche" }
+      - { key: couch, en: "Couch, just for a minute", de: "Kurz aufs Sofa" }
+      - { key: message, en: "Message someone I love", de: "Jemandem schreiben, den ich liebe" }
+    en:
+      self: "What do you do first when you get home?"
+      guess: "What does {partner} do first when getting home?"
+    de:
+      self: "Was machst du als Erstes, wenn du nach Hause kommst?"
+      guess: "Was macht {partner} als Erstes, wenn {partner} nach Hause kommt?"
+  - key: lt_window_aisle
+    kind: choice
+    depth: 1
+    area: love_map
+    tone: playful
+    measure: preference
+    guess_safe: true
+    sensitivity: normal
+    options:
+      - { key: window, en: "Window", de: "Fenster" }
+      - { key: aisle, en: "Aisle", de: "Gang" }
+      - { key: asleep, en: "Whatever, I'll sleep anyway", de: "Egal, ich schlafe sowieso" }
+    en:
+      self: "Window seat or aisle, honestly?"
+      guess: "Window seat or aisle for {partner}, honestly?"
+    de:
+      self: "Fenster oder Gang, ganz ehrlich?"
+      guess: "Fenster oder Gang, was nimmt {partner} wirklich?"
+  - key: lt_rainy_day
+    kind: choice
+    depth: 1
+    area: love_map
+    area2: fun_play
+    tone: warm
+    measure: preference
+    guess_safe: true
+    sensitivity: normal
+    options:
+      - { key: films, en: "Films and blankets", de: "Filme und Decken" }
+      - { key: book, en: "A book and a hot drink", de: "Ein Buch und ein heißes Getränk" }
+      - { key: bake, en: "Baking something", de: "Etwas backen" }
+      - { key: out, en: "Going out anyway", de: "Trotzdem raus" }
+    en:
+      self: "Your perfect rainy-day plan?"
+      guess: "{partner}'s perfect rainy-day plan?"
+    de:
+      self: "Dein perfekter Plan für einen Regentag?"
+      guess: "Wie sieht für {partner} ein perfekter Regentag aus?"
+  - key: lt_emoji
+    kind: choice
+    depth: 1
+    area: fun_play
+    tone: playful
+    measure: preference
+    guess_safe: true
+    sensitivity: normal
+    options:
+      - { key: laughing, en: "Crying with laughter", de: "Tränen lachen" }
+      - { key: heart, en: "A heart", de: "Ein Herz" }
+      - { key: thumbs, en: "Thumbs up", de: "Daumen hoch" }
+      - { key: side_eye, en: "The side-eye", de: "Der Seitenblick" }
+    en:
+      self: "The emoji you use way too much?"
+      guess: "The emoji {partner} uses way too much?"
+    de:
+      self: "Welches Emoji benutzt du viel zu oft?"
+      guess: "Welches Emoji benutzt {partner} viel zu oft?"
+  - key: lt_birthday_style
+    kind: choice
+    depth: 1
+    area: love_map
+    area2: fondness
+    tone: warm
+    measure: preference
+    guess_safe: true
+    sensitivity: normal
+    options:
+      - { key: party, en: "A big party", de: "Eine große Party" }
+      - { key: dinner, en: "A quiet dinner for two", de: "Ein ruhiges Essen zu zweit" }
+      - { key: trip, en: "A trip somewhere new", de: "Einen Ausflug an einen neuen Ort" }
+      - { key: normal, en: "A normal day, no fuss", de: "Einen normalen Tag, ohne Trubel" }
+    en:
+      self: "On your birthday you'd most like…"
+      guess: "On a birthday, {partner} would most like…"
+      hint: "What was your favourite birthday so far?"
+    de:
+      self: "Zum Geburtstag hättest du am liebsten…"
+      guess: "Zum Geburtstag hätte {partner} am liebsten…"
+      hint: "Welcher Geburtstag war bisher dein schönster?"
+  - key: lt_fresh_bed
+    kind: scale
+    depth: 1
+    area: everyday_life
+    tone: playful
+    measure: preference
+    guess_safe: true
+    sensitivity: normal
+    en:
+      self: "How much do you love a freshly made bed?"
+      guess: "How much does {partner} love a freshly made bed?"
+    de:
+      self: "Wie sehr liebst du ein frisch bezogenes Bett?"
+      guess: "Wie sehr liebt {partner} ein frisch bezogenes Bett?"
+  - key: lt_superpower
+    kind: choice
+    depth: 1
+    area: love_map
+    area2: fun_play
+    tone: playful
+    measure: preference
+    guess_safe: true
+    sensitivity: normal
+    options:
+      - { key: never_late, en: "Never running late", de: "Nie mehr zu spät kommen" }
+      - { key: instant_sleep, en: "Falling asleep instantly", de: "Sofort einschlafen" }
+      - { key: languages, en: "Speaking every language", de: "Jede Sprache sprechen" }
+      - { key: teleport, en: "Teleporting home", de: "Nach Hause teleportieren" }
+    en:
+      self: "Which everyday superpower would you pick?"
+      guess: "Which everyday superpower would {partner} pick?"
+    de:
+      self: "Welche Alltags-Superkraft würdest du wählen?"
+      guess: "Welche Alltags-Superkraft würde {partner} wählen?"
+  - key: lt_film_snack
+    kind: choice
+    depth: 1
+    area: everyday_life
+    tone: playful
+    measure: preference
+    guess_safe: true
+    sensitivity: normal
+    options:
+      - { key: popcorn, en: "Popcorn", de: "Popcorn" }
+      - { key: chocolate, en: "Chocolate", de: "Schokolade" }
+      - { key: crisps, en: "Crisps", de: "Chips" }
+      - { key: fruit, en: "Fruit, honestly", de: "Obst, ehrlich" }
+    en:
+      self: "Your film-night snack?"
+      guess: "{partner}'s film-night snack?"
+    de:
+      self: "Dein Snack für den Filmabend?"
+      guess: "Welcher Snack gehört für {partner} zum Filmabend?"
+  - key: lt_small_compliment
+    kind: choice
+    depth: 1
+    area: fondness
+    tone: warm
+    measure: preference
+    guess_safe: true
+    sensitivity: normal
+    options:
+      - { key: laugh, en: "You have a great laugh", de: "Du hast ein tolles Lachen" }
+      - { key: look, en: "You look great today", de: "Du siehst heute toll aus" }
+      - { key: idea, en: "That was a smart idea", de: "Das war eine kluge Idee" }
+      - { key: kind, en: "You're so kind", de: "Du bist so lieb" }
+    en:
+      self: "Which small compliment makes your day?"
+      guess: "Which small compliment makes {partner}'s day?"
+      hint: "When did someone last say one of these to you?"
+    de:
+      self: "Welches kleine Kompliment rettet dir den Tag?"
+      guess: "Welches kleine Kompliment rettet {partner} den Tag?"
+      hint: "Wann hat dir zuletzt jemand so etwas gesagt?"
+  - key: lt_packing
+    kind: choice
+    depth: 1
+    area: everyday_life
+    tone: playful
+    measure: preference
+    guess_safe: true
+    sensitivity: normal
+    options:
+      - { key: week_early, en: "A list, a week early", de: "Mit Liste, eine Woche vorher" }
+      - { key: night_before, en: "The night before", de: "Am Abend davor" }
+      - { key: last_hour, en: "In the last hour", de: "In der letzten Stunde" }
+      - { key: borrow, en: "I'll borrow what I forget", de: "Was fehlt, leihe ich mir" }
+    en:
+      self: "How you pack for a trip:"
+      guess: "How {partner} packs for a trip:"
+    de:
+      self: "So packst du für eine Reise:"
+      guess: "So packt {partner} für eine Reise:"

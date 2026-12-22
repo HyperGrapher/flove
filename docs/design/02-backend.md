@@ -251,7 +251,7 @@ game_decks            id uuid pk, key text unique (stable forever), type_key fk,
 game_deck_texts       deck_id, locale, title (1..40), description (1..140)   -- pk (deck_id, locale)
 game_prompts          id uuid pk, deck_id fk, key text unique (stable forever), kind ('choice','scale','who','text','rank',
                       'consent','area_rating'), depth smallint 1..3, area text, area2 text null, tone text, measure text,
-                      sensitivity ('normal','sensitive','consent'), guess_safe bool, stage_tags text[], ai_eligible bool,
+                      sensitivity ('normal','sensitive','consent'), guess_safe bool, stage_tags text[], ai_eligible bool, special text null,
                       active bool, rev int (current revision), origin ('seed','admin'), seed_hash text null,
                       admin_edited_at timestamptz null, created_at, updated_at
 game_prompt_revisions prompt_id, rev int, kind, depth, area, area2, tone, measure, ai_eligible,

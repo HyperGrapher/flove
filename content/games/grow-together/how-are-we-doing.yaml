@@ -1,0 +1,143 @@
+deck: how-are-we-doing
+type: grow_together
+premium: false
+sort: 1
+flow: checkup
+art: deck-how-are-we-doing
+stage: []
+en: { title: "How Are We Doing", description: "Monthly strengths and one thing to grow" }
+de: { title: "Wie geht's uns?", description: "Monatlich: eure Stärken und eine Sache zum Wachsen" }
+prompts:
+  - key: hd_laughing
+    kind: area_rating
+    depth: 2
+    area: fun_play
+    tone: growth
+    measure: satisfaction
+    sensitivity: normal
+    en:
+      self: "Laughing together"
+    de:
+      self: "Zusammen lachen"
+  - key: hd_heard
+    kind: area_rating
+    depth: 2
+    area: communication
+    tone: growth
+    measure: satisfaction
+    sensitivity: normal
+    en:
+      self: "Feeling heard"
+    de:
+      self: "Sich gehört fühlen"
+  - key: hd_appreciated
+    kind: area_rating
+    depth: 2
+    area: fondness
+    tone: growth
+    measure: satisfaction
+    sensitivity: normal
+    en:
+      self: "Feeling appreciated"
+    de:
+      self: "Sich wertgeschätzt fühlen"
+  - key: hd_affection
+    kind: area_rating
+    depth: 2
+    area: affection
+    tone: growth
+    measure: satisfaction
+    sensitivity: normal
+    en:
+      self: "Affection"
+    de:
+      self: "Zärtlichkeit"
+  - key: hd_time_for_us
+    kind: area_rating
+    depth: 2
+    area: everyday_life
+    tone: growth
+    measure: satisfaction
+    sensitivity: normal
+    en:
+      self: "Time just for us"
+    de:
+      self: "Zeit nur für uns"
+  - key: hd_disagreements
+    kind: area_rating
+    depth: 2
+    area: conflict_repair
+    tone: growth
+    measure: satisfaction
+    sensitivity: normal
+    en:
+      self: "Handling disagreements"
+    de:
+      self: "Mit Meinungsverschiedenheiten umgehen"
+  - key: hd_goals
+    kind: area_rating
+    depth: 2
+    area: support
+    tone: growth
+    measure: satisfaction
+    sensitivity: normal
+    en:
+      self: "Supporting each other's goals"
+    de:
+      self: "Die Ziele des anderen unterstützen"
+  - key: hd_close_apart
+    kind: area_rating
+    depth: 2
+    area: distance
+    tone: growth
+    measure: satisfaction
+    sensitivity: normal
+    stage: [long_distance]
+    en:
+      self: "Feeling close across the distance"
+    de:
+      self: "Sich trotz Entfernung nah fühlen"
+  - key: hd_sharing_load
+    kind: area_rating
+    depth: 2
+    area: everyday_life
+    tone: growth
+    measure: satisfaction
+    sensitivity: normal
+    en:
+      self: "Sharing the load"
+    de:
+      self: "Aufgaben fair teilen"
+  - key: hd_new_things
+    kind: area_rating
+    depth: 2
+    area: novelty
+    tone: growth
+    measure: satisfaction
+    sensitivity: normal
+    en:
+      self: "Trying new things"
+    de:
+      self: "Neues ausprobieren"
+  - key: hd_counting_on
+    kind: area_rating
+    depth: 2
+    area: trust
+    tone: growth
+    measure: satisfaction
+    sensitivity: normal
+    en:
+      self: "Counting on each other"
+    de:
+      self: "Sich aufeinander verlassen"
+  - key: hd_room_to_be
+    kind: area_rating
+    depth: 2
+    area: distance
+    tone: growth
+    measure: satisfaction
+    sensitivity: normal
+    en:
+      self: "Room to be yourself"
+    de:
+      self: "Raum, man selbst zu sein"

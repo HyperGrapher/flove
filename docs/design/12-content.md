@@ -18,7 +18,7 @@ content/
 │  └─ ...
 ├─ checkin.yaml               weekly check-in questions
 ├─ date-ideas.yaml
-├─ cup.yaml                  What fills your cup: the seven ways and their statements (M16)
+├─ cup.yaml                  What fills your cup: the seven ways, a line and small ideas each (M16)
 └─ repair-guide.yaml          short cards for the repair guide
 tools/content/
 ├─ build_content.py           validates and compiles content/ into SQL
@@ -79,6 +79,7 @@ prompts:
     sensitivity: normal        # normal | sensitive (only when both chose Deep) | consent (wish_list only)
     stage: []                  # optional, same values as the deck
     ai: true                   # default true; false for wish_list and anything private
+    special: pause_word        # optional marker the app understands; today only pause_word (a text prompt in Repair Kit)
     options:                   # choice and rank only: stable keys with a label per locale
       - { key: still_in_bed, en: "Still in bed, proudly", de: "Noch im Bett, und stolz drauf" }
       - { key: exploring, en: "Out exploring", de: "Draußen unterwegs" }
@@ -125,11 +126,11 @@ The script uses only the Python standard library plus `PyYAML` (install with `pi
 | Content | Target | Milestone |
 |---|---|---|
 | Questions | 400+ free across 8 packs, 200+ premium in 4 packs (a year without repeats for free couples) | M06 |
-| Games | 14 launch decks (2 per type). Seed: at least two rounds' worth per deck (Know Me 16, This or That 24, Who's More Likely 20, Deep Talk 12 with 4 per rung, Same Page 16, Wish List 24, Grow Together check-up 12 area items, Repair Kit 12). No upper limit: prompts are added weekly afterwards | M14 (4 types), M15 (3 types) |
+| Games | 14 launch decks (2 per type). Seed: at least two rounds' worth per deck (Know Me 16, This or That 24, Who's More Likely 20, Deep Talk 12 with at least 4 per rung the deck covers, Same Page 16, Wish List 24, Grow Together check-up 12 area items, Repair Kit 12). No upper limit: prompts are added weekly afterwards | M14 (4 types), M15 (3 types) |
 | Check-in | 6 weekly questions, tagged with areas, plus the experiment question | M16 |
 | Date ideas | 120 | M16 |
-| What fills your cup | 7 ways of feeling loved, 3 statements each | M16 |
-| Repair guide | 12 short cards | M16 |
+| What fills your cup | 7 ways of feeling loved, each with a short line and 3 small ideas | M16 |
+| Repair guide | 5 calm steps with words to say | M16 |
 
 - The old question seed (`scripts/questionSeedCatalog.mjs`, about 40 questions) was a starting point for daily questions. **The old app's games and game questions are not used at all** (D-G01): game content starts from `content/games/`.
 - Claude Code writes the English and German text. German follows the style guide in `08-i18n.md` (du, warm, natural, not word for word).

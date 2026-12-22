@@ -1,0 +1,176 @@
+deck: repair-kit
+type: grow_together
+premium: true
+sort: 2
+flow: standard
+art: deck-repair-kit
+stage: []
+en: { title: "Repair Kit", description: "How each of you argues, pauses and makes up, plus a shared pause word" }
+de: { title: "Versöhnungs-Kit", description: "Wie ihr streitet, pausiert und euch versöhnt, dazu ein gemeinsames Pausenwort" }
+prompts:
+  - key: rk_repair_real
+    kind: rank
+    depth: 2
+    area: conflict_repair
+    tone: reflective
+    measure: preference
+    sensitivity: normal
+    options:
+      - { key: sorry, en: "A clear sorry", de: "Eine klare Entschuldigung" }
+      - { key: why, en: "Understanding why it hurt", de: "Verstehen, warum es wehtat" }
+      - { key: change, en: "Changing something", de: "Etwas ändern" }
+      - { key: affection, en: "Affection afterwards", de: "Zärtlichkeit danach" }
+      - { key: laugh, en: "Laughing about it later", de: "Später darüber lachen" }
+    en:
+      self: "What makes a repair feel real to you?"
+    de:
+      self: "Wann fühlt sich eine Versöhnung für dich echt an?"
+  - key: rk_pause_word
+    kind: text
+    depth: 2
+    area: conflict_repair
+    tone: playful
+    measure: preference
+    sensitivity: normal
+    special: pause_word
+    en:
+      self: "Suggest our pause word: a silly word either of us can say to pause for 20 minutes."
+    de:
+      self: "Schlag unser Pausenwort vor: ein albernes Wort, mit dem jeder von uns 20 Minuten Pause einläuten kann."
+  - key: rk_calm_down
+    kind: choice
+    depth: 2
+    area: conflict_repair
+    tone: reflective
+    measure: preference
+    sensitivity: normal
+    options:
+      - { key: walk, en: "A walk", de: "Ein Spaziergang" }
+      - { key: music, en: "Music", de: "Musik" }
+      - { key: someone_else, en: "Talking to someone else", de: "Mit jemand anderem reden" }
+      - { key: quiet, en: "Quiet time alone", de: "Ruhige Zeit allein" }
+    en:
+      self: "What helps you calm down fastest?"
+    de:
+      self: "Was hilft dir am schnellsten, dich zu beruhigen?"
+  - key: rk_time_before
+    kind: choice
+    depth: 2
+    area: conflict_repair
+    tone: reflective
+    measure: preference
+    sensitivity: normal
+    options:
+      - { key: minutes, en: "A few minutes", de: "Ein paar Minuten" }
+      - { key: hour, en: "About an hour", de: "Etwa eine Stunde" }
+      - { key: night, en: "A night's sleep", de: "Eine Nacht Schlaf" }
+      - { key: depends, en: "It depends, I'll say", de: "Kommt drauf an, ich sag Bescheid" }
+    en:
+      self: "How long do you need before talking again?"
+    de:
+      self: "Wie viel Zeit brauchst du, bevor wir wieder reden?"
+  - key: rk_gentle_start
+    kind: text
+    depth: 2
+    area: communication
+    tone: reflective
+    measure: preference
+    sensitivity: normal
+    en:
+      self: "How would you like me to start a hard talk with you?"
+    de:
+      self: "Wie soll ich ein schwieriges Gespräch mit dir anfangen?"
+  - key: rk_after_makeup
+    kind: choice
+    depth: 2
+    area: affection
+    tone: warm
+    measure: preference
+    sensitivity: normal
+    options:
+      - { key: hug, en: "A long hug", de: "Eine lange Umarmung" }
+      - { key: normal, en: "Back to normal fast", de: "Schnell zurück zum Alltag" }
+      - { key: talk_again, en: "To talk it through once more", de: "Noch einmal darüber reden" }
+      - { key: nice_thing, en: "Something nice together", de: "Etwas Schönes zusammen" }
+    en:
+      self: "After we make up, what do you need?"
+    de:
+      self: "Was brauchst du, wenn wir uns versöhnt haben?"
+  - key: rk_too_upset
+    kind: text
+    depth: 3
+    area: conflict_repair
+    tone: reflective
+    measure: preference
+    sensitivity: normal
+    en:
+      self: "What's a sign that you're too upset to talk well? How can I notice it kindly?"
+    de:
+      self: "Woran merkt man, dass du zu aufgewühlt bist, um gut zu reden? Wie kann ich das liebevoll bemerken?"
+  - key: rk_okay_gesture
+    kind: text
+    depth: 2
+    area: affection
+    tone: warm
+    measure: preference
+    sensitivity: normal
+    en:
+      self: "What tiny gesture tells you “we're okay”?"
+    de:
+      self: "Welche kleine Geste sagt dir „Wir sind okay“?"
+  - key: rk_argue_style
+    kind: choice
+    depth: 2
+    area: conflict_repair
+    tone: reflective
+    measure: preference
+    sensitivity: normal
+    options:
+      - { key: louder, en: "Get louder", de: "Lauter zu werden" }
+      - { key: quieter, en: "Go quiet", de: "Still zu werden" }
+      - { key: explain, en: "Explain a lot", de: "Viel zu erklären" }
+      - { key: step_away, en: "Need to step away", de: "Raus zu müssen" }
+    en:
+      self: "In an argument, you tend to…"
+    de:
+      self: "In einem Streit neigst du dazu…"
+  - key: rk_apart_disagree
+    kind: text
+    depth: 2
+    area: distance
+    tone: reflective
+    measure: preference
+    sensitivity: normal
+    stage: [long_distance]
+    en:
+      self: "Over text or a call, what makes a disagreement harder, and what helps?"
+    de:
+      self: "Was macht einen Streit per Nachricht oder Telefon schwerer, und was hilft?"
+  - key: rk_learned_self
+    kind: text
+    depth: 3
+    area: conflict_repair
+    tone: reflective
+    measure: preference
+    sensitivity: normal
+    en:
+      self: "What's something you learned about yourself from one of our arguments?"
+    de:
+      self: "Was hast du durch einen unserer Streits über dich selbst gelernt?"
+  - key: rk_fair_promises
+    kind: rank
+    depth: 2
+    area: conflict_repair
+    tone: reflective
+    measure: preference
+    sensitivity: normal
+    options:
+      - { key: no_names, en: "No name-calling", de: "Keine Beschimpfungen" }
+      - { key: one_topic, en: "One topic at a time", de: "Ein Thema auf einmal" }
+      - { key: pause, en: "Pause when it's too much", de: "Pause, wenn es zu viel wird" }
+      - { key: not_by_text, en: "Big talks not by text", de: "Große Gespräche nicht per Nachricht" }
+      - { key: end_kind, en: "End with something kind", de: "Mit etwas Liebem enden" }
+    en:
+      self: "Promises that help us argue fairly:"
+    de:
+      self: "Versprechen, die uns fair streiten lassen:"

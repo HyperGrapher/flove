@@ -22,15 +22,16 @@ Status values: `not started`, `in progress`, `in review` (PR ready, waiting for 
 | M12 | Open When letters | ready for review | [#24](https://github.com/HyperGrapher/flove/pull/24) | Branch `m12-letters`. Letters backend (migrations 20261231110000 and 20261231110100), letters model, push and feed types, Room v9, the feature/letters module (list, Writer, letter view), the Us tile and the Test partner action. Decisions D-154 to D-170. Open question for Burak in the PR: D-157 (free limit). |
 | M13 | Shared calendar | not started | | |
 | M14 | Explore games | not started | | |
-| M15 | Explore extras | not started | | |
-| M16 | Settings and account | not started | | |
-| M17 | Widgets | not started | | |
-| M18 | Art and motion | not started | | |
-| M19 | Live location and places | not started | | |
-| M20 | Soundtrack (optional) | not started | | |
-| M21 | Hardening | not started | | |
-| M22 | Release preparation | not started | | |
-| M23 | Google Play Billing | not started | | |
+| M15 | Explore and games, part 2 | not started | | |
+| M16 | Explore extras | not started | | |
+| M17 | Settings and account | not started | | |
+| M18 | Widgets | not started | | |
+| M19 | Art and motion | not started | | |
+| M20 | Live location and places | not started | | |
+| M21 | Soundtrack (optional) | not started | | |
+| M22 | Hardening | not started | | |
+| M23 | Release preparation | not started | | |
+| M24 | Google Play Billing | not started | | |
 
 ## Notes per milestone
 
@@ -49,6 +50,7 @@ Status values: `not started`, `in progress`, `in review` (PR ready, waiting for 
 ## Planning (done)
 
 - 2026-12-16: design docs, 24 milestone plans, CI workflows, setup guide, prompts and art list written. Mockups in `docs/mockups/`. Decisions in `decisions.md`.
+- 2026-12-22: Explore and games re-planned (decisions D-G01 to D-G12): `docs/design/13-explore-games.md`, mockups in `docs/mockups/explore-games/`, M14 split into M14 and M15, the old M15 became M16 and later milestones moved up by one (Play Billing is M24), seed decks in `content/games/`, background image list in `art/README.md`.
 
 ### M02
 - Backend: `supabase/` project, 7 migrations (extensions, `private` helpers, identity + couple tables, couple day functions, `is_premium`, `feed_events`/`feed_reads` + `private.emit`, realtime), RLS on every table, pgTAP tests (RLS scan, identity, couple day incl. DST, premium + feed). Passes `supabase db reset`, `supabase test db`, `supabase db lint`.

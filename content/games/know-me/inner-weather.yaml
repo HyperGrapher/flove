@@ -1,0 +1,313 @@
+deck: inner-weather
+type: know_me
+premium: true
+sort: 2
+flow: standard
+art: deck-inner-weather
+stage: []
+en: { title: "Inner Weather", description: "Stress signs, recharging, and how you like support and good news" }
+de: { title: "Inneres Wetter", description: "Stresssignale, Energie tanken und wie du Unterstützung und gute Nachrichten magst" }
+prompts:
+  - key: iw_hard_day
+    kind: choice
+    depth: 2
+    area: support
+    area2: love_map
+    tone: warm
+    measure: preference
+    guess_safe: true
+    sensitivity: normal
+    options:
+      - { key: space, en: "Some space for a bit", de: "Kurz meine Ruhe" }
+      - { key: vent, en: "To vent, no advice", de: "Dampf ablassen, ohne Ratschläge" }
+      - { key: distraction, en: "A distraction", de: "Ablenkung" }
+      - { key: plan, en: "A plan to fix it", de: "Einen Plan, wie es besser wird" }
+    en:
+      self: "After a hard day, what do you want first?"
+      guess: "After a hard day, what does {partner} want first?"
+      hint: "What did I do last time that helped, or didn't?"
+    de:
+      self: "Was brauchst du nach einem harten Tag als Erstes?"
+      guess: "Was braucht {partner} nach einem harten Tag als Erstes?"
+      hint: "Was habe ich letztes Mal getan, das geholfen hat, oder eben nicht?"
+  - key: iw_good_news
+    kind: choice
+    depth: 2
+    area: support
+    tone: warm
+    measure: preference
+    guess_safe: true
+    sensitivity: normal
+    options:
+      - { key: loud, en: "Loud excitement", de: "Laute Begeisterung" }
+      - { key: questions, en: "Lots of questions", de: "Viele Fragen" }
+      - { key: celebrate, en: "Celebrating it later", de: "Später richtig feiern" }
+      - { key: hug, en: "A hug and a quiet “I knew it”", de: "Umarmung und ein leises „Wusste ich's“" }
+    en:
+      self: "When you share good news, which reaction feels best?"
+      guess: "When {partner} shares good news, which reaction feels best?"
+      hint: "Tell me about a time someone reacted to your news just right."
+    de:
+      self: "Wenn du gute Neuigkeiten erzählst, welche Reaktion tut am besten?"
+      guess: "Wenn {partner} gute Neuigkeiten erzählt, welche Reaktion tut am besten?"
+      hint: "Erzähl von einem Mal, als jemand genau richtig auf deine Neuigkeit reagiert hat."
+  - key: iw_need_break
+    kind: choice
+    depth: 2
+    area: love_map
+    area2: support
+    tone: warm
+    measure: perception
+    guess_safe: true
+    sensitivity: normal
+    options:
+      - { key: quiet, en: "Going quiet", de: "Still werden" }
+      - { key: short, en: "Getting a bit short", de: "Etwas kurz angebunden sein" }
+      - { key: scrolling, en: "Endless scrolling", de: "Endlos scrollen" }
+      - { key: tired, en: "Suddenly tired", de: "Plötzlich müde sein" }
+    en:
+      self: "Your first sign that you need a break?"
+      guess: "{partner}'s first sign of needing a break?"
+    de:
+      self: "Woran merkst du zuerst, dass du eine Pause brauchst?"
+      guess: "Woran merkt {partner} zuerst, dass eine Pause nötig ist?"
+  - key: iw_recharge
+    kind: choice
+    depth: 2
+    area: love_map
+    tone: warm
+    measure: preference
+    guess_safe: true
+    sensitivity: normal
+    options:
+      - { key: alone, en: "Time alone", de: "Zeit allein" }
+      - { key: friends, en: "Time with friends", de: "Zeit mit Freunden" }
+      - { key: outside, en: "Being outside", de: "Draußen sein" }
+      - { key: sleep, en: "A long sleep", de: "Lange schlafen" }
+    en:
+      self: "What recharges you fastest?"
+      guess: "What recharges {partner} fastest?"
+    de:
+      self: "Was lädt deine Akkus am schnellsten auf?"
+      guess: "Was lädt die Akkus von {partner} am schnellsten auf?"
+  - key: iw_disagreement
+    kind: choice
+    depth: 2
+    area: conflict_repair
+    tone: reflective
+    measure: preference
+    guess_safe: true
+    sensitivity: normal
+    options:
+      - { key: break, en: "A short break", de: "Eine kurze Pause" }
+      - { key: heard, en: "To be heard first", de: "Erst gehört werden" }
+      - { key: hug, en: "A hug before words", de: "Eine Umarmung vor den Worten" }
+      - { key: plan, en: "A clear plan", de: "Einen klaren Plan" }
+    en:
+      self: "In a disagreement, what do you need most?"
+      guess: "In a disagreement, what does {partner} need most?"
+    de:
+      self: "Was brauchst du bei einer Meinungsverschiedenheit am meisten?"
+      guess: "Was braucht {partner} bei einer Meinungsverschiedenheit am meisten?"
+  - key: iw_words_week
+    kind: choice
+    depth: 2
+    area: fondness
+    tone: warm
+    measure: preference
+    guess_safe: true
+    sensitivity: normal
+    options:
+      - { key: smart, en: "You're so smart", de: "Du bist so klug" }
+      - { key: good, en: "You're a good person", de: "Du bist ein guter Mensch" }
+      - { key: proud, en: "I'm proud of you", de: "Ich bin stolz auf dich" }
+      - { key: lucky, en: "I'm lucky to have you", de: "Ich habe Glück, dass es dich gibt" }
+    en:
+      self: "Which words from me would make your whole week?"
+      guess: "Which words from you would make {partner}'s whole week?"
+    de:
+      self: "Welche Worte von mir würden deine ganze Woche retten?"
+      guess: "Welche Worte von dir würden {partner} die ganze Woche retten?"
+  - key: iw_worried
+    kind: choice
+    depth: 2
+    area: love_map
+    area2: communication
+    tone: reflective
+    measure: preference
+    guess_safe: true
+    sensitivity: normal
+    options:
+      - { key: talk, en: "Talk it through", de: "Darüber reden" }
+      - { key: inside, en: "Keep it inside for a while", de: "Es erst mal mit sich ausmachen" }
+      - { key: busy, en: "Keep busy", de: "Sich beschäftigen" }
+      - { key: write, en: "Write it down", de: "Es aufschreiben" }
+    en:
+      self: "When you're worried, you usually…"
+      guess: "When {partner} is worried, {partner} usually wants to…"
+    de:
+      self: "Wenn du dir Sorgen machst, dann…"
+      guess: "Wenn {partner} sich Sorgen macht, dann…"
+  - key: iw_cheer_up
+    kind: choice
+    depth: 1
+    area: support
+    tone: warm
+    measure: preference
+    guess_safe: true
+    sensitivity: normal
+    options:
+      - { key: silly, en: "Something silly", de: "Mit etwas Albernem" }
+      - { key: food, en: "Good food", de: "Mit gutem Essen" }
+      - { key: walk, en: "A walk together", de: "Mit einem gemeinsamen Spaziergang" }
+      - { key: words, en: "Kind words", de: "Mit lieben Worten" }
+    en:
+      self: "Your favourite way to be cheered up?"
+      guess: "{partner}'s favourite way to be cheered up?"
+    de:
+      self: "Womit kann man dich am besten aufmuntern?"
+      guess: "Womit kann man {partner} am besten aufmuntern?"
+  - key: iw_busy_weeks
+    kind: scale
+    depth: 2
+    area: love_map
+    tone: reflective
+    measure: perception
+    guess_safe: true
+    sensitivity: normal
+    en:
+      self: "How much do busy weeks drain you?"
+      guess: "How much do busy weeks drain {partner}?"
+    de:
+      self: "Wie sehr zehren volle Wochen an dir?"
+      guess: "Wie sehr zehren volle Wochen an {partner}?"
+  - key: iw_alone_time
+    kind: scale
+    depth: 2
+    area: distance
+    area2: love_map
+    tone: reflective
+    measure: preference
+    guess_safe: true
+    sensitivity: normal
+    en:
+      self: "How much do you need time alone to feel like yourself?"
+      guess: "How much does {partner} need time alone to recharge?"
+    de:
+      self: "Wie sehr brauchst du Zeit für dich, um ganz du selbst zu sein?"
+      guess: "Wie sehr braucht {partner} Zeit allein, um ganz bei sich zu sein?"
+  - key: iw_low_day
+    kind: choice
+    depth: 2
+    area: support
+    tone: warm
+    measure: preference
+    guess_safe: true
+    sensitivity: normal
+    options:
+      - { key: company, en: "Company, even a quiet one", de: "Gesellschaft, auch ganz still" }
+      - { key: routine, en: "Sticking to my routine", de: "An meiner Routine festhalten" }
+      - { key: treat, en: "A small treat", de: "Eine kleine Belohnung" }
+      - { key: cry, en: "A good cry", de: "Mal richtig weinen" }
+    en:
+      self: "On a low day, what helps you most?"
+      guess: "On a low day, what helps {partner} most?"
+    de:
+      self: "Was hilft dir an einem schlechten Tag am meisten?"
+      guess: "Was hilft {partner} an einem schlechten Tag am meisten?"
+  - key: iw_proud_moment
+    kind: choice
+    depth: 2
+    area: love_map
+    area2: fondness
+    tone: warm
+    measure: preference
+    guess_safe: true
+    sensitivity: normal
+    options:
+      - { key: hard_thing, en: "Finishing something hard", de: "Etwas Schweres geschafft" }
+      - { key: helped, en: "Helping someone", de: "Jemandem geholfen" }
+      - { key: learned, en: "Learning something new", de: "Etwas Neues gelernt" }
+      - { key: brave, en: "Doing something scary", de: "Mich etwas getraut" }
+    en:
+      self: "What kind of moment makes you proudest?"
+      guess: "What kind of moment makes {partner} proudest?"
+      hint: "When did you last feel that?"
+    de:
+      self: "Welche Art Moment macht dich am stolzesten?"
+      guess: "Welche Art Moment macht {partner} am stolzesten?"
+      hint: "Wann hast du das zuletzt gespürt?"
+  - key: iw_apology
+    kind: choice
+    depth: 2
+    area: conflict_repair
+    tone: reflective
+    measure: preference
+    guess_safe: true
+    sensitivity: normal
+    options:
+      - { key: words, en: "Clear words", de: "Bei klaren Worten" }
+      - { key: why, en: "Knowing why it hurt", de: "Wenn klar ist, warum es wehtat" }
+      - { key: change, en: "Seeing a change", de: "Wenn sich etwas ändert" }
+      - { key: hug, en: "A hug afterwards", de: "Mit einer Umarmung danach" }
+    en:
+      self: "What makes an apology land for you?"
+      guess: "What makes an apology land for {partner}?"
+    de:
+      self: "Wann kommt eine Entschuldigung bei dir wirklich an?"
+      guess: "Wann kommt eine Entschuldigung bei {partner} wirklich an?"
+  - key: iw_let_go
+    kind: scale
+    depth: 2
+    area: love_map
+    tone: reflective
+    measure: perception
+    guess_safe: true
+    sensitivity: normal
+    en:
+      self: "How easily do you let go of a stressful day?"
+      guess: "How easily does {partner} let go of a stressful day?"
+    de:
+      self: "Wie leicht lässt du einen stressigen Tag los?"
+      guess: "Wie leicht lässt {partner} einen stressigen Tag los?"
+  - key: iw_first_coffee
+    kind: choice
+    depth: 1
+    area: fun_play
+    area2: everyday_life
+    tone: playful
+    measure: perception
+    guess_safe: true
+    sensitivity: normal
+    options:
+      - { key: fine, en: "Totally fine", de: "Völlig in Ordnung" }
+      - { key: short, en: "Fine, if it's short", de: "Okay, wenn es kurz ist" }
+      - { key: brave, en: "A brave choice", de: "Eine mutige Entscheidung" }
+      - { key: avoid, en: "Best avoided", de: "Lieber nicht" }
+    en:
+      self: "Talking to you before your first coffee or tea is…"
+      guess: "Talking to {partner} before the first coffee or tea is…"
+    de:
+      self: "Vor deinem ersten Kaffee oder Tee mit dir zu reden ist…"
+      guess: "Vor dem ersten Kaffee oder Tee mit {partner} zu reden ist…"
+  - key: iw_goal_support
+    kind: choice
+    depth: 2
+    area: support
+    tone: warm
+    measure: preference
+    guess_safe: true
+    sensitivity: normal
+    options:
+      - { key: cheer, en: "Loud cheering", de: "Lautes Anfeuern" }
+      - { key: ask, en: "Asking how it's going", de: "Nachfragen, wie es läuft" }
+      - { key: focus, en: "Space to focus", de: "Raum zum Konzentrieren" }
+      - { key: practical, en: "Practical help", de: "Praktische Hilfe" }
+    en:
+      self: "When you're chasing a goal, what helps most from me?"
+      guess: "When {partner} chases a goal, what helps most from you?"
+      hint: "Which goal are you working on right now?"
+    de:
+      self: "Wenn du ein Ziel verfolgst, was hilft dir von mir am meisten?"
+      guess: "Wenn {partner} ein Ziel verfolgt, was hilft von dir am meisten?"
+      hint: "An welchem Ziel arbeitest du gerade?"

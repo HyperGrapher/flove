@@ -1,0 +1,346 @@
+deck: tiny-debates
+type: this_or_that
+premium: false
+sort: 1
+flow: standard
+art: deck-tiny-debates
+stage: []
+en: { title: "Tiny Debates", description: "Harmless preferences that make you laugh" }
+de: { title: "Kleine Debatten", description: "Harmlose Vorlieben, die euch zum Lachen bringen" }
+prompts:
+  - key: td_talk_sleep
+    kind: choice
+    depth: 1
+    area: conflict_repair
+    tone: playful
+    measure: preference
+    sensitivity: normal
+    options:
+      - { key: talk, en: "Talk it out now", de: "Sofort reden" }
+      - { key: sleep, en: "Sleep on it first", de: "Erst drüber schlafen" }
+    en:
+      self: "After a small argument:"
+    de:
+      self: "Nach einem kleinen Streit:"
+  - key: td_voice_text
+    kind: choice
+    depth: 1
+    area: communication
+    tone: playful
+    measure: preference
+    sensitivity: normal
+    options:
+      - { key: voice, en: "Voice notes", de: "Sprachnachrichten" }
+      - { key: text, en: "Texts", de: "Textnachrichten" }
+    en:
+      self: "Staying in touch:"
+    de:
+      self: "In Kontakt bleiben:"
+  - key: td_fort_burrito
+    kind: choice
+    depth: 1
+    area: fun_play
+    tone: playful
+    measure: preference
+    sensitivity: normal
+    options:
+      - { key: fort, en: "A pillow fort", de: "Eine Kissenburg" }
+      - { key: burrito, en: "A blanket burrito", de: "Ein Decken-Burrito" }
+    en:
+      self: "Cosy mode:"
+    de:
+      self: "Kuschelmodus:"
+  - key: td_plan_go
+    kind: choice
+    depth: 1
+    area: novelty
+    tone: playful
+    measure: preference
+    sensitivity: normal
+    options:
+      - { key: planned, en: "Planned to the hour", de: "Auf die Stunde geplant" }
+      - { key: just_go, en: "Book a flight and see", de: "Flug buchen und schauen" }
+    en:
+      self: "Holidays:"
+    de:
+      self: "Urlaub:"
+  - key: td_sunrise_sunset
+    kind: choice
+    depth: 1
+    area: fun_play
+    tone: playful
+    measure: preference
+    sensitivity: normal
+    options:
+      - { key: sunrise, en: "Sunrise", de: "Sonnenaufgang" }
+      - { key: sunset, en: "Sunset", de: "Sonnenuntergang" }
+    en:
+      self: "Best light of the day:"
+    de:
+      self: "Das schönste Licht des Tages:"
+  - key: td_cook_order
+    kind: choice
+    depth: 1
+    area: everyday_life
+    tone: playful
+    measure: preference
+    sensitivity: normal
+    options:
+      - { key: cook, en: "Cook together", de: "Zusammen kochen" }
+      - { key: order, en: "Order in", de: "Bestellen" }
+    en:
+      self: "Friday dinner:"
+    de:
+      self: "Abendessen am Freitag:"
+  - key: td_mountains_sea
+    kind: choice
+    depth: 1
+    area: novelty
+    tone: playful
+    measure: preference
+    sensitivity: normal
+    options:
+      - { key: mountains, en: "Mountains", de: "Berge" }
+      - { key: sea, en: "Sea", de: "Meer" }
+    en:
+      self: "Getaway:"
+    de:
+      self: "Auszeit:"
+  - key: td_bird_owl
+    kind: choice
+    depth: 1
+    area: love_map
+    tone: playful
+    measure: preference
+    sensitivity: normal
+    options:
+      - { key: early, en: "An early bird", de: "Frühaufsteher" }
+      - { key: night, en: "A night owl", de: "Nachteule" }
+    en:
+      self: "You are:"
+    de:
+      self: "Du bist:"
+  - key: td_board_video
+    kind: choice
+    depth: 1
+    area: fun_play
+    tone: playful
+    measure: preference
+    sensitivity: normal
+    options:
+      - { key: board, en: "Board games", de: "Brettspiele" }
+      - { key: video, en: "Video games", de: "Videospiele" }
+    en:
+      self: "Game night:"
+    de:
+      self: "Spieleabend:"
+  - key: td_party_dinner
+    kind: choice
+    depth: 1
+    area: love_map
+    tone: playful
+    measure: preference
+    sensitivity: normal
+    options:
+      - { key: party, en: "Surprise party", de: "Überraschungsparty" }
+      - { key: dinner, en: "Quiet dinner", de: "Ruhiges Abendessen" }
+    en:
+      self: "Your birthday:"
+    de:
+      self: "Dein Geburtstag:"
+  - key: td_cat_dog
+    kind: choice
+    depth: 1
+    area: fun_play
+    tone: playful
+    measure: preference
+    sensitivity: normal
+    options:
+      - { key: cat, en: "A cat", de: "Eine Katze" }
+      - { key: dog, en: "A dog", de: "Ein Hund" }
+    en:
+      self: "Pet:"
+    de:
+      self: "Haustier:"
+  - key: td_book_film
+    kind: choice
+    depth: 1
+    area: fun_play
+    tone: playful
+    measure: preference
+    sensitivity: normal
+    options:
+      - { key: book, en: "Read the book", de: "Das Buch lesen" }
+      - { key: film, en: "Watch the film", de: "Den Film schauen" }
+    en:
+      self: "A good story:"
+    de:
+      self: "Eine gute Geschichte:"
+  - key: td_rain_snow
+    kind: choice
+    depth: 1
+    area: fun_play
+    tone: playful
+    measure: preference
+    sensitivity: normal
+    options:
+      - { key: rain, en: "Rain on the window", de: "Regen am Fenster" }
+      - { key: snow, en: "Snow outside", de: "Schnee draußen" }
+    en:
+      self: "Weather for a lazy day:"
+    de:
+      self: "Wetter für einen faulen Tag:"
+  - key: td_sweet_salty
+    kind: choice
+    depth: 1
+    area: everyday_life
+    tone: playful
+    measure: preference
+    sensitivity: normal
+    options:
+      - { key: sweet, en: "Sweet", de: "Süß" }
+      - { key: salty, en: "Salty", de: "Salzig" }
+    en:
+      self: "Snack:"
+    de:
+      self: "Snack:"
+  - key: td_morning_call
+    kind: choice
+    depth: 1
+    area: communication
+    tone: playful
+    measure: preference
+    sensitivity: normal
+    options:
+      - { key: call, en: "A quick call", de: "Ein kurzer Anruf" }
+      - { key: message, en: "A message", de: "Eine Nachricht" }
+    en:
+      self: "Good morning:"
+    de:
+      self: "Guten Morgen:"
+  - key: td_city_village
+    kind: choice
+    depth: 1
+    area: shared_dreams
+    tone: playful
+    measure: preference
+    sensitivity: normal
+    options:
+      - { key: city, en: "A big city", de: "Einer großen Stadt" }
+      - { key: village, en: "A small village", de: "Einem kleinen Dorf" }
+    en:
+      self: "Living in:"
+    de:
+      self: "Wohnen in:"
+  - key: td_date_surprise
+    kind: choice
+    depth: 1
+    area: novelty
+    tone: playful
+    measure: preference
+    sensitivity: normal
+    options:
+      - { key: surprise, en: "A surprise", de: "Eine Überraschung" }
+      - { key: planned, en: "Planned together", de: "Zusammen geplant" }
+    en:
+      self: "Date night:"
+    de:
+      self: "Date-Abend:"
+  - key: td_beach_museum
+    kind: choice
+    depth: 1
+    area: novelty
+    tone: playful
+    measure: preference
+    sensitivity: normal
+    options:
+      - { key: beach, en: "A beach day", de: "Ein Strandtag" }
+      - { key: museum, en: "A museum day", de: "Ein Museumstag" }
+    en:
+      self: "Day off:"
+    de:
+      self: "Freier Tag:"
+  - key: td_photos_moment
+    kind: choice
+    depth: 1
+    area: fun_play
+    tone: playful
+    measure: preference
+    sensitivity: normal
+    options:
+      - { key: photos, en: "Lots of photos", de: "Viele Fotos" }
+      - { key: moment, en: "Just the moment", de: "Nur der Moment" }
+    en:
+      self: "On a trip:"
+    de:
+      self: "Auf Reisen:"
+  - key: td_shower
+    kind: choice
+    depth: 1
+    area: everyday_life
+    tone: playful
+    measure: preference
+    sensitivity: normal
+    options:
+      - { key: hot, en: "Very hot", de: "Sehr heiß" }
+      - { key: warm, en: "Just warm", de: "Nur warm" }
+    en:
+      self: "Shower:"
+    de:
+      self: "Dusche:"
+  - key: td_long_drive
+    kind: choice
+    depth: 1
+    area: communication
+    tone: playful
+    measure: preference
+    sensitivity: normal
+    options:
+      - { key: music, en: "Music, loud", de: "Musik, laut" }
+      - { key: talk, en: "Talking all the way", de: "Die ganze Zeit reden" }
+    en:
+      self: "On a long drive:"
+    de:
+      self: "Auf einer langen Fahrt:"
+  - key: td_window_night
+    kind: choice
+    depth: 1
+    area: everyday_life
+    tone: playful
+    measure: preference
+    sensitivity: normal
+    options:
+      - { key: open, en: "Window open", de: "Fenster auf" }
+      - { key: closed, en: "Window closed", de: "Fenster zu" }
+    en:
+      self: "At night:"
+    de:
+      self: "Nachts:"
+  - key: td_breakfast
+    kind: choice
+    depth: 1
+    area: everyday_life
+    tone: playful
+    measure: preference
+    sensitivity: normal
+    options:
+      - { key: pancakes, en: "Pancakes", de: "Pfannkuchen" }
+      - { key: savoury, en: "Eggs and toast", de: "Eier und Toast" }
+    en:
+      self: "Weekend breakfast:"
+    de:
+      self: "Frühstück am Wochenende:"
+  - key: td_old_new_place
+    kind: choice
+    depth: 1
+    area: novelty
+    tone: playful
+    measure: preference
+    sensitivity: normal
+    options:
+      - { key: favourite, en: "A place we love", de: "Ein Ort, den wir lieben" }
+      - { key: new, en: "Somewhere new", de: "Irgendwo Neues" }
+    en:
+      self: "Holiday spot:"
+    de:
+      self: "Urlaubsort:"

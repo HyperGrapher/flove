@@ -47,6 +47,70 @@ Decision: chronological feed of everything the partner did, filters (Needs you, 
 ### D-10: Minimum Android 8.0
 Decision: minSdk 26 so Burak's Galaxy S7 Edge works; design for modern phones (≈411 × 891 dp) and adapt to 360 × 640 dp.
 
+## Planning update: Explore and games (2026-12-22, agreed with Burak)
+
+These use the prefix `D-G` so they can't collide with the numbers milestone PRs add at the bottom. Background: the games research report and the mockups in `docs/mockups/explore-games/` (Dec 22, 2026). Burak accepted the recommended option of all seven open decisions (G01 to G07 below record them with his extra requirements).
+
+### D-G01: The old Expo app's games are not used
+Decision: Explore and its games start from `docs/design/13-explore-games.md` and `content/games/`. Nothing from the old app's games, game questions or results code is read or reused.
+Why: Burak: the old app was never finished or planned correctly. Its games had 3 prompts each, copied option lists, sexual items in a deck and a consent results leak.
+Instead of: porting the 14 old games (old M14 plan).
+
+### D-G02: Replayable decks with no prompt cap, answers point to revisions
+Decision: each game type has decks of prompts; a round draws 6 to 12 the couple hasn't seen. Decks have no prompt limit: Burak and his girlfriend add prompts every week (an admin panel comes later). Every edit creates a new prompt revision; a round stores the revision it showed, so answered prompts stay exactly as asked. Deck cards show "seen of total".
+Why: fixed games repeat on replay; editable content must never change old rounds.
+Instead of: 14 fixed games of 8 to 12 prompts; texts copied into answers.
+
+### D-G03: Seven reshaped game types
+Decision: Know Me, This or That, Who's More Likely, Deep Talk Ladder, Same Page, Wish List (non-sexual), Grow Together. Team results only, never a winner.
+Why: each has a clear job backed by the research (love maps, laughter, reciprocal disclosure, shared meaning, wishes, strengths first).
+Instead of: Know me, Open up, Future us, Quick sparks, Repair, Values, Closer.
+
+### D-G04: Every type free with one deck; premium adds decks and depth
+Decision: free couples play all seven types with each type's starter deck, see every result, reactions and threads, the last 10 rounds in history, the love map and counts on What we've learned, and one Grow Together check-up per calendar month. Premium adds every other deck (now and later), Grow Together any time, the full history and timeline, and everything on What we've learned. Rounds finished while premium stay readable after premium ends.
+Why: paywalls on the core loop are the top complaint in similar apps; a free couple should feel the whole system.
+Instead of: 5 free and 9 premium games. (The history limit of 10 rounds is our choice; Burak can change it.)
+
+### D-G05: "What fills your cup" replaces the love languages quiz (M16)
+Decision: rate seven ways of feeling loved (0 to 5), show each partner's current top 3 as a changing snapshot, retake any time. `profiles.love_language` stays unused.
+Why: the evidence doesn't support one primary love language or matching types.
+Instead of: 30 paired statements and one love language on profiles.
+
+### D-G06: No 18+ deck in M14 to M16
+Decision: no sexual content in any deck now. An opt-in 18+ deck (only when both turn it on, mutual-only reveal) may come later as its own decision, because it changes the Play Store content rating.
+Why: Flove's content rules, and the rating.
+Instead of: building it now, or ruling it out forever.
+
+### D-G07: Grow Together ratings stay private
+Decision: the four-step area ratings are never shown to the partner. Results show shared strengths (areas both rated well) and the wish each person wrote knowing it will be seen.
+Why: weak spots should arrive as wishes, not as a partner's low score.
+Instead of: both ratings side by side.
+
+### D-G08: Explore and games split into M14 and M15; later milestones move up by one
+Decision: M14 = engine, Explore, Know Me, This or That, Who's More Likely, Deep Talk Ladder, history. M15 = Same Page, Wish List, Grow Together, What we've learned, history timeline. The old M15 (Explore extras) is now M16, and every later milestone moved up by one: Settings M17, Widgets M18, Art and motion M19, Location M20, Soundtrack M21, Hardening M22, Release prep M23, Play Billing M24 (still last). Reviews, fix prompts, decisions and code comments written before 2026-12-22 keep the old numbers.
+Why: the three sensitive game types get their own review; Burak asked for M15 and M16 docs to match.
+Instead of: one large M14, or an "M14b".
+
+### D-G09: Explore uses background images with text on top
+Decision: game type cards, the type page and intro headers, deck cards and the Explore cards use background images that text overlaps (`art/README.md` → "Explore and games backgrounds", 28 images Burak generates when he likes). Until a file exists, a code-made placeholder of the same size is drawn (type colour gradients plus the animated type mark); the old card assets may decorate three deck cards. The mechanic icon set and check-in bubbles in the art list are dropped.
+Why: Burak's request; placeholders keep development unblocked.
+Instead of: small transparent mechanic icons, generated only in the art milestone.
+
+### D-G10: Seed prompts reach the database through the content pipeline
+Decision: `content/games/<type>/<deck>.yaml` is compiled by `build_content.py` into a forward-only content migration that CI applies (and deploys to `flove-dev`). The seed inserts new prompts and revises changed seed prompts, but never touches a prompt edited in the admin panel (`admin_edited_at`). 248 seed prompts in 14 decks, EN and DE, for Burak to fine-tune.
+Why: one reviewable source, no manual database steps, and admin edits always win.
+Instead of: seeding by hand or overwriting on every deploy.
+
+### D-G11: The comfort level of the partner is never shown
+Decision: Explore and intros show only the shared level ("Together this round goes up to Personal"), never which level the partner picked.
+Why: the principles say neither sees the other's choice; two mockup texts said "Deniz chose Deep" and were corrected.
+Instead of: showing the partner's pick.
+
+### D-G12: Small differences from the mockups
+Decision: the free Who's More Likely deck is called "Sweet and Silly" (not the type's name); the repair guide has the mockup's five steps (not 12 cards); the Grow Together check-up has 12 area items (an item can be limited to long-distance couples); "20 new ideas next week" and "make the experiment a ritual in Tonight" are left out.
+Why: clearer names and less scope; nothing Burak sees changes otherwise.
+Instead of: the mockup texts as drawn.
+
 ## M00 decisions (2026-12-16)
 
 ### D-11: Versions chosen for M00 (M00, 2026-12-16)
