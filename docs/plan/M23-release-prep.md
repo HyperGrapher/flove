@@ -1,8 +1,8 @@
-# M22: Release preparation
+# M23: Release preparation
 
 **Goal:** everything Google Play needs, a production backend, and the app on the Play **internal testing** track for Burak and his girlfriend, while GitHub dev APKs keep working.
 
-**Depends on:** M21. **Branch:** `m22-release-prep`.
+**Depends on:** M22. **Branch:** `m23-release-prep`.
 
 ## Scope
 
@@ -16,7 +16,7 @@
 7. **https invite links:** `https://<pages-domain>/invite/{code}` redirect page that opens `flove://invite/{code}` or the Play listing; App Links verification is optional (requires `assetlinks.json` on the domain).
 8. **Remote config:** `app_config` keys `min_version_code` (force update screen), `places_enabled`.
 
-**Out:** billing (M23), public production release (Burak decides after M23).
+**Out:** billing (M24), public production release (Burak decides after M24).
 
 ## Phone test script
 

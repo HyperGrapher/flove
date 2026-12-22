@@ -1,0 +1,151 @@
+deck: repair-kit
+type: grow_together
+premium: true
+sort: 2
+flow: standard
+art: deck-repair-kit
+stage: []
+en: { title: "Repair Kit", description: "How each of you argues, pauses and makes up, plus a shared pause word" }
+prompts:
+  - key: rk_repair_real
+    kind: rank
+    depth: 2
+    area: conflict_repair
+    tone: reflective
+    measure: preference
+    sensitivity: normal
+    options:
+      - { key: sorry, en: "A clear sorry" }
+      - { key: why, en: "Understanding why it hurt" }
+      - { key: change, en: "Changing something" }
+      - { key: affection, en: "Affection afterwards" }
+      - { key: laugh, en: "Laughing about it later" }
+    en:
+      self: "What makes a repair feel real to you?"
+  - key: rk_pause_word
+    kind: text
+    depth: 2
+    area: conflict_repair
+    tone: playful
+    measure: preference
+    sensitivity: normal
+    special: pause_word
+    en:
+      self: "Suggest our pause word: a silly word either of us can say to pause for 20 minutes."
+  - key: rk_calm_down
+    kind: choice
+    depth: 2
+    area: conflict_repair
+    tone: reflective
+    measure: preference
+    sensitivity: normal
+    options:
+      - { key: walk, en: "A walk" }
+      - { key: music, en: "Music" }
+      - { key: someone_else, en: "Talking to someone else" }
+      - { key: quiet, en: "Quiet time alone" }
+    en:
+      self: "What helps you calm down fastest?"
+  - key: rk_time_before
+    kind: choice
+    depth: 2
+    area: conflict_repair
+    tone: reflective
+    measure: preference
+    sensitivity: normal
+    options:
+      - { key: minutes, en: "A few minutes" }
+      - { key: hour, en: "About an hour" }
+      - { key: night, en: "A night's sleep" }
+      - { key: depends, en: "It depends, I'll say" }
+    en:
+      self: "How long do you need before talking again?"
+  - key: rk_gentle_start
+    kind: text
+    depth: 2
+    area: communication
+    tone: reflective
+    measure: preference
+    sensitivity: normal
+    en:
+      self: "How would you like me to start a hard talk with you?"
+  - key: rk_after_makeup
+    kind: choice
+    depth: 2
+    area: affection
+    tone: warm
+    measure: preference
+    sensitivity: normal
+    options:
+      - { key: hug, en: "A long hug" }
+      - { key: normal, en: "Back to normal fast" }
+      - { key: talk_again, en: "To talk it through once more" }
+      - { key: nice_thing, en: "Something nice together" }
+    en:
+      self: "After we make up, what do you need?"
+  - key: rk_too_upset
+    kind: text
+    depth: 3
+    area: conflict_repair
+    tone: reflective
+    measure: preference
+    sensitivity: normal
+    en:
+      self: "What's a sign that you're too upset to talk well? How can I notice it kindly?"
+  - key: rk_okay_gesture
+    kind: text
+    depth: 2
+    area: affection
+    tone: warm
+    measure: preference
+    sensitivity: normal
+    en:
+      self: "What tiny gesture tells you “we're okay”?"
+  - key: rk_argue_style
+    kind: choice
+    depth: 2
+    area: conflict_repair
+    tone: reflective
+    measure: preference
+    sensitivity: normal
+    options:
+      - { key: louder, en: "Get louder" }
+      - { key: quieter, en: "Go quiet" }
+      - { key: explain, en: "Explain a lot" }
+      - { key: step_away, en: "Need to step away" }
+    en:
+      self: "In an argument, you tend to…"
+  - key: rk_apart_disagree
+    kind: text
+    depth: 2
+    area: distance
+    tone: reflective
+    measure: preference
+    sensitivity: normal
+    stage: [long_distance]
+    en:
+      self: "Over text or a call, what makes a disagreement harder, and what helps?"
+  - key: rk_learned_self
+    kind: text
+    depth: 3
+    area: conflict_repair
+    tone: reflective
+    measure: preference
+    sensitivity: normal
+    en:
+      self: "What's something you learned about yourself from one of our arguments?"
+  - key: rk_fair_promises
+    kind: rank
+    depth: 2
+    area: conflict_repair
+    tone: reflective
+    measure: preference
+    sensitivity: normal
+    options:
+      - { key: no_names, en: "No name-calling" }
+      - { key: one_topic, en: "One topic at a time" }
+      - { key: pause, en: "Pause when it's too much" }
+      - { key: not_by_text, en: "Big talks not by text" }
+      - { key: end_kind, en: "End with something kind" }
+    en:
+      self: "Promises that help us argue fairly:"

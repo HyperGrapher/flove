@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Design principles · Flove Explore and games</title>
+<link rel="stylesheet" href="../assets/css/flove.css"><link rel="stylesheet" href="assets/css/m14.css">
+<style>
+  .secnav{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:14px 0 4px;position:sticky;top:57px;z-index:20;background:linear-gradient(#060509 80%,rgba(6,5,9,0))}
+  .secnav a{flex:none;height:34px;padding:0 14px;border-radius:999px;border:1px solid var(--line-2);display:inline-flex;align-items:center;font-size:13px;font-weight:700;color:var(--text-2)}
+  .secnav a:hover{color:var(--text);border-color:var(--violet-line)}
+  .embl{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  .embl div{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 6px;border-radius:20px;background:var(--card);border:1px solid var(--line);font-size:12px;font-weight:700;color:var(--text-2);text-align:center}
+  .embl div:nth-child(7){grid-column:span 2}
+  section{scroll-margin-top:110px}
+  .demo-flip{width:70px;height:92px;border-radius:14px;background:var(--grad-love);animation:dflip 3s var(--ease) infinite;display:grid;place-items:center;font-weight:800}
+  @keyframes dflip{0%,30%{transform:rotateY(0)}50%,80%{transform:rotateY(180deg)}100%{transform:rotateY(360deg)}}
+  .demo-dots{position:relative;width:180px;height:30px}
+  .demo-dots::before{content:"";position:absolute;left:0;right:0;top:13px;height:4px;border-radius:2px;background:rgba(34,211,238,.4)}
+  .demo-dots i{position:absolute;top:5px;width:20px;height:20px;border-radius:50%;border:3px solid var(--bg-2)}
+  .demo-dots i:first-child{background:#8B5CF6;animation:dd1 3s var(--ease) infinite}
+  .demo-dots i:last-child{background:#E8457A;animation:dd2 3s var(--ease) infinite}
+  @keyframes dd1{0%,15%{left:80px}50%,90%{left:30px}100%{left:80px}}
+  @keyframes dd2{0%,15%{left:80px}50%,90%{left:120px}100%{left:80px}}
+  .spec{font-size:12.5px;color:var(--text-3);margin-top:8px;line-height:1.5}
+  .spec b{color:var(--text-2)}
+  .comp{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin-top:18px}
+  .comp div{padding:12px 14px;border-radius:16px;background:var(--card);border:1px solid var(--line);font-size:13px;color:var(--text-2);line-height:1.45}
+  .comp code{display:block;font-size:13px;color:#FFB3CC;font-weight:700;margin-bottom:4px;font-family:ui-monospace,Menlo,monospace}
+  .tree{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:20px}
+  .tree .lv{position:relative;padding:16px;border-radius:20px;background:var(--card);border:1px solid var(--line-2)}
+  .tree .lv:not(:last-child)::after{content:"";position:absolute;right:-9px;top:50%;width:8px;height:8px;border-top:2px solid var(--text-3);border-right:2px solid var(--text-3);transform:translateY(-50%) rotate(45deg);z-index:2}
+  .tree .lv .k{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+  .tree .lv b{display:block;font-size:18px;margin-top:6px}
+  .tree .lv p{font-size:13px;color:var(--text-2);line-height:1.5;margin-top:6px}
+  .tree .lv .ex{font-size:12px;color:var(--text-3);margin-top:8px}
+  .gl{width:100%;border-collapse:collapse;margin-top:18px;font-size:14px}
+  .gl td{padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.5}
+  .gl td:first-child{font-weight:800;white-space:nowrap;color:var(--text);width:170px}
+  .gl td:last-child{color:var(--text-2)}
+  @media (max-width:760px){.tree{grid-template-columns:1fr 1fr}.tree .lv::after{display:none}.gl td:first-child{white-space:normal;width:auto}}
+</style>
+</head>
+<body>
+<div class="doc">
+  <div class="lead">
+    <div>
+      <div class="t-eyebrow" style="color:var(--violet-2)">Flove · M14, M15, M16 · Design principles</div>
+      <h1 class="mt3">Play to know each other, <span class="grad-text">never to be scored</span></h1>
+      <p>Explore and its games turn the research into one system: seven game types on one shared shell, decks of fresh prompts, answers revealed together, and results that celebrate what two people share. This page is the reference for building them in Compose.</p>
+      <div class="row gap2 mt5 wrap"><a class="btn btn-primary" href="explore.html"><i data-lucide="smartphone"></i>Open the Explore mockup</a><a class="btn btn-tonal" href="decisions.html"><i data-lucide="list-checks"></i>7 decisions</a><a class="btn btn-tonal" href="index.html"><i data-lucide="layout-grid"></i>All screens</a></div>
+    </div>
+    <div class="embl" id="embl"></div>
+  </div>
+
+  <nav class="secnav"><a href="#glossary">Glossary</a><a href="#rules">12 rules</a><a href="#types">Game types</a><a href="#round">A round</a><a href="#motion">Motion</a><a href="#words">Words</a><a href="#distance">Distance and async</a><a href="#components">Components</a><a href="#data">Data</a><a href="#a11y">Accessibility</a></nav>
+
+  <section id="glossary"><h2>Glossary</h2><p class="sub">From biggest to smallest: a game type holds decks, a round draws prompts from one deck. The other terms used across the mockups follow.</p><div class="tree"><div class="lv"><div class="k" style="color:var(--violet-2)">1 · Game type</div><b>7 of them</b><p>The way a game plays: its mechanic, colour, animated mark and moods.</p><div class="ex">e.g. Know Me, This or That</div></div><div class="lv"><div class="k" style="color:var(--rose)">2 · Deck</div><b>No cap on prompts</b><p>A themed set of prompts inside one type. Two per type at launch, one free and one premium. New prompts arrive every week. Covers a depth range.</p><div class="ex">e.g. Little Things, Inner Weather</div></div><div class="lv"><div class="k" style="color:var(--amber)">3 · Round</div><b>8 to 12 prompts</b><p>One play session. Draws prompts from one deck that you haven’t seen yet. Async or live, saved when both finish.</p><div class="ex">e.g. Little Things, Dec 18</div></div><div class="lv"><div class="k" style="color:var(--mint)">4 · Prompt</div><b>One question</b><p>Has a kind, a depth, one relationship area, and a tone.</p><div class="ex">e.g. “After a hard day, what do you want first?”</div></div></div><table class="gl"><tbody><tr><td>Depth</td><td>Light, personal or deep (1 to 3). Set on each prompt, not on the deck.</td></tr><tr><td>Comfort level</td><td>Each partner’s chosen maximum depth. A round never goes deeper than the lower of the two, and neither sees the other’s choice.</td></tr><tr><td>Relationship area</td><td>One of 13 areas tagged on every prompt (love map, fondness, support, communication, conflict and repair, fun and play, novelty, affection, trust, shared dreams, everyday life, family and friends, distance). Powers “in sync by area” and later insights.</td></tr><tr><td>Mood</td><td>A filter on Explore (Laugh, Learn about each other, Talk deep, Dream and plan, Feel closer). Attached to game types; a type can have several. Added in the mockups, not in the report.</td></tr><tr><td>Prompt kind</td><td>The answer input: choice, scale, who, text, rank, consent or area rating.</td></tr><tr><td>Role</td><td>In Know Me, whether an answer is about yourself (self) or a guess about your partner (guess).</td></tr><tr><td>Reveal</td><td>Showing both answers once both have answered. Per round in most types, per prompt in Deep Talk.</td></tr><tr><td>In sync</td><td>A guess that matches, or lands one step away on a scale. Counted per guess, so 8 Know Me prompts give 16 guesses.</td></tr><tr><td>Now you know</td><td>How a miss is shown: something new learned, never “wrong”.</td></tr><tr><td>Tiny debate</td><td>Different picks in This or That.</td></tr><tr><td>Shared yes</td><td>A Wish List or date idea you both said yes to. The only answers of that kind that are ever shown.</td></tr><tr><td>Pass</td><td>Skipping a prompt. The partner sees “passed” on that card only, and it never counts against sync.</td></tr><tr><td>Async and live</td><td>Async: each plays in their own time. Live: both are in the app and cards flip as you both answer.</td></tr><tr><td>Seen</td><td>Prompts a couple has already had. They don’t come back until the deck is used up.</td></tr><tr><td>Results snapshot</td><td>The results stored when both finish, so editing a prompt later never changes an old round.</td></tr><tr><td>Experiment</td><td>The one-week thing to try that comes out of Grow Together. Sunday’s check-in asks if you tried it.</td></tr></tbody></table></section>
+
+  <section id="rules"><h2>Twelve rules every game follows</h2><p class="sub">From the research report. If a screen breaks one of these, the screen changes, not the rule.</p><div class="grid" id="rulesg"></div></section>
+
+  <section id="types"><h2>Seven game types, one shell</h2><p class="sub">Each type has a colour, an animated mark and a job. All share the same intro, play shell, waiting state, reveal and results pattern. Depth bars show the range a type can reach when both of you choose Deep.</p><div class="grid" id="typesg" style="grid-template-columns:repeat(auto-fill,minmax(330px,1fr))"></div></section>
+
+  <section id="round"><h2>The life of a round</h2><p class="sub">Async by default, because you often play hours apart. It feels live when you're both in the app.</p><div class="flow" id="flow"></div></section>
+
+  <section id="motion"><h2>Motion language</h2><p class="sub">Motion marks the moments that matter: the reveal, a match, something new. Everything else stays still. All of it turns off with the system's reduce-motion setting, and nothing depends on motion to be understood.</p>
+    <div class="motion">
+      <div class="card"><div class="stagebox"><div class="demo-flip">?</div></div><h3>Flip reveal</h3><p>Both answers turn over together. Tap starts it; when both are online it starts for both at once.</p><div class="spec"><b>850 ms</b>, cubic-bezier(.2,.8,.2,1), rotateY 180°. Compose: graphicsLayer rotationY + cameraDistance.</div></div>
+      <div class="card"><div class="stagebox" id="bh"><button class="btn btn-soft" data-burst="hearts"><i data-lucide="heart"></i>Tap me</button></div><h3>Heart burst</h3><p>Only for a match or a shared yes. 20 to 30 hearts, rose to violet.</p><div class="spec"><b>1.3 s</b>, ease-out, random spread, fade at 70%. Compose: Canvas particles.</div></div>
+      <div class="card"><div class="stagebox"><button class="btn btn-violet" data-burst="stars"><i data-lucide="sparkles"></i>Tap me</button></div><h3>Discovery sparkle</h3><p>For a miss. Smaller and violet, so learning something new still feels like a gift.</p><div class="spec"><b>1.1 s</b>, 12 to 14 stars.</div></div>
+      <div class="card"><div class="stagebox" id="rd"></div><h3>Count-up and ring</h3><p>Results count up while the shared ring fills. One ring, two avatars at its foot.</p><div class="spec"><b>1.2 s</b> count, <b>1.6 s</b> ring, ease-out cubic.</div></div>
+      <div class="card"><div class="stagebox"><div class="demo-dots"><i></i><i></i></div></div><h3>Dots land</h3><p>Same Page: both dots start in the middle and slide to each answer. The gap fills amber.</p><div class="spec"><b>900 ms</b>, Deniz's dot 300 ms after yours.</div></div>
+      <div class="card"><div class="stagebox" id="mk"></div><h3>Type marks</h3><p>Each game type's mark loops slowly on Explore and intros, and stops inside play.</p><div class="spec">2.4 to 3.2 s loops. Compose canvas or Lottie, 72 dp.</div></div>
+    </div>
+  </section>
+
+  <section id="words"><h2>Words that keep it kind</h2><p class="sub">Every string about results goes through this table.</p>
+    <table class="say"><thead><tr><th>Say this</th><th>Not this</th><th>Why</th></tr></thead><tbody id="wordsb"></tbody></table>
+  </section>
+
+  <section id="distance"><h2>Built for distance and different clocks</h2><p class="sub">Many couples, including the two of you, live apart. These rules come from that.</p><div class="grid" id="distg"></div></section>
+
+  <section id="components"><h2>Components to build</h2><p class="sub">Shared pieces in <code>core:designsystem</code> and <code>feature:games</code>. Names are suggestions.</p><div class="comp" id="compg"></div></section>
+
+  <section id="data"><h2>Data, ready for insights later</h2><p class="sub">Collected cleanly from the first round so a future analyzer can read it, with consent built in. Full schema is in the research report.</p><div class="grid" id="datag"></div></section>
+
+  <section id="a11y"><h2>Accessibility</h2><div class="grid" id="a11yg"></div></section>
+</div>
+<script src="../assets/js/lucide.min.js"></script>
+<script src="assets/js/m14.js"></script>
+<script>
+document.addEventListener('flove:build', function () {
+  const F = window.FLOVE, T = F.TYPES, ico = (n) => '<i data-lucide="' + n + '"></i>';
+  const card = (t, d, n) => '<div class="card"><h3>' + (n != null ? '<span class="n">' + n + '</span>' : '') + t + '</h3><p>' + d + '</p></div>';
+  document.getElementById('embl').innerHTML = F.ORDER.map((k) => '<div>' + F.emblem(k) + T[k].name + '</div>').join('');
+  const RULES = [['Answer privately, reveal together', 'Nothing of Deniz\u2019s shows until you\u2019ve answered that prompt yourself.'], ['Team results only', '\u201cIn sync on 11 of 16\u201d, \u201c5 new things learned\u201d. No per-person scores, no \u201cwho knows whom better\u201d.'], ['Mismatches are discoveries', 'A miss reads \u201cNow you know\u201d, with a sparkle. Never \u201cWrong\u201d.'], ['Depth by mutual comfort', 'Each picks Light, Personal or Deep; a round uses the lower. One tap to change.'], ['Pass is free', 'A Pass on every prompt, no reason asked. Deniz sees \u201cpassed\u201d on that card only.'], ['Guess only on safe ground', 'Know Me prompts are warm, practical or funny. Never doubts, dislikes or fears of loss.'], ['Affectionate traits', 'Who\u2019s More Likely is silly or sweet. Nothing that shames.'], ['Every reveal invites a response', 'Reactions, Tell me more, and a short talk-about-it hint.'], ['Content rules stand', 'No money amounts, sex (until an opt-in deck), health conditions, exes by name or grievances.'], ['Fresh every time', 'No prompt repeats until its deck runs out; games and daily questions never share prompts.'], ['Short rounds', '3 to 10 minutes. Saves after every answer and can wait days for the partner.'], ['Kind nudges', 'One automatic \u201cYour turn\u201d push, at most one manual nudge per game a day.']];
+  document.getElementById('rulesg').innerHTML = RULES.map((r, i) => card(r[0], r[1], i + 1)).join('');
+  const KINDS = { know: 'choice, scale (5 hearts) · role self + guess', tot: 'choice with 2 options · optional 5 s timer live', who: 'who: Me · Deniz · Both', deep: 'text 1\u2013500, voice later · per-prompt reveal', same: 'slider with two ends, rank top 3', wish: 'consent: Yes · Maybe · Not for me', grow: 'area rating (4 steps), area pick, text wish' };
+  document.getElementById('typesg').innerHTML = F.ORDER.map((k) => { const t = T[k], d = t.decks.map(F.deck); return '<div class="tcard" style="--c:' + t.c + '"><div style="display:grid;place-items:center;height:96px" class="plate">' + F.emblem(k) + '</div><div><h3>' + t.name + '</h3><p style="font-size:13.5px">' + t.line + '</p>' + F.depthBar(k) +
+    '<div class="kv"><b>Colour</b><span>' + t.c + '</span><b>Area</b><span>' + t.area + '</span><b>Prompt kinds</b><span>' + KINDS[k] + '</span><b>Decks</b><span>' + d.map((x) => x.name + (x.tier === 'prem' ? ' (Premium)' : ' (Free)')).join(', ') + '</span><b>Milestone</b><span>' + t.ms + '</span><b>Mockup</b><span><a href="' + t.file + '" style="color:#D6C8FF;text-decoration:underline">Play the example</a></span></div></div></div>'; }).join('');
+  const FLOW = [['compass', 'Explore', 'Pick by mood, or open what needs you.'], ['book-open', 'Intro', 'How it plays, depth, async or live.'], ['pencil', 'Play', 'One prompt at a time. Pass is free.'], ['hourglass', 'Waiting', 'Sealed answers, one push, one nudge.'], ['sparkles', 'Reveal', 'Flip card by card. React, Tell me more.'], ['heart', 'Results', 'Team ring, what you learned, next steps.'], ['history', 'History', 'Saved snapshot to revisit any time.']];
+  document.getElementById('flow').innerHTML = FLOW.map((f, i) => '<div class="fs" style="animation-delay:' + i * 0.1 + 's"><span class="tile">' + ico(f[0]) + '</span><b>' + (i + 1) + '. ' + f[1] + '</b><span>' + f[2] + '</span></div>').join('');
+  document.getElementById('rd').innerHTML = '<div style="transform:scale(.55);margin:-40px">' + F.ring(.7, '<span data-count="11">0</span>', 'of 16', true) + '</div>';
+  document.getElementById('mk').innerHTML = '<div class="row gap3">' + F.emblem('know') + F.emblem('grow') + '</div>';
+  const W = [['Now you know', 'Wrong', 'A miss is new knowledge'], ['In sync on 11 of 16', 'You scored 69%', 'A shared count, not a grade'], ['Tiny debate', 'You disagree', 'Light, and part of who you are'], ['Worth a chat', 'Problem area', 'An invitation, not a verdict'], ['You both said ME', 'Conflict', 'The funniest outcome stays funny'], ['I\u2019d love it if we\u2026', 'What\u2019s missing is\u2026', 'Weak spots become wishes'], ['Passed', 'Skipped / refused', 'Passing is always fine'], ['Deniz is here', 'Deniz is waiting for you', 'Presence, never pressure']];
+  document.getElementById('wordsb').innerHTML = W.map((r) => '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td><td>' + r[2] + '</td></tr>').join('');
+  const DIST = [['Async first', 'Every round saves per answer and can wait days. Nothing expires while the partner sleeps.'], ['Live when you\u2019re both here', 'Presence shows \u201cDeniz is here\u201d and the partner\u2019s local time. This or That and Know Me offer live play with simultaneous flips.'], ['Two clocks everywhere', 'Results, history and experiments show both local times: \u201cThursday 20:00 for you, 19:00 for Deniz\u201d.'], ['Distance-aware decks', 'Prompts tagged long_distance are weighted up by the profile\u2019s living situation, like \u201chow often should we visit?\u201d.'], ['Take it to a call', 'Deep Talk and Same Page suggest one prompt for your next call, linked to Calendar.'], ['Actions that work apart', 'Wish List and date ideas favour things you can do at the same time from two places.']];
+  document.getElementById('distg').innerHTML = DIST.map((d) => card(d[0], d[1])).join('');
+  const C = [['ExploreScreen', 'Presence strip, Your move hero, In play rail, mood chips, type rail, decks, story, beyond games.'], ['GameTypeCard', 'Tall card: animated mark, area, name, line, depth bar, decks and minutes.'], ['TypeMark', 'The seven animated marks, 72 dp, loop on Explore and intros.'], ['DuoProgressRing', 'Two concentric rings: violet you, rose partner.'], ['DeckCard', 'Top colour edge, seen progress, crown or New badge, optional card asset.'], ['GameShell', 'Close with save sheet, segment progress, partner pill, prompt card, footer with Pass.'], ['PromptCard', 'Who line (about you or guess), area tag with depth dots, flips between sides.'], ['ChoiceTiles / ScaleHearts / TwoWay / WhoPicker', 'Answer inputs per kind, 48 dp minimum targets.'], ['LineSlider / RankTopThree', 'Same Page inputs, also used in the reveal.'], ['ConsentSwiper', 'Swipe stack plus three buttons, reassurance line.'], ['AreaRater / AreaPicker / WishField', 'Grow Together steps with the private note.'], ['WaitingOrbit', 'Two avatars orbiting the type mark, sealed stack, nudge row.'], ['RevealCard', 'Front with tap to flip, back with verdict, answers, hint and ReactionBar.'], ['SyncRing', 'Shared ring with count-up and avatars.'], ['LearnedCard', 'Now you know cards, horizontal rail.'], ['ParticleBurst', 'Hearts, stars, confetti; respects reduce motion.'], ['DepthSheet / DiscussSheet', 'Comfort level and the Tell me more thread.'], ['HistoryTimeline / PastRound', 'Saved rounds by month, expandable cards with own-answer controls.']];
+  document.getElementById('compg').innerHTML = C.map((c) => '<div><code>' + c[0] + '</code>' + c[1] + '</div>').join('');
+  const DATA = [['Tags on every prompt', 'Area (13), depth 1\u20133, tone, stage, guess_safe, sensitivity, measure, ai_eligible.'], ['Every answer row', 'Session, prompt, user, role (self or guess), option key, skip flag, content version, time.'], ['Results snapshot', 'Stored when both finish, so old results never change after an edit.'], ['Consent built in', 'AI reading needs both to say yes, default off. Wish List is never eligible. Any answer can be kept out or deleted by its author.']];
+  document.getElementById('datag').innerHTML = DATA.map((d) => card(d[0], d[1])).join('');
+  const A = [['Buttons beside every gesture', 'Swipes in Wish List and date ideas always have Yes, Maybe and No buttons.'], ['Big targets', '48 dp minimum; choice tiles are 112 dp tall.'], ['Reduce motion', 'All loops, flips and bursts become simple fades. Results are readable without animation.'], ['Not colour alone', 'Verdicts have words and icons, not just rose or violet.'], ['Readable text', 'Secondary text is #BDBACB or lighter on cards, 4.5:1 or better.'], ['Screen readers', 'Cards announce \u201cDeniz picked X, you guessed Y, in sync\u201d as one sentence.']];
+  document.getElementById('a11yg').innerHTML = A.map((d) => card(d[0], d[1])).join('');
+});
+</script>
+</body></html>

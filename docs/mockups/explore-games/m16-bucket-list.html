@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bucket list · Flove</title>
+<link rel="stylesheet" href="../assets/css/flove.css"><link rel="stylesheet" href="assets/css/m14.css">
+<style>.src{font-size:10.5px;font-weight:800;padding:3px 8px;border-radius:999px;background:rgba(255,255,255,.06);color:var(--text-3);white-space:nowrap}</style>
+</head>
+<body>
+<div class="stage">
+<div class="phone"><div class="device">
+  <div class="screen has-tabs">
+    <div class="appbar"><a class="icon-btn" href="explore.html" aria-label="Back"><i data-lucide="arrow-left"></i></a><div class="title">Our bucket list<small>Things to do together, someday or soon</small></div></div>
+    <div class="pad">
+      <div class="card lg" style="border-color:rgba(52,211,153,.35);background:radial-gradient(90% 80% at 100% 0%,rgba(52,211,153,.18),transparent 65%),var(--card)">
+        <div class="row between"><div><div class="t-eyebrow" style="color:#9EF0CF">Together so far</div><div class="t-title mt1"><span data-count="5">0</span> of 14 done</div></div><div class="ring" style="--p:36;--sz:70px"><div><b style="font-size:15px">36%</b></div></div></div>
+        <div class="progress mt4"><i data-w="36" style="width:0;transition:width 1.2s var(--ease)"></i></div>
+      </div>
+      <div class="input mt4"><i data-lucide="plus" style="color:var(--mint)"></i><input id="add" placeholder="Add something to do together" aria-label="New item"></div>
+    </div>
+    <div class="chips mt4" data-single id="bf"><button class="chip on" data-f="all">All</button><button class="chip" data-f="todo">To do</button><button class="chip" data-f="done">Done</button></div>
+    <div class="pad mt3" id="bl"></div>
+    <div class="pad"><div class="kind mt3"><i data-lucide="sparkles"></i><span>Shared yeses from Wish List and Date ideas can be added here with one tap.</span></div><div style="height:20px"></div></div>
+  </div>
+  <nav class="tabbar" data-active="explore"></nav>
+</div></div>
+<aside class="notes">
+  <div class="eyebrow">Beyond games · M16</div>
+  <h1>Bucket list</h1>
+  <p>A shared list. Items arrive from either of you, or from Wish List and Date ideas matches, marked with their source.</p>
+  <ul>
+    <li>Tick an item: the check pops, a small heart burst plays, and it records who ticked it and when.</li>
+    <li>Type in the field and press Enter to add one. You can delete only items you added.</li>
+    <li>Ticking an item posts a Feed row for the partner.</li>
+  </ul>
+</aside>
+</div>
+<script src="../assets/js/lucide.min.js"></script>
+<script src="assets/js/m14.js"></script>
+<script>
+document.addEventListener('flove:build', function () {
+  const F = window.FLOVE;
+  const L = [['Learn ten words of each other\u2019s language', 'Added by you · Dec 10', 'Wish List', 0], ['Ferry to the islands', 'Planned for March', 'Date ideas', 0], ['A phones-down hour every week', 'Added by Deniz', 'Wish List', 0],
+    ['Watch the same sunset from where we each are', 'Done by both · Dec 12', 'Wish List', 1], ['See the northern lights', 'Added by Deniz · Nov 2', '', 0], ['Cook a full Turkish breakfast together', 'Done by you · Nov 24', '', 1],
+    ['Write each other a letter by hand', 'Done by Deniz · Nov 8', '', 1], ['Take a pottery class', 'Added by you', 'Date ideas', 0], ['Visit each other\u2019s childhood street', 'Done by both · Oct 30', '', 1], ['Run a 5k on the same morning', 'Done by both · Oct 12', '', 1]];
+  let f = 'all';
+  function draw() {
+    document.getElementById('bl').innerHTML = L.map((x, i) => ({ x, i })).filter((o) => f === 'all' || (f === 'done') === !!o.x[3]).map((o) => '<div class="bucket' + (o.x[3] ? ' done' : '') + '" data-i="' + o.i + '"><button class="ck" aria-label="Done"><i data-lucide="check"></i></button><div class="tx"><b>' + F.esc(o.x[0]) + '</b><span>' + o.x[1] + '</span></div>' + (o.x[2] ? '<span class="src">' + o.x[2] + '</span>' : '') + '</div>').join('');
+    F.icons();
+  }
+  document.getElementById('bl').addEventListener('click', function (e) {
+    const b = e.target.closest('.ck'); if (!b) return;
+    const row = b.closest('.bucket'), x = L[+row.dataset.i];
+    x[3] = x[3] ? 0 : 1; x[1] = x[3] ? 'Done by you · just now' : 'Added by you';
+    row.classList.toggle('done', !!x[3]); row.querySelector('.tx span').textContent = x[1];
+    if (x[3]) F.burst(b, { kind: 'hearts', n: 14, colors: ['#34D399', '#A7F3D0', '#FFD0E6'] });
+  });
+  document.getElementById('bf').addEventListener('click', function (e) { const c = e.target.closest('[data-f]'); if (c) { f = c.dataset.f; draw(); } });
+  document.getElementById('add').addEventListener('keydown', function (e) { if (e.key === 'Enter' && this.value.trim()) { L.unshift([this.value.trim(), 'Added by you · just now', '', 0]); this.value = ''; draw(); } });
+  draw();
+});
+</script>
+</body></html>

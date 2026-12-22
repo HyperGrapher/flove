@@ -1,0 +1,260 @@
+deck: inner-weather
+type: know_me
+premium: true
+sort: 2
+flow: standard
+art: deck-inner-weather
+stage: []
+en: { title: "Inner Weather", description: "Stress signs, recharging, and how you like support and good news" }
+prompts:
+  - key: iw_hard_day
+    kind: choice
+    depth: 2
+    area: support
+    area2: love_map
+    tone: warm
+    measure: preference
+    guess_safe: true
+    sensitivity: normal
+    options:
+      - { key: space, en: "Some space for a bit" }
+      - { key: vent, en: "To vent, no advice" }
+      - { key: distraction, en: "A distraction" }
+      - { key: plan, en: "A plan to fix it" }
+    en:
+      self: "After a hard day, what do you want first?"
+      guess: "After a hard day, what does {partner} want first?"
+      hint: "What did I do last time that helped, or didn't?"
+  - key: iw_good_news
+    kind: choice
+    depth: 2
+    area: support
+    tone: warm
+    measure: preference
+    guess_safe: true
+    sensitivity: normal
+    options:
+      - { key: loud, en: "Loud excitement" }
+      - { key: questions, en: "Lots of questions" }
+      - { key: celebrate, en: "Celebrating it later" }
+      - { key: hug, en: "A hug and a quiet “I knew it”" }
+    en:
+      self: "When you share good news, which reaction feels best?"
+      guess: "When {partner} shares good news, which reaction feels best?"
+      hint: "Tell me about a time someone reacted to your news just right."
+  - key: iw_need_break
+    kind: choice
+    depth: 2
+    area: love_map
+    area2: support
+    tone: warm
+    measure: perception
+    guess_safe: true
+    sensitivity: normal
+    options:
+      - { key: quiet, en: "Going quiet" }
+      - { key: short, en: "Getting a bit short" }
+      - { key: scrolling, en: "Endless scrolling" }
+      - { key: tired, en: "Suddenly tired" }
+    en:
+      self: "Your first sign that you need a break?"
+      guess: "{partner}'s first sign of needing a break?"
+  - key: iw_recharge
+    kind: choice
+    depth: 2
+    area: love_map
+    tone: warm
+    measure: preference
+    guess_safe: true
+    sensitivity: normal
+    options:
+      - { key: alone, en: "Time alone" }
+      - { key: friends, en: "Time with friends" }
+      - { key: outside, en: "Being outside" }
+      - { key: sleep, en: "A long sleep" }
+    en:
+      self: "What recharges you fastest?"
+      guess: "What recharges {partner} fastest?"
+  - key: iw_disagreement
+    kind: choice
+    depth: 2
+    area: conflict_repair
+    tone: reflective
+    measure: preference
+    guess_safe: true
+    sensitivity: normal
+    options:
+      - { key: break, en: "A short break" }
+      - { key: heard, en: "To be heard first" }
+      - { key: hug, en: "A hug before words" }
+      - { key: plan, en: "A clear plan" }
+    en:
+      self: "In a disagreement, what do you need most?"
+      guess: "In a disagreement, what does {partner} need most?"
+  - key: iw_words_week
+    kind: choice
+    depth: 2
+    area: fondness
+    tone: warm
+    measure: preference
+    guess_safe: true
+    sensitivity: normal
+    options:
+      - { key: smart, en: "You're so smart" }
+      - { key: good, en: "You're a good person" }
+      - { key: proud, en: "I'm proud of you" }
+      - { key: lucky, en: "I'm lucky to have you" }
+    en:
+      self: "Which words from me would make your whole week?"
+      guess: "Which words from you would make {partner}'s whole week?"
+  - key: iw_worried
+    kind: choice
+    depth: 2
+    area: love_map
+    area2: communication
+    tone: reflective
+    measure: preference
+    guess_safe: true
+    sensitivity: normal
+    options:
+      - { key: talk, en: "Talk it through" }
+      - { key: inside, en: "Keep it inside for a while" }
+      - { key: busy, en: "Keep busy" }
+      - { key: write, en: "Write it down" }
+    en:
+      self: "When you're worried, you usually…"
+      guess: "When {partner} is worried, {partner} usually wants to…"
+  - key: iw_cheer_up
+    kind: choice
+    depth: 1
+    area: support
+    tone: warm
+    measure: preference
+    guess_safe: true
+    sensitivity: normal
+    options:
+      - { key: silly, en: "Something silly" }
+      - { key: food, en: "Good food" }
+      - { key: walk, en: "A walk together" }
+      - { key: words, en: "Kind words" }
+    en:
+      self: "Your favourite way to be cheered up?"
+      guess: "{partner}'s favourite way to be cheered up?"
+  - key: iw_busy_weeks
+    kind: scale
+    depth: 2
+    area: love_map
+    tone: reflective
+    measure: perception
+    guess_safe: true
+    sensitivity: normal
+    en:
+      self: "How much do busy weeks drain you?"
+      guess: "How much do busy weeks drain {partner}?"
+  - key: iw_alone_time
+    kind: scale
+    depth: 2
+    area: distance
+    area2: love_map
+    tone: reflective
+    measure: preference
+    guess_safe: true
+    sensitivity: normal
+    en:
+      self: "How much do you need time alone to feel like yourself?"
+      guess: "How much does {partner} need time alone to recharge?"
+  - key: iw_low_day
+    kind: choice
+    depth: 2
+    area: support
+    tone: warm
+    measure: preference
+    guess_safe: true
+    sensitivity: normal
+    options:
+      - { key: company, en: "Company, even a quiet one" }
+      - { key: routine, en: "Sticking to my routine" }
+      - { key: treat, en: "A small treat" }
+      - { key: cry, en: "A good cry" }
+    en:
+      self: "On a low day, what helps you most?"
+      guess: "On a low day, what helps {partner} most?"
+  - key: iw_proud_moment
+    kind: choice
+    depth: 2
+    area: love_map
+    area2: fondness
+    tone: warm
+    measure: preference
+    guess_safe: true
+    sensitivity: normal
+    options:
+      - { key: hard_thing, en: "Finishing something hard" }
+      - { key: helped, en: "Helping someone" }
+      - { key: learned, en: "Learning something new" }
+      - { key: brave, en: "Doing something scary" }
+    en:
+      self: "What kind of moment makes you proudest?"
+      guess: "What kind of moment makes {partner} proudest?"
+      hint: "When did you last feel that?"
+  - key: iw_apology
+    kind: choice
+    depth: 2
+    area: conflict_repair
+    tone: reflective
+    measure: preference
+    guess_safe: true
+    sensitivity: normal
+    options:
+      - { key: words, en: "Clear words" }
+      - { key: why, en: "Knowing why it hurt" }
+      - { key: change, en: "Seeing a change" }
+      - { key: hug, en: "A hug afterwards" }
+    en:
+      self: "What makes an apology land for you?"
+      guess: "What makes an apology land for {partner}?"
+  - key: iw_let_go
+    kind: scale
+    depth: 2
+    area: love_map
+    tone: reflective
+    measure: perception
+    guess_safe: true
+    sensitivity: normal
+    en:
+      self: "How easily do you let go of a stressful day?"
+      guess: "How easily does {partner} let go of a stressful day?"
+  - key: iw_first_coffee
+    kind: choice
+    depth: 1
+    area: fun_play
+    area2: everyday_life
+    tone: playful
+    measure: perception
+    guess_safe: true
+    sensitivity: normal
+    options:
+      - { key: fine, en: "Totally fine" }
+      - { key: short, en: "Fine, if it's short" }
+      - { key: brave, en: "A brave choice" }
+      - { key: avoid, en: "Best avoided" }
+    en:
+      self: "Talking to you before your first coffee or tea is…"
+      guess: "Talking to {partner} before the first coffee or tea is…"
+  - key: iw_goal_support
+    kind: choice
+    depth: 2
+    area: support
+    tone: warm
+    measure: preference
+    guess_safe: true
+    sensitivity: normal
+    options:
+      - { key: cheer, en: "Loud cheering" }
+      - { key: ask, en: "Asking how it's going" }
+      - { key: focus, en: "Space to focus" }
+      - { key: practical, en: "Practical help" }
+    en:
+      self: "When you're chasing a goal, what helps most from me?"
+      guess: "When {partner} chases a goal, what helps most from you?"
+      hint: "Which goal are you working on right now?"

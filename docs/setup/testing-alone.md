@@ -22,7 +22,7 @@ Limits: it only does what the app's features allow, with canned content; it is n
 
 ## 3. A real second phone
 
-Best, and sometimes the only way, for: **live location** (M19: two real positions, background updates, geofences), **push notifications** (M07: delivery, quiet hours, deep links), **widgets** (M17), and the first install from an invite link sent through a real messenger. Use your girlfriend's phone or any spare Android phone and sign in with account B.
+Best, and sometimes the only way, for: **live location** (M20: two real positions, background updates, geofences), **push notifications** (M07: delivery, quiet hours, deep links), **widgets** (M18), and the first install from an invite link sent through a real messenger. Use your girlfriend's phone or any spare Android phone and sign in with account B.
 
 ## Which one when
 

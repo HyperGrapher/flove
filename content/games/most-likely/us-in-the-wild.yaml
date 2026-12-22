@@ -1,0 +1,189 @@
+deck: us-in-the-wild
+type: most_likely
+premium: true
+sort: 2
+flow: standard
+art: deck-us-in-the-wild
+stage: []
+en: { title: "Us in the Wild", description: "Travel, parties, family dinners and small emergencies" }
+prompts:
+  - key: uw_waiter
+    kind: who
+    depth: 1
+    area: family_friends
+    tone: playful
+    measure: perception
+    sensitivity: normal
+    en:
+      self: "…make friends with the waiter"
+  - key: uw_pack_early
+    kind: who
+    depth: 1
+    area: everyday_life
+    tone: playful
+    measure: perception
+    sensitivity: normal
+    en:
+      self: "…pack three days early"
+  - key: uw_family_dog
+    kind: who
+    depth: 1
+    area: family_friends
+    tone: playful
+    measure: perception
+    sensitivity: normal
+    en:
+      self: "…win over the family dog first"
+  - key: uw_calm_flight
+    kind: who
+    depth: 1
+    area: trust
+    tone: warm
+    measure: perception
+    sensitivity: normal
+    en:
+      self: "…stay calm when the flight is cancelled"
+  - key: uw_leave_last
+    kind: who
+    depth: 1
+    area: fun_play
+    tone: playful
+    measure: perception
+    sensitivity: normal
+    en:
+      self: "…be the last to leave the party"
+  - key: uw_sunset_photos
+    kind: who
+    depth: 1
+    area: fun_play
+    tone: playful
+    measure: perception
+    sensitivity: normal
+    en:
+      self: "…take 200 photos of one sunset"
+  - key: uw_strange_menu
+    kind: who
+    depth: 1
+    area: novelty
+    tone: playful
+    measure: perception
+    sensitivity: normal
+    en:
+      self: "…order the strangest thing on the menu"
+  - key: uw_train_strangers
+    kind: who
+    depth: 1
+    area: family_friends
+    tone: playful
+    measure: perception
+    sensitivity: normal
+    en:
+      self: "…start chatting with strangers on a train"
+  - key: uw_spare_charger
+    kind: who
+    depth: 1
+    area: trust
+    tone: playful
+    measure: perception
+    sensitivity: normal
+    en:
+      self: "…have a spare charger for both of us"
+  - key: uw_local_words
+    kind: who
+    depth: 1
+    area: novelty
+    tone: playful
+    measure: perception
+    sensitivity: normal
+    en:
+      self: "…learn a few words of the local language"
+  - key: uw_paper_map
+    kind: who
+    depth: 1
+    area: fun_play
+    tone: playful
+    measure: perception
+    sensitivity: normal
+    en:
+      self: "…trust a paper map over the phone"
+  - key: uw_wedding_dance
+    kind: who
+    depth: 1
+    area: fun_play
+    tone: playful
+    measure: perception
+    sensitivity: normal
+    en:
+      self: "…be first on the dance floor at a wedding"
+  - key: uw_family_seconds
+    kind: who
+    depth: 1
+    area: family_friends
+    tone: playful
+    measure: perception
+    sensitivity: normal
+    en:
+      self: "…take seconds at a family dinner, just to be polite"
+  - key: uw_souvenirs
+    kind: who
+    depth: 1
+    area: family_friends
+    tone: playful
+    measure: perception
+    sensitivity: normal
+    en:
+      self: "…bring home a souvenir for everyone"
+  - key: uw_sunrise_hill
+    kind: who
+    depth: 1
+    area: novelty
+    tone: playful
+    measure: perception
+    sensitivity: normal
+    en:
+      self: "…drag us up a hill for the sunrise"
+  - key: uw_hangry_snacks
+    kind: who
+    depth: 1
+    area: support
+    tone: warm
+    measure: perception
+    sensitivity: normal
+    en:
+      self: "…have snacks ready when someone gets hungry and grumpy"
+  - key: uw_karaoke_signup
+    kind: who
+    depth: 1
+    area: fun_play
+    tone: playful
+    measure: perception
+    sensitivity: normal
+    en:
+      self: "…sign us both up for karaoke"
+  - key: uw_airport_early
+    kind: who
+    depth: 1
+    area: everyday_life
+    tone: playful
+    measure: perception
+    sensitivity: normal
+    en:
+      self: "…want to be at the airport three hours early"
+  - key: uw_pet_cats
+    kind: who
+    depth: 1
+    area: fun_play
+    tone: playful
+    measure: perception
+    sensitivity: normal
+    en:
+      self: "…stop to pet every cat on the street"
+  - key: uw_umbrella
+    kind: who
+    depth: 1
+    area: affection
+    tone: warm
+    measure: perception
+    sensitivity: normal
+    en:
+      self: "…share the umbrella and still get us both wet"

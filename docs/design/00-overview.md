@@ -16,7 +16,7 @@ This repository is a **fresh rebuild** of the old Expo / React Native / Convex a
 2. **Fair and private.** Partner content stays hidden until both have shared (questions, ratings, game answers). Sealed letters stay sealed on the server. Location only works when both say yes.
 3. **Together, not against each other.** One shared couple streak with a weekly freeze. No "who is ahead" scores.
 4. **Lively, not childish.** Dark only, rose and violet, warm white text, pill buttons, a few hand-made 3D illustrations. Small celebrations, no confetti storms.
-5. **Generous free tier.** Daily questions, tonight's ritual, moods, memories and the streak stay free forever. Premium adds packs, history, all games, letter photos, location and widget styles. One subscription covers both partners.
+5. **Generous free tier.** Daily questions, tonight's ritual, moods, memories and the streak stay free forever. Premium adds packs, history, more game decks, letter photos, location and widget styles. One subscription covers both partners.
 6. **Works on old phones.** Minimum Android 8.0 (API 26). The owner's Galaxy S7 Edge must run every build. Designs target modern phones and adapt down to 360 × 640 dp.
 
 ## Scope decisions (accepted from the Dec 15 review, with the owner's changes)
@@ -29,7 +29,7 @@ This repository is a **fresh rebuild** of the old Expo / React Native / Convex a
 - Memories with both partners' sides and "On this day".
 - Open When letters.
 - Shared calendar with automatic birthdays and anniversaries.
-- Explore games (14 games, 7 mechanics) and their content.
+- Explore games: seven game types with replayable decks of fresh prompts (decks grow every week), team results with no winner (`13-explore-games.md`).
 - **Live location sharing and places (geofences).** Premium, and only active when **both partners switch it on**. Simplified (see `06-location.md`).
 
 ### Change
@@ -53,7 +53,7 @@ This repository is a **fresh rebuild** of the old Expo / React Native / Convex a
 - "Thinking of you" one-tap nudge.
 - Unpair, account deletion and data export.
 - Password reset and email verification.
-- Date ideas with matches, bucket list, love languages quiz, weekly check-in, a calm "we had a fight" repair guide (non-AI).
+- Date ideas with matches, bucket list, What fills your cup (replaces a love languages quiz), weekly check-in, a calm "we had a fight" repair guide (non-AI).
 - English and German from day one; Turkish later (see `08-i18n.md`).
 
 ### Later (not in this plan)
@@ -92,5 +92,6 @@ This repository is a **fresh rebuild** of the old Expo / React Native / Convex a
 | `10-testing.md` | Test strategy and how Claude Code sees its own work |
 | `11-ci-cd.md` | Workflows, dev APKs, releases, secrets, Supabase deploys |
 | `12-content.md` | Question bank and game content: format, pipeline, translation |
+| `13-explore-games.md` | Explore tab and the games: types, decks, rounds, reveal, results, motion, components |
 
 The mockups in `docs/mockups/` (open `index.html` in a browser) are the visual reference. When a mockup and a design doc disagree, the design doc wins, and the difference is recorded in `docs/progress/decisions.md`.

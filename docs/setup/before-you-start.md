@@ -16,11 +16,11 @@ Rules for all secrets:
 | [D](#d-google-sign-in-and-supabase-auth-settings) | Google sign-in + Supabase auth settings | M03 |
 | [E](#e-mark-both-accounts-as-testers) | Mark both accounts as testers | M04A (after you signed up) |
 | [F](#f-firebase-push) | Firebase push + 3 secrets + 2 Vault secrets | M07 |
-| [G](#g-art-images) | The 12 generated images | M18 |
-| [H](#h-google-maps-key) | Google Maps API key | M19 |
-| [I](#i-spotify-optional) | Spotify app (optional) | M20 |
-| [J](#j-play-console-and-production) | Play Console + production Supabase | M22 |
-| [K](#k-play-billing) | Subscription products + service account | M23 |
+| [G](#g-art-images) | Explore and games backgrounds (any time from M14, optional), then the other generated images | M14–M16, M19 |
+| [H](#h-google-maps-key) | Google Maps API key | M20 |
+| [I](#i-spotify-optional) | Spotify app (optional) | M21 |
+| [J](#j-play-console-and-production) | Play Console + production Supabase | M23 |
+| [K](#k-play-billing) | Subscription products + service account | M24 |
 
 ---
 
@@ -126,7 +126,7 @@ Good to know: the built-in Supabase email sender is limited to a few emails per 
    - **Magic link**: same as Confirm signup (used when re-sending a code).
 4. Authentication → URL Configuration: Site URL `flove://auth`. (Links aren't used, but Supabase needs a value.)
 
-Once the app is on Google Play (M22), add Play's app-signing SHA-1 to the Android client too (section J).
+Once the app is on Google Play (M23), add Play's app-signing SHA-1 to the Android client too (section J).
 
 **Flove B (optional, for testing alone):** to use Google sign-in in the second dev app, add one more Android OAuth client for package `com.hypergrapher.flove.b` with the same SHA-1, and set the repository variable `FLOVE_B_GOOGLE` to `true`. See `docs/setup/testing-alone.md`. Email sign-in in Flove B needs nothing.
 
@@ -134,7 +134,7 @@ Once the app is on Google Play (M22), add Play's app-signing SHA-1 to the Androi
 
 ## E. Mark both accounts as testers
 
-**Needed from M04A onward**, after you signed up in the app. Testers get the **Test partner** screen (`docs/setup/testing-alone.md`) and, from M06, the "Test premium" switch (Settings → Developer, or DevTools before M16) so you can try every premium feature before billing exists. Only the database owner can set this; the app can't.
+**Needed from M04A onward**, after you signed up in the app. Testers get the **Test partner** screen (`docs/setup/testing-alone.md`) and, from M06, the "Test premium" switch (Settings → Developer, or DevTools before M17) so you can try every premium feature before billing exists. Only the database owner can set this; the app can't.
 
 Supabase → SQL Editor → New query:
 ```sql
@@ -152,7 +152,7 @@ Replace the two emails, run it. It should say "2 rows" (one row if you only list
 insert into private.settings (key, value) values ('environment', 'dev')
 on conflict (key) do update set value = excluded.value;
 ```
-Until you run it, the Dev button, Test partner and the test premium switch stop working (the server answers FORBIDDEN). Never run it on the production project (M22).
+Until you run it, the Dev button, Test partner and the test premium switch stop working (the server answers FORBIDDEN). Never run it on the production project (M23).
 
 Testing on one phone: see `docs/setup/testing-alone.md` (Flove B, the test partner, when you need a real second phone).
 
@@ -175,11 +175,13 @@ Testing on one phone: see `docs/setup/testing-alone.md` (Flove B, the test partn
 
 ## G. Art images
 
-**Needed for M18** (earlier milestones use placeholders). `art/README.md` lists 12 images with a prompt and a file name each. Generate them with any image tool you like, save the PNGs in `art/generated/` with those names, and commit them (or attach them to the M18 PR and ask Claude Code to add them). If you'd rather not, say so in the M18 prompt and Claude Code keeps the clean vector placeholders.
+**Explore and games backgrounds (optional, any time from M14).** `art/README.md` → "Explore and games backgrounds" lists the background images for game types, decks and the Explore cards, with a prompt, size and file name each. Text sits on top of them, so each prompt keeps a calm, dark area. Until a file exists the app draws a code-made placeholder of the same size (gradient and the type's animated mark), so nothing waits for you. When you add images, put them in `art/generated/` and the next Explore PR (or any PR you ask) converts them.
+
+**Needed for M19** (earlier milestones use placeholders). `art/README.md` lists the remaining images with a prompt and a file name each. Generate them with any image tool you like, save the PNGs in `art/generated/` with those names, and commit them (or attach them to the M19 PR and ask Claude Code to add them). If you'd rather not, say so in the M19 prompt and Claude Code keeps the clean vector placeholders.
 
 ## H. Google Maps key
 
-**Needed before M19** (live location and places). Maps needs a Google Cloud **billing account**; the monthly free usage is far above what two people use, but adding billing is your decision.
+**Needed before M20** (live location and places). Maps needs a Google Cloud **billing account**; the monthly free usage is far above what two people use, but adding billing is your decision.
 
 1. Google Cloud project `flove` → Billing → link a billing account.
 2. APIs & Services → Library → enable **Maps SDK for Android**.
@@ -190,13 +192,13 @@ Without this key the app still works; the map view shows a plain list instead.
 
 ## I. Spotify (optional)
 
-**Only if you want M20** (share a song). developer.spotify.com → Dashboard → Create app ("Flove", Web API). Repository secrets `SPOTIFY_CLIENT_ID` and `SPOTIFY_CLIENT_SECRET`. Skip M20 entirely if you don't care about it.
+**Only if you want M21** (share a song). developer.spotify.com → Dashboard → Create app ("Flove", Web API). Repository secrets `SPOTIFY_CLIENT_ID` and `SPOTIFY_CLIENT_SECRET`. Skip M21 entirely if you don't care about it.
 
 ## J. Play Console and production
 
-**Needed for M22.** Steps Claude Code will spell out in the M22 PR; the parts only you can do:
+**Needed for M23.** Steps Claude Code will spell out in the M23 PR; the parts only you can do:
 1. Google Play Console developer account (one-time registration fee, identity verification).
-2. Create the app "Flove" (`com.hypergrapher.flove`), opt in to **Play App Signing**, upload the first bundle when the M22 PR asks. Add Play's **app signing key SHA-1** (Setup → App signing) to the Google Cloud Android OAuth client (section D) and to Firebase (section F), or Google sign-in fails on Play installs.
+2. Create the app "Flove" (`com.hypergrapher.flove`), opt in to **Play App Signing**, upload the first bundle when the M23 PR asks. Add Play's **app signing key SHA-1** (Setup → App signing) to the Google Cloud Android OAuth client (section D) and to Firebase (section F), or Google sign-in fails on Play installs.
 3. Internal testing track: add your and your girlfriend's Google accounts as testers.
 4. A second Supabase project `flove-prod` (same steps as C), with its own secrets named `PROD_SUPABASE_*` in a GitHub **environment** called `production` (Settings → Environments → New environment → add yourself as required reviewer). Repeat the D (auth settings) and F step 6 (Vault) for prod.
 5. A contact email for the privacy policy and account deletion page; GitHub Pages enabled for the repo (Settings → Pages → Deploy from branch `master`, folder `/docs`), or another place you choose.
@@ -204,4 +206,4 @@ Without this key the app still works; the map view shows a plain list instead.
 
 ## K. Play billing
 
-**Needed for M23 (last).** In Play Console → Monetize → Subscriptions: create `flove_premium` with base plans `monthly` and `yearly` (and a free-trial offer if you want one), set prices; add both test accounts as **license testers** (Settings → License testing). Give the `play-publisher` service account "View financial data" and "Manage orders and subscriptions". For real-time updates: Google Cloud Pub/Sub topic `play-billing`, grant `google-play-developer-notifications@system.gserviceaccount.com` publisher rights, and enter the topic in Play Console → Monetization setup. The M23 PR lists the exact URL for the push subscription.
+**Needed for M24 (last).** In Play Console → Monetize → Subscriptions: create `flove_premium` with base plans `monthly` and `yearly` (and a free-trial offer if you want one), set prices; add both test accounts as **license testers** (Settings → License testing). Give the `play-publisher` service account "View financial data" and "Manage orders and subscriptions". For real-time updates: Google Cloud Pub/Sub topic `play-billing`, grant `google-play-developer-notifications@system.gserviceaccount.com` publisher rights, and enter the topic in Play Console → Monetization setup. The M24 PR lists the exact URL for the push subscription.

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Know Me · Flove</title>
+<link rel="stylesheet" href="../assets/css/flove.css"><link rel="stylesheet" href="assets/css/m14.css">
+</head>
+<body>
+<div class="stage">
+<div class="phone"><div class="device"><div class="screen gscreen" id="g"></div></div></div>
+<aside class="notes">
+  <div class="eyebrow">Game type · M14</div>
+  <h1>Know Me</h1>
+  <p>Love maps, played as a guessing game. Each prompt has an “about you” side and a “guess Deniz” side. Four prompts here; a real round draws 8 from the deck.</p>
+  <h3>Walk through the round</h3>
+  <div class="jump"><button data-go="intro">1 Intro</button><button data-go="play">2 Play</button><button data-go="wait">3 Waiting</button><button data-go="reveal">4 Reveal</button><button data-go="results">5 Results</button></div>
+  <p class="t-cap mt2">Or just play it: every screen leads to the next. Deniz's answers are pre-filled sample data.</p>
+  <h3>What to notice</h3>
+  <ul><li>The prompt card <b>flips</b> from violet (about you) to rose (guess Deniz), so the two steps feel different without a new screen.</li><li>Reveal shows both directions on one card: Deniz's pick against your guess, and yours against Deniz's guess.</li><li>A scale guess one heart away counts as <b>so close</b> and still counts toward “in sync”.</li><li>Results are team-only: one shared ring, then “New about Deniz” cards with Tell me more, then sync by area.</li><li>Only guess-safe prompts appear here: warm, practical or funny. Nothing about doubts or dislikes.</li><li>Open the sliders button (top right) for the depth sheet, and the X to see “Save and leave”.</li></ul>
+  <h3>Prompt kinds and data</h3>
+  <ul><li>Kinds: <code>choice</code> (2×2 tiles with icons), <code>scale</code> (5 hearts). Each answer saves with <code>role = self | guess</code>, the option key, area, depth and content version.</li><li>Results are stored as a snapshot when both finish, so editing a prompt later never changes old results.</li></ul>
+  <div class="tags"><a class="proposal" href="decisions.html#d1"><i data-lucide="flag"></i>Decks · decision 1</a><a class="proposal" href="decisions.html#d3"><i data-lucide="flag"></i>M14 split · decision 3</a></div>
+</aside>
+</div>
+<script src="../assets/js/lucide.min.js"></script>
+<script>
+window.GAME = {
+  type: 'know', deck: 'Little Things', tier: 'free', depthLabel: 'Light', drawn: 8,
+  partner: '<b>Deniz finished all 8</b> \u00b7 sealed until you finish',
+  intro: { tagline: 'Everyday habits, comfort and funny self-knowledge. Answer for you, then guess Deniz.',
+    kind: 'No winner. Your score is shared, like \u201cin sync on 11 of 16 guesses\u201d. A miss shows as \u201cNow you know\u201d, never as wrong.' },
+  wait: { text: 'Deniz has 5 to go. Your answers and guesses stay sealed until Deniz finishes, then you flip them together.' },
+  discussQuote: 'Your free Saturday, no plans. By noon you are\u2026',
+  prompts: [
+    { kind: 'choice', area: 'Fun and play', depth: 1, self: 'Your free Saturday, no plans. By noon you are\u2026', guess: 'Deniz\u2019s free Saturday, no plans. By noon Deniz is\u2026', short: 'Free Saturday, by noon',
+      opts: [['bed', 'Still in bed, proudly', 'bed'], ['out', 'Out exploring', 'map'], ['proj', 'Deep in a project', 'hammer'], ['text', 'Already texting you', 'message-circle-heart']],
+      d: { self: 'proj', guess: 'out' }, def: { self: 'out', guess: 'proj' }, hint: 'Ask what a perfect Saturday looked like at age ten.',
+      learn: 'By noon on a free Saturday, Deniz is: {v}', learnMe: 'By noon on a free Saturday, you are: {v}' },
+    { kind: 'choice', area: 'Fondness', depth: 1, self: 'Which compliment from me would make your whole week?', guess: 'Which compliment from you would make Deniz\u2019s whole week?', short: 'The compliment that makes a week',
+      opts: [['smart', '\u201cYou\u2019re so smart\u201d', 'lightbulb'], ['good', '\u201cYou\u2019re a good person\u201d', 'heart-handshake'], ['look', '\u201cYou look amazing\u201d', 'sparkles'], ['proud', '\u201cSo proud of you\u201d', 'medal']],
+      d: { self: 'proud', guess: 'smart' }, def: { self: 'proud', guess: 'look' }, hint: 'Say it this week, out of nowhere. See what happens.',
+      learn: 'The compliment that makes Deniz\u2019s week: {v}', learnMe: 'The compliment that makes your week: {v}' },
+    { kind: 'scale', area: 'Novelty', depth: 1, self: 'How much do you secretly enjoy getting lost in a new city?', guess: 'How much does Deniz secretly enjoy getting lost in a new city?', short: 'Getting lost in a new city',
+      ends: ['Get me a map', 'Love it'], d: { self: 4, guess: 2 }, def: { self: 2, guess: 4 }, hint: 'Next trip: one afternoon with no map, Deniz leads.',
+      learn: 'Deniz enjoys getting lost in a new city: {v}', learnMe: 'You enjoy getting lost in a new city: {v}' },
+    { kind: 'choice', area: 'Support', depth: 2, self: 'After a hard day, what do you want first?', guess: 'After a hard day, what does Deniz want first?', short: 'After a hard day',
+      opts: [['space', 'Space for a bit', 'moon'], ['vent', 'To vent, no advice', 'message-square'], ['distract', 'A distraction', 'gamepad-2'], ['plan', 'A plan to fix it', 'list-checks']],
+      d: { self: 'vent', guess: 'space' }, def: { self: 'space', guess: 'distract' }, hint: 'Try it next time: just listen, and ask \u201cdo you want ideas or just me?\u201d',
+      learn: 'After a hard day, Deniz wants this first: {v}', learnMe: 'After a hard day, you want this first: {v}' }
+  ]
+};
+</script>
+<script src="assets/js/m14.js"></script>
+<script src="assets/js/games.js"></script>
+</body></html>

@@ -8,9 +8,9 @@
 
 ## Scope
 
-**In:** Firebase Messaging (no other Firebase SDK), google-services plugin applied only when `app/google-services.json` exists, `push_tokens`, `notification_prefs`, `notification_outbox`, outbox trigger, `send-push` Edge Function (FCM HTTP v1 with a service-account JWT), `push-retry` and `daily-sets-and-new-day-push` cron jobs, `cleanup` job, notification channels, `FloveMessagingService`, `SyncWorker`, deep links `flove://open/{type}/{id}`, POST_NOTIFICATIONS pre-prompt, a temporary notification settings screen (per-type switches, quiet hours, ritual reminder time placeholder; moved into Settings in M16), DevTools "Send me a test push", push for existing events (`paired`, `question_answered`, `questions_completed`, `thread_message`, `premium_changed`).
+**In:** Firebase Messaging (no other Firebase SDK), google-services plugin applied only when `app/google-services.json` exists, `push_tokens`, `notification_prefs`, `notification_outbox`, outbox trigger, `send-push` Edge Function (FCM HTTP v1 with a service-account JWT), `push-retry` and `daily-sets-and-new-day-push` cron jobs, `cleanup` job, notification channels, `FloveMessagingService`, `SyncWorker`, deep links `flove://open/{type}/{id}`, POST_NOTIFICATIONS pre-prompt, a temporary notification settings screen (per-type switches, quiet hours, ritual reminder time placeholder; moved into Settings in M17), DevTools "Send me a test push", push for existing events (`paired`, `question_answered`, `questions_completed`, `thread_message`, `premium_changed`).
 
-**Out:** Feed tab (M08), ritual reminder job (M09), widgets refresh (M17; leave a hook).
+**Out:** Feed tab (M08), ritual reminder job (M09), widgets refresh (M18; leave a hook).
 
 ## Backend
 

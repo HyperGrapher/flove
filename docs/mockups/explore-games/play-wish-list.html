@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wish List · Flove</title>
+<link rel="stylesheet" href="../assets/css/flove.css"><link rel="stylesheet" href="assets/css/m14.css">
+</head>
+<body>
+<div class="stage">
+<div class="phone"><div class="device"><div class="screen gscreen" id="g"></div></div></div>
+<aside class="notes">
+  <div class="eyebrow">Game type · M15</div>
+  <h1>Wish List</h1>
+  <p>Small wishes for affection, time and new things, rewritten without sexual content. Six wishes here; a real round has 12.</p>
+  <h3>Walk through the round</h3>
+  <div class="jump"><button data-go="intro">1 Intro</button><button data-go="play">2 Play</button><button data-go="wait">3 Waiting</button><button data-go="reveal">4 Reveal</button><button data-go="results">5 Results</button></div>
+  <p class="t-cap mt2">Or just play it: every screen leads to the next. Deniz's answers are pre-filled sample data.</p>
+  <h3>What to notice</h3>
+  <ul><li>Swipe right for yes, left for not for me, or use the three buttons (always there, for accessibility).</li><li>The reassurance line stays on screen: only shared yeses are ever shown.</li><li>The reveal never mentions what didn't match. It counts up the shared yeses and flies them in one by one.</li><li>Results turn each shared wish into an action: plan it (event editor, M13), add to the bucket list (M16), or a reminder.</li><li>No count of maybes, no “Deniz said no”, nothing to read between the lines.</li></ul>
+  <h3>Prompt kinds and data</h3>
+  <ul><li>Kind: <code>consent</code> (yes, maybe, not for me). The partner's non-yes answers are never returned by any function, proven by pgTAP.</li><li>Wish List answers are <code>ai_eligible = false</code> by default.</li></ul>
+  <div class="tags"><a class="proposal" href="decisions.html#d6"><i data-lucide="flag"></i>18+ deck · decision 6</a><a class="proposal" href="decisions.html#d3"><i data-lucide="flag"></i>M15 · decision 3</a></div>
+</aside>
+</div>
+<script src="../assets/js/lucide.min.js"></script>
+<script>
+window.GAME = {
+  type: 'wish', deck: 'Closer, With Care', tier: 'free', depthLabel: 'Light to personal', drawn: 12, unit: 'wishes',
+  partner: '<b>Deniz finished</b> \u00b7 nothing shows until you both finish',
+  intro: { tagline: 'Small wishes for affection and time together, near or far.', kindIcon: 'shield-check',
+    kind: 'Only wishes you both say yes to are shown. Maybe and Not for me are never sent to Deniz, now or later.' },
+  wait: { text: 'Deniz is still swiping. Only your shared yeses will appear, nothing else.' },
+  prompts: [
+    { w: 'A phones-down hour together every week', i: 'smartphone', area: 'Time just for us', d: 'yes', def: 'yes' },
+    { w: 'Learning ten words of each other\u2019s language', i: 'languages', area: 'Novelty', d: 'yes', def: 'yes' },
+    { w: 'Watching the sunset at the same time from where we each are', i: 'sunset', area: 'Distance', d: 'yes', def: 'maybe' },
+    { w: 'Slow dancing in the kitchen, or on a video call', i: 'music', area: 'Affection', d: 'maybe', def: 'yes' },
+    { w: 'Falling asleep on a call together', i: 'moon-star', area: 'Distance', d: 'no', def: 'no' },
+    { w: 'A handwritten letter each month', i: 'mail', area: 'Fondness', d: 'yes', def: 'yes' }
+  ]
+};
+</script>
+<script src="assets/js/m14.js"></script>
+<script src="assets/js/games.js"></script>
+</body></html>

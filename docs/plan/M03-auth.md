@@ -10,7 +10,7 @@
 
 **In:** `feature/auth` module: Welcome, SignUp, SignIn, VerifyCode, ForgotPassword, NewPassword screens; Google sign-in via Credential Manager + `googleid` library → Supabase `signInWith(IDToken)` with a nonce; session persistence; sign-out (temporary button on the placeholder Home menu until Settings exists); routing after sign-in to a temporary "Onboarding comes next" screen.
 
-**Out:** onboarding (M04), profile editing (M16), account deletion (M16), magic links (we use codes, not links).
+**Out:** onboarding (M04), profile editing (M17), account deletion (M17), magic links (we use codes, not links).
 
 ## Backend
 
@@ -20,7 +20,7 @@
 
 ## Android
 
-1. **Welcome**: as the mockup: hero art (`home-hero-bg` from `art/source` → WebP in `core/designsystem` drawables), icon with glow, wordmark, 3-slide copy pager, Google (`Light`) and email (`Tonal`) buttons, terms line (links later in M22; plain text now).
+1. **Welcome**: as the mockup: hero art (`home-hero-bg` from `art/source` → WebP in `core/designsystem` drawables), icon with glow, wordmark, 3-slide copy pager, Google (`Light`) and email (`Tonal`) buttons, terms line (links later in M23; plain text now).
 2. **Email sign-up**: email + password (min 8; show strength hint, not a meter) → `auth.signUpWith(Email)` → VerifyCode. Use `OtpField`; `auth.verifyEmailOtp(type = SIGNUP, email, token)`; resend after 45 s (`auth.resendEmail`). Rate-limit message from server errors.
 3. **Email sign-in**: `signInWith(Email)`; "Email not confirmed" → VerifyCode (resend first).
 4. **Forgot password**: `resetPasswordForEmail(email)` → VerifyCode with type RECOVERY → NewPassword (`updateUser { password }`) → signed in.

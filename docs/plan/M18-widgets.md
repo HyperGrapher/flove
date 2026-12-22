@@ -1,8 +1,8 @@
-# M17: Home-screen widgets
+# M18: Home-screen widgets
 
 **Goal:** four Glance widgets that stay fresh through pushes: Days together, Next together countdown, Partner feeling (shows the active feeling, or nothing once it expired) with a tap-to-nudge heart, and Today's questions.
 
-**Depends on:** M16. **Branch:** `m17-widgets`.
+**Depends on:** M17. **Branch:** `m18-widgets`.
 
 **Read first:** mockup `20-widgets.html`; `04-screens.md` §6; `09-notifications.md` §7; Glance docs (AppWidget, `actionRunCallback`, testing).
 

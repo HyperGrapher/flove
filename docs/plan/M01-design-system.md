@@ -10,7 +10,7 @@
 
 **In:** colour, gradient, type, spacing, radius, motion tokens; Plus Jakarta Sans; Lucide icon set (only icons the mockups use); every component in `03-design-system.md` §5; `GlassSurface` with API < 31 fallback; `floveGlow`; `LocalWindowClass.compact`; component gallery screen; final tab bar; screenshots; replace M00's placeholder icons.
 
-**Out:** real screens (later milestones), generated art (M18), Lottie or other animation libraries.
+**Out:** real screens (later milestones), generated art (M19), Lottie or other animation libraries.
 
 ## Tasks
 

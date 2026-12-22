@@ -1,0 +1,118 @@
+deck: how-are-we-doing
+type: grow_together
+premium: false
+sort: 1
+flow: checkup
+art: deck-how-are-we-doing
+stage: []
+en: { title: "How Are We Doing", description: "Monthly strengths and one thing to grow" }
+prompts:
+  - key: hd_laughing
+    kind: area_rating
+    depth: 2
+    area: fun_play
+    tone: growth
+    measure: satisfaction
+    sensitivity: normal
+    en:
+      self: "Laughing together"
+  - key: hd_heard
+    kind: area_rating
+    depth: 2
+    area: communication
+    tone: growth
+    measure: satisfaction
+    sensitivity: normal
+    en:
+      self: "Feeling heard"
+  - key: hd_appreciated
+    kind: area_rating
+    depth: 2
+    area: fondness
+    tone: growth
+    measure: satisfaction
+    sensitivity: normal
+    en:
+      self: "Feeling appreciated"
+  - key: hd_affection
+    kind: area_rating
+    depth: 2
+    area: affection
+    tone: growth
+    measure: satisfaction
+    sensitivity: normal
+    en:
+      self: "Affection"
+  - key: hd_time_for_us
+    kind: area_rating
+    depth: 2
+    area: everyday_life
+    tone: growth
+    measure: satisfaction
+    sensitivity: normal
+    en:
+      self: "Time just for us"
+  - key: hd_disagreements
+    kind: area_rating
+    depth: 2
+    area: conflict_repair
+    tone: growth
+    measure: satisfaction
+    sensitivity: normal
+    en:
+      self: "Handling disagreements"
+  - key: hd_goals
+    kind: area_rating
+    depth: 2
+    area: support
+    tone: growth
+    measure: satisfaction
+    sensitivity: normal
+    en:
+      self: "Supporting each other's goals"
+  - key: hd_close_apart
+    kind: area_rating
+    depth: 2
+    area: distance
+    tone: growth
+    measure: satisfaction
+    sensitivity: normal
+    stage: [long_distance]
+    en:
+      self: "Feeling close across the distance"
+  - key: hd_sharing_load
+    kind: area_rating
+    depth: 2
+    area: everyday_life
+    tone: growth
+    measure: satisfaction
+    sensitivity: normal
+    en:
+      self: "Sharing the load"
+  - key: hd_new_things
+    kind: area_rating
+    depth: 2
+    area: novelty
+    tone: growth
+    measure: satisfaction
+    sensitivity: normal
+    en:
+      self: "Trying new things"
+  - key: hd_counting_on
+    kind: area_rating
+    depth: 2
+    area: trust
+    tone: growth
+    measure: satisfaction
+    sensitivity: normal
+    en:
+      self: "Counting on each other"
+  - key: hd_room_to_be
+    kind: area_rating
+    depth: 2
+    area: distance
+    tone: growth
+    measure: satisfaction
+    sensitivity: normal
+    en:
+      self: "Room to be yourself"

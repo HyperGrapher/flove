@@ -58,9 +58,9 @@ A Claude Code web session may not be able to read Actions logs through its netwo
 | `GOOGLE_SERVICES_JSON` | M07 | Contents of `google-services.json` from Firebase |
 | `FCM_SERVICE_ACCOUNT_JSON` | M07 | Firebase service account key JSON (stored base64-encoded in the function secret `FCM_SERVICE_ACCOUNT`) |
 | `PUSH_HOOK_SECRET` | M07 | A random string; the same value goes into Supabase Vault as `push_hook_secret` |
-| `MAPS_API_KEY` | M19 | Google Maps Android key, restricted to the app |
-| `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET` | M20 (optional) | |
-| `PLAY_SERVICE_ACCOUNT_JSON` | M23 | Play Developer API access |
+| `MAPS_API_KEY` | M20 | Google Maps Android key, restricted to the app |
+| `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET` | M21 (optional) | |
+| `PLAY_SERVICE_ACCOUNT_JSON` | M24 | Play Developer API access |
 
 **Never commit** any of these, a keystore, `google-services.json` or `local.properties`. `.gitignore` covers them (M00). Keep it that way even though the repo is private now.
 
@@ -70,7 +70,7 @@ Local builds read the same values from `local.properties` or environment variabl
 
 - PRs from this repo deploy their migrations to `flove-dev` when the Supabase job runs, so the dev APK of that PR has the schema it needs. Consequences: work on **one milestone PR at a time**; never edit a migration file after CI has deployed it (add a new one); destructive changes need a two-step migration.
 - `master` pushes deploy the same way (a no-op if the PR already did).
-- `flove-prod` (M22) gets its own manual workflow (`workflow_dispatch` with an environment that requires Burak's approval).
+- `flove-prod` (M23) gets its own manual workflow (`workflow_dispatch` with an environment that requires Burak's approval).
 
 ## 7. Branches, commits, PRs
 

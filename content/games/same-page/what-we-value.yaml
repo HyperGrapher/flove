@@ -1,0 +1,209 @@
+deck: what-we-value
+type: same_page
+premium: true
+sort: 2
+flow: standard
+art: deck-what-we-value
+stage: []
+en: { title: "What We Value", description: "Home, money attitudes, time, friends and family" }
+prompts:
+  - key: wv_home_feel
+    kind: rank
+    depth: 2
+    area: shared_dreams
+    tone: reflective
+    measure: preference
+    sensitivity: normal
+    options:
+      - { key: calm, en: "Calm" }
+      - { key: lively, en: "Lively and full of people" }
+      - { key: creative, en: "A creative mess" }
+      - { key: cosy, en: "Organised and cosy" }
+      - { key: open_family, en: "Open for family" }
+    en:
+      self: "Our home should feel…"
+      hint: "Which home from your childhood felt best, and why?"
+  - key: wv_friends_time
+    kind: scale
+    depth: 2
+    area: family_friends
+    tone: reflective
+    measure: preference
+    sensitivity: normal
+    en:
+      self: "Time with friends:"
+      low: "Mostly as a couple"
+      high: "Mostly on our own"
+  - key: wv_jobs_forever
+    kind: rank
+    depth: 2
+    area: everyday_life
+    tone: playful
+    measure: preference
+    sensitivity: normal
+    options:
+      - { key: cooking, en: "Cooking" }
+      - { key: dishes, en: "Dishes" }
+      - { key: laundry, en: "Laundry" }
+      - { key: trips, en: "Planning trips" }
+      - { key: paperwork, en: "Paperwork" }
+    en:
+      self: "Jobs you'd happily take forever:"
+  - key: wv_alone_time
+    kind: scale
+    depth: 2
+    area: distance
+    tone: reflective
+    measure: preference
+    sensitivity: normal
+    en:
+      self: "Time alone in a week:"
+      low: "Hardly any"
+      high: "Quite a lot"
+      hint: "What do you like to do with time alone?"
+  - key: wv_family_visits
+    kind: scale
+    depth: 2
+    area: family_friends
+    tone: reflective
+    measure: preference
+    sensitivity: normal
+    en:
+      self: "Family visits:"
+      low: "Now and then"
+      high: "Often"
+  - key: wv_big_purchases
+    kind: scale
+    depth: 2
+    area: everyday_life
+    tone: reflective
+    measure: preference
+    sensitivity: normal
+    en:
+      self: "Bigger purchases:"
+      low: "Decide fast"
+      high: "Sleep on it"
+  - key: wv_week_together
+    kind: rank
+    depth: 2
+    area: shared_dreams
+    tone: reflective
+    measure: preference
+    sensitivity: normal
+    options:
+      - { key: fun, en: "Having fun" }
+      - { key: real_talks, en: "Real talks" }
+      - { key: rest, en: "Resting" }
+      - { key: new, en: "Doing something new" }
+      - { key: closeness, en: "Being close" }
+    en:
+      self: "What matters most in a week together?"
+  - key: wv_money_talk
+    kind: scale
+    depth: 2
+    area: everyday_life
+    tone: reflective
+    measure: preference
+    sensitivity: normal
+    en:
+      self: "Talking about money:"
+      low: "Rarely, when needed"
+      high: "Regularly and openly"
+  - key: wv_gifts
+    kind: scale
+    depth: 2
+    area: fondness
+    tone: warm
+    measure: preference
+    sensitivity: normal
+    en:
+      self: "Gifts:"
+      low: "Small and often"
+      high: "Rare and special"
+  - key: wv_holidays_family
+    kind: scale
+    depth: 2
+    area: family_friends
+    tone: reflective
+    measure: preference
+    sensitivity: normal
+    en:
+      self: "Big holidays:"
+      low: "With family"
+      high: "Just us"
+  - key: wv_home_values
+    kind: rank
+    depth: 2
+    area: shared_dreams
+    tone: reflective
+    measure: preference
+    sensitivity: normal
+    options:
+      - { key: honesty, en: "Honesty" }
+      - { key: humour, en: "Humour" }
+      - { key: kindness, en: "Kindness" }
+      - { key: curiosity, en: "Curiosity" }
+      - { key: loyalty, en: "Loyalty" }
+      - { key: calm, en: "Calm" }
+    en:
+      self: "Values we live by at home:"
+  - key: wv_tidiness
+    kind: scale
+    depth: 2
+    area: everyday_life
+    tone: playful
+    measure: preference
+    sensitivity: normal
+    en:
+      self: "At home:"
+      low: "Lived-in is fine"
+      high: "Tidy feels good"
+  - key: wv_plans_others
+    kind: scale
+    depth: 2
+    area: family_friends
+    tone: reflective
+    measure: preference
+    sensitivity: normal
+    en:
+      self: "Plans with others:"
+      low: "Spontaneous"
+      high: "Booked ahead"
+  - key: wv_work_us
+    kind: scale
+    depth: 2
+    area: communication
+    tone: reflective
+    measure: preference
+    sensitivity: normal
+    en:
+      self: "Work talk at home:"
+      low: "Work stays at work"
+      high: "We share it all"
+  - key: wv_weekend_must
+    kind: rank
+    depth: 2
+    area: everyday_life
+    tone: playful
+    measure: preference
+    sensitivity: normal
+    options:
+      - { key: outside, en: "Time outside" }
+      - { key: friends, en: "Friends" }
+      - { key: culture, en: "A film, show or museum" }
+      - { key: sleep_in, en: "Sleeping in" }
+      - { key: project, en: "A project together" }
+    en:
+      self: "Our weekends should include…"
+  - key: wv_when_upset
+    kind: scale
+    depth: 2
+    area: support
+    tone: reflective
+    measure: preference
+    sensitivity: normal
+    en:
+      self: "When I'm upset, I'd like you to…"
+      low: "Just listen"
+      high: "Help me solve it"
+      hint: "What does listening well look like to you?"

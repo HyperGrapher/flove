@@ -1,0 +1,118 @@
+deck: after-midnight
+type: deep_talk
+premium: true
+sort: 2
+flow: standard
+art: deck-after-midnight
+stage: []
+en: { title: "After Midnight", description: "Dreams, fears you outgrew, family patterns, being a team" }
+prompts:
+  - key: am_family_habit
+    kind: text
+    depth: 2
+    area: family_friends
+    tone: reflective
+    measure: preference
+    sensitivity: normal
+    en:
+      self: "Which family habit are you glad you grew out of?"
+  - key: am_most_yourself
+    kind: text
+    depth: 2
+    area: love_map
+    tone: reflective
+    measure: preference
+    sensitivity: normal
+    en:
+      self: "When do you feel most like yourself?"
+  - key: am_tradition
+    kind: text
+    depth: 2
+    area: shared_dreams
+    tone: reflective
+    measure: preference
+    sensitivity: normal
+    en:
+      self: "Which family tradition would you love us to keep, and which would you happily let go?"
+  - key: am_admire_learn
+    kind: text
+    depth: 2
+    area: fondness
+    tone: reflective
+    measure: perception
+    sensitivity: normal
+    en:
+      self: "What do you admire in me that you'd like to learn for yourself?"
+  - key: am_taught_love
+    kind: text
+    depth: 2
+    area: family_friends
+    tone: reflective
+    measure: preference
+    sensitivity: normal
+    en:
+      self: "Which person in your life taught you the most about love?"
+  - key: am_ordinary_tuesday
+    kind: text
+    depth: 2
+    area: shared_dreams
+    tone: warm
+    measure: preference
+    sensitivity: normal
+    en:
+      self: "Describe a perfectly ordinary Tuesday in our life five years from now."
+  - key: am_same_team
+    kind: text
+    depth: 3
+    area: trust
+    tone: reflective
+    measure: perception
+    sensitivity: normal
+    en:
+      self: "What does being on the same team mean to you when life gets hard?"
+  - key: am_outgrown_fear
+    kind: text
+    depth: 3
+    area: love_map
+    tone: reflective
+    measure: preference
+    sensitivity: normal
+    en:
+      self: "What's a fear you've outgrown, and what helped?"
+  - key: am_hard_topic
+    kind: text
+    depth: 3
+    area: communication
+    tone: reflective
+    measure: preference
+    sensitivity: normal
+    en:
+      self: "Is there a topic you find hard to bring up with me? What would make it easier?"
+      hint: "Thank each other for answering this one."
+  - key: am_stopped_dream
+    kind: text
+    depth: 3
+    area: shared_dreams
+    tone: reflective
+    measure: preference
+    sensitivity: normal
+    en:
+      self: "What's a dream you've stopped talking about? Would you like me to ask about it more?"
+  - key: am_people_say
+    kind: text
+    depth: 3
+    area: shared_dreams
+    tone: warm
+    measure: preference
+    sensitivity: normal
+    en:
+      self: "What do you hope people say about us in twenty years?"
+  - key: am_count_on_me
+    kind: text
+    depth: 3
+    area: trust
+    tone: warm
+    measure: perception
+    sensitivity: normal
+    en:
+      self: "What's a moment you knew you could really count on me?"

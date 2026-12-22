@@ -1,0 +1,121 @@
+deck: warm-up-to-real
+type: deep_talk
+premium: false
+sort: 1
+flow: standard
+art: deck-warm-up-to-real
+stage: []
+en: { title: "Warm-up to Real", description: "Childhood, small joys, and what you notice in each other" }
+prompts:
+  - key: wr_childhood_smell
+    kind: text
+    depth: 1
+    area: love_map
+    tone: warm
+    measure: preference
+    sensitivity: normal
+    en:
+      self: "Which smell takes you straight back to childhood, and where does it take you?"
+      hint: "Was it a place, a person or a season?"
+  - key: wr_small_joy
+    kind: text
+    depth: 1
+    area: love_map
+    tone: warm
+    measure: preference
+    sensitivity: normal
+    en:
+      self: "What small thing made you smile this week?"
+  - key: wr_at_ten
+    kind: text
+    depth: 1
+    area: love_map
+    tone: warm
+    measure: preference
+    sensitivity: normal
+    en:
+      self: "What did you want to be when you were ten?"
+      hint: "Which part of that is still in you?"
+  - key: wr_our_song
+    kind: text
+    depth: 1
+    area: shared_dreams
+    tone: warm
+    measure: preference
+    sensitivity: normal
+    en:
+      self: "Which song feels like us, and why?"
+  - key: wr_good_ordinary_day
+    kind: text
+    depth: 1
+    area: love_map
+    tone: warm
+    measure: preference
+    sensitivity: normal
+    en:
+      self: "What does a perfectly ordinary good day look like for you?"
+  - key: wr_noticed_early
+    kind: text
+    depth: 1
+    area: fondness
+    tone: warm
+    measure: perception
+    sensitivity: normal
+    en:
+      self: "What did you notice about me early on that you still like?"
+  - key: wr_month_moment
+    kind: text
+    depth: 2
+    area: fondness
+    tone: reflective
+    measure: perception
+    sensitivity: normal
+    en:
+      self: "What's a small thing I did this month that you still think about?"
+  - key: wr_changed_mind
+    kind: text
+    depth: 2
+    area: love_map
+    tone: reflective
+    measure: preference
+    sensitivity: normal
+    en:
+      self: "What's something you've changed your mind about since we met?"
+  - key: wr_quiet_project
+    kind: text
+    depth: 2
+    area: love_map
+    area2: support
+    tone: reflective
+    measure: preference
+    sensitivity: normal
+    en:
+      self: "What are you quietly working on that I might not know about?"
+  - key: wr_most_supported
+    kind: text
+    depth: 2
+    area: support
+    tone: reflective
+    measure: perception
+    sensitivity: normal
+    en:
+      self: "When did you feel most supported by me, and what exactly did I do?"
+  - key: wr_want_to_try
+    kind: text
+    depth: 2
+    area: novelty
+    tone: reflective
+    measure: preference
+    sensitivity: normal
+    en:
+      self: "What's something you've always wanted to try but felt silly saying out loud?"
+  - key: wr_distance_helps
+    kind: text
+    depth: 2
+    area: distance
+    tone: reflective
+    measure: preference
+    sensitivity: normal
+    stage: [long_distance]
+    en:
+      self: "When the distance feels heavy, what helps you most, and what can I do?"

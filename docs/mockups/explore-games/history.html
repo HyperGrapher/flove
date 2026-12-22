@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Our games · Flove</title>
+<link rel="stylesheet" href="../assets/css/flove.css"><link rel="stylesheet" href="assets/css/m14.css">
+</head>
+<body>
+<div class="stage">
+<div class="phone"><div class="device">
+  <div class="screen has-tabs">
+    <div class="appbar"><a class="icon-btn" href="explore.html" aria-label="Back"><i data-lucide="arrow-left"></i></a><div class="title">Our games<small>Every round you've played, kept for you two</small></div><a class="icon-btn" href="learned.html" aria-label="What we've learned"><i data-lucide="sparkles"></i></a></div>
+    <div class="pad">
+      <div class="story mt2">
+        <div class="kpis">
+          <div class="kpi"><div class="v" data-count="12">0</div><div class="l">rounds since Oct 20</div></div>
+          <div class="kpi"><div class="v grad-text" data-count="18">0</div><div class="l">new things learned</div></div>
+          <div class="kpi"><div class="v" data-count="96">0</div><div class="l">reactions sent</div></div>
+        </div>
+        <div class="t-eyebrow mt5">Rounds by type</div>
+        <div class="bars" id="bytype"></div>
+      </div>
+
+      <div class="section-head"><div class="t-section">Know Me, over time</div><span class="t-cap">guesses in sync, out of 16</span></div>
+      <div class="card" style="padding:14px 14px 10px">
+        <svg class="spark" viewBox="0 0 300 90" style="height:110px">
+          <defs><linearGradient id="hl" x1="0" x2="1"><stop offset="0" stop-color="#8B5CF6"/><stop offset="1" stop-color="#E8457A"/></linearGradient></defs>
+          <g stroke="rgba(255,255,255,.07)"><line x1="0" y1="10" x2="300" y2="10"/><line x1="0" y1="50" x2="300" y2="50"/><line x1="0" y1="90" x2="300" y2="90"/></g>
+          <path class="draw" d="M20 50 L150 40 L280 30" fill="none" stroke="url(#hl)" stroke-width="3.5" stroke-linecap="round"/>
+          <g font-size="11" font-weight="700" fill="#BDBACB" font-family="Plus Jakarta Sans,sans-serif">
+            <circle cx="20" cy="50" r="6" fill="#8B5CF6"/><text x="20" y="72" text-anchor="middle">Oct · 7</text>
+            <circle cx="150" cy="40" r="6" fill="#B550B5"/><text x="150" y="62" text-anchor="middle">Nov · 9</text>
+            <circle cx="280" cy="30" r="7" fill="#E8457A"/><text x="280" y="52" text-anchor="middle" fill="#FFB3CC">Dec · 11</text>
+          </g>
+        </svg>
+        <p class="t-cap">Your love maps are filling in. Misses still count as new things learned.</p>
+      </div>
+
+      <div class="section-head"><div class="t-section">Still open</div></div>
+      <a class="sess" href="play-same-page.html#wait" style="--c:var(--g-same)"><div class="plate s" style="--c:var(--g-same)" id="openem"></div><div class="grow"><div class="nm">Map of Our Future</div><div class="mt">Started Dec 21 · waiting on Deniz (2 of 8)</div></div><span class="pill" style="height:26px">Open</span></a>
+    </div>
+
+    <div class="chips mt4" data-single id="tf"></div>
+    <div class="pad" id="tl"></div>
+    <div class="pad"><div class="kind mt4"><i data-lucide="trash-2"></i><span>Each of you can delete your own answers from any round. Results made while Premium stay readable if it ends.</span></div><div style="height:24px"></div></div>
+  </div>
+  <nav class="tabbar" data-active="explore"></nav>
+</div></div>
+
+<aside class="notes">
+  <div class="eyebrow">Revisit · M14 (timeline M15)</div>
+  <h1>Our games</h1>
+  <p>Every finished round is saved as a snapshot, so you can open it again months later and see exactly what you both said.</p>
+  <ul>
+    <li><b>Team stats only</b>: rounds, things learned and reactions. Nothing per person, nothing that ranks who knows whom better.</li>
+    <li><b>Know Me over time</b> draws in as you scroll. It's the one chart that shows growth, and it always counts up.</li>
+    <li>Filter by type with the chips. Each round shows its own result line and a small strip of matches.</li>
+    <li>Rounds still open (waiting on one of you) sit on top, so history never hides unfinished play.</li>
+    <li>Tap the first round (Little Things, Dec 18) to open a saved round.</li>
+  </ul>
+  <div class="tags"><a class="proposal" href="decisions.html#d4"><i data-lucide="flag"></i>Full history in Premium · decision 4</a></div>
+</aside>
+</div>
+<script src="../assets/js/lucide.min.js"></script>
+<script src="assets/js/m14.js"></script>
+<script>
+document.addEventListener('flove:build', function () {
+  const F = window.FLOVE, T = F.TYPES, H = F.HISTORY;
+  document.getElementById('openem').innerHTML = F.emblem('same', 'sm');
+  const counts = {}; H.forEach((h) => { counts[h.t] = (counts[h.t] || 0) + 1; });
+  const max = Math.max.apply(null, Object.values(counts));
+  document.getElementById('bytype').innerHTML = F.ORDER.map((k, j) => '<div class="brow"><div class="lb" style="font-size:12.5px">' + T[k].name + '<span>' + (counts[k] || 0) + '</span></div><div class="btrack" style="height:8px"><i data-w="' + Math.round((counts[k] || 0) / max * 100) + '" data-delay="' + (150 + j * 90) + '" style="background:' + T[k].c + '"></i></div></div>').join('');
+  document.getElementById('tf').innerHTML = '<button class="chip on" data-t="all">All<span class="n">' + H.length + '</span></button>' + F.ORDER.filter((k) => counts[k]).map((k) => '<button class="chip" data-t="' + k + '" style="--c:' + T[k].c + '"><span class="dot" style="background:' + T[k].c + '"></span>' + T[k].name + '</button>').join('');
+  function draw(f) {
+    let m = '', html = '';
+    H.filter((h) => f === 'all' || h.t === f).forEach((h) => {
+      const t = T[h.t];
+      if (h.m !== m) { m = h.m; html += '<div class="month">' + m + '</div>'; }
+      html += '<a class="sess" href="' + (h.href || '#') + '"' + (h.href ? '' : ' data-toast="In the app, this opens the saved round" data-icon="history"') + ' style="--c:' + t.c + '"><div class="plate s" style="--c:' + t.c + '">' + F.emblem(h.t, 'sm') + '</div>' +
+        '<div class="grow"><div class="nm">' + h.deck + '</div><div class="mt">' + t.name + ' · ' + h.date + '</div><div class="res" style="color:' + t.c + '"><i data-lucide="heart"></i>' + h.res + '<span class="c-3" style="font-weight:600">· ' + h.sub + '</span></div>' +
+        '<div class="mini">' + h.mini.map((y) => '<i class="' + (y ? 'y' : '') + '"></i>').join('') + '</div></div><i data-lucide="chevron-right" class="c-3"></i></a>';
+    });
+    document.getElementById('tl').innerHTML = html; F.icons();
+  }
+  draw('all');
+  document.getElementById('tf').addEventListener('click', function (e) { const b = e.target.closest('[data-t]'); if (b) draw(b.dataset.t); });
+});
+</script>
+</body></html>

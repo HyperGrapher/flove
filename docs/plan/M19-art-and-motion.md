@@ -1,14 +1,14 @@
-# M18: Art and motion
+# M19: Art and motion
 
 **Goal:** replace every image placeholder with final art, finish the app icon and notification icon, and polish motion and empty states so the app feels lively and finished.
 
-**Depends on:** M17. **Branch:** `m18-art-motion`.
+**Depends on:** M18. **Branch:** `m19-art-motion`.
 
-**Read first:** `art/README.md` (the 12 images, names, prompts), `03-design-system.md` §6–7, every mockup's "Image to generate" note.
+**Read first:** `art/README.md` (the generated images, names, prompts; the Explore backgrounds were handled in M14 to M16), `03-design-system.md` §6–7, every mockup's "Image to generate" note.
 
 ## Scope
 
-**In:** the 12 generated images converted and placed (WebP, `drawable-nodpi`, sized for xxhdpi and capped to keep the APK lean), mechanic icons on Explore and games, empty states everywhere using the empty-state set, onboarding/pairing hearts art, moon, polaroids, envelopes, jar, map pins, crown, streak flame, countdown calendar; final adaptive icon review incl. themed (monochrome) icon; splash polish; motion review (stagger, reveal flips, celebrations, floaty art) incl. "remove animations" setting; `ImagePlaceholder` usage removed (a test fails if any screen still uses it).
+**In:** the generated images converted and placed (WebP, `drawable-nodpi`, sized for xxhdpi and capped to keep the APK lean), any Explore and games backgrounds still missing (same `tools/art/convert.py` from M14), empty states everywhere using the empty-state set, onboarding/pairing hearts art, moon, polaroids, envelopes, jar, map pins, crown, streak flame, countdown calendar; final adaptive icon review incl. themed (monochrome) icon; splash polish; motion review (stagger, reveal flips, celebrations, floaty art) incl. "remove animations" setting; `ImagePlaceholder` usage removed (a test fails if any screen still uses it).
 
 **Out:** new features.
 
@@ -18,7 +18,7 @@ Claude Code cannot generate images. Burak generates them with the prompts in `ar
 
 ## Tasks
 
-1. `tools/art/convert.py` (Pillow): trim, resize to the target dp size × 3 (xxhdpi) with a cap of 600 px, WebP lossless for flat art or q90 for glossy art, write to `core/designsystem/src/main/res/drawable-nodpi/art_<name>.webp`. Check APK size stays under 25 MB.
+1. `tools/art/convert.py` (Pillow, created in M14 for the backgrounds; extend it): trim, resize to the target dp size × 3 (xxhdpi) with a cap of 600 px, WebP lossless for flat art or q90 for glossy art, write to `core/designsystem/src/main/res/drawable-nodpi/art_<name>.webp`. Check APK size stays under 25 MB.
 2. Replace placeholders screen by screen; re-record screenshots and look at each.
 3. Motion review on every screen; reduce or remove anything that stutters on the S7 Edge.
 4. Empty states: every list has art + one line + one action.

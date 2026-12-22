@@ -21,9 +21,9 @@ Pin every version in `gradle/libs.versions.toml`. Before adding a library, check
 | Images | Coil 3 | Signed Supabase Storage URLs, cache key = storage path. |
 | Google sign-in | Credential Manager + `googleid` | Sign in with the Google ID token through Supabase (`signInWith(IDToken)`). |
 | Push | Firebase Cloud Messaging (`firebase-messaging` via BoM) | No Analytics, no Crashlytics, no other Firebase product. |
-| Widgets | Glance (AppWidget) | M17. |
-| Maps | Google Maps Compose + Play services location | M19, premium location only. |
-| Billing | Google Play Billing Library | M23, last. |
+| Widgets | Glance (AppWidget) | M18. |
+| Maps | Google Maps Compose + Play services location | M20, premium location only. |
+| Billing | Google Play Billing Library | M24, last. |
 | Lint / format | Spotless + ktlint, detekt, Android lint | All run in CI. |
 | Tests | JUnit 4/5, kotlinx-coroutines-test, Turbine, Robolectric, Roborazzi, Room in-memory, MockK only where a fake is impractical | See `10-testing.md`. |
 
@@ -55,16 +55,17 @@ flove/
 │  ├─ questions/             Today's questions, reveal, threads, history
 │  ├─ rituals/               Tonight's ritual, moods, appreciations, thinking-of-you
 │  ├─ feed/                  Partner feed tab
-│  ├─ explore/               Explore tab, games, check-in, date ideas, quiz, bucket list, repair guide
+│  ├─ explore/               Explore tab, game type page, history, What we've learned; M16: check-in, date ideas, cup, bucket list, repair guide
+│  ├─ games/                 The round: intro, play shell, inputs per prompt kind, waiting, reveal, results (13-explore-games.md)
 │  ├─ memories/              Memories tab, memory detail, editor
 │  ├─ letters/               Open When letters
 │  ├─ calendar/              Shared calendar
 │  ├─ us/                    Us tab, streak, appreciation jar
 │  ├─ location/              Consent, map, places (premium)
-│  ├─ premium/               Paywall screen (billing in M23)
+│  ├─ premium/               Paywall screen (billing in M24)
 │  ├─ settings/              Settings, profile edit, notifications, account
 │  └─ devtools/              Tester-only tools (premium switch, component gallery, diagnostics)
-├─ widget/                   Glance widgets (M17)
+├─ widget/                   Glance widgets (M18)
 ├─ supabase/                 config.toml, migrations/, functions/, tests/, seed.sql
 ├─ content/                  Question and game content (EN/DE source files) + build script
 ├─ art/                      Source illustrations (not shipped directly)
@@ -107,7 +108,7 @@ The app keeps **one Realtime channel per couple** while in the foreground:
 - `postgres_changes` INSERT on `feed_events` filtered by `couple_id`
 - `postgres_changes` INSERT on `thread_messages` filtered by `couple_id` (live chat)
 - `postgres_changes` UPDATE on `couples` filtered by `id` (premium, settings, location consent)
-- `live_locations` changes only while the map screen is open (M19)
+- `live_locations` changes only while the map screen is open (M20)
 
 `SyncDispatcher` (in `core/data`) maps each event `type` to the repositories that must refresh. In the background, an FCM data message carries the same `type`, and a WorkManager job runs the same dispatcher.
 
@@ -127,7 +128,7 @@ The app keeps **one Realtime channel per couple** while in the foreground:
 1. `MainActivity` shows the splash (SplashScreen API) while `AppStartViewModel` resolves: signed in? profile complete? paired?
 2. Route: `Welcome` → (`Onboarding(step)` | `Pairing`) → `MainTabs`.
 3. Signing out clears Room, DataStore user keys, FCM token row, and returns to `Welcome` **without** the intro pager restarting from slide 1.
-4. Deep links: `flove://invite/{code}` (pairing), `flove://open/{type}/{id}` (from notifications), and the https invite link later (M22).
+4. Deep links: `flove://invite/{code}` (pairing), `flove://open/{type}/{id}` (from notifications), and the https invite link later (M23).
 5. Going to the background never changes the route; `Initializing` after the first session is the same session. The session status flips to `Initializing` when the app stops and reloads when it starts again; the app keeps the last known state (only the first, cold-start `Unknown` passes), keeps `MainTabs` when the route would drop to `Loading`, and lets network calls wait for the reloaded session (D-171).
 
 ## 6. Error handling and logging
@@ -145,7 +146,7 @@ The app keeps **one Realtime channel per couple** while in the foreground:
 
 ## 8. Performance and old devices
 
-- Galaxy S7 Edge (Android 8.0, 4 GB RAM) is the floor. Keep cold start under 2 seconds there: lazy Hilt bindings, no heavy work in `Application.onCreate`, baseline profile added in M21.
+- Galaxy S7 Edge (Android 8.0, 4 GB RAM) is the floor. Keep cold start under 2 seconds there: lazy Hilt bindings, no heavy work in `Application.onCreate`, baseline profile added in M22.
 - `Modifier.blur` and `RenderEffect` work only on API 31+. Every blur in the design has a fallback for API 26 to 30 (a translucent scrim plus a subtle noise or gradient). See `03-design-system.md`.
 - Avoid animated `Brush` recompositions in long lists; feed rows are cheap and stable (`@Immutable` models, `key` on every lazy item).
 - R8 full mode on release builds; `isShrinkResources = true`.

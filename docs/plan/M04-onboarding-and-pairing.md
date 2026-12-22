@@ -10,7 +10,7 @@
 
 **In:** `feature/onboarding` (Name, Photo, Start date, Pair), `feature/pairing` UI (inside onboarding step 4 and as a standalone route), storage bucket `couple-media` + `avatars` policies, avatar upload pipeline (resize, WebP, strip EXIF, WorkManager retry), pairing functions, deep link `flove://invite/{code}`, realtime "partner joined", routing rules, `paired` feed event, Home placeholder that shows both avatars and names.
 
-**Out:** unpair UI (M16; the function exists now and is tested), push for pairing (M07 adds it), the https invite link (M22).
+**Out:** unpair UI (M17; the function exists now and is tested), push for pairing (M07 adds it), the https invite link (M23).
 
 ## Backend
 

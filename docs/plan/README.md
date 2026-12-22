@@ -1,6 +1,6 @@
 # Implementation plan
 
-Flove is rebuilt as a native Android app (Kotlin, Jetpack Compose) on Supabase, in 24 milestones plus M04A (solo testing, so Burak can test alone with one phone). Each milestone is one branch and one pull request, small enough to test on a phone, and leaves the app working.
+Flove is rebuilt as a native Android app (Kotlin, Jetpack Compose) on Supabase, in 25 milestones plus M04A (solo testing, so Burak can test alone with one phone). Each milestone is one branch and one pull request, small enough to test on a phone, and leaves the app working.
 
 Read first: `CLAUDE.md` (how to work), `docs/design/00-overview.md` (what and why), then the milestone file.
 
@@ -23,18 +23,21 @@ Read first: `CLAUDE.md` (how to work), `docs/design/00-overview.md` (what and wh
 | M11 | `M11-memories.md` | Memories timeline and grid, two-sided memories, photo uploads, On this day | — |
 | M12 | `M12-letters.md` | Open When letters, sealed on the server, timed and mood delivery | — |
 | M13 | `M13-calendar.md` | Shared calendar, next-together countdown, reminders, birthdays and anniversary | — |
-| M14 | `M14-explore-games.md` | Explore tab, game shell, 14 games in 7 mechanics, results | — |
-| M15 | `M15-explore-extras.md` | Weekly check-in, date ideas swipe and matches, love languages, bucket list, repair guide | — |
-| M16 | `M16-settings-and-account.md` | Settings, profile edit, day start, language, unpair, delete account, data export | — |
-| M17 | `M17-widgets.md` | Four Glance widgets, push refresh, premium styles | — |
-| M18 | `M18-art-and-motion.md` | Generated images in, final icon, celebrations, empty states, motion polish | Generate the 12 images (or approve Claude's) |
-| M19 | `M19-location.md` | Two-partner consent, live sharing, On my way, places (geofences), map | Maps API key |
-| M20 | `M20-soundtrack-optional.md` | Optional: share a song (Spotify search), "our songs" list | Spotify app (only if wanted) |
-| M21 | `M21-hardening.md` | Performance on the S7 Edge, baseline profile, accessibility, error handling, security review | — |
-| M22 | `M22-release-prep.md` | flove-prod, Play Console internal testing, privacy policy, data safety, store listing | Play Console account, prod project |
-| M23 | `M23-play-billing.md` | Google Play Billing, server verification, restore, real paywall | Play products, service account |
+| M14 | `M14-explore-games.md` | Explore tab, game engine (decks, rounds, reveal, results snapshot), Know Me, This or That, Who's More Likely, Deep Talk Ladder, history | Optional: Explore and games backgrounds (`art/README.md`) |
+| M15 | `M15-explore-games-2.md` | Same Page, Wish List, Grow Together (with the 1-week experiment), What we've learned, full history timeline | — |
+| M16 | `M16-explore-extras.md` | Weekly check-in (with the experiment question), date ideas swipe and matches, What fills your cup, bucket list, repair guide | — |
+| M17 | `M17-settings-and-account.md` | Settings, profile edit, day start, language, unpair, delete account, data export | — |
+| M18 | `M18-widgets.md` | Four Glance widgets, push refresh, premium styles | — |
+| M19 | `M19-art-and-motion.md` | Generated images in, final icon, celebrations, empty states, motion polish | Generate the remaining images (or approve Claude's) |
+| M20 | `M20-location.md` | Two-partner consent, live sharing, On my way, places (geofences), map | Maps API key |
+| M21 | `M21-soundtrack-optional.md` | Optional: share a song (Spotify search), "our songs" list | Spotify app (only if wanted) |
+| M22 | `M22-hardening.md` | Performance on the S7 Edge, baseline profile, accessibility, error handling, security review | — |
+| M23 | `M23-release-prep.md` | flove-prod, Play Console internal testing, privacy policy, data safety, store listing | Play Console account, prod project |
+| M24 | `M24-play-billing.md` | Google Play Billing, server verification, restore, real paywall | Play products, service account |
 
-Order is fixed up to M08 (each needs the one before; M04A comes right after M04). After M08, M09–M17 may be swapped if Burak asks; M18–M23 come last, **M23 is always last**.
+Order is fixed up to M08 (each needs the one before; M04A comes right after M04). M15 needs M14, and M16 needs M15. After M08, M09–M18 may be swapped if Burak asks; M19–M24 come last, **M24 is always last**.
+
+Numbering changed on 2026-12-22 (decision D-G08): Explore and games became two milestones (M14, M15), the old M15 (Explore extras) became M16, and every later milestone moved up by one (Settings M17 … Play Billing M24). Reviews, fix prompts, decisions and code comments written before that date use the old numbers.
 
 ## How every milestone is done
 

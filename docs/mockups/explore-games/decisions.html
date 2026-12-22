@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Decisions · Flove Explore and games</title>
+<link rel="stylesheet" href="../assets/css/flove.css"><link rel="stylesheet" href="assets/css/m14.css">
+</head>
+<body>
+<div class="doc" style="max-width:920px">
+  <div class="t-eyebrow mt4" style="color:var(--amber)">Flove · M14 to M16 · Decisions</div>
+  <h1 class="mt3">Seven decisions, all taken</h1>
+  <p class="t-body mt3" style="font-size:17px;max-width:720px">On 22 December 2026 Burak accepted the recommended option of each decision (the highlighted one). The amber tags across the screens link back here. The plan records them in <code>docs/progress/decisions.md</code> (D-G01 to D-G07).</p>
+  <div id="decs"></div>
+
+  <h2 id="ai">Also in these mockups, worth a look</h2>
+  <p class="sub">Smaller choices I made while designing. None of them is in the plan yet; each is easy to drop.</p>
+  <div class="grid" id="extra"></div>
+  <div class="row gap2 mt8 wrap"><a class="btn btn-primary" href="index.html"><i data-lucide="layout-grid"></i>All screens</a><a class="btn btn-tonal" href="principles.html"><i data-lucide="ruler"></i>Design principles</a></div>
+</div>
+<script src="../assets/js/lucide.min.js"></script>
+<script src="assets/js/m14.js"></script>
+<script>
+document.addEventListener('flove:build', function () {
+  const L = (f, t) => '<a href="' + f + '">' + t + '</a>';
+  const D = [
+    ['Replayable decks, or fixed games?', ['Replayable decks', 'Each type has decks of prompts that grow every week. A round draws 8 to 12 you haven\u2019t seen, so replays stay fresh for months.'], ['Fixed games', 'The plan\u2019s 14 games with 8 to 12 prompts each. The second play repeats the first.'], [L('explore.html', 'Explore decks'), L('type.html', 'Game type page'), L('history.html', 'History')]],
+    ['The reshaped seven game types, or the plan\u2019s current seven?', ['Reshaped seven', 'Know Me, This or That, Who\u2019s More Likely (new), Deep Talk Ladder, Same Page (values and future merged), Wish List (non-sexual), Grow Together (repair widened).'], ['Current seven', 'Know me, Open up, Future us, Quick sparks, Repair, Values, Closer, as in the M14 plan.'], [L('play-know-me.html', 'All seven game pages'), L('principles.html#types', 'Types overview')]],
+    ['Split M14 into two milestones, or keep it as one?', ['Split', 'M14: the engine and Know Me, This or That, Who\u2019s More Likely, Deep Talk (8 decks). M15: Same Page, Wish List, Grow Together and What we\u2019ve learned.'], ['One milestone', 'All seven types and their results in M14.'], [L('explore.html', 'M15 badges on Explore'), L('learned.html', 'What we\u2019ve learned')]],
+    ['How free and premium split', ['Every type free with one deck', 'Free couples can play all seven types with their starter deck. Premium adds seven more decks, Grow Together any time (free: monthly) and the full history timeline.'], ['5 free, 9 premium games', 'As in the plan. Some types are locked entirely for free couples.'], [L('explore.html', 'Crowned decks and the premium sheet'), L('type.html#grow-together', 'Grow Together page')]],
+    ['Love languages quiz: reframe it, or keep the five types?', ['\u201cWhat fills your cup\u201d', 'Rate seven ways of feeling loved, including support for goals and play. Shows each top 3 as a changing snapshot, not a type.'], ['Keep the five types', 'The plan\u2019s 30 paired statements and a single love language on profiles.'], [L('m16-cup.html', 'What fills your cup')]],
+    ['An opt-in 18+ deck later, or never?', ['Later, opt-in', 'Only when both turn it on in settings, mutual-only reveal like Wish List. Affects the Play Store content rating. Not shown in any mockup.'], ['Never', 'Flove stays out of sexual content entirely, which keeps the rating simple.'], ['No screen depends on it']],
+    ['Grow Together ratings: private, or side by side?', ['Private', 'Ratings drive what\u2019s shown but are never displayed. You see shared strengths and the wishes each of you wrote.'], ['Side by side', 'Both ratings per area visible to both partners.'], [L('play-grow-together.html#reveal', 'Grow Together reveal'), L('learned.html', 'Shared strengths')]]
+  ];
+  document.getElementById('decs').innerHTML = D.map((d, i) => '<div class="dec" id="d' + (i + 1) + '"><div class="num">' + (i + 1) + '</div><div><h3>' + d[0] + '</h3><div class="opts"><div class="opt2 pick"><b>' + d[1][0] + '</b>' + d[1][1] + '</div><div class="opt2"><b>' + d[2][0] + '</b>' + d[2][1] + '</div></div><div class="where">Where it shows: ' + d[3].join(' · ') + '</div></div></div>').join('');
+  const X = [['Mood chips on Explore', 'Laugh, Learn about each other, Talk deep, Dream and plan, Feel closer. They dim the types that don\u2019t fit.'], ['Presence with local time', '\u201cDeniz is here now, 08:41 for Deniz\u201d, and a Play live button.'], ['Take it to a call', 'Deep Talk results suggest one prompt for your next call, linked to Calendar.'], ['Keep out of insights', 'A per-answer control in history, ready for the AI analyzer later.'], ['Insights, later', 'A placeholder card on What we\u2019ve learned. Off until both of you opt in.'], ['Finished turn and the streak', 'A finished turn counts toward the shared streak, but a game is never required for it.']];
+  document.getElementById('extra').innerHTML = X.map((x) => '<div class="card"><h3>' + x[0] + '</h3><p>' + x[1] + '</p></div>').join('');
+  if (location.hash) { const el = document.getElementById(location.hash.slice(1)); if (el) setTimeout(() => el.scrollIntoView(), 50); }
+});
+</script>
+</body></html>

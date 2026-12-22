@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>What we've learned · Flove</title>
+<link rel="stylesheet" href="../assets/css/flove.css"><link rel="stylesheet" href="assets/css/m14.css">
+<style>
+  .lgd{display:flex;gap:14px;justify-content:center;font-size:12px;color:var(--text-2);margin-top:4px}
+  .lgd span{display:inline-flex;align-items:center;gap:6px}
+  .lgd i{width:14px;height:4px;border-radius:2px;display:inline-block}
+  .wall{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+  .wall .lc{width:auto;opacity:1}
+  .wi{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:18px;background:var(--card);border:1px solid var(--line);margin-top:8px}
+  .wi .tx{flex:1;font-size:14px;font-weight:700;line-height:1.35}
+  .wi .tx small{display:block;font-size:12px;color:var(--text-3);font-weight:500;margin-top:2px}
+</style>
+</head>
+<body>
+<div class="stage">
+<div class="phone"><div class="device">
+  <div class="screen has-tabs">
+    <div class="appbar"><a class="icon-btn" href="history.html" aria-label="Back"><i data-lucide="arrow-left"></i></a><div class="title">What we've learned<small>From 12 rounds since Oct 20</small></div></div>
+    <div class="pad">
+      <div class="card lg violet">
+        <div class="t-eyebrow" style="color:#D6C8FF">Your love map</div>
+        <div class="t-heading mt1">You know each other best at play and support</div>
+        <svg class="constel" viewBox="-75 -12 470 324" data-on id="con"></svg>
+        <div class="lgd"><span><i style="background:var(--violet-2)"></i>How much you've explored</span><span><i style="background:var(--rose)"></i>Guesses in sync</span></div>
+        <p class="t-cap mt3" style="text-align:center">Areas with fewer rounds fill in as you play. Never split by person.</p>
+      </div>
+
+      <div class="section-head"><div class="t-section">Things you learned</div><span class="t-cap">18 so far</span></div>
+      <div class="wall" id="wall"></div>
+
+      <div class="section-head"><div class="t-section">Shared strengths</div><span class="mile m14b">Grow Together</span></div>
+      <div class="chipset" id="str"></div>
+
+      <div class="section-head"><div class="t-section">This month's experiment</div></div>
+      <div class="exp">
+        <div class="row gap2 t-eyebrow" style="color:var(--peach)"><i data-lucide="hourglass" style="width:14px;height:14px"></i>Time just for us</div>
+        <div class="t-heading mt2">One evening a week with no plans except each other</div>
+        <div class="days"><i>M</i><i>T</i><i>W</i><i class="y">T</i><i>F</i><i>S</i><i class="t">S</i></div>
+        <div class="t-small mt3">Did we try it this week?</div>
+        <div class="row gap2 mt2" data-single><button class="btn btn-sm btn-soft" data-burst="hearts">Yes, we did</button><button class="btn btn-sm btn-tonal">Not yet</button><button class="btn btn-sm btn-tonal">Change it</button></div>
+      </div>
+
+      <div class="section-head"><div class="t-section">Wishes you share</div><span class="t-cap">From Wish List</span></div>
+      <div class="wi"><span class="tile" style="--c:var(--g-wish)"><i data-lucide="smartphone"></i></span><div class="tx">A phones-down hour every week<small>Planned · Sun Dec 27, 20:00</small></div><span class="pill mint" style="height:26px">Planned</span></div>
+      <div class="wi"><span class="tile" style="--c:var(--g-wish)"><i data-lucide="languages"></i></span><div class="tx">Ten words of each other's language<small>On your bucket list</small></div><span class="pill" style="height:26px">Bucket list</span></div>
+      <div class="wi"><span class="tile" style="--c:var(--g-wish)"><i data-lucide="sunset"></i></span><div class="tx">The same sunset from where we each are<small>Done Dec 12 · became a memory</small></div><span class="pill rose" style="height:26px"><i data-lucide="check"></i>Done</span></div>
+
+      <div class="section-head"><div class="t-section">Insights, later</div><a class="proposal" href="decisions.html#ai"><i data-lucide="flag"></i>Later</a></div>
+      <div class="card" style="border-style:dashed;border-color:var(--violet-line);background:rgba(139,92,246,.05)">
+        <div class="row gap3"><span class="tile lg" style="--c:var(--violet-2)"><i data-lucide="brain-circuit"></i></span><div class="grow"><div class="t-label">Gentle insights from your answers</div><div class="t-cap mt1">Turns on only when you both say yes. Speaks to you as a couple, never \u201cDeniz said X about you\u201d.</div></div></div>
+        <div class="kind mt3"><i data-lucide="eye-off"></i><span>Wish List answers and anything you mark \u201ckeep out of insights\u201d are never read.</span></div>
+      </div>
+      <div style="height:24px"></div>
+    </div>
+  </div>
+  <nav class="tabbar" data-active="explore"></nav>
+</div></div>
+
+<aside class="notes">
+  <div class="eyebrow">Revisit · M15</div>
+  <h1>What we've learned</h1>
+  <p>The long view across all rounds. It's where tagged prompts pay off: every answer carries a relationship area, so the app can show where your love maps are rich and where they're still blank.</p>
+  <ul>
+    <li><b>Love map</b>: 13 areas. Violet is how much you've explored together, rose dashed is how often guesses land. Both draw in with a spring.</li>
+    <li><b>Things you learned</b>: every Know Me miss becomes a card, so misses feel like gains.</li>
+    <li><b>Shared strengths</b> come only from areas you both rated Good or Thriving. Ratings themselves are never shown.</li>
+    <li><b>This month's experiment</b> closes the Grow Together loop: Sunday's check-in asks if you tried it.</li>
+    <li><b>Insights, later</b> is a placeholder for the AI analyzer, built on the same tagged data, off until both opt in.</li>
+  </ul>
+  <div class="tags"><a class="proposal" href="decisions.html#d3"><i data-lucide="flag"></i>M15 · decision 3</a><a class="proposal" href="decisions.html#d7"><i data-lucide="flag"></i>Private ratings · decision 7</a></div>
+</aside>
+</div>
+<script src="../assets/js/lucide.min.js"></script>
+<script src="assets/js/m14.js"></script>
+<script>
+document.addEventListener('flove:build', function () {
+  const F = window.FLOVE, A = F.AREAS, cx = 160, cy = 150, R = 100;
+  const ex = [.9, .7, .85, .6, .35, .95, .55, .6, .5, .45, .7, .4, .75], sy = [.7, .55, .75, .45, .2, .8, .4, .5, .35, .3, .55, .3, .6];
+  const pt = (i, r) => { const a = -Math.PI / 2 + i * 2 * Math.PI / A.length; return [cx + Math.cos(a) * R * r, cy + Math.sin(a) * R * r]; };
+  let s = '';
+  [.33, .66, 1].forEach((r) => { s += '<polygon class="ax" fill="none" points="' + A.map((_, i) => pt(i, r).join(',')).join(' ') + '"/>'; });
+  A.forEach((a, i) => { const p = pt(i, 1), l = pt(i, 1.24); s += '<line class="ax" x1="' + cx + '" y1="' + cy + '" x2="' + p[0] + '" y2="' + p[1] + '"/><text class="lab" x="' + l[0] + '" y="' + (l[1] + 3) + '" text-anchor="' + (l[0] < cx - 10 ? 'end' : l[0] > cx + 10 ? 'start' : 'middle') + '">' + a + '</text>'; });
+  s += '<polygon class="shape" points="' + ex.map((r, i) => pt(i, r).join(',')).join(' ') + '"/>';
+  s += '<polygon class="shape2" points="' + sy.map((r, i) => pt(i, r).join(',')).join(' ') + '"/>';
+  ex.forEach((r, i) => { const p = pt(i, r); s += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="3.5" fill="#D6C8FF"/>'; });
+  document.getElementById('con').innerHTML = s;
+  const W = [['D', 'Deniz would be the coffee machine: runs everything quietly'], ['D', 'After a hard day, Deniz wants to vent, no advice'], ['B', 'Deniz now knows you love getting lost in new cities'], ['D', 'Deniz\u2019s childhood smell: fresh simit on the corner'], ['B', 'Deniz now knows your karaoke move'], ['D', 'Deniz secretly dreams of writing a children\u2019s book']];
+  document.getElementById('wall').innerHTML = W.map((x, j) => '<div class="lc" style="animation:cardIn .55s var(--spring) ' + j * 0.08 + 's both;' + (x[0] === 'B' ? 'background:linear-gradient(160deg,rgba(232,69,122,.18),var(--card) 70%);border-color:var(--rose-line)' : '') + '"><div class="a"' + (x[0] === 'B' ? ' style="color:#FF9BBE"' : '') + '><i data-lucide="sparkles" style="width:13px;height:13px"></i>' + (x[0] === 'D' ? 'ABOUT DENIZ' : 'ABOUT YOU') + '</div><div class="t" style="font-size:13.5px">' + x[1] + '</div></div>').join('');
+  document.getElementById('str').innerHTML = [['laugh', 'Laughing together'], ['ear', 'Feeling heard'], ['hand-heart', 'Feeling appreciated'], ['heart', 'Affection'], ['goal', 'Supporting each other\u2019s goals']].map((x, j) => '<span class="tchip" style="animation-delay:' + j * 0.1 + 's;border-color:rgba(52,211,153,.4)"><i data-lucide="' + x[0] + '" style="width:16px;height:16px;color:var(--g-wish);margin-left:4px"></i>' + x[1] + '</span>').join('');
+});
+</script>
+</body></html>

@@ -1,0 +1,189 @@
+deck: sweet-and-silly
+type: most_likely
+premium: false
+sort: 1
+flow: standard
+art: deck-sweet-and-silly
+stage: []
+en: { title: "Sweet and Silly", description: "Silly and sweet traits" }
+prompts:
+  - key: ss_own_joke
+    kind: who
+    depth: 1
+    area: fun_play
+    tone: playful
+    measure: perception
+    sensitivity: normal
+    en:
+      self: "…laugh at their own joke before finishing it"
+  - key: ss_third_plant
+    kind: who
+    depth: 1
+    area: fun_play
+    tone: playful
+    measure: perception
+    sensitivity: normal
+    en:
+      self: "…adopt a third plant “by accident”"
+  - key: ss_screenshot
+    kind: who
+    depth: 1
+    area: fondness
+    tone: warm
+    measure: perception
+    sensitivity: normal
+    en:
+      self: "…keep a screenshot of a sweet message for years"
+  - key: ss_shortcut
+    kind: who
+    depth: 1
+    area: fun_play
+    tone: playful
+    measure: perception
+    sensitivity: normal
+    en:
+      self: "…get us lost while insisting it's a shortcut"
+  - key: ss_kitchen_dance
+    kind: who
+    depth: 1
+    area: fun_play
+    tone: playful
+    measure: perception
+    sensitivity: normal
+    en:
+      self: "…start a dance party in the kitchen"
+  - key: ss_cry_advert
+    kind: who
+    depth: 1
+    area: fun_play
+    tone: playful
+    measure: perception
+    sensitivity: normal
+    en:
+      self: "…cry at an advert"
+  - key: ss_toilet_paper
+    kind: who
+    depth: 1
+    area: everyday_life
+    tone: playful
+    measure: perception
+    sensitivity: normal
+    en:
+      self: "…notice we're out of toilet paper"
+  - key: ss_group_chat
+    kind: who
+    depth: 1
+    area: family_friends
+    tone: playful
+    measure: perception
+    sensitivity: normal
+    en:
+      self: "…be the family group chat's favourite"
+  - key: ss_pet_name
+    kind: who
+    depth: 1
+    area: fun_play
+    tone: playful
+    measure: perception
+    sensitivity: normal
+    en:
+      self: "…name a pet after a food"
+  - key: ss_spoil_surprise
+    kind: who
+    depth: 1
+    area: fun_play
+    tone: playful
+    measure: perception
+    sensitivity: normal
+    en:
+      self: "…plan a surprise and accidentally spoil it"
+  - key: ss_shower_concert
+    kind: who
+    depth: 1
+    area: fun_play
+    tone: playful
+    measure: perception
+    sensitivity: normal
+    en:
+      self: "…sing in the shower like it's a concert"
+  - key: ss_last_bite
+    kind: who
+    depth: 1
+    area: fondness
+    tone: warm
+    measure: perception
+    sensitivity: normal
+    en:
+      self: "…save the last bite for the other"
+  - key: ss_animal_voice
+    kind: who
+    depth: 1
+    area: fun_play
+    tone: playful
+    measure: perception
+    sensitivity: normal
+    en:
+      self: "…talk to animals in a special voice"
+  - key: ss_first_date_details
+    kind: who
+    depth: 1
+    area: fondness
+    tone: warm
+    measure: perception
+    sensitivity: normal
+    en:
+      self: "…remember tiny details from our first date"
+  - key: ss_one_more_episode
+    kind: who
+    depth: 1
+    area: fun_play
+    tone: playful
+    measure: perception
+    sensitivity: normal
+    en:
+      self: "…watch “one more episode” three times in a row"
+  - key: ss_film_sleep
+    kind: who
+    depth: 1
+    area: everyday_life
+    tone: playful
+    measure: perception
+    sensitivity: normal
+    en:
+      self: "…fall asleep during a film"
+  - key: ss_gadget
+    kind: who
+    depth: 1
+    area: everyday_life
+    tone: playful
+    measure: perception
+    sensitivity: normal
+    en:
+      self: "…buy a gadget we definitely don't need"
+  - key: ss_hug_first
+    kind: who
+    depth: 1
+    area: affection
+    tone: warm
+    measure: perception
+    sensitivity: normal
+    en:
+      self: "…go in for a hug first"
+  - key: ss_wrong_moment_laugh
+    kind: who
+    depth: 1
+    area: fun_play
+    tone: playful
+    measure: perception
+    sensitivity: normal
+    en:
+      self: "…laugh at exactly the wrong moment"
+  - key: ss_cheer_loudest
+    kind: who
+    depth: 1
+    area: support
+    tone: warm
+    measure: perception
+    sensitivity: normal
+    en:
+      self: "…cheer the loudest at the other's big moment"
