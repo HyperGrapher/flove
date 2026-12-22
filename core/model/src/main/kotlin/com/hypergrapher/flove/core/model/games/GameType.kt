@@ -2,7 +2,6 @@ package com.hypergrapher.flove.core.model.games
 
 /**
  * The game types (docs/design/13-explore-games.md §4). [key] is the value of `game_types.key` in the database.
- * M14 plays the first four; the others are in the database but switched off until M15.
  */
 enum class GameType(
     val key: String,

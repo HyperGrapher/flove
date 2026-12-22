@@ -1,0 +1,349 @@
+{
+ "story": {
+  "trend": [
+   {
+    "at": "2026-12-22T18:30:41.04181+00:00",
+    "count": 10,
+    "total": 16
+   }
+  ],
+  "rounds": 4,
+  "wishes": 6,
+  "learned": 6,
+  "first_at": "2026-12-22T18:30:41.04181+00:00",
+  "reactions": 0
+ },
+ "hidden": 0,
+ "rounds": [
+  {
+   "id": "24f2276b-8632-42fa-95d8-0f6f200d796a",
+   "art": "deck-closer-with-care",
+   "deck": "closer-with-care",
+   "flow": "standard",
+   "mode": "async",
+   "size": 12,
+   "type": "wish_list",
+   "title": "Closer, With Care",
+   "opened": 0,
+   "status": "complete",
+   "my_done": 12,
+   "summary": {
+    "count": 6,
+    "items": [
+     {
+      "id": "040d2651-cc79-4d0a-b5f0-09bc2ad1f958",
+      "verdict": "both"
+     },
+     {
+      "id": "1256fe9d-6229-4876-b900-67b82286427d",
+      "verdict": "both"
+     },
+     {
+      "id": "aa0775ca-59c1-4b63-958b-262a0d644aba",
+      "verdict": "both"
+     },
+     {
+      "id": "7a53b11e-14c1-4114-a5f6-355d87e5b26a",
+      "verdict": "both"
+     },
+     {
+      "id": "c4b76051-4853-4e47-b09d-ca85e9342e06",
+      "verdict": "both"
+     },
+     {
+      "id": "02f8bd2c-bbc8-4d08-8ac4-82d875e4175d",
+      "verdict": "both"
+     }
+    ],
+    "total": 12
+   },
+   "threads": 0,
+   "can_nudge": false,
+   "depth_cap": 2,
+   "nudged_at": null,
+   "reactions": 0,
+   "created_at": "2026-12-22T18:30:41.04181+00:00",
+   "started_by": "823c9199-5816-4d86-a25b-35c8a19a77a6",
+   "completed_at": "2026-12-22T18:30:41.04181+00:00",
+   "partner_done": 12,
+   "my_finished_at": "2026-12-22T18:30:41.04181+00:00",
+   "my_revealed_at": null,
+   "partner_finished_at": "2026-12-22T18:30:41.04181+00:00"
+  },
+  {
+   "id": "4e221060-ab84-47d8-afaa-3f859e9130b8",
+   "art": "deck-how-are-we-doing",
+   "deck": "how-are-we-doing",
+   "flow": "checkup",
+   "mode": "async",
+   "size": 11,
+   "type": "grow_together",
+   "title": "How Are We Doing",
+   "opened": 0,
+   "status": "complete",
+   "my_done": 11,
+   "summary": {
+    "count": 2,
+    "items": [
+     {
+      "id": "10674042-ab95-4d01-ab07-84a0fa79da17",
+      "verdict": "strength"
+     },
+     {
+      "id": "11e5dbe3-2227-4c1c-b0f8-ac3828a9af2c",
+      "verdict": "strength"
+     }
+    ],
+    "match": false,
+    "total": 11,
+    "gentle": true
+   },
+   "threads": 0,
+   "can_nudge": false,
+   "depth_cap": 2,
+   "nudged_at": null,
+   "reactions": 0,
+   "created_at": "2026-12-22T18:30:41.04181+00:00",
+   "started_by": "823c9199-5816-4d86-a25b-35c8a19a77a6",
+   "completed_at": "2026-12-22T18:30:41.04181+00:00",
+   "partner_done": 11,
+   "my_finished_at": "2026-12-22T18:30:41.04181+00:00",
+   "my_revealed_at": null,
+   "partner_finished_at": "2026-12-22T18:30:41.04181+00:00"
+  },
+  {
+   "id": "780f6bb6-2ca6-48ec-9bff-10492b7f479f",
+   "art": "deck-map-future",
+   "deck": "map-future",
+   "flow": "standard",
+   "mode": "async",
+   "size": 8,
+   "type": "same_page",
+   "title": "Map of Our Future",
+   "opened": 0,
+   "status": "complete",
+   "my_done": 8,
+   "summary": {
+    "gap": "da029bf0-d36a-4d34-8965-5fb8cd337ee2",
+    "count": 6,
+    "items": [
+     {
+      "id": "b4f8b6ee-3e00-4949-a934-24ff7638b5b8",
+      "verdict": "aligned"
+     },
+     {
+      "id": "274ed1a7-a9b0-4513-a6cb-c7690c34de47",
+      "verdict": "aligned"
+     },
+     {
+      "id": "da029bf0-d36a-4d34-8965-5fb8cd337ee2",
+      "verdict": "chat"
+     },
+     {
+      "id": "a6b885f4-100c-440e-bcd6-bf954fd3817c",
+      "verdict": "aligned"
+     },
+     {
+      "id": "e6bc5a77-9ad9-4367-aedf-4077f00465c2",
+      "verdict": "aligned"
+     },
+     {
+      "id": "46409cd6-42bc-4057-8822-0350ef2da893",
+      "verdict": "aligned"
+     },
+     {
+      "id": "dc3928c4-1a55-4877-8176-440ce006ebff",
+      "verdict": "aligned"
+     },
+     {
+      "id": "363d8779-8874-4d9f-a347-ac60cc493cc3",
+      "verdict": "chat"
+     }
+    ],
+    "total": 8
+   },
+   "threads": 0,
+   "can_nudge": false,
+   "depth_cap": 2,
+   "nudged_at": null,
+   "reactions": 0,
+   "created_at": "2026-12-22T18:30:41.04181+00:00",
+   "started_by": "823c9199-5816-4d86-a25b-35c8a19a77a6",
+   "completed_at": "2026-12-22T18:30:41.04181+00:00",
+   "partner_done": 8,
+   "my_finished_at": "2026-12-22T18:30:41.04181+00:00",
+   "my_revealed_at": null,
+   "partner_finished_at": "2026-12-22T18:30:41.04181+00:00"
+  },
+  {
+   "id": "f57a97b9-20b6-44f0-9a87-23be6190c59d",
+   "art": "deck-little-things",
+   "deck": "little-things",
+   "flow": "standard",
+   "mode": "async",
+   "size": 8,
+   "type": "know_me",
+   "title": "Little Things",
+   "opened": 0,
+   "status": "complete",
+   "my_done": 8,
+   "summary": {
+    "new": 6,
+    "areas": {
+     "novelty": {
+      "same": 0,
+      "total": 2
+     },
+     "fondness": {
+      "same": 2,
+      "total": 2
+     },
+     "fun_play": {
+      "same": 2,
+      "total": 4
+     },
+     "love_map": {
+      "same": 2,
+      "total": 4
+     },
+     "everyday_life": {
+      "same": 4,
+      "total": 4
+     }
+    },
+    "close": 0,
+    "count": 10,
+    "items": [
+     {
+      "id": "db974e9b-099f-4e20-9daf-2e657dcf8649",
+      "guesses": {
+       "823c9199-5816-4d86-a25b-35c8a19a77a6": "same",
+       "8a714773-9487-48ed-b94a-3c1669c08c3c": "same"
+      }
+     },
+     {
+      "id": "2e2b7bfe-50fc-4aef-866c-2d6b8d4f2b86",
+      "guesses": {
+       "823c9199-5816-4d86-a25b-35c8a19a77a6": "same",
+       "8a714773-9487-48ed-b94a-3c1669c08c3c": "same"
+      }
+     },
+     {
+      "id": "fa7429dc-f4db-465f-b4b0-52688ebf105a",
+      "guesses": {
+       "823c9199-5816-4d86-a25b-35c8a19a77a6": "new",
+       "8a714773-9487-48ed-b94a-3c1669c08c3c": "new"
+      }
+     },
+     {
+      "id": "643927d3-bf7c-458f-aa58-8d1a818c61b2",
+      "guesses": {
+       "823c9199-5816-4d86-a25b-35c8a19a77a6": "new",
+       "8a714773-9487-48ed-b94a-3c1669c08c3c": "new"
+      }
+     },
+     {
+      "id": "9f1332d2-df3e-4f90-bd16-fe7ac618ce6e",
+      "guesses": {
+       "823c9199-5816-4d86-a25b-35c8a19a77a6": "same",
+       "8a714773-9487-48ed-b94a-3c1669c08c3c": "same"
+      }
+     },
+     {
+      "id": "4751d110-a649-4a6f-8d5e-fc97b4ca0332",
+      "guesses": {
+       "823c9199-5816-4d86-a25b-35c8a19a77a6": "new",
+       "8a714773-9487-48ed-b94a-3c1669c08c3c": "new"
+      }
+     },
+     {
+      "id": "b93bb61f-67d5-4af1-9852-8382cd572c86",
+      "guesses": {
+       "823c9199-5816-4d86-a25b-35c8a19a77a6": "same",
+       "8a714773-9487-48ed-b94a-3c1669c08c3c": "same"
+      }
+     },
+     {
+      "id": "bd68a14f-36d4-4356-a705-26b70e0a0832",
+      "guesses": {
+       "823c9199-5816-4d86-a25b-35c8a19a77a6": "same",
+       "8a714773-9487-48ed-b94a-3c1669c08c3c": "same"
+      }
+     }
+    ],
+    "total": 16,
+    "learned": [
+     {
+      "id": "fa7429dc-f4db-465f-b4b0-52688ebf105a",
+      "about": "823c9199-5816-4d86-a25b-35c8a19a77a6",
+      "value": {
+       "option": "laughing"
+      }
+     },
+     {
+      "id": "fa7429dc-f4db-465f-b4b0-52688ebf105a",
+      "about": "8a714773-9487-48ed-b94a-3c1669c08c3c",
+      "value": {
+       "option": "laughing"
+      }
+     },
+     {
+      "id": "643927d3-bf7c-458f-aa58-8d1a818c61b2",
+      "about": "823c9199-5816-4d86-a25b-35c8a19a77a6",
+      "value": {
+       "n": 2
+      }
+     },
+     {
+      "id": "643927d3-bf7c-458f-aa58-8d1a818c61b2",
+      "about": "8a714773-9487-48ed-b94a-3c1669c08c3c",
+      "value": {
+       "n": 5
+      }
+     },
+     {
+      "id": "4751d110-a649-4a6f-8d5e-fc97b4ca0332",
+      "about": "823c9199-5816-4d86-a25b-35c8a19a77a6",
+      "value": {
+       "option": "party"
+      }
+     },
+     {
+      "id": "4751d110-a649-4a6f-8d5e-fc97b4ca0332",
+      "about": "8a714773-9487-48ed-b94a-3c1669c08c3c",
+      "value": {
+       "option": "party"
+      }
+     }
+    ]
+   },
+   "threads": 0,
+   "can_nudge": false,
+   "depth_cap": 2,
+   "nudged_at": null,
+   "reactions": 0,
+   "created_at": "2026-12-22T18:30:41.04181+00:00",
+   "started_by": "823c9199-5816-4d86-a25b-35c8a19a77a6",
+   "completed_at": "2026-12-22T18:30:41.04181+00:00",
+   "partner_done": 8,
+   "my_finished_at": "2026-12-22T18:30:41.04181+00:00",
+   "my_revealed_at": null,
+   "partner_finished_at": "2026-12-22T18:30:41.04181+00:00"
+  }
+ ],
+ "timeline": {
+  "by_type": {
+   "know_me": 1,
+   "same_page": 1,
+   "wish_list": 1,
+   "grow_together": 1
+  },
+  "know_me": [
+   {
+    "at": "2026-12-22T18:30:41.04181+00:00",
+    "count": 10,
+    "total": 16
+   }
+  ]
+ }
+}

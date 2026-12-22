@@ -6,6 +6,8 @@ import com.hypergrapher.flove.core.model.games.ExploreState
 import com.hypergrapher.flove.core.model.games.GameHistory
 import com.hypergrapher.flove.core.model.games.GameRound
 import com.hypergrapher.flove.core.model.games.GameValue
+import com.hypergrapher.flove.core.model.games.GrowthWish
+import com.hypergrapher.flove.core.model.games.LearnedSummary
 import com.hypergrapher.flove.core.model.games.RoundBody
 import com.hypergrapher.flove.core.model.games.RoundCard
 import io.github.jan.supabase.postgrest.postgrest
@@ -112,6 +114,35 @@ class SupabaseGamesDataSource
             put("round_prompt_id", promptId)
             putOrNull("role", role)
         }
+
+        override suspend fun setGrowth(
+            roundId: String,
+            growth: GrowthWish,
+        ) = call("set_growth") {
+            put("round_id", roundId)
+            put("focus_area", growth.focusArea)
+            put("wish", growth.wish)
+        }
+
+        override suspend fun startExperiment(
+            roundId: String,
+            fromUserId: String,
+        ) = call("start_experiment") {
+            put("round_id", roundId)
+            put("from_user_id", fromUserId)
+        }
+
+        override suspend fun setExperimentStatus(
+            experimentId: String,
+            status: String,
+        ) = call("set_experiment_status") {
+            put("id", experimentId)
+            put("status", status)
+        }
+
+        override suspend fun setPauseWord(word: String) = call("set_pause_word") { put("text", word) }
+
+        override suspend fun learnedSummary(): LearnedSummary = read("learned_summary", LearnedSummary.serializer())
 
         override suspend fun finishTurn(roundId: String) = call("finish_turn") { put("round_id", roundId) }
 

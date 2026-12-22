@@ -7,8 +7,9 @@ data class PendingTurn(
     val promptId: String? = null,
     val role: String? = null,
     val value: GameValue? = null,
+    val growth: GrowthWish? = null,
 ) {
-    enum class Action { Answer, Pass, Finish }
+    enum class Action { Answer, Pass, Growth, Finish }
 }
 
 /** Shows my waiting answers as if they had arrived: the phone never waits for the network between two cards. */
@@ -25,6 +26,10 @@ object PendingAnswers {
         if (turn.action == PendingTurn.Action.Finish) {
             val now = round.card.myFinishedAt ?: round.card.createdAt
             return round.copy(card = round.card.copy(myFinishedAt = now))
+        }
+        if (turn.action == PendingTurn.Action.Growth) {
+            val growth = (round.body.growth ?: Growth()).copy(mine = turn.growth)
+            return round.copy(body = round.body.copy(growth = growth))
         }
         val answer = GameAnswer(value = turn.value, passed = turn.action == PendingTurn.Action.Pass)
         val roles = turn.role?.let(::listOf) ?: round.roles

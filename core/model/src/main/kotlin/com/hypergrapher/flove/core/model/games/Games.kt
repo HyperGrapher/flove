@@ -8,6 +8,7 @@ import kotlinx.serialization.descriptors.PrimitiveSerialDescriptor
 import kotlinx.serialization.encoding.Decoder
 import kotlinx.serialization.encoding.Encoder
 import java.time.Instant
+import java.time.LocalDate
 import java.time.OffsetDateTime
 
 /*
@@ -31,6 +32,22 @@ typealias GameTime =
     @Serializable(with = InstantSerializer::class)
     Instant
 
+/** A day as Postgres writes it (`2026-12-22`). */
+object DaySerializer : KSerializer<LocalDate> {
+    override val descriptor = PrimitiveSerialDescriptor("LocalDate", PrimitiveKind.STRING)
+
+    override fun deserialize(decoder: Decoder): LocalDate = LocalDate.parse(decoder.decodeString())
+
+    override fun serialize(
+        encoder: Encoder,
+        value: LocalDate,
+    ) = encoder.encodeString(value.toString())
+}
+
+typealias GameDay =
+    @Serializable(with = DaySerializer::class)
+    LocalDate
+
 /** An answer: exactly one field is set, by the prompt's kind. `who` is the answerer's view ("me" is the answerer). */
 @Serializable
 data class GameValue(
@@ -38,6 +55,9 @@ data class GameValue(
     val n: Int? = null,
     val who: String? = null,
     val text: String? = null,
+    /** A top three: option keys, the favourite first. */
+    val top: List<String>? = null,
+    val consent: String? = null,
 )
 
 /** Two totals of the same thing ("in sync on 5 of 8"). */
@@ -74,6 +94,12 @@ data class GameSummary(
     val differ: Int = 0,
     val items: List<ResultItem> = emptyList(),
     val learned: List<LearnedItem> = emptyList(),
+    /** Same Page: the one card worth a chat. */
+    val gap: String? = null,
+    /** Check-up: we both picked the same area. */
+    val match: Boolean = false,
+    /** Check-up: we both rated most areas low, so the results open with a calm note. */
+    val gentle: Boolean = false,
 )
 
 /** A round as cards, lists and headers show it, from my side. [summary] is there once it is finished. */
@@ -84,6 +110,7 @@ data class RoundCard(
     val deck: String,
     val title: String,
     val art: String? = null,
+    val flow: String = GameDeck.FLOW_STANDARD,
     val mode: String = MODE_ASYNC,
     val status: String = STATUS_ACTIVE,
     @SerialName("depth_cap") val depthCap: Int = 2,
@@ -112,6 +139,9 @@ data class RoundCard(
     /** Cards open one by one, not all at the end: live rounds, and Deep Talk always. */
     val perPrompt: Boolean get() = live || typeKey == GameType.DeepTalk.key
 
+    /** Grow Together's check-up: rate every area, pick one, write a wish. */
+    val checkUp: Boolean get() = flow == GameDeck.FLOW_CHECKUP
+
     companion object {
         const val MODE_ASYNC = "async"
         const val MODE_LIVE = "live"
@@ -129,6 +159,11 @@ data class GameDeck(
     val description: String = "",
     val premium: Boolean = false,
     val art: String? = null,
+    val flow: String = FLOW_STANDARD,
+    /** The lowest comfort level with enough prompts for a round; null when no level has. */
+    @SerialName("opens_at") val opensAt: Int? = null,
+    /** A check-up of a free couple: the day the next one opens, null when it is open now. */
+    @SerialName("free_from") val freeFrom: GameDay? = null,
     val total: Int = 0,
     val seen: Int = 0,
     val eligible: Int = 0,
@@ -144,8 +179,11 @@ data class GameDeck(
 
     /** A round needs four prompts within the shared level (`FLOVE:DECK_EMPTY`). */
     val playable: Boolean get() = eligible >= MIN_ROUND
+    val checkUp: Boolean get() = flow == FLOW_CHECKUP
 
     companion object {
+        const val FLOW_STANDARD = "standard"
+        const val FLOW_CHECKUP = "checkup"
         const val MIN_ROUND = 4
     }
 }
@@ -169,6 +207,8 @@ data class TrendPoint(
 data class GameStory(
     val rounds: Int = 0,
     val learned: Int = 0,
+    /** Wishes we both said yes to. */
+    val wishes: Int = 0,
     val reactions: Int = 0,
     val trend: List<TrendPoint> = emptyList(),
 )
@@ -201,6 +241,11 @@ data class PromptBody(
     val self: String = "",
     val guess: String? = null,
     val hint: String? = null,
+    /** The two ends of a slider. */
+    val low: String? = null,
+    val high: String? = null,
+    /** Wishes and check-up areas have one icon of their own. */
+    val icon: String? = null,
     val options: List<PromptOption> = emptyList(),
 ) {
     fun labelOf(key: String?): String? = options.firstOrNull { it.key == key }?.label
@@ -219,10 +264,13 @@ data class GameAnswer(
 @Serializable
 data class RoundPrompt(
     val id: String,
+    /** The prompt's stable name; a check-up stores the area to grow by it. */
+    val key: String = "",
     val position: Int = 0,
     val kind: String = "choice",
     val depth: Int = 1,
     val area: String = "",
+    val special: String? = null,
     val body: PromptBody = PromptBody(),
     val open: Boolean = false,
     @SerialName("partner_done") val partnerDone: Boolean = false,
@@ -238,8 +286,23 @@ data class RoundPrompt(
     companion object {
         const val ROLE_SELF = "self"
         const val ROLE_GUESS = "guess"
+        const val SPECIAL_PAUSE_WORD = "pause_word"
     }
 }
+
+/** The check-up's second half: the area to grow (a prompt's key) and the wish for it. */
+@Serializable
+data class GrowthWish(
+    @SerialName("focus_area") val focusArea: String,
+    val wish: String,
+)
+
+/** My wish, and the partner's once both have finished. */
+@Serializable
+data class Growth(
+    val mine: GrowthWish? = null,
+    val theirs: GrowthWish? = null,
+)
 
 /** What `get_round` adds to the card. */
 @Serializable
@@ -248,6 +311,10 @@ data class RoundBody(
     @SerialName("deck_info") val deckInfo: GameDeck? = null,
     /** Know Me: guesses in sync per area over all our rounds. */
     @SerialName("area_sync") val areaSync: Map<String, SyncCount>? = null,
+    val growth: Growth? = null,
+    val experiment: Experiment? = null,
+    /** The couple's pause word, once one was chosen. */
+    @SerialName("pause_word") val pauseWord: String? = null,
 )
 
 @Serializable
@@ -283,10 +350,19 @@ data class DeckPrompts(
     val remaining: Int = 0,
 )
 
+/** Rounds per type key, and every Know Me round with its guesses in sync, oldest first. */
+@Serializable
+data class GameTimeline(
+    @SerialName("by_type") val byType: Map<String, Int> = emptyMap(),
+    @SerialName("know_me") val knowMe: List<TrendPoint> = emptyList(),
+)
+
 /** `game_history`: a page of finished rounds, newest first. [hidden] rounds need Premium. */
 @Serializable
 data class GameHistory(
     val rounds: List<RoundCard> = emptyList(),
     val hidden: Int = 0,
     val story: GameStory = GameStory(),
+    /** The charts: Premium, and only with the first page. */
+    val timeline: GameTimeline? = null,
 )

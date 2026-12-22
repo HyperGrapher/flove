@@ -27,6 +27,8 @@ import com.hypergrapher.flove.core.model.games.ExploreState
 import com.hypergrapher.flove.core.model.games.GameHistory
 import com.hypergrapher.flove.core.model.games.GameRound
 import com.hypergrapher.flove.core.model.games.GameValue
+import com.hypergrapher.flove.core.model.games.GrowthWish
+import com.hypergrapher.flove.core.model.games.LearnedSummary
 import com.hypergrapher.flove.core.model.letters.Letter
 import com.hypergrapher.flove.core.model.letters.LetterBody
 import com.hypergrapher.flove.core.model.memories.Memory
@@ -564,7 +566,27 @@ interface GamesDataSource {
         role: String?,
     )
 
+    /** A check-up's area and wish, before [finishTurn]. */
+    suspend fun setGrowth(
+        roundId: String,
+        growth: GrowthWish,
+    )
+
     suspend fun finishTurn(roundId: String)
+
+    suspend fun startExperiment(
+        roundId: String,
+        fromUserId: String,
+    )
+
+    suspend fun setExperimentStatus(
+        experimentId: String,
+        status: String,
+    )
+
+    suspend fun setPauseWord(word: String)
+
+    suspend fun learnedSummary(): LearnedSummary
 
     suspend fun markRevealed(roundId: String)
 

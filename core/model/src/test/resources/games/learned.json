@@ -1,0 +1,361 @@
+{
+ "areas": {
+  "trust": {
+   "same": 0,
+   "total": 0,
+   "explored": 1
+  },
+  "novelty": {
+   "same": 0,
+   "total": 2,
+   "explored": 5
+  },
+  "support": {
+   "same": 0,
+   "total": 0,
+   "explored": 1
+  },
+  "distance": {
+   "same": 0,
+   "total": 0,
+   "explored": 3
+  },
+  "fondness": {
+   "same": 2,
+   "total": 2,
+   "explored": 4
+  },
+  "fun_play": {
+   "same": 2,
+   "total": 4,
+   "explored": 5
+  },
+  "love_map": {
+   "same": 2,
+   "total": 4,
+   "explored": 2
+  },
+  "affection": {
+   "same": 0,
+   "total": 0,
+   "explored": 3
+  },
+  "communication": {
+   "same": 0,
+   "total": 0,
+   "explored": 3
+  },
+  "everyday_life": {
+   "same": 4,
+   "total": 4,
+   "explored": 6
+  },
+  "shared_dreams": {
+   "same": 0,
+   "total": 0,
+   "explored": 3
+  },
+  "family_friends": {
+   "same": 0,
+   "total": 0,
+   "explored": 1
+  },
+  "conflict_repair": {
+   "same": 0,
+   "total": 0,
+   "explored": 2
+  }
+ },
+ "story": {
+  "trend": [
+   {
+    "at": "2026-12-22T18:30:41.04181+00:00",
+    "count": 10,
+    "total": 16
+   }
+  ],
+  "rounds": 4,
+  "wishes": 6,
+  "learned": 6,
+  "first_at": "2026-12-22T18:30:41.04181+00:00",
+  "reactions": 0
+ },
+ "wishes": [
+  {
+   "at": "2026-12-22T18:30:41.04181+00:00",
+   "id": "02f8bd2c-bbc8-4d08-8ac4-82d875e4175d",
+   "area": "distance",
+   "icon": "egg-fried",
+   "title": "Breakfast together on a video call, once a week",
+   "round_id": "24f2276b-8632-42fa-95d8-0f6f200d796a"
+  },
+  {
+   "at": "2026-12-22T18:30:41.04181+00:00",
+   "id": "040d2651-cc79-4d0a-b5f0-09bc2ad1f958",
+   "area": "affection",
+   "icon": "book-open",
+   "title": "Reading to each other before sleep",
+   "round_id": "24f2276b-8632-42fa-95d8-0f6f200d796a"
+  },
+  {
+   "at": "2026-12-22T18:30:41.04181+00:00",
+   "id": "1256fe9d-6229-4876-b900-67b82286427d",
+   "area": "fun_play",
+   "icon": "disc-3",
+   "title": "A shared playlist we both keep adding to",
+   "round_id": "24f2276b-8632-42fa-95d8-0f6f200d796a"
+  },
+  {
+   "at": "2026-12-22T18:30:41.04181+00:00",
+   "id": "7a53b11e-14c1-4114-a5f6-355d87e5b26a",
+   "area": "shared_dreams",
+   "icon": "package-open",
+   "title": "A box for tickets, notes and little memories",
+   "round_id": "24f2276b-8632-42fa-95d8-0f6f200d796a"
+  },
+  {
+   "at": "2026-12-22T18:30:41.04181+00:00",
+   "id": "aa0775ca-59c1-4b63-958b-262a0d644aba",
+   "area": "novelty",
+   "icon": "languages",
+   "title": "Learning ten words of each other's language",
+   "round_id": "24f2276b-8632-42fa-95d8-0f6f200d796a"
+  },
+  {
+   "at": "2026-12-22T18:30:41.04181+00:00",
+   "id": "c4b76051-4853-4e47-b09d-ca85e9342e06",
+   "area": "affection",
+   "icon": "sofa",
+   "title": "A foot rub after a long day",
+   "round_id": "24f2276b-8632-42fa-95d8-0f6f200d796a"
+  }
+ ],
+ "learned": [
+  {
+   "at": "2026-12-22T18:30:41.04181+00:00",
+   "id": "fa7429dc-f4db-465f-b4b0-52688ebf105a",
+   "area": "fun_play",
+   "body": {
+    "self": "The emoji you use way too much?",
+    "guess": "The emoji {partner} uses way too much?",
+    "options": [
+     {
+      "key": "laughing",
+      "icon": "laugh",
+      "label": "Crying with laughter"
+     },
+     {
+      "key": "heart",
+      "icon": "heart",
+      "label": "A heart"
+     },
+     {
+      "key": "thumbs",
+      "icon": "thumbs-up",
+      "label": "Thumbs up"
+     },
+     {
+      "key": "side_eye",
+      "icon": "eye",
+      "label": "The side-eye"
+     }
+    ]
+   },
+   "kind": "choice",
+   "about": "823c9199-5816-4d86-a25b-35c8a19a77a6",
+   "value": {
+    "option": "laughing"
+   },
+   "round_id": "f57a97b9-20b6-44f0-9a87-23be6190c59d"
+  },
+  {
+   "at": "2026-12-22T18:30:41.04181+00:00",
+   "id": "fa7429dc-f4db-465f-b4b0-52688ebf105a",
+   "area": "fun_play",
+   "body": {
+    "self": "The emoji you use way too much?",
+    "guess": "The emoji {partner} uses way too much?",
+    "options": [
+     {
+      "key": "laughing",
+      "icon": "laugh",
+      "label": "Crying with laughter"
+     },
+     {
+      "key": "heart",
+      "icon": "heart",
+      "label": "A heart"
+     },
+     {
+      "key": "thumbs",
+      "icon": "thumbs-up",
+      "label": "Thumbs up"
+     },
+     {
+      "key": "side_eye",
+      "icon": "eye",
+      "label": "The side-eye"
+     }
+    ]
+   },
+   "kind": "choice",
+   "about": "8a714773-9487-48ed-b94a-3c1669c08c3c",
+   "value": {
+    "option": "laughing"
+   },
+   "round_id": "f57a97b9-20b6-44f0-9a87-23be6190c59d"
+  },
+  {
+   "at": "2026-12-22T18:30:41.04181+00:00",
+   "id": "643927d3-bf7c-458f-aa58-8d1a818c61b2",
+   "area": "novelty",
+   "body": {
+    "hint": "Tell the story of the best wrong turn you ever took.",
+    "self": "How much do you secretly enjoy getting lost in a new city?",
+    "guess": "How much does {partner} secretly enjoy getting lost in a new city?"
+   },
+   "kind": "scale",
+   "about": "823c9199-5816-4d86-a25b-35c8a19a77a6",
+   "value": {
+    "n": 2
+   },
+   "round_id": "f57a97b9-20b6-44f0-9a87-23be6190c59d"
+  },
+  {
+   "at": "2026-12-22T18:30:41.04181+00:00",
+   "id": "643927d3-bf7c-458f-aa58-8d1a818c61b2",
+   "area": "novelty",
+   "body": {
+    "hint": "Tell the story of the best wrong turn you ever took.",
+    "self": "How much do you secretly enjoy getting lost in a new city?",
+    "guess": "How much does {partner} secretly enjoy getting lost in a new city?"
+   },
+   "kind": "scale",
+   "about": "8a714773-9487-48ed-b94a-3c1669c08c3c",
+   "value": {
+    "n": 5
+   },
+   "round_id": "f57a97b9-20b6-44f0-9a87-23be6190c59d"
+  },
+  {
+   "at": "2026-12-22T18:30:41.04181+00:00",
+   "id": "4751d110-a649-4a6f-8d5e-fc97b4ca0332",
+   "area": "love_map",
+   "body": {
+    "hint": "What was your favourite birthday so far?",
+    "self": "On your birthday you'd most like…",
+    "guess": "On a birthday, {partner} would most like…",
+    "options": [
+     {
+      "key": "party",
+      "icon": "party-popper",
+      "label": "A big party"
+     },
+     {
+      "key": "dinner",
+      "icon": "utensils",
+      "label": "A quiet dinner for two"
+     },
+     {
+      "key": "trip",
+      "icon": "plane",
+      "label": "A trip somewhere new"
+     },
+     {
+      "key": "normal",
+      "icon": "smile",
+      "label": "A normal day, no fuss"
+     }
+    ]
+   },
+   "kind": "choice",
+   "about": "823c9199-5816-4d86-a25b-35c8a19a77a6",
+   "value": {
+    "option": "party"
+   },
+   "round_id": "f57a97b9-20b6-44f0-9a87-23be6190c59d"
+  },
+  {
+   "at": "2026-12-22T18:30:41.04181+00:00",
+   "id": "4751d110-a649-4a6f-8d5e-fc97b4ca0332",
+   "area": "love_map",
+   "body": {
+    "hint": "What was your favourite birthday so far?",
+    "self": "On your birthday you'd most like…",
+    "guess": "On a birthday, {partner} would most like…",
+    "options": [
+     {
+      "key": "party",
+      "icon": "party-popper",
+      "label": "A big party"
+     },
+     {
+      "key": "dinner",
+      "icon": "utensils",
+      "label": "A quiet dinner for two"
+     },
+     {
+      "key": "trip",
+      "icon": "plane",
+      "label": "A trip somewhere new"
+     },
+     {
+      "key": "normal",
+      "icon": "smile",
+      "label": "A normal day, no fuss"
+     }
+    ]
+   },
+   "kind": "choice",
+   "about": "8a714773-9487-48ed-b94a-3c1669c08c3c",
+   "value": {
+    "option": "party"
+   },
+   "round_id": "f57a97b9-20b6-44f0-9a87-23be6190c59d"
+  }
+ ],
+ "premium": true,
+ "strengths": [
+  {
+   "area": "affection",
+   "icon": "heart",
+   "title": "Affection"
+  },
+  {
+   "area": "everyday_life",
+   "icon": "handshake",
+   "title": "Sharing the load"
+  }
+ ],
+ "experiment": {
+  "id": "fad60f3e-5d78-4b82-b4c6-905b69dc74da",
+  "area": "hd_time_for_us",
+  "from": "8a714773-9487-48ed-b94a-3c1669c08c3c",
+  "icon": "hourglass",
+  "title": "kept Thursday evenings just for us",
+  "today": "2026-12-22",
+  "status": "active",
+  "wishes": [
+   {
+    "icon": "laugh",
+    "user": "823c9199-5816-4d86-a25b-35c8a19a77a6",
+    "wish": "laughed until it hurts, once a week",
+    "area_title": "Laughing together",
+    "focus_area": "hd_laughing"
+   },
+   {
+    "icon": "hourglass",
+    "user": "8a714773-9487-48ed-b94a-3c1669c08c3c",
+    "wish": "kept Thursday evenings just for us",
+    "area_title": "Time just for us",
+    "focus_area": "hd_time_for_us"
+   }
+  ],
+  "ends_on": "2026-12-28",
+  "round_id": "4e221060-ab84-47d8-afaa-3f859e9130b8",
+  "starts_on": "2026-12-22",
+  "status_by": null,
+  "area_title": "Time just for us"
+ },
+ "strength_count": 2
+}
