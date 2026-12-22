@@ -5,6 +5,9 @@ import com.hypergrapher.flove.core.data.CalendarRepository
 import com.hypergrapher.flove.core.data.CoupleRepository
 import com.hypergrapher.flove.core.data.DevPartnerRepository
 import com.hypergrapher.flove.core.data.FeedRepository
+import com.hypergrapher.flove.core.data.GamePeopleSource
+import com.hypergrapher.flove.core.data.GamesLive
+import com.hypergrapher.flove.core.data.GamesRepository
 import com.hypergrapher.flove.core.data.LettersRepository
 import com.hypergrapher.flove.core.data.LocalCache
 import com.hypergrapher.flove.core.data.MemoriesRepository
@@ -98,6 +101,15 @@ class FeatureEnv(
     val calendar = CalendarRepository(calendarSource, db.calendarDao(), profiles, session, clock, scope)
     val uploadQueue = FakeMemoryUploadQueue()
     val uploads = MemoryUploads(context, uploadQueue, couples, memories)
+    val gamesSource = FakeGamesDataSource()
+    val gamesRoom = FakeGamesRoomDataSource()
+
+    /** How often the answer queue asked for another try once online. */
+    var gameRetries = 0
+    val games = GamesRepository(gamesSource, db.gamesDao(), session) { gameRetries++ }
+    val gamePeople = GamePeopleSource(profiles, signedUrls)
+    val foreground = FakeForeground()
+    val gamesLive = GamesLive(gamesRoom, games, session, couples, foreground, scope)
     val feed =
         FeedRepository(
             db.feedEventDao(),
@@ -108,6 +120,7 @@ class FeatureEnv(
             memories,
             letters,
             calendar,
+            games,
             session,
             couples,
             clock,

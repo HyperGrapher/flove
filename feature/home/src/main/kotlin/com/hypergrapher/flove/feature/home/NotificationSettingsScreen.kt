@@ -272,6 +272,7 @@ private fun TimeSheet(
     onDismiss = onDismiss,
 )
 
+@Suppress("CyclomaticComplexMethod") // a table: one line per type
 private fun typeLabel(type: String): Int =
     when (type) {
         PushTypes.QUESTION_ANSWERED -> R.string.notif_settings_type_question_answered
@@ -290,6 +291,9 @@ private fun typeLabel(type: String): Int =
         PushTypes.MEMORY_SIDE_ASKED -> R.string.notif_settings_type_memory_side_asked
         PushTypes.LETTER_SEALED -> R.string.notif_settings_type_letter_sealed
         PushTypes.LETTER_DELIVERED -> R.string.notif_settings_type_letter_delivered
+        PushTypes.GAME_TURN -> R.string.notif_settings_type_game_turn
+        PushTypes.GAME_FINISHED -> R.string.notif_settings_type_game_finished
+        PushTypes.GAME_NUDGE -> R.string.notif_settings_type_game_nudge
         else -> R.string.notif_settings_type_premium_changed
     }
 

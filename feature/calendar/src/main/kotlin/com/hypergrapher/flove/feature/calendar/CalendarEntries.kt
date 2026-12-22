@@ -36,6 +36,7 @@ fun EntryProviderScope<NavKey>.calendarEntries(
             presetKind = key.presetKind,
             presetTogether = key.presetTogether,
             presetNotes = key.presetNotes,
+            presetTitle = key.presetTitle,
             onBack = onBack,
         )
     }

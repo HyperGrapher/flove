@@ -80,7 +80,7 @@ prompts:
     ai: true                   # default true; false for wish_list and anything private
     special: pause_word        # optional marker the app understands; today only pause_word (a text prompt in Repair Kit)
     options:                   # choice and rank only: stable keys with the English label
-      - { key: still_in_bed, en: "Still in bed, proudly" }
+      - { key: still_in_bed, en: "Still in bed, proudly", icon: bed }   # icon optional, from content/games/option-icons.txt
       - { key: exploring, en: "Out exploring" }
       - { key: project, en: "Deep in a project" }
       - { key: texting_you, en: "Already texting me" }
@@ -100,6 +100,7 @@ Per kind: `choice` 2–4 options (`this_or_that`: exactly 2); `scale` 5 steps, w
 - `type` valid and the folder matches it; every prompt kind allowed for the type (`13-explore-games.md` §4); `flow: checkup` decks contain only `area_rating` prompts.
 - Every prompt has `en` with `self` (and `guess` in Know Me) and every option an `en` label; any other locale block is an error (D-G13). `{partner}` is the only placeholder.
 - Length: `self`/`guess` ≤ 140 characters, option labels ≤ 40 (`this_or_that` ≤ 32, they sit side by side), `hint` ≤ 120, deck title ≤ 40, description ≤ 140.
+- An option's `icon` is a name in `content/games/option-icons.txt`, the list the app has pictures for. Without one the app shows a sparkle.
 - `know_me` prompts have `guess_safe: true`; `wish_list` prompts have `sensitivity: consent` and `ai: false`; `depth` within 1–3; tags from the allowed lists.
 - A prompt's `kind` and option keys can't change after the first content migration that contains it (compared with the manifest): make a new prompt instead. Text, labels, hints, depth and tags can change; the migration adds a revision.
 - Warnings (printed, not errors): a deck with fewer than two rounds' worth of prompts, an area used by fewer than two prompts in a deck, and the same option list repeated in two prompts.

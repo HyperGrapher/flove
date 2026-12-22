@@ -15,8 +15,8 @@ prompts:
     measure: preference
     sensitivity: normal
     options:
-      - { key: teleport, en: "Teleport once a month" }
-      - { key: calls, en: "Perfect calls every night" }
+      - { key: teleport, icon: zap, en: "Teleport once a month" }
+      - { key: calls, icon: video, en: "Perfect calls every night" }
     en:
       self: "While we're apart, would you rather:"
   - key: wy_house_loft
@@ -27,8 +27,8 @@ prompts:
     measure: preference
     sensitivity: normal
     options:
-      - { key: sea_house, en: "A tiny house by the sea" }
-      - { key: city_loft, en: "A loft in a big city" }
+      - { key: sea_house, icon: waves, en: "A tiny house by the sea" }
+      - { key: city_loft, icon: building-2, en: "A loft in a big city" }
     en:
       self: "Our first home:"
   - key: wy_1920_2080
@@ -39,8 +39,8 @@ prompts:
     measure: preference
     sensitivity: normal
     options:
-      - { key: past, en: "The 1920s" }
-      - { key: future, en: "The year 2080" }
+      - { key: past, icon: history, en: "The 1920s" }
+      - { key: future, icon: rocket, en: "The year 2080" }
     en:
       self: "One year together in:"
   - key: wy_languages_music
@@ -51,8 +51,8 @@ prompts:
     measure: preference
     sensitivity: normal
     options:
-      - { key: languages, en: "Speak every language" }
-      - { key: instruments, en: "Play every instrument" }
+      - { key: languages, icon: languages, en: "Speak every language" }
+      - { key: instruments, icon: guitar, en: "Play every instrument" }
     en:
       self: "We could both suddenly:"
   - key: wy_otter_owl
@@ -63,8 +63,8 @@ prompts:
     measure: preference
     sensitivity: normal
     options:
-      - { key: otter, en: "An otter" }
-      - { key: owl, en: "An owl" }
+      - { key: otter, icon: paw-print, en: "An otter" }
+      - { key: owl, icon: bird, en: "An owl" }
     en:
       self: "Our unusual pet:"
   - key: wy_early_on_time
@@ -75,8 +75,8 @@ prompts:
     measure: preference
     sensitivity: normal
     options:
-      - { key: early, en: "Ten minutes early" }
-      - { key: on_time, en: "Exactly on time" }
+      - { key: early, icon: timer, en: "Ten minutes early" }
+      - { key: on_time, icon: clock, en: "Exactly on time" }
     en:
       self: "As a couple, always:"
   - key: wy_soundtrack
@@ -87,8 +87,8 @@ prompts:
     measure: preference
     sensitivity: normal
     options:
-      - { key: repeat, en: "Our song on repeat" }
-      - { key: new_song, en: "A new song every day" }
+      - { key: repeat, icon: repeat, en: "Our song on repeat" }
+      - { key: new_song, icon: music, en: "A new song every day" }
     en:
       self: "Our soundtrack:"
   - key: wy_road_train
@@ -99,8 +99,8 @@ prompts:
     measure: preference
     sensitivity: normal
     options:
-      - { key: road, en: "A road trip" }
-      - { key: train, en: "A train across a continent" }
+      - { key: road, icon: car, en: "A road trip" }
+      - { key: train, icon: train-front, en: "A train across a continent" }
     en:
       self: "The big trip:"
   - key: wy_minds_swap
@@ -111,8 +111,8 @@ prompts:
     measure: preference
     sensitivity: normal
     options:
-      - { key: minds, en: "Read each other's minds" }
-      - { key: swap, en: "Swap lives" }
+      - { key: minds, icon: brain, en: "Read each other's minds" }
+      - { key: swap, icon: arrow-left-right, en: "Swap lives" }
     en:
       self: "For one day:"
   - key: wy_chef_cook
@@ -123,8 +123,8 @@ prompts:
     measure: preference
     sensitivity: normal
     options:
-      - { key: chef, en: "A pro cooks for us" }
-      - { key: together, en: "We cook it together" }
+      - { key: chef, icon: chef-hat, en: "A pro cooks for us" }
+      - { key: together, icon: cooking-pot, en: "We cook it together" }
     en:
       self: "Dinner, forever:"
   - key: wy_cabin_beach
@@ -135,8 +135,8 @@ prompts:
     measure: preference
     sensitivity: normal
     options:
-      - { key: cabin, en: "A snowy cabin" }
-      - { key: beach, en: "A warm beach" }
+      - { key: cabin, icon: snowflake, en: "A snowy cabin" }
+      - { key: beach, icon: sun, en: "A warm beach" }
     en:
       self: "Winter break:"
   - key: wy_letters_video
@@ -147,8 +147,8 @@ prompts:
     measure: preference
     sensitivity: normal
     options:
-      - { key: letters, en: "A box of letters" }
-      - { key: video, en: "A video of every year" }
+      - { key: letters, icon: mail-open, en: "A box of letters" }
+      - { key: video, icon: video, en: "A video of every year" }
     en:
       self: "Our memories, kept as:"
   - key: wy_famous
@@ -159,8 +159,8 @@ prompts:
     measure: preference
     sensitivity: normal
     options:
-      - { key: restaurant, en: "A tiny restaurant" }
-      - { key: podcast, en: "A silly podcast" }
+      - { key: restaurant, icon: utensils, en: "A tiny restaurant" }
+      - { key: podcast, icon: mic, en: "A silly podcast" }
     en:
       self: "We get famous for:"
   - key: wy_house_rule
@@ -171,8 +171,8 @@ prompts:
     measure: preference
     sensitivity: normal
     options:
-      - { key: no_phones, en: "No phones at dinner" }
-      - { key: dance, en: "A daily dance break" }
+      - { key: no_phones, icon: smartphone, en: "No phones at dinner" }
+      - { key: dance, icon: music, en: "A daily dance break" }
     en:
       self: "One house rule:"
   - key: wy_wake_up
@@ -183,8 +183,8 @@ prompts:
     measure: preference
     sensitivity: normal
     options:
-      - { key: breakfast, en: "Breakfast in bed" }
-      - { key: sunlight, en: "Sunlight, no alarm" }
+      - { key: breakfast, icon: croissant, en: "Breakfast in bed" }
+      - { key: sunlight, icon: sun, en: "Sunlight, no alarm" }
     en:
       self: "Waking up to:"
   - key: wy_secret_spot
@@ -195,8 +195,8 @@ prompts:
     measure: preference
     sensitivity: normal
     options:
-      - { key: rooftop, en: "A rooftop garden" }
-      - { key: library, en: "A hidden library" }
+      - { key: rooftop, icon: flower-2, en: "A rooftop garden" }
+      - { key: library, icon: library, en: "A hidden library" }
     en:
       self: "Our secret spot:"
   - key: wy_extra_hour
@@ -207,8 +207,8 @@ prompts:
     measure: preference
     sensitivity: normal
     options:
-      - { key: sleep_in, en: "Sleeping in together" }
-      - { key: adventure, en: "A small adventure" }
+      - { key: sleep_in, icon: bed, en: "Sleeping in together" }
+      - { key: adventure, icon: compass, en: "A small adventure" }
     en:
       self: "One extra hour a day for:"
   - key: wy_once_in_life
@@ -219,8 +219,8 @@ prompts:
     measure: preference
     sensitivity: normal
     options:
-      - { key: lights, en: "See the northern lights" }
-      - { key: whales, en: "See whales in the wild" }
+      - { key: lights, icon: sparkles, en: "See the northern lights" }
+      - { key: whales, icon: fish, en: "See whales in the wild" }
     en:
       self: "Once in our life:"
   - key: wy_learn_together
@@ -231,8 +231,8 @@ prompts:
     measure: preference
     sensitivity: normal
     options:
-      - { key: dance, en: "Partner dancing" }
-      - { key: pottery, en: "Pottery" }
+      - { key: dance, icon: footprints, en: "Partner dancing" }
+      - { key: pottery, icon: amphora, en: "Pottery" }
     en:
       self: "Learn together:"
   - key: wy_robot
@@ -243,8 +243,8 @@ prompts:
     measure: preference
     sensitivity: normal
     options:
-      - { key: chores, en: "Does every chore" }
-      - { key: dates, en: "Plans every date" }
+      - { key: chores, icon: wrench, en: "Does every chore" }
+      - { key: dates, icon: calendar-heart, en: "Plans every date" }
     en:
       self: "A robot that:"
   - key: wy_holiday_rhythm
@@ -255,8 +255,8 @@ prompts:
     measure: preference
     sensitivity: normal
     options:
-      - { key: slow, en: "Slow days, no plans" }
-      - { key: full, en: "Something new every day" }
+      - { key: slow, icon: armchair, en: "Slow days, no plans" }
+      - { key: full, icon: map, en: "Something new every day" }
     en:
       self: "Holiday rhythm:"
   - key: wy_every_morning
@@ -267,8 +267,8 @@ prompts:
     measure: preference
     sensitivity: normal
     options:
-      - { key: note, en: "A handwritten note" }
-      - { key: song, en: "A song picked for me" }
+      - { key: note, icon: pen-line, en: "A handwritten note" }
+      - { key: song, icon: music, en: "A song picked for me" }
     en:
       self: "Every morning:"
   - key: wy_rainy_sunday
@@ -279,8 +279,8 @@ prompts:
     measure: preference
     sensitivity: normal
     options:
-      - { key: fort_films, en: "A fort and films" }
-      - { key: rain_dance, en: "Dancing in the rain" }
+      - { key: fort_films, icon: castle, en: "A fort and films" }
+      - { key: rain_dance, icon: cloud-rain, en: "Dancing in the rain" }
     en:
       self: "A rainy Sunday:"
   - key: wy_couple_power
@@ -291,7 +291,7 @@ prompts:
     measure: preference
     sensitivity: normal
     options:
-      - { key: pause_time, en: "Pausing time together" }
-      - { key: teleport, en: "Teleporting anywhere" }
+      - { key: pause_time, icon: pause, en: "Pausing time together" }
+      - { key: teleport, icon: zap, en: "Teleporting anywhere" }
     en:
       self: "Our couple superpower:"

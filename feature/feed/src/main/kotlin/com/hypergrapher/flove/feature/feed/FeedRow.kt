@@ -195,6 +195,8 @@ private fun RowBody(
                             ratingRow -> R.string.feed_action_rate
                             feelingRow -> R.string.feed_action_feeling
                             eventRow -> R.string.feed_action_respond
+                            item.event.type == FeedTypes.GAME_TURN -> R.string.feed_action_your_turn
+                            item.event.type == FeedTypes.GAME_FINISHED -> R.string.feed_action_reveal
                             else -> R.string.feed_action_open
                         },
                     ),
@@ -390,6 +392,10 @@ private fun singleText(
             letterText(context, type, mine, name)
         }
 
+        in FeedTypes.GAME_EVENTS -> {
+            gameText(context, mine, name, quoted, item)
+        }
+
         FeedTypes.THREAD_MESSAGE -> {
             threadMessageText(context, mine, name, quoted)
         }
@@ -471,6 +477,46 @@ private fun memoryText(
                 context.getString(R.string.feed_memory_created_mine, quoted)
             } else {
                 context.getString(R.string.feed_memory_created, name, quoted)
+            }
+        }
+    }
+}
+
+/** Rows for the M14 games, named by the deck's (English) title. "Your turn" goes away once I played. */
+private fun gameText(
+    context: android.content.Context,
+    mine: Boolean,
+    name: String,
+    quoted: String?,
+    item: FeedItem,
+): String {
+    val deck = quoted ?: return context.getString(R.string.feed_generic)
+    return when (item.event.type) {
+        FeedTypes.GAME_TURN -> {
+            when {
+                mine -> context.getString(R.string.feed_game_turn_mine, deck)
+                item.needsYou -> context.getString(R.string.feed_game_turn, name, deck)
+                else -> context.getString(R.string.feed_game_played, name, deck)
+            }
+        }
+
+        FeedTypes.GAME_FINISHED -> {
+            context.getString(if (item.needsYou) R.string.feed_game_ready else R.string.feed_game_finished, deck)
+        }
+
+        FeedTypes.GAME_NUDGE -> {
+            if (mine) {
+                context.getString(R.string.feed_game_nudge_mine, name, deck)
+            } else {
+                context.getString(R.string.feed_game_nudge, name, deck)
+            }
+        }
+
+        else -> {
+            if (mine) {
+                context.getString(R.string.feed_game_reaction_mine, deck)
+            } else {
+                context.getString(R.string.feed_game_reaction, name, deck)
             }
         }
     }

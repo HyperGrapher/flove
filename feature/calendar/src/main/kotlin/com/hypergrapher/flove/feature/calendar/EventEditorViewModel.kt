@@ -11,6 +11,7 @@ import com.hypergrapher.flove.core.data.CoupleRepository
 import com.hypergrapher.flove.core.data.ProfileRepository
 import com.hypergrapher.flove.core.model.calendar.Attendees
 import com.hypergrapher.flove.core.model.calendar.EVENT_NOTES_MAX
+import com.hypergrapher.flove.core.model.calendar.EVENT_TITLE_MAX
 import com.hypergrapher.flove.core.model.calendar.EventDraft
 import com.hypergrapher.flove.core.model.calendar.EventKind
 import com.hypergrapher.flove.core.model.calendar.EventSnapshot
@@ -98,6 +99,7 @@ class EventEditorViewModel
         @Assisted("presetKind") private val presetKind: String?,
         @Assisted private val presetTogether: Boolean,
         @Assisted("presetNotes") private val presetNotes: String?,
+        @Assisted("presetTitle") private val presetTitle: String?,
         private val saved: SavedStateHandle,
         private val calendar: CalendarRepository,
         private val couples: CoupleRepository,
@@ -111,6 +113,7 @@ class EventEditorViewModel
                 @Assisted("presetKind") presetKind: String?,
                 presetTogether: Boolean,
                 @Assisted("presetNotes") presetNotes: String?,
+                @Assisted("presetTitle") presetTitle: String?,
             ): EventEditorViewModel
         }
 
@@ -152,6 +155,7 @@ class EventEditorViewModel
                             zone = zone,
                             form =
                                 EditorForm(
+                                    title = presetTitle.orEmpty().take(EVENT_TITLE_MAX),
                                     startsAt = defaultStart(clock.now(), zone),
                                     kind = presetKindOrPlan(),
                                     together = presetTogether || presetKind == null,

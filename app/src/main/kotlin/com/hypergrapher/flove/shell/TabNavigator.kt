@@ -56,6 +56,13 @@ class TabNavigator(
         stacks[selectedIndex].add(key)
     }
 
+    /** The key takes the place of the screen on top: a round after its intro, or the next round after its results. */
+    fun replaceTop(key: NavKey) {
+        val stack = stacks[selectedIndex]
+        if (stack.size > 1) stack.removeAt(stack.lastIndex)
+        stack.add(key)
+    }
+
     /** Returns true if Back was handled. */
     fun back(): Boolean {
         val stack = stacks[selectedIndex]

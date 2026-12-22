@@ -40,4 +40,6 @@ enum class DevPartnerActions(
     PlanEvent("plan_event", "M13", true),
     SetBirthday("set_birthday", "M13", true),
     RespondEvents("respond_events", "M13", true),
+    PlayRound("play_round", "M14", true),
+    StartRound("start_round", "M14", true),
 }

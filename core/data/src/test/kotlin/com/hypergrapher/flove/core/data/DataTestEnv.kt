@@ -12,6 +12,8 @@ import com.hypergrapher.flove.core.testing.FakeAuthDataSource
 import com.hypergrapher.flove.core.testing.FakeCalendarDataSource
 import com.hypergrapher.flove.core.testing.FakeCoupleDataSource
 import com.hypergrapher.flove.core.testing.FakeFeedDataSource
+import com.hypergrapher.flove.core.testing.FakeGamesDataSource
+import com.hypergrapher.flove.core.testing.FakeGamesRoomDataSource
 import com.hypergrapher.flove.core.testing.FakeLettersDataSource
 import com.hypergrapher.flove.core.testing.FakeMemoriesDataSource
 import com.hypergrapher.flove.core.testing.FakeMemoryFileCleanup
@@ -110,6 +112,11 @@ class DataTestEnv(
     val calendar = CalendarRepository(calendarSource, db.calendarDao(), profiles, session, clock, scope)
     val uploadQueue = FakeMemoryUploadQueue()
     val uploads = MemoryUploads(context, uploadQueue, couples, memories)
+    val gamesSource = FakeGamesDataSource()
+    val gamesRoom = FakeGamesRoomDataSource()
+    var gameRetries = 0
+    val games = GamesRepository(gamesSource, db.gamesDao(), session) { gameRetries++ }
+    val gamesLive = GamesLive(gamesRoom, games, session, couples, foreground, scope)
     val feed =
         FeedRepository(
             db.feedEventDao(),
@@ -120,6 +127,7 @@ class DataTestEnv(
             memories,
             letters,
             calendar,
+            games,
             session,
             couples,
             clock,

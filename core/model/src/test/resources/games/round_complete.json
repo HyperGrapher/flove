@@ -1,0 +1,691 @@
+{
+ "id": "92c9958b-8cd7-4a3f-b5d7-7ecc4633f336",
+ "art": "deck-little-things",
+ "deck": "little-things",
+ "mode": "async",
+ "size": 8,
+ "type": "know_me",
+ "title": "Little Things",
+ "opened": 0,
+ "status": "complete",
+ "my_done": 8,
+ "prompts": [
+  {
+   "id": "8ffb7ca1-86fd-4576-97bb-38fd0c8940e9",
+   "area": "fun_play",
+   "body": {
+    "self": "Your karaoke move?",
+    "guess": "{partner}'s karaoke move?",
+    "options": [
+     {
+      "key": "ballad",
+      "icon": "mic-vocal",
+      "label": "A big power ballad"
+     },
+     {
+      "key": "pop",
+      "icon": "disc-3",
+      "label": "A 2000s pop hit"
+     },
+     {
+      "key": "first_language",
+      "icon": "languages",
+      "label": "A song in my first language"
+     },
+     {
+      "key": "drinks",
+      "icon": "wine",
+      "label": "Holding everyone's drinks"
+     }
+    ]
+   },
+   "kind": "choice",
+   "mine": {
+    "self": {
+     "value": {
+      "option": "ballad"
+     },
+     "passed": false,
+     "deleted": false,
+     "private": false
+    },
+    "guess": {
+     "value": {
+      "option": "ballad"
+     },
+     "passed": false,
+     "deleted": false,
+     "private": false
+    }
+   },
+   "open": true,
+   "depth": 1,
+   "theirs": {
+    "self": {
+     "value": {
+      "option": "ballad"
+     },
+     "passed": false,
+     "deleted": false
+    },
+    "guess": {
+     "value": {
+      "option": "ballad"
+     },
+     "passed": false,
+     "deleted": false
+    }
+   },
+   "special": null,
+   "messages": 0,
+   "position": 1,
+   "my_reaction": null,
+   "partner_done": true,
+   "partner_reaction": "love"
+  },
+  {
+   "id": "b27dc740-b895-4782-9303-bb3de7546a1d",
+   "area": "novelty",
+   "body": {
+    "hint": "Tell the story of the best wrong turn you ever took.",
+    "self": "How much do you secretly enjoy getting lost in a new city?",
+    "guess": "How much does {partner} secretly enjoy getting lost in a new city?"
+   },
+   "kind": "scale",
+   "mine": {
+    "self": {
+     "value": {
+      "n": 3
+     },
+     "passed": false,
+     "deleted": false,
+     "private": false
+    },
+    "guess": {
+     "value": {
+      "n": 3
+     },
+     "passed": false,
+     "deleted": false,
+     "private": false
+    }
+   },
+   "open": true,
+   "depth": 1,
+   "theirs": {
+    "self": {
+     "value": {
+      "n": 3
+     },
+     "passed": false,
+     "deleted": false
+    },
+    "guess": {
+     "value": {
+      "n": 3
+     },
+     "passed": false,
+     "deleted": false
+    }
+   },
+   "special": null,
+   "messages": 0,
+   "position": 2,
+   "my_reaction": null,
+   "partner_done": true,
+   "partner_reaction": null
+  },
+  {
+   "id": "3210fc6c-2acc-4459-b6ab-0d9b2e925914",
+   "area": "everyday_life",
+   "body": {
+    "self": "How much do you love a freshly made bed?",
+    "guess": "How much does {partner} love a freshly made bed?"
+   },
+   "kind": "scale",
+   "mine": {
+    "self": {
+     "value": {
+      "n": 3
+     },
+     "passed": false,
+     "deleted": false,
+     "private": false
+    },
+    "guess": {
+     "value": {
+      "n": 3
+     },
+     "passed": false,
+     "deleted": false,
+     "private": false
+    }
+   },
+   "open": true,
+   "depth": 1,
+   "theirs": {
+    "self": {
+     "value": {
+      "n": 3
+     },
+     "passed": false,
+     "deleted": false
+    },
+    "guess": {
+     "value": {
+      "n": 3
+     },
+     "passed": false,
+     "deleted": false
+    }
+   },
+   "special": null,
+   "messages": 0,
+   "position": 3,
+   "my_reaction": null,
+   "partner_done": true,
+   "partner_reaction": null
+  },
+  {
+   "id": "1c32e39e-781b-4f9a-a7e1-1fdb870c0534",
+   "area": "love_map",
+   "body": {
+    "self": "Which small thing makes your morning better?",
+    "guess": "Which small thing makes {partner}'s morning better?",
+    "options": [
+     {
+      "key": "quiet_drink",
+      "icon": "coffee",
+      "label": "Coffee or tea in silence"
+     },
+     {
+      "key": "music",
+      "icon": "music",
+      "label": "Music on right away"
+     },
+     {
+      "key": "move",
+      "icon": "footprints",
+      "label": "A short walk or run"
+     },
+     {
+      "key": "message",
+      "icon": "message-circle-heart",
+      "label": "A sweet message"
+     }
+    ]
+   },
+   "kind": "choice",
+   "mine": {
+    "self": {
+     "value": {
+      "option": "quiet_drink"
+     },
+     "passed": false,
+     "deleted": false,
+     "private": false
+    },
+    "guess": {
+     "value": {
+      "option": "quiet_drink"
+     },
+     "passed": false,
+     "deleted": false,
+     "private": false
+    }
+   },
+   "open": true,
+   "depth": 1,
+   "theirs": {
+    "self": {
+     "value": {
+      "option": "quiet_drink"
+     },
+     "passed": false,
+     "deleted": false
+    },
+    "guess": {
+     "value": {
+      "option": "quiet_drink"
+     },
+     "passed": false,
+     "deleted": false
+    }
+   },
+   "special": null,
+   "messages": 0,
+   "position": 4,
+   "my_reaction": null,
+   "partner_done": true,
+   "partner_reaction": null
+  },
+  {
+   "id": "6c59a319-e3d4-44ec-a69d-621622432817",
+   "area": "fondness",
+   "body": {
+    "hint": "When did someone last say one of these to you?",
+    "self": "Which small compliment makes your day?",
+    "guess": "Which small compliment makes {partner}'s day?",
+    "options": [
+     {
+      "key": "laugh",
+      "icon": "laugh",
+      "label": "You have a great laugh"
+     },
+     {
+      "key": "look",
+      "icon": "sparkles",
+      "label": "You look great today"
+     },
+     {
+      "key": "idea",
+      "icon": "lightbulb",
+      "label": "That was a smart idea"
+     },
+     {
+      "key": "kind",
+      "icon": "heart",
+      "label": "You're so kind"
+     }
+    ]
+   },
+   "kind": "choice",
+   "mine": {
+    "self": {
+     "value": {
+      "option": "laugh"
+     },
+     "passed": false,
+     "deleted": false,
+     "private": false
+    },
+    "guess": {
+     "value": {
+      "option": "laugh"
+     },
+     "passed": false,
+     "deleted": false,
+     "private": false
+    }
+   },
+   "open": true,
+   "depth": 1,
+   "theirs": {
+    "self": {
+     "value": {
+      "option": "laugh"
+     },
+     "passed": false,
+     "deleted": false
+    },
+    "guess": {
+     "value": {
+      "option": "laugh"
+     },
+     "passed": false,
+     "deleted": false
+    }
+   },
+   "special": null,
+   "messages": 0,
+   "position": 5,
+   "my_reaction": null,
+   "partner_done": true,
+   "partner_reaction": null
+  },
+  {
+   "id": "63390c66-3c0a-40b0-a3dd-88c15669547d",
+   "area": "everyday_life",
+   "body": {
+    "self": "How you pack for a trip:",
+    "guess": "How {partner} packs for a trip:",
+    "options": [
+     {
+      "key": "week_early",
+      "icon": "list-checks",
+      "label": "A list, a week early"
+     },
+     {
+      "key": "night_before",
+      "icon": "moon",
+      "label": "The night before"
+     },
+     {
+      "key": "last_hour",
+      "icon": "timer",
+      "label": "In the last hour"
+     },
+     {
+      "key": "borrow",
+      "icon": "shopping-bag",
+      "label": "I'll borrow what I forget"
+     }
+    ]
+   },
+   "kind": "choice",
+   "mine": {
+    "self": {
+     "value": {
+      "option": "week_early"
+     },
+     "passed": false,
+     "deleted": false,
+     "private": false
+    },
+    "guess": {
+     "value": {
+      "option": "week_early"
+     },
+     "passed": false,
+     "deleted": false,
+     "private": false
+    }
+   },
+   "open": true,
+   "depth": 1,
+   "theirs": {
+    "self": {
+     "value": {
+      "option": "week_early"
+     },
+     "passed": false,
+     "deleted": false
+    },
+    "guess": {
+     "value": {
+      "option": "week_early"
+     },
+     "passed": false,
+     "deleted": false
+    }
+   },
+   "special": null,
+   "messages": 0,
+   "position": 6,
+   "my_reaction": null,
+   "partner_done": true,
+   "partner_reaction": null
+  },
+  {
+   "id": "6e55f279-17f7-44bb-b1f9-49851a752119",
+   "area": "love_map",
+   "body": {
+    "self": "Window seat or aisle, honestly?",
+    "guess": "Window seat or aisle for {partner}, honestly?",
+    "options": [
+     {
+      "key": "window",
+      "icon": "cloud-sun",
+      "label": "Window"
+     },
+     {
+      "key": "aisle",
+      "icon": "arrow-left-right",
+      "label": "Aisle"
+     },
+     {
+      "key": "asleep",
+      "icon": "moon",
+      "label": "Whatever, I'll sleep anyway"
+     }
+    ]
+   },
+   "kind": "choice",
+   "mine": {
+    "self": {
+     "value": {
+      "option": "window"
+     },
+     "passed": false,
+     "deleted": false,
+     "private": false
+    },
+    "guess": {
+     "value": {
+      "option": "window"
+     },
+     "passed": false,
+     "deleted": false,
+     "private": false
+    }
+   },
+   "open": true,
+   "depth": 1,
+   "theirs": {
+    "self": {
+     "value": {
+      "option": "window"
+     },
+     "passed": false,
+     "deleted": false
+    },
+    "guess": {
+     "value": {
+      "option": "window"
+     },
+     "passed": false,
+     "deleted": false
+    }
+   },
+   "special": null,
+   "messages": 0,
+   "position": 7,
+   "my_reaction": null,
+   "partner_done": true,
+   "partner_reaction": null
+  },
+  {
+   "id": "91aa6f74-6734-4919-b7ef-3a05f8f04e51",
+   "area": "fun_play",
+   "body": {
+    "hint": "Which appliance would you pick for me, and why?",
+    "self": "If you were a kitchen appliance, you'd be…",
+    "guess": "If {partner} were a kitchen appliance, {partner} would be…",
+    "options": [
+     {
+      "key": "coffee",
+      "icon": "coffee",
+      "label": "The coffee machine: runs everything"
+     },
+     {
+      "key": "toaster",
+      "icon": "sandwich",
+      "label": "The toaster: warm and simple"
+     },
+     {
+      "key": "blender",
+      "icon": "tornado",
+      "label": "The blender: a bit of chaos"
+     },
+     {
+      "key": "fridge",
+      "icon": "refrigerator",
+      "label": "The fridge: calm, always there"
+     }
+    ]
+   },
+   "kind": "choice",
+   "mine": {
+    "self": {
+     "value": {
+      "option": "coffee"
+     },
+     "passed": false,
+     "deleted": false,
+     "private": false
+    },
+    "guess": {
+     "value": {
+      "option": "coffee"
+     },
+     "passed": false,
+     "deleted": false,
+     "private": false
+    }
+   },
+   "open": true,
+   "depth": 1,
+   "theirs": {
+    "self": {
+     "value": {
+      "option": "coffee"
+     },
+     "passed": false,
+     "deleted": false
+    },
+    "guess": {
+     "value": {
+      "option": "coffee"
+     },
+     "passed": false,
+     "deleted": false
+    }
+   },
+   "special": null,
+   "messages": 0,
+   "position": 8,
+   "my_reaction": null,
+   "partner_done": true,
+   "partner_reaction": null
+  }
+ ],
+ "summary": {
+  "new": 0,
+  "areas": {
+   "novelty": {
+    "same": 2,
+    "total": 2
+   },
+   "fondness": {
+    "same": 2,
+    "total": 2
+   },
+   "fun_play": {
+    "same": 4,
+    "total": 4
+   },
+   "love_map": {
+    "same": 4,
+    "total": 4
+   },
+   "everyday_life": {
+    "same": 4,
+    "total": 4
+   }
+  },
+  "close": 0,
+  "count": 16,
+  "items": [
+   {
+    "id": "8ffb7ca1-86fd-4576-97bb-38fd0c8940e9",
+    "guesses": {
+     "87cf43ea-93a7-40d3-8220-333f0d8636b2": "same",
+     "d3773775-0934-41c5-8459-671a99ec1400": "same"
+    }
+   },
+   {
+    "id": "b27dc740-b895-4782-9303-bb3de7546a1d",
+    "guesses": {
+     "87cf43ea-93a7-40d3-8220-333f0d8636b2": "same",
+     "d3773775-0934-41c5-8459-671a99ec1400": "same"
+    }
+   },
+   {
+    "id": "3210fc6c-2acc-4459-b6ab-0d9b2e925914",
+    "guesses": {
+     "87cf43ea-93a7-40d3-8220-333f0d8636b2": "same",
+     "d3773775-0934-41c5-8459-671a99ec1400": "same"
+    }
+   },
+   {
+    "id": "1c32e39e-781b-4f9a-a7e1-1fdb870c0534",
+    "guesses": {
+     "87cf43ea-93a7-40d3-8220-333f0d8636b2": "same",
+     "d3773775-0934-41c5-8459-671a99ec1400": "same"
+    }
+   },
+   {
+    "id": "6c59a319-e3d4-44ec-a69d-621622432817",
+    "guesses": {
+     "87cf43ea-93a7-40d3-8220-333f0d8636b2": "same",
+     "d3773775-0934-41c5-8459-671a99ec1400": "same"
+    }
+   },
+   {
+    "id": "63390c66-3c0a-40b0-a3dd-88c15669547d",
+    "guesses": {
+     "87cf43ea-93a7-40d3-8220-333f0d8636b2": "same",
+     "d3773775-0934-41c5-8459-671a99ec1400": "same"
+    }
+   },
+   {
+    "id": "6e55f279-17f7-44bb-b1f9-49851a752119",
+    "guesses": {
+     "87cf43ea-93a7-40d3-8220-333f0d8636b2": "same",
+     "d3773775-0934-41c5-8459-671a99ec1400": "same"
+    }
+   },
+   {
+    "id": "91aa6f74-6734-4919-b7ef-3a05f8f04e51",
+    "guesses": {
+     "87cf43ea-93a7-40d3-8220-333f0d8636b2": "same",
+     "d3773775-0934-41c5-8459-671a99ec1400": "same"
+    }
+   }
+  ],
+  "total": 16,
+  "learned": []
+ },
+ "threads": 0,
+ "area_sync": {
+  "novelty": {
+   "same": 2,
+   "total": 2
+  },
+  "fondness": {
+   "same": 2,
+   "total": 2
+  },
+  "fun_play": {
+   "same": 4,
+   "total": 4
+  },
+  "love_map": {
+   "same": 4,
+   "total": 4
+  },
+  "everyday_life": {
+   "same": 4,
+   "total": 4
+  }
+ },
+ "can_nudge": false,
+ "deck_info": {
+  "art": "deck-little-things",
+  "key": "little-things",
+  "seen": 8,
+  "sort": 1,
+  "type": "know_me",
+  "fresh": 8,
+  "title": "Little Things",
+  "total": 16,
+  "premium": false,
+  "eligible": 16,
+  "max_depth": 1,
+  "min_depth": 1,
+  "open_round": null,
+  "description": "Everyday habits, comfort and funny self-knowledge",
+  "last_played_at": "2026-12-22T16:49:11.103866+00:00",
+  "new_since_last": 0
+ },
+ "depth_cap": 2,
+ "nudged_at": null,
+ "reactions": 1,
+ "created_at": "2026-12-22T16:49:11.103866+00:00",
+ "started_by": "87cf43ea-93a7-40d3-8220-333f0d8636b2",
+ "completed_at": "2026-12-22T16:49:11.103866+00:00",
+ "partner_done": 8,
+ "my_finished_at": "2026-12-22T16:49:11.103866+00:00",
+ "my_revealed_at": null,
+ "partner_finished_at": "2026-12-22T16:49:11.103866+00:00"
+}

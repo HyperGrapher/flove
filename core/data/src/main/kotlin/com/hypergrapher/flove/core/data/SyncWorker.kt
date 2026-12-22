@@ -12,6 +12,7 @@ import androidx.work.workDataOf
 import com.hypergrapher.flove.core.common.FloveLog
 import com.hypergrapher.flove.core.network.RealtimeSignal
 import kotlinx.coroutines.CancellationException
+import java.time.Duration
 
 /**
  * A push woke the phone: refreshes what its feed type affects, through the same [SyncDispatcher] as realtime
@@ -55,5 +56,26 @@ class SyncWorker(
                 .getInstance(context)
                 .enqueueUniqueWork("sync-push-${type.orEmpty()}", ExistingWorkPolicy.REPLACE, request)
         }
+
+        /**
+         * Tries again in half a minute, and only online: for answers that could not be sent (M14). Appended, so a run
+         * that fails again never cancels itself.
+         */
+        fun enqueueRetry(
+            context: Context,
+            type: String,
+        ) {
+            val request =
+                OneTimeWorkRequestBuilder<SyncWorker>()
+                    .setInputData(workDataOf(KEY_TYPE to type))
+                    .setInitialDelay(RETRY_DELAY)
+                    .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
+                    .build()
+            WorkManager
+                .getInstance(context)
+                .enqueueUniqueWork("sync-retry-$type", ExistingWorkPolicy.APPEND_OR_REPLACE, request)
+        }
+
+        private val RETRY_DELAY = Duration.ofSeconds(30)
     }
 }

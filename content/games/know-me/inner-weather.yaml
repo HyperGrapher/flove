@@ -17,10 +17,10 @@ prompts:
     guess_safe: true
     sensitivity: normal
     options:
-      - { key: space, en: "Some space for a bit" }
-      - { key: vent, en: "To vent, no advice" }
-      - { key: distraction, en: "A distraction" }
-      - { key: plan, en: "A plan to fix it" }
+      - { key: space, icon: door-closed, en: "Some space for a bit" }
+      - { key: vent, icon: message-circle, en: "To vent, no advice" }
+      - { key: distraction, icon: clapperboard, en: "A distraction" }
+      - { key: plan, icon: list-checks, en: "A plan to fix it" }
     en:
       self: "After a hard day, what do you want first?"
       guess: "After a hard day, what does {partner} want first?"
@@ -34,10 +34,10 @@ prompts:
     guess_safe: true
     sensitivity: normal
     options:
-      - { key: loud, en: "Loud excitement" }
-      - { key: questions, en: "Lots of questions" }
-      - { key: celebrate, en: "Celebrating it later" }
-      - { key: hug, en: "A hug and a quiet “I knew it”" }
+      - { key: loud, icon: party-popper, en: "Loud excitement" }
+      - { key: questions, icon: message-circle-question-mark, en: "Lots of questions" }
+      - { key: celebrate, icon: calendar-heart, en: "Celebrating it later" }
+      - { key: hug, icon: hand-heart, en: "A hug and a quiet “I knew it”" }
     en:
       self: "When you share good news, which reaction feels best?"
       guess: "When {partner} shares good news, which reaction feels best?"
@@ -52,10 +52,10 @@ prompts:
     guess_safe: true
     sensitivity: normal
     options:
-      - { key: quiet, en: "Going quiet" }
-      - { key: short, en: "Getting a bit short" }
-      - { key: scrolling, en: "Endless scrolling" }
-      - { key: tired, en: "Suddenly tired" }
+      - { key: quiet, icon: volume-x, en: "Going quiet" }
+      - { key: short, icon: zap, en: "Getting a bit short" }
+      - { key: scrolling, icon: smartphone, en: "Endless scrolling" }
+      - { key: tired, icon: battery-low, en: "Suddenly tired" }
     en:
       self: "Your first sign that you need a break?"
       guess: "{partner}'s first sign of needing a break?"
@@ -68,10 +68,10 @@ prompts:
     guess_safe: true
     sensitivity: normal
     options:
-      - { key: alone, en: "Time alone" }
-      - { key: friends, en: "Time with friends" }
-      - { key: outside, en: "Being outside" }
-      - { key: sleep, en: "A long sleep" }
+      - { key: alone, icon: armchair, en: "Time alone" }
+      - { key: friends, icon: users, en: "Time with friends" }
+      - { key: outside, icon: trees, en: "Being outside" }
+      - { key: sleep, icon: bed, en: "A long sleep" }
     en:
       self: "What recharges you fastest?"
       guess: "What recharges {partner} fastest?"
@@ -84,10 +84,10 @@ prompts:
     guess_safe: true
     sensitivity: normal
     options:
-      - { key: break, en: "A short break" }
-      - { key: heard, en: "To be heard first" }
-      - { key: hug, en: "A hug before words" }
-      - { key: plan, en: "A clear plan" }
+      - { key: break, icon: pause, en: "A short break" }
+      - { key: heard, icon: ear, en: "To be heard first" }
+      - { key: hug, icon: hand-heart, en: "A hug before words" }
+      - { key: plan, icon: list-checks, en: "A clear plan" }
     en:
       self: "In a disagreement, what do you need most?"
       guess: "In a disagreement, what does {partner} need most?"
@@ -100,10 +100,10 @@ prompts:
     guess_safe: true
     sensitivity: normal
     options:
-      - { key: smart, en: "You're so smart" }
-      - { key: good, en: "You're a good person" }
-      - { key: proud, en: "I'm proud of you" }
-      - { key: lucky, en: "I'm lucky to have you" }
+      - { key: smart, icon: brain, en: "You're so smart" }
+      - { key: good, icon: heart, en: "You're a good person" }
+      - { key: proud, icon: medal, en: "I'm proud of you" }
+      - { key: lucky, icon: clover, en: "I'm lucky to have you" }
     en:
       self: "Which words from me would make your whole week?"
       guess: "Which words from you would make {partner}'s whole week?"
@@ -117,10 +117,10 @@ prompts:
     guess_safe: true
     sensitivity: normal
     options:
-      - { key: talk, en: "Talk it through" }
-      - { key: inside, en: "Keep it inside for a while" }
-      - { key: busy, en: "Keep busy" }
-      - { key: write, en: "Write it down" }
+      - { key: talk, icon: messages-square, en: "Talk it through" }
+      - { key: inside, icon: lock, en: "Keep it inside for a while" }
+      - { key: busy, icon: hammer, en: "Keep busy" }
+      - { key: write, icon: pen-line, en: "Write it down" }
     en:
       self: "When you're worried, you usually…"
       guess: "When {partner} is worried, {partner} usually wants to…"
@@ -133,10 +133,10 @@ prompts:
     guess_safe: true
     sensitivity: normal
     options:
-      - { key: silly, en: "Something silly" }
-      - { key: food, en: "Good food" }
-      - { key: walk, en: "A walk together" }
-      - { key: words, en: "Kind words" }
+      - { key: silly, icon: laugh, en: "Something silly" }
+      - { key: food, icon: utensils, en: "Good food" }
+      - { key: walk, icon: footprints, en: "A walk together" }
+      - { key: words, icon: message-circle-heart, en: "Kind words" }
     en:
       self: "Your favourite way to be cheered up?"
       guess: "{partner}'s favourite way to be cheered up?"
@@ -172,10 +172,10 @@ prompts:
     guess_safe: true
     sensitivity: normal
     options:
-      - { key: company, en: "Company, even a quiet one" }
-      - { key: routine, en: "Sticking to my routine" }
-      - { key: treat, en: "A small treat" }
-      - { key: cry, en: "A good cry" }
+      - { key: company, icon: users, en: "Company, even a quiet one" }
+      - { key: routine, icon: repeat, en: "Sticking to my routine" }
+      - { key: treat, icon: cookie, en: "A small treat" }
+      - { key: cry, icon: droplets, en: "A good cry" }
     en:
       self: "On a low day, what helps you most?"
       guess: "On a low day, what helps {partner} most?"
@@ -189,10 +189,10 @@ prompts:
     guess_safe: true
     sensitivity: normal
     options:
-      - { key: hard_thing, en: "Finishing something hard" }
-      - { key: helped, en: "Helping someone" }
-      - { key: learned, en: "Learning something new" }
-      - { key: brave, en: "Doing something scary" }
+      - { key: hard_thing, icon: mountain, en: "Finishing something hard" }
+      - { key: helped, icon: heart-handshake, en: "Helping someone" }
+      - { key: learned, icon: book-open, en: "Learning something new" }
+      - { key: brave, icon: rocket, en: "Doing something scary" }
     en:
       self: "What kind of moment makes you proudest?"
       guess: "What kind of moment makes {partner} proudest?"
@@ -206,10 +206,10 @@ prompts:
     guess_safe: true
     sensitivity: normal
     options:
-      - { key: words, en: "Clear words" }
-      - { key: why, en: "Knowing why it hurt" }
-      - { key: change, en: "Seeing a change" }
-      - { key: hug, en: "A hug afterwards" }
+      - { key: words, icon: message-circle, en: "Clear words" }
+      - { key: why, icon: ear, en: "Knowing why it hurt" }
+      - { key: change, icon: sprout, en: "Seeing a change" }
+      - { key: hug, icon: hand-heart, en: "A hug afterwards" }
     en:
       self: "What makes an apology land for you?"
       guess: "What makes an apology land for {partner}?"
@@ -234,10 +234,10 @@ prompts:
     guess_safe: true
     sensitivity: normal
     options:
-      - { key: fine, en: "Totally fine" }
-      - { key: short, en: "Fine, if it's short" }
-      - { key: brave, en: "A brave choice" }
-      - { key: avoid, en: "Best avoided" }
+      - { key: fine, icon: coffee, en: "Totally fine" }
+      - { key: short, icon: timer, en: "Fine, if it's short" }
+      - { key: brave, icon: shield, en: "A brave choice" }
+      - { key: avoid, icon: moon, en: "Best avoided" }
     en:
       self: "Talking to you before your first coffee or tea is…"
       guess: "Talking to {partner} before the first coffee or tea is…"
@@ -250,10 +250,10 @@ prompts:
     guess_safe: true
     sensitivity: normal
     options:
-      - { key: cheer, en: "Loud cheering" }
-      - { key: ask, en: "Asking how it's going" }
-      - { key: focus, en: "Space to focus" }
-      - { key: practical, en: "Practical help" }
+      - { key: cheer, icon: megaphone, en: "Loud cheering" }
+      - { key: ask, icon: message-circle-question-mark, en: "Asking how it's going" }
+      - { key: focus, icon: target, en: "Space to focus" }
+      - { key: practical, icon: wrench, en: "Practical help" }
     en:
       self: "When you're chasing a goal, what helps most from me?"
       guess: "When {partner} chases a goal, what helps most from you?"

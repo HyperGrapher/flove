@@ -28,6 +28,9 @@ import com.hypergrapher.flove.core.model.OpenTarget
 import com.hypergrapher.flove.core.model.nav.CalendarKey
 import com.hypergrapher.flove.core.model.nav.EventEditorKey
 import com.hypergrapher.flove.core.model.nav.EventKey
+import com.hypergrapher.flove.core.model.nav.ExploreKey
+import com.hypergrapher.flove.core.model.nav.GameHistoryKey
+import com.hypergrapher.flove.core.model.nav.GameTypeKey
 import com.hypergrapher.flove.core.model.nav.HomeKey
 import com.hypergrapher.flove.core.model.nav.JarKey
 import com.hypergrapher.flove.core.model.nav.LetterKey
@@ -42,6 +45,8 @@ import com.hypergrapher.flove.core.model.nav.PremiumKey
 import com.hypergrapher.flove.core.model.nav.QuestionHistoryKey
 import com.hypergrapher.flove.core.model.nav.QuestionsKey
 import com.hypergrapher.flove.core.model.nav.RevealKey
+import com.hypergrapher.flove.core.model.nav.RoundIntroKey
+import com.hypergrapher.flove.core.model.nav.RoundKey
 import com.hypergrapher.flove.core.model.nav.TonightKey
 import com.hypergrapher.flove.core.model.nav.TopLevelKeys
 import com.hypergrapher.flove.core.model.nav.UsKey
@@ -50,9 +55,12 @@ import com.hypergrapher.flove.core.notifications.VisibleScreens
 import com.hypergrapher.flove.core.ui.DevToolsEntry
 import com.hypergrapher.flove.feature.auth.AuthFlow
 import com.hypergrapher.flove.feature.calendar.calendarEntries
-import com.hypergrapher.flove.feature.explore.exploreEntry
+import com.hypergrapher.flove.feature.explore.ExploreRoutes
+import com.hypergrapher.flove.feature.explore.exploreEntries
 import com.hypergrapher.flove.feature.feed.FeedBadgeViewModel
 import com.hypergrapher.flove.feature.feed.feedEntry
+import com.hypergrapher.flove.feature.games.RoundRoutes
+import com.hypergrapher.flove.feature.games.gamesEntries
 import com.hypergrapher.flove.feature.home.ComingUpActions
 import com.hypergrapher.flove.feature.home.homeEntry
 import com.hypergrapher.flove.feature.home.notificationSettingsEntry
@@ -209,7 +217,8 @@ internal fun MainTabs(
                         onMakeDate = { question -> navigator.push(makeDateKey(question)) },
                     )
                     premiumEntry(onBack = { navigator.back() })
-                    exploreEntry()
+                    exploreEntries(navigator.exploreRoutes(), onBack = { navigator.back() })
+                    gamesEntries(navigator.roundRoutes())
                     feedEntry(onOpenTarget = { target -> navigator.openTarget(target, pendingOpen) })
                     memoriesEntry(
                         onOpenMemory = { navigator.push(MemoryKey(it)) },
@@ -231,6 +240,25 @@ internal fun MainTabs(
         )
     }
 }
+
+/** Where Explore, the type pages and history lead. */
+private fun TabNavigator.exploreRoutes() =
+    ExploreRoutes(
+        onRound = { push(RoundKey(it)) },
+        onIntro = { deck, live -> push(RoundIntroKey(deck, live)) },
+        onType = { push(GameTypeKey(it.key)) },
+        onHistory = { push(GameHistoryKey(it?.key)) },
+        onPremium = { push(PremiumKey()) },
+    )
+
+private fun TabNavigator.roundRoutes() =
+    RoundRoutes(
+        onClose = { back() },
+        onRound = { replaceTop(RoundKey(it)) },
+        onHistory = { replaceTop(GameHistoryKey(it?.key)) },
+        onPremium = { push(PremiumKey()) },
+        onPlanCall = { push(EventEditorKey(presetKind = "plan", presetTitle = it)) },
+    )
 
 /** Where Home's "Coming up" leads: the calendar, one day of an event, or the editor. */
 private fun TabNavigator.comingUpActions() =
@@ -317,6 +345,15 @@ private fun TabNavigator.openTarget(
             push(CalendarKey)
         }
 
+        OpenTarget.Explore -> {
+            select(TopLevelKeys.indexOf(ExploreKey))
+        }
+
+        is OpenTarget.Round -> {
+            select(TopLevelKeys.indexOf(ExploreKey))
+            push(RoundKey(target.roundId, target.promptId))
+        }
+
         is OpenTarget.Event -> {
             select(TopLevelKeys.indexOf(HomeKey))
             push(CalendarKey)
@@ -337,6 +374,8 @@ private fun NavKey?.toOpenTarget(): OpenTarget? =
         LettersKey -> OpenTarget.Letters
         is LetterKey -> OpenTarget.Letter(letterId)
         CalendarKey -> OpenTarget.Calendar
+        ExploreKey -> OpenTarget.Explore
+        is RoundKey -> OpenTarget.Round(roundId, promptId)
         is EventKey -> OpenTarget.Event(eventId, occurrence)
         else -> null
     }

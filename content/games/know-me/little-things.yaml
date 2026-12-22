@@ -17,10 +17,10 @@ prompts:
     guess_safe: true
     sensitivity: normal
     options:
-      - { key: still_in_bed, en: "Still in bed, proudly" }
-      - { key: exploring, en: "Out exploring" }
-      - { key: project, en: "Deep in a project" }
-      - { key: planning_us, en: "Making plans for us" }
+      - { key: still_in_bed, icon: bed, en: "Still in bed, proudly" }
+      - { key: exploring, icon: compass, en: "Out exploring" }
+      - { key: project, icon: hammer, en: "Deep in a project" }
+      - { key: planning_us, icon: calendar-heart, en: "Making plans for us" }
     en:
       self: "Your free Saturday, no plans. By noon you are…"
       guess: "{partner}'s free Saturday, no plans. By noon {partner} is…"
@@ -35,10 +35,10 @@ prompts:
     guess_safe: true
     sensitivity: normal
     options:
-      - { key: coffee, en: "The coffee machine: runs everything" }
-      - { key: toaster, en: "The toaster: warm and simple" }
-      - { key: blender, en: "The blender: a bit of chaos" }
-      - { key: fridge, en: "The fridge: calm, always there" }
+      - { key: coffee, icon: coffee, en: "The coffee machine: runs everything" }
+      - { key: toaster, icon: sandwich, en: "The toaster: warm and simple" }
+      - { key: blender, icon: tornado, en: "The blender: a bit of chaos" }
+      - { key: fridge, icon: refrigerator, en: "The fridge: calm, always there" }
     en:
       self: "If you were a kitchen appliance, you'd be…"
       guess: "If {partner} were a kitchen appliance, {partner} would be…"
@@ -53,10 +53,10 @@ prompts:
     guess_safe: true
     sensitivity: normal
     options:
-      - { key: soup, en: "A warm bowl of soup" }
-      - { key: pizza, en: "Pizza, always" }
-      - { key: sweet, en: "Something sweet" }
-      - { key: home, en: "Whatever tastes like home" }
+      - { key: soup, icon: soup, en: "A warm bowl of soup" }
+      - { key: pizza, icon: pizza, en: "Pizza, always" }
+      - { key: sweet, icon: ice-cream-cone, en: "Something sweet" }
+      - { key: home, icon: house, en: "Whatever tastes like home" }
     en:
       self: "Your go-to comfort food after a long week?"
       guess: "{partner}'s go-to comfort food after a long week?"
@@ -71,10 +71,10 @@ prompts:
     guess_safe: true
     sensitivity: normal
     options:
-      - { key: quiet_drink, en: "Coffee or tea in silence" }
-      - { key: music, en: "Music on right away" }
-      - { key: move, en: "A short walk or run" }
-      - { key: message, en: "A sweet message" }
+      - { key: quiet_drink, icon: coffee, en: "Coffee or tea in silence" }
+      - { key: music, icon: music, en: "Music on right away" }
+      - { key: move, icon: footprints, en: "A short walk or run" }
+      - { key: message, icon: message-circle-heart, en: "A sweet message" }
     en:
       self: "Which small thing makes your morning better?"
       guess: "Which small thing makes {partner}'s morning better?"
@@ -100,10 +100,10 @@ prompts:
     guess_safe: true
     sensitivity: normal
     options:
-      - { key: ballad, en: "A big power ballad" }
-      - { key: pop, en: "A 2000s pop hit" }
-      - { key: first_language, en: "A song in my first language" }
-      - { key: drinks, en: "Holding everyone's drinks" }
+      - { key: ballad, icon: mic-vocal, en: "A big power ballad" }
+      - { key: pop, icon: disc-3, en: "A 2000s pop hit" }
+      - { key: first_language, icon: languages, en: "A song in my first language" }
+      - { key: drinks, icon: wine, en: "Holding everyone's drinks" }
     en:
       self: "Your karaoke move?"
       guess: "{partner}'s karaoke move?"
@@ -117,10 +117,10 @@ prompts:
     guess_safe: true
     sensitivity: normal
     options:
-      - { key: shoes_music, en: "Shoes off, music on" }
-      - { key: kitchen, en: "Straight to the kitchen" }
-      - { key: couch, en: "Couch, just for a minute" }
-      - { key: message, en: "Message someone I love" }
+      - { key: shoes_music, icon: music, en: "Shoes off, music on" }
+      - { key: kitchen, icon: utensils, en: "Straight to the kitchen" }
+      - { key: couch, icon: sofa, en: "Couch, just for a minute" }
+      - { key: message, icon: message-circle-heart, en: "Message someone I love" }
     en:
       self: "What do you do first when you get home?"
       guess: "What does {partner} do first when getting home?"
@@ -133,9 +133,9 @@ prompts:
     guess_safe: true
     sensitivity: normal
     options:
-      - { key: window, en: "Window" }
-      - { key: aisle, en: "Aisle" }
-      - { key: asleep, en: "Whatever, I'll sleep anyway" }
+      - { key: window, icon: cloud-sun, en: "Window" }
+      - { key: aisle, icon: arrow-left-right, en: "Aisle" }
+      - { key: asleep, icon: moon, en: "Whatever, I'll sleep anyway" }
     en:
       self: "Window seat or aisle, honestly?"
       guess: "Window seat or aisle for {partner}, honestly?"
@@ -149,10 +149,10 @@ prompts:
     guess_safe: true
     sensitivity: normal
     options:
-      - { key: films, en: "Films and blankets" }
-      - { key: book, en: "A book and a hot drink" }
-      - { key: bake, en: "Baking something" }
-      - { key: out, en: "Going out anyway" }
+      - { key: films, icon: film, en: "Films and blankets" }
+      - { key: book, icon: book-open, en: "A book and a hot drink" }
+      - { key: bake, icon: cookie, en: "Baking something" }
+      - { key: out, icon: umbrella, en: "Going out anyway" }
     en:
       self: "Your perfect rainy-day plan?"
       guess: "{partner}'s perfect rainy-day plan?"
@@ -165,10 +165,10 @@ prompts:
     guess_safe: true
     sensitivity: normal
     options:
-      - { key: laughing, en: "Crying with laughter" }
-      - { key: heart, en: "A heart" }
-      - { key: thumbs, en: "Thumbs up" }
-      - { key: side_eye, en: "The side-eye" }
+      - { key: laughing, icon: laugh, en: "Crying with laughter" }
+      - { key: heart, icon: heart, en: "A heart" }
+      - { key: thumbs, icon: thumbs-up, en: "Thumbs up" }
+      - { key: side_eye, icon: eye, en: "The side-eye" }
     en:
       self: "The emoji you use way too much?"
       guess: "The emoji {partner} uses way too much?"
@@ -182,10 +182,10 @@ prompts:
     guess_safe: true
     sensitivity: normal
     options:
-      - { key: party, en: "A big party" }
-      - { key: dinner, en: "A quiet dinner for two" }
-      - { key: trip, en: "A trip somewhere new" }
-      - { key: normal, en: "A normal day, no fuss" }
+      - { key: party, icon: party-popper, en: "A big party" }
+      - { key: dinner, icon: utensils, en: "A quiet dinner for two" }
+      - { key: trip, icon: plane, en: "A trip somewhere new" }
+      - { key: normal, icon: smile, en: "A normal day, no fuss" }
     en:
       self: "On your birthday you'd most like…"
       guess: "On a birthday, {partner} would most like…"
@@ -211,10 +211,10 @@ prompts:
     guess_safe: true
     sensitivity: normal
     options:
-      - { key: never_late, en: "Never running late" }
-      - { key: instant_sleep, en: "Falling asleep instantly" }
-      - { key: languages, en: "Speaking every language" }
-      - { key: teleport, en: "Teleporting home" }
+      - { key: never_late, icon: clock, en: "Never running late" }
+      - { key: instant_sleep, icon: moon, en: "Falling asleep instantly" }
+      - { key: languages, icon: languages, en: "Speaking every language" }
+      - { key: teleport, icon: zap, en: "Teleporting home" }
     en:
       self: "Which everyday superpower would you pick?"
       guess: "Which everyday superpower would {partner} pick?"
@@ -227,10 +227,10 @@ prompts:
     guess_safe: true
     sensitivity: normal
     options:
-      - { key: popcorn, en: "Popcorn" }
-      - { key: chocolate, en: "Chocolate" }
-      - { key: crisps, en: "Crisps" }
-      - { key: fruit, en: "Fruit, honestly" }
+      - { key: popcorn, icon: popcorn, en: "Popcorn" }
+      - { key: chocolate, icon: candy, en: "Chocolate" }
+      - { key: crisps, icon: package-open, en: "Crisps" }
+      - { key: fruit, icon: apple, en: "Fruit, honestly" }
     en:
       self: "Your film-night snack?"
       guess: "{partner}'s film-night snack?"
@@ -243,10 +243,10 @@ prompts:
     guess_safe: true
     sensitivity: normal
     options:
-      - { key: laugh, en: "You have a great laugh" }
-      - { key: look, en: "You look great today" }
-      - { key: idea, en: "That was a smart idea" }
-      - { key: kind, en: "You're so kind" }
+      - { key: laugh, icon: laugh, en: "You have a great laugh" }
+      - { key: look, icon: sparkles, en: "You look great today" }
+      - { key: idea, icon: lightbulb, en: "That was a smart idea" }
+      - { key: kind, icon: heart, en: "You're so kind" }
     en:
       self: "Which small compliment makes your day?"
       guess: "Which small compliment makes {partner}'s day?"
@@ -260,10 +260,10 @@ prompts:
     guess_safe: true
     sensitivity: normal
     options:
-      - { key: week_early, en: "A list, a week early" }
-      - { key: night_before, en: "The night before" }
-      - { key: last_hour, en: "In the last hour" }
-      - { key: borrow, en: "I'll borrow what I forget" }
+      - { key: week_early, icon: list-checks, en: "A list, a week early" }
+      - { key: night_before, icon: moon, en: "The night before" }
+      - { key: last_hour, icon: timer, en: "In the last hour" }
+      - { key: borrow, icon: shopping-bag, en: "I'll borrow what I forget" }
     en:
       self: "How you pack for a trip:"
       guess: "How {partner} packs for a trip:"

@@ -25,8 +25,9 @@ fun floveErrorFromMessage(message: String?): FloveError? {
     return when (code) {
         "NOT_PAIRED", "NOT_MEMBER" -> FloveError.NotPaired
         "PREMIUM_REQUIRED" -> FloveError.PremiumRequired
-        "LIMIT_REACHED" -> FloveError.LimitReached(detail)
+        "LIMIT_REACHED", "LIMIT" -> FloveError.LimitReached(detail)
         "INVALID" -> FloveError.Validation(detail)
+        "DECK_EMPTY" -> FloveError.Validation("deck_empty")
         "CONFLICT" -> FloveError.Conflict
         "NOT_FOUND" -> FloveError.NotFound
         "FORBIDDEN" -> FloveError.Forbidden

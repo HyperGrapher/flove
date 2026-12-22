@@ -111,6 +111,36 @@ data class EventEditorKey(
     val presetKind: String? = null,
     val presetTogether: Boolean = false,
     val presetNotes: String? = null,
+    val presetTitle: String? = null,
+) : NavKey
+
+/** One game type (M14): how a round goes, its decks and our rounds. [type] is a `GameType` key. */
+@Serializable
+data class GameTypeKey(
+    val type: String,
+) : NavKey
+
+/**
+ * A round (M14): play, waiting, reveal and results, or its past page once I have seen the reveal. [promptId] opens the
+ * thread of that card.
+ */
+@Serializable
+data class RoundKey(
+    val roundId: String,
+    val promptId: String? = null,
+) : NavKey
+
+/** Before a round starts (M14): the type's steps, the depth and "in your own time" or "together now". */
+@Serializable
+data class RoundIntroKey(
+    val deck: String,
+    val live: Boolean = false,
+) : NavKey
+
+/** Our games (M14): open rounds, then the finished ones by month. [type] preselects a filter. */
+@Serializable
+data class GameHistoryKey(
+    val type: String? = null,
 ) : NavKey
 
 /** The full-screen photo viewer of a memory, starting at [index]. */

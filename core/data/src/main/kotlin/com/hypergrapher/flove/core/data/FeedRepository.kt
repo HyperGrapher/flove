@@ -17,6 +17,7 @@ import com.hypergrapher.flove.core.model.feed.CoupleDay
 import com.hypergrapher.flove.core.model.feed.FeedBuilder
 import com.hypergrapher.flove.core.model.feed.FeedContext
 import com.hypergrapher.flove.core.model.feed.FeedItem
+import com.hypergrapher.flove.core.model.games.ExploreState
 import com.hypergrapher.flove.core.network.FeedDataSource
 import com.hypergrapher.flove.core.network.runCatchingFlove
 import kotlinx.coroutines.CoroutineScope
@@ -71,6 +72,7 @@ class FeedRepository
         private val memories: MemoriesRepository,
         private val letters: LettersRepository,
         private val calendar: CalendarRepository,
+        private val games: GamesRepository,
         private val session: SessionRepository,
         private val couples: CoupleRepository,
         private val clock: Clock,
@@ -102,8 +104,9 @@ class FeedRepository
                     memories.observeFeedInfo(key.me),
                     letters.observeDeliveredToIds(key.me),
                     calendar.observeAnswerStates(),
-                ) { days, info, opened, eventStates ->
-                    FeedSide(days, info, opened, eventStates)
+                    games.explore,
+                ) { days, info, opened, eventStates, explore ->
+                    FeedSide(days, info, opened, eventStates, explore)
                 },
             ) { events, reads, infos, today, side ->
                 FeedSnapshot(
@@ -128,6 +131,7 @@ class FeedRepository
                                             key.me,
                                             clock.now(),
                                         ),
+                                    explore = side.explore,
                                 ),
                         ),
                 )
@@ -148,6 +152,7 @@ class FeedRepository
             val memoryInfo: MemoriesFeedInfo,
             val deliveredLetters: Set<String>,
             val eventStates: List<EventAnswerState>,
+            val explore: ExploreState?,
         )
 
         private fun context(
@@ -159,6 +164,7 @@ class FeedRepository
             memoryInfo: MemoriesFeedInfo,
             deliveredLetters: Set<String>,
             awaitingEvents: Set<String>,
+            explore: ExploreState?,
         ) = FeedContext(
             me = me,
             readEventIds = reads.toSet(),
@@ -173,6 +179,19 @@ class FeedRepository
             myMemorySideIds = memoryInfo.mySideIds,
             deliveredLetterIds = deliveredLetters,
             awaitingEventIds = awaitingEvents,
+            gameTurnIds =
+                explore
+                    ?.open
+                    ?.filter { it.myTurn }
+                    ?.map { it.id }
+                    .orEmpty()
+                    .toSet(),
+            gameRevealIds =
+                explore
+                    ?.reveal
+                    ?.map { it.id }
+                    .orEmpty()
+                    .toSet(),
         )
 
         /**

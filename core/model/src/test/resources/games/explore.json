@@ -1,0 +1,347 @@
+{
+ "open": [
+  {
+   "id": "09d92af3-2407-4b60-a8e6-d397eaba9c49",
+   "art": "deck-warm-up-to-real",
+   "deck": "warm-up-to-real",
+   "mode": "async",
+   "size": 6,
+   "type": "deep_talk",
+   "title": "Warm-up to Real",
+   "opened": 0,
+   "status": "active",
+   "my_done": 0,
+   "can_nudge": true,
+   "depth_cap": 2,
+   "nudged_at": null,
+   "created_at": "2026-12-22T16:49:11.103866+00:00",
+   "started_by": "87cf43ea-93a7-40d3-8220-333f0d8636b2",
+   "completed_at": null,
+   "partner_done": 0,
+   "my_finished_at": null,
+   "my_revealed_at": null,
+   "partner_finished_at": null
+  }
+ ],
+ "decks": [
+  {
+   "art": "deck-little-things",
+   "key": "little-things",
+   "seen": 8,
+   "sort": 1,
+   "type": "know_me",
+   "fresh": 8,
+   "title": "Little Things",
+   "total": 16,
+   "premium": false,
+   "eligible": 16,
+   "max_depth": 1,
+   "min_depth": 1,
+   "open_round": null,
+   "description": "Everyday habits, comfort and funny self-knowledge",
+   "last_played_at": "2026-12-22T16:49:11.103866+00:00",
+   "new_since_last": 0
+  },
+  {
+   "art": "deck-inner-weather",
+   "key": "inner-weather",
+   "seen": 0,
+   "sort": 2,
+   "type": "know_me",
+   "fresh": 16,
+   "title": "Inner Weather",
+   "total": 16,
+   "premium": true,
+   "eligible": 16,
+   "max_depth": 2,
+   "min_depth": 1,
+   "open_round": null,
+   "description": "Stress signs, recharging, and how you like support and good news",
+   "last_played_at": null,
+   "new_since_last": 0
+  },
+  {
+   "art": "deck-tiny-debates",
+   "key": "tiny-debates",
+   "seen": 0,
+   "sort": 1,
+   "type": "this_or_that",
+   "fresh": 24,
+   "title": "Tiny Debates",
+   "total": 24,
+   "premium": false,
+   "eligible": 24,
+   "max_depth": 1,
+   "min_depth": 1,
+   "open_round": null,
+   "description": "Harmless preferences that make you laugh",
+   "last_played_at": null,
+   "new_since_last": 0
+  },
+  {
+   "art": "deck-wyr-us",
+   "key": "wyr-us",
+   "seen": 0,
+   "sort": 2,
+   "type": "this_or_that",
+   "fresh": 24,
+   "title": "Would You Rather: Us",
+   "total": 24,
+   "premium": true,
+   "eligible": 24,
+   "max_depth": 2,
+   "min_depth": 1,
+   "open_round": null,
+   "description": "Dreamy and absurd choices about your life together",
+   "last_played_at": null,
+   "new_since_last": 0
+  },
+  {
+   "art": "deck-sweet-and-silly",
+   "key": "sweet-and-silly",
+   "seen": 0,
+   "sort": 1,
+   "type": "most_likely",
+   "fresh": 20,
+   "title": "Sweet and Silly",
+   "total": 20,
+   "premium": false,
+   "eligible": 20,
+   "max_depth": 1,
+   "min_depth": 1,
+   "open_round": null,
+   "description": "Silly and sweet traits",
+   "last_played_at": null,
+   "new_since_last": 0
+  },
+  {
+   "art": "deck-us-in-the-wild",
+   "key": "us-in-the-wild",
+   "seen": 0,
+   "sort": 2,
+   "type": "most_likely",
+   "fresh": 20,
+   "title": "Us in the Wild",
+   "total": 20,
+   "premium": true,
+   "eligible": 20,
+   "max_depth": 1,
+   "min_depth": 1,
+   "open_round": null,
+   "description": "Travel, parties, family dinners and small emergencies",
+   "last_played_at": null,
+   "new_since_last": 0
+  },
+  {
+   "art": "deck-warm-up-to-real",
+   "key": "warm-up-to-real",
+   "seen": 6,
+   "sort": 1,
+   "type": "deep_talk",
+   "fresh": 6,
+   "title": "Warm-up to Real",
+   "total": 12,
+   "premium": false,
+   "eligible": 12,
+   "max_depth": 2,
+   "min_depth": 1,
+   "open_round": "09d92af3-2407-4b60-a8e6-d397eaba9c49",
+   "description": "Childhood, small joys, and what you notice in each other",
+   "last_played_at": "2026-12-22T16:49:11.103866+00:00",
+   "new_since_last": 0
+  },
+  {
+   "art": "deck-after-midnight",
+   "key": "after-midnight",
+   "seen": 0,
+   "sort": 2,
+   "type": "deep_talk",
+   "fresh": 6,
+   "title": "After Midnight",
+   "total": 12,
+   "premium": true,
+   "eligible": 6,
+   "max_depth": 3,
+   "min_depth": 2,
+   "open_round": null,
+   "description": "Dreams, fears you outgrew, family patterns, being a team",
+   "last_played_at": null,
+   "new_since_last": 0
+  }
+ ],
+ "story": {
+  "trend": [
+   {
+    "at": "2026-12-22T16:49:11.103866+00:00",
+    "count": 16,
+    "total": 16
+   }
+  ],
+  "rounds": 1,
+  "learned": 0,
+  "first_at": "2026-12-22T16:49:11.103866+00:00",
+  "reactions": 1
+ },
+ "types": [
+  {
+   "key": "know_me",
+   "live_ok": true,
+   "round_size": 8
+  },
+  {
+   "key": "this_or_that",
+   "live_ok": true,
+   "round_size": 12
+  },
+  {
+   "key": "most_likely",
+   "live_ok": true,
+   "round_size": 10
+  },
+  {
+   "key": "deep_talk",
+   "live_ok": true,
+   "round_size": 6
+  }
+ ],
+ "recent": [
+  {
+   "id": "92c9958b-8cd7-4a3f-b5d7-7ecc4633f336",
+   "art": "deck-little-things",
+   "deck": "little-things",
+   "mode": "async",
+   "size": 8,
+   "type": "know_me",
+   "title": "Little Things",
+   "opened": 0,
+   "status": "complete",
+   "my_done": 8,
+   "summary": {
+    "new": 0,
+    "areas": {
+     "novelty": {
+      "same": 2,
+      "total": 2
+     },
+     "fondness": {
+      "same": 2,
+      "total": 2
+     },
+     "fun_play": {
+      "same": 4,
+      "total": 4
+     },
+     "love_map": {
+      "same": 4,
+      "total": 4
+     },
+     "everyday_life": {
+      "same": 4,
+      "total": 4
+     }
+    },
+    "close": 0,
+    "count": 16,
+    "items": [
+     {
+      "id": "8ffb7ca1-86fd-4576-97bb-38fd0c8940e9",
+      "guesses": {
+       "87cf43ea-93a7-40d3-8220-333f0d8636b2": "same",
+       "d3773775-0934-41c5-8459-671a99ec1400": "same"
+      }
+     },
+     {
+      "id": "b27dc740-b895-4782-9303-bb3de7546a1d",
+      "guesses": {
+       "87cf43ea-93a7-40d3-8220-333f0d8636b2": "same",
+       "d3773775-0934-41c5-8459-671a99ec1400": "same"
+      }
+     },
+     {
+      "id": "3210fc6c-2acc-4459-b6ab-0d9b2e925914",
+      "guesses": {
+       "87cf43ea-93a7-40d3-8220-333f0d8636b2": "same",
+       "d3773775-0934-41c5-8459-671a99ec1400": "same"
+      }
+     },
+     {
+      "id": "1c32e39e-781b-4f9a-a7e1-1fdb870c0534",
+      "guesses": {
+       "87cf43ea-93a7-40d3-8220-333f0d8636b2": "same",
+       "d3773775-0934-41c5-8459-671a99ec1400": "same"
+      }
+     },
+     {
+      "id": "6c59a319-e3d4-44ec-a69d-621622432817",
+      "guesses": {
+       "87cf43ea-93a7-40d3-8220-333f0d8636b2": "same",
+       "d3773775-0934-41c5-8459-671a99ec1400": "same"
+      }
+     },
+     {
+      "id": "63390c66-3c0a-40b0-a3dd-88c15669547d",
+      "guesses": {
+       "87cf43ea-93a7-40d3-8220-333f0d8636b2": "same",
+       "d3773775-0934-41c5-8459-671a99ec1400": "same"
+      }
+     },
+     {
+      "id": "6e55f279-17f7-44bb-b1f9-49851a752119",
+      "guesses": {
+       "87cf43ea-93a7-40d3-8220-333f0d8636b2": "same",
+       "d3773775-0934-41c5-8459-671a99ec1400": "same"
+      }
+     },
+     {
+      "id": "91aa6f74-6734-4919-b7ef-3a05f8f04e51",
+      "guesses": {
+       "87cf43ea-93a7-40d3-8220-333f0d8636b2": "same",
+       "d3773775-0934-41c5-8459-671a99ec1400": "same"
+      }
+     }
+    ],
+    "total": 16,
+    "learned": []
+   },
+   "threads": 0,
+   "can_nudge": false,
+   "depth_cap": 2,
+   "nudged_at": null,
+   "reactions": 1,
+   "created_at": "2026-12-22T16:49:11.103866+00:00",
+   "started_by": "87cf43ea-93a7-40d3-8220-333f0d8636b2",
+   "completed_at": "2026-12-22T16:49:11.103866+00:00",
+   "partner_done": 8,
+   "my_finished_at": "2026-12-22T16:49:11.103866+00:00",
+   "my_revealed_at": null,
+   "partner_finished_at": "2026-12-22T16:49:11.103866+00:00"
+  }
+ ],
+ "reveal": [
+  {
+   "id": "92c9958b-8cd7-4a3f-b5d7-7ecc4633f336",
+   "art": "deck-little-things",
+   "deck": "little-things",
+   "mode": "async",
+   "size": 8,
+   "type": "know_me",
+   "title": "Little Things",
+   "opened": 0,
+   "status": "complete",
+   "my_done": 8,
+   "can_nudge": false,
+   "depth_cap": 2,
+   "nudged_at": null,
+   "created_at": "2026-12-22T16:49:11.103866+00:00",
+   "started_by": "87cf43ea-93a7-40d3-8220-333f0d8636b2",
+   "completed_at": "2026-12-22T16:49:11.103866+00:00",
+   "partner_done": 8,
+   "my_finished_at": "2026-12-22T16:49:11.103866+00:00",
+   "my_revealed_at": null,
+   "partner_finished_at": "2026-12-22T16:49:11.103866+00:00"
+  }
+ ],
+ "comfort": 2,
+ "premium": false,
+ "my_comfort": 2
+}

@@ -28,6 +28,11 @@ class VisibleScreens
             appInForeground: Boolean,
         ): Boolean = appInForeground && open != null && open.screen() == visible.value?.screen()
 
-        /** One event's detail is the same screen whichever day of it is shown. */
-        private fun OpenTarget.screen(): OpenTarget = if (this is OpenTarget.Event) copy(occurrence = null) else this
+        /** One event's detail is the same screen whichever day of it is shown, and a round whichever card is meant. */
+        private fun OpenTarget.screen(): OpenTarget =
+            when (this) {
+                is OpenTarget.Event -> copy(occurrence = null)
+                is OpenTarget.Round -> copy(promptId = null)
+                else -> this
+            }
     }

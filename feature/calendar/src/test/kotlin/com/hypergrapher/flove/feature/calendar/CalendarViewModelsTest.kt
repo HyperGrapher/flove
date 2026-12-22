@@ -86,7 +86,18 @@ class CalendarViewModelsTest {
         handle: SavedStateHandle = SavedStateHandle(),
     ): EventEditorViewModel {
         val vm =
-            EventEditorViewModel(null, null, false, null, handle, env.calendar, env.couples, env.profiles, env.clock)
+            EventEditorViewModel(
+                null,
+                null,
+                false,
+                null,
+                null,
+                handle,
+                env.calendar,
+                env.couples,
+                env.profiles,
+                env.clock,
+            )
         vm.state.first { it.loaded }
         return vm
     }

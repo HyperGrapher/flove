@@ -1,0 +1,555 @@
+package com.hypergrapher.flove.feature.games
+
+import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.hypergrapher.flove.core.common.FloveError
+import com.hypergrapher.flove.core.common.Outcome
+import com.hypergrapher.flove.core.data.FeedRepository
+import com.hypergrapher.flove.core.data.GamePeopleSource
+import com.hypergrapher.flove.core.data.GamesLive
+import com.hypergrapher.flove.core.data.GamesRepository
+import com.hypergrapher.flove.core.model.ThreadMessage
+import com.hypergrapher.flove.core.model.games.ExploreState
+import com.hypergrapher.flove.core.model.games.GamePeople
+import com.hypergrapher.flove.core.model.games.GameRound
+import com.hypergrapher.flove.core.model.games.GameType
+import com.hypergrapher.flove.core.model.games.GameValue
+import com.hypergrapher.flove.core.model.games.RoundPrompt
+import dagger.assisted.Assisted
+import dagger.assisted.AssistedFactory
+import dagger.assisted.AssistedInject
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+sealed interface RoundSheet {
+    /** "Saved. Pick it up any time." [confirmEnd] once End round was tapped. */
+    data class Close(
+        val confirmEnd: Boolean = false,
+    ) : RoundSheet
+
+    data object Comfort : RoundSheet
+
+    data object HowItWorks : RoundSheet
+
+    /** The cards of this round that are open already (Deep Talk, live). */
+    data object Opened : RoundSheet
+
+    data class Thread(
+        val promptId: String,
+        val messages: List<ThreadMessage>? = null,
+        val failed: Boolean = false,
+        val sending: Boolean = false,
+        val sendFailed: Boolean = false,
+    ) : RoundSheet
+
+    data class DeleteAnswer(
+        val promptId: String,
+    ) : RoundSheet
+
+    data class Premium(
+        val deck: String?,
+    ) : RoundSheet
+}
+
+enum class RoundNotice { Offline, Failed, Nudged, DeckEmpty }
+
+data class RoundUiState(
+    val round: GameRound? = null,
+    val page: RoundPage = RoundPage.Loading,
+    val people: GamePeople = GamePeople(),
+    val explore: ExploreState? = null,
+    /** The partner has this round open right now. */
+    val partnerInRound: Boolean = false,
+    val sheet: RoundSheet? = null,
+    val notice: RoundNotice? = null,
+    /** Deep Talk answers being written, by card. */
+    val drafts: Map<String, String> = emptyMap(),
+    /** What is being written in the open thread. */
+    val message: String = "",
+    val busy: Boolean = false,
+    val comfortFailed: Boolean = false,
+    val seen: Set<String> = emptySet(),
+) {
+    val type: GameType? get() = round?.card?.type
+}
+
+sealed interface RoundNav {
+    data object Close : RoundNav
+
+    data class Round(
+        val roundId: String,
+    ) : RoundNav
+}
+
+/** One round, from the first card to its results (docs/design/13-explore-games.md §7). */
+@Suppress("TooManyFunctions") // one per tap of the round; the rules are in RoundPages
+@HiltViewModel(assistedFactory = RoundViewModel.Factory::class)
+class RoundViewModel
+    @AssistedInject
+    constructor(
+        @Assisted("round") private val roundId: String,
+        @Assisted("prompt") private val promptId: String?,
+        private val saved: SavedStateHandle,
+        private val games: GamesRepository,
+        private val live: GamesLive,
+        private val feed: FeedRepository,
+        people: GamePeopleSource,
+    ) : ViewModel() {
+        @AssistedFactory
+        interface Factory {
+            fun create(
+                @Assisted("round") roundId: String,
+                @Assisted("prompt") promptId: String?,
+            ): RoundViewModel
+        }
+
+        private data class Local(
+            /** Null until the round was loaded once. */
+            val place: RoundPlace? = null,
+            val failed: Boolean = false,
+            val gone: Boolean = false,
+            val sheet: RoundSheet? = null,
+            val notice: RoundNotice? = null,
+            val drafts: Map<String, String> = emptyMap(),
+            val message: String = "",
+            val busy: Boolean = false,
+            val comfortFailed: Boolean = false,
+        )
+
+        private val local = MutableStateFlow(Local(drafts = restoredDrafts(), message = saved[KEY_MESSAGE] ?: ""))
+        private val navigation = Channel<RoundNav>(Channel.BUFFERED)
+        val nav: Flow<RoundNav> = navigation.receiveAsFlow()
+
+        private val inRound = live.partner.map { it?.roundId == roundId }.distinctUntilChanged()
+        private val round = games.observeRound(roundId)
+
+        val state: StateFlow<RoundUiState> =
+            combine(
+                round,
+                people.people,
+                combine(inRound, games.explore, ::Pair),
+                local,
+            ) { r, who, (here, explore), l ->
+                RoundUiState(
+                    round = r,
+                    page = pageOf(r, l),
+                    people = who,
+                    explore = explore,
+                    partnerInRound = here,
+                    sheet = l.sheet,
+                    notice = l.notice,
+                    drafts = l.drafts,
+                    message = l.message,
+                    busy = l.busy,
+                    comfortFailed = l.comfortFailed,
+                    seen = l.place?.seen.orEmpty(),
+                )
+            }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), RoundUiState())
+
+        private var opening: Job? = null
+        private var stepping: Job? = null
+        private var onScreen = false
+        private var markedRevealed = false
+
+        init {
+            viewModelScope.launch {
+                val first = round.filterNotNull().first()
+                local.update { it.copy(place = it.place ?: RoundPages.start(first)) }
+                if (promptId != null && first.prompt(promptId)?.open == true) onThread(promptId)
+            }
+            viewModelScope.launch {
+                live.flips.collect { if (it.roundId == roundId) turnOver(it.promptId) }
+            }
+            viewModelScope.launch { round.filterNotNull().collect(::onRoundChanged) }
+        }
+
+        private fun pageOf(
+            round: GameRound?,
+            local: Local,
+        ): RoundPage =
+            when {
+                local.gone -> RoundPage.Gone
+                round != null && local.place != null -> RoundPages.page(round, local.place)
+                local.failed -> RoundPage.Failed
+                else -> RoundPage.Loading
+            }
+
+        /** Runs while the screen is on: the round is kept fresh and the partner sees me in it. */
+        suspend fun whileOnScreen(): Unit =
+            coroutineScope {
+                onScreen = true
+                try {
+                    launch { load() }
+                    games.watching(roundId) { live.stay(roundId) }
+                } finally {
+                    onScreen = false
+                }
+            }
+
+        private suspend fun load() {
+            local.update { it.copy(failed = false) }
+            when (val result = games.refreshRound(roundId)) {
+                is Outcome.Success -> {
+                    current()?.let(::onRoundChanged)
+                    feed.markSubjectRead(roundId)
+                }
+
+                is Outcome.Failure -> {
+                    local.update { it.copy(failed = true, gone = result.error == FloveError.NotFound) }
+                }
+            }
+        }
+
+        fun onRetry() {
+            viewModelScope.launch { load() }
+        }
+
+        /** A card I am looking at opened: it turns over on both phones. A finished round is marked as revealed. */
+        private fun onRoundChanged(round: GameRound) {
+            val place = local.value.place ?: return
+            markRevealed(round, place)
+            val card = place.card?.let(round.prompts::getOrNull)
+            val turns = card != null && card.open && card.id !in place.seen
+            if (turns && opening?.isActive != true) {
+                opening =
+                    viewModelScope.launch {
+                        if (round.card.live) {
+                            live.flip(roundId, card.id)
+                            delay(FLIP_TRAVEL_MILLIS) // the signal needs about this long to reach the other phone
+                        }
+                        turnOver(card.id)
+                    }
+            }
+            val thread = local.value.sheet as? RoundSheet.Thread ?: return
+            val count = round.prompt(thread.promptId)?.messages ?: 0
+            if (thread.messages != null && count > thread.messages.size) loadThread(thread.promptId)
+        }
+
+        private fun markRevealed(
+            round: GameRound,
+            place: RoundPlace,
+        ) {
+            val watched = onScreen && !place.past && round.card.complete
+            if (markedRevealed || !watched) return
+            markedRevealed = true
+            viewModelScope.launch {
+                if (games.markRevealed(roundId) is Outcome.Failure) markedRevealed = false
+            }
+        }
+
+        private fun turnOver(promptId: String) = move { it.copy(seen = it.seen + promptId) }
+
+        private fun move(change: (RoundPlace) -> RoundPlace) =
+            local.update { l -> l.place?.let { l.copy(place = change(it)) } ?: l }
+
+        private suspend fun current(): GameRound? = round.first()
+
+        // --- Answering
+
+        /** Saves an answer. One-tap games go on by themselves; the others wait for [onNext]. */
+        fun onAnswer(
+            value: GameValue,
+            goOn: Boolean,
+        ) {
+            val page = state.value.page as? RoundPage.Play ?: return
+            if (stepping?.isActive == true) return
+            stepping =
+                viewModelScope.launch {
+                    val prompt = current()?.prompts?.getOrNull(page.index) ?: return@launch
+                    games.answer(roundId, prompt.id, page.role, value)
+                    if (goOn) {
+                        delay(PICK_SHOWN_MILLIS)
+                        step()
+                    }
+                }
+        }
+
+        fun onNext() {
+            if (stepping?.isActive == true) return
+            stepping = viewModelScope.launch { step() }
+        }
+
+        fun onPass() {
+            val page = state.value.page as? RoundPage.Play ?: return
+            if (stepping?.isActive == true) return
+            stepping =
+                viewModelScope.launch {
+                    val prompt = current()?.prompts?.getOrNull(page.index) ?: return@launch
+                    games.pass(roundId, prompt.id)
+                    step()
+                }
+        }
+
+        private suspend fun step() {
+            val round = current() ?: return
+            val index = local.value.place?.index ?: return
+            val here = live.partner.value?.roundId == roundId
+            val open = round.prompts[index].open
+            // live, the card turns in front of us; alone, only a card that is open already is worth a stop
+            val showCard = round.card.perPrompt && (open || (round.card.live && here))
+            move { RoundPages.afterAnswer(round, it, showCard) }
+            onRoundChanged(round)
+            finishLive(round)
+        }
+
+        /** A live turn ends with its last card; nobody is asked to hand in answers the other has seen. */
+        private suspend fun finishLive(round: GameRound) {
+            val place = local.value.place ?: return
+            val answered = place.index == null && place.card == null
+            if (round.card.live && answered && round.card.myFinishedAt == null) {
+                games.finish(roundId)
+            }
+        }
+
+        fun onBackStep(): Boolean {
+            val round = state.value.round
+            val place = local.value.place
+            val page = state.value.page
+            val playing = page is RoundPage.Play || page == RoundPage.Ready
+            if (round == null || place == null || !playing) return false
+            val before = RoundPages.previous(round, place)
+            if (before != null) local.update { it.copy(place = before) }
+            return before != null
+        }
+
+        fun onDraft(
+            promptId: String,
+            text: String,
+        ) {
+            val drafts = local.value.drafts + (promptId to text.take(MAX_ANSWER))
+            local.update { it.copy(drafts = drafts) }
+            saved[KEY_DRAFTS] = HashMap(drafts)
+        }
+
+        private fun restoredDrafts(): Map<String, String> = saved.get<HashMap<String, String>>(KEY_DRAFTS).orEmpty()
+
+        fun onShare(promptId: String) {
+            val text =
+                local.value.drafts[promptId]
+                    ?.trim()
+                    .orEmpty()
+            if (text.isNotEmpty()) onAnswer(GameValue(text = text), goOn = true)
+        }
+
+        fun onFinish() {
+            viewModelScope.launch { games.finish(roundId) }
+        }
+
+        // --- Reveal
+
+        /** The next card after one that opened on its own, or the next one of the reveal. */
+        fun onNextCard() {
+            if (stepping?.isActive == true) return
+            stepping =
+                viewModelScope.launch {
+                    val round = current() ?: return@launch
+                    move { place ->
+                        when {
+                            place.card != null && round.card.complete -> RoundPages.nextReveal(round, place, from = 0)
+                            place.card != null -> RoundPages.next(round, place)
+                            else -> RoundPages.nextReveal(round, RoundPages.beginReveal(round, place))
+                        }
+                    }
+                    finishLive(round)
+                }
+        }
+
+        fun onFlip(promptId: String) {
+            val round = state.value.round ?: return
+            move { RoundPages.beginReveal(round, it) }
+            turnOver(promptId)
+        }
+
+        fun onSkipToResults() {
+            move { it.copy(results = true, card = null) }
+        }
+
+        fun onReact(
+            promptId: String,
+            reaction: String,
+        ) {
+            val now =
+                state.value.round
+                    ?.prompt(promptId)
+                    ?.myReaction
+            viewModelScope.launch { report(games.react(roundId, promptId, reaction.takeIf { it != now })) }
+        }
+
+        fun onNudge() {
+            viewModelScope.launch {
+                val result = games.nudge(roundId)
+                local.update {
+                    it.copy(notice = if (result is Outcome.Success) RoundNotice.Nudged else noticeOf(result))
+                }
+            }
+        }
+
+        // --- Own answers
+
+        fun onKeepPrivate(
+            prompt: RoundPrompt,
+            private: Boolean,
+        ) {
+            viewModelScope.launch {
+                prompt.mine.filterValues { it.value != null }.keys.forEach { role ->
+                    report(games.setAnswerPrivate(roundId, prompt.id, role, private))
+                }
+            }
+        }
+
+        fun onDeleteConfirmed(prompt: RoundPrompt) {
+            onCloseSheet()
+            viewModelScope.launch {
+                prompt.mine.filterValues { it.value != null }.keys.forEach { role ->
+                    report(games.deleteAnswer(roundId, prompt.id, role))
+                }
+            }
+        }
+
+        // --- Sheets and threads
+
+        fun onSheet(sheet: RoundSheet) = local.update { it.copy(sheet = sheet, comfortFailed = false) }
+
+        fun onCloseSheet() = local.update { it.copy(sheet = null) }
+
+        fun onNoticeShown() = local.update { it.copy(notice = null) }
+
+        fun onPickComfort(level: Int) {
+            viewModelScope.launch {
+                val result = games.setComfort(level)
+                local.update { it.copy(comfortFailed = result is Outcome.Failure) }
+            }
+        }
+
+        fun onThread(promptId: String) {
+            onSheet(RoundSheet.Thread(promptId))
+            loadThread(promptId)
+        }
+
+        private fun thread(
+            promptId: String,
+            change: (RoundSheet.Thread) -> RoundSheet.Thread,
+        ) = local.update { l ->
+            val sheet = l.sheet as? RoundSheet.Thread
+            if (sheet?.promptId == promptId) l.copy(sheet = change(sheet)) else l
+        }
+
+        fun loadThread(promptId: String) {
+            viewModelScope.launch {
+                thread(promptId) { it.copy(failed = false) }
+                when (val result = games.thread(promptId)) {
+                    is Outcome.Success -> {
+                        thread(promptId) { it.copy(messages = result.value) }
+                        games.markThreadRead(promptId)
+                        feed.markSubjectRead(promptId)
+                    }
+
+                    is Outcome.Failure -> {
+                        thread(promptId) { it.copy(failed = it.messages == null) }
+                    }
+                }
+            }
+        }
+
+        fun onMessage(text: String) {
+            val message = text.take(MAX_MESSAGE)
+            local.update { it.copy(message = message) }
+            saved[KEY_MESSAGE] = message
+        }
+
+        fun onSend() {
+            val sheet = local.value.sheet as? RoundSheet.Thread ?: return
+            val body = local.value.message.trim()
+            if (body.isEmpty() || sheet.sending) return
+            thread(sheet.promptId) { it.copy(sending = true, sendFailed = false) }
+            viewModelScope.launch {
+                when (val result = games.post(roundId, sheet.promptId, body)) {
+                    is Outcome.Success -> {
+                        onMessage("")
+                        thread(sheet.promptId) {
+                            val all = (it.messages.orEmpty() + result.value).distinctBy(ThreadMessage::id)
+                            it.copy(sending = false, messages = all)
+                        }
+                    }
+
+                    is Outcome.Failure -> {
+                        thread(sheet.promptId) { it.copy(sending = false, sendFailed = true) }
+                    }
+                }
+            }
+        }
+
+        // --- Leaving and going on
+
+        fun onEndRound() {
+            if (local.value.busy) return
+            local.update { it.copy(busy = true) }
+            viewModelScope.launch {
+                val result = games.end(roundId)
+                local.update { it.copy(busy = false, sheet = null, notice = noticeOf(result)) }
+                if (result is Outcome.Success) navigation.send(RoundNav.Close)
+            }
+        }
+
+        /** The same deck again, with prompts we have not had. */
+        fun onPlayAgain() {
+            val card = state.value.round?.card ?: return
+            if (local.value.busy) return
+            local.update { it.copy(busy = true) }
+            viewModelScope.launch {
+                val result = games.start(card.deck, live = false)
+                local.update { it.copy(busy = false) }
+                when (result) {
+                    is Outcome.Success -> navigation.send(RoundNav.Round(result.value))
+                    is Outcome.Failure -> onStartFailed(result.error, card.title)
+                }
+            }
+        }
+
+        private fun onStartFailed(
+            error: FloveError,
+            deck: String,
+        ) {
+            if (error is FloveError.PremiumRequired) return onSheet(RoundSheet.Premium(deck))
+            local.update { it.copy(notice = noticeOf(Outcome.Failure(error))) }
+        }
+
+        private fun report(result: Outcome<Unit>) {
+            noticeOf(result)?.let { notice -> local.update { it.copy(notice = notice) } }
+        }
+
+        private companion object {
+            const val STOP_TIMEOUT_MILLIS = 5_000L
+            const val PICK_SHOWN_MILLIS = 420L
+            const val FLIP_TRAVEL_MILLIS = 400L
+            const val MAX_ANSWER = 500
+            const val MAX_MESSAGE = 1000
+            const val KEY_DRAFTS = "drafts"
+            const val KEY_MESSAGE = "message"
+        }
+    }
+
+internal fun noticeOf(result: Outcome<*>): RoundNotice? =
+    when ((result as? Outcome.Failure)?.error) {
+        null -> null
+        FloveError.Network -> RoundNotice.Offline
+        FloveError.Validation("deck_empty") -> RoundNotice.DeckEmpty
+        else -> RoundNotice.Failed
+    }
