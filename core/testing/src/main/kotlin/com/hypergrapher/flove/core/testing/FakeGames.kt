@@ -18,6 +18,7 @@ import com.hypergrapher.flove.core.network.GamePlace
 import com.hypergrapher.flove.core.network.GamesDataSource
 import com.hypergrapher.flove.core.network.GamesRoomDataSource
 import com.hypergrapher.flove.core.network.GamesRoomEvent
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -240,12 +241,13 @@ class FakeGamesRoomDataSource : GamesRoomDataSource {
         flips: Flow<CardFlip>,
     ): Flow<GamesRoomEvent> =
         channelFlow {
+            // listening starts before the room counts as open, so nothing a test sends then is lost
+            launch(start = CoroutineStart.UNDISPATCHED) { place.collect { shown += it } }
+            launch(start = CoroutineStart.UNDISPATCHED) { flips.collect { sent += it } }
+            launch(start = CoroutineStart.UNDISPATCHED) { places.collect { send(GamesRoomEvent.Present(it)) } }
+            launch(start = CoroutineStart.UNDISPATCHED) { partnerFlips.collect { send(GamesRoomEvent.Flip(it)) } }
             open++
             try {
-                launch { place.collect { shown += it } }
-                launch { flips.collect { sent += it } }
-                launch { places.collect { send(GamesRoomEvent.Present(it)) } }
-                launch { partnerFlips.collect { send(GamesRoomEvent.Flip(it)) } }
                 awaitCancellation()
             } finally {
                 open--
