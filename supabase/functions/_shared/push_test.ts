@@ -80,6 +80,7 @@ Deno.test('the data message carries keys and arguments, every value a string', (
     args: '{"name":"Ada"}',
     open: 'flove://open/question/item-1',
     silent: 'false',
+    quiet: 'false',
   });
   for (const value of Object.values(data)) assert.equal(typeof value, 'string');
 });
@@ -169,4 +170,11 @@ Deno.test('silent rows are sent with normal priority to each device', async () =
   const { sender, sent } = fakeSender({});
   await processOutbox('x', { store, sender, now: () => NOW });
   assert.deepEqual(sent.map((s) => s.priority), ['NORMAL', 'NORMAL']);
+});
+
+Deno.test('a quiet reminder is high priority and says so', () => {
+  const message = buildMessage(row({ silent: false, quiet: true }), 't').message;
+  assert.equal(message.data.quiet, 'true');
+  assert.equal(message.data.silent, 'false');
+  assert.equal(message.android.priority, 'HIGH');
 });

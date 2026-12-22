@@ -14,6 +14,8 @@ export interface OutboxRow {
   open_link: string | null;
   collapse_key: string | null;
   silent: boolean;
+  /** Shown without sound or banner (a reminder in quiet hours). Missing on rows from an older database. */
+  quiet?: boolean;
   attempts: number;
 }
 
@@ -52,6 +54,7 @@ export function buildMessage(
         args: JSON.stringify(row.body_args ?? {}),
         open: row.open_link ?? '',
         silent: String(row.silent),
+        quiet: String(row.quiet === true),
       },
     },
   };

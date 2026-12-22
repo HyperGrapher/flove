@@ -126,8 +126,9 @@ select tests.clear_auth();
 select is((select payload from public.feed_events where type = 'event_created' and subject_id = :'dinner'), '{"title": "Dinner"}'::jsonb,
   'the feed row of a new event carries its title and nothing else');
 select is((select count(*)::int from public.feed_events where type = 'event_created' and subject_id = :'alone'), 1, 'a "me" event is still in the feed for its creator');
-select is((select count(*)::int from public.notification_outbox where user_id = :'b' and open_link = 'flove://open/event/' || :'alone'), 0,
-  'a "me" event is not pushed to the partner');
+select is((select count(*)::int from public.notification_outbox where user_id = :'b' and open_link = 'flove://open/event/' || :'alone'
+           and title_key = 'notif_event_added_title'), 1,
+  'a "me" event tells the partner it was added (D-206)');
 select is((select count(*)::int from public.notification_outbox where user_id = :'b' and kind = 'event_created' and open_link = 'flove://open/event/' || :'dinner'),
   1, 'a shared event is pushed to the partner once');
 select is((select count(*)::int from public.feed_events where type = 'event_response' and subject_id = :'dinner' and silent = false), 3,
