@@ -4,7 +4,7 @@ name: android
 #   lint  ./gradlew ciLint   (affectedLint with the tests-only label): formatting, detekt, design tokens,
 #         Flove B variant check, Android lint
 #   test  ./gradlew ciTest   (affectedTest with the tests-only label): unit and screenshot tests
-#   apk   assembles the signed release APK and Flove B (skipped with the tests-only label)
+#   apk   two jobs: the signed release APK and Flove B, each with its own R8 run (skipped with the tests-only label)
 # The Gradle tasks are defined in the root build, so this file does not change when modules or tools are added.
 on:
   workflow_call:
@@ -33,6 +33,8 @@ env:
   # Dev APKs include the component gallery (second launcher icon "Flove Gallery"). Remove before the Play build (M22).
   # Set for every job, so lint sees the same release dependencies as the APK.
   FLOVE_DEV_TOOLS: "true"
+  # Runners have 16 GB: a bigger Gradle heap (R8 runs inside it) and the throughput collector.
+  GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx6g -XX:+UseParallelGC -Dfile.encoding=UTF-8"
 
 jobs:
   checks:
@@ -135,9 +137,14 @@ jobs:
           if-no-files-found: ignore
 
   apk:
+    name: apk (${{ matrix.variant }})
     if: inputs.build_apk
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    strategy:
+      matrix:
+        # R8 for the two APKs ran one after the other in one Gradle build; two jobs run them at the same time.
+        variant: [main, partnerB]
     outputs:
       signed: ${{ steps.signing.outputs.signed }}
     env:
@@ -174,9 +181,10 @@ jobs:
       # The only step that sees the signing secrets. The keystore is decoded here and deleted again at the end.
       # Without the secrets (fork PR or not configured yet) both APKs are signed with the debug key.
       # release.yml publishes the APKs only when the lint and test jobs pass too.
-      - name: Assemble the APKs (signed when the secrets exist)
+      - name: Assemble the APK (signed when the secrets exist)
         id: signing
         env:
+          VARIANT: ${{ matrix.variant }}
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
@@ -187,46 +195,49 @@ jobs:
             echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
             export ANDROID_KEYSTORE_FILE="$RUNNER_TEMP/release.jks"
             echo "signed=true" >> "$GITHUB_OUTPUT"
-            tasks=":app:assembleRelease"
+            task=":app:assembleRelease"
           else
             echo "No signing secrets (fork PR or not configured yet): building debug-signed APKs instead."
             echo "signed=false" >> "$GITHUB_OUTPUT"
-            tasks=":app:assembleDebug"
+            task=":app:assembleDebug"
           fi
           # Flove B (docs/plan/M04a-solo-testing.md): the same code under com.hypergrapher.flove.b, same key.
+          if [ "$VARIANT" = "partnerB" ]; then task=":app:assemblePartnerB"; fi
           status=0
-          ./gradlew $tasks :app:assemblePartnerB 2>&1 | tee "$RUNNER_TEMP/assemble.log" || status=$?
+          ./gradlew "$task" 2>&1 | tee "$RUNNER_TEMP/assemble.log" || status=$?
           rm -f "$RUNNER_TEMP/release.jks"
           exit $status
 
-      - name: Collect APKs
+      - name: Collect the APK
+        env:
+          VARIANT: ${{ matrix.variant }}
+          SIGNED: ${{ steps.signing.outputs.signed }}
         run: |
           mkdir -p "$RUNNER_TEMP/out"
-          if [ "${{ steps.signing.outputs.signed }}" = "true" ]; then
+          if [ "$VARIANT" = "partnerB" ]; then
+            cp app/build/outputs/apk/partnerB/*.apk "$RUNNER_TEMP/out/Flove-B.apk"
+          elif [ "$SIGNED" = "true" ]; then
             cp app/build/outputs/apk/release/*.apk "$RUNNER_TEMP/out/Flove.apk"
           else
             cp app/build/outputs/apk/debug/*.apk "$RUNNER_TEMP/out/Flove.apk"
           fi
-          cp app/build/outputs/apk/partnerB/*.apk "$RUNNER_TEMP/out/Flove-B.apk"
           ls -la "$RUNNER_TEMP/out"
           echo "APK_DIR=$RUNNER_TEMP/out" >> "$GITHUB_ENV"
 
-      # Actions artifacts are always downloaded as a zip; release.yml publishes the bare .apk.
+      # Actions artifacts are always downloaded as a zip; release.yml publishes the bare .apk files.
       - uses: actions/upload-artifact@v4
         with:
-          name: Flove-apk
-          path: |
-            ${{ env.APK_DIR }}/Flove.apk
-            ${{ env.APK_DIR }}/Flove-B.apk
+          name: Flove-apk-${{ matrix.variant }}
+          path: ${{ env.APK_DIR }}/*.apk
           retention-days: 7
 
       - name: Summarize the failure for the PR comment
         if: failure()
         run: |
           mkdir -p "$RUNNER_TEMP/failure"
-          out="$RUNNER_TEMP/failure/summary-apk.md"
+          out="$RUNNER_TEMP/failure/summary-apk-${{ matrix.variant }}.md"
           {
-            echo "**Failed tasks (apk):**"
+            echo "**Failed tasks (apk ${{ matrix.variant }}):**"
             echo
             grep -hE "^> Task .* FAILED|^FAILURE: |What went wrong" "$RUNNER_TEMP"/*.log 2>/dev/null | sort -u | head -30 | sed 's/^/- /' || true
             echo
@@ -237,6 +248,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
-          name: Flove-ci-failure-apk
+          name: Flove-ci-failure-apk-${{ matrix.variant }}
           path: ${{ runner.temp }}/failure
           retention-days: 7
