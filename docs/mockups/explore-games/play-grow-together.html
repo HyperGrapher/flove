@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Grow Together · Flove</title>
+<link rel="stylesheet" href="../assets/css/flove.css"><link rel="stylesheet" href="assets/css/m14.css">
+</head>
+<body>
+<div class="stage">
+<div class="phone"><div class="device"><div class="screen gscreen" id="g"></div></div></div>
+<aside class="notes">
+  <div class="eyebrow">Game type · M15</div>
+  <h1>Grow Together</h1>
+  <p>The “weak points” game, done kindly: rate privately, celebrate shared strengths, then each of you makes one wish that becomes a one-week experiment.</p>
+  <h3>Walk through the round</h3>
+  <div class="jump"><button data-go="intro">1 Intro</button><button data-go="play">2 Play</button><button data-go="wait">3 Waiting</button><button data-go="reveal">4 Reveal</button><button data-go="results">5 Results</button></div>
+  <p class="t-cap mt2">Or just play it: every screen leads to the next. Deniz's answers are pre-filled sample data.</p>
+  <h3>What to notice</h3>
+  <ul><li>Step 1: rate each area with four warm steps (Thriving, Good, Could grow, Wish we had more). A private note stays on screen.</li><li>Step 2: pick one area. Lower-rated areas come first.</li><li>Step 3: finish “I'd love it if we…”. This is the only text Deniz sees from you.</li><li>Reveal opens with <b>strengths first</b> (both rated Good or Thriving), then both wishes, with “You both chose this” when they match.</li><li>Results set a 1-week experiment with both local times; Sunday's check-in asks “Did we try it?”.</li><li>If both rate most areas low, results open with a calm note, the repair guide (M16) and a suggestion to talk to a counsellor. Not shown in this example.</li></ul>
+  <h3>Prompt kinds and data</h3>
+  <ul><li>Kind: <code>area_rating</code> + area pick + text wish. Ratings are stored for the couple's later insights only with both partners' consent.</li><li>Free couples: once a month. Premium: any time, plus the Repair Kit deck.</li></ul>
+  <div class="tags"><a class="proposal" href="decisions.html#d7"><i data-lucide="flag"></i>Private ratings · decision 7</a><a class="proposal" href="decisions.html#d4"><i data-lucide="flag"></i>Monthly free · decision 4</a><a class="proposal" href="decisions.html#d3"><i data-lucide="flag"></i>M15 · decision 3</a></div>
+</aside>
+</div>
+<script src="../assets/js/lucide.min.js"></script>
+<script>
+window.GAME = {
+  type: 'grow', deck: 'How Are We Doing', tier: 'free', depthLabel: 'Personal', drawn: 8, unit: 'areas',
+  partner: '<b>Deniz finished</b> \u00b7 ratings stay private for both of you',
+  intro: { tagline: 'Celebrate what\u2019s working, then pick one small thing to grow this month.', kindIcon: 'eye-off', example: 'Monthly · 3 short steps',
+    kind: 'Weak spots come out as wishes, never complaints. Your ratings stay private; Deniz sees only shared strengths and the wish you write.' },
+  wait: { text: 'Deniz is still rating. You\u2019ll see strengths first, then both wishes.' },
+  again: 'Back to Explore', againHref: 'explore.html',
+  prompts: [{}, {}, {}],
+  areas: [['laugh', 'Laughing together', 'laugh'], ['heard', 'Feeling heard', 'ear'], ['appr', 'Feeling appreciated', 'hand-heart'], ['aff', 'Affection', 'heart'],
+    ['time', 'Time just for us', 'hourglass'], ['disagree', 'Handling disagreements', 'scale'], ['goals', 'Supporting each other\u2019s goals', 'goal'], ['distance', 'Feeling close across the distance', 'plane']],
+  d: { r: { laugh: 0, heard: 0, appr: 1, aff: 0, time: 3, disagree: 1, goals: 0, distance: 3 }, pick: 'time', wish: 'had one evening a week with no plans except each other, even if it\u2019s on a call.' },
+  def: [{ laugh: 0, heard: 1, appr: 0, aff: 1, time: 3, disagree: 2, goals: 0, distance: 2 }, 'time', 'kept Thursday evenings just for us, phones away except for our call.'],
+  experiment: 'One evening a week with no plans except each other'
+};
+</script>
+<script src="assets/js/m14.js"></script>
+<script src="assets/js/games.js"></script>
+</body></html>

@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Game type · Flove</title>
+<link rel="stylesheet" href="../assets/css/flove.css"><link rel="stylesheet" href="assets/css/m14.css">
+<style>
+  .tsw{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 20px}
+  .tsw::-webkit-scrollbar{display:none}
+  .tsw a{flex:none;display:flex;align-items:center;gap:8px;height:40px;padding:0 14px 0 6px;border-radius:999px;border:1px solid var(--line-2);font-size:13px;font-weight:700;color:var(--text-2);background:rgba(255,255,255,.03)}
+  .tsw a.on{background:color-mix(in srgb,var(--c) 18%,transparent);border-color:var(--c);color:var(--text)}
+  .tsw .em{transform:scale(.4);margin:-22px -20px}
+  .bigdeck{--c:var(--violet-2);position:relative;padding:16px;border-radius:24px;background:radial-gradient(90% 70% at 100% 0%,color-mix(in srgb,var(--c) 18%,transparent),transparent 65%),var(--card);border:1px solid color-mix(in srgb,var(--c) 30%,var(--line));margin-top:12px;overflow:hidden}
+  .bigdeck .n{font-size:19px;font-weight:800;letter-spacing:-.01em}
+  .bigdeck .w{font-size:13px;color:var(--text-2);margin-top:4px;line-height:1.45;max-width:250px}
+  .bigdeck .asset{position:absolute;right:-8px;top:6px;width:78px;height:78px;transform:rotate(8deg);filter:drop-shadow(0 10px 20px rgba(139,92,246,.5))}
+  .plist .li{min-height:50px}
+  .plist .li .lbl{font-size:14px;font-weight:600;line-height:1.35}
+  .seenmk{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;flex:none;border:1.5px solid var(--line-2)}
+  .seenmk.y{background:var(--mint-soft);border-color:rgba(52,211,153,.4);color:var(--mint)}
+  .seenmk svg{width:13px;height:13px}
+</style>
+</head>
+<body>
+<div class="stage">
+<div class="phone"><div class="device">
+  <div class="screen has-tabs" id="tp"></div>
+  <nav class="tabbar" data-active="explore"></nav>
+  <div class="sheet-bg"></div>
+  <div class="sheet" id="decksheet"></div>
+  <div class="sheet" id="premium">
+    <div class="grab"></div>
+    <div class="row gap3"><span class="tile lg" style="--c:var(--peach)"><i data-lucide="crown"></i></span><div><div class="t-heading">This deck is in Premium</div><div class="t-cap mt1">One Premium covers you both</div></div></div>
+    <p class="t-small mt3">Every game type stays playable for free with its starter deck. Premium adds the second deck of each type, Grow Together any time and the full history timeline.</p>
+    <div class="row gap2 mt3"><a class="proposal" href="decisions.html#d4"><i data-lucide="flag"></i>Decided · decision 4</a></div>
+    <button class="btn btn-premium btn-block mt4"><i data-lucide="crown"></i>See Premium</button>
+    <button class="btn btn-ghost btn-block mt2" data-sheet-close>Not now</button>
+  </div>
+</div></div>
+
+<aside class="notes">
+  <div class="eyebrow">Explore · M14</div>
+  <h1>Game type page</h1>
+  <p>Every type has one page: what it's for, how a round goes, its two decks and your past rounds. Switch types with the row under the header, or open it from Explore.</p>
+  <ul>
+    <li><b>Decks, not fixed games</b>: decks have no prompt cap and grow every week; a round draws 8 to 12 you haven't seen. The list marks what you've seen with a check.</li>
+    <li>Tap a deck to see its full prompt list (sample prompts here, with the rest counted). Depth dots show how personal each prompt is.</li>
+    <li>Premium decks stay visible with a crown, and open a sheet rather than a paywall screen.</li>
+    <li>Your rounds of this type are listed at the bottom, each opening the saved round.</li>
+  </ul>
+  <h3>Open another type</h3>
+  <div class="jump" id="tjump"></div>
+  <div class="tags mt3"><a class="proposal" href="decisions.html#d1"><i data-lucide="flag"></i>Decks · decision 1</a><a class="proposal" href="decisions.html#d4"><i data-lucide="flag"></i>Free tier · decision 4</a></div>
+</aside>
+</div>
+<script src="../assets/js/lucide.min.js"></script>
+<script src="assets/js/m14.js"></script>
+<script>
+document.addEventListener('flove:build', function () {
+  const F = window.FLOVE, T = F.TYPES, ico = (n, s) => '<i data-lucide="' + n + '"' + (s ? ' style="' + s + '"' : '') + '></i>';
+  const scr = document.getElementById('tp');
+  const keyOf = () => { const h = location.hash.slice(1); return F.ORDER.find((k) => T[k].slug === h) || 'know'; };
+  const dots = (d) => '<span class="depthdots" style="--c:var(--rose)">' + [1, 2, 3].map((k) => '<i class="' + (k <= d ? 'on' : '') + '"></i>').join('') + '</span>';
+
+  function render() {
+    const k = keyOf(), t = T[k];
+    const decks = t.decks.map(F.deck);
+    const hist = F.HISTORY.filter((h) => h.t === k);
+    scr.innerHTML =
+      '<div class="ihero" style="--c:' + t.c + ';padding-bottom:16px"><div class="orbit"></div><a class="icon-btn close" href="explore.html" aria-label="Back">' + ico('arrow-left') + '</a>' +
+      '<div class="ty">' + t.area + (t.ms === 'M15' ? ' · M15' : '') + '</div><div style="height:120px;display:grid;place-items:center">' + F.emblem(k, 'lg') + '</div>' +
+      '<h1>' + t.name + '</h1><p>' + t.line + '</p>' +
+      '<div class="meta"><span class="pill">' + ico('clock') + t.min + ' min a round</span><span class="pill">' + ico('layers') + t.n + ' per round</span><span class="pill">' + ico('users') + 'Async or live</span></div>' +
+      '<div style="max-width:260px;margin:14px auto 0">' + F.depthBar(k) + '</div></div>' +
+      '<div class="tsw">' + F.ORDER.map((x) => '<a href="#' + T[x].slug + '" class="' + (x === k ? 'on' : '') + '" style="--c:' + T[x].c + '">' + F.emblem(x) + T[x].name + '</a>').join('') + '</div>' +
+      '<div class="pad"><div class="section-head"><div class="t-section">How a round goes</div></div><div class="steps" style="--c:' + t.c + '">' +
+      t.steps.map((s, n) => '<div class="step"><div class="n">' + ico(s[0]) + '</div><div><b>' + (n + 1) + '. ' + s[1] + '</b><span>' + s[2] + '</span></div></div>').join('') + '</div>' +
+      '<div class="section-head"><div class="t-section">Decks</div><span class="t-cap">New prompts every week</span></div>' +
+      decks.map((d) => {
+        const prem = d.tier === 'prem', fresh = d.total - d.seen;
+        return '<div class="bigdeck" style="--c:' + t.c + '">' + (d.asset ? '<img class="asset" src="../assets/img/' + d.asset + '" alt="">' : '') +
+          '<div class="row gap2">' + (prem ? '<span class="pill premium" style="height:24px">' + ico('crown') + 'Premium</span>' : '<span class="pill mint" style="height:24px">Free</span>') + (d.isNew ? '<span class="pill rose" style="height:24px">New</span>' : '') + '</div>' +
+          '<div class="n mt3">' + d.name + '</div><div class="w">' + d.what + '</div>' +
+          '<div class="row between t-cap mt3"><span>' + d.depth + '</span><span>' + (d.seen ? d.seen + ' seen · ' + fresh + ' fresh' : '30 fresh prompts') + '</span></div>' +
+          '<div class="deck" style="padding:0;min-height:0;background:none;border:0;margin-top:6px"><div class="seen"><i data-w="' + Math.round(d.seen / d.total * 100) + '" style="background:' + t.c + '"></i></div></div>' +
+          '<div class="row gap2 mt4"><button class="btn btn-sm btn-tonal" data-deck="' + d.key + '">' + ico('list') + 'See prompts</button>' +
+          (prem ? '<button class="btn btn-sm btn-premium" data-sheet="premium">' + ico('crown') + 'Unlock</button>' : '<a class="btn btn-sm btn-primary" href="' + t.file + '">' + ico('play') + 'Start a round</a>') + '</div></div>';
+      }).join('') +
+      '<div class="section-head"><div class="t-section">Your rounds</div><a href="history.html">All games</a></div>' +
+      (hist.length ? hist.map((h) => '<a class="sess" href="' + (h.href || 'history.html') + '" style="--c:' + t.c + '"><div class="grow"><div class="nm">' + h.deck + '</div><div class="mt">' + h.date + '</div><div class="res" style="color:' + t.c + '">' + ico('heart') + h.res + '</div>' +
+        '<div class="mini">' + h.mini.map((y) => '<i class="' + (y ? 'y' : '') + '"></i>').join('') + '</div></div>' + ico('chevron-right', 'color:var(--text-3)') + '</a>').join('')
+        : '<div class="kind">' + ico('sparkles') + '<span>No rounds yet. Your first one will show here.</span></div>') +
+      '<div style="height:20px"></div></div>';
+    F.icons(); F.animate(scr); scr.scrollTop = 0;
+    document.querySelectorAll('#tjump a').forEach((a) => a.classList.toggle('on', a.getAttribute('href') === '#' + t.slug));
+  }
+
+  function deckSheet(key) {
+    const d = F.deck(key), t = T[d.t], more = d.total - d.samples.length;
+    document.getElementById('decksheet').innerHTML = '<div class="grab"></div><div class="row gap3"><div class="plate s" style="--c:' + t.c + '">' + F.emblem(d.t, 'sm') + '</div><div class="grow"><div class="t-heading">' + d.name + '</div><div class="t-cap">' + t.name + ' · ' + d.depth + ' · ' + d.total + ' prompts</div></div></div>' +
+      '<p class="t-small mt3">' + d.what + '. A round draws ' + t.n + ' you haven\u2019t seen, balanced across areas and never deeper than your shared comfort.</p>' +
+      '<div class="list plist mt4">' + d.samples.map((s, n) => '<div class="li"><span class="seenmk' + (n < d.seen ? ' y' : '') + '">' + (n < d.seen ? ico('check') : '') + '</span><span class="lbl">' + s + '</span>' + dots(1 + (n * 7 + d.key.length) % (d.depth.indexOf('deep') >= 0 ? 3 : 2)) + '</div>').join('') +
+      '<div class="li"><span class="seenmk"></span><span class="lbl" style="color:var(--text-3)">and ' + more + ' more prompts</span></div></div>' +
+      '<div class="row gap2 mt3 t-cap"><span class="seenmk y" style="width:16px;height:16px">' + ico('check', 'width:10px;height:10px') + '</span>seen in a past round<span class="depthdots" style="--c:var(--rose);margin-left:8px"><i class="on"></i><i class="on"></i><i></i></span>depth</div>' +
+      (d.tier === 'prem' ? '<button class="btn btn-premium btn-block mt4" data-sheet="premium">' + ico('crown') + 'Unlock with Premium</button>' : '<a class="btn btn-primary btn-block mt4" href="' + t.file + '">' + ico('play') + 'Start a round</a>') +
+      '<p class="t-cap mt3" style="text-align:center">Sample prompts are drafts for review.</p>';
+    F.icons(); F.openSheet(document.querySelector('.device'), 'decksheet');
+  }
+
+  document.getElementById('tjump').innerHTML = F.ORDER.map((x) => '<a class="btn btn-sm btn-tonal" href="#' + T[x].slug + '" style="height:34px">' + T[x].name + '</a>').join('');
+  scr.addEventListener('click', function (e) { const b = e.target.closest('[data-deck]'); if (b) deckSheet(b.dataset.deck); });
+  window.addEventListener('hashchange', render);
+  render();
+});
+</script>
+</body></html>

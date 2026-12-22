@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Flove · Explore and games mockups</title>
+<meta name="claude:search" content="Interactive phone mockups for Flove, a couples app: the Explore tab and seven playable game types with intros, play, waiting, animated reveals, results and history. Dark rose and violet design. Includes design principles and open decisions for milestones M14 and M16.">
+<link rel="stylesheet" href="../assets/css/flove.css"><link rel="stylesheet" href="assets/css/m14.css">
+<style>
+  .hero2{position:relative;border-radius:32px;overflow:hidden;padding:34px;margin-top:8px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;align-items:center;
+    background:radial-gradient(70% 90% at 100% 0%,rgba(232,69,122,.25),transparent 60%),radial-gradient(60% 80% at 0% 100%,rgba(139,92,246,.28),transparent 60%),#120F1C;border:1px solid var(--line-2)}
+  .hero2 .marks{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  .hero2 .marks a{display:grid;place-items:center;aspect-ratio:1;border-radius:22px;background:rgba(255,255,255,.04);border:1px solid var(--line);transition:transform .2s var(--ease)}
+  .hero2 .marks a:hover{transform:translateY(-3px)}
+  .stats{display:flex;gap:26px;margin-top:22px;flex-wrap:wrap}
+  .stats b{display:block;font-size:30px;font-weight:800;letter-spacing:-.02em}
+  .stats span{font-size:13px;color:var(--text-3)}
+  @media (max-width:760px){.hero2{grid-template-columns:1fr;padding:22px}}
+</style>
+</head>
+<body>
+<div class="doc">
+  <div class="hero2">
+    <div>
+      <div class="t-eyebrow" style="color:#FFB3CC">Flove · M14, M15, M16 · Mockups</div>
+      <h1 class="mt3" style="font-size:42px">Explore and games</h1>
+      <p class="t-body mt3" style="font-size:16.5px;max-width:560px">A playable mockup of the new Explore tab and all seven game types from the research report. Each game has a full quick round: explanation, play, waiting for Deniz, animated reveal and results. Past rounds can be opened again.</p>
+      <div class="row gap2 mt5 wrap"><a class="btn btn-primary btn-lg" href="explore.html"><i data-lucide="smartphone"></i>Start at Explore</a><a class="btn btn-tonal btn-lg" href="principles.html"><i data-lucide="ruler"></i>Design principles</a><a class="btn btn-tonal btn-lg" href="decisions.html"><i data-lucide="flag"></i>7 decisions</a></div>
+      <div class="stats"><div><b>17</b><span>phone screens</span></div><div><b>7</b><span>playable rounds</span></div><div><b>14</b><span>decks with prompts</span></div></div>
+    </div>
+    <div class="marks" id="marks"></div>
+  </div>
+  <div class="kind mt5" style="max-width:860px"><i data-lucide="info"></i><span>Partner answers are sample data, and sample prompts are drafts for review. Screens tagged with a dashed amber <span class="proposal"><i data-lucide="flag"></i>Proposal</span> depend on a decision that's still yours. Everything works offline: open any file in a browser. Arrow keys move between screens.</span></div>
+  <div id="groups"></div>
+</div>
+<script src="../assets/js/lucide.min.js"></script>
+<script src="assets/js/m14.js"></script>
+<script>
+document.addEventListener('flove:build', function () {
+  const F = window.FLOVE, T = F.TYPES;
+  document.getElementById('marks').innerHTML = F.ORDER.map((k) => '<a href="' + T[k].file + '" title="' + T[k].name + '">' + F.emblem(k) + '</a>').join('') + '<a href="explore.html" title="Explore"><span class="tile lg" style="--c:var(--rose)"><i data-lucide="compass"></i></span></a>';
+  const G = [
+    ['Explore', 'The tab itself and the page for each game type.', [['explore.html', 'Explore tab', 'Presence, reveal hero, in play, types, decks, story'], ['type.html', 'Game type and decks', 'How it plays, decks with prompt lists, your rounds']]],
+    ['Seven games, one full round each', 'Each opens on its explanation. Play through, or jump with the buttons beside the phone.', F.ORDER.map((k) => [T[k].file, T[k].name, T[k].line + (T[k].ms === 'M15' ? ' · M15' : '')])],
+    ['Reveal and results moments', 'The animated payoffs, straight to the moment.', [['play-know-me.html#reveal', 'Know Me reveal', 'Flip both directions on one card'], ['play-this-or-that.html#results', 'This or That results', 'Tiny debates as split bars'], ['play-most-likely.html#results', 'Who\u2019s More Likely results', 'A fond portrait'], ['play-deep-talk.html#reveal', 'Deep Talk unlock', 'The deep rung opens'], ['play-same-page.html#reveal', 'Same Page reveal', 'Two dots land on one line'], ['play-wish-list.html#reveal', 'Wish List reveal', 'Only shared yeses'], ['play-grow-together.html#reveal', 'Grow Together reveal', 'Strengths first, then wishes'], ['play-grow-together.html#results', 'A 1-week experiment', 'Both local times']]],
+    ['Revisit past games', 'History, one saved round, and the long view.', [['history.html', 'Our games', 'Team stats, timeline by month'], ['past-game.html', 'A past round', 'Every card, reactions, thread, own-answer controls'], ['learned.html', 'What we\u2019ve learned', 'Love map, learned cards, strengths, experiment']]],
+    ['Beyond games (M16)', 'The rest of Explore, in the same visual language.', [['m16-check-in.html', 'Weekly check-in', 'Side by side, with the experiment follow-up'], ['m16-cup.html', 'What fills your cup', 'Love languages, reframed'], ['m16-date-ideas.html', 'Date ideas', 'Swipe, match, plan it'], ['m16-bucket-list.html', 'Bucket list', 'Shared list with sources'], ['m16-repair.html', 'Repair guide', 'Breathing and five calm steps']]]
+  ];
+  let n = 0;
+  document.getElementById('groups').innerHTML = G.map((g) => '<div class="idx-group"><h2>' + g[0] + '</h2><p class="sub">' + g[1] + '</p><div class="idx-grid">' +
+    g[2].map((s) => '<a class="thumb" href="' + s[0] + '"><div class="fr"><iframe name="embed-' + (n++) + '" src="' + s[0] + '" loading="lazy" title="' + s[1] + '" tabindex="-1"></iframe></div><b>' + s[1] + '</b><span>' + s[2] + '</span></a>').join('') + '</div></div>').join('');
+  const fit = () => document.querySelectorAll('.thumb .fr').forEach((fr) => { fr.querySelector('iframe').style.transform = 'scale(' + fr.clientWidth / 390 + ')'; });
+  window.addEventListener('resize', fit); setTimeout(fit, 0);
+});
+</script>
+</body></html>

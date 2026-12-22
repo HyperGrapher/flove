@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A past game · Flove</title>
+<link rel="stylesheet" href="../assets/css/flove.css"><link rel="stylesheet" href="assets/css/m14.css">
+<style>
+  .when{display:flex;gap:10px;margin-top:14px}
+  .when div{flex:1;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.03);border:1px solid var(--line);font-size:12px;color:var(--text-3);line-height:1.4}
+  .when b{display:flex;align-items:center;gap:6px;color:var(--text);font-size:12.5px;margin-bottom:2px}
+  .reacts{display:flex;gap:6px;align-items:center;margin-top:10px;font-size:12px;color:var(--text-3)}
+  .reacts .r{display:inline-flex;align-items:center;gap:4px;height:26px;padding:0 9px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid var(--line);color:var(--text-2);font-weight:700}
+  .reacts .r svg{width:13px;height:13px;color:var(--rose)}
+  .own{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+  .own button{height:30px;padding:0 10px;border-radius:999px;font-size:11.5px;font-weight:700;color:var(--text-3);border:1px dashed var(--line-2);display:inline-flex;align-items:center;gap:5px}
+  .own button svg{width:13px;height:13px}
+  .own button.on{color:#FDE29A;border-color:rgba(251,191,36,.5)}
+  .qa .pair{margin-top:6px}
+  .qa .ans{opacity:1;animation:none}
+</style>
+</head>
+<body>
+<div class="stage">
+<div class="phone"><div class="device">
+  <div class="screen has-tabs">
+    <div class="appbar"><a class="icon-btn" href="history.html" aria-label="Back"><i data-lucide="arrow-left"></i></a><div class="title">Little Things<small>Know Me · Dec 18</small></div><button class="icon-btn" data-toast="Shared a results card to your Feed" data-icon="share-2" aria-label="Share"><i data-lucide="share-2"></i></button></div>
+    <div class="pad">
+      <div class="card lg violet" style="text-align:center">
+        <div id="ring"></div>
+        <div class="t-heading mt5">In sync on 11 of 16 guesses</div>
+        <div class="row center gap2 mt3 wrap"><span class="pill violet"><i data-lucide="sparkles"></i>5 new things</span><span class="pill rose"><i data-lucide="heart"></i>7 reactions</span><span class="pill"><i data-lucide="message-circle"></i>1 thread</span></div>
+        <div class="when">
+          <div><b><span class="av xs">B</span>You</b>Dec 17, 22:10</div>
+          <div><b><span class="av xs partner">D</span>Deniz</b>Dec 18, 08:30 for Deniz</div>
+        </div>
+      </div>
+
+      <div class="section-head"><div class="t-section">Every card</div><span class="t-cap">Tap to open</span></div>
+      <div id="qs"></div>
+
+      <div class="section-head"><div class="t-section">From this round</div></div>
+      <div class="learn" id="lr"></div>
+
+      <div class="rbtns" style="margin:24px 0 0">
+        <a class="btn btn-primary btn-lg" href="play-know-me.html"><i data-lucide="sparkles"></i>Play Little Things again</a>
+        <p class="t-cap" style="text-align:center">22 prompts you haven't seen yet</p>
+      </div>
+      <div style="height:24px"></div>
+    </div>
+  </div>
+  <nav class="tabbar" data-active="explore"></nav>
+  <div class="sheet-bg"></div>
+  <div class="sheet" id="thread">
+    <div class="grab"></div>
+    <div class="t-heading">Tell me more</div>
+    <div class="quote mt3" style="--c:var(--g-know)">If you were a kitchen appliance you'd be… Deniz picked <b style="color:var(--text)">The coffee machine</b></div>
+    <div class="thread">
+      <div class="bub me"><small>You · Dec 18, 09:40</small>Coffee machine?? I was so sure you'd be the blender</div>
+      <div class="bub her"><small>Deniz · Dec 18, 09:52</small>I run everything quietly in the background and nobody notices until I'm gone. Like a coffee machine.</div>
+      <div class="bub me"><small>You · Dec 18, 10:01</small>Okay that's actually deep. I notice. I'll say it more.</div>
+    </div>
+    <div class="input mt4"><input placeholder="Write to Deniz…" aria-label="Message"><i data-lucide="send" style="color:var(--rose)"></i></div>
+  </div>
+</div></div>
+
+<aside class="notes">
+  <div class="eyebrow">Revisit · M14</div>
+  <h1>A past game</h1>
+  <p>Opening a finished round from history. It shows the stored results snapshot, so it reads the same months later even if the prompts were edited.</p>
+  <ul>
+    <li>Summary first: the shared ring, new things learned, reactions, and when each of you played (in each one's local time).</li>
+    <li>Every card opens to both directions: what Deniz picked and your guess, what you picked and Deniz's guess, plus reactions.</li>
+    <li>The kitchen-appliance card has a <b>Tell me more</b> thread. Tap \u201cOpen thread\u201d.</li>
+    <li>Your own answer controls: <b>Keep out of insights</b> (for a later AI analyzer) and <b>Delete my answer</b>. You can't change or delete Deniz's.</li>
+    <li>\u201cPlay again\u201d draws prompts you haven't seen.</li>
+  </ul>
+</aside>
+</div>
+<script src="../assets/js/lucide.min.js"></script>
+<script src="assets/js/m14.js"></script>
+<script>
+document.addEventListener('flove:build', function () {
+  const F = window.FLOVE, av = F.av, ico = (n, s) => '<i data-lucide="' + n + '"' + (s ? ' style="' + s + '"' : '') + '></i>';
+  document.getElementById('ring').innerHTML = F.ring(11 / 16, '<span data-count="11">0</span>', 'of 16 guesses', true);
+  // [question, Deniz picked, you guessed, you picked, Deniz guessed, reactions, thread]
+  const Q = [
+    ['Your free Saturday, no plans. By noon you are…', 'Deep in a project', 'Deep in a project', 'Out exploring', 'Out exploring', ['heart', 'laugh']],
+    ['If you were a kitchen appliance you\u2019d be…', 'The coffee machine', 'The blender', 'The toaster', 'The toaster', ['laugh', 'heart', 'smile'], true],
+    ['Your go-to comfort food after a long week?', 'Mercimek soup', 'Mercimek soup', 'Pizza, always', 'Pizza, always', ['heart']],
+    ['Which small thing makes your morning better?', 'Coffee in silence', 'Music on', 'A short run', 'A short run', []],
+    ['How much do you secretly enjoy getting lost in a new city?', '\u2665\u2665\u2665\u2665 4 of 5', '\u2665\u2665 2 of 5', '\u2665\u2665 2 of 5', '\u2665\u2665 2 of 5', ['smile']],
+    ['Your karaoke move?', 'A 2000s pop hit', 'A 2000s pop hit', 'Holding the drinks', 'A power ballad', ['laugh']],
+    ['What do you do first when you get home?', 'Shoes off, music on', 'Shoes off, music on', 'Text you', 'Text you', ['heart']],
+    ['Window seat or aisle, honestly?', 'Window', 'Window', 'Aisle', 'Window', []]
+  ];
+  document.getElementById('qs').innerHTML = Q.map((q, i) => {
+    const h1 = q[1] === q[2], h2 = q[3] === q[4], n = h1 + h2;
+    const mk = n === 2 ? '<span class="mark m">' + ico('heart') + '</span>' : n === 1 ? '<span class="mark c">' + ico('heart', 'fill:currentColor;opacity:.6') + '</span>' : '<span class="mark n">' + ico('sparkles') + '</span>';
+    const box = (w, l, v, hit) => '<div class="ans' + (hit ? ' hit' : '') + '"><div class="who2">' + av(w, 'xs') + l + '</div><div class="v" style="font-size:14px">' + v + '</div></div>';
+    return '<details class="qa"' + (i === 1 ? ' open' : '') + '><summary>' + mk + '<span class="q">' + q[0] + '</span><i data-lucide="chevron-down" class="chev"></i></summary><div class="body">' +
+      '<div class="pair">' + box('D', 'DENIZ PICKED', q[1]) + box('B', 'YOU GUESSED', q[2], h1) + '</div>' +
+      '<div class="pair">' + box('B', 'YOU PICKED', q[3]) + box('D', 'DENIZ GUESSED', q[4], h2) + '</div>' +
+      (q[5].length ? '<div class="reacts">' + q[5].map((r, j) => '<span class="r">' + ico(r) + av(j % 2 ? 'B' : 'D', 'xs') + '</span>').join('') + '</div>' : '') +
+      (q[6] ? '<button class="btn btn-sm btn-violet mt3" data-sheet="thread">' + ico('message-circle-heart') + 'Open thread · 3 messages</button>' : '') +
+      '<div class="own"><button data-own="1">' + ico('eye-off') + 'Keep out of insights</button><button data-toast="Your answer to this card was deleted" data-icon="trash-2">' + ico('trash-2') + 'Delete my answer</button></div></div></details>';
+  }).join('');
+  const L = [['D', 'Deniz would be the coffee machine: runs everything quietly'], ['D', 'Deniz\u2019s morning gets better with coffee in silence'], ['D', 'Deniz loves getting lost in a new city (4 of 5)'], ['B', 'Deniz now knows your karaoke move: holding the drinks'], ['B', 'Deniz now knows you\u2019re an aisle person']];
+  document.getElementById('lr').innerHTML = L.map((x) => '<div class="lc"' + (x[0] === 'B' ? ' style="background:linear-gradient(160deg,rgba(232,69,122,.18),var(--card) 70%);border-color:var(--rose-line)"' : '') + '><div class="a"' + (x[0] === 'B' ? ' style="color:#FF9BBE"' : '') + '>' + ico('sparkles', 'width:13px;height:13px') + (x[0] === 'D' ? 'NOW YOU KNOW' : 'DENIZ NOW KNOWS') + '</div><div class="t">' + x[1] + '</div></div>').join('');
+  document.getElementById('qs').addEventListener('click', function (e) {
+    const b = e.target.closest('[data-own]'); if (!b) return;
+    b.classList.toggle('on'); F.toast(document.querySelector('.device'), b.classList.contains('on') ? 'This answer won\u2019t be used for insights' : 'This answer can be used for insights again', 'eye-off');
+  });
+});
+</script>
+</body></html>

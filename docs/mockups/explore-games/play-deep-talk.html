@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Deep Talk Ladder · Flove</title>
+<link rel="stylesheet" href="../assets/css/flove.css"><link rel="stylesheet" href="assets/css/m14.css">
+</head>
+<body>
+<div class="stage">
+<div class="phone"><div class="device"><div class="screen gscreen" id="g"></div></div></div>
+<aside class="notes">
+  <div class="eyebrow">Game type · M14</div>
+  <h1>Deep Talk Ladder</h1>
+  <p>Escalating, reciprocal self-disclosure, like Aron's 36 questions. Three rungs here, one prompt each; a real round has six (two per rung).</p>
+  <h3>Walk through the round</h3>
+  <div class="jump"><button data-go="intro">1 Intro</button><button data-go="play">2 Play</button><button data-go="wait">3 Waiting</button><button data-go="reveal">4 Reveal</button><button data-go="results">5 Results</button></div>
+  <p class="t-cap mt2">Or just play it: every screen leads to the next. Deniz's answers are pre-filled sample data.</p>
+  <h3>What to notice</h3>
+  <ul><li>The ladder strip shows where you are: warm-up, closer, deep. A round never climbs past your shared comfort level.</li><li><b>Both answer first</b>: after you share, Deniz's answer appears as a chat bubble with a heart burst. On rung 3, Deniz hasn't answered yet, so the bubble is sealed and you wait.</li><li>Use “Mockup: Deniz finishes now” on the waiting screen to see the deep answer open.</li><li>Results keep the whole exchange and suggest taking one prompt to a call, which fits a long-distance couple.</li><li>Voice notes are shown as “later” (not in M14).</li></ul>
+  <h3>Prompt kinds and data</h3>
+  <ul><li>Kind: <code>text</code> (1 to 500 characters). Reveal rule per prompt, not per round: a prompt opens when both answered it.</li><li>Each person can delete their own answers from history, and mark one as “keep out of insights”.</li></ul>
+  <div class="tags"><a class="proposal" href="decisions.html#d1"><i data-lucide="flag"></i>Decks · decision 1</a></div>
+</aside>
+</div>
+<script src="../assets/js/lucide.min.js"></script>
+<script>
+window.GAME = {
+  type: 'deep', deck: 'Warm-up to Real', tier: 'free', depthLabel: 'Light to personal', drawn: 6, startAt: 1,
+  partner: '<b>Deniz answered 2 of 3</b> \u00b7 each opens after you write yours',
+  intro: { tagline: 'Childhood, small joys, and what you notice in each other. One rung at a time.', example: 'Quick example: 3 of 6', kind: 'Write as much or as little as you like. Pass is always free, and Deniz only sees \u201cpassed\u201d on that one prompt.' },
+  wait: { title: 'Rung 3 is waiting for Deniz', text: 'You shared your deep answer. It opens for both of you the moment Deniz writes, today or next week.' },
+  again: 'Climb again with new prompts',
+  prompts: [
+    { rung: 'Warm-up', area: 'Love map', depth: 1, q: 'Which smell takes you straight back to childhood, and where does it take you?',
+      d: 'Fresh simit from the bakery on the corner. I\u2019m seven, holding my grandfather\u2019s hand, and he lets me eat the first one before we\u2019re home.',
+      def: 'Sea salt and sunscreen. Summers at my aunt\u2019s place, falling asleep in the car on the way back.' },
+    { rung: 'Closer', area: 'Fondness', depth: 2, q: 'What\u2019s something you\u2019ve changed your mind about since we met?',
+      d: 'That distance means drifting apart. I thought it would. Instead I notice you more: the voice notes, the way you remember small things.',
+      def: 'That I\u2019m bad at long phone calls. Turns out I hadn\u2019t found the right person to talk to for three hours.' },
+    { rung: 'Deep', area: 'Shared dreams', depth: 3, q: 'What\u2019s a dream you\u2019ve stopped talking about? Would you like me to ask about it more?',
+      d: null, dLater: 'Writing a children\u2019s book. I stopped because it felt silly to say out loud. Yes, ask me about it. Maybe not every day.',
+      def: 'Building something of my own that people really use. Yes, ask me, especially on days I doubt it.',
+      hint: 'Next time you\u2019re on a call, ask about one small step toward it this month.' }
+  ]
+};
+</script>
+<script src="assets/js/m14.js"></script>
+<script src="assets/js/games.js"></script>
+</body></html>

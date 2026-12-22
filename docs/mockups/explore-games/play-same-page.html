@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Same Page · Flove</title>
+<link rel="stylesheet" href="../assets/css/flove.css"><link rel="stylesheet" href="assets/css/m14.css">
+</head>
+<body>
+<div class="stage">
+<div class="phone"><div class="device"><div class="screen gscreen" id="g"></div></div></div>
+<aside class="notes">
+  <div class="eyebrow">Game type · M15</div>
+  <h1>Same Page</h1>
+  <p>Values, future and everyday life, merged from the old values and future games. Four prompts here; a real round has 6 to 8.</p>
+  <h3>Walk through the round</h3>
+  <div class="jump"><button data-go="intro">1 Intro</button><button data-go="play">2 Play</button><button data-go="wait">3 Waiting</button><button data-go="reveal">4 Reveal</button><button data-go="results">5 Results</button></div>
+  <p class="t-cap mt2">Or just play it: every screen leads to the next. Deniz's answers are pre-filled sample data.</p>
+  <h3>What to notice</h3>
+  <ul><li>Two input kinds: a slider with two labelled ends, and pick your top 3 (tap in order, tap again to undo).</li><li>Reveal: both dots start in the middle and slide to where you each are; the gap between them fills amber.</li><li>Results open with <b>where you're aligned</b>, then exactly one <b>worth a chat</b> card with a hint, never a list of problems.</li><li>No compatibility percentage anywhere. The results hero is your map of dots instead of a ring.</li><li>The distance-aware deck asks about visits and where home could be, weighted by your living situation.</li></ul>
+  <h3>Prompt kinds and data</h3>
+  <ul><li>Kinds: <code>scale</code> as a 0 to 100 slider with two ends, <code>rank</code> (top 3 of 5 to 6, stable option keys).</li><li>Gap thresholds in the mockup: 15 or less is close together, 35 or less is near, more is worth a chat.</li></ul>
+  <div class="tags"><a class="proposal" href="decisions.html#d3"><i data-lucide="flag"></i>M15 · decision 3</a><a class="proposal" href="decisions.html#d1"><i data-lucide="flag"></i>Decks · decision 1</a></div>
+</aside>
+</div>
+<script src="../assets/js/lucide.min.js"></script>
+<script>
+window.GAME = {
+  type: 'same', deck: 'Map of Our Future', tier: 'free', depthLabel: 'Personal', drawn: 8,
+  partner: '<b>Deniz is on 2 of 8</b> \u00b7 your answers stay sealed',
+  intro: { tagline: 'Where, how and what next. This deck knows you live apart.', kind: 'Results show where you meet first, then the one gap worth talking about. There\u2019s no compatibility score.' },
+  wait: { text: 'Deniz has 6 to go. When Deniz finishes, your two dots land on the same lines.' },
+  celebrate: true,
+  prompts: [
+    { kind: 'line', area: 'Shared dreams', depth: 2, q: 'Spend on memories now, or save for later?', short: 'Memories or saving', l: 'Memories now', r: 'Save for later', d: 35, def: 42,
+      hint: 'Pick one memory worth saving for this year.' },
+    { kind: 'rank', area: 'Novelty', depth: 1, q: 'Our next adventure should be\u2026', short: 'Next adventure',
+      opts: [['city', 'A city neither of us knows', 'building-2'], ['nature', 'Nature with no signal', 'trees'], ['fest', 'A festival', 'music'], ['skill', 'Learning a skill together', 'palette'], ['home', 'Where one of us grew up', 'house']],
+      d: ['nature', 'home', 'city'], def: ['city', 'nature', 'skill'], hint: 'Try the one you both ranked: nature, somewhere new.' },
+    { kind: 'line', area: 'Distance', depth: 2, q: 'While we live apart, how often should we visit?', short: 'How often to visit', l: 'Every few weeks', r: 'Every few months', d: 18, def: 62,
+      hint: 'Talk about what makes a visit possible for each of you (time off, cost, energy), then pick a rhythm to try until spring.' },
+    { kind: 'line', area: 'Shared dreams', depth: 2, q: 'Where could home be in five years?', short: 'Home in five years', l: 'Big city buzz', r: 'Quiet by nature', d: 70, def: 64,
+      hint: 'Make a shared map pin board of places that feel like it.' }
+  ]
+};
+</script>
+<script src="assets/js/m14.js"></script>
+<script src="assets/js/games.js"></script>
+</body></html>

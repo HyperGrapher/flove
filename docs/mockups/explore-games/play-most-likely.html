@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Who’s More Likely · Flove</title>
+<link rel="stylesheet" href="../assets/css/flove.css"><link rel="stylesheet" href="assets/css/m14.css">
+</head>
+<body>
+<div class="stage">
+<div class="phone"><div class="device"><div class="screen gscreen" id="g"></div></div></div>
+<aside class="notes">
+  <div class="eyebrow">Game type · M14</div>
+  <h1>Who’s More Likely</h1>
+  <p>The funniest type: point at each other, lovingly. Five traits here; a real round has 10.</p>
+  <h3>Walk through the round</h3>
+  <div class="jump"><button data-go="intro">1 Intro</button><button data-go="play">2 Play</button><button data-go="wait">3 Waiting</button><button data-go="reveal">4 Reveal</button><button data-go="results">5 Results</button></div>
+  <p class="t-cap mt2">Or just play it: every screen leads to the next. Deniz's answers are pre-filled sample data.</p>
+  <h3>What to notice</h3>
+  <ul><li>Three big targets: Me, Deniz, Both of us. One tap answers and moves on.</li><li>Reveal has four moments: you agree, <b>you both said ME</b> (confetti), you pointed at each other, or up for debate.</li><li>Results read as a fond portrait: “Deniz is most likely…”, “You’re most likely…”, plus a list to argue about over dinner.</li><li>Traits are silly or sweet. Content review rejects anything that shames, like “most likely to forget my birthday”.</li></ul>
+  <h3>Prompt kinds and data</h3>
+  <ul><li>Kind: <code>who</code>. The answer stores a person id (<code>self</code>, <code>partner</code>, <code>both</code>) so the two phones agree on who “Me” means.</li><li>New prompt kind compared with today's plan; the backend computes the “both said ME” case.</li></ul>
+  <div class="tags"><a class="proposal" href="decisions.html#d2"><i data-lucide="flag"></i>New type · decision 2</a></div>
+</aside>
+</div>
+<script src="../assets/js/lucide.min.js"></script>
+<script>
+window.GAME = {
+  type: 'who', deck: 'Who\u2019s More Likely', tier: 'free', depthLabel: 'Light', drawn: 10, unit: 'traits',
+  partner: '<b>Deniz finished all 10</b> \u00b7 sealed until you finish',
+  intro: { tagline: 'Silly and sweet traits. Tap who fits best.', kind: 'Every trait is affectionate. If you both point at yourselves, that\u2019s the best possible outcome.' },
+  wait: { text: 'Deniz has 6 to go. The reveal is worth it, promise.' },
+  prompts: [
+    { q: '\u2026to laugh at their own joke before finishing it', d: 'B', def: 'B' },
+    { q: '\u2026to adopt a third plant \u201cby accident\u201d', d: 'D', def: 'D' },
+    { q: '\u2026to keep a screenshot of a sweet message for years', d: 'D', def: 'B', hint: 'Show each other one screenshot you kept.' },
+    { q: '\u2026to get us lost while insisting it\u2019s a shortcut', d: 'B', def: 'D', hint: 'Settle it on your next trip. Bring snacks.' },
+    { q: '\u2026to start a dance party in the kitchen', d: 'both', def: 'both' }
+  ]
+};
+</script>
+<script src="assets/js/m14.js"></script>
+<script src="assets/js/games.js"></script>
+</body></html>

@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Date ideas · Flove</title>
+<link rel="stylesheet" href="../assets/css/flove.css"><link rel="stylesheet" href="assets/css/m14.css">
+<style>
+  .sw.idea{padding:0;overflow:hidden;border-color:var(--line-2);background:var(--card)}
+  .sw.idea .img{height:58%;display:grid;place-items:center;color:rgba(255,255,255,.9)}
+  .sw.idea .img svg{width:54px;height:54px;stroke-width:1.5;filter:drop-shadow(0 6px 16px rgba(0,0,0,.4))}
+  .sw.idea .tx{padding:16px 18px}
+  .sw.idea .w{font-size:21px}
+  .tags2{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+  .tags2 span{font-size:11.5px;font-weight:700;padding:4px 9px;border-radius:999px;background:rgba(255,255,255,.06);color:var(--text-2)}
+  .mrow{display:flex;gap:12px;align-items:center;padding:10px;border-radius:18px;background:var(--card);border:1px solid var(--line);margin-top:8px}
+  .mrow .im{width:56px;height:56px;border-radius:14px;display:grid;place-items:center;flex:none;color:#fff}
+  .mrow .im svg{width:24px;height:24px}
+</style>
+</head>
+<body>
+<div class="stage">
+<div class="phone"><div class="device">
+  <div class="screen">
+    <div class="appbar"><a class="icon-btn" href="explore.html" aria-label="Back"><i data-lucide="arrow-left"></i></a><div class="title">Date ideas<small>Swipe. Only matches show.</small></div><span class="pill amber" style="margin-right:8px">3 matches</span></div>
+    <div class="chips" data-single><button class="chip on">For apart</button><button class="chip">For together</button><button class="chip">Free</button><button class="chip">At home</button></div>
+    <div class="swipe" id="dw" style="height:360px"></div>
+    <div class="cbtns"><button class="cb no" data-v="no"><i data-lucide="x"></i>Not for us</button><button class="cb maybe" data-v="maybe"><i data-lucide="bookmark"></i>Maybe</button><button class="cb yes" data-v="yes"><i data-lucide="heart"></i>Yes</button></div>
+    <div class="pad">
+      <div class="section-head"><div class="t-section">You both said yes</div></div>
+      <div id="matches"></div>
+      <div style="height:24px"></div>
+    </div>
+  </div>
+  <div class="match" id="mt">
+    <div class="av-pair"><span class="av xl">B</span><span class="av xl partner">D</span></div>
+    <h2 class="grad-text">It's a match</h2>
+    <p class="t-body" id="mtx">You both want to cook the same recipe on a call.</p>
+    <button class="btn btn-primary btn-lg" data-toast="Opening the event editor" data-icon="calendar-heart"><i data-lucide="calendar-heart"></i>Plan it</button>
+    <button class="btn btn-ghost" id="mtc">Keep swiping</button>
+  </div>
+</div></div>
+
+<aside class="notes">
+  <div class="eyebrow">Beyond games · M16</div>
+  <h1>Date ideas</h1>
+  <p>A swipe deck of 120 ideas with tags. Filters favour ideas that work apart, since you live in different countries. Only ideas you both said yes to appear, as matches.</p>
+  <ul>
+    <li>Swipe or tap the buttons. The third card (cook the same recipe) is a match: Deniz already said yes.</li>
+    <li>A match shows a full-screen moment, then \u201cPlan it\u201d opens the event editor (M13).</li>
+    <li>Maybe and No are never shown to the partner, same rule as Wish List.</li>
+  </ul>
+</aside>
+</div>
+<script src="../assets/js/lucide.min.js"></script>
+<script src="assets/js/m14.js"></script>
+<script>
+document.addEventListener('flove:build', function () {
+  const F = window.FLOVE;
+  const I = [['Movie night in sync', 'film', 'linear-gradient(135deg,#6366F1,#312E81)', ['Apart', 'Free', '2 h'], 0],
+    ['Same sunrise walk, on the phone', 'footprints', 'linear-gradient(135deg,#F59E0B,#BE185D)', ['Apart', 'Free', 'Morning'], 0],
+    ['Cook the same recipe on a call', 'chef-hat', 'linear-gradient(135deg,#34D399,#0F766E)', ['Apart', 'At home', '1 h'], 1],
+    ['A museum\u2019s online tour together', 'landmark', 'linear-gradient(135deg,#0EA5E9,#1E3A8A)', ['Apart', 'Free'], 0],
+    ['Plan your next visit, ticket by ticket', 'ticket', 'linear-gradient(135deg,#E8457A,#8B5CF6)', ['Apart', 'Planning'], 0]];
+  const box = document.getElementById('dw');
+  let i = 0;
+  function draw() {
+    let h = '';
+    for (let k = I.length - 1; k >= i; k--) { const x = I[k]; h += '<div class="sw idea"><div class="img" style="background:' + x[2] + '"><i data-lucide="' + x[1] + '"></i></div><div class="tx"><div class="w">' + x[0] + '</div><div class="tags2">' + x[3].map((t) => '<span>' + t + '</span>').join('') + '</div></div></div>'; }
+    box.innerHTML = h || '<div class="kind">' + '<span>That\u2019s all for now. 20 new ideas arrive next week.</span></div>'; F.icons();
+  }
+  const M = [['Ferry to the islands', 'ship', 'linear-gradient(135deg,#0EA5E9,#312E81)', 'Planned for March, your next visit'], ['Pottery class', 'palette', 'linear-gradient(135deg,#F59E0B,#BE185D)', 'Both said yes · when together'], ['Swap playlists for a week', 'music', 'linear-gradient(135deg,#34D399,#0F766E)', 'Both said yes · apart']];
+  function matches() { document.getElementById('matches').innerHTML = M.map((m) => '<div class="mrow"><span class="im" style="background:' + m[2] + '"><i data-lucide="' + m[1] + '"></i></span><div class="grow"><div class="t-label">' + m[0] + '</div><div class="t-cap mt1">' + m[3] + '</div></div><button class="btn btn-sm btn-soft" data-toast="Opening the event editor" data-icon="calendar-heart">Plan it</button></div>').join(''); F.icons(); }
+  function go(v) {
+    const top = box.querySelector('.sw:last-child'); if (!top) return;
+    top.classList.add('out-' + v);
+    const x = I[i];
+    setTimeout(function () {
+      i++; draw();
+      if (v === 'yes' && x[4]) { M.unshift([x[0], x[1], x[2], 'New match · just now']); matches(); document.getElementById('mtx').textContent = 'You both want to: ' + x[0].toLowerCase() + '.'; document.getElementById('mt').classList.add('on'); F.burst(document.getElementById('mt'), { kind: 'hearts', n: 34 }); }
+    }, 380);
+  }
+  document.querySelector('.cbtns').addEventListener('click', function (e) { const b = e.target.closest('[data-v]'); if (b) go(b.dataset.v); });
+  document.getElementById('mtc').addEventListener('click', function () { document.getElementById('mt').classList.remove('on'); });
+  draw(); matches();
+});
+</script>
+</body></html>

@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>What fills your cup · Flove</title>
+<link rel="stylesheet" href="../assets/css/flove.css"><link rel="stylesheet" href="assets/css/m14.css">
+<style>
+  .way{padding:14px;border-radius:20px;background:var(--card);border:1px solid var(--line);margin-top:10px}
+  .way .t{display:flex;align-items:center;gap:10px;font-size:14.5px;font-weight:700}
+  .way .t svg{width:18px;height:18px;color:var(--rose)}
+  .way .t small{display:block;font-size:12px;font-weight:500;color:var(--text-3);margin-top:2px}
+  .top3{display:flex;flex-direction:column;gap:6px;margin-top:10px;width:100%}
+  .top3 div{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.04);font-size:12.5px;font-weight:700;text-align:left;animation:cardIn .5s var(--spring) both}
+  .top3 div:nth-child(2){animation-delay:.15s}.top3 div:nth-child(3){animation-delay:.3s}
+  .top3 b{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:11px;background:var(--rose-soft);color:#FFB3CC;flex:none}
+  .cup.her .top3 b{background:var(--violet-soft);color:#D6C8FF}
+</style>
+</head>
+<body>
+<div class="stage">
+<div class="phone"><div class="device" data-views>
+  <div class="screen">
+    <div class="appbar"><a class="icon-btn" href="explore.html" aria-label="Back"><i data-lucide="arrow-left"></i></a><div class="title">What fills your cup<small>Lately · 3 min</small></div></div>
+
+    <section data-view="quiz">
+      <div class="pad">
+        <p class="t-body">Everyone feels loved in many ways. Rate how much each one fills your cup <b style="color:var(--text)">lately</b>. It changes, so you can retake it any time.</p>
+        <div id="ways"></div>
+        <button class="btn btn-primary btn-lg btn-block mt5" data-show="result">See our cups</button>
+        <div style="height:24px"></div>
+      </div>
+    </section>
+
+    <section data-view="result" hidden>
+      <div class="pad" style="text-align:center"><div class="t-eyebrow" style="color:#FFB3CC">December</div><div class="t-title mt2">Your cups right now</div><p class="t-small mt1">Not a type. A snapshot of what matters most lately.</p></div>
+      <div class="cups">
+        <div class="cup"><svg class="cupsvg" data-on viewBox="0 0 120 130" id="c1"></svg><div class="row gap2 t-label"><span class="av xs">B</span>You</div><div class="top3"><div><b>1</b>Time together</div><div><b>2</b>Kind words</div><div><b>3</b>Support for my goals</div></div></div>
+        <div class="cup her"><svg class="cupsvg" data-on data-delay="400" viewBox="0 0 120 130" id="c2"></svg><div class="row gap2 t-label"><span class="av xs partner">D</span>Deniz</div><div class="top3"><div><b>1</b>Little surprises</div><div><b>2</b>Time together</div><div><b>3</b>Touch, or a voice close by</div></div></div>
+      </div>
+      <div class="pad">
+        <div class="card rose mt5"><div class="row gap2"><i data-lucide="heart" style="color:var(--rose)"></i><div class="t-label">You both put time together near the top</div></div><p class="t-small mt2">From a distance: a no-plans call evening counts. Your Grow Together experiment already fits.</p></div>
+        <div class="section-head"><div class="t-section">Small ideas for this week</div></div>
+        <div class="list">
+          <div class="li"><span class="ic c-violet"><i data-lucide="gift"></i></span><span class="lbl">Send Deniz a tiny surprise<small>A song, a photo from your walk, a letter in Flove</small></span></div>
+          <div class="li"><span class="ic c-rose"><i data-lucide="mic"></i></span><span class="lbl">A goodnight voice note<small>Deniz's \u201cvoice close by\u201d</small></span></div>
+          <div class="li"><span class="ic c-amber"><i data-lucide="target"></i></span><span class="lbl">Ask Deniz about your goals<small>Your \u201csupport for my goals\u201d</small></span></div>
+        </div>
+        <div class="kind mt4"><i data-lucide="repeat"></i><span>Shown on Us for both of you. In November your top one was kind words. Cups change, and that's normal.</span></div>
+        <div style="height:24px"></div>
+      </div>
+    </section>
+  </div>
+</div></div>
+
+<aside class="notes">
+  <div class="eyebrow">Beyond games · M16</div>
+  <h1>What fills your cup</h1>
+  <p>The love-languages quiz, reframed. Research finds no single primary \u201clanguage\u201d and no benefit from matching types, so this rates seven ways of feeling loved, including support for goals and play, and treats the result as a changing snapshot.</p>
+  <div class="jump"><button data-show="quiz" class="on">Quiz</button><button data-show="result">Our cups</button></div>
+  <ul>
+    <li>Seven ways, rated 0 to 5 by tapping. No forced either-or pairs.</li>
+    <li>Results: two cups filling to show how full each of you feels across all seven, plus each top 3.</li>
+    <li>Small ideas come from the partner's top 3, never as homework.</li>
+  </ul>
+  <div class="tags"><a class="proposal" href="decisions.html#d5"><i data-lucide="flag"></i>Reframe · decision 5</a></div>
+</aside>
+</div>
+<script src="../assets/js/lucide.min.js"></script>
+<script src="assets/js/m14.js"></script>
+<script>
+document.addEventListener('flove:build', function () {
+  const W = [['clock', 'Time together', 'Undivided attention, near or far', 4], ['message-square-heart', 'Kind words', 'Being told, out loud or written', 4], ['hand-heart', 'Touch, or a voice close by', 'Hugs, or a voice on the line', 3], ['gift', 'Little surprises', 'Small things that say \u201cI thought of you\u201d', 2], ['hand-helping', 'Help with things', 'Taking something off my plate', 2], ['target', 'Support for my goals', 'Cheering on what I\u2019m building', 4], ['laugh', 'Play and laughter', 'Being silly together', 3]];
+  document.getElementById('ways').innerHTML = W.map((w) => '<div class="way"><div class="t"><i data-lucide="' + w[0] + '"></i><div>' + w[1] + '<small>' + w[2] + '</small></div></div><div class="rate5">' + [1, 2, 3, 4, 5].map((n) => '<button class="' + (n <= w[3] ? 'on' : '') + '" aria-label="' + n + ' of 5"></button>').join('') + '</div></div>').join('');
+  const cup = (id, fill, col1, col2) => {
+    const top = 118 - fill * 92;
+    document.getElementById(id).innerHTML = '<defs><clipPath id="' + id + 'k"><path d="M18 22 L102 22 L92 118 Q60 126 28 118 Z"/></clipPath><linearGradient id="' + id + 'g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + col1 + '"/><stop offset="1" stop-color="' + col2 + '"/></linearGradient></defs>' +
+      '<g clip-path="url(#' + id + 'k)"><g class="liq"><rect x="0" y="' + top + '" width="120" height="130" fill="url(#' + id + 'g)"/><path class="wave" d="M0 ' + top + ' q15 -8 30 0 t30 0 t30 0 t30 0 t30 0 t30 0 v12 h-180z" fill="' + col1 + '"/></g></g>' +
+      '<path d="M18 22 L102 22 L92 118 Q60 126 28 118 Z" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="3" stroke-linejoin="round"/><path d="M101 44 q16 2 14 20 q-2 16 -18 16" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="3"/>';
+  };
+  cup('c1', .78, '#FF7AA3', '#B8345A'); cup('c2', .7, '#B79CFF', '#6D3FE0');
+});
+</script>
+</body></html>

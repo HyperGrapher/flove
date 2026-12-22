@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Explore · Flove</title>
+<link rel="stylesheet" href="../assets/css/flove.css"><link rel="stylesheet" href="assets/css/m14.css">
+</head>
+<body>
+<div class="stage">
+<div class="phone"><div class="device">
+  <div class="screen has-tabs">
+    <div class="xhead">
+      <div class="grow"><h1>Explore</h1><p>Play, talk and grow, at your own pace</p></div>
+      <a class="icon-btn filled" href="history.html" aria-label="Our games"><i data-lucide="history"></i></a>
+      <button class="icon-btn filled" data-sheet="comfort" aria-label="How deep"><i data-lucide="sliders-horizontal"></i></button>
+    </div>
+
+    <div class="presence">
+      <span class="av-pair"><span class="av xs">B</span><span class="av xs partner">D</span></span>
+      <span class="live-dot"></span>
+      <div class="t"><b>Deniz is here now</b><br>08:41 for Deniz, 1 hour behind you</div>
+      <a class="btn btn-sm btn-tonal" href="play-this-or-that.html#intro-live"><i data-lucide="radio"></i>Play live</a>
+    </div>
+
+    <a class="move" href="play-this-or-that.html#reveal">
+      <div class="eb"><span class="dot" style="background:var(--amber)"></span>Ready to reveal</div>
+      <h2>Deniz finished Tiny Debates</h2>
+      <p>12 picks each are sealed. Flip them together and see your tiny debates.</p>
+      <span class="btn btn-primary btn-sm"><i data-lucide="sparkles"></i>Reveal now</span>
+      <div class="env"><div class="card2 a">Sunrise?</div><div class="card2 b">Sunset?</div><div class="seal"><i data-lucide="heart"></i></div></div>
+    </a>
+
+    <div class="pad"><div class="section-head"><div class="t-section">In play</div><span class="t-cap">Saved after every answer</span></div></div>
+    <div class="rail" id="inplay"></div>
+
+    <div class="pad mt4">
+      <a class="bcard wide" href="m16-check-in.html" style="--c:var(--mint);border-color:rgba(52,211,153,.3);background:radial-gradient(90% 90% at 0% 0%,rgba(52,211,153,.16),transparent 60%),var(--card)">
+        <span class="tile lg" style="--c:var(--mint)"><i data-lucide="messages-square"></i></span>
+        <div class="grow"><div class="t-eyebrow" style="color:#9EF0CF">Sunday check-in · 5 min</div><div class="n mt1">How was our week?</div><div class="s">Deniz answered. Your turn.</div></div>
+        <span class="mile m15">M16</span>
+      </a>
+    </div>
+
+    <div class="pad"><div class="section-head"><div class="t-section">Seven ways to play</div><a href="principles.html#types">How they work</a></div></div>
+    <div class="chips" data-single id="moods">
+      <button class="chip on" data-mood="all">All</button>
+      <button class="chip" data-mood="laugh"><i data-lucide="laugh"></i>Laugh</button>
+      <button class="chip" data-mood="learn"><i data-lucide="brain"></i>Learn about each other</button>
+      <button class="chip" data-mood="deep"><i data-lucide="moon-star"></i>Talk deep</button>
+      <button class="chip" data-mood="plan"><i data-lucide="map"></i>Dream and plan</button>
+      <button class="chip" data-mood="closer"><i data-lucide="heart"></i>Feel closer</button>
+    </div>
+    <div class="rail mt3" id="types"></div>
+
+    <div class="pad">
+      <div class="section-head"><div class="t-section">Decks for you two</div><span class="t-cap">Fresh prompts every round</span></div>
+      <div class="decks" id="decks"></div>
+
+      <div class="section-head"><div class="t-section">Your story so far</div><a href="learned.html">What we've learned</a></div>
+      <a class="story" href="learned.html" style="display:block">
+        <div class="row gap2"><span class="av-pair"><span class="av xs">B</span><span class="av xs partner">D</span></span><span class="t-small">Since your first game on Oct 20</span></div>
+        <div class="kpis">
+          <div class="kpi"><div class="v" data-count="12">0</div><div class="l">rounds played</div></div>
+          <div class="kpi"><div class="v grad-text" data-count="18">0</div><div class="l">new things learned</div></div>
+          <div class="kpi"><div class="v" data-count="4">0</div><div class="l">shared wishes</div></div>
+        </div>
+        <svg class="spark" viewBox="0 0 300 58" preserveAspectRatio="none">
+          <defs><linearGradient id="sp" x1="0" x2="1"><stop offset="0" stop-color="#8B5CF6"/><stop offset="1" stop-color="#E8457A"/></linearGradient>
+          <linearGradient id="spf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="rgba(232,69,122,.25)"/><stop offset="1" stop-color="rgba(232,69,122,0)"/></linearGradient></defs>
+          <path d="M0 46 L60 40 L120 30 L180 34 L240 20 L300 12 L300 58 L0 58Z" fill="url(#spf)"/>
+          <path class="draw" d="M0 46 L60 40 L120 30 L180 34 L240 20 L300 12" fill="none" stroke="url(#sp)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="300" cy="12" r="5" fill="#E8457A"/>
+        </svg>
+        <div class="row between t-cap mt1"><span>Know Me guesses in sync since Oct</span><span style="color:#FFB3CC;font-weight:700">11 of 16 in Dec</span></div>
+      </a>
+
+      <div class="section-head"><div class="t-section">Played lately</div><a href="history.html">All games</a></div>
+      <div id="recent"></div>
+
+      <div class="section-head"><div class="t-section">Beyond games</div><span class="mile m15">M16</span></div>
+      <div class="beyond">
+        <a class="bcard" href="m16-cup.html" style="--c:var(--rose)"><span class="tile" style="--c:var(--rose)"><i data-lucide="cup-soda"></i></span><div class="n">What fills your cup</div><div class="s">You both took it in Nov. Retake?</div></a>
+        <a class="bcard" href="m16-date-ideas.html" style="--c:var(--amber)"><span class="tile" style="--c:var(--amber)"><i data-lucide="calendar-heart"></i></span><div class="n">Date ideas</div><div class="s">3 matches · 20 new ideas</div></a>
+        <a class="bcard" href="m16-bucket-list.html" style="--c:var(--mint)"><span class="tile" style="--c:var(--mint)"><i data-lucide="list-checks"></i></span><div class="n">Our bucket list</div><div class="s">14 ideas, 5 done</div></a>
+        <a class="bcard" href="m16-repair.html" style="--c:#818CF8"><span class="tile" style="--c:#818CF8"><i data-lucide="life-buoy"></i></span><div class="n">Had a rough moment?</div><div class="s">A calm 5-step guide</div></a>
+      </div>
+      <div style="height:24px"></div>
+    </div>
+  </div>
+  <nav class="tabbar" data-active="explore"></nav>
+
+  <div class="sheet-bg"></div>
+  <div class="sheet" id="comfort">
+    <div class="grab"></div>
+    <div class="t-heading">How deep do you want to go?</div>
+    <p class="t-small mt1">Games never go deeper than the lower of your two choices. You can change it any time, and so can Deniz.</p>
+    <div class="lvl" data-single>
+      <button class="lvlb"><span class="dd"><i class="on"></i><i></i><i></i></span><div class="grow"><b>Light</b><span>Funny, everyday, easy to answer on the go</span></div></button>
+      <button class="lvlb on"><span class="dd"><i class="on"></i><i class="on"></i><i></i></span><div class="grow"><b>Personal</b><span>Feelings, memories, what you notice in each other</span></div></button>
+      <button class="lvlb"><span class="dd"><i class="on"></i><i class="on"></i><i class="on"></i></span><div class="grow"><b>Deep</b><span>Dreams, fears you outgrew, how you handle hard things</span></div></button>
+    </div>
+    <div class="kind mt4"><i data-lucide="users"></i><span>Together you go up to <b style="color:var(--text)">Personal</b>. Neither of you sees the other's level, only the shared one.</span></div>
+    <button class="btn btn-primary btn-block mt5" data-sheet-close>Done</button>
+  </div>
+  <div class="sheet" id="premium">
+    <div class="grab"></div>
+    <div class="row gap3"><span class="tile lg" style="--c:var(--peach)"><i data-lucide="crown"></i></span><div><div class="t-heading">Inner Weather is in Premium</div><div class="t-cap mt1">One Premium covers you both</div></div></div>
+    <div class="list mt4">
+      <div class="li"><span class="ic c-amber"><i data-lucide="layers"></i></span><span class="lbl">7 more decks<small>Deeper rungs, the distance deck, Repair Kit</small></span></div>
+      <div class="li"><span class="ic c-rose"><i data-lucide="sprout"></i></span><span class="lbl">Grow Together any time<small>Free couples get it once a month</small></span></div>
+      <div class="li"><span class="ic c-violet"><i data-lucide="history"></i></span><span class="lbl">Full history and timeline<small>Answers you made stay readable if Premium ends</small></span></div>
+    </div>
+    <div class="row gap2 mt3"><a class="proposal" href="decisions.html#d4"><i data-lucide="flag"></i>Decided · decision 4</a></div>
+    <button class="btn btn-premium btn-block mt4"><i data-lucide="crown"></i>See Premium</button>
+    <button class="btn btn-ghost btn-block mt2" data-sheet-close>Not now</button>
+  </div>
+</div></div>
+
+<aside class="notes">
+  <div class="eyebrow">Explore · M14, M15, M16</div>
+  <h1>Explore tab</h1>
+  <p>A home for playing together, built for two people who are often in different places. It opens on what needs you, then invites you to play by mood, not by catalogue.</p>
+  <ul>
+    <li><b>Presence strip</b>: when Deniz has Flove open, a green live dot and "Play live" appear. It shows her local time, so a long-distance couple knows if it's a good moment.</li>
+    <li><b>Your move</b>: one hero card for the most exciting state. A finished round waiting for reveal always wins, because it's the payoff of the loop.</li>
+    <li><b>In play</b>: rounds in progress with two rings each (violet you, rose Deniz) so you see both progress bars at once.</li>
+    <li><b>Seven ways to play</b>: each game type has its own colour and animated mark. Mood chips dim the types that don't fit, so the rail stays complete.</li>
+    <li><b>Decks</b>: a type has at least two decks, and decks grow every week (no cap on prompts). The bar shows how many you've seen; a round draws 8 to 12 you haven't.</li>
+    <li><b>Your story so far</b>: team numbers only, never a per-person score.</li>
+  </ul>
+  <div class="tags"><a class="proposal" href="decisions.html#d1"><i data-lucide="flag"></i>Decks · decision 1</a><a class="proposal" href="decisions.html#d2"><i data-lucide="flag"></i>7 types · decision 2</a><a class="proposal" href="decisions.html#d4"><i data-lucide="flag"></i>Free tier · decision 4</a></div>
+  <h3>Try</h3>
+  <ul><li>Tap a mood chip, the comfort button (top right), or a crowned deck.</li><li>Tap the hero card to jump to the reveal of This or That.</li></ul>
+  <h3>Images to generate</h3>
+  <div class="imgreq"><div>The animated marks are code (Compose canvas or Lottie). Optional: one 3D card-art icon per type in the existing glossy violet style, for deck covers. The three existing card assets are used on three deck cards only.</div></div>
+</aside>
+</div>
+<script src="../assets/js/lucide.min.js"></script>
+<script src="assets/js/m14.js"></script>
+<script>
+document.addEventListener('flove:build', function () {
+  const F = window.FLOVE, T = F.TYPES;
+  const inplay = [
+    { t: 'know', n: 'Little Things', s: '<b>Your turn</b> · 3 of 8', me: .37, her: 1, cls: 'turn', href: T.know.file + '#play' },
+    { t: 'same', n: 'Map of Our Future', s: 'Waiting on Deniz · 2 of 8', me: 1, her: .25, href: T.same.file + '#wait' },
+    { t: 'deep', n: 'Warm-up to Real', s: 'Rung 2 is open', me: .5, her: .66, href: T.deep.file + '#play' }
+  ];
+  document.getElementById('inplay').innerHTML = inplay.map(function (x) {
+    return '<a class="inplay ' + (x.cls || '') + '" href="' + x.href + '" style="--c:' + T[x.t].c + '">' + F.duo(x.t, x.me, x.her) +
+      '<div class="grow"><div class="t-eyebrow" style="color:' + T[x.t].c + '">' + T[x.t].name + '</div><div class="nm mt1">' + x.n + '</div><div class="st">' + x.s + '</div></div></a>';
+  }).join('');
+
+  document.getElementById('types').innerHTML = F.ORDER.map(function (k) {
+    const t = T[k];
+    return '<a class="typecard" href="type.html#' + t.slug + '" data-moods="' + t.moods.join(' ') + '" style="--c:' + t.c + '">' +
+      (t.ms === 'M15' ? '<span class="mile m14b new">M15</span>' : '') + F.emblem(k) +
+      '<div class="k">' + t.area + '</div><div class="n">' + t.name + '</div><div class="d">' + t.line + '</div>' +
+      '<div style="margin-top:auto">' + F.depthBar(k) + '<div class="f mt2"><span>2 decks · 1 free</span><span>' + t.min + ' min</span></div></div></a>';
+  }).join('');
+
+  const show = ['little-things', 'closer-with-care', 'map-future', 'inner-weather', 'warm-up-to-real', 'after-midnight'];
+  document.getElementById('decks').innerHTML = show.map(function (key) {
+    const d = F.deck(key), t = T[d.t], prem = d.tier === 'prem';
+    return '<a class="deck" ' + (prem ? 'href="#" data-sheet="premium"' : 'href="type.html#' + t.slug + '"') + ' style="--c:' + t.c + '">' +
+      (prem ? '<span class="crown"><i data-lucide="crown"></i></span>' : d.isNew ? '<span class="newb">New</span>' : '') +
+      (d.asset ? '<img class="asset" src="../assets/img/' + d.asset + '" alt="">' : '') +
+      '<div class="k">' + t.name + '</div><div class="n">' + d.name + '</div><div class="w">' + d.depth + (prem ? ' · Premium' : ' · Free') + '</div>' +
+      '<div class="ft"><div class="seen"><i data-w="' + Math.round(d.seen / d.total * 100) + '"></i></div><div class="sl"><span>' + (d.seen ? d.seen + ' of 30 seen' : '30 fresh prompts') + '</span></div></div></a>';
+  }).join('');
+
+  document.getElementById('recent').innerHTML = F.HISTORY.slice(0, 3).map(function (h) {
+    const t = T[h.t];
+    return '<a class="sess" href="' + (h.href || 'history.html') + '" style="--c:' + t.c + '"><div class="plate s" style="--c:' + t.c + '">' + F.emblem(h.t, 'sm') + '</div>' +
+      '<div class="grow"><div class="nm">' + h.deck + '</div><div class="mt">' + t.name + ' · ' + h.date + '</div><div class="res" style="color:' + t.c + '"><i data-lucide="heart"></i>' + h.res + '</div></div><i data-lucide="chevron-right" class="c-3"></i></a>';
+  }).join('');
+
+  document.getElementById('moods').addEventListener('click', function (e) {
+    const b = e.target.closest('[data-mood]'); if (!b) return;
+    const m = b.dataset.mood;
+    document.querySelectorAll('.typecard').forEach(function (c) { c.classList.toggle('dim', m !== 'all' && c.dataset.moods.split(' ').indexOf(m) < 0); });
+    const first = document.querySelector('.typecard:not(.dim)'); if (first) first.scrollIntoView({ behavior: 'smooth', inline: 'start', block: 'nearest' });
+  });
+});
+</script>
+</body></html>

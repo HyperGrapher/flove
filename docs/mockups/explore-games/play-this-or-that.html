@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>This or That · Flove</title>
+<link rel="stylesheet" href="../assets/css/flove.css"><link rel="stylesheet" href="assets/css/m14.css">
+</head>
+<body>
+<div class="stage">
+<div class="phone"><div class="device"><div class="screen gscreen" id="g"></div></div></div>
+<aside class="notes">
+  <div class="eyebrow">Game type · M14</div>
+  <h1>This or That</h1>
+  <p>Rapid two-option picks for laughter. Six pairs here; a real round has 10 to 12. Played async by default, and live when you're both in the app.</p>
+  <h3>Walk through the round</h3>
+  <div class="jump"><button data-go="intro">1 Intro</button><button data-go="play">2 Play</button><button data-go="wait">3 Waiting</button><button data-go="reveal">4 Reveal</button><button data-go="results">5 Results</button></div>
+  <p class="t-cap mt2">Or just play it: every screen leads to the next. Deniz's answers are pre-filled sample data.</p>
+  <h3>What to notice</h3>
+  <ul><li>One tap picks and moves on. No Next button, so it feels fast.</li><li><b>Live mode</b> (choose it on the intro, or open via “Play live” on Explore): a 5-second ring, then both avatars land on the picked sides with “Same pick!” or “Tiny debate!”.</li><li>Async reveal flips pair by pair; results show tiny debates as split bars, you on the left, Deniz on the right.</li><li>“Tiny debate” is the only word for a different pick. Never “disagree”.</li><li>The Explore hero card links straight to this reveal.</li></ul>
+  <h3>Prompt kinds and data</h3>
+  <ul><li>Kind: <code>choice</code> with exactly 2 options. Live mode uses Realtime presence; a session stores <code>mode = live | async</code>.</li><li>A timed-out live pick saves as a skip, never as a wrong answer.</li></ul>
+  <div class="tags"><a class="proposal" href="decisions.html#d1"><i data-lucide="flag"></i>Decks · decision 1</a><a class="proposal" href="decisions.html#d2"><i data-lucide="flag"></i>7 types · decision 2</a></div>
+</aside>
+</div>
+<script src="../assets/js/lucide.min.js"></script>
+<script>
+window.GAME = {
+  type: 'tot', deck: 'Tiny Debates', tier: 'free', depthLabel: 'Light', drawn: 12, unit: 'pairs',
+  partner: '<b>Deniz finished all 12</b> \u00b7 picks stay sealed until you finish',
+  intro: { tagline: 'Harmless preferences that make you laugh. First instinct wins.', kind: 'Different picks are \u201ctiny debates\u201d. They\u2019re part of what makes you two you, and nobody wins.' },
+  wait: { text: 'Deniz has 7 to go. When Deniz finishes, every pair flips at once.' },
+  prompts: [
+    { a: ['Talk it out now', 'messages-square'], b: ['Sleep on it first', 'moon'], d: 'a', def: 'a', area: 'Conflict and repair', hint: 'Maybe a tiny rule: one kind sentence tonight, the rest tomorrow?' },
+    { a: ['Voice notes', 'mic'], b: ['Texts', 'message-square'], d: 'a', def: 'a', area: 'Communication' },
+    { a: ['Sunrise', 'sunrise'], b: ['Sunset', 'sunset'], d: 'b', def: 'a', area: 'Fun and play', hint: 'Watch one of each, at the same time, from where you each are.' },
+    { a: ['Plan the trip to the hour', 'calendar-clock'], b: ['Book a flight and see', 'plane'], d: 'b', def: 'a', area: 'Novelty', hint: 'One planned day, one free day?' },
+    { a: ['Cook together on a call', 'chef-hat'], b: ['Order in and watch something', 'popcorn'], d: 'a', def: 'a', area: 'Distance' },
+    { a: ['Mountains', 'mountain'], b: ['Sea', 'waves'], d: 'b', def: 'b', area: 'Shared dreams' }
+  ]
+};
+</script>
+<script src="assets/js/m14.js"></script>
+<script src="assets/js/games.js"></script>
+</body></html>

@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Repair guide · Flove</title>
+<link rel="stylesheet" href="../assets/css/flove.css"><link rel="stylesheet" href="assets/css/m14.css">
+<style>
+  .pg .k{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#C7D2FE}
+  .pg h3{font-size:22px;font-weight:800;line-height:1.25;margin-top:10px}
+  .pg p{font-size:14.5px;color:var(--text-2);line-height:1.55;margin-top:8px}
+  .pg .say{margin-top:auto;padding:12px 14px;border-radius:14px;background:rgba(129,140,248,.1);font-size:13.5px;line-height:1.5;color:var(--text)}
+  .pdots{display:flex;justify-content:center;gap:6px;margin-top:14px}
+  .pdots i{width:7px;height:7px;border-radius:4px;background:rgba(255,255,255,.15);transition:all .3s}
+  .pdots i.on{width:22px;background:#818CF8}
+</style>
+</head>
+<body>
+<div class="stage">
+<div class="phone"><div class="device">
+  <div class="screen">
+    <div class="appbar"><a class="icon-btn" href="explore.html" aria-label="Back"><i data-lucide="arrow-left"></i></a><div class="title">Had a rough moment?<small>A calm guide, nothing is saved</small></div></div>
+    <div class="pad" style="text-align:center">
+      <div class="breath">Breathe in</div>
+      <p class="t-small mt3">Follow the circle for a few breaths. There's no rush.</p>
+    </div>
+    <div class="pager mt5" id="pg"></div>
+    <div class="pdots" id="pd"></div>
+    <div class="pad">
+      <div class="card mt5" style="border-color:rgba(129,140,248,.35)"><div class="row gap3"><span class="tile" style="--c:#818CF8"><i data-lucide="circle-pause"></i></span><div class="grow"><div class="t-label">Your pause word: \u201cpistachio\u201d</div><div class="t-cap mt1">From your Repair Kit round. Either of you can say it to pause for 20 minutes.</div></div></div></div>
+      <div class="kind mt3"><i data-lucide="life-buoy"></i><span>If things often feel this hard, talking to a couples counsellor can help. That's a strong step, not a failure.</span></div>
+      <div style="height:24px"></div>
+    </div>
+  </div>
+</div></div>
+<aside class="notes">
+  <div class="eyebrow">Beyond games · M16</div>
+  <h1>Repair guide</h1>
+  <p>Content only: five calm cards, no data stored. It links with Repair Kit (Grow Together, Premium) through the pause word you chose there.</p>
+  <ul>
+    <li>A breathing circle first, slow 8-second cycle. Turned off with reduced motion.</li>
+    <li>Swipe through five steps. Each ends with words you can actually say.</li>
+    <li>Grow Together links here when both of you rate most areas low.</li>
+  </ul>
+</aside>
+</div>
+<script src="../assets/js/lucide.min.js"></script>
+<script src="assets/js/m14.js"></script>
+<script>
+document.addEventListener('flove:build', function () {
+  const P = [['Pause', 'Take 20 minutes apart', 'Heart racing means it\u2019s hard to hear each other. Step away kindly, and say when you\u2019ll be back.', '\u201cI want to get this right. Can we pause and talk at 21:30?\u201d'],
+    ['Calm', 'Do something soothing', 'A walk, a shower, music. Avoid replaying the argument in your head.', 'Try the breathing circle above, or text a friend about something else.'],
+    ['Listen', 'Start with what they felt', 'Before your side, say back what you heard. You don\u2019t have to agree yet.', '\u201cIt sounds like you felt left out when I didn\u2019t call.\u201d'],
+    ['Own', 'Take your part', 'Name one thing you\u2019d do differently. Keep it short and specific.', '\u201cI got defensive. I\u2019m sorry. Next time I\u2019ll tell you when I\u2019m stressed.\u201d'],
+    ['Reconnect', 'Close the loop', 'End with something warm: a hug, a call, a plan for tomorrow.', '\u201cThank you for talking it through. Movie on Friday?\u201d']];
+  const pg = document.getElementById('pg'), pd = document.getElementById('pd');
+  pg.innerHTML = P.map((p, i) => '<div class="pg"><div class="k">Step ' + (i + 1) + ' of 5 · ' + p[0] + '</div><h3>' + p[1] + '</h3><p>' + p[2] + '</p><div class="say mt4">' + p[3] + '</div></div>').join('');
+  pd.innerHTML = P.map((_, i) => '<i class="' + (i ? '' : 'on') + '"></i>').join('');
+  pg.addEventListener('scroll', function () { const n = Math.round(pg.scrollLeft / pg.clientWidth); [...pd.children].forEach((d, i) => d.classList.toggle('on', i === n)); });
+  const b = document.querySelector('.breath'); let inb = true;
+  setInterval(function () { inb = !inb; b.textContent = inb ? 'Breathe in' : 'Breathe out'; }, 4000);
+});
+</script>
+</body></html>

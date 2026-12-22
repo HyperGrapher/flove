@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Weekly check-in · Flove</title>
+<link rel="stylesheet" href="../assets/css/flove.css"><link rel="stylesheet" href="assets/css/m14.css">
+<style>
+  .cq{padding:16px;border-radius:22px;background:var(--card);border:1px solid var(--line);margin-top:12px}
+  .cq .t{font-size:15.5px;font-weight:800;line-height:1.35}
+  .cq .hearts{justify-content:flex-start;margin-top:12px}
+  .cq .hearts button{width:48px;height:46px}
+  .side{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+  .side div{padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.03);border:1px solid var(--line);font-size:13px;line-height:1.45;color:var(--text-2);animation:cardIn .5s var(--spring) both}
+  .side div+div{animation-delay:.15s}
+  .side b{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text-3);margin-bottom:4px}
+  .mh{color:var(--rose);letter-spacing:1px}
+</style>
+</head>
+<body>
+<div class="stage">
+<div class="phone"><div class="device" data-views>
+  <div class="screen">
+    <div class="appbar"><a class="icon-btn" href="explore.html" aria-label="Back"><i data-lucide="arrow-left"></i></a><div class="title">Sunday check-in<small>Week of Dec 14 · 5 min</small></div></div>
+
+    <section data-view="start">
+      <div class="pad">
+        <div class="card lg" style="text-align:center;border-color:rgba(52,211,153,.35);background:radial-gradient(90% 70% at 50% 0%,rgba(52,211,153,.2),transparent 70%),var(--card)">
+          <span class="tile lg" style="--c:var(--mint);margin:6px auto 0"><i data-lucide="messages-square"></i></span>
+          <div class="t-title mt4">How was our week?</div>
+          <p class="t-body mt2">Six short questions. Answers stay hidden until you've both done it, then you see them side by side.</p>
+          <div class="row center gap2 mt4"><span class="av sm partner">D</span><span class="t-small"><b style="color:var(--text)">Deniz answered</b> on Sunday morning</span></div>
+          <button class="btn btn-primary btn-lg btn-block mt5" data-show="answer">Start</button>
+        </div>
+        <div class="kind mt4"><i data-lucide="flask-conical"></i><span>This week it also asks about your Grow Together experiment.</span></div>
+      </div>
+    </section>
+
+    <section data-view="answer" hidden>
+      <div class="segs" style="--c:var(--mint)"><i class="done"></i><i class="done"></i><i class="cur"></i><i></i><i></i><i></i></div>
+      <div class="pad">
+        <div class="cq"><div class="t">How connected did you feel this week?</div><div class="hearts"><button class="on"><i data-lucide="heart"></i></button><button class="on"><i data-lucide="heart"></i></button><button class="on"><i data-lucide="heart"></i></button><button class="on"><i data-lucide="heart"></i></button><button><i data-lucide="heart"></i></button></div></div>
+        <div class="cq"><div class="t">A moment with Deniz you'd like to keep</div><textarea class="textarea mt3" style="min-height:84px">The voice note on Wednesday morning. Made the whole commute better.</textarea></div>
+        <div class="cq" style="border-color:rgba(255,154,118,.4)"><div class="row gap2 t-eyebrow" style="color:var(--peach)"><i data-lucide="flask-conical" style="width:14px;height:14px"></i>Your experiment</div><div class="t mt2">Did we try one evening with no plans except each other?</div>
+          <div class="row gap2 mt3" data-single><button class="btn btn-sm btn-soft on">Yes</button><button class="btn btn-sm btn-tonal">Not yet</button><button class="btn btn-sm btn-tonal">Let's change it</button></div></div>
+        <button class="btn btn-primary btn-lg btn-block mt5" data-show="wait">Finish</button>
+      </div>
+    </section>
+
+    <section data-view="wait" hidden>
+      <div class="waitwrap" style="--c:var(--mint)">
+        <div class="orbit2"><div class="ring"></div><div class="ring r2"></div><div class="core"><span class="tile lg" style="--c:var(--mint)"><i data-lucide="messages-square"></i></span></div><div class="me"><span class="av lg">B</span></div><div class="her"><span class="av lg partner">D</span></div></div>
+        <div class="t-title mt4">Both done this week</div>
+        <p class="t-body mt2">Deniz finished this morning, so your answers open now.</p>
+        <button class="btn btn-primary btn-lg btn-block mt5" data-show="reveal">See it side by side</button>
+        <p class="t-cap mt3">If Deniz hadn't answered yet, this screen waits and you'd get one push when it's time.</p>
+      </div>
+    </section>
+
+    <section data-view="reveal" hidden>
+      <div class="pad">
+        <div class="card violet" style="text-align:center"><div class="t-eyebrow" style="color:#D6C8FF">This week</div><div class="t-heading mt2">You both felt close</div>
+          <div class="row center gap5 mt3"><div><span class="mh">♥♥♥♥</span><div class="t-cap mt1">You</div></div><div><span class="mh">♥♥♥♥♥</span><div class="t-cap mt1">Deniz</div></div></div></div>
+        <div class="cq"><div class="t">A moment you'd like to keep</div><div class="side"><div><b><span class="av xs">B</span>You</b>The voice note on Wednesday morning. Made the whole commute better.</div><div><b><span class="av xs partner">D</span>Deniz</b>Falling asleep laughing on Friday's call.</div></div>
+          <div class="react" style="padding-top:10px"><button><i data-lucide="heart"></i></button><button class="tell"><i data-lucide="message-circle-heart"></i>Tell me more</button></div></div>
+        <div class="cq"><div class="t">Something that was hard</div><div class="side"><div><b><span class="av xs">B</span>You</b>Deadlines. I was short on our call Tuesday, sorry.</div><div><b><span class="av xs partner">D</span>Deniz</b>Missing you more than usual this week.</div></div></div>
+        <div class="exp mt3"><div class="row gap2 t-eyebrow" style="color:var(--peach)"><i data-lucide="flask-conical" style="width:14px;height:14px"></i>Your experiment</div><div class="t-heading mt2" style="font-size:17px">You both said you tried it</div><p class="t-small mt1">Keep it for another week, or make it a ritual in Tonight?</p>
+          <div class="row gap2 mt3"><button class="btn btn-sm btn-soft" data-burst="hearts">Make it a ritual</button><button class="btn btn-sm btn-tonal">One more week</button></div></div>
+        <div style="height:30px"></div>
+      </div>
+    </section>
+  </div>
+</div></div>
+
+<aside class="notes">
+  <div class="eyebrow">Beyond games · M16</div>
+  <h1>Weekly check-in</h1>
+  <p>Same \u201canswer privately, reveal together\u201d rule as the games, once a week. It's also where Grow Together experiments get their follow-up.</p>
+  <div class="jump"><button data-show="start" class="on">Start</button><button data-show="answer">Answering</button><button data-show="wait">Both done</button><button data-show="reveal">Side by side</button></div>
+  <ul>
+    <li>Six questions mixing hearts and short text. Progress saves after each.</li>
+    <li>The experiment question appears only in weeks after a Grow Together round.</li>
+    <li>Side by side, with a reaction and Tell me more on each answer.</li>
+    <li>Proposed from the research: tag check-in questions by area too, so the later insights can show a trend.</li>
+  </ul>
+</aside>
+</div>
+<script src="../assets/js/lucide.min.js"></script>
+<script src="assets/js/m14.js"></script>
+</body></html>
