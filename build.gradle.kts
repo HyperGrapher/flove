@@ -214,8 +214,6 @@ fun affectedModules(): Set<String>? {
     val touched = mutableSetOf<String>()
     for (file in changed) {
         moduleDirs.firstOrNull { file.startsWith(it.key) }?.let { touched += it.value.path }
-        // StringResourcesTest in :core:testing compares every module's values/ and values-de/ strings.
-        if (Regex("""src/main/res/values[^/]*/strings\.xml$""").containsMatchIn(file)) touched += ":core:testing"
     }
 
     // Add every module that depends on a touched one (any configuration, test ones included).
@@ -232,6 +230,10 @@ fun affectedModules(): Set<String>? {
     while (queue.isNotEmpty()) {
         dependents[queue.removeFirst()].orEmpty().filter { result.add(it) }.forEach { queue.addLast(it) }
     }
+    // StringResourcesTest in :core:testing compares every module's values/ and values-de/ strings. Only that test
+    // needs to run, not the modules that use :core:testing.
+    val strings = Regex("""src/main/res/values[^/]*/strings\.xml$""")
+    if (changed.any { strings.containsMatchIn(it) }) result += ":core:testing"
     return result
 }
 
