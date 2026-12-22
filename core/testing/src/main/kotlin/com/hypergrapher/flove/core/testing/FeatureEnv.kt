@@ -5,6 +5,7 @@ import com.hypergrapher.flove.core.data.CalendarRepository
 import com.hypergrapher.flove.core.data.CoupleRepository
 import com.hypergrapher.flove.core.data.DevPartnerRepository
 import com.hypergrapher.flove.core.data.FeedRepository
+import com.hypergrapher.flove.core.data.GamePeopleSource
 import com.hypergrapher.flove.core.data.GamesLive
 import com.hypergrapher.flove.core.data.GamesRepository
 import com.hypergrapher.flove.core.data.LettersRepository
@@ -106,6 +107,7 @@ class FeatureEnv(
     /** How often the answer queue asked for another try once online. */
     var gameRetries = 0
     val games = GamesRepository(gamesSource, db.gamesDao(), session) { gameRetries++ }
+    val gamePeople = GamePeopleSource(profiles, signedUrls)
     val foreground = FakeForeground()
     val gamesLive = GamesLive(gamesRoom, games, session, couples, foreground, scope)
     val feed =
