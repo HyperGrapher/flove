@@ -76,6 +76,9 @@ class RoundScreenshotTest(
         content: @Composable ColumnScope.() -> Unit,
     ) = shoot(name) { FloveSheetSurface(Modifier.align(Alignment.BottomCenter), content = content) }
 
+    // review M14 M1
+    @Test fun locked() = shoot("Locked") { RoundContent(RoundUiState(page = RoundPage.Locked), RoundActions()) }
+
     // --- Intro
 
     private fun intro(

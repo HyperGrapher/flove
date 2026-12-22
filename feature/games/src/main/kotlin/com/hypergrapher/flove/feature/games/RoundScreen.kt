@@ -36,6 +36,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import com.hypergrapher.flove.core.designsystem.EmptyState
 import com.hypergrapher.flove.core.designsystem.FloveButton
+import com.hypergrapher.flove.core.designsystem.FloveButtonVariant
 import com.hypergrapher.flove.core.designsystem.FloveIconButton
 import com.hypergrapher.flove.core.designsystem.FloveIcons
 import com.hypergrapher.flove.core.designsystem.FloveMotion
@@ -128,6 +129,9 @@ internal fun BoxScope.RoundToast(
             RoundNotice.Failed -> stringResource(R.string.round_n_failed)
             RoundNotice.Nudged -> stringResource(R.string.round_n_nudged)
             RoundNotice.DeckEmpty -> stringResource(R.string.round_n_deck_empty)
+            RoundNotice.CardWasOpen -> stringResource(R.string.round_n_card_open)
+            RoundNotice.AnswersMissing -> stringResource(R.string.round_n_missing)
+            RoundNotice.AnswerNotSaved -> stringResource(R.string.round_n_not_saved)
             null -> ""
         }
     LaunchedEffect(notice) {
@@ -233,6 +237,26 @@ private fun WithoutRound(
                     stringResource(if (page == RoundPage.Gone) R.string.round_gone else R.string.round_ended),
                     stringResource(R.string.round_ended_text),
                     action = { FloveButton(stringResource(R.string.round_leave), actions.onLeave) },
+                )
+            }
+
+            RoundPage.Locked -> {
+                EmptyState(
+                    stringResource(R.string.round_locked),
+                    stringResource(R.string.round_locked_text),
+                    action = {
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(FloveTheme.spacing.s2),
+                        ) {
+                            FloveButton(stringResource(R.string.round_see_premium), actions.onPremium)
+                            FloveButton(
+                                stringResource(R.string.round_leave),
+                                actions.onLeave,
+                                variant = FloveButtonVariant.Ghost,
+                            )
+                        }
+                    },
                 )
             }
 

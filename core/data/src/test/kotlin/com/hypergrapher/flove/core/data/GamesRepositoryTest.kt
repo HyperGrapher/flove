@@ -1,5 +1,6 @@
 package com.hypergrapher.flove.core.data
 
+import com.hypergrapher.flove.core.common.FloveError
 import com.hypergrapher.flove.core.common.Outcome
 import com.hypergrapher.flove.core.model.FeedEvent
 import com.hypergrapher.flove.core.model.OpenTarget
@@ -10,6 +11,7 @@ import com.hypergrapher.flove.core.model.games.GameRound
 import com.hypergrapher.flove.core.model.games.GameValue
 import com.hypergrapher.flove.core.model.games.GrowthWish
 import com.hypergrapher.flove.core.model.games.LearnedSummary
+import com.hypergrapher.flove.core.model.games.PendingTurn
 import com.hypergrapher.flove.core.model.games.RoundBody
 import com.hypergrapher.flove.core.model.games.RoundCard
 import com.hypergrapher.flove.core.model.games.RoundPrompt
@@ -131,6 +133,51 @@ class GamesRepositoryTest {
                     .prompts[0]
                     .mine
                     .isEmpty(),
+            )
+        }
+
+    // review M14 H1
+    @Test
+    fun aRefusedAnswerIsToldToTheScreenUntilShown() =
+        runTest(UnconfinedTestDispatcher()) {
+            val env = env()
+            env.gamesSource.refuse = "answer p1"
+            env.games.answer("r", "p1", "self", x)
+            val refused =
+                env.games.refused.value
+                    .single()
+            assertEquals(
+                RefusedTurn("r", PendingTurn.Action.Answer, "p1", FloveError.Validation("locked")),
+                refused,
+            )
+            env.games.refusalShown(refused)
+            assertTrue(
+                env.games.refused.value
+                    .isEmpty(),
+            )
+        }
+
+    // review M14 H1
+    @Test
+    fun aFailingRowOfOneRoundDoesNotHoldAnother() =
+        runTest(UnconfinedTestDispatcher()) {
+            val env = env()
+            env.gamesSource.rounds["s"] = round("s")
+            env.games.refreshRound("s")
+            env.gamesSource.error = IOException("offline")
+            env.games.answer("r", "p1", "self", x)
+            env.games.answer("s", "p2", "self", y)
+            env.gamesSource.error = null
+            env.gamesSource.refuse = "answer p1"
+            env.gamesSource.refusal = IllegalStateException("boom")
+            env.games.sendQueue()
+            assertEquals(listOf("answer p2 self y"), env.gamesSource.calls)
+            assertEquals(
+                "r",
+                env.db
+                    .gamesDao()
+                    .nextInQueue()
+                    ?.roundId,
             )
         }
 

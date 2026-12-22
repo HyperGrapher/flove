@@ -443,7 +443,8 @@ private fun NextButton(
         text,
         {
             when {
-                !writing || draft.trim() == mine?.value?.text -> actions.onNext()
+                // an open card takes no other text any more; what I typed stays in the field until I go on
+                !writing || prompt.open || draft.trim() == mine?.value?.text -> actions.onNext()
                 else -> actions.onShare(prompt.id)
             }
         },

@@ -3,6 +3,8 @@ package com.hypergrapher.flove.feature.games
 import android.content.Context
 import androidx.lifecycle.SavedStateHandle
 import androidx.test.core.app.ApplicationProvider
+import com.hypergrapher.flove.core.data.ThreadSyncAction
+import com.hypergrapher.flove.core.model.ThreadMessage
 import com.hypergrapher.flove.core.model.games.GameRound
 import com.hypergrapher.flove.core.model.games.GameValue
 import com.hypergrapher.flove.core.model.games.RoundCard
@@ -180,6 +182,113 @@ class RoundViewModelTest {
             again.onShare("d2")
             again.on(RoundPage.Play(2, "self"))
             env.gamesSource.awaitCall("answer d2 self That I am")
+            env.close()
+        }
+
+    // review M14 H1
+    @Test
+    fun aRefusedDeepTalkAnswerIsSaidAndTheTextStays() =
+        test {
+            val round = GameFixtures.inPlay(GameFixtures.deepTalk, 1, 0)
+            val env = env(round)
+            val vm = open(env, round)
+            vm.on(RoundPage.Play(1, "self"))
+            // the partner's answer opened the card while I was writing
+            val prompts = round.prompts.map { if (it.id == "d2") it.copy(open = true) else it }
+            env.gamesSource.rounds[round.card.id] = round.copy(body = round.body.copy(prompts = prompts))
+            env.gamesSource.refuse = "answer d2"
+            vm.onDraft("d2", "Too late")
+            vm.onShare("d2")
+            val state = vm.state.first { it.notice == RoundNotice.CardWasOpen }
+            assertEquals("Too late", state.drafts["d2"])
+            assertEquals(RoundPage.Play(1, "self"), state.page)
+            env.close()
+        }
+
+    // review M14 H1
+    @Test
+    fun aRefusedFinishSaysThatAnswersAreMissing() =
+        test {
+            val round = GameFixtures.inPlay(GameFixtures.thisOrThat, 4)
+            val env = env(round)
+            val vm = open(env, round)
+            vm.on(RoundPage.Ready)
+            env.gamesSource.refuse = "finish"
+            env.gamesSource.refusal = IllegalStateException("FLOVE:INVALID:unanswered")
+            vm.onFinish()
+            vm.state.first { it.notice == RoundNotice.AnswersMissing }
+            env.close()
+        }
+
+    // review M14 H2
+    @Test
+    fun aThreadSignalBringsThePartnersMessageIntoTheOpenSheet() =
+        test {
+            val round = GameFixtures.knowMe
+            val env = env(round)
+            val vm = open(env, round, prompt = "k2")
+            vm.state.first { (it.sheet as? RoundSheet.Thread)?.messages != null }
+            env.gamesSource.threads["k2"] = listOf(ThreadMessage("m1", "k2", "partner", "Tell me more", Instant.EPOCH))
+            val prompts = round.prompts.map { if (it.id == "k2") it.copy(messages = 1) else it }
+            env.gamesSource.rounds[round.card.id] = round.copy(body = round.body.copy(prompts = prompts))
+            ThreadSyncAction(env.questions, env.games).refresh("couple1")
+            val state = vm.state.first { (it.sheet as? RoundSheet.Thread)?.messages?.size == 1 }
+            assertEquals(
+                1,
+                state.round!!
+                    .prompt("k2")!!
+                    .messages,
+            )
+            env.close()
+        }
+
+    // review M14 M1
+    @Test
+    fun anOlderRoundOfAFreeCoupleIsLockedNotBroken() =
+        test {
+            val env = env()
+            env.gamesSource.error = IllegalStateException("FLOVE:PREMIUM_REQUIRED")
+            val vm = open(env, GameFixtures.knowMe)
+            vm.on(RoundPage.Locked)
+            env.close()
+        }
+
+    // review M14 M2
+    @Test
+    fun passOnTheGuessKeepsMyOwnAnswer() =
+        test {
+            val round = GameFixtures.inPlay(GameFixtures.knowMe, 0)
+            val env = env(round)
+            val vm = open(env, round)
+            vm.on(RoundPage.Play(0, "self"))
+            val option = round.prompts[0].body.options[0].key
+            vm.onAnswer(GameValue(option = option), goOn = true)
+            vm.on(RoundPage.Play(0, "guess"))
+            vm.onPass()
+            val state = vm.on(RoundPage.Play(1, "self"))
+            env.gamesSource.awaitCall("pass k1 guess")
+            val mine = state.round!!.prompts[0].mine
+            assertEquals(option, mine["self"]!!.value!!.option)
+            assertTrue(mine["guess"]!!.passed)
+            env.close()
+        }
+
+    // review M14 M5
+    @Test
+    fun aRecreatedScreenOpensAtTheSameRevealCard() =
+        test {
+            val round = GameFixtures.knowMe
+            val env = env(round)
+            val handle = SavedStateHandle()
+            val vm = open(env, round, handle = handle)
+            vm.on(RoundPage.Reveal(0, false))
+            vm.onFlip("k1")
+            vm.onNextCard()
+            vm.on(RoundPage.Reveal(1, false))
+            vm.onFlip("k2")
+            vm.on(RoundPage.Reveal(1, true))
+            val again = open(env, round, handle = handle)
+            again.on(RoundPage.Reveal(1, true))
             env.close()
         }
 

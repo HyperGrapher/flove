@@ -40,6 +40,10 @@ interface GamesDao {
     @Query("SELECT * FROM game_queue ORDER BY id LIMIT 1")
     suspend fun nextInQueue(): GameQueueEntity?
 
+    /** The oldest waiting row of a round that is not in [held]: one round's trouble does not stop the others. */
+    @Query("SELECT * FROM game_queue WHERE roundId NOT IN (:held) ORDER BY id LIMIT 1")
+    suspend fun nextInQueueExcept(held: List<String>): GameQueueEntity?
+
     @Insert
     suspend fun enqueue(row: GameQueueEntity)
 
