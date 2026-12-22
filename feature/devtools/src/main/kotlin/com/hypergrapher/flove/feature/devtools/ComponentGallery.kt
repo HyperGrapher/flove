@@ -126,6 +126,14 @@ enum class GallerySection(
     Photos("Photos, dates and dashed outlines"),
     Icons("Icons"),
     Brand("Brand: mark, hero and pager dots"),
+    GamesMarks("Games: type marks at rest and at four moments"),
+    GamesExplore("Games: Explore"),
+    GamesDecks("Games: decks and story"),
+    GamesPlay("Games: answering"),
+    GamesPicked("Games: picked, Deep Talk and waiting"),
+    GamesReveal("Games: reveal"),
+    GamesMotionFrames("Games: frames of the flip and the bursts"),
+    GamesResults("Games: results"),
 }
 
 /** Every component in every state. Reachable from the "Flove Gallery" launcher icon in debug builds. */
@@ -168,6 +176,7 @@ fun GallerySectionContent(
             GallerySection.Photos -> Photos()
             GallerySection.Icons -> Icons()
             GallerySection.Brand -> Brand()
+            else -> GamesSectionContent(section)
         }
     }
 }

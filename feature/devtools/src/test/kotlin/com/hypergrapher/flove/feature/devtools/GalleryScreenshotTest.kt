@@ -71,4 +71,30 @@ class GalleryScreenshotTest {
     @Test fun navigation_small_de() = capture(GallerySection.Navigation, FloveDevice.TallSmall, FloveLocale.De)
 
     @Test fun photos_small_de() = capture(GallerySection.Photos, FloveDevice.TallSmall, FloveLocale.De)
+
+    @Test fun gamesMarks_modern_en() = capture(GallerySection.GamesMarks, FloveDevice.TallModern, FloveLocale.En)
+
+    @Test fun gamesExplore_modern_en() = capture(GallerySection.GamesExplore, FloveDevice.TallModern, FloveLocale.En)
+
+    @Test fun gamesDecks_modern_en() = capture(GallerySection.GamesDecks, FloveDevice.TallModern, FloveLocale.En)
+
+    @Test fun gamesPlay_modern_en() = capture(GallerySection.GamesPlay, FloveDevice.TallModern, FloveLocale.En)
+
+    @Test fun gamesPicked_modern_en() = capture(GallerySection.GamesPicked, FloveDevice.TallModern, FloveLocale.En)
+
+    @Test fun gamesReveal_modern_en() = capture(GallerySection.GamesReveal, FloveDevice.TallModern, FloveLocale.En)
+
+    @Test fun gamesMotionFrames_modern_en() = capture(GallerySection.GamesMotionFrames, FloveDevice.TallModern, FloveLocale.En)
+
+    @Test fun gamesResults_modern_en() = capture(GallerySection.GamesResults, FloveDevice.TallModern, FloveLocale.En)
+
+    @Test fun gamesExplore_small_de() = capture(GallerySection.GamesExplore, FloveDevice.TallSmall, FloveLocale.De)
+
+    @Test fun gamesDecks_small_de() = capture(GallerySection.GamesDecks, FloveDevice.TallSmall, FloveLocale.De)
+
+    @Test fun gamesPlay_small_de() = capture(GallerySection.GamesPlay, FloveDevice.TallSmall, FloveLocale.De)
+
+    @Test fun gamesReveal_small_de() = capture(GallerySection.GamesReveal, FloveDevice.TallSmall, FloveLocale.De)
+
+    @Test fun gamesResults_small_de() = capture(GallerySection.GamesResults, FloveDevice.TallSmall, FloveLocale.De)
 }
