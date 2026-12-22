@@ -283,6 +283,7 @@ game_seen             couple_id, prompt_id, round_id, seen_at   -- pk (couple_id
 game_growth           round_id, user_id, focus_area text, wish text (1..200), created_at   -- pk (round_id, user_id); M15
 game_experiments      id, couple_id, round_id, area text, title text (1..200), from_user_id, starts_on date, ends_on date,
                       status ('active','tried','not_tried','changed'), status_by null, updated_at, created_at   -- M15
+game_couple_prefs     couple_id pk, pause_word text null (1..30), pause_word_set_by, updated_at   -- M15, set from Repair Kit results
 ```
 
 - `value` by kind: `choice` `{"option":"key"}`, `scale` `{"n":1..5}`, `who` `{"who":"me"|"partner"|"both"}` (answerer's view), `text` `{"text":"1..500"}`, `rank` `{"top":["k1","k2","k3"]}`, `consent` `{"consent":"yes"|"maybe"|"no"}`, `area_rating` `{"n":1..4}` (1 Thriving … 4 Wish we had more). A pass has `passed = true` and no value. Know Me prompts have a `self` and a `guess` row per person; all other kinds only `self`.
@@ -301,7 +302,7 @@ game_experiments      id, couple_id, round_id, area text, title text (1..200), f
 - `mark_revealed(round_id)`, `react(round_prompt_id, reaction or null)` (emits `game_reaction`, grouped, no push), `nudge_round(round_id)` (once per round per day, `FLOVE:LIMIT:nudge`; emits `game_nudge`), `end_round(round_id)` (unmarks unanswered prompts as seen).
 - `delete_my_answer(round_prompt_id, role)` (clears the value, sets `deleted_at`, recomputes results) and `set_answer_private(round_prompt_id, role, bool)`.
 - `game_history(before, limit)`: finished rounds with their result line; for free couples only the last 10 plus rounds with `premium_at_finish` (`07-premium.md`).
-- M15: `set_growth(round_id, focus_area, wish)` (check-up flow, before `finish_turn`), `start_experiment(round_id, from_user_id)`, `set_experiment_status(id, status)`, `learned_summary()` (love map per area, things learned, strengths, wishes, current experiment).
+- M15: `set_growth(round_id, focus_area, wish)` (check-up flow, before `finish_turn`), `start_experiment(round_id, from_user_id)`, `set_experiment_status(id, status)`, `set_pause_word(text)`, `learned_summary()` (love map per area, things learned, strengths, wishes, current experiment).
 
 **Results** (`private.game_results`, deterministic from answers and revisions, so recomputing after a deleted answer is safe; `rules_version` = 1):
 
@@ -322,7 +323,7 @@ date_ideas            id, key, premium, tags   + date_idea_texts(locale, title, 
 date_idea_votes       couple_id, idea_id, user_id, vote ('yes','no','maybe')
 bucket_items          id, couple_id, created_by, title, source ('manual','wish_list','same_page','date_idea'), source_key null,
                       done_at null, done_by null
-cup_results           id, user_id, scores jsonb (seven ways, 1..5 each), top3 text[], created_at   -- history of snapshots
+cup_results           id, user_id, scores jsonb (seven ways, 0..5 each), top3 text[], created_at   -- history of snapshots
 ```
 
 - Check-in reveal after both answered; when an experiment is active, the check-in adds "Did we try our experiment?" and its answer sets the experiment's status.
@@ -347,7 +348,7 @@ place_events        id, couple_id, user_id, place_id, kind ('arrive','leave'), c
 ### 4.12 Account (M17)
 
 - `delete-account` Edge Function (authenticated): unpairs if needed, deletes the user's storage objects, rows authored by the user that are not shared history, then `auth.admin.deleteUser`. Shared rows (memories created by the partner, the partner's answers) stay with the partner's data until the couple is ended; an ended couple with no remaining members is deleted by a nightly job together with its storage folder.
-- `export-data` Edge Function: builds a JSON file (profile, couple, answers, ratings, memories with sides, letters sent and opened, events) plus a list of signed photo URLs valid 7 days, stores it at `{couple_id}/exports/{user_id}-{timestamp}.json`, returns a signed URL. The app offers to share or save it.
+- `export-data` Edge Function: builds a JSON file (profile, couple, answers, ratings, memories with sides, letters sent and opened, events, the caller's own game answers with the prompt texts shown and the shared round results; never the partner's `consent` or `area_rating` answers) plus a list of signed photo URLs valid 7 days, stores it at `{couple_id}/exports/{user_id}-{timestamp}.json`, returns a signed URL. The app offers to share or save it.
 
 ## 5. Realtime
 

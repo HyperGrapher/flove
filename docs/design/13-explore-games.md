@@ -137,7 +137,7 @@ Display names EN/DE are app strings (`game_area_<key>`).
 **Job:** the "weak points" game, done kindly: strengths first, weak spots as wishes. Two deck flows (`game_decks.flow`):
 
 - **Check-up** (How Are We Doing): 1. rate every area item of the deck privately on four warm steps (Thriving, Good, Could grow, Wish we had more), with a private note on screen; 2. pick one area to grow this month; 3. finish "I'd love it if we…" (1–200 characters, the partner will see it). **Reveal and results:** shared strengths first (areas both rated Thriving or Good, celebrated), then both wishes side by side ("You both chose this" when the areas match), then "Turn it into a 1-week experiment": pick one wish → an experiment for 7 days, shown on What we've learned and asked about in the weekly check-in (M16). **Ratings are never shown to the partner** (D-G07). If both rated most areas low, results open with a calm note and a link to the repair guide (M16; until then the note alone), without diagnosing anything.
-- **Talk** (Repair Kit): `choice`, `rank` and `text` prompts about how each of you argues, pauses and makes up, revealed side by side like Same Page; results end with "Our pause word" when the deck has that prompt.
+- **Talk** (Repair Kit): `choice`, `rank` and `text` prompts about how each of you argues, pauses and makes up, revealed side by side like Same Page; results end with "Our pause word" when the deck has that prompt: both words side by side and "Use this one", which saves the couple's pause word (shown in the repair guide, M16).
 
 Free couples can start a check-up once per calendar month (couple time zone); premium any time (D-G04).
 
