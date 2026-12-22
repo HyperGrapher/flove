@@ -128,12 +128,22 @@ val MIGRATION_8_9 =
     }
 
 /** The Room schema version; the migration test upgrades to this one (review M09 L6). */
-const val FLOVE_DB_VERSION = 9
+const val FLOVE_DB_VERSION = 10
 
 /**
  * Room is the screens' source of truth (docs/design/01-architecture.md §4.1). Every schema change needs a
  * migration; destructive fallback is never allowed (it would silently wipe the local cache of a live app).
  */
+val MIGRATION_9_10 =
+    object : androidx.room.migration.Migration(9, 10) {
+        override fun migrate(connection: androidx.sqlite.SQLiteConnection) {
+            connection.execSQL(
+                "CREATE TABLE IF NOT EXISTS `calendar_events` (`eventId` TEXT NOT NULL, `createdBy` TEXT, " +
+                    "`who` TEXT NOT NULL, `startsAt` INTEGER NOT NULL, `myResponse` TEXT, PRIMARY KEY(`eventId`))",
+            )
+        }
+    }
+
 @Database(
     entities = [
         ProfileEntity::class,
@@ -149,6 +159,7 @@ const val FLOVE_DB_VERSION = 9
         MemoryPhotoEntity::class,
         MemorySideEntity::class,
         LetterEntity::class,
+        CalendarEventEntity::class,
     ],
     version = FLOVE_DB_VERSION,
     exportSchema = true,
@@ -170,6 +181,8 @@ abstract class FloveDatabase : RoomDatabase() {
 
     abstract fun lettersDao(): LettersDao
 
+    abstract fun calendarDao(): CalendarDao
+
     /** Deletes every row (sign-out). `clearAllTables` must not run on the main thread. */
     suspend fun wipe() = withContext(Dispatchers.IO) { clearAllTables() }
 
@@ -187,6 +200,7 @@ abstract class FloveDatabase : RoomDatabase() {
                 MIGRATION_6_7,
                 MIGRATION_7_8,
                 MIGRATION_8_9,
+                MIGRATION_9_10,
             )
     }
 }
@@ -227,4 +241,7 @@ object DatabaseModule {
 
     @Provides
     fun provideLettersDao(db: FloveDatabase): LettersDao = db.lettersDao()
+
+    @Provides
+    fun provideCalendarDao(db: FloveDatabase): CalendarDao = db.calendarDao()
 }

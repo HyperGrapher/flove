@@ -32,9 +32,10 @@ Streak rows: `streak_milestone` (payload `{days}`) opens Us; the row reads "Your
 | `letter_sealed` | letter | yes ("Deniz sealed a letter for you") | yes | no | Letters | M12 |
 | `letter_delivered` | letter | yes | yes | yes, until opened | Letter | M12 |
 | `letter_opened` | letter | yes | no | no | Letters | M12 |
-| `event_created` / `event_updated` | calendar | yes | yes | yes, if the event asks me to respond | Event | M13 |
-| `event_response` | calendar | yes | no | no | Event | M13 |
-| `event_reminder` | calendar | no | yes | no | Event | M13 |
+| `event_created` / `event_updated` (payload `title`) | calendar | yes | yes, to the attendees; a new "Just me" event also tells the partner (D-206) | yes, if I am an attendee who has not answered and it starts no more than a day ago (D-184) | Event | M13 |
+| `event_response` (payload `title`, `status`) | calendar | yes | no | no | Event | M13 |
+| `event_reminder` | calendar | no | yes, to the attendees | no | Event | M13 |
+| `event_changed` (silent, no payload) | calendar | no (refresh only; the app does not show it) | no | no | none | M13 |
 | `game_turn` (payload `round_id`, `type`, `deck`) | game | yes ("Deniz played Little Things. Your turn") | yes | yes, while it's my turn in an open round | Round | M14 |
 | `game_finished` (same payload) | game | yes ("Little Things is ready to reveal") | yes, to the partner who finished first | yes, until I opened the reveal | Round (reveal) | M14 |
 | `game_nudge` | game | yes | yes | no (the `game_turn` row already is) | Round | M14 |
@@ -48,6 +49,12 @@ Streak rows: `streak_milestone` (payload `{days}`) opens Us; the row reads "Your
 | `place_arrive` / `place_leave` | location | yes | yes | no | Map | M20 |
 | `song_shared` | music | yes | yes | no | Song | M21 (optional) |
 | `premium_changed` | nudge | yes ("Your Premium plan changed") | yes | no | Premium | M06 / M24 |
+
+A "Just me" event's rows carry `just_me` in the payload. The partner reads "Deniz added Dentist (just for Deniz)" with an Open button, never Respond or Needs you (D-206).
+
+One event counts once in Needs you: only its newest asking row. An event opened from a reminder names the occurrence's day.
+
+Calendar rows: "<name> planned <title>" and "<name> changed <title>"; "<name> said Yes|Maybe|No to <title>". A "me" event is in the feed of both partners; planning it pushes nothing, and its reminder goes to its creator (D-181).
 
 `payload` holds only what a row needs to render without extra fetches and never secrets: for example `{ "question_key": "q.en.dream_trip", "kind": "guess" }`, `{ "mood": "tired" }`, `{ "title": "Picnic" }`. Hidden content is never in the payload (no answer values, no letter text, no partner rating).
 

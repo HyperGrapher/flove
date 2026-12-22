@@ -87,6 +87,32 @@ data class LetterWriterKey(
     val letterId: String? = null,
 ) : NavKey
 
+/** The shared calendar (M13): the countdown, the month and the day's events, pushed from Home or the Us tab. */
+@Serializable
+data object CalendarKey : NavKey
+
+/**
+ * One event (M13): its details and the answers, from the calendar, the feed or a push. [occurrence] is the day shown of
+ * a repeating event (`yyyy-mm-dd`); without one the detail shows the next occurrence.
+ */
+@Serializable
+data class EventKey(
+    val eventId: String,
+    val occurrence: String? = null,
+) : NavKey
+
+/**
+ * The event editor (M13): a new event, optionally preset (Reveal's "Make it a date" presets a date that is "together"),
+ * or the event [eventId] being edited.
+ */
+@Serializable
+data class EventEditorKey(
+    val eventId: String? = null,
+    val presetKind: String? = null,
+    val presetTogether: Boolean = false,
+    val presetNotes: String? = null,
+) : NavKey
+
 /** The full-screen photo viewer of a memory, starting at [index]. */
 @Serializable
 data class MemoryPhotosKey(

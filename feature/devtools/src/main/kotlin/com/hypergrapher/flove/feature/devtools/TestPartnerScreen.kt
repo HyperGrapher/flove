@@ -181,6 +181,9 @@ private fun actionLabel(action: DevPartnerActions): Int =
         DevPartnerActions.ReactMemory -> R.string.test_partner_action_react_memory
         DevPartnerActions.SendLetter -> R.string.test_partner_action_send_letter
         DevPartnerActions.RespondPending -> R.string.test_partner_action_respond_pending
+        DevPartnerActions.PlanEvent -> R.string.test_partner_action_plan_event
+        DevPartnerActions.SetBirthday -> R.string.test_partner_action_set_birthday
+        DevPartnerActions.RespondEvents -> R.string.test_partner_action_respond_events
     }
 
 @Composable

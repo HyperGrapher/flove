@@ -31,15 +31,21 @@ Details of tables, vault secrets and retry in `02-backend.md` §4.4.
       "body_key": "notif_question_answered_body",
       "args": "{\"name\":\"Deniz\"}",
       "open": "flove://open/question/<id>",
-      "silent": "false"
+      "silent": "false",
+      "quiet": "false"
     }
   }
 }
 ```
 
 - `silent = "true"` during the recipient's quiet hours or for refresh-only events: no notification, but the app still syncs and refreshes widgets.
+- `quiet = "true"` (event reminders in quiet hours, D-207): shown on the `reminders_quiet` channel without sound or banner. A reminder has no feed row, so a silent one would be lost. It is not silent and goes out with priority HIGH.
 - Priority HIGH only for visible notifications (FCM may deprioritize apps that send HIGH without showing anything); silent messages use NORMAL.
 - Unknown `title_key` (an older app version): show a generic "Deniz did something in Flove" from a fallback key.
+
+Event reminders (M13): the title key says how far ahead (`notif_event_reminder_{now,10m,30m,1h,2h,today,tomorrow}_title`), a birthday or the anniversary carries `kind` (and `own`) so the app words it, and the link is `flove://open/event/<id>/<yyyy-mm-dd>`.
+
+A new "Just me" event also pushes the partner, with `notif_event_added_title` ("Deniz added Dentist to the calendar"). Changes to it push nobody else, and it never reminds the partner (D-206).
 
 ## 3. On the phone
 
@@ -54,9 +60,10 @@ Details of tables, vault secrets and retry in `02-backend.md` §4.4.
 
 | Channel id | Name (EN) | Importance | Types |
 |---|---|---|---|
-| `partner` | From your partner | High | answers, feelings (and the question how you feel), ratings, appreciations, memories, letters, games, check-ins, thread messages |
+| `partner` | From your partner | High | answers, feelings (and the question how you feel), ratings, appreciations, memories, letters, calendar events, games, check-ins, thread messages |
 | `nudges` | Thinking of you | High, vibration pattern | `nudge_sent` |
 | `reminders` | Reminders | Default | `new_day`, ritual reminder, `event_reminder` |
+| `reminders_quiet` | Quiet reminders | Low, no sound or vibration | `event_reminder` in quiet hours |
 | `places` | Places | Default | `place_arrive`, `place_leave` |
 | `trip` | Trip sharing | Low (ongoing) | On-my-way foreground service |
 | `system` | Account | Default | pairing, premium, couple settings |
@@ -70,7 +77,7 @@ Ask `POST_NOTIFICATIONS` after pairing on Home, with a short pre-prompt card ("K
 ## 6. Preferences and quiet hours
 
 - `notification_prefs.types`: per-type on/off (defaults all on). Turning a type off marks its outbox rows `skipped`.
-- Quiet hours (`quiet_start`, `quiet_end` in minutes, in the user's profile timezone): pushes become silent data messages, no sound or banner. Nudges respect quiet hours too.
+- Quiet hours (`quiet_start`, `quiet_end` in minutes, in the user's profile timezone): pushes become silent data messages, no sound or banner. Nudges respect quiet hours too. Event reminders are the exception: they are shown quietly (D-207).
 - Ritual reminder time (default 21:00, can be off): sent only if I have not rated today.
 - Rate limits to stay kind: at most one `question_answered` push per recipient per couple day (later answers update silently), thread messages collapse by subject (`collapse_key`), nudges limited server-side (20 per day).
 

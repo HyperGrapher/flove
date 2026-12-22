@@ -4,6 +4,8 @@
     <string name="notif_channel_partner_description">Answers, messages and news from your partner</string>
     <string name="notif_channel_reminders_name">Reminders</string>
     <string name="notif_channel_reminders_description">New questions and reminders</string>
+    <string name="notif_channel_reminders_quiet_name">Quiet reminders</string>
+    <string name="notif_channel_reminders_quiet_description">Reminders during your quiet hours, without sound</string>
     <string name="notif_channel_account_name">Account</string>
     <string name="notif_channel_account_description">Your partner connection and Premium</string>
 
@@ -51,4 +53,22 @@
     <string name="notif_letter_sealed_body">It opens when its time comes. Tap to see when.</string>
     <string name="notif_letter_delivered_title">A letter from %1$s is ready</string>
     <string name="notif_letter_delivered_body">Tap to open it.</string>
+    <string name="notif_event_created_title">%1$s planned %2$s</string>
+    <string name="notif_event_created_body">Tap to see it.</string>
+    <string name="notif_event_added_title">%1$s added %2$s to the calendar</string>
+    <string name="notif_event_updated_title">%1$s changed %2$s</string>
+    <string name="notif_event_updated_body">Tap to see it.</string>
+    <string name="notif_event_reminder_title">Coming up: %2$s</string>
+    <string name="notif_event_reminder_now_title">Now: %2$s</string>
+    <string name="notif_event_reminder_10m_title">In 10 minutes: %2$s</string>
+    <string name="notif_event_reminder_30m_title">In 30 minutes: %2$s</string>
+    <string name="notif_event_reminder_1h_title">In 1 hour: %2$s</string>
+    <string name="notif_event_reminder_2h_title">In 2 hours: %2$s</string>
+    <string name="notif_event_reminder_today_title">Today: %2$s</string>
+    <string name="notif_event_reminder_tomorrow_title">Tomorrow: %2$s</string>
+    <string name="notif_event_updated_reanswer_body">The time changed, please answer again.</string>
+    <string name="notif_event_birthday">%1$s\'s birthday</string>
+    <string name="notif_event_own_birthday">your birthday</string>
+    <string name="notif_event_anniversary">your anniversary</string>
+    <string name="notif_event_reminder_body">Tap to see it.</string>
 </resources>

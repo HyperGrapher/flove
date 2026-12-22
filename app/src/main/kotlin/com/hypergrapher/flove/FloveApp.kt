@@ -25,6 +25,9 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import com.hypergrapher.flove.core.model.OpenTarget
+import com.hypergrapher.flove.core.model.nav.CalendarKey
+import com.hypergrapher.flove.core.model.nav.EventEditorKey
+import com.hypergrapher.flove.core.model.nav.EventKey
 import com.hypergrapher.flove.core.model.nav.HomeKey
 import com.hypergrapher.flove.core.model.nav.JarKey
 import com.hypergrapher.flove.core.model.nav.LetterKey
@@ -46,9 +49,11 @@ import com.hypergrapher.flove.core.notifications.PendingOpen
 import com.hypergrapher.flove.core.notifications.VisibleScreens
 import com.hypergrapher.flove.core.ui.DevToolsEntry
 import com.hypergrapher.flove.feature.auth.AuthFlow
+import com.hypergrapher.flove.feature.calendar.calendarEntries
 import com.hypergrapher.flove.feature.explore.exploreEntry
 import com.hypergrapher.flove.feature.feed.FeedBadgeViewModel
 import com.hypergrapher.flove.feature.feed.feedEntry
+import com.hypergrapher.flove.feature.home.ComingUpActions
 import com.hypergrapher.flove.feature.home.homeEntry
 import com.hypergrapher.flove.feature.home.notificationSettingsEntry
 import com.hypergrapher.flove.feature.letters.letterEntries
@@ -132,6 +137,10 @@ private fun AppRoute(
     }
 }
 
+/** The editor as Reveal's "Make it a date" opens it: a date for both, with the question in the notes (L14). */
+private fun makeDateKey(question: String) =
+    EventEditorKey(presetKind = "date", presetTogether = true, presetNotes = question)
+
 /** Five tab back stacks in a Navigation 3 host, under the floating tab bar. */
 @Composable
 internal fun MainTabs(
@@ -187,6 +196,7 @@ internal fun MainTabs(
                         onOpenTonight = { navigator.push(TonightKey) },
                         onOpenUs = { navigator.select(TopLevelKeys.indexOf(UsKey)) },
                         onOpenMemory = { navigator.push(MemoryKey(it)) },
+                        comingUpActions = navigator.comingUpActions(),
                     )
                     tonightEntry(onBack = { navigator.back() })
                     notificationSettingsEntry(onBack = { navigator.back() })
@@ -196,6 +206,7 @@ internal fun MainTabs(
                         onOpenHistory = { navigator.push(QuestionHistoryKey) },
                         onOpenPremium = { feature -> navigator.push(PremiumKey(feature.id)) },
                         onSaveAsMemory = { title -> navigator.push(MemoryEditorKey(prefillTitle = title)) },
+                        onMakeDate = { question -> navigator.push(makeDateKey(question)) },
                     )
                     premiumEntry(onBack = { navigator.back() })
                     exploreEntry()
@@ -210,11 +221,24 @@ internal fun MainTabs(
                         onOpenPhoto = { memoryId, index -> navigator.push(MemoryPhotosKey(memoryId, index)) },
                         onOpenPremium = { navigator.push(PremiumKey()) },
                     )
+                    calendarEntries(
+                        onBack = { navigator.back() },
+                        onOpenEditor = { navigator.push(it) },
+                        onOpenEvent = { id, day -> navigator.push(EventKey(id, day)) },
+                    )
                     usTabScreens(navigator)
                 },
         )
     }
 }
+
+/** Where Home's "Coming up" leads: the calendar, one day of an event, or the editor. */
+private fun TabNavigator.comingUpActions() =
+    ComingUpActions(
+        onOpenCalendar = { push(CalendarKey) },
+        onOpenEvent = { id, day -> push(EventKey(id, day.toString())) },
+        onPlan = { push(EventEditorKey(presetTogether = true)) },
+    )
 
 /** The Us tab and the screens pushed from it: the jar, the letters, the letter view and the Writer. */
 private fun EntryProviderScope<NavKey>.usTabScreens(navigator: TabNavigator) {
@@ -223,6 +247,7 @@ private fun EntryProviderScope<NavKey>.usTabScreens(navigator: TabNavigator) {
         onOpenJar = { navigator.push(JarKey) },
         onOpenPremium = { navigator.push(PremiumKey()) },
         onOpenSettings = { navigator.push(NotificationSettingsKey) },
+        onOpenCalendar = { navigator.push(CalendarKey) },
     )
     jarEntry(
         onBack = { navigator.back() },
@@ -286,6 +311,17 @@ private fun TabNavigator.openTarget(
             push(LettersKey)
             push(LetterKey(target.letterId))
         }
+
+        OpenTarget.Calendar -> {
+            select(TopLevelKeys.indexOf(HomeKey))
+            push(CalendarKey)
+        }
+
+        is OpenTarget.Event -> {
+            select(TopLevelKeys.indexOf(HomeKey))
+            push(CalendarKey)
+            push(EventKey(target.eventId, target.occurrence))
+        }
     }
 }
 
@@ -300,5 +336,7 @@ private fun NavKey?.toOpenTarget(): OpenTarget? =
         UsKey -> OpenTarget.Us
         LettersKey -> OpenTarget.Letters
         is LetterKey -> OpenTarget.Letter(letterId)
+        CalendarKey -> OpenTarget.Calendar
+        is EventKey -> OpenTarget.Event(eventId, occurrence)
         else -> null
     }

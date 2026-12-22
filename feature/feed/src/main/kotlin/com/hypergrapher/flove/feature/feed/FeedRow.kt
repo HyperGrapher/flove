@@ -55,6 +55,7 @@ import com.hypergrapher.flove.core.designsystem.needsYouRow
 import com.hypergrapher.flove.core.model.ActivityType
 import com.hypergrapher.flove.core.model.FeedEvent
 import com.hypergrapher.flove.core.model.feed.FeedActivity
+import com.hypergrapher.flove.core.model.feed.FeedItem
 import com.hypergrapher.flove.core.model.feed.FeedPayloads
 import com.hypergrapher.flove.core.model.feed.FeedRow
 import com.hypergrapher.flove.core.model.feed.FeedTypes
@@ -141,6 +142,7 @@ private fun RowBody(
     val answerRow = item.event.type == FeedTypes.QUESTION_ANSWERED
     val ratingRow = item.event.type == FeedTypes.DAY_RATED
     val feelingRow = item.event.type == FeedTypes.FEELING_ASKED
+    val eventRow = item.event.type == FeedTypes.EVENT_CREATED || item.event.type == FeedTypes.EVENT_UPDATED
     Column(modifier, verticalArrangement = Arrangement.spacedBy(s.s1)) {
         Text(
             rowText(row, me, who),
@@ -167,6 +169,16 @@ private fun RowBody(
                 onHeart = onHeart,
             )
         }
+        // The other one's "Just me" plan asks for nothing; the button says it can be looked at (D-206).
+        if (item.justMe && !item.needsYou && item.event.actorId != me) {
+            Spacer(Modifier.size(s.s1))
+            FloveButton(
+                text = stringResource(R.string.feed_action_open),
+                onClick = onOpen,
+                size = FloveButtonSize.Small,
+                variant = FloveButtonVariant.Soft,
+            )
+        }
         if (item.needsYou) {
             if (answerRow || ratingRow) {
                 Spacer(Modifier.size(s.s1))
@@ -182,6 +194,7 @@ private fun RowBody(
                             answerRow -> R.string.feed_action_answer
                             ratingRow -> R.string.feed_action_rate
                             feelingRow -> R.string.feed_action_feeling
+                            eventRow -> R.string.feed_action_respond
                             else -> R.string.feed_action_open
                         },
                     ),
@@ -305,7 +318,7 @@ private fun rowText(
             }
 
             else -> {
-                singleText(context, first.type, mine, name, quoted)
+                singleText(context, mine, name, quoted, row.first)
             }
         }
     return styled(raw, FloveTheme.colors.text)
@@ -354,12 +367,16 @@ private fun threadRunText(
 
 private fun singleText(
     context: android.content.Context,
-    type: String,
     mine: Boolean,
     name: String,
     quoted: String?,
+    item: FeedItem,
 ): String =
-    when (type) {
+    when (val type = item.event.type) {
+        in FeedTypes.EVENT_EVENTS -> {
+            eventText(context, mine, name, quoted, item)
+        }
+
         FeedTypes.QUESTION_ANSWERED -> {
             when {
                 mine && quoted != null -> context.getString(R.string.feed_question_answered_mine, quoted)

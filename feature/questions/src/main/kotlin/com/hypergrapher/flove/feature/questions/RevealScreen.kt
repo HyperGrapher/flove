@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -55,6 +56,8 @@ class RevealActions(
     val onRetry: () -> Unit = {},
     /** Opens the memory editor, prefilled with the question as its title. */
     val onSaveAsMemory: (String) -> Unit = {},
+    /** Opens the calendar's editor as a date, together, for this question (M13). */
+    val onMakeDate: (String) -> Unit = {},
 )
 
 @Composable
@@ -226,13 +229,26 @@ private fun Thread(
     }
     state.messages.forEach { ThreadBubble(it.body, mine = it.authorId == state.myId) }
     state.item?.let { item ->
-        FloveButton(
-            text = stringResource(R.string.reveal_save_as_memory),
-            onClick = { actions.onSaveAsMemory(item.prompt.withPartner(state.partnerName)) },
-            variant = FloveButtonVariant.Tonal,
-            size = FloveButtonSize.Small,
-            leadingIcon = FloveIcons.Bookmark,
-        )
+        // Wraps as a whole button on a narrow screen instead of breaking a label (L14).
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(spacing.s2),
+            verticalArrangement = Arrangement.spacedBy(spacing.s2),
+        ) {
+            FloveButton(
+                text = stringResource(R.string.reveal_save_as_memory),
+                onClick = { actions.onSaveAsMemory(item.prompt.withPartner(state.partnerName)) },
+                variant = FloveButtonVariant.Tonal,
+                size = FloveButtonSize.Small,
+                leadingIcon = FloveIcons.Bookmark,
+            )
+            FloveButton(
+                text = stringResource(R.string.reveal_make_date),
+                onClick = { actions.onMakeDate(item.prompt.withPartner(state.partnerName)) },
+                variant = FloveButtonVariant.Tonal,
+                size = FloveButtonSize.Small,
+                leadingIcon = FloveIcons.CalendarPlus,
+            )
+        }
     }
     FloveTextField(
         value = state.draft,
@@ -258,6 +274,7 @@ fun RevealRoute(
     itemId: String,
     onBack: () -> Unit,
     onSaveAsMemory: (String) -> Unit,
+    onMakeDate: (String) -> Unit = {},
     modifier: Modifier = Modifier,
     viewModel: RevealViewModel =
         hiltViewModel<RevealViewModel, RevealViewModel.Factory>(key = itemId) { factory -> factory.create(itemId) },
@@ -268,13 +285,14 @@ fun RevealRoute(
         onStopOrDispose { viewModel.setVisible(false) }
     }
     val actions =
-        remember(viewModel, onBack, onSaveAsMemory) {
+        remember(viewModel, onBack, onSaveAsMemory, onMakeDate) {
             RevealActions(
                 onBack = onBack,
                 onDraft = viewModel::onDraft,
                 onSend = viewModel::onSend,
                 onRetry = viewModel::retry,
                 onSaveAsMemory = onSaveAsMemory,
+                onMakeDate = onMakeDate,
             )
         }
     RevealContent(state, actions, modifier)

@@ -36,12 +36,21 @@ object FeedTypes {
     const val LETTER_SEALED = "letter_sealed"
     const val LETTER_DELIVERED = "letter_delivered"
     const val LETTER_OPENED = "letter_opened"
+    const val EVENT_CREATED = "event_created"
+    const val EVENT_UPDATED = "event_updated"
+    const val EVENT_RESPONSE = "event_response"
+
+    /** Changed without a feed row: the partner's calendar refetches (silent, D-182). Never shown. */
+    const val EVENT_CHANGED = "event_changed"
 
     /** Every memory event; their subject is the memory, and a row whose memory is gone is not shown. */
     val MEMORY_EVENTS = setOf(MEMORY_CREATED, MEMORY_SIDE_ADDED, MEMORY_PHOTO_ADDED, MEMORY_SIDE_ASKED)
 
     /** Every letter event; their subject is the letter (docs/design/05-feed.md, M12). */
     val LETTER_EVENTS = setOf(LETTER_SEALED, LETTER_DELIVERED, LETTER_OPENED)
+
+    /** Every calendar row with a feed row; their subject is the event (docs/design/05-feed.md, M13). */
+    val EVENT_EVENTS = setOf(EVENT_CREATED, EVENT_UPDATED, EVENT_RESPONSE)
 }
 
 /** Activity type of a feed event: the colour and icon of its row (docs/design/05-feed.md §1). */
@@ -63,6 +72,7 @@ object FeedActivity {
             FeedTypes.STREAK_MILESTONE, FeedTypes.STREAK_FREEZE_USED -> ActivityType.Streak
             in FeedTypes.MEMORY_EVENTS -> ActivityType.Memory
             in FeedTypes.LETTER_EVENTS -> ActivityType.Letter
+            in FeedTypes.EVENT_EVENTS -> ActivityType.Calendar
             else -> ActivityType.Nudge
         }
 
@@ -127,6 +137,11 @@ data class FeedContext(
      * and a letter I wrote never is.
      */
     val deliveredLetterIds: Set<String> = emptySet(),
+    /**
+     * The events the phone has as asked of me and not answered (D-184). An `event_created` or `event_updated` row is
+     * Needs you only while its event is in here.
+     */
+    val awaitingEventIds: Set<String> = emptySet(),
 )
 
 /** A feed event with its computed state. Needs you and unread are never stored (they can never go stale). */
@@ -136,12 +151,16 @@ data class FeedItem(
     val needsYou: Boolean,
     /** The question's text for answer and thread rows, when the phone has it. */
     val title: String? = null,
+    /** The answer of an `event_response` row (yes, maybe or no), carried in its payload. */
+    val answer: String? = null,
     /** An appreciation's text, carried in the event payload (review M09 M4). */
     val body: String? = null,
     /** An appreciation that was hearted (an `appreciation_hearted` event for the same subject exists). */
     val hearted: Boolean = false,
     /** The mood key of a `mood_set` event (`miss_you`), so the row can name it. */
     val mood: String? = null,
+    /** A calendar row about an event its actor added for themselves only (D-206). */
+    val justMe: Boolean = false,
 )
 
 /** Rows the list shows: one event, or consecutive thread messages on one subject collapsed into one row. */
@@ -230,6 +249,10 @@ object FeedTargets {
 
             event.type in FeedTypes.MEMORY_EVENTS && subject != null -> {
                 OpenTarget.Memory(subject)
+            }
+
+            event.type in FeedTypes.EVENT_EVENTS && subject != null -> {
+                OpenTarget.Event(subject)
             }
 
             else -> {
@@ -335,9 +358,7 @@ object NeedsYouRules {
             }
 
             FeedTypes.FEELING_ASKED -> {
-                // asked within the last 12 hours and not answered by sharing a feeling since
-                Duration.between(item.createdAt, context.now) < FEELING_ASK_WINDOW &&
-                    (context.myLastFeelingAt?.isBefore(item.createdAt) ?: true)
+                feelingNeedsYou(item, context)
             }
 
             FeedTypes.MEMORY_CREATED, FeedTypes.MEMORY_SIDE_ASKED -> {
@@ -350,14 +371,40 @@ object NeedsYouRules {
                 item.subjectId != null && item.subjectId in context.deliveredLetterIds
             }
 
+            FeedTypes.EVENT_CREATED, FeedTypes.EVENT_UPDATED -> {
+                // until I have answered it, while it starts no more than a day ago (05-feed.md §1, D-184)
+                item.subjectId != null && item.subjectId in context.awaitingEventIds
+            }
+
             else -> {
                 false
             }
         }
     }
 
+    /** A "how are you feeling?" question is Needs you for 12 hours, and until I share a feeling after it was asked. */
+    private fun feelingNeedsYou(
+        item: FeedEvent,
+        context: FeedContext,
+    ): Boolean =
+        Duration.between(item.createdAt, context.now) < FEELING_ASK_WINDOW &&
+            (context.myLastFeelingAt?.isBefore(item.createdAt) ?: true)
+
     /** How long a "how are you feeling?" question stays Needs you. */
     val FEELING_ASK_WINDOW: Duration = Duration.ofHours(12)
+
+    /** A text field of the event's payload (a calendar row's title, an answer's status), or null. */
+    fun payloadField(
+        item: FeedEvent,
+        name: String,
+    ): String? =
+        runCatching {
+            json
+                .parseToJsonElement(item.payloadJson)
+                .jsonObject[name]
+                ?.jsonPrimitive
+                ?.content
+        }.getOrNull()?.takeIf { it.isNotBlank() }
 
     /** The mood key in a `mood_set` payload. */
     fun moodOf(item: FeedEvent): String? =
@@ -416,17 +463,50 @@ object FeedBuilder {
             events.filter { it.type == FeedTypes.APPRECIATION_HEARTED }.mapNotNullTo(
                 mutableSetOf(),
             ) { it.subjectId }
+        // One "Needs you" row per event: the newest of its planned and changed rows asks (review M13 L6).
+        val askingEventRows =
+            events
+                .filter { it.type == FeedTypes.EVENT_CREATED || it.type == FeedTypes.EVENT_UPDATED }
+                .filter { NeedsYouRules.needsYou(it, ctx) }
+                .groupBy { it.subjectId }
+                .values
+                .map { rows -> rows.maxBy { it.createdAt }.id }
+                .toSet()
         return events
             .filterNot { it.silent || isDeletedMemory(it, ctx) }
             .map { event ->
                 FeedItem(
                     event = event,
                     unread = NeedsYouRules.unread(event, ctx),
-                    needsYou = NeedsYouRules.needsYou(event, ctx),
-                    title = event.subjectId?.let { ctx.titles[it] },
+                    needsYou =
+                        NeedsYouRules.needsYou(event, ctx) &&
+                            (
+                                (event.type != FeedTypes.EVENT_CREATED && event.type != FeedTypes.EVENT_UPDATED) ||
+                                    event.id in askingEventRows
+                            ),
+                    title =
+                        event.subjectId?.let { ctx.titles[it] }
+                            ?: if (event.type in
+                                FeedTypes.EVENT_EVENTS
+                            ) {
+                                NeedsYouRules.payloadField(event, "title")
+                            } else {
+                                null
+                            },
                     body = if (event.type == FeedTypes.APPRECIATION_SENT) NeedsYouRules.bodyOf(event) else null,
                     hearted = event.type == FeedTypes.APPRECIATION_SENT && event.subjectId in hearted,
                     mood = if (event.type == FeedTypes.MOOD_SET) NeedsYouRules.moodOf(event) else null,
+                    justMe =
+                        event.type in FeedTypes.EVENT_EVENTS &&
+                            NeedsYouRules.payloadField(event, "just_me") == "true",
+                    answer =
+                        if (event.type ==
+                            FeedTypes.EVENT_RESPONSE
+                        ) {
+                            NeedsYouRules.payloadField(event, "status")
+                        } else {
+                            null
+                        },
                 )
             }
     }

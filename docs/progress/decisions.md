@@ -686,3 +686,113 @@ Back (and the system Back) with something typed shows "Keep this letter?" with "
 
 ### D-177: A delivered letter row is Needs you only for a letter the phone has (M12 review M6)
 `FeedContext.deliveredLetterIds` is the set of letters Room has as delivered to me and not opened. A `letter_delivered` row is Needs you only while its letter is in it. Before the letter list has loaded, nothing is, so old delivered rows no longer count as Needs you on a fresh start; a letter I wrote never is.
+
+### D-178: Automatic events are made by triggers, not by accept_invite (M13)
+Birthdays and the anniversary are rows of `events` with `auto = true` and an `auto_key` that is unique per couple. Triggers on `couple_members` (insert), `couples.together_since` and `profiles.birthday` call `private.sync_auto_events`. `accept_invite` stays as it is: the triggers cover every way a couple forms, not only the invite. Birthdays repeat yearly with `who = both`, the anniversary yearly from `together_since`; neither counts as "together" by default. `set_birthday` accepts 1900 to tomorrow (`FLOVE:INVALID:birthday`).
+
+### D-179: Recurrence is expanded in SQL in the couple's time zone (M13)
+`private.event_occurrences` keeps the local time of day in the couple's time zone, so a 20:00 event stays at 20:00 across the daylight saving change in Berlin (the UTC time moves) and an Istanbul event keeps its UTC time all year. Monthly events on the 29th to 31st fall on the last day of shorter months, and a 29 February yearly event falls on 28 February in other years. Only weekly, monthly and yearly exist (the milestone's "out of scope"). `events_between` takes at most 800 days (`FLOVE:INVALID:range`).
+
+### D-180: A reminder fires once, in a five-minute window after its time (M13)
+The `event-reminders` job runs every five minutes. An occurrence is due for an offset when `start - offset <= now < start + 5 min`, and `event_reminders_sent` (event, occurrence, minutes) makes it fire once however often the job runs. The milestone asks for "the next 10 minutes"; a window that starts at the reminder time and ends five minutes after it catches every reminder even when the job runs late, and nothing is sent after the event has started. The offsets are fixed to the editor's choices: at the time, 10 minutes, 30 minutes, 1 hour, 2 hours, 1 day.
+
+### D-181: Event pushes go to the attendees (M13)
+`enqueue_push` pushes `event_created` and `event_updated` only to the people the event is for: "me" is the creator alone, so a "me" event is not pushed to the partner. The partner still sees it in the calendar and in the feed (the couple's feed is shared). Reminders go to the attendees too.
+
+### D-182: A silent `event_changed` row tells the partner's app to refetch (M13)
+Deleting an event, hiding an automatic event and a changed birthday or anniversary add a feed row of type `event_changed` with `silent = true`. It is not in `push_types`, so it produces no push, and the app reads it as a refresh signal and does not show it in the feed. No new calendar data travels in it.
+
+### D-183: Hiding is for automatic events only, and it is for the couple (M13)
+Only an automatic event can be hidden (`set_event_hidden`); the flag is on the row, so both partners see the same calendar. A re-sync keeps a hidden event hidden. M13 has no screen to bring a hidden event back; that is a known limit, to be settled with the birthday editing of M16.
+
+### D-184: Needs you for an event (M13)
+An event row is Needs you for me when I am an attendee, I have not answered, and the event starts no more than a day ago. An event I created for "me" alone is never Needs you. Answers (`event_response`) are never Needs you. The rule runs on the phone against `event_list()`, like the letter rule of D-177.
+
+### D-185: The Test partner plans, sets birthdays and answers events (M13)
+`plan_event` (title, minutes, "We'll be together" on, reminder 10 minutes), `set_birthday` (14 March 1994 by default) and `respond_events` (yes to each event the bot is asked to attend and has not answered; never its own events). `respond_events` is pending only while such an event exists, so the exact pending list of the M04A test (050) does not change; the other two are buttons only.
+
+### D-186: An update sends every field (M13)
+`update_event` replaces all fields (title, notes, start, end, all day, kind, together, recurrence, who, reminders). A field that is left out is reset to its default, so the app always sends the whole form.
+
+### D-187: The calendar shows the chosen day's events under the month, not the mockup's "Coming up" list (M13)
+The mockup's "Coming up" list is replaced by a day list: the selected day starts as today, and tapping a day in the grid shows its events under it. The grid already marks the days with events, and one list shape serves every day. If Burak wants the mockup's list, it can be added in a later milestone; this is for him to confirm in the PR.
+
+### D-188: The Home card counts down with 30-second ticks (M13)
+`NextTogetherViewModel` emits the clock every 30 seconds and stops five seconds after the last subscriber. The card calls `calendar.refresh()` on init, so the server's answer and the Needs you rule are current when Home opens.
+
+### D-189: The countdown reads "Today!", and Home uses short units (M13)
+On the day itself the countdown says "Today!" on both the calendar card and Home. The calendar card shows the number with the full unit word under it ("3 days", German "3 Tage"); Home uses the short forms "15 min", "3 h", "2 d" (German "15 Min.", "3 Std.", "3 T").
+
+### D-190: The week starts on the locale's first day, with a region fallback (M13)
+The month grid starts on the first day of the week for the locale's region: Sunday for en-US, Monday for de-DE. A language without a region (for example "de") uses its usual region, because the JVM's `WeekFields` returned Sunday for plain German.
+
+### D-191: Editor defaults (M13)
+A new event is kind Plan, for both of us, starts at the next full hour in the couple's time zone, and has no end. Turning "All day" on clears the end and keeps the date; turning it off sets 19:00. Moving the start keeps the duration. "Make it a date" opens the editor with kind Date night and "We'll be together" on.
+
+### D-192: Reveal and Us entry points (M13)
+Reveal gets "Make it a date" beside "Save as memory". The Us tile "Calendar" sits in the second row, before Settings.
+
+### D-193: The Home card shows its label, countdown and title on separate lines (M13)
+At 360 dp the single line "Nächstes Wiedersehen: 15 Min." was cut off in German. `home_next_together` is now the label alone ("Next together", "Nächstes Wiedersehen"), the countdown is the heading and the event title sits below. The label uses the eyebrow style in the calendar colour, as the calendar card does.
+
+### D-194: The calendar's time column is 64 dp (M13)
+The time of an event ("7:00 PM") was cut to "7:00 P…" in 50 dp. `FloveSizes.calendarWhen` is 64 dp on both reference phones.
+
+### D-195: Event rows in the feed open the event (M13)
+An event that was created or changed opens the event detail from the feed, and the row's action reads "Respond" when the user is asked to answer. The response rows open the same detail.
+
+### D-196: The detail shows the occurrence that was tapped (M13 review H1, 2026-12-21)
+Decision: the calendar, the reminder link (`flove://open/event/<id>/<yyyy-mm-dd>`) and the feed open the detail with a day. The app computes that occurrence's times from the event's recurrence in the couple's zone. A day the event does not fall on, or no day, falls back to the next occurrence from today (`get_event` returns it), then to the first one. Repeating events also say since when.
+Why: a birthday showed the birth year's date and weekday.
+
+### D-197: The next "together" card moves on by itself (M13 review H2, 2026-12-21; updates D-188)
+Decision: `next_together()` keeps a running event until its end (two hours after the start without one). The app hides an ended event at once and reads the next one once. It also reads when the app comes to the front (at most once a minute) and when Home or the calendar opens.
+Why: the card said "Today!" until something else refreshed the calendar.
+Instead of: a scheduled refresh at the start time, or realtime.
+
+### D-198: All-day reminders are sent at 9:00 (M13 review M1, L7, 2026-12-21; updates D-180)
+Decision: an all-day event offers "On the day (9:00)" (`-540`) and "The day before (9:00)" (`900`), counted back from local midnight and due for three hours. Old all-day offsets were converted. A reminder whose time had passed when the event was scheduled (`events.armed_at`) is never sent, and the title says how far ahead it is.
+Why: every offset counted from 00:00, so reminders arrived in the night.
+
+### D-199: Moving an event re-arms reminders and asks again (M13 review M3, 2026-12-21)
+Decision: a new start, all-day flag, recurrence or reminder list re-arms the reminders. A new start, all-day flag or recurrence also removes the partner's answer, and the push says the time changed. The push's dedupe key holds the start.
+Why: a moved dinner never reminded again and kept a "Yes" to the old time.
+
+### D-200: The event editor keeps its input and asks before discarding (M13 review M4, 2026-12-21)
+Decision: the form is in `SavedStateHandle` (the editor joins D-176's list). Back with changes opens "Discard this event?".
+
+### D-201: A changed couple time zone keeps the dates (M13 review M8, 2026-12-21)
+Decision: a trigger on `couples.timezone` moves all-day events to the same local date in the new zone and syncs birthdays and the anniversary again. Timed events keep their instant.
+
+### D-202: "Coming up" under the day list (Burak, 2026-12-22; replaces D-187)
+Decision: while today is selected, the next three events after today (within 90 days) are listed under the day list, with their date in the time column. Nothing upcoming leaves the section out.
+
+### D-203: Birthdays and the anniversary remind both of us (Burak, 2026-12-22; updates D-178)
+Decision: automatic events get "The day before (9:00)" on insert and once on the existing rows. A re-sync keeps what the row has. The `event_reminder` notification switch turns it off.
+
+### D-204: "We'll be together" means both of us (Burak, 2026-12-22; updates D-191)
+Decision: with the switch on, the event is for both and "Who's in it" is hidden. Off, it is "Just me" or "Just <partner>". A new event starts with the switch on. The server refuses any other combination for events a person makes. So there is no longer a "both, but not together" event.
+Why: an event for one person could be the couple's next time together.
+
+### D-205: Smaller choices of the M13 review fixes (2026-12-21)
+Decision:
+- `next_together` skips an event either partner said No to (L4).
+- "Repeats" is four chips in two columns, not a segmented control, which cut off "Wöchentlich" and "Monatlich" on a 360 dp phone.
+- The calendar's cards no longer pad their content twice, so the day list starts on screen on a small phone (L9).
+- On the answers screen "Make it a date" wraps to its own line when both buttons don't fit (L14).
+- The zone note keeps the zone id ("Europe/Berlin").
+- The Home card still opens the calendar, not the event.
+
+### D-206: "Just me" events reach the partner (Burak, 2026-12-22; updates D-181)
+Decision: a new "Just me" event pushes the partner once ("Deniz added Dentist to the calendar") and reads in their feed as the other one's own plan, with Open. No Respond, no Needs you, no reminders for them. A change to it is a feed row only: a push for every edit of someone else's errand would be noise.
+
+### D-207: A reminder in quiet hours is shown quietly, not dropped (2026-12-22)
+Decision: the outbox has `quiet` beside `silent`. Event reminders in quiet hours are `quiet` and shown on a low-importance channel. Other push types keep today's behaviour (silent).
+Why: a reminder has no feed row, so a silent one was lost. This is the likely cause of the missing 2-hour reminder in Burak's phone test; flove-dev could not be queried to confirm it.
+
+### D-208: Home "Coming up" (Burak, 2026-12-22; updates D-188)
+Decision: it replaces the "Next together" card. A main card (next time together), a warm card for each birthday and the anniversary within 92 days, then three events a person made. "Together" includes meeting remotely (D-204), so German says "Nächstes Mal zusammen", not "Wiedersehen".
+Smaller choices: the three rows leave out birthdays and the anniversary, so those never take a slot or show twice; the repository reads 400 days ahead so the three rows fill in a quiet calendar; countdown texts stay as they were.
+
+### D-209: An event without an end is past once it starts (Burak, 2026-12-22; updates D-197)
+Decision: without an end, a timed event leaves Home and "next time together" at its start, not two hours later. In the calendar, past events (ended, or started without an end; all-day ones from the next day) read dimmed.

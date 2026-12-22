@@ -53,4 +53,6 @@
   <string name="jar_heart_cd">Notiz mit Herz markieren</string>
   <string name="jar_heart_failed">Das Herz kam nicht an. Versuch es noch mal.</string>
   <string name="jar_nothing_to_show">Noch nichts zu zeigen</string>
+  <string name="us_tile_calendar">Kalender</string>
+  <string name="us_tile_calendar_hint">Dates und Pläne</string>
 </resources>
