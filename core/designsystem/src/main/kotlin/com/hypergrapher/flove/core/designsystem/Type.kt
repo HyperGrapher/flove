@@ -41,6 +41,20 @@ data class FloveTypography(
     val chip: TextStyle = style(13.5, 18, FontWeight.SemiBold, 0.0),
     val badge: TextStyle = style(10.5, 12, FontWeight.ExtraBold, 0.0),
     val mood: TextStyle = style(11, 14, FontWeight.SemiBold, 0.0),
+    /** The number inside the result ring of a round (mockup `.sring .mid b`). */
+    val score: TextStyle = style(44, 46, FontWeight.ExtraBold, -0.03),
+    /** The title of a game type's page (mockup `.ihero h1`). */
+    val gameTitle: TextStyle = style(30, 36, FontWeight.ExtraBold, -0.025),
+    /** The question on a prompt card (mockup `.pcard .q`). */
+    val prompt: TextStyle = style(22, 28, FontWeight.ExtraBold, -0.015),
+    /** Big words on a two-way tile and on the front of a reveal card. */
+    val option: TextStyle = style(20, 25, FontWeight.ExtraBold, -0.01),
+    /** Names on cards: a game type, a deck page. */
+    val cardTitle: TextStyle = style(18, 23, FontWeight.ExtraBold, -0.01),
+    /** Names on small cards and rows: a deck, a round, an answer. */
+    val cardName: TextStyle = style(15, 20, FontWeight.ExtraBold, 0.0),
+    /** The deepest small print: "Light" and "Deep" under the depth bar. */
+    val tiny: TextStyle = style(10, 13, FontWeight.Bold, 0.04),
 ) {
     companion object {
         /** Styles for screens narrower than 380 dp or shorter than 700 dp. */
@@ -48,6 +62,9 @@ data class FloveTypography(
             FloveTypography(
                 hero = style(30, 35, FontWeight.ExtraBold, -0.025),
                 title = style(22, 28, FontWeight.ExtraBold, -0.02),
+                gameTitle = style(26, 31, FontWeight.ExtraBold, -0.025),
+                prompt = style(20, 26, FontWeight.ExtraBold, -0.015),
+                option = style(18, 23, FontWeight.ExtraBold, -0.01),
             )
     }
 }
