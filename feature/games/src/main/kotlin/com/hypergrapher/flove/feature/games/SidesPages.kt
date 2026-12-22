@@ -1,5 +1,15 @@
 package com.hypergrapher.flove.feature.games
 
+import com.hypergrapher.flove.core.designsystem.rememberAnimationsEnabled
+import com.hypergrapher.flove.core.designsystem.FloveMotion
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -94,17 +104,31 @@ internal fun SidesCard(
             stringResource(R.string.round_who_us),
             prompt.question(partner),
         ) { PromptTag(prompt, type) }
-        Sides(prompt, type, state)
+        // on a slider the verdict waits for the dots to land (D-226)
+        var landed by remember(prompt.id) { mutableStateOf(!prompt.showsDots()) }
+        Sides(prompt, type, state) { landed = true }
         val verdict = RoundRules.verdict(type.key, prompt)
+        val shown by animateFloatAsState(
+            if (landed) 1f else 0f,
+            tween(if (rememberAnimationsEnabled()) FloveMotion.MEDIUM else 0),
+            label = "verdict",
+        )
         VerdictPill(
             verdictText(verdict, prompt, partner),
             verdict.tone,
-            Modifier.align(Alignment.CenterHorizontally),
+            Modifier
+                .align(Alignment.CenterHorizontally)
+                .graphicsLayer { alpha = shown }
+                .then(if (landed) Modifier else Modifier.clearAndSetSemantics {}),
         )
         prompt.body.hint?.let { HintLine(it.withPartner(partner)) }
         Reactions(prompt, state, actions)
     }
 }
+
+private fun RoundPrompt.showsDots() =
+    kind == RoundRules.KIND_SCALE && body.low != null && mine[RoundPrompt.ROLE_SELF]?.value != null &&
+        theirs[RoundPrompt.ROLE_SELF]?.value != null
 
 /** Our two answers in the shape the question asked for them. */
 @Composable
@@ -112,6 +136,7 @@ internal fun ColumnScope.Sides(
     prompt: RoundPrompt,
     type: GameType,
     state: RoundUiState,
+    onDotsLanded: () -> Unit = {},
 ) {
     val faces = state.people.faces
     val partner = state.people.partner
@@ -124,7 +149,7 @@ internal fun ColumnScope.Sides(
         }
 
         prompt.kind == RoundRules.KIND_SCALE && prompt.body.low != null -> {
-            DotLine(sharedLine(prompt, partner), faces)
+            DotLine(sharedLine(prompt, partner), faces, onLanded = onDotsLanded)
         }
 
         prompt.kind == RoundRules.KIND_RANK -> {

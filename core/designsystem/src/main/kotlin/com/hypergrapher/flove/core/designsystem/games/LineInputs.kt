@@ -1,5 +1,8 @@
 package com.hypergrapher.flove.core.designsystem.games
 
+import kotlinx.coroutines.flow.first
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -254,8 +257,9 @@ data class SharedLine(
 private fun SharedLine.isAligned() = mine != null && partner != null && abs(mine - partner) <= 1
 
 /**
- * Our two dots landing on the same line (mockup `.dotline`): mine first, then the partner's, then the stretch between
- * them fills, in amber when it is worth a chat. [progress] pins a frame for the gallery.
+ * Our two dots on the same line (mockup `.dotline`): both start in the middle and slide to their answers, mine first,
+ * then the partner's, while the stretch between them fills from its midpoint, in amber when it is worth a chat.
+ * [onLanded] is called once both have arrived; [progress] pins a frame for the gallery.
  */
 @Composable
 fun DotLine(
@@ -264,10 +268,16 @@ fun DotLine(
     modifier: Modifier = Modifier,
     steps: Int = STEPS,
     progress: Float? = null,
+    onLanded: () -> Unit = {},
 ) {
     val c = FloveTheme.colors
     var visible by remember { mutableStateOf(false) }
     val draw = rememberDraw(visible, DOT_LAND + DOT_FOLLOW * 2, easing = LinearEasing)
+    val landedNow by rememberUpdatedState(onLanded)
+    LaunchedEffect(Unit) {
+        snapshotFlow { draw() }.first { it >= (DOT_LAND + DOT_FOLLOW) / (DOT_LAND + DOT_FOLLOW * 2f) }
+        landedNow()
+    }
     Column(
         modifier
             .fillMaxWidth()
@@ -326,35 +336,38 @@ private fun DrawScope.dots(
 
     val brush = Brush.horizontalGradient(listOf(c.violet, GameType.SamePage.color, c.rose), 0f, size.width)
     drawLine(brush, Offset(0f, y), Offset(size.width, y), 3.dp.toPx(), StrokeCap.Round, alpha = 0.5f)
+    // both slide sideways from the middle of the line to their answers
+    val middle = knobX(0.5f)
+
+    fun slid(
+        target: Float,
+        delay: Int,
+    ) = middle + (target - middle) * GameMotion.spring.transform(landed(progress, delay))
     val mine = line.mine?.let { knobX(fraction(it, steps)) }
     val partner = line.partner?.let { knobX(fraction(it, steps)) }
     if (mine != null && partner != null) {
         val filled = ((progress * total - DOT_LAND) / (DOT_FOLLOW * 2)).coerceIn(0f, 1f)
         val color = if (line.isAligned()) c.mint else c.amber
-        val end = mine + (partner - mine) * filled
-        drawLine(color, Offset(mine, y), Offset(end, y), 5.dp.toPx(), StrokeCap.Round, alpha = filled)
+        val midpoint = (mine + partner) / 2
+        val from = midpoint + (mine - midpoint) * filled
+        val to = midpoint + (partner - midpoint) * filled
+        drawLine(color, Offset(from, y), Offset(to, y), 5.dp.toPx(), StrokeCap.Round, alpha = filled)
     }
     // the same place: the two dots stand side by side, touching
     val side = if (mine != null && mine == partner) r * 0.8f else 0f
-    partner?.let { dot(it + side, y, r, c.rose, c.card, landed(progress, DOT_FOLLOW)) }
-    mine?.let { dot(it - side, y, r, c.violet, c.card, landed(progress, 0)) }
+    partner?.let { dot(Offset(slid(it + side, DOT_FOLLOW), y), r, c.rose, c.card) }
+    mine?.let { dot(Offset(slid(it - side, 0), y), r, c.violet, c.card) }
 }
 
 private fun DrawScope.dot(
-    x: Float,
-    y: Float,
+    at: Offset,
     r: Float,
     color: Color,
     surface: Color,
-    landed: Float,
 ) {
-    if (landed <= 0f) return
-    val drop = GameMotion.spring.transform(landed)
-    val at = Offset(x, y - (1f - drop) * size.height * 0.6f)
-    val alpha = (landed * 3).coerceAtMost(1f)
-    drawCircle(surface, r + 2.dp.toPx(), at, alpha)
-    drawCircle(color, r, at, alpha)
-    drawCircle(Color.White.copy(alpha = 0.85f), r * 0.32f, at, alpha)
+    drawCircle(surface, r + 2.dp.toPx(), at)
+    drawCircle(color, r, at)
+    drawCircle(Color.White.copy(alpha = 0.85f), r * 0.32f, at)
 }
 
 /** Every slider of a round on one card (mockup `.dotmap`): the picture of a Same Page result. */
