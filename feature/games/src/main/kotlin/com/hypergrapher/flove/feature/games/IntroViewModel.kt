@@ -134,10 +134,10 @@ class IntroViewModel
             result: Outcome.Failure,
             deck: String,
         ) {
-            if (result.error is FloveError.PremiumRequired) {
-                onSheet(RoundSheet.Premium(deck))
-            } else {
-                local.update { it.copy(notice = noticeOf(result)) }
+            when (result.error) {
+                is FloveError.PremiumRequired -> onSheet(RoundSheet.Premium(deck))
+                is FloveError.LimitReached -> onSheet(RoundSheet.Premium(null))
+                else -> local.update { it.copy(notice = noticeOf(result)) }
             }
         }
 

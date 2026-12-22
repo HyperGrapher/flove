@@ -138,6 +138,7 @@ fun QuoteCard(
     note: String,
     color: Color,
     modifier: Modifier = Modifier,
+    icon: ImageVector = FloveIcons.PhoneCall,
     action: @Composable ColumnScope.() -> Unit,
 ) {
     val c = FloveTheme.colors
@@ -152,7 +153,7 @@ fun QuoteCard(
             ).padding(18.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Icon(FloveIcons.PhoneCall, null, Modifier.size(22.dp), tint = color)
+        Icon(icon, null, Modifier.size(22.dp), tint = color)
         Text(quote, style = FloveTheme.type.cardTitle, color = c.text)
         Text(note, style = FloveTheme.type.small, color = c.text2)
         action()

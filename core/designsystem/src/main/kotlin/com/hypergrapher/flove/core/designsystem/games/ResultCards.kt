@@ -1,6 +1,7 @@
 package com.hypergrapher.flove.core.designsystem.games
 
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.Easing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -53,15 +54,16 @@ import com.hypergrapher.flove.core.designsystem.rememberAnimationsEnabled
 
 /** Runs from 0 to 1 once, the first time the element is on screen. Charts below the fold wait for their moment. */
 @Composable
-private fun rememberDraw(
+internal fun rememberDraw(
     visible: Boolean,
     durationMillis: Int = GameMotion.BAR,
     delayMillis: Int = 0,
+    easing: Easing = GameMotion.easeOut,
 ): () -> Float {
     val animate = rememberAnimationsEnabled()
     val progress = remember { Animatable(if (animate) 0f else 1f) }
     LaunchedEffect(visible) {
-        if (visible) progress.animateTo(1f, tween(durationMillis, delayMillis, GameMotion.easeOut))
+        if (visible) progress.animateTo(1f, tween(durationMillis, delayMillis, easing))
     }
     return { progress.value }
 }
@@ -76,6 +78,8 @@ fun LearnedCard(
     accent: Color = FloveTheme.colors.violet2,
     icon: ImageVector = FloveIcons.Sparkles,
     onClick: (() -> Unit)? = null,
+    /** The question, when [label] does not say it. */
+    note: String? = null,
 ) {
     val c = FloveTheme.colors
     val shape = RoundedCornerShape(FloveTheme.radii.xl)
@@ -100,6 +104,9 @@ fun LearnedCard(
             Text(label, style = FloveTheme.type.mood, color = accent, maxLines = 2)
         }
         Text(text, Modifier.padding(top = 10.dp), style = FloveTheme.type.label, color = c.text)
+        if (note != null) {
+            Text(note, Modifier.padding(top = 4.dp), style = FloveTheme.type.caption, color = c.text2)
+        }
     }
 }
 

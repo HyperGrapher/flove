@@ -243,16 +243,7 @@ fun RevealBack(
                 style = FloveTheme.type.label.copy(fontWeight = FloveTheme.type.section.fontWeight),
                 color = c.text2,
             )
-            answers.chunked(2).forEachIndexed { row, pair ->
-                Row(
-                    Modifier.fillMaxWidth().padding(top = if (row == 0) 14.dp else 10.dp).height(IntrinsicSize.Max),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    pair.forEachIndexed { i, answer ->
-                        AnswerBox(answer, faces, Modifier.weight(1f).fillMaxHeight().cardIn(row * 2 + i + ANSWER_DELAY))
-                    }
-                }
-            }
+            RevealAnswers(answers, faces, Modifier.padding(top = 14.dp))
             if (hint != null) HintLine(hint, Modifier.padding(top = 12.dp))
         }
         Box(Modifier.padding(top = 14.dp)) { actions() }
@@ -261,6 +252,25 @@ fun RevealBack(
 
 /** Answers appear while the card is still turning toward us. */
 private const val ANSWER_DELAY = 4
+
+/** What we each said, side by side: mine on the left, the partner's on the right. */
+@Composable
+fun RevealAnswers(
+    answers: List<RevealAnswer>,
+    faces: CoupleFaces,
+    modifier: Modifier = Modifier,
+) = Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    answers.chunked(2).forEachIndexed { row, pair ->
+        Row(
+            Modifier.fillMaxWidth().height(IntrinsicSize.Max),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            pair.forEachIndexed { i, answer ->
+                AnswerBox(answer, faces, Modifier.weight(1f).fillMaxHeight().cardIn(row * 2 + i + ANSWER_DELAY))
+            }
+        }
+    }
+}
 
 @Composable
 fun AnswerBox(

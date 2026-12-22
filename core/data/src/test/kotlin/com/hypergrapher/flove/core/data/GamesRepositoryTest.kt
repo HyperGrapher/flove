@@ -4,9 +4,12 @@ import com.hypergrapher.flove.core.common.Outcome
 import com.hypergrapher.flove.core.model.FeedEvent
 import com.hypergrapher.flove.core.model.OpenTarget
 import com.hypergrapher.flove.core.model.feed.FeedTargets
+import com.hypergrapher.flove.core.model.games.Experiment
 import com.hypergrapher.flove.core.model.games.ExploreState
 import com.hypergrapher.flove.core.model.games.GameRound
 import com.hypergrapher.flove.core.model.games.GameValue
+import com.hypergrapher.flove.core.model.games.GrowthWish
+import com.hypergrapher.flove.core.model.games.LearnedSummary
 import com.hypergrapher.flove.core.model.games.RoundBody
 import com.hypergrapher.flove.core.model.games.RoundCard
 import com.hypergrapher.flove.core.model.games.RoundPrompt
@@ -282,5 +285,43 @@ class GamesRepositoryTest {
             )
             assertEquals(OpenTarget.Round("r"), FeedTargets.of(event("e1", "game_turn", "r")))
             assertEquals(OpenTarget.Round("r", "p1"), FeedTargets.of(event("e3", "thread_message", "p1")))
+        }
+
+    @Test
+    fun aCheckUpsWishGoesOutBeforeTheTurnIsFinished() =
+        runTest(UnconfinedTestDispatcher()) {
+            val env = env()
+            env.gamesSource.error = IOException("offline")
+            env.games.setGrowth("r", GrowthWish("hd_heard", "talked more"))
+            env.games.finish("r")
+            assertEquals(
+                "talked more",
+                env
+                    .shown()
+                    .body.growth
+                    ?.mine
+                    ?.wish,
+            )
+            env.gamesSource.error = null
+            env.games.sendQueue()
+            assertEquals(listOf("growth r hd_heard talked more", "finish r"), env.gamesSource.calls)
+        }
+
+    @Test
+    fun answeringTheExperimentUpdatesWhatWeHaveLearned() =
+        runTest(UnconfinedTestDispatcher()) {
+            val env = env()
+            val day = LocalDate.of(2026, 12, 22)
+            val experiment = Experiment("e", "r", "walked", startsOn = day, endsOn = day.plusDays(6))
+            env.gamesSource.learned = LearnedSummary(experiment = experiment)
+            env.games.refreshLearned()
+            env.games.setExperimentStatus(experiment, Experiment.STATUS_TRIED)
+            assertEquals(
+                true,
+                env.games.learned
+                    .first()
+                    ?.experiment
+                    ?.tried,
+            )
         }
 }

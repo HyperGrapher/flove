@@ -24,6 +24,7 @@ enum class GameMood { Laugh, Learn, Deep, Plan, Closer }
 object ExploreRules {
     /** Decks the grid shows at most. */
     const val GRID_SIZE = 6
+    private const val QUICK_MINUTES = 5
 
     fun moods(type: GameType): Set<GameMood> =
         when (type) {
@@ -59,8 +60,8 @@ object ExploreRules {
             .maxWithOrNull(compareBy<RoundCard> { it.partnerFinishedAt != null }.thenBy { it.createdAt })
             ?.let { return YourMove.Turn(it) }
         return YourMove.Pick(
-            quick = pick(state) { it != GameType.DeepTalk },
-            deep = pick(state) { it == GameType.DeepTalk },
+            quick = pick(state) { minutes(it) <= QUICK_MINUTES },
+            deep = pick(state) { minutes(it) > QUICK_MINUTES },
         )
     }
 
@@ -77,7 +78,7 @@ object ExploreRules {
     fun canStart(
         deck: GameDeck,
         premium: Boolean,
-    ): Boolean = premium || !deck.premium || deck.openRound != null
+    ): Boolean = deck.openRound != null || (deck.freeFrom == null && (premium || !deck.premium))
 
     /** Decks with an open round first, then the most fresh prompts within our level; premium decks are in it too. */
     fun gridDecks(state: ExploreState): List<GameDeck> =
@@ -85,7 +86,7 @@ object ExploreRules {
             .filter { it.type != null }
             .sortedWith(
                 compareByDescending<GameDeck> { it.openRound != null }
-                    .thenByDescending { it.playable }
+                    .thenByDescending { it.playable && it.freeFrom == null }
                     .thenByDescending { it.fresh }
                     .thenBy { it.premium },
             ).take(GRID_SIZE)

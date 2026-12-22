@@ -9,6 +9,7 @@ en: { title: "How Are We Doing", description: "Monthly strengths and one thing t
 prompts:
   - key: hd_laughing
     kind: area_rating
+    icon: laugh
     depth: 2
     area: fun_play
     tone: growth
@@ -18,6 +19,7 @@ prompts:
       self: "Laughing together"
   - key: hd_heard
     kind: area_rating
+    icon: ear
     depth: 2
     area: communication
     tone: growth
@@ -27,6 +29,7 @@ prompts:
       self: "Feeling heard"
   - key: hd_appreciated
     kind: area_rating
+    icon: sparkles
     depth: 2
     area: fondness
     tone: growth
@@ -36,6 +39,7 @@ prompts:
       self: "Feeling appreciated"
   - key: hd_affection
     kind: area_rating
+    icon: heart
     depth: 2
     area: affection
     tone: growth
@@ -45,6 +49,7 @@ prompts:
       self: "Affection"
   - key: hd_time_for_us
     kind: area_rating
+    icon: hourglass
     depth: 2
     area: everyday_life
     tone: growth
@@ -54,6 +59,7 @@ prompts:
       self: "Time just for us"
   - key: hd_disagreements
     kind: area_rating
+    icon: messages-square
     depth: 2
     area: conflict_repair
     tone: growth
@@ -63,6 +69,7 @@ prompts:
       self: "Handling disagreements"
   - key: hd_goals
     kind: area_rating
+    icon: mountain
     depth: 2
     area: support
     tone: growth
@@ -72,6 +79,7 @@ prompts:
       self: "Supporting each other's goals"
   - key: hd_close_apart
     kind: area_rating
+    icon: plane
     depth: 2
     area: distance
     tone: growth
@@ -82,6 +90,7 @@ prompts:
       self: "Feeling close across the distance"
   - key: hd_sharing_load
     kind: area_rating
+    icon: handshake
     depth: 2
     area: everyday_life
     tone: growth
@@ -91,6 +100,7 @@ prompts:
       self: "Sharing the load"
   - key: hd_new_things
     kind: area_rating
+    icon: rocket
     depth: 2
     area: novelty
     tone: growth
@@ -100,6 +110,7 @@ prompts:
       self: "Trying new things"
   - key: hd_counting_on
     kind: area_rating
+    icon: shield
     depth: 2
     area: trust
     tone: growth
@@ -109,6 +120,7 @@ prompts:
       self: "Counting on each other"
   - key: hd_room_to_be
     kind: area_rating
+    icon: bird
     depth: 2
     area: distance
     tone: growth

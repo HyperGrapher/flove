@@ -16,12 +16,16 @@ enum class CardVerdict {
     BothSaidMe,
     Differ,
     Shared,
+
+    /** Same Page and talk decks: close to each other, or far enough apart to talk about. */
+    Aligned,
+    WorthAChat,
     Passed,
     ;
 
     /** Counts as a match in strips and rings. */
     val match: Boolean get() =
-        this in setOf(SyncBoth, Sync, Close, SamePick, AgreeOne, AgreeBoth, BothSaidMe, Shared)
+        this in setOf(SyncBoth, Sync, Close, SamePick, AgreeOne, AgreeBoth, BothSaidMe, Shared, Aligned)
 }
 
 enum class GuessResult { Same, Close, New }
@@ -121,9 +125,46 @@ object RoundRules {
         return when (typeKey) {
             GameType.ThisOrThat.key -> if (mine == theirs) CardVerdict.SamePick else CardVerdict.TinyDebate
             GameType.MostLikely.key -> mostLikely(mine.who, theirs.who)
+            GameType.SamePage.key, GameType.GrowTogether.key -> samePage(prompt.kind, mine, theirs)
             else -> CardVerdict.Shared
         }
     }
+
+    private fun samePage(
+        kind: String,
+        mine: GameValue,
+        theirs: GameValue,
+    ): CardVerdict {
+        val aligned =
+            when (kind) {
+                KIND_SCALE -> abs((mine.n ?: 0) - (theirs.n ?: 0)) <= 1
+                KIND_RANK -> sharedPicks(mine, theirs).size >= 2
+                KIND_CHOICE -> mine.option == theirs.option
+                else -> return CardVerdict.Shared
+            }
+        return if (aligned) CardVerdict.Aligned else CardVerdict.WorthAChat
+    }
+
+    fun sharedPicks(
+        mine: GameValue?,
+        theirs: GameValue?,
+    ): Set<String> = mine?.top.orEmpty().intersect(theirs?.top.orEmpty().toSet())
+
+    /** The cards a result names: shared wishes, or areas we both find strong. The answers stay private. */
+    fun named(round: GameRound): List<RoundPrompt> {
+        val ids =
+            round.card.summary
+                ?.items
+                .orEmpty()
+                .map { it.id }
+        return round.prompts.filter { it.id in ids }
+    }
+
+    /** The one card worth a chat (Same Page and talk decks). */
+    fun gap(round: GameRound): RoundPrompt? =
+        round.card.summary
+            ?.gap
+            ?.let(round::prompt)
 
     private fun knowMe(prompt: RoundPrompt): CardVerdict {
         val results =
@@ -159,18 +200,26 @@ object RoundRules {
                 val verdicts = item.guesses.values.filterNotNull()
                 if (verdicts.isEmpty()) null else verdicts.any { it != "new" }
             } else {
-                item.verdict?.let { it != "debate" && it != "differ" }
+                item.verdict?.let { it !in MISSES }
             }
         }
 
-    /** One prompt for the next call: the exchange we liked most, else the deepest one. */
+    /** One prompt for the next call: what is worth a chat, the exchange we liked most, else the deepest one. */
     fun callPrompt(round: GameRound): RoundPrompt? =
-        round.prompts
+        gap(round) ?: round.prompts
             .filter { verdict(round.card.typeKey, it) == CardVerdict.Shared }
             .maxWithOrNull(
                 compareBy<RoundPrompt> { listOfNotNull(it.myReaction, it.partnerReaction).size }.thenBy { it.depth },
             ) ?: round.prompts.lastOrNull()
 
+    private val MISSES = setOf("debate", "differ", "chat")
+    const val KIND_CHOICE = "choice"
+    const val KIND_SCALE = "scale"
+    const val KIND_WHO = "who"
+    const val KIND_TEXT = "text"
+    const val KIND_RANK = "rank"
+    const val KIND_CONSENT = "consent"
+    const val KIND_AREA = "area_rating"
     private const val WHO_ME = "me"
     private const val WHO_PARTNER = "partner"
     private const val WHO_BOTH = "both"

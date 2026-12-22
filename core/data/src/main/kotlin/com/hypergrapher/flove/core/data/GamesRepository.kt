@@ -9,10 +9,13 @@ import com.hypergrapher.flove.core.database.GamesDao
 import com.hypergrapher.flove.core.model.SessionState
 import com.hypergrapher.flove.core.model.ThreadMessage
 import com.hypergrapher.flove.core.model.games.DeckPrompts
+import com.hypergrapher.flove.core.model.games.Experiment
 import com.hypergrapher.flove.core.model.games.ExploreState
 import com.hypergrapher.flove.core.model.games.GameHistory
 import com.hypergrapher.flove.core.model.games.GameRound
 import com.hypergrapher.flove.core.model.games.GameValue
+import com.hypergrapher.flove.core.model.games.GrowthWish
+import com.hypergrapher.flove.core.model.games.LearnedSummary
 import com.hypergrapher.flove.core.model.games.PendingAnswers
 import com.hypergrapher.flove.core.model.games.PendingTurn
 import com.hypergrapher.flove.core.network.GamesDataSource
@@ -92,6 +95,38 @@ class GamesRepository
             typeKey: String? = null,
         ): Outcome<GameHistory> = runCatchingFlove { source.history(before, typeKey) }
 
+        // --- what we've learned ---
+
+        /** Null until the first fetch on this phone. */
+        val learned: Flow<LearnedSummary?> =
+            dao.observeDocument(LEARNED).distinctUntilChanged().map { decode(it, LearnedSummary.serializer()) }
+
+        suspend fun refreshLearned(): Outcome<Unit> =
+            store(LEARNED, LearnedSummary.serializer()) { source.learnedSummary() }
+
+        /** Keeps What we've learned fresh while [block] runs (it is on screen). */
+        suspend fun watchingLearned(block: suspend () -> Unit) = watching(LEARNED, block)
+
+        /** Turns the wish of [fromUserId] into this week's experiment; it replaces the one before it. */
+        suspend fun startExperiment(
+            roundId: String,
+            fromUserId: String,
+        ): Outcome<Unit> =
+            change(roundId) { source.startExperiment(roundId, fromUserId) }
+                .also { if (it is Outcome.Success) refreshLearned() }
+
+        suspend fun setExperimentStatus(
+            experiment: Experiment,
+            status: String,
+        ): Outcome<Unit> =
+            change(experiment.roundId) { source.setExperimentStatus(experiment.id, status) }
+                .also { if (it is Outcome.Success) refreshLearned() }
+
+        suspend fun setPauseWord(
+            roundId: String,
+            word: String,
+        ): Outcome<Unit> = change(roundId) { source.setPauseWord(word) }
+
         // --- a round ---
 
         /** The round with my waiting answers already in it; null until it was fetched once. */
@@ -148,6 +183,12 @@ class GamesRepository
             promptId: String,
         ) = enqueue(PendingTurn(roundId, PendingTurn.Action.Pass, promptId))
 
+        /** The check-up's area and wish; it goes out before my turn is finished. */
+        suspend fun setGrowth(
+            roundId: String,
+            growth: GrowthWish,
+        ) = enqueue(PendingTurn(roundId, PendingTurn.Action.Growth, growth = growth))
+
         suspend fun finish(roundId: String) = enqueue(PendingTurn(roundId, PendingTurn.Action.Finish))
 
         suspend fun markRevealed(roundId: String): Outcome<Unit> =
@@ -197,7 +238,7 @@ class GamesRepository
         suspend fun refresh() {
             sendQueue()
             refreshExplore()
-            watched.keys.forEach { refreshRound(it) }
+            watched.keys.forEach { if (it == LEARNED) refreshLearned() else refreshRound(it) }
         }
 
         private suspend fun change(
@@ -214,7 +255,9 @@ class GamesRepository
                     action = turn.action.name,
                     promptId = turn.promptId,
                     role = turn.role,
-                    value = turn.value?.let { json.encodeToString(GameValue.serializer(), it) },
+                    value =
+                        turn.value?.let { json.encodeToString(GameValue.serializer(), it) }
+                            ?: turn.growth?.let { json.encodeToString(GrowthWish.serializer(), it) },
                 ),
             )
             sendQueue()
@@ -273,6 +316,10 @@ class GamesRepository
                     source.pass(checkNotNull(turn.promptId), turn.role)
                 }
 
+                PendingTurn.Action.Growth -> {
+                    source.setGrowth(turn.roundId, checkNotNull(turn.growth))
+                }
+
                 PendingTurn.Action.Finish -> {
                     source.finishTurn(turn.roundId)
                 }
@@ -295,14 +342,18 @@ class GamesRepository
         private suspend fun isPerPrompt(roundId: String): Boolean =
             decode(dao.document(roundKey(roundId)), GameRound.serializer())?.card?.perPrompt == true
 
-        private fun toTurn(row: GameQueueEntity) =
-            PendingTurn(
+        private fun toTurn(row: GameQueueEntity): PendingTurn {
+            val action = PendingTurn.Action.valueOf(row.action)
+            val growth = action == PendingTurn.Action.Growth
+            return PendingTurn(
                 roundId = row.roundId,
-                action = PendingTurn.Action.valueOf(row.action),
+                action = action,
                 promptId = row.promptId,
                 role = row.role,
-                value = row.value?.let { json.decodeFromString(GameValue.serializer(), it) },
+                value = row.value?.takeUnless { growth }?.let { json.decodeFromString(GameValue.serializer(), it) },
+                growth = row.value?.takeIf { growth }?.let { json.decodeFromString(GrowthWish.serializer(), it) },
             )
+        }
 
         // --- documents ---
 
@@ -336,6 +387,7 @@ class GamesRepository
 
         private companion object {
             const val EXPLORE = "explore"
+            const val LEARNED = "learned"
             const val MAX_ATTEMPTS = 5
 
             fun roundKey(id: String) = "round:$id"
@@ -386,4 +438,9 @@ abstract class GamesSyncModule {
     @IntoMap
     @StringKey("game_reaction")
     abstract fun reaction(impl: GamesSyncAction): SyncAction
+
+    @Binds
+    @IntoMap
+    @StringKey("game_experiment_set")
+    abstract fun experiment(impl: GamesSyncAction): SyncAction
 }

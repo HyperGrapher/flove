@@ -9,19 +9,29 @@ import com.hypergrapher.flove.core.model.games.GameAnswer
 import com.hypergrapher.flove.core.model.games.GameHistory
 import com.hypergrapher.flove.core.model.games.GameRound
 import com.hypergrapher.flove.core.model.games.GameValue
+import com.hypergrapher.flove.core.model.games.Growth
+import com.hypergrapher.flove.core.model.games.GrowthWish
+import com.hypergrapher.flove.core.model.games.LearnedSummary
 import com.hypergrapher.flove.core.model.games.RoundCard
 import com.hypergrapher.flove.core.network.CardFlip
 import com.hypergrapher.flove.core.network.GamePlace
 import com.hypergrapher.flove.core.network.GamesDataSource
 import com.hypergrapher.flove.core.network.GamesRoomDataSource
 import com.hypergrapher.flove.core.network.GamesRoomEvent
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.time.Instant
+import java.util.concurrent.CopyOnWriteArrayList
+
+private const val POLL_MILLIS = 10L
 
 /** The game functions on an in-memory [state] and [rounds]; answers are stored on the round like the server does. */
 @Suppress("TooManyFunctions") // one per server function
@@ -30,10 +40,16 @@ class FakeGamesDataSource : GamesDataSource {
     val rounds = linkedMapOf<String, GameRound>()
     val threads = mutableMapOf<String, List<ThreadMessage>>()
     var pastRounds = GameHistory()
+    var learned = LearnedSummary()
     var startedRound = "round1"
 
     /** Every write, in order, in a short form ("answer p1 self x"). */
-    val calls = mutableListOf<String>()
+    val calls: MutableList<String> = CopyOnWriteArrayList()
+
+    /** Waits for a write that starts with [start]; it need not change the screen, so waiting for a state can hang. */
+    suspend fun awaitCall(start: String) {
+        withContext(Dispatchers.Default) { while (calls.none { it.startsWith(start) }) delay(POLL_MILLIS) }
+    }
 
     /** Every call fails with this until it is cleared. */
     var error: Throwable? = null
@@ -99,7 +115,8 @@ class FakeGamesDataSource : GamesDataSource {
         role: String,
         value: GameValue,
     ) {
-        record("answer $promptId $role ${value.option ?: value.n ?: value.who ?: value.text}")
+        val said = value.option ?: value.n ?: value.who ?: value.text ?: value.consent ?: value.top
+        record("answer $promptId $role $said")
         store(promptId, { listOf(role) }, GameAnswer(value))
     }
 
@@ -110,6 +127,37 @@ class FakeGamesDataSource : GamesDataSource {
         record("pass $promptId")
         store(promptId, { round -> role?.let(::listOf) ?: round.roles }, GameAnswer(passed = true))
     }
+
+    override suspend fun setGrowth(
+        roundId: String,
+        growth: GrowthWish,
+    ) {
+        record("growth $roundId ${growth.focusArea} ${growth.wish}")
+        rounds[roundId]?.let {
+            val stored = (it.body.growth ?: Growth()).copy(mine = growth)
+            rounds[roundId] = it.copy(body = it.body.copy(growth = stored))
+        }
+    }
+
+    override suspend fun startExperiment(
+        roundId: String,
+        fromUserId: String,
+    ) = record("experiment $roundId $fromUserId")
+
+    override suspend fun setExperimentStatus(
+        experimentId: String,
+        status: String,
+    ) {
+        record("experiment $experimentId $status")
+        learned = learned.copy(experiment = learned.experiment?.copy(status = status))
+    }
+
+    override suspend fun setPauseWord(word: String) {
+        record("pause word $word")
+        rounds.replaceAll { _, round -> round.copy(body = round.body.copy(pauseWord = word)) }
+    }
+
+    override suspend fun learnedSummary(): LearnedSummary = learned.also { read() }
 
     override suspend fun finishTurn(roundId: String) {
         record("finish $roundId")
@@ -204,12 +252,13 @@ class FakeGamesRoomDataSource : GamesRoomDataSource {
         flips: Flow<CardFlip>,
     ): Flow<GamesRoomEvent> =
         channelFlow {
+            // listening starts before the room counts as open, so nothing a test sends then is lost
+            launch(start = CoroutineStart.UNDISPATCHED) { place.collect { shown += it } }
+            launch(start = CoroutineStart.UNDISPATCHED) { flips.collect { sent += it } }
+            launch(start = CoroutineStart.UNDISPATCHED) { places.collect { send(GamesRoomEvent.Present(it)) } }
+            launch(start = CoroutineStart.UNDISPATCHED) { partnerFlips.collect { send(GamesRoomEvent.Flip(it)) } }
             open++
             try {
-                launch { place.collect { shown += it } }
-                launch { flips.collect { sent += it } }
-                launch { places.collect { send(GamesRoomEvent.Present(it)) } }
-                launch { partnerFlips.collect { send(GamesRoomEvent.Flip(it)) } }
                 awaitCancellation()
             } finally {
                 open--

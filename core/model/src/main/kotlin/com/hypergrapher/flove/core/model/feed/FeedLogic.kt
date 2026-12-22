@@ -47,9 +47,10 @@ object FeedTypes {
     const val GAME_FINISHED = "game_finished"
     const val GAME_NUDGE = "game_nudge"
     const val GAME_REACTION = "game_reaction"
+    const val GAME_EXPERIMENT_SET = "game_experiment_set"
 
     /** Every game row; their subject is the round (docs/design/05-feed.md, M14). `game_changed` is silent. */
-    val GAME_EVENTS = setOf(GAME_TURN, GAME_FINISHED, GAME_NUDGE, GAME_REACTION)
+    val GAME_EVENTS = setOf(GAME_TURN, GAME_FINISHED, GAME_NUDGE, GAME_REACTION, GAME_EXPERIMENT_SET)
 
     /** Every memory event; their subject is the memory, and a row whose memory is gone is not shown. */
     val MEMORY_EVENTS = setOf(MEMORY_CREATED, MEMORY_SIDE_ADDED, MEMORY_PHOTO_ADDED, MEMORY_SIDE_ASKED)

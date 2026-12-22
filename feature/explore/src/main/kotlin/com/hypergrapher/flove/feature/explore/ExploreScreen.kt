@@ -50,6 +50,9 @@ data class ExploreRoutes(
     val onType: (GameType) -> Unit = {},
     val onHistory: (GameType?) -> Unit = {},
     val onPremium: () -> Unit = {},
+    val onLearned: () -> Unit = {},
+    /** Plans a wish we share. */
+    val onPlan: (title: String) -> Unit = {},
 )
 
 /** The taps on Explore and the type page. */
@@ -137,6 +140,7 @@ internal fun androidx.compose.foundation.layout.BoxScope.ExploreOverlays(
                         onStart = { viewModel.onStart(sheet.deck, introFirst) },
                         onRetry = { viewModel.onPrompts(sheet.deck) },
                         onUnlock = { viewModel.onUnlock(sheet.deck) },
+                        onComfort = viewModel::onComfort,
                     )
                 }
 
@@ -153,11 +157,19 @@ internal fun androidx.compose.foundation.layout.BoxScope.ExploreOverlays(
             }
         }
     }
+    NoticeToast(state.notice, viewModel::onNoticeShown)
+}
+
+@Composable
+internal fun androidx.compose.foundation.layout.BoxScope.NoticeToast(
+    notice: ExploreNotice?,
+    onShown: () -> Unit,
+) {
     val toast = rememberFloveToastState()
-    val notice = state.notice
     val text =
         when (notice) {
             ExploreNotice.Offline -> stringResource(R.string.explore_notice_offline)
+            ExploreNotice.OfflineChange -> stringResource(R.string.explore_notice_offline_change)
             ExploreNotice.DeckEmpty -> stringResource(R.string.explore_notice_empty)
             ExploreNotice.Failed -> stringResource(R.string.explore_notice_failed)
             null -> ""
@@ -165,7 +177,7 @@ internal fun androidx.compose.foundation.layout.BoxScope.ExploreOverlays(
     LaunchedEffect(notice) {
         if (notice != null) {
             toast.show(text)
-            viewModel.onNoticeShown()
+            onShown()
         }
     }
     FloveToastHost(toast)

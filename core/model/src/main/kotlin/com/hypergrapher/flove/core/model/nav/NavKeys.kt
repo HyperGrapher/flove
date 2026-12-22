@@ -143,6 +143,10 @@ data class GameHistoryKey(
     val type: String? = null,
 ) : NavKey
 
+/** What we've learned (M15): the love map, shared strengths, the experiment and the wishes we share. */
+@Serializable
+data object GameLearnedKey : NavKey
+
 /** The full-screen photo viewer of a memory, starting at [index]. */
 @Serializable
 data class MemoryPhotosKey(

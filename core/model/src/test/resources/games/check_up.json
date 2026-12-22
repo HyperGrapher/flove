@@ -1,0 +1,425 @@
+{
+ "id": "4e221060-ab84-47d8-afaa-3f859e9130b8",
+ "art": "deck-how-are-we-doing",
+ "deck": "how-are-we-doing",
+ "flow": "checkup",
+ "mode": "async",
+ "size": 11,
+ "type": "grow_together",
+ "title": "How Are We Doing",
+ "growth": {
+  "mine": {
+   "wish": "laughed until it hurts, once a week",
+   "focus_area": "hd_laughing"
+  },
+  "theirs": {
+   "wish": "kept Thursday evenings just for us",
+   "focus_area": "hd_time_for_us"
+  }
+ },
+ "opened": 0,
+ "status": "complete",
+ "my_done": 11,
+ "prompts": [
+  {
+   "id": "5d2b6b78-aa9f-45ca-af37-b76343ce7618",
+   "key": "hd_laughing",
+   "area": "fun_play",
+   "body": {
+    "icon": "laugh",
+    "self": "Laughing together"
+   },
+   "kind": "area_rating",
+   "mine": {
+    "self": {
+     "value": {
+      "n": 2
+     },
+     "passed": false,
+     "deleted": false,
+     "private": false
+    }
+   },
+   "open": true,
+   "depth": 2,
+   "theirs": {},
+   "special": null,
+   "messages": 0,
+   "position": 1,
+   "my_reaction": null,
+   "partner_done": true,
+   "partner_reaction": null
+  },
+  {
+   "id": "be622803-fde9-4389-b7a6-d6df8508647b",
+   "key": "hd_heard",
+   "area": "communication",
+   "body": {
+    "icon": "ear",
+    "self": "Feeling heard"
+   },
+   "kind": "area_rating",
+   "mine": {
+    "self": {
+     "value": {
+      "n": 3
+     },
+     "passed": false,
+     "deleted": false,
+     "private": false
+    }
+   },
+   "open": true,
+   "depth": 2,
+   "theirs": {},
+   "special": null,
+   "messages": 0,
+   "position": 2,
+   "my_reaction": null,
+   "partner_done": true,
+   "partner_reaction": null
+  },
+  {
+   "id": "13112337-0006-4031-bb66-a33fdd3b06e2",
+   "key": "hd_appreciated",
+   "area": "fondness",
+   "body": {
+    "icon": "sparkles",
+    "self": "Feeling appreciated"
+   },
+   "kind": "area_rating",
+   "mine": {
+    "self": {
+     "value": {
+      "n": 4
+     },
+     "passed": false,
+     "deleted": false,
+     "private": false
+    }
+   },
+   "open": true,
+   "depth": 2,
+   "theirs": {},
+   "special": null,
+   "messages": 0,
+   "position": 3,
+   "my_reaction": null,
+   "partner_done": true,
+   "partner_reaction": null
+  },
+  {
+   "id": "10674042-ab95-4d01-ab07-84a0fa79da17",
+   "key": "hd_affection",
+   "area": "affection",
+   "body": {
+    "icon": "heart",
+    "self": "Affection"
+   },
+   "kind": "area_rating",
+   "mine": {
+    "self": {
+     "value": {
+      "n": 1
+     },
+     "passed": false,
+     "deleted": false,
+     "private": false
+    }
+   },
+   "open": true,
+   "depth": 2,
+   "theirs": {},
+   "special": null,
+   "messages": 0,
+   "position": 4,
+   "my_reaction": null,
+   "partner_done": true,
+   "partner_reaction": null
+  },
+  {
+   "id": "b990d2de-81ce-481f-90fd-d7ef8343b6b4",
+   "key": "hd_time_for_us",
+   "area": "everyday_life",
+   "body": {
+    "icon": "hourglass",
+    "self": "Time just for us"
+   },
+   "kind": "area_rating",
+   "mine": {
+    "self": {
+     "value": {
+      "n": 2
+     },
+     "passed": false,
+     "deleted": false,
+     "private": false
+    }
+   },
+   "open": true,
+   "depth": 2,
+   "theirs": {},
+   "special": null,
+   "messages": 0,
+   "position": 5,
+   "my_reaction": null,
+   "partner_done": true,
+   "partner_reaction": null
+  },
+  {
+   "id": "f8a28a60-41b1-4a33-b3f0-7b512dd662f3",
+   "key": "hd_disagreements",
+   "area": "conflict_repair",
+   "body": {
+    "icon": "messages-square",
+    "self": "Handling disagreements"
+   },
+   "kind": "area_rating",
+   "mine": {
+    "self": {
+     "value": {
+      "n": 3
+     },
+     "passed": false,
+     "deleted": false,
+     "private": false
+    }
+   },
+   "open": true,
+   "depth": 2,
+   "theirs": {},
+   "special": null,
+   "messages": 0,
+   "position": 6,
+   "my_reaction": null,
+   "partner_done": true,
+   "partner_reaction": null
+  },
+  {
+   "id": "5641bd1f-8f96-4dcf-af92-f72a4a404dba",
+   "key": "hd_goals",
+   "area": "support",
+   "body": {
+    "icon": "mountain",
+    "self": "Supporting each other's goals"
+   },
+   "kind": "area_rating",
+   "mine": {
+    "self": {
+     "value": {
+      "n": 4
+     },
+     "passed": false,
+     "deleted": false,
+     "private": false
+    }
+   },
+   "open": true,
+   "depth": 2,
+   "theirs": {},
+   "special": null,
+   "messages": 0,
+   "position": 7,
+   "my_reaction": null,
+   "partner_done": true,
+   "partner_reaction": null
+  },
+  {
+   "id": "11e5dbe3-2227-4c1c-b0f8-ac3828a9af2c",
+   "key": "hd_sharing_load",
+   "area": "everyday_life",
+   "body": {
+    "icon": "handshake",
+    "self": "Sharing the load"
+   },
+   "kind": "area_rating",
+   "mine": {
+    "self": {
+     "value": {
+      "n": 1
+     },
+     "passed": false,
+     "deleted": false,
+     "private": false
+    }
+   },
+   "open": true,
+   "depth": 2,
+   "theirs": {},
+   "special": null,
+   "messages": 0,
+   "position": 8,
+   "my_reaction": null,
+   "partner_done": true,
+   "partner_reaction": null
+  },
+  {
+   "id": "b30c4b4d-2768-4ac7-ac8c-c7107c0a67ff",
+   "key": "hd_new_things",
+   "area": "novelty",
+   "body": {
+    "icon": "rocket",
+    "self": "Trying new things"
+   },
+   "kind": "area_rating",
+   "mine": {
+    "self": {
+     "value": {
+      "n": 2
+     },
+     "passed": false,
+     "deleted": false,
+     "private": false
+    }
+   },
+   "open": true,
+   "depth": 2,
+   "theirs": {},
+   "special": null,
+   "messages": 0,
+   "position": 9,
+   "my_reaction": null,
+   "partner_done": true,
+   "partner_reaction": null
+  },
+  {
+   "id": "35c253d2-c85f-4e32-b556-f47b24d64ed1",
+   "key": "hd_counting_on",
+   "area": "trust",
+   "body": {
+    "icon": "shield",
+    "self": "Counting on each other"
+   },
+   "kind": "area_rating",
+   "mine": {
+    "self": {
+     "value": {
+      "n": 3
+     },
+     "passed": false,
+     "deleted": false,
+     "private": false
+    }
+   },
+   "open": true,
+   "depth": 2,
+   "theirs": {},
+   "special": null,
+   "messages": 0,
+   "position": 10,
+   "my_reaction": null,
+   "partner_done": true,
+   "partner_reaction": null
+  },
+  {
+   "id": "14ae7257-72ed-4891-acc2-e7979313a1d0",
+   "key": "hd_room_to_be",
+   "area": "distance",
+   "body": {
+    "icon": "bird",
+    "self": "Room to be yourself"
+   },
+   "kind": "area_rating",
+   "mine": {
+    "self": {
+     "value": {
+      "n": 4
+     },
+     "passed": false,
+     "deleted": false,
+     "private": false
+    }
+   },
+   "open": true,
+   "depth": 2,
+   "theirs": {},
+   "special": null,
+   "messages": 0,
+   "position": 11,
+   "my_reaction": null,
+   "partner_done": true,
+   "partner_reaction": null
+  }
+ ],
+ "summary": {
+  "count": 2,
+  "items": [
+   {
+    "id": "10674042-ab95-4d01-ab07-84a0fa79da17",
+    "verdict": "strength"
+   },
+   {
+    "id": "11e5dbe3-2227-4c1c-b0f8-ac3828a9af2c",
+    "verdict": "strength"
+   }
+  ],
+  "match": false,
+  "total": 11,
+  "gentle": true
+ },
+ "threads": 0,
+ "area_sync": null,
+ "can_nudge": false,
+ "deck_info": {
+  "art": "deck-how-are-we-doing",
+  "key": "how-are-we-doing",
+  "flow": "checkup",
+  "seen": 0,
+  "sort": 1,
+  "type": "grow_together",
+  "fresh": 11,
+  "title": "How Are We Doing",
+  "total": 12,
+  "premium": false,
+  "eligible": 11,
+  "opens_at": 1,
+  "free_from": null,
+  "max_depth": 2,
+  "min_depth": 2,
+  "open_round": null,
+  "description": "Monthly strengths and one thing to grow",
+  "last_played_at": "2026-12-22T18:30:41.04181+00:00",
+  "new_since_last": 0
+ },
+ "depth_cap": 2,
+ "nudged_at": null,
+ "reactions": 0,
+ "created_at": "2026-12-22T18:30:41.04181+00:00",
+ "experiment": {
+  "id": "fad60f3e-5d78-4b82-b4c6-905b69dc74da",
+  "area": "hd_time_for_us",
+  "from": "8a714773-9487-48ed-b94a-3c1669c08c3c",
+  "icon": "hourglass",
+  "title": "kept Thursday evenings just for us",
+  "today": "2026-12-22",
+  "status": "active",
+  "wishes": [
+   {
+    "icon": "laugh",
+    "user": "823c9199-5816-4d86-a25b-35c8a19a77a6",
+    "wish": "laughed until it hurts, once a week",
+    "area_title": "Laughing together",
+    "focus_area": "hd_laughing"
+   },
+   {
+    "icon": "hourglass",
+    "user": "8a714773-9487-48ed-b94a-3c1669c08c3c",
+    "wish": "kept Thursday evenings just for us",
+    "area_title": "Time just for us",
+    "focus_area": "hd_time_for_us"
+   }
+  ],
+  "ends_on": "2026-12-28",
+  "round_id": "4e221060-ab84-47d8-afaa-3f859e9130b8",
+  "starts_on": "2026-12-22",
+  "status_by": null,
+  "area_title": "Time just for us"
+ },
+ "pause_word": null,
+ "started_by": "823c9199-5816-4d86-a25b-35c8a19a77a6",
+ "completed_at": "2026-12-22T18:30:41.04181+00:00",
+ "partner_done": 11,
+ "my_finished_at": "2026-12-22T18:30:41.04181+00:00",
+ "my_revealed_at": null,
+ "partner_finished_at": "2026-12-22T18:30:41.04181+00:00"
+}

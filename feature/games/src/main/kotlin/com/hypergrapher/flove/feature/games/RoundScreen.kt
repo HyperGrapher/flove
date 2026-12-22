@@ -67,7 +67,9 @@ internal fun RoundRoute(
             }
         }
     }
-    val playing = state.page is RoundPage.Play || state.page == RoundPage.Ready || state.page is RoundPage.Card
+    val playing =
+        state.page is RoundPage.Play || state.page == RoundPage.Ready || state.page is RoundPage.Card ||
+            state.page is RoundPage.CheckUp
     val close = { if (playing) viewModel.onSheet(RoundSheet.Close()) else routes.onClose() }
     // Back goes one card back; at the first one it offers to leave.
     BackHandler(enabled = playing) { if (!viewModel.onBackStep()) close() }
@@ -89,6 +91,10 @@ private fun actions(
     onRetry = viewModel::onRetry,
     onSheet = viewModel::onSheet,
     onAnswer = viewModel::onAnswer,
+    onRank = viewModel::onRank,
+    onRate = viewModel::onRate,
+    onPassRest = viewModel::onPassRest,
+    onStage = viewModel::onStage,
     onDraft = viewModel::onDraft,
     onShare = viewModel::onShare,
     onNext = viewModel::onNext,
@@ -105,6 +111,9 @@ private fun actions(
     onPlayAgain = viewModel::onPlayAgain,
     onHistory = { routes.onHistory(state.type) },
     onPlanCall = routes.onPlanCall,
+    onPlanWish = routes.onPlan,
+    onPremium = { viewModel.onSheet(RoundSheet.Premium(null)) },
+    onPauseWord = viewModel::onPauseWord,
 )
 
 @Composable
@@ -141,7 +150,7 @@ internal fun RoundContent(
         state.page,
         modifier.fillMaxSize().background(FloveTheme.colors.bg),
         transitionSpec = { fadeIn(tween(FloveMotion.MEDIUM)) togetherWith fadeOut(tween(FloveMotion.MEDIUM / 2)) },
-        contentKey = { it::class },
+        contentKey = { if (it is RoundPage.CheckUp) it else it::class },
         label = "round",
     ) { page ->
         val round = state.round
@@ -153,6 +162,18 @@ internal fun RoundContent(
         when (page) {
             is RoundPage.Play -> {
                 PlayPage(page, round, type, state, actions)
+            }
+
+            is RoundPage.CheckUp -> {
+                CheckUpPage(page.stage, round, state, actions)
+            }
+
+            RoundPage.Together -> {
+                if (round.card.checkUp) {
+                    GrowthPage(round, state, actions)
+                } else {
+                    SharedWishesPage(round, state, actions)
+                }
             }
 
             RoundPage.Ready -> {

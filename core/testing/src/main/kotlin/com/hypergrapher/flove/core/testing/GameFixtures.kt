@@ -27,7 +27,7 @@ import java.time.ZoneId
 @Suppress("TooManyFunctions")
 object GameFixtures {
     val now: Instant = Instant.parse("2026-12-20T08:41:00Z")
-    val people = GamePeople("me", "Ada", "Deniz", partnerZone = ZoneId.of("Europe/Istanbul"))
+    val people = GamePeople("me", "partner", "Ada", "Deniz", partnerZone = ZoneId.of("Europe/Istanbul"))
 
     private fun at(text: String) = Instant.parse(text)
 
@@ -37,6 +37,9 @@ object GameFixtures {
             GameTypeInfo("this_or_that", 12, liveOk = true),
             GameTypeInfo("most_likely", 10, liveOk = true),
             GameTypeInfo("deep_talk", 6, liveOk = true),
+            GameTypeInfo("same_page", 8, liveOk = true),
+            GameTypeInfo("wish_list", 12, liveOk = false),
+            GameTypeInfo("grow_together", 8, liveOk = false),
         )
 
     private fun deck(
@@ -122,6 +125,55 @@ object GameFixtures {
                 true,
                 2..3,
             ),
+            deck(
+                "map-future",
+                "same_page",
+                "Map of Our Future",
+                "Where, how and what next",
+                "deck-map-future",
+                depths = 2..2,
+            ),
+            deck(
+                "what-we-value",
+                "same_page",
+                "What We Value",
+                "Money, home, family and what matters most",
+                "deck-what-we-value",
+                true,
+                2..3,
+            ),
+            deck(
+                "closer-with-care",
+                "wish_list",
+                "Closer, With Care",
+                "Small wishes for affection and time",
+                "deck-closer-with-care",
+            ),
+            deck(
+                "little-adventures",
+                "wish_list",
+                "Little Adventures",
+                "Small new things to try together, near or far",
+                "deck-little-adventures",
+                true,
+            ),
+            deck(
+                "how-are-we-doing",
+                "grow_together",
+                "How Are We Doing",
+                "Monthly strengths and one thing to grow",
+                "deck-how-are-we-doing",
+                depths = 2..2,
+            ).copy(flow = "checkup", total = 8, eligible = 8, fresh = 8),
+            deck(
+                "repair-kit",
+                "grow_together",
+                "Repair Kit",
+                "How we argue, and how we find back",
+                "deck-repair-kit",
+                true,
+                2..2,
+            ),
         )
 
     val newCouple = ExploreState(types = types, decks = decks)
@@ -185,6 +237,7 @@ object GameFixtures {
         GameStory(
             rounds = 12,
             learned = 18,
+            wishes = 3,
             reactions = 96,
             trend =
                 listOf(7, 8, 10, 9, 11, 13).mapIndexed {
@@ -244,7 +297,7 @@ object GameFixtures {
 
     // --- Rounds
 
-    private fun option(
+    internal fun option(
         key: String,
         label: String,
         icon: String,
@@ -303,7 +356,7 @@ object GameFixtures {
         guess: Int,
     ) = mapOf("self" to GameAnswer(GameValue(n = self)), "guess" to GameAnswer(GameValue(n = guess)))
 
-    private fun prompt(
+    internal fun prompt(
         id: String,
         body: PromptBody,
         mine: Map<String, GameAnswer>,
@@ -323,7 +376,7 @@ object GameFixtures {
         theirs = theirs,
     )
 
-    private fun complete(
+    internal fun complete(
         card: RoundCard,
         prompts: List<RoundPrompt>,
         summary: GameSummary,

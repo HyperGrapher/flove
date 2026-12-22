@@ -363,6 +363,21 @@ class FeedLogicTest {
     }
 
     @Test
+    fun aNewExperimentOpensItsRoundAndAsksNothing() {
+        val row =
+            event(
+                "x",
+                FeedTypes.GAME_EXPERIMENT_SET,
+                subjectType = "game",
+                subjectId = "round-1",
+                payload = """{"area_title":"Time just for us"}""",
+            )
+        assertEquals(OpenTarget.Round("round-1"), FeedTargets.of(row))
+        assertEquals("Time just for us", NeedsYouRules.payloadField(row, "area_title"))
+        assertFalse(NeedsYouRules.needsYou(row, context()))
+    }
+
+    @Test
     fun filtersSurviveAStoredRoundTrip() {
         val filters =
             FeedFilters(

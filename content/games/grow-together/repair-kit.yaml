@@ -15,11 +15,11 @@ prompts:
     measure: preference
     sensitivity: normal
     options:
-      - { key: sorry, en: "A clear sorry" }
-      - { key: why, en: "Understanding why it hurt" }
-      - { key: change, en: "Changing something" }
-      - { key: affection, en: "Affection afterwards" }
-      - { key: laugh, en: "Laughing about it later" }
+      - { key: sorry, en: "A clear sorry", icon: heart-handshake }
+      - { key: why, en: "Understanding why it hurt", icon: ear }
+      - { key: change, en: "Changing something", icon: repeat }
+      - { key: affection, en: "Affection afterwards", icon: heart }
+      - { key: laugh, en: "Laughing about it later", icon: laugh }
     en:
       self: "What makes a repair feel real to you?"
   - key: rk_pause_word
@@ -40,10 +40,10 @@ prompts:
     measure: preference
     sensitivity: normal
     options:
-      - { key: walk, en: "A walk" }
-      - { key: music, en: "Music" }
-      - { key: someone_else, en: "Talking to someone else" }
-      - { key: quiet, en: "Quiet time alone" }
+      - { key: walk, en: "A walk", icon: footprints }
+      - { key: music, en: "Music", icon: music }
+      - { key: someone_else, en: "Talking to someone else", icon: messages-square }
+      - { key: quiet, en: "Quiet time alone", icon: moon }
     en:
       self: "What helps you calm down fastest?"
   - key: rk_time_before
@@ -54,10 +54,10 @@ prompts:
     measure: preference
     sensitivity: normal
     options:
-      - { key: minutes, en: "A few minutes" }
-      - { key: hour, en: "About an hour" }
-      - { key: night, en: "A night's sleep" }
-      - { key: depends, en: "It depends, I'll say" }
+      - { key: minutes, en: "A few minutes", icon: timer }
+      - { key: hour, en: "About an hour", icon: clock }
+      - { key: night, en: "A night's sleep", icon: moon-star }
+      - { key: depends, en: "It depends, I'll say", icon: message-circle }
     en:
       self: "How long do you need before talking again?"
   - key: rk_gentle_start
@@ -77,10 +77,10 @@ prompts:
     measure: preference
     sensitivity: normal
     options:
-      - { key: hug, en: "A long hug" }
-      - { key: normal, en: "Back to normal fast" }
-      - { key: talk_again, en: "To talk it through once more" }
-      - { key: nice_thing, en: "Something nice together" }
+      - { key: hug, en: "A long hug", icon: heart-handshake }
+      - { key: normal, en: "Back to normal fast", icon: sun }
+      - { key: talk_again, en: "To talk it through once more", icon: messages-square }
+      - { key: nice_thing, en: "Something nice together", icon: coffee }
     en:
       self: "After we make up, what do you need?"
   - key: rk_too_upset
@@ -109,10 +109,10 @@ prompts:
     measure: preference
     sensitivity: normal
     options:
-      - { key: louder, en: "Get louder" }
-      - { key: quieter, en: "Go quiet" }
-      - { key: explain, en: "Explain a lot" }
-      - { key: step_away, en: "Need to step away" }
+      - { key: louder, en: "Get louder", icon: megaphone }
+      - { key: quieter, en: "Go quiet", icon: volume-x }
+      - { key: explain, en: "Explain a lot", icon: languages }
+      - { key: step_away, en: "Need to step away", icon: footprints }
     en:
       self: "In an argument, you tend to…"
   - key: rk_apart_disagree
@@ -142,10 +142,10 @@ prompts:
     measure: preference
     sensitivity: normal
     options:
-      - { key: no_names, en: "No name-calling" }
-      - { key: one_topic, en: "One topic at a time" }
-      - { key: pause, en: "Pause when it's too much" }
-      - { key: not_by_text, en: "Big talks not by text" }
-      - { key: end_kind, en: "End with something kind" }
+      - { key: no_names, en: "No name-calling", icon: shield }
+      - { key: one_topic, en: "One topic at a time", icon: target }
+      - { key: pause, en: "Pause when it's too much", icon: pause }
+      - { key: not_by_text, en: "Big talks not by text", icon: smartphone }
+      - { key: end_kind, en: "End with something kind", icon: heart }
     en:
       self: "Promises that help us argue fairly:"

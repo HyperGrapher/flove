@@ -40,6 +40,7 @@ Streak rows: `streak_milestone` (payload `{days}`) opens Us; the row reads "Your
 | `game_finished` (same payload) | game | yes ("Little Things is ready to reveal") | yes, to the partner who finished first | yes, until I opened the reveal | Round (reveal) | M14 |
 | `game_nudge` | game | yes | yes | no (the `game_turn` row already is) | Round | M14 |
 | `game_reaction` | game | yes (one row per round in 30 minutes) | no | no | Past round | M14 |
+| `game_experiment_set` | game | yes (names the area, never the wish) | no | no | Past round | M15 |
 | `game_changed` (silent, payload `round_id`) | game | no (refresh only; the app does not show it) | no | no | none | M14 |
 | `game_experiment_set` | game | yes ("You're trying: time just for us") | no | no | Learned | M15 |
 | `checkin_done` | ritual | yes | yes | yes, if I have not done this week's | CheckIn | M16 |

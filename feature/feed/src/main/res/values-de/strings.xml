@@ -151,6 +151,8 @@
   <string name="feed_game_finished">Ihr habt beide %1$s gespielt</string>
   <string name="feed_game_nudge">%1$s freut sich auf deinen Zug bei %2$s</string>
   <string name="feed_game_nudge_mine">Du hast %1$s an %2$s erinnert</string>
+  <string name="feed_game_experiment">%1$s hat ein Experiment gestartet: %2$s</string>
+  <string name="feed_game_experiment_mine">Du hast ein Experiment gestartet: %1$s</string>
   <string name="feed_game_reaction">%1$s hat auf eure Karten in %2$s reagiert</string>
   <string name="feed_game_reaction_mine">Du hast auf Karten in %1$s reagiert</string>
 </resources>

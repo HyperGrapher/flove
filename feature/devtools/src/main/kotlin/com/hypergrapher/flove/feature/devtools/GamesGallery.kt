@@ -136,6 +136,10 @@ internal fun GamesSectionContent(section: GallerySection) {
         GallerySection.GamesResults -> GamesResults()
         GallerySection.GamesPages -> GamesPages()
         GallerySection.GamesSummary -> GamesSummary()
+        GallerySection.GamesSamePage -> GamesSamePage()
+        GallerySection.GamesWishes -> GamesWishes()
+        GallerySection.GamesGrow -> GamesGrow()
+        GallerySection.GamesLearned -> GamesLearned()
         else -> Unit
     }
 }

@@ -1,0 +1,467 @@
+{
+ "id": "780f6bb6-2ca6-48ec-9bff-10492b7f479f",
+ "art": "deck-map-future",
+ "deck": "map-future",
+ "flow": "standard",
+ "mode": "async",
+ "size": 8,
+ "type": "same_page",
+ "title": "Map of Our Future",
+ "growth": null,
+ "opened": 0,
+ "status": "complete",
+ "my_done": 8,
+ "prompts": [
+  {
+   "id": "b4f8b6ee-3e00-4949-a934-24ff7638b5b8",
+   "key": "mf_anniversary",
+   "area": "shared_dreams",
+   "body": {
+    "self": "How we celebrate our anniversary:",
+    "options": [
+     {
+      "key": "short_trip",
+      "icon": "train-front",
+      "label": "A short trip"
+     },
+     {
+      "key": "special_dinner",
+      "icon": "utensils",
+      "label": "A special dinner"
+     },
+     {
+      "key": "ritual",
+      "icon": "flame",
+      "label": "Our own little ritual"
+     },
+     {
+      "key": "letters",
+      "icon": "mail-open",
+      "label": "Letters to each other"
+     },
+     {
+      "key": "surprise",
+      "icon": "gift",
+      "label": "A surprise, taking turns"
+     },
+     {
+      "key": "night_in",
+      "icon": "sofa",
+      "label": "A cosy night in"
+     }
+    ]
+   },
+   "kind": "rank",
+   "mine": {
+    "self": {
+     "value": {
+      "top": [
+       "short_trip",
+       "special_dinner",
+       "ritual"
+      ]
+     },
+     "passed": false,
+     "deleted": false,
+     "private": false
+    }
+   },
+   "open": true,
+   "depth": 2,
+   "theirs": {
+    "self": {
+     "value": {
+      "top": [
+       "special_dinner",
+       "ritual",
+       "letters"
+      ]
+     },
+     "passed": false,
+     "deleted": false
+    }
+   },
+   "special": null,
+   "messages": 0,
+   "position": 1,
+   "my_reaction": null,
+   "partner_done": true,
+   "partner_reaction": null
+  },
+  {
+   "id": "274ed1a7-a9b0-4513-a6cb-c7690c34de47",
+   "key": "mf_weekends",
+   "area": "everyday_life",
+   "body": {
+    "low": "Slow and lazy",
+    "high": "Full of plans",
+    "self": "Our weekends together:"
+   },
+   "kind": "scale",
+   "mine": {
+    "self": {
+     "value": {
+      "n": 2
+     },
+     "passed": false,
+     "deleted": false,
+     "private": false
+    }
+   },
+   "open": true,
+   "depth": 2,
+   "theirs": {
+    "self": {
+     "value": {
+      "n": 3
+     },
+     "passed": false,
+     "deleted": false
+    }
+   },
+   "special": null,
+   "messages": 0,
+   "position": 2,
+   "my_reaction": null,
+   "partner_done": true,
+   "partner_reaction": null
+  },
+  {
+   "id": "da029bf0-d36a-4d34-8965-5fb8cd337ee2",
+   "key": "mf_home_week",
+   "area": "family_friends",
+   "body": {
+    "low": "Just us",
+    "high": "Friends dropping by",
+    "self": "Our home in a normal week:"
+   },
+   "kind": "scale",
+   "mine": {
+    "self": {
+     "value": {
+      "n": 2
+     },
+     "passed": false,
+     "deleted": false,
+     "private": false
+    }
+   },
+   "open": true,
+   "depth": 2,
+   "theirs": {
+    "self": {
+     "value": {
+      "n": 4
+     },
+     "passed": false,
+     "deleted": false
+    }
+   },
+   "special": null,
+   "messages": 0,
+   "position": 3,
+   "my_reaction": null,
+   "partner_done": true,
+   "partner_reaction": null
+  },
+  {
+   "id": "a6b885f4-100c-440e-bcd6-bf954fd3817c",
+   "key": "mf_next_adventure",
+   "area": "novelty",
+   "body": {
+    "hint": "Pick a month for the one you both chose.",
+    "self": "Our next adventure should be…",
+    "options": [
+     {
+      "key": "new_city",
+      "icon": "building-2",
+      "label": "A city we don't know"
+     },
+     {
+      "key": "no_signal",
+      "icon": "trees",
+      "label": "Nature with no signal"
+     },
+     {
+      "key": "festival",
+      "icon": "ticket",
+      "label": "A festival"
+     },
+     {
+      "key": "skill",
+      "icon": "graduation-cap",
+      "label": "A skill we learn together"
+     },
+     {
+      "key": "roots",
+      "icon": "house",
+      "label": "Where one of us grew up"
+     }
+    ]
+   },
+   "kind": "rank",
+   "mine": {
+    "self": {
+     "value": {
+      "top": [
+       "new_city",
+       "no_signal",
+       "festival"
+      ]
+     },
+     "passed": false,
+     "deleted": false,
+     "private": false
+    }
+   },
+   "open": true,
+   "depth": 2,
+   "theirs": {
+    "self": {
+     "value": {
+      "top": [
+       "no_signal",
+       "festival",
+       "skill"
+      ]
+     },
+     "passed": false,
+     "deleted": false
+    }
+   },
+   "special": null,
+   "messages": 0,
+   "position": 4,
+   "my_reaction": null,
+   "partner_done": true,
+   "partner_reaction": null
+  },
+  {
+   "id": "e6bc5a77-9ad9-4367-aedf-4077f00465c2",
+   "key": "mf_day_plans",
+   "area": "communication",
+   "body": {
+    "low": "Surprise me",
+    "high": "Keep me posted",
+    "self": "Day-to-day plans:"
+   },
+   "kind": "scale",
+   "mine": {
+    "self": {
+     "value": {
+      "n": 2
+     },
+     "passed": false,
+     "deleted": false,
+     "private": false
+    }
+   },
+   "open": true,
+   "depth": 2,
+   "theirs": {
+    "self": {
+     "value": {
+      "n": 1
+     },
+     "passed": false,
+     "deleted": false
+    }
+   },
+   "special": null,
+   "messages": 0,
+   "position": 5,
+   "my_reaction": null,
+   "partner_done": true,
+   "partner_reaction": null
+  },
+  {
+   "id": "46409cd6-42bc-4057-8822-0350ef2da893",
+   "key": "mf_phones_dinner",
+   "area": "everyday_life",
+   "body": {
+    "low": "Away, always",
+    "high": "Fine now and then",
+    "self": "Phones at dinner together:"
+   },
+   "kind": "scale",
+   "mine": {
+    "self": {
+     "value": {
+      "n": 2
+     },
+     "passed": false,
+     "deleted": false,
+     "private": false
+    }
+   },
+   "open": true,
+   "depth": 2,
+   "theirs": {
+    "self": {
+     "value": {
+      "n": 2
+     },
+     "passed": false,
+     "deleted": false
+    }
+   },
+   "special": null,
+   "messages": 0,
+   "position": 6,
+   "my_reaction": null,
+   "partner_done": true,
+   "partner_reaction": null
+  },
+  {
+   "id": "dc3928c4-1a55-4877-8176-440ce006ebff",
+   "key": "mf_big_changes",
+   "area": "shared_dreams",
+   "body": {
+    "low": "Plan them slowly",
+    "high": "Jump when it feels right",
+    "self": "Big life changes:"
+   },
+   "kind": "scale",
+   "mine": {
+    "self": {
+     "value": {
+      "n": 2
+     },
+     "passed": false,
+     "deleted": false,
+     "private": false
+    }
+   },
+   "open": true,
+   "depth": 2,
+   "theirs": {
+    "self": {
+     "value": {
+      "n": 3
+     },
+     "passed": false,
+     "deleted": false
+    }
+   },
+   "special": null,
+   "messages": 0,
+   "position": 7,
+   "my_reaction": null,
+   "partner_done": true,
+   "partner_reaction": null
+  },
+  {
+   "id": "363d8779-8874-4d9f-a347-ac60cc493cc3",
+   "key": "mf_holidays",
+   "area": "novelty",
+   "body": {
+    "low": "Our favourite place again",
+    "high": "Somewhere new",
+    "self": "Holidays:"
+   },
+   "kind": "scale",
+   "mine": {
+    "self": {
+     "value": {
+      "n": 2
+     },
+     "passed": false,
+     "deleted": false,
+     "private": false
+    }
+   },
+   "open": true,
+   "depth": 2,
+   "theirs": {
+    "self": {
+     "value": {
+      "n": 4
+     },
+     "passed": false,
+     "deleted": false
+    }
+   },
+   "special": null,
+   "messages": 0,
+   "position": 8,
+   "my_reaction": null,
+   "partner_done": true,
+   "partner_reaction": null
+  }
+ ],
+ "summary": {
+  "gap": "da029bf0-d36a-4d34-8965-5fb8cd337ee2",
+  "count": 6,
+  "items": [
+   {
+    "id": "b4f8b6ee-3e00-4949-a934-24ff7638b5b8",
+    "verdict": "aligned"
+   },
+   {
+    "id": "274ed1a7-a9b0-4513-a6cb-c7690c34de47",
+    "verdict": "aligned"
+   },
+   {
+    "id": "da029bf0-d36a-4d34-8965-5fb8cd337ee2",
+    "verdict": "chat"
+   },
+   {
+    "id": "a6b885f4-100c-440e-bcd6-bf954fd3817c",
+    "verdict": "aligned"
+   },
+   {
+    "id": "e6bc5a77-9ad9-4367-aedf-4077f00465c2",
+    "verdict": "aligned"
+   },
+   {
+    "id": "46409cd6-42bc-4057-8822-0350ef2da893",
+    "verdict": "aligned"
+   },
+   {
+    "id": "dc3928c4-1a55-4877-8176-440ce006ebff",
+    "verdict": "aligned"
+   },
+   {
+    "id": "363d8779-8874-4d9f-a347-ac60cc493cc3",
+    "verdict": "chat"
+   }
+  ],
+  "total": 8
+ },
+ "threads": 0,
+ "area_sync": null,
+ "can_nudge": false,
+ "deck_info": {
+  "art": "deck-map-future",
+  "key": "map-future",
+  "flow": "standard",
+  "seen": 8,
+  "sort": 1,
+  "type": "same_page",
+  "fresh": 8,
+  "title": "Map of Our Future",
+  "total": 16,
+  "premium": false,
+  "eligible": 16,
+  "opens_at": 2,
+  "free_from": null,
+  "max_depth": 2,
+  "min_depth": 2,
+  "open_round": null,
+  "description": "Where, how and what next",
+  "last_played_at": "2026-12-22T18:30:41.04181+00:00",
+  "new_since_last": 0
+ },
+ "depth_cap": 2,
+ "nudged_at": null,
+ "reactions": 0,
+ "created_at": "2026-12-22T18:30:41.04181+00:00",
+ "experiment": null,
+ "pause_word": null,
+ "started_by": "823c9199-5816-4d86-a25b-35c8a19a77a6",
+ "completed_at": "2026-12-22T18:30:41.04181+00:00",
+ "partner_done": 8,
+ "my_finished_at": "2026-12-22T18:30:41.04181+00:00",
+ "my_revealed_at": null,
+ "partner_finished_at": "2026-12-22T18:30:41.04181+00:00"
+}

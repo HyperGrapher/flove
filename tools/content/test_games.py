@@ -2,6 +2,7 @@
 import copy
 import unittest
 from pathlib import Path
+from unittest import mock
 
 import build_content as bc
 import games
@@ -72,8 +73,13 @@ class GamesTest(unittest.TestCase):
         self.assertIn("scale has no options", self.errors())
         good = DECK.split("prompts:")[0].replace("little-things", "future").replace("know_me", "same_page") + "prompts: []\n"
         self.write(good, "same-page", "future")
-        self.assertEqual(self.env.run()[0], 0)
+        with mock.patch.object(games, "GAME_TYPES_LIVE", {"know_me"}):
+            self.assertEqual(self.env.run()[0], 0)
         self.assertNotIn("future", self.sql("content_v1"))
+
+    def test_only_wishes_and_areas_have_an_icon_of_their_own(self):
+        self.write(DECK.replace("kind: choice", "kind: choice\n    icon: bed"))
+        self.assertIn("only wishes and check-up areas have an icon", self.errors())
 
     def test_published_prompts_keep_their_kind_options_and_existence(self):
         self.env.run()

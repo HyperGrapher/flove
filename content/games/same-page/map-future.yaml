@@ -27,11 +27,11 @@ prompts:
     measure: preference
     sensitivity: normal
     options:
-      - { key: new_city, en: "A city we don't know" }
-      - { key: no_signal, en: "Nature with no signal" }
-      - { key: festival, en: "A festival" }
-      - { key: skill, en: "A skill we learn together" }
-      - { key: roots, en: "Where one of us grew up" }
+      - { key: new_city, en: "A city we don't know", icon: building-2 }
+      - { key: no_signal, en: "Nature with no signal", icon: trees }
+      - { key: festival, en: "A festival", icon: ticket }
+      - { key: skill, en: "A skill we learn together", icon: graduation-cap }
+      - { key: roots, en: "Where one of us grew up", icon: house }
     en:
       self: "Our next adventure should be…"
       hint: "Pick a month for the one you both chose."
@@ -67,11 +67,11 @@ prompts:
     measure: preference
     sensitivity: normal
     options:
-      - { key: where_one_lives, en: "Where one of us lives now" }
-      - { key: somewhere_new, en: "Somewhere new for both" }
-      - { key: near_family, en: "Close to family" }
-      - { key: by_sea, en: "By the sea" }
-      - { key: wherever_work, en: "Wherever work takes us" }
+      - { key: where_one_lives, en: "Where one of us lives now", icon: map-pinned }
+      - { key: somewhere_new, en: "Somewhere new for both", icon: compass }
+      - { key: near_family, en: "Close to family", icon: users }
+      - { key: by_sea, en: "By the sea", icon: waves }
+      - { key: wherever_work, en: "Wherever work takes us", icon: briefcase }
     en:
       self: "Where could home be in five years?"
   - key: mf_day_plans
@@ -115,12 +115,12 @@ prompts:
     measure: preference
     sensitivity: normal
     options:
-      - { key: short_trip, en: "A short trip" }
-      - { key: special_dinner, en: "A special dinner" }
-      - { key: ritual, en: "Our own little ritual" }
-      - { key: letters, en: "Letters to each other" }
-      - { key: surprise, en: "A surprise, taking turns" }
-      - { key: night_in, en: "A cosy night in" }
+      - { key: short_trip, en: "A short trip", icon: train-front }
+      - { key: special_dinner, en: "A special dinner", icon: utensils }
+      - { key: ritual, en: "Our own little ritual", icon: flame }
+      - { key: letters, en: "Letters to each other", icon: mail-open }
+      - { key: surprise, en: "A surprise, taking turns", icon: gift }
+      - { key: night_in, en: "A cosy night in", icon: sofa }
     en:
       self: "How we celebrate our anniversary:"
   - key: mf_learn_next_year
@@ -131,11 +131,11 @@ prompts:
     measure: preference
     sensitivity: normal
     options:
-      - { key: cuisine, en: "Cooking a new cuisine" }
-      - { key: language, en: "Each other's language" }
-      - { key: dance, en: "A dance" }
-      - { key: instrument, en: "An instrument" }
-      - { key: sport, en: "A sport" }
+      - { key: cuisine, en: "Cooking a new cuisine", icon: chef-hat }
+      - { key: language, en: "Each other's language", icon: languages }
+      - { key: dance, en: "A dance", icon: music }
+      - { key: instrument, en: "An instrument", icon: guitar }
+      - { key: sport, en: "A sport", icon: bike }
     en:
       self: "Something to learn together in the next year:"
   - key: mf_apart_ritual
@@ -147,11 +147,11 @@ prompts:
     sensitivity: normal
     stage: [long_distance]
     options:
-      - { key: goodnight_call, en: "A goodnight call" }
-      - { key: same_film, en: "Films at the same time" }
-      - { key: post_letters, en: "Letters by post" }
-      - { key: day_photo, en: "A photo of our day" }
-      - { key: playlist, en: "A shared playlist" }
+      - { key: goodnight_call, en: "A goodnight call", icon: phone-call }
+      - { key: same_film, en: "Films at the same time", icon: clapperboard }
+      - { key: post_letters, en: "Letters by post", icon: mail-open }
+      - { key: day_photo, en: "A photo of our day", icon: camera }
+      - { key: playlist, en: "A shared playlist", icon: disc-3 }
     en:
       self: "A ritual for the days we're apart:"
   - key: mf_home_week
@@ -195,11 +195,11 @@ prompts:
     measure: preference
     sensitivity: normal
     options:
-      - { key: northern_lights, en: "Northern lights" }
-      - { key: safari, en: "A safari" }
-      - { key: tiny_island, en: "A tiny island" }
-      - { key: rail, en: "Across a continent by train" }
-      - { key: city_month, en: "A month in one city" }
+      - { key: northern_lights, en: "Northern lights", icon: sparkles }
+      - { key: safari, en: "A safari", icon: binoculars }
+      - { key: tiny_island, en: "A tiny island", icon: tree-palm }
+      - { key: rail, en: "Across a continent by train", icon: train-front }
+      - { key: city_month, en: "A month in one city", icon: building-2 }
     en:
       self: "A once-in-a-lifetime trip together:"
   - key: mf_first_language

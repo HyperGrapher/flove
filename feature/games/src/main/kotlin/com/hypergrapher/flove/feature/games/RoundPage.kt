@@ -1,6 +1,7 @@
 package com.hypergrapher.flove.feature.games
 
 import com.hypergrapher.flove.core.model.games.GameRound
+import com.hypergrapher.flove.core.model.games.GameType
 import com.hypergrapher.flove.core.model.games.RoundPrompt
 import com.hypergrapher.flove.core.model.games.RoundRules
 
@@ -21,6 +22,11 @@ sealed interface RoundPage {
         val role: String,
     ) : RoundPage
 
+    /** A check-up: all areas at once, then one to grow, then the wish for it. */
+    data class CheckUp(
+        val stage: CheckUpStage,
+    ) : RoundPage
+
     /** Every card has my answer; one tap hands my turn over. */
     data object Ready : RoundPage
 
@@ -38,11 +44,16 @@ sealed interface RoundPage {
         val flipped: Boolean,
     ) : RoundPage
 
+    /** What we share, all at once: the shared wishes, or our strengths and both wishes of a check-up. */
+    data object Together : RoundPage
+
     /** [fresh] right after the reveal; otherwise it is a past round opened again. */
     data class Results(
         val fresh: Boolean,
     ) : RoundPage
 }
+
+enum class CheckUpStage { Rate, Pick, Wish }
 
 /** Where I am on this phone; the server only knows the answers. */
 data class RoundPlace(
@@ -56,6 +67,7 @@ data class RoundPlace(
     /** The reveal has begun; before that it starts at the first card that did not turn over live. */
     val revealing: Boolean = false,
     val results: Boolean = false,
+    val stage: CheckUpStage = CheckUpStage.Rate,
     /** It was already revealed when I opened it. */
     val past: Boolean = false,
 )
@@ -72,6 +84,7 @@ object RoundPages {
             round.card.complete -> finished(round, place)
             !round.card.active -> RoundPage.Ended
             round.card.myFinishedAt != null -> RoundPage.Waiting
+            round.card.checkUp -> RoundPage.CheckUp(place.stage)
             place.index != null -> RoundPage.Play(place.index, place.role)
             else -> RoundPage.Ready
         }
@@ -81,17 +94,27 @@ object RoundPages {
         round: GameRound,
         place: RoundPlace,
     ): RoundPage {
-        if (place.past) return RoundPage.Results(fresh = false)
-        val at = beginReveal(round, place)
+        val at = if (place.past) place else beginReveal(round, place)
         val prompt = round.prompts.getOrNull(at.revealAt)
-        if (at.results || prompt == null) return RoundPage.Results(fresh = true)
-        return RoundPage.Reveal(at.revealAt, prompt.id in at.seen)
+        return when {
+            place.past -> RoundPage.Results(fresh = false)
+            at.results -> RoundPage.Results(fresh = true)
+            together(round) -> RoundPage.Together
+            prompt == null -> RoundPage.Results(fresh = true)
+            else -> RoundPage.Reveal(at.revealAt, prompt.id in at.seen)
+        }
     }
+
+    /** Wishes and ratings are never shown card by card: that would tell which ones are not shared. */
+    fun together(round: GameRound): Boolean = round.card.checkUp || round.card.typeKey == GameType.WishList.key
 
     /** Where a round opens: past the reveal, at its first card, or at the first card without my answer. */
     fun start(round: GameRound): RoundPlace {
         if (round.card.complete) return RoundPlace(past = round.card.myRevealedAt != null)
         val next = RoundRules.nextAnswer(round)
+        if (round.card.checkUp) {
+            return RoundPlace(stage = if (next == null) CheckUpStage.Pick else CheckUpStage.Rate)
+        }
         return RoundPlace(index = next?.index, role = next?.role ?: RoundPrompt.ROLE_SELF)
     }
 
@@ -144,6 +167,16 @@ object RoundPages {
     fun previous(
         round: GameRound,
         place: RoundPlace,
+    ): RoundPlace? =
+        if (round.card.checkUp) {
+            CheckUpStage.entries.getOrNull(place.stage.ordinal - 1)?.let { place.copy(stage = it) }
+        } else {
+            previousCard(round, place)
+        }
+
+    private fun previousCard(
+        round: GameRound,
+        place: RoundPlace,
     ): RoundPlace? {
         val at = place.index ?: round.prompts.size
         if (place.index != null && place.role != round.roles.first()) return place.copy(role = round.roles.first())
@@ -154,7 +187,14 @@ object RoundPages {
     fun beginReveal(
         round: GameRound,
         place: RoundPlace,
-    ): RoundPlace = if (place.revealing || place.results) place else nextReveal(round, place, from = 0)
+    ): RoundPlace =
+        if (place.revealing || place.results ||
+            together(round)
+        ) {
+            place
+        } else {
+            nextReveal(round, place, from = 0)
+        }
 
     /** The next card of the reveal I have not turned yet; past the last one come the results. */
     fun nextReveal(
@@ -162,6 +202,7 @@ object RoundPages {
         place: RoundPlace,
         from: Int = place.revealAt + 1,
     ): RoundPlace {
+        if (together(round)) return place.copy(results = true)
         val next = (from..round.prompts.lastIndex).firstOrNull { round.prompts[it].id !in place.seen }
         return if (next ==
             null

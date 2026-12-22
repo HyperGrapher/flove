@@ -34,9 +34,11 @@ import com.hypergrapher.flove.core.designsystem.games.GameOption
 import com.hypergrapher.flove.core.designsystem.games.PartnerPill
 import com.hypergrapher.flove.core.designsystem.games.PromptCard
 import com.hypergrapher.flove.core.designsystem.games.PromptSide
+import com.hypergrapher.flove.core.designsystem.games.RankTopThree
 import com.hypergrapher.flove.core.designsystem.games.RungLadder
 import com.hypergrapher.flove.core.designsystem.games.ScaleHearts
 import com.hypergrapher.flove.core.designsystem.games.SegmentProgress
+import com.hypergrapher.flove.core.designsystem.games.TOP_PICKS
 import com.hypergrapher.flove.core.designsystem.games.TimerRing
 import com.hypergrapher.flove.core.designsystem.games.TwoWayPick
 import com.hypergrapher.flove.core.designsystem.games.WhoPicker
@@ -46,6 +48,7 @@ import com.hypergrapher.flove.core.model.games.GameRound
 import com.hypergrapher.flove.core.model.games.GameType
 import com.hypergrapher.flove.core.model.games.GameValue
 import com.hypergrapher.flove.core.model.games.RoundPrompt
+import com.hypergrapher.flove.core.model.games.RoundRules
 import com.hypergrapher.flove.core.ui.games.depthRes
 import com.hypergrapher.flove.core.ui.games.faces
 import com.hypergrapher.flove.core.ui.games.nameRes
@@ -55,6 +58,12 @@ import com.hypergrapher.flove.core.ui.games.rungRes
 
 private const val PICK_MILLIS = 5_000f
 private const val MAX_TEXT = 500
+
+/** A pause word is short enough to say in the middle of an argument. */
+private const val MAX_WORD = 30
+
+/** One tap answers and goes on. */
+private val OneTap = setOf(GameType.ThisOrThat, GameType.MostLikely, GameType.WishList)
 
 /** One card at a time: the question, my answer, and Pass (docs/design/13-explore-games.md §7.2). */
 @Composable
@@ -81,8 +90,8 @@ internal fun PlayPage(
         )
         PartnerLine(round, state)
         if (type == GameType.DeepTalk) Rungs(round, prompt)
-        // This or That is only the two tiles: they are the question
-        if (type != GameType.ThisOrThat) {
+        // This or That is only the two tiles, and a wish is the card itself: they are the question
+        if (type != GameType.ThisOrThat && type != GameType.WishList) {
             PromptCard(
                 type,
                 if (guess) PromptSide.Guess else PromptSide.Self,
@@ -120,6 +129,7 @@ private fun whoLine(
         guess -> stringResource(R.string.round_who_guess, partner)
         type == GameType.MostLikely -> stringResource(R.string.round_who_likely)
         type == GameType.DeepTalk -> stringResource(rungRes(prompt.depth))
+        type == GameType.SamePage || type == GameType.GrowTogether -> stringResource(R.string.round_who_us)
         else -> stringResource(R.string.round_who_self)
     }
 
@@ -139,7 +149,7 @@ internal fun PromptTag(
 
 /** Where the partner is, never what they said. */
 @Composable
-private fun PartnerLine(
+internal fun PartnerLine(
     round: GameRound,
     state: RoundUiState,
 ) {
@@ -213,18 +223,38 @@ private fun AnswerInput(
     val enter = prompt.id + page.role
     val color = if (page.role == RoundPrompt.ROLE_GUESS) FloveTheme.colors.rose else type.color
     when {
-        prompt.kind == "text" -> {
+        prompt.kind == RoundRules.KIND_TEXT -> {
             FloveTextArea(
                 state.drafts[prompt.id] ?: mine?.text.orEmpty(),
                 { actions.onDraft(prompt.id, it) },
                 stringResource(R.string.round_write),
                 Modifier.fillMaxWidth(),
                 placeholder = stringResource(R.string.round_write_hint),
-                maxLength = MAX_TEXT,
+                maxLength = if (prompt.special == RoundPrompt.SPECIAL_PAUSE_WORD) MAX_WORD else MAX_TEXT,
             )
         }
 
-        prompt.kind == "scale" -> {
+        prompt.kind == RoundRules.KIND_SCALE && prompt.body.low != null -> {
+            LineInput(prompt, mine, actions)
+        }
+
+        prompt.kind == RoundRules.KIND_RANK -> {
+            RankTopThree(
+                prompt.body.options.map { it.asOption() },
+                state.picks(prompt),
+                { actions.onRank(prompt.id, it) },
+                color,
+                numberLabel = placeLabels(),
+                enterKey = enter,
+            )
+            InputHint(stringResource(R.string.round_rank_hint))
+        }
+
+        prompt.kind == RoundRules.KIND_CONSENT -> {
+            WishInput(prompt, mine, state, actions)
+        }
+
+        prompt.kind == RoundRules.KIND_SCALE -> {
             ScaleHearts(
                 mine?.n,
                 { actions.onAnswer(GameValue(n = it), false) },
@@ -234,7 +264,7 @@ private fun AnswerInput(
             )
         }
 
-        prompt.kind == "who" -> {
+        prompt.kind == RoundRules.KIND_WHO -> {
             WhoPicker(
                 state.people.faces,
                 stringResource(R.string.round_me),
@@ -264,7 +294,7 @@ private fun AnswerInput(
     }
 }
 
-private fun com.hypergrapher.flove.core.model.games.PromptOption.asOption() = GameOption(key, label, optionIcon(icon))
+internal fun com.hypergrapher.flove.core.model.games.PromptOption.asOption() = GameOption(key, label, optionIcon(icon))
 
 @Composable
 private fun scaleDescriptions(): (Int) -> String {
@@ -273,7 +303,7 @@ private fun scaleDescriptions(): (Int) -> String {
 }
 
 @Composable
-private fun InputHint(text: String) =
+internal fun InputHint(text: String) =
     Text(
         text,
         Modifier.fillMaxWidth(),
@@ -364,7 +394,7 @@ private fun PlayFooter(
         if (page.index > 0 || page.role == RoundPrompt.ROLE_GUESS) {
             FloveIconButton(FloveIcons.ArrowLeft, stringResource(R.string.round_cd_back), actions.onBack, filled = true)
         }
-        val oneTap = type == GameType.ThisOrThat || type == GameType.MostLikely
+        val oneTap = type in OneTap
         // an answered one-tap card (after going back) needs a way on without a new tap
         val showNext = !oneTap || mine != null
         FloveButton(
@@ -390,6 +420,7 @@ private fun NextButton(
 ) {
     val mine = prompt.mine[page.role]
     val draft = state.drafts[prompt.id] ?: mine?.value?.text.orEmpty()
+    val writing = prompt.kind == RoundRules.KIND_TEXT
     val text =
         when {
             type == GameType.DeepTalk && prompt.partnerDone -> {
@@ -412,12 +443,17 @@ private fun NextButton(
         text,
         {
             when {
-                type != GameType.DeepTalk || draft.trim() == mine?.value?.text -> actions.onNext()
+                !writing || draft.trim() == mine?.value?.text -> actions.onNext()
                 else -> actions.onShare(prompt.id)
             }
         },
         modifier,
-        enabled = if (type == GameType.DeepTalk) draft.isNotBlank() else mine != null,
+        enabled =
+            when {
+                writing -> draft.isNotBlank()
+                prompt.kind == RoundRules.KIND_RANK -> state.picks(prompt).size == TOP_PICKS
+                else -> mine != null
+            },
     )
 }
 

@@ -12,6 +12,8 @@ select tests.create_user('games-c@example.test', 'Cem') as c \gset
 select tests.create_user('games-d@example.test', 'Dora') as d \gset
 select tests.create_user('games-x@example.test', 'Xena') as x \gset
 select tests.create_user('games-e@example.test', 'Eve') as e \gset
+-- one type is put on hold here: the app must not be able to start it
+update public.game_types set active = false where key = 'wish_list';
 select tests.make_couple(:'a', :'b', 'Europe/Berlin') as cpl \gset
 select tests.make_couple(:'c', :'d', 'Europe/Istanbul') as other \gset
 update public.profiles set is_tester = true where id = :'e';
@@ -101,7 +103,7 @@ select is(public.set_game_comfort(1), 1, 'the lower level wins');
 
 -- Starting -------------------------------------------------------------------------------------------------------------
 select throws_ok($$select public.start_round('nope')$$, 'P0001', 'FLOVE:NOT_FOUND', 'an unknown deck');
-select throws_ok($$select public.start_round('t-wish')$$, 'P0001', 'FLOVE:NOT_FOUND', 'a type that is not live yet cannot be started');
+select throws_ok($$select public.start_round('t-wish')$$, 'P0001', 'FLOVE:NOT_FOUND', 'a type that is not live cannot be started');
 select throws_ok($$select public.start_round('t-know', 'later')$$, 'P0001', 'FLOVE:INVALID:mode', 'an unknown mode');
 select throws_ok($$select public.start_round('t-prem')$$, 'P0001', 'FLOVE:PREMIUM_REQUIRED', 'a premium deck needs Premium');
 select throws_ok($$select public.start_round('t-tiny')$$, 'P0001', 'FLOVE:DECK_EMPTY', 'fewer than four prompts within the level: not yet');

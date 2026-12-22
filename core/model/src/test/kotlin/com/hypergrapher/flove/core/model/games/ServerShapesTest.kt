@@ -74,6 +74,77 @@ class ServerShapesTest {
     }
 
     @Test
+    fun samePage() {
+        val round = round("same_page")
+        assertEquals(GameType.SamePage, round.card.type)
+        val slider = round.prompts.first { it.kind == RoundRules.KIND_SCALE }
+        assertTrue(!slider.body.low.isNullOrBlank() && !slider.body.high.isNullOrBlank())
+        val rank = round.prompts.first { it.kind == RoundRules.KIND_RANK }
+        assertEquals(
+            3,
+            rank.theirs["self"]!!
+                .value!!
+                .top!!
+                .size,
+        )
+        // the phone and the server judge the cards alike
+        val server =
+            round.card.summary!!
+                .items
+                .associate { it.id to it.verdict }
+        val phone = round.prompts.associate { it.id to RoundRules.verdict("same_page", it) }
+        assertEquals(server.mapValues { (_, v) -> v == "aligned" }, phone.mapValues { it.value == CardVerdict.Aligned })
+        assertEquals(CardVerdict.WorthAChat, RoundRules.verdict("same_page", RoundRules.gap(round)!!))
+    }
+
+    @Test
+    fun aWishListNamesOnlySharedWishes() {
+        val round = round("wish_list")
+        assertTrue(round.prompts.all { it.theirs.isEmpty() })
+        val shared = RoundRules.named(round)
+        assertEquals(round.card.summary!!.count, shared.size)
+        assertTrue(shared.all { it.mine["self"]!!.value!!.consent == "yes" && it.body.icon != null })
+    }
+
+    @Test
+    fun aCheckUp() {
+        val round = round("check_up")
+        assertTrue(round.card.checkUp)
+        assertTrue(round.prompts.all { it.theirs.isEmpty() && it.mine["self"]!!.value!!.n in 1..4 })
+        val growth = round.body.growth!!
+        assertTrue(round.prompts.any { it.key == growth.mine!!.focusArea })
+        assertTrue(round.prompts.any { it.key == growth.theirs!!.focusArea })
+        val experiment = round.body.experiment!!
+        assertEquals(growth.theirs!!.wish, experiment.title)
+        assertEquals(7 to 0, experiment.days.size to experiment.dayIndex)
+        assertEquals(2, experiment.wishes.size)
+    }
+
+    @Test
+    fun exploreWithAUsedCheckUp() {
+        val state = json.decodeFromJsonElement(ExploreState.serializer(), file("explore_limited"))
+        assertEquals(7 to 14, state.types.size to state.decks.size)
+        val checkUp = state.decks.single { it.checkUp }
+        assertEquals(1, checkUp.freeFrom!!.dayOfMonth)
+        assertEquals(false, ExploreRules.canStart(checkUp, premium = false))
+        assertTrue(state.story.wishes > 0)
+    }
+
+    @Test
+    fun whatWeHaveLearned() {
+        val learned = json.decodeFromJsonElement(LearnedSummary.serializer(), file("learned"))
+        assertEquals(13, LoveMapRules.petals(learned.areas).count { it.explored > 0f })
+        val thing = learned.learned!!.first()
+        assertNotNull(thing.body.labelOf(thing.value.option))
+        assertEquals(learned.strengthCount, learned.strengths!!.size)
+        assertEquals(learned.story.wishes, learned.wishes!!.size)
+        assertNotNull(learned.experiment)
+        val history = json.decodeFromJsonElement(GameHistory.serializer(), file("history_premium"))
+        assertEquals(1, history.timeline!!.knowMe.size)
+        assertEquals(1, history.timeline.byType["wish_list"])
+    }
+
+    @Test
     fun aDeckAndTheHistory() {
         val deck = json.decodeFromJsonElement(DeckPrompts.serializer(), file("deck"))
         assertEquals(8, deck.seen.size)

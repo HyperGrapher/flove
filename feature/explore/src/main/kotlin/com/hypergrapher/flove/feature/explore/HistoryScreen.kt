@@ -48,6 +48,7 @@ import com.hypergrapher.flove.core.designsystem.games.TypeTab
 import com.hypergrapher.flove.core.model.games.GameType
 import com.hypergrapher.flove.core.model.games.RoundCard
 import com.hypergrapher.flove.core.ui.games.PlayableTypes
+import com.hypergrapher.flove.core.ui.games.dayText
 import com.hypergrapher.flove.core.ui.games.nameRes
 import java.time.Instant
 import java.time.YearMonth
@@ -117,6 +118,7 @@ internal fun HistoryContent(
             verticalArrangement = Arrangement.spacedBy(FloveTheme.spacing.s3),
         ) {
             if (state.story.rounds > 0) item("story") { StoryChartCard(state.story, null) }
+            state.timeline?.let { item("charts") { HistoryCharts(it, now) } }
             openRounds(state, now, routes)
             item("filters") { Filters(state.filter, onFilter) }
             months(state, now, routes)

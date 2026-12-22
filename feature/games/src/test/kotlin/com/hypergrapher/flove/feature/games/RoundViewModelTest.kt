@@ -78,7 +78,7 @@ class RoundViewModelTest {
                     .value!!
                     .option,
             )
-            assertTrue("answer t1 self rise" in env.gamesSource.calls)
+            env.gamesSource.awaitCall("answer t1 self rise")
             env.close()
         }
 
@@ -124,8 +124,22 @@ class RoundViewModelTest {
             vm.on(RoundPage.Reveal(1, false))
             vm.onSkipToResults()
             vm.on(RoundPage.Results(fresh = true))
+            env.gamesSource.awaitCall("revealed r1")
             assertEquals(1, env.gamesSource.calls.count { it == "revealed r1" })
             env.close()
+        }
+
+    /** The round and its place arrive on different threads; about one opening in eight used to be lost. */
+    @Test
+    fun everyOpenedRevealIsMarkedAsSeen() =
+        repeat(OPENINGS) {
+            test {
+                val env = env(GameFixtures.knowMe)
+                val vm = open(env, GameFixtures.knowMe)
+                vm.on(RoundPage.Reveal(0, false))
+                env.gamesSource.awaitCall("revealed r1")
+                env.close()
+            }
         }
 
     @Test
@@ -165,7 +179,7 @@ class RoundViewModelTest {
             assertEquals("That I am", again.on(RoundPage.Play(1, "self")).drafts["d2"])
             again.onShare("d2")
             again.on(RoundPage.Play(2, "self"))
-            assertTrue("answer d2 self That I am" in env.gamesSource.calls)
+            env.gamesSource.awaitCall("answer d2 self That I am")
             env.close()
         }
 
@@ -177,12 +191,7 @@ class RoundViewModelTest {
             val vm = open(env, round)
             vm.on(RoundPage.Reveal(0, false))
             vm.onReact("k1", "love")
-            vm.state.first {
-                it.round?.prompt("k1") != null &&
-                    env.gamesSource.calls.any { c ->
-                        c.startsWith("react")
-                    }
-            }
+            env.gamesSource.awaitCall("react")
             assertTrue("react k1 null" in env.gamesSource.calls)
             env.close()
         }
@@ -256,3 +265,5 @@ class RoundViewModelTest {
             env.close()
         }
 }
+
+private const val OPENINGS = 40

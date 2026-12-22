@@ -288,7 +288,7 @@ game_answers          round_prompt_id, user_id, role ('self','guess'), value jso
 game_reactions        round_prompt_id, user_id, reaction ('love','laugh','wow','proud'), created_at   -- pk (round_prompt_id, user_id)
 game_results          round_id pk, summary jsonb, rules_version int, computed_at
 game_seen             couple_id, prompt_id, round_id, seen_at   -- pk (couple_id, prompt_id)
-game_growth           round_id, user_id, focus_area text, wish text (1..200), created_at   -- pk (round_id, user_id); M15
+game_growth           round_id, user_id, focus_area text (the prompt's key), wish text (1..200), created_at   -- pk (round_id, user_id); M15
 game_experiments      id, couple_id, round_id, area text, title text (1..200), from_user_id, starts_on date, ends_on date,
                       status ('active','tried','not_tried','changed'), status_by null, updated_at, created_at   -- M15
 game_couple_prefs     couple_id pk, pause_word text null (1..30), pause_word_set_by, updated_at   -- M15, set from Repair Kit results
@@ -312,7 +312,7 @@ game_couple_prefs     couple_id pk, pause_word text null (1..30), pause_word_set
 - `mark_revealed(round_id)`, `react(round_prompt_id, reaction or null)` (emits `game_reaction`, grouped, no push), `nudge_round(round_id)` (once per round per day, `FLOVE:LIMIT:nudge`; emits `game_nudge`), `end_round(round_id)` (unmarks unanswered prompts as seen).
 - `delete_my_answer(round_prompt_id, role)` (clears the value, sets `deleted_at`, recomputes results) and `set_answer_private(round_prompt_id, role, bool)`.
 - `game_history(before, limit)`: finished rounds with their result line; for free couples only the last 10 plus rounds with `premium_at_finish` (`07-premium.md`).
-- M15: `set_growth(round_id, focus_area, wish)` (check-up flow, before `finish_turn`), `start_experiment(round_id, from_user_id)`, `set_experiment_status(id, status)`, `set_pause_word(text)`, `learned_summary()` (love map per area, things learned, strengths, wishes, current experiment).
+- M15: `set_growth(round_id, focus_area, wish)` (check-up flow, before `finish_turn`), `start_experiment(round_id, from_user_id)`, `set_experiment_status(id, status)`, `set_pause_word(text)`, a check-up can only be finished with `set_growth` (`FLOVE:INVALID:growth`), and `get_round` returns `growth`, `experiment` and `pause_word`, with `key` on every prompt; `learned_summary()` (love map per area, things learned, strengths, wishes, current experiment).
 
 **Results** (`private.game_results`, deterministic from answers and revisions, so recomputing after a deleted answer is safe; `rules_version` = 1):
 

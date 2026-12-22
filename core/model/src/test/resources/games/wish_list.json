@@ -1,0 +1,430 @@
+{
+ "id": "24f2276b-8632-42fa-95d8-0f6f200d796a",
+ "art": "deck-closer-with-care",
+ "deck": "closer-with-care",
+ "flow": "standard",
+ "mode": "async",
+ "size": 12,
+ "type": "wish_list",
+ "title": "Closer, With Care",
+ "growth": null,
+ "opened": 0,
+ "status": "complete",
+ "my_done": 12,
+ "prompts": [
+  {
+   "id": "d48ab4f4-4911-42b2-a70f-d3b3f28a3e48",
+   "key": "cc_film_then_call",
+   "area": "distance",
+   "body": {
+    "icon": "clapperboard",
+    "self": "Watching the same film at the same time, then a call"
+   },
+   "kind": "consent",
+   "mine": {
+    "self": {
+     "value": {
+      "consent": "no"
+     },
+     "passed": false,
+     "deleted": false,
+     "private": false
+    }
+   },
+   "open": true,
+   "depth": 1,
+   "theirs": {},
+   "special": null,
+   "messages": 0,
+   "position": 1,
+   "my_reaction": null,
+   "partner_done": true,
+   "partner_reaction": null
+  },
+  {
+   "id": "e36f87f6-286c-46db-ac01-81ec57c15b57",
+   "key": "cc_weekly_thanks",
+   "area": "fondness",
+   "body": {
+    "icon": "sparkles",
+    "self": "Saying one thing we're grateful for about each other each week"
+   },
+   "kind": "consent",
+   "mine": {
+    "self": {
+     "value": {
+      "consent": "yes"
+     },
+     "passed": false,
+     "deleted": false,
+     "private": false
+    }
+   },
+   "open": true,
+   "depth": 2,
+   "theirs": {},
+   "special": null,
+   "messages": 0,
+   "position": 2,
+   "my_reaction": null,
+   "partner_done": true,
+   "partner_reaction": null
+  },
+  {
+   "id": "040d2651-cc79-4d0a-b5f0-09bc2ad1f958",
+   "key": "cc_read_aloud",
+   "area": "affection",
+   "body": {
+    "icon": "book-open",
+    "self": "Reading to each other before sleep"
+   },
+   "kind": "consent",
+   "mine": {
+    "self": {
+     "value": {
+      "consent": "yes"
+     },
+     "passed": false,
+     "deleted": false,
+     "private": false
+    }
+   },
+   "open": true,
+   "depth": 1,
+   "theirs": {},
+   "special": null,
+   "messages": 0,
+   "position": 3,
+   "my_reaction": null,
+   "partner_done": true,
+   "partner_reaction": null
+  },
+  {
+   "id": "1256fe9d-6229-4876-b900-67b82286427d",
+   "key": "cc_shared_playlist",
+   "area": "fun_play",
+   "body": {
+    "icon": "disc-3",
+    "self": "A shared playlist we both keep adding to"
+   },
+   "kind": "consent",
+   "mine": {
+    "self": {
+     "value": {
+      "consent": "yes"
+     },
+     "passed": false,
+     "deleted": false,
+     "private": false
+    }
+   },
+   "open": true,
+   "depth": 1,
+   "theirs": {},
+   "special": null,
+   "messages": 0,
+   "position": 4,
+   "my_reaction": null,
+   "partner_done": true,
+   "partner_reaction": null
+  },
+  {
+   "id": "7989112c-eb1f-4f8f-afcc-ac1803ca76c4",
+   "key": "cc_pause_code",
+   "area": "conflict_repair",
+   "body": {
+    "icon": "pause",
+    "self": "A code word that means “let's pause and come back in 20 minutes”"
+   },
+   "kind": "consent",
+   "mine": {
+    "self": {
+     "value": {
+      "consent": "no"
+     },
+     "passed": false,
+     "deleted": false,
+     "private": false
+    }
+   },
+   "open": true,
+   "depth": 2,
+   "theirs": {},
+   "special": null,
+   "messages": 0,
+   "position": 5,
+   "my_reaction": null,
+   "partner_done": true,
+   "partner_reaction": null
+  },
+  {
+   "id": "652846d2-973b-4ca5-9c12-ffe1d99fb1b4",
+   "key": "cc_morning_message",
+   "area": "communication",
+   "body": {
+    "icon": "sunrise",
+    "self": "A good-morning message before anything else"
+   },
+   "kind": "consent",
+   "mine": {
+    "self": {
+     "value": {
+      "consent": "yes"
+     },
+     "passed": false,
+     "deleted": false,
+     "private": false
+    }
+   },
+   "open": true,
+   "depth": 1,
+   "theirs": {},
+   "special": null,
+   "messages": 0,
+   "position": 6,
+   "my_reaction": null,
+   "partner_done": true,
+   "partner_reaction": null
+  },
+  {
+   "id": "aa0775ca-59c1-4b63-958b-262a0d644aba",
+   "key": "cc_ten_words",
+   "area": "novelty",
+   "body": {
+    "icon": "languages",
+    "self": "Learning ten words of each other's language"
+   },
+   "kind": "consent",
+   "mine": {
+    "self": {
+     "value": {
+      "consent": "yes"
+     },
+     "passed": false,
+     "deleted": false,
+     "private": false
+    }
+   },
+   "open": true,
+   "depth": 1,
+   "theirs": {},
+   "special": null,
+   "messages": 0,
+   "position": 7,
+   "my_reaction": null,
+   "partner_done": true,
+   "partner_reaction": null
+  },
+  {
+   "id": "7a53b11e-14c1-4114-a5f6-355d87e5b26a",
+   "key": "cc_memory_box",
+   "area": "shared_dreams",
+   "body": {
+    "icon": "package-open",
+    "self": "A box for tickets, notes and little memories"
+   },
+   "kind": "consent",
+   "mine": {
+    "self": {
+     "value": {
+      "consent": "yes"
+     },
+     "passed": false,
+     "deleted": false,
+     "private": false
+    }
+   },
+   "open": true,
+   "depth": 1,
+   "theirs": {},
+   "special": null,
+   "messages": 0,
+   "position": 8,
+   "my_reaction": null,
+   "partner_done": true,
+   "partner_reaction": null
+  },
+  {
+   "id": "a82093d4-81f9-41e1-be54-325a5aad3d02",
+   "key": "cc_monthly_date",
+   "area": "fun_play",
+   "body": {
+    "icon": "calendar-heart",
+    "self": "A proper date once a month, dressed up"
+   },
+   "kind": "consent",
+   "mine": {
+    "self": {
+     "value": {
+      "consent": "no"
+     },
+     "passed": false,
+     "deleted": false,
+     "private": false
+    }
+   },
+   "open": true,
+   "depth": 1,
+   "theirs": {},
+   "special": null,
+   "messages": 0,
+   "position": 9,
+   "my_reaction": null,
+   "partner_done": true,
+   "partner_reaction": null
+  },
+  {
+   "id": "dd12ba6e-aace-4f8b-8834-c890af04df74",
+   "key": "cc_hidden_notes",
+   "area": "fondness",
+   "body": {
+    "icon": "mail-open",
+    "self": "Hiding small notes for each other to find"
+   },
+   "kind": "consent",
+   "mine": {
+    "self": {
+     "value": {
+      "consent": "yes"
+     },
+     "passed": false,
+     "deleted": false,
+     "private": false
+    }
+   },
+   "open": true,
+   "depth": 1,
+   "theirs": {},
+   "special": null,
+   "messages": 0,
+   "position": 10,
+   "my_reaction": null,
+   "partner_done": true,
+   "partner_reaction": null
+  },
+  {
+   "id": "c4b76051-4853-4e47-b09d-ca85e9342e06",
+   "key": "cc_foot_rub",
+   "area": "affection",
+   "body": {
+    "icon": "sofa",
+    "self": "A foot rub after a long day"
+   },
+   "kind": "consent",
+   "mine": {
+    "self": {
+     "value": {
+      "consent": "yes"
+     },
+     "passed": false,
+     "deleted": false,
+     "private": false
+    }
+   },
+   "open": true,
+   "depth": 1,
+   "theirs": {},
+   "special": null,
+   "messages": 0,
+   "position": 11,
+   "my_reaction": null,
+   "partner_done": true,
+   "partner_reaction": null
+  },
+  {
+   "id": "02f8bd2c-bbc8-4d08-8ac4-82d875e4175d",
+   "key": "cc_breakfast_call",
+   "area": "distance",
+   "body": {
+    "icon": "egg-fried",
+    "self": "Breakfast together on a video call, once a week"
+   },
+   "kind": "consent",
+   "mine": {
+    "self": {
+     "value": {
+      "consent": "yes"
+     },
+     "passed": false,
+     "deleted": false,
+     "private": false
+    }
+   },
+   "open": true,
+   "depth": 1,
+   "theirs": {},
+   "special": null,
+   "messages": 0,
+   "position": 12,
+   "my_reaction": null,
+   "partner_done": true,
+   "partner_reaction": null
+  }
+ ],
+ "summary": {
+  "count": 6,
+  "items": [
+   {
+    "id": "040d2651-cc79-4d0a-b5f0-09bc2ad1f958",
+    "verdict": "both"
+   },
+   {
+    "id": "1256fe9d-6229-4876-b900-67b82286427d",
+    "verdict": "both"
+   },
+   {
+    "id": "aa0775ca-59c1-4b63-958b-262a0d644aba",
+    "verdict": "both"
+   },
+   {
+    "id": "7a53b11e-14c1-4114-a5f6-355d87e5b26a",
+    "verdict": "both"
+   },
+   {
+    "id": "c4b76051-4853-4e47-b09d-ca85e9342e06",
+    "verdict": "both"
+   },
+   {
+    "id": "02f8bd2c-bbc8-4d08-8ac4-82d875e4175d",
+    "verdict": "both"
+   }
+  ],
+  "total": 12
+ },
+ "threads": 0,
+ "area_sync": null,
+ "can_nudge": false,
+ "deck_info": {
+  "art": "deck-closer-with-care",
+  "key": "closer-with-care",
+  "flow": "standard",
+  "seen": 12,
+  "sort": 1,
+  "type": "wish_list",
+  "fresh": 12,
+  "title": "Closer, With Care",
+  "total": 24,
+  "premium": false,
+  "eligible": 24,
+  "opens_at": 1,
+  "free_from": null,
+  "max_depth": 2,
+  "min_depth": 1,
+  "open_round": null,
+  "description": "Small wishes for affection and time",
+  "last_played_at": "2026-12-22T18:30:41.04181+00:00",
+  "new_since_last": 0
+ },
+ "depth_cap": 2,
+ "nudged_at": null,
+ "reactions": 0,
+ "created_at": "2026-12-22T18:30:41.04181+00:00",
+ "experiment": null,
+ "pause_word": null,
+ "started_by": "823c9199-5816-4d86-a25b-35c8a19a77a6",
+ "completed_at": "2026-12-22T18:30:41.04181+00:00",
+ "partner_done": 12,
+ "my_finished_at": "2026-12-22T18:30:41.04181+00:00",
+ "my_revealed_at": null,
+ "partner_finished_at": "2026-12-22T18:30:41.04181+00:00"
+}

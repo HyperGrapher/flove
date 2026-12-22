@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import com.hypergrapher.flove.core.designsystem.games.Consent
 import com.hypergrapher.flove.core.designsystem.games.GameReaction
 import com.hypergrapher.flove.core.designsystem.games.RevealAnswer
 import com.hypergrapher.flove.core.designsystem.games.VerdictTone
@@ -51,13 +52,65 @@ internal fun PromptBody.words(
 ): String {
     val hearts = value.n
     return when {
-        value.option != null -> labelOf(value.option).orEmpty()
-        hearts != null -> stringResource(R.string.round_scale_value, hearts)
-        value.who == "both" -> stringResource(R.string.round_both)
-        value.who != null -> if ((value.who == "me") == mine) stringResource(R.string.round_you) else partner
-        else -> value.text.orEmpty()
+        value.option != null -> {
+            labelOf(value.option).orEmpty()
+        }
+
+        value.top != null -> {
+            value.top
+                .orEmpty()
+                .mapNotNull(::labelOf)
+                .joinToString(", ")
+        }
+
+        value.consent != null -> {
+            stringResource(Consent.fromKey(value.consent)?.labelRes ?: R.string.round_no_answer)
+        }
+
+        hearts != null && low != null -> {
+            lineWords(hearts)
+        }
+
+        hearts != null -> {
+            stringResource(R.string.round_scale_value, hearts)
+        }
+
+        value.who == "both" -> {
+            stringResource(R.string.round_both)
+        }
+
+        value.who != null -> {
+            if ((value.who == "me") == mine) stringResource(R.string.round_you) else partner
+        }
+
+        else -> {
+            value.text.orEmpty()
+        }
     }
 }
+
+internal val Consent.labelRes: Int
+    get() =
+        when (this) {
+            Consent.No -> R.string.round_wish_no
+            Consent.Maybe -> R.string.round_wish_maybe
+            Consent.Yes -> R.string.round_wish_yes
+        }
+
+/** A place on the line in words: at an end, closer to it, or in the middle. */
+@Composable
+@ReadOnlyComposable
+internal fun PromptBody.lineWords(step: Int): String {
+    val middle = (LINE_STEPS + 1) / 2
+    val end = if (step < middle) low.orEmpty() else high.orEmpty()
+    return when (step) {
+        middle -> stringResource(R.string.round_line_middle)
+        1, LINE_STEPS -> end
+        else -> stringResource(R.string.round_line_more, end)
+    }
+}
+
+internal const val LINE_STEPS = 5
 
 internal fun PromptBody.icon(value: GameValue?): ImageVector? =
     options.firstOrNull { it.key == value?.option }?.let { optionIcon(it.icon) }
@@ -168,6 +221,14 @@ internal fun verdictText(
             stringResource(R.string.round_v_shared)
         }
 
+        CardVerdict.Aligned -> {
+            stringResource(R.string.round_v_aligned)
+        }
+
+        CardVerdict.WorthAChat -> {
+            stringResource(R.string.round_v_chat)
+        }
+
         CardVerdict.Passed -> {
             stringResource(R.string.round_v_passed)
         }
@@ -176,7 +237,7 @@ internal fun verdictText(
 internal val CardVerdict.tone: VerdictTone
     get() =
         when (this) {
-            CardVerdict.Close, CardVerdict.TinyDebate -> VerdictTone.Close
+            CardVerdict.Close, CardVerdict.TinyDebate, CardVerdict.WorthAChat -> VerdictTone.Close
             CardVerdict.NowYouKnow, CardVerdict.Passed -> VerdictTone.New
             CardVerdict.BothSaidMe, CardVerdict.Differ -> VerdictTone.Fun
             else -> VerdictTone.Match

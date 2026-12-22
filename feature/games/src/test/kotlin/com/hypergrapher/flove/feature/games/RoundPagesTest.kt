@@ -4,6 +4,7 @@ import com.hypergrapher.flove.core.model.games.GameAnswer
 import com.hypergrapher.flove.core.model.games.GameRound
 import com.hypergrapher.flove.core.model.games.GameValue
 import com.hypergrapher.flove.core.testing.GameFixtures
+import com.hypergrapher.flove.core.testing.GrowFixtures
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -127,5 +128,36 @@ class RoundPagesTest {
         val round = GameFixtures.inPlay(GameFixtures.knowMe, 1)
         val ended = round.copy(card = round.card.copy(status = "ended"))
         assertEquals(RoundPage.Ended, RoundPages.page(ended, RoundPages.start(ended)))
+    }
+
+    // --- Grow Together's check-up and the wishes
+
+    @Test
+    fun aCheckUpAsksForTheRatingsThenTheAreaThenTheWish() {
+        val rating = GameFixtures.inPlay(GrowFixtures.checkUp, 3)
+        assertEquals(RoundPage.CheckUp(CheckUpStage.Rate), RoundPages.page(rating, RoundPages.start(rating)))
+        val rated = GameFixtures.inPlay(GrowFixtures.checkUp, 8)
+        val pick = RoundPages.start(rated)
+        assertEquals(RoundPage.CheckUp(CheckUpStage.Pick), RoundPages.page(rated, pick))
+        assertEquals(CheckUpStage.Rate, RoundPages.previous(rated, pick)!!.stage)
+        assertEquals(CheckUpStage.Pick, RoundPages.previous(rated, RoundPlace(stage = CheckUpStage.Wish))!!.stage)
+        assertNull(RoundPages.previous(rated, RoundPlace(stage = CheckUpStage.Rate)))
+    }
+
+    @Test
+    fun wishesAndRatingsAreShownTogetherAndNeverCardByCard() {
+        for (round in listOf(GrowFixtures.wishList, GrowFixtures.noWishes, GrowFixtures.checkUp)) {
+            val place = RoundPages.start(round)
+            assertEquals(RoundPage.Together, RoundPages.page(round, place))
+            assertEquals(place, RoundPages.beginReveal(round, place))
+            assertEquals(RoundPage.Results(fresh = true), RoundPages.page(round, RoundPages.nextReveal(round, place)))
+        }
+    }
+
+    @Test
+    fun samePageAndTheTalkDeckAreRevealedCardByCard() {
+        for (round in listOf(GrowFixtures.samePage, GrowFixtures.repairKit)) {
+            assertEquals(RoundPage.Reveal(0, false), RoundPages.page(round, RoundPages.start(round)))
+        }
     }
 }

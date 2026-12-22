@@ -4,18 +4,24 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import com.hypergrapher.flove.core.data.PartnerPlace
 import com.hypergrapher.flove.core.designsystem.FloveSheetSurface
 import com.hypergrapher.flove.core.designsystem.FloveTheme
+import com.hypergrapher.flove.core.model.games.DeckPrompts
+import com.hypergrapher.flove.core.model.games.ExploreState
 import com.hypergrapher.flove.core.model.games.GameType
+import com.hypergrapher.flove.core.model.games.LearnedSummary
 import com.hypergrapher.flove.core.testing.FloveDevice
 import com.hypergrapher.flove.core.testing.FloveLocale
 import com.hypergrapher.flove.core.testing.GameFixtures
+import com.hypergrapher.flove.core.testing.GrowFixtures
 import com.hypergrapher.flove.core.testing.captureScreen
 import com.hypergrapher.flove.core.ui.games.ComfortSheet
+import com.hypergrapher.flove.core.ui.games.ExperimentActions
 import com.hypergrapher.flove.core.ui.games.GamePremiumSheet
 import org.junit.Rule
 import org.junit.Test
@@ -23,6 +29,7 @@ import org.junit.runner.RunWith
 import org.robolectric.ParameterizedRobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import kotlin.Suppress
 
 /** Explore, the type pages, the sheets and history, each on the modern phone in English and the small one in German. */
 @RunWith(ParameterizedRobolectricTestRunner::class)
@@ -83,15 +90,22 @@ class ExploreScreenshotTest(
 
     @Test fun typeDeepTalk() = type(GameType.DeepTalk)
 
+    @Test fun typeSamePage() = type(GameType.SamePage, explore = GrowFixtures.limited)
+
+    @Test fun typeWishList() = type(GameType.WishList)
+
+    @Test fun typeGrowTogether() = type(GameType.GrowTogether, explore = GrowFixtures.limited)
+
     @Test fun typeEnd() = type(GameType.KnowMe, end = true)
 
     private fun type(
         type: GameType,
         end: Boolean = false,
+        explore: ExploreState = GameFixtures.playing,
     ) = shoot("GameType_$type", scrollToEnd = end) {
         GameTypeContent(
             type,
-            playing,
+            playing.copy(explore = explore),
             HistoryUiState(rounds = GameFixtures.finished, loading = false),
             ExploreRoutes(),
             ExploreActions(),
@@ -108,8 +122,42 @@ class ExploreScreenshotTest(
                 {},
                 {},
                 {},
+                {},
             )
         }
+
+    @Test fun lockedDeckSheet() =
+        sheet("Sheet_DeckLevel") {
+            val deck = GrowFixtures.limited.decks.first { it.key == "map-future" }
+            DeckSheet(ExploreSheet.Deck(deck, DeckPrompts(deck)), playing, {}, {}, {}, {})
+        }
+
+    @Test fun limitedDecks() =
+        shoot("Explore_CheckUpUsed", scrollToEnd = true) {
+            ExploreContent(
+                playing.copy(explore = GrowFixtures.limited.copy(recent = emptyList())),
+                ExploreRoutes(),
+                ExploreActions(),
+            )
+        }
+
+    private fun learned(
+        name: String,
+        learned: LearnedSummary,
+        end: Boolean = false,
+    ) = shoot(name, scrollToEnd = end) {
+        LearnedContent(LearnedUiState(GameFixtures.people, learned), ExploreRoutes(), ExperimentActions(), {}, {})
+    }
+
+    @Test fun learnedPremium() = learned("Learned", GrowFixtures.learned)
+
+    @Test fun learnedPremiumEnd() = learned("Learned", GrowFixtures.learned, end = true)
+
+    @Test fun learnedFree() = learned("Learned_Free", GrowFixtures.learnedFree)
+
+    @Test fun learnedFreeEnd() = learned("Learned_Free", GrowFixtures.learnedFree, end = true)
+
+    @Test fun learnedNew() = learned("Learned_New", LearnedSummary())
 
     @Test fun premiumSheet() = sheet("Sheet_Premium") { GamePremiumSheet("Inner Weather", {}, {}) }
 
@@ -130,6 +178,7 @@ class ExploreScreenshotTest(
                 rounds = GameFixtures.finished,
                 hidden = 3,
                 story = GameFixtures.story,
+                timeline = GrowFixtures.timeline.takeIf { !end },
                 loading = false,
             ),
             GameFixtures.now,

@@ -9,6 +9,7 @@ en: { title: "Little Adventures", description: "New things to try together, near
 prompts:
   - key: la_class
     kind: consent
+    icon: graduation-cap
     depth: 1
     area: novelty
     tone: warm
@@ -19,6 +20,7 @@ prompts:
       self: "Taking a class together, even online, in something neither of us can do"
   - key: la_no_plan_trip
     kind: consent
+    icon: compass
     depth: 1
     area: novelty
     tone: warm
@@ -29,6 +31,7 @@ prompts:
       self: "A trip with no plan, just a direction"
   - key: la_same_recipe
     kind: consent
+    icon: chef-hat
     depth: 1
     area: distance
     tone: warm
@@ -39,6 +42,7 @@ prompts:
       self: "Cooking the same recipe on a video call"
   - key: la_swap_playlists
     kind: consent
+    icon: disc-3
     depth: 1
     area: fun_play
     tone: warm
@@ -49,6 +53,7 @@ prompts:
       self: "Swapping playlists for a week"
   - key: la_sunrise_walk
     kind: consent
+    icon: sunrise
     depth: 1
     area: novelty
     tone: warm
@@ -59,6 +64,7 @@ prompts:
       self: "A sunrise walk, together or on the phone"
   - key: la_unknown_food
     kind: consent
+    icon: utensils
     depth: 1
     area: novelty
     tone: warm
@@ -69,6 +75,7 @@ prompts:
       self: "Trying a food neither of us knows"
   - key: la_video_dance
     kind: consent
+    icon: music
     depth: 1
     area: fun_play
     tone: warm
@@ -79,6 +86,7 @@ prompts:
       self: "Learning a dance from a video"
   - key: la_new_town
     kind: consent
+    icon: map-pinned
     depth: 1
     area: novelty
     tone: warm
@@ -89,6 +97,7 @@ prompts:
       self: "Visiting a town neither of us has seen"
   - key: la_stargazing
     kind: consent
+    icon: telescope
     depth: 1
     area: novelty
     tone: warm
@@ -99,6 +108,7 @@ prompts:
       self: "A night of stargazing, far from city lights"
   - key: la_odd_picnic
     kind: consent
+    icon: sandwich
     depth: 1
     area: fun_play
     tone: warm
@@ -109,6 +119,7 @@ prompts:
       self: "A picnic somewhere unexpected"
   - key: la_museum_tour
     kind: consent
+    icon: landmark
     depth: 1
     area: distance
     tone: warm
@@ -119,6 +130,7 @@ prompts:
       self: "An online museum tour together"
   - key: la_volunteer
     kind: consent
+    icon: hand-heart
     depth: 1
     area: shared_dreams
     tone: warm
@@ -129,6 +141,7 @@ prompts:
       self: "Volunteering together for a day"
   - key: la_photo_walk
     kind: consent
+    icon: camera
     depth: 1
     area: fun_play
     tone: warm
@@ -139,6 +152,7 @@ prompts:
       self: "A photo walk where we each shoot the same five things"
   - key: la_camping
     kind: consent
+    icon: tent
     depth: 1
     area: novelty
     tone: warm
@@ -149,6 +163,7 @@ prompts:
       self: "One night camping, even in a garden"
   - key: la_puzzle_week
     kind: consent
+    icon: puzzle
     depth: 1
     area: fun_play
     tone: warm
@@ -159,6 +174,7 @@ prompts:
       self: "Building a big puzzle together over a week"
   - key: la_language_day
     kind: consent
+    icon: languages
     depth: 1
     area: novelty
     tone: warm
@@ -169,6 +185,7 @@ prompts:
       self: "A day where we only speak one of our languages"
   - key: la_bike_ride
     kind: consent
+    icon: bike
     depth: 1
     area: novelty
     tone: warm
@@ -179,6 +196,7 @@ prompts:
       self: "A bike ride to somewhere new"
   - key: la_market_cook
     kind: consent
+    icon: shopping-bag
     depth: 1
     area: novelty
     tone: warm
@@ -189,6 +207,7 @@ prompts:
       self: "Exploring a market and cooking what we find"
   - key: la_escape_room
     kind: consent
+    icon: key-round
     depth: 1
     area: fun_play
     tone: warm
@@ -199,6 +218,7 @@ prompts:
       self: "An escape room, in person or online"
   - key: la_plant_race
     kind: consent
+    icon: sprout
     depth: 1
     area: fun_play
     tone: warm
@@ -209,6 +229,7 @@ prompts:
       self: "Each growing a plant from seed and comparing"
   - key: la_letters_year
     kind: consent
+    icon: hourglass
     depth: 1
     area: shared_dreams
     tone: warm
@@ -219,6 +240,7 @@ prompts:
       self: "Writing letters to each other to open in a year"
   - key: la_small_concert
     kind: consent
+    icon: guitar
     depth: 1
     area: novelty
     tone: warm
@@ -229,6 +251,7 @@ prompts:
       self: "A small concert by a band we don't know"
   - key: la_sunrise_swim
     kind: consent
+    icon: waves
     depth: 1
     area: novelty
     tone: warm
@@ -239,6 +262,7 @@ prompts:
       self: "A swim in a lake or the sea at sunrise"
   - key: la_adventure_jar
     kind: consent
+    icon: dices
     depth: 1
     area: fun_play
     tone: warm

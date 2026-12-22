@@ -59,6 +59,7 @@ import com.hypergrapher.flove.core.model.feed.FeedItem
 import com.hypergrapher.flove.core.model.feed.FeedPayloads
 import com.hypergrapher.flove.core.model.feed.FeedRow
 import com.hypergrapher.flove.core.model.feed.FeedTypes
+import com.hypergrapher.flove.core.model.feed.NeedsYouRules
 import com.hypergrapher.flove.core.model.feed.RelativeTime
 import com.hypergrapher.flove.core.model.rituals.MoodKeys
 import java.time.Instant
@@ -509,6 +510,16 @@ private fun gameText(
                 context.getString(R.string.feed_game_nudge_mine, name, deck)
             } else {
                 context.getString(R.string.feed_game_nudge, name, deck)
+            }
+        }
+
+        // the area only: what the wish says stays in the round
+        FeedTypes.GAME_EXPERIMENT_SET -> {
+            val area = NeedsYouRules.payloadField(item.event, "area_title").orEmpty()
+            if (mine) {
+                context.getString(R.string.feed_game_experiment_mine, area)
+            } else {
+                context.getString(R.string.feed_game_experiment, name, area)
             }
         }
 

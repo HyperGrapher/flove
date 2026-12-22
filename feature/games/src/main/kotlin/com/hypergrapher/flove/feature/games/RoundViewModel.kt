@@ -15,6 +15,7 @@ import com.hypergrapher.flove.core.model.games.GamePeople
 import com.hypergrapher.flove.core.model.games.GameRound
 import com.hypergrapher.flove.core.model.games.GameType
 import com.hypergrapher.flove.core.model.games.GameValue
+import com.hypergrapher.flove.core.model.games.GrowthWish
 import com.hypergrapher.flove.core.model.games.RoundPrompt
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
@@ -63,6 +64,9 @@ sealed interface RoundSheet {
         val promptId: String,
     ) : RoundSheet
 
+    /** Which of the two wishes becomes the experiment. */
+    data object ChooseWish : RoundSheet
+
     data class Premium(
         val deck: String?,
     ) : RoundSheet
@@ -79,7 +83,7 @@ data class RoundUiState(
     val partnerInRound: Boolean = false,
     val sheet: RoundSheet? = null,
     val notice: RoundNotice? = null,
-    /** Deep Talk answers being written, by card. */
+    /** What is being written or ordered, by card; the check-up's area and wish are under [FOCUS] and [WISH]. */
     val drafts: Map<String, String> = emptyMap(),
     /** What is being written in the open thread. */
     val message: String = "",
@@ -88,6 +92,34 @@ data class RoundUiState(
     val seen: Set<String> = emptySet(),
 ) {
     val type: GameType? get() = round?.card?.type
+
+    /** My top three as I am picking them, or as I left them. */
+    fun picks(prompt: RoundPrompt): List<String> =
+        drafts[prompt.id]?.split(',')?.filter { it.isNotEmpty() }
+            ?: prompt.mine[RoundPrompt.ROLE_SELF]
+                ?.value
+                ?.top
+                .orEmpty()
+
+    val focus: String? get() =
+        drafts[FOCUS] ?: round
+            ?.body
+            ?.growth
+            ?.mine
+            ?.focusArea
+    val wish: String get() =
+        drafts[WISH] ?: round
+            ?.body
+            ?.growth
+            ?.mine
+            ?.wish
+            .orEmpty()
+
+    companion object {
+        const val FOCUS = "focus"
+        const val WISH = "wish"
+        const val MAX_WISH = 200
+    }
 }
 
 sealed interface RoundNav {
@@ -170,14 +202,20 @@ class RoundViewModel
 
         init {
             viewModelScope.launch {
-                val first = round.filterNotNull().first()
-                local.update { it.copy(place = it.place ?: RoundPages.start(first)) }
-                if (promptId != null && first.prompt(promptId)?.open == true) onThread(promptId)
+                // one collector for both: the place is known before anything looks at the round, or it is never marked
+                round.filterNotNull().collect {
+                    if (local.value.place == null) open(it)
+                    onRoundChanged(it)
+                }
             }
             viewModelScope.launch {
                 live.flips.collect { if (it.roundId == roundId) turnOver(it.promptId) }
             }
-            viewModelScope.launch { round.filterNotNull().collect(::onRoundChanged) }
+        }
+
+        private fun open(first: GameRound) {
+            local.update { it.copy(place = RoundPages.start(first)) }
+            if (promptId != null && first.prompt(promptId)?.open == true) onThread(promptId)
         }
 
         private fun pageOf(
@@ -297,6 +335,79 @@ class RoundViewModel
                 }
         }
 
+        fun onRank(
+            promptId: String,
+            key: String,
+        ) {
+            val now = state.value
+            val prompt = now.round?.prompt(promptId) ?: return
+            val picks = now.picks(prompt)
+            val next = if (key in picks) picks - key else (picks + key).take(TOP_PICKS)
+            onDraft(promptId, next.joinToString(","))
+            if (next.size == TOP_PICKS) onAnswer(GameValue(top = next), goOn = false)
+        }
+
+        // --- The check-up
+
+        fun onRate(
+            promptId: String,
+            rating: Int,
+        ) {
+            viewModelScope.launch { games.answer(roundId, promptId, RoundPrompt.ROLE_SELF, GameValue(n = rating)) }
+        }
+
+        /** Leaves the areas out that have no rating yet. */
+        fun onPassRest() {
+            viewModelScope.launch {
+                val round = current() ?: return@launch
+                round.prompts.filter { !it.answeredBy(round.roles) }.forEach { games.pass(roundId, it.id) }
+                onStage()
+            }
+        }
+
+        /** The next step of the check-up; the wish is the last one and hands my turn over. */
+        fun onStage() {
+            val now = state.value
+            when (local.value.place?.stage) {
+                CheckUpStage.Rate -> {
+                    move { it.copy(stage = CheckUpStage.Pick) }
+                }
+
+                CheckUpStage.Pick -> {
+                    if (now.focus != null) move { it.copy(stage = CheckUpStage.Wish) }
+                }
+
+                CheckUpStage.Wish -> {
+                    val focus = now.focus
+                    val wish = now.wish.trim()
+                    if (focus == null || wish.isEmpty()) return
+                    viewModelScope.launch {
+                        games.setGrowth(roundId, GrowthWish(focus, wish))
+                        games.finish(roundId)
+                    }
+                }
+
+                null -> {
+                    Unit
+                }
+            }
+        }
+
+        fun onExperiment(userId: String) {
+            if (local.value.busy) return
+            local.update { it.copy(busy = true) }
+            viewModelScope.launch {
+                val result = games.startExperiment(roundId, userId)
+                local.update { it.copy(busy = false, sheet = null, notice = noticeOf(result)) }
+                // the results show the week that just began
+                if (result is Outcome.Success) move { it.copy(results = true) }
+            }
+        }
+
+        fun onPauseWord(word: String) {
+            viewModelScope.launch { report(games.setPauseWord(roundId, word)) }
+        }
+
         private suspend fun step() {
             val round = current() ?: return
             val index = local.value.place?.index ?: return
@@ -322,7 +433,7 @@ class RoundViewModel
             val round = state.value.round
             val place = local.value.place
             val page = state.value.page
-            val playing = page is RoundPage.Play || page == RoundPage.Ready
+            val playing = page is RoundPage.Play || page == RoundPage.Ready || page is RoundPage.CheckUp
             if (round == null || place == null || !playing) return false
             val before = RoundPages.previous(round, place)
             if (before != null) local.update { it.copy(place = before) }
@@ -528,6 +639,7 @@ class RoundViewModel
             deck: String,
         ) {
             if (error is FloveError.PremiumRequired) return onSheet(RoundSheet.Premium(deck))
+            if (error is FloveError.LimitReached) return onSheet(RoundSheet.Premium(null))
             local.update { it.copy(notice = noticeOf(Outcome.Failure(error))) }
         }
 
@@ -541,6 +653,7 @@ class RoundViewModel
             const val FLIP_TRAVEL_MILLIS = 400L
             const val MAX_ANSWER = 500
             const val MAX_MESSAGE = 1000
+            const val TOP_PICKS = 3
             const val KEY_DRAFTS = "drafts"
             const val KEY_MESSAGE = "message"
         }

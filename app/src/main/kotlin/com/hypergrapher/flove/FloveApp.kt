@@ -30,6 +30,7 @@ import com.hypergrapher.flove.core.model.nav.EventEditorKey
 import com.hypergrapher.flove.core.model.nav.EventKey
 import com.hypergrapher.flove.core.model.nav.ExploreKey
 import com.hypergrapher.flove.core.model.nav.GameHistoryKey
+import com.hypergrapher.flove.core.model.nav.GameLearnedKey
 import com.hypergrapher.flove.core.model.nav.GameTypeKey
 import com.hypergrapher.flove.core.model.nav.HomeKey
 import com.hypergrapher.flove.core.model.nav.JarKey
@@ -249,6 +250,8 @@ private fun TabNavigator.exploreRoutes() =
         onType = { push(GameTypeKey(it.key)) },
         onHistory = { push(GameHistoryKey(it?.key)) },
         onPremium = { push(PremiumKey()) },
+        onLearned = { push(GameLearnedKey) },
+        onPlan = { push(EventEditorKey(presetKind = "plan", presetTitle = it)) },
     )
 
 private fun TabNavigator.roundRoutes() =
@@ -258,6 +261,7 @@ private fun TabNavigator.roundRoutes() =
         onHistory = { replaceTop(GameHistoryKey(it?.key)) },
         onPremium = { push(PremiumKey()) },
         onPlanCall = { push(EventEditorKey(presetKind = "plan", presetTitle = it)) },
+        onPlan = { push(EventEditorKey(presetKind = "plan", presetTitle = it)) },
     )
 
 /** Where Home's "Coming up" leads: the calendar, one day of an event, or the editor. */

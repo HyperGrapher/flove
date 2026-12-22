@@ -7,6 +7,7 @@ import com.hypergrapher.flove.core.data.GamePeopleSource
 import com.hypergrapher.flove.core.data.GamesRepository
 import com.hypergrapher.flove.core.model.games.GamePeople
 import com.hypergrapher.flove.core.model.games.GameStory
+import com.hypergrapher.flove.core.model.games.GameTimeline
 import com.hypergrapher.flove.core.model.games.GameType
 import com.hypergrapher.flove.core.model.games.RoundCard
 import dagger.assisted.Assisted
@@ -38,6 +39,8 @@ data class HistoryUiState(
     val loading: Boolean = true,
     val failed: Boolean = false,
     val more: Boolean = false,
+    /** The charts over all our rounds; null for a free couple. */
+    val timeline: GameTimeline? = null,
 )
 
 /** Our games (docs/design/13-explore-games.md §10), also the "Your rounds" of a type page. */
@@ -113,6 +116,7 @@ class HistoryViewModel
                                     rounds = if (fresh) page.value.rounds else it.rounds + page.value.rounds,
                                     hidden = page.value.hidden,
                                     story = page.value.story,
+                                    timeline = page.value.timeline ?: it.timeline,
                                     more = page.value.rounds.size >= PAGE,
                                     loading = false,
                                 )

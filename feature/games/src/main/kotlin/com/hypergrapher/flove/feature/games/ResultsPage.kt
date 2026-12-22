@@ -34,12 +34,12 @@ import androidx.compose.ui.text.style.TextAlign
 import com.hypergrapher.flove.core.designsystem.AvatarSize
 import com.hypergrapher.flove.core.designsystem.FloveButton
 import com.hypergrapher.flove.core.designsystem.FloveButtonVariant
-import com.hypergrapher.flove.core.designsystem.FloveChip
 import com.hypergrapher.flove.core.designsystem.FloveIcons
 import com.hypergrapher.flove.core.designsystem.FloveTheme
 import com.hypergrapher.flove.core.designsystem.games.AreaSyncBar
 import com.hypergrapher.flove.core.designsystem.games.BothFaces
 import com.hypergrapher.flove.core.designsystem.games.DebateRow
+import com.hypergrapher.flove.core.designsystem.games.DotMap
 import com.hypergrapher.flove.core.designsystem.games.FoldCard
 import com.hypergrapher.flove.core.designsystem.games.LearnedCard
 import com.hypergrapher.flove.core.designsystem.games.MyFace
@@ -52,6 +52,7 @@ import com.hypergrapher.flove.core.designsystem.games.SharedChip
 import com.hypergrapher.flove.core.designsystem.games.SyncRing
 import com.hypergrapher.flove.core.designsystem.games.TypeMark
 import com.hypergrapher.flove.core.designsystem.games.color
+import com.hypergrapher.flove.core.designsystem.games.icon
 import com.hypergrapher.flove.core.model.games.CardVerdict
 import com.hypergrapher.flove.core.model.games.GameRound
 import com.hypergrapher.flove.core.model.games.GameSummary
@@ -69,6 +70,9 @@ import java.time.format.DateTimeFormatter
 private const val SELF = RoundPrompt.ROLE_SELF
 private const val DEEPEST = 3
 private const val GOOD_SHARE = 0.5f
+
+private val RingTypes = setOf(GameType.KnowMe, GameType.ThisOrThat, GameType.MostLikely)
+private val LineTypes = setOf(GameType.SamePage, GameType.GrowTogether)
 
 /**
  * What we ended up with (docs/design/13-explore-games.md §7.5), and the same page when a past round is opened again:
@@ -92,12 +96,41 @@ internal fun ResultsPage(
             Hero(page.fresh, round, type, summary, state)
             if (!page.fresh) Played(round, state, screen)
             when (type) {
-                GameType.KnowMe -> KnowMeSections(round, summary, state, actions, screen)
-                GameType.ThisOrThat -> ThisOrThatSections(round, state, screen)
-                GameType.MostLikely -> MostLikelySections(round, state, screen)
-                else -> CallSection(round, state, actions, screen)
+                GameType.KnowMe -> {
+                    KnowMeSections(round, summary, state, actions, screen)
+                }
+
+                GameType.ThisOrThat -> {
+                    ThisOrThatSections(round, state, screen)
+                }
+
+                GameType.MostLikely -> {
+                    MostLikelySections(round, state, screen)
+                }
+
+                GameType.DeepTalk -> {
+                    CallSection(round, state, actions, screen)
+                }
+
+                GameType.WishList -> {
+                    WishSections(round, state, actions, screen)
+                }
+
+                GameType.SamePage, GameType.GrowTogether -> {
+                    if (round.card.checkUp) {
+                        GrowthSections(round, state, actions, screen)
+                    } else {
+                        SidesSections(round, type, state, actions, screen)
+                        // the gap card can be taken to a call itself
+                        if (RoundRules.gap(round) == null) CallSection(round, state, actions, screen)
+                    }
+                }
             }
-            Cards(round, type, state, actions, screen)
+            if (RoundPages.together(round)) {
+                OwnAnswers(round, state, actions, screen)
+            } else {
+                Cards(round, type, state, actions, screen)
+            }
             ResultActions(page.fresh, round, state, actions, screen)
         }
         FloatingClose(actions.onLeave)
@@ -113,16 +146,19 @@ private fun Hero(
     state: RoundUiState,
 ) {
     val inSync = summary.total > 0 && summary.count >= summary.total * GOOD_SHARE
-    val good = inSync || summary.bothMe > 0
+    val good = if (RoundPages.together(round)) summary.count > 0 else inSync || summary.bothMe > 0
     val title = heroTitle(type, round, summary)
     ResultHero(
         type,
         stringResource(R.string.round_eyebrow, stringResource(type.nameRes), round.card.title),
         title,
-        heroLine(type, summary),
+        heroLine(type, summary, round),
         celebrate = if (fresh && good) 1 else 0,
     ) {
-        if (type == GameType.DeepTalk || summary.total == 0) {
+        val lines = if (type in LineTypes) roundLines(round, state.people.partner) else emptyList()
+        if (lines.isNotEmpty()) {
+            DotMap(lines)
+        } else if (type !in RingTypes || summary.total == 0) {
             TypeMark(type, size = FloveTheme.sizes.letterEnvelope)
         } else {
             SyncRing(summary.count, summary.total, ringLabel(type, summary.total), state.people.faces, title)
@@ -149,7 +185,23 @@ private fun heroTitle(
             stringResource(R.string.round_res_ml, s.count, s.total)
         }
 
-        else -> {
+        GameType.WishList -> {
+            if (s.count == 0) {
+                stringResource(R.string.round_wish_none)
+            } else {
+                pluralStringResource(R.plurals.round_wish_title, s.count, s.count)
+            }
+        }
+
+        GameType.SamePage, GameType.GrowTogether -> {
+            when {
+                !round.card.checkUp -> stringResource(R.string.round_res_sides, s.count, s.total)
+                s.count == 0 -> stringResource(R.string.round_res_check_none)
+                else -> pluralStringResource(R.plurals.round_res_check, s.count, s.count)
+            }
+        }
+
+        GameType.DeepTalk -> {
             stringResource(
                 when (round.prompts.maxOfOrNull { it.depth }) {
                     DEEPEST -> R.string.round_res_deep_3
@@ -164,17 +216,64 @@ private fun heroTitle(
 private fun heroLine(
     type: GameType,
     s: GameSummary,
+    round: GameRound,
 ): String =
     when {
-        s.total == 0 || (type == GameType.DeepTalk && s.count == 0) -> stringResource(R.string.round_line_none)
-        type == GameType.KnowMe && s.new == 0 -> stringResource(R.string.round_line_know_all)
-        type == GameType.KnowMe -> pluralStringResource(R.plurals.round_line_know, s.new, s.new)
-        type == GameType.ThisOrThat && s.debates == 0 -> stringResource(R.string.round_line_tot_all)
-        type == GameType.ThisOrThat -> pluralStringResource(R.plurals.round_line_tot, s.debates, s.debates)
-        type == GameType.MostLikely && s.bothMe == 0 -> stringResource(R.string.round_line_ml_none)
-        type == GameType.MostLikely -> pluralStringResource(R.plurals.round_line_ml, s.bothMe, s.bothMe)
-        else -> pluralStringResource(R.plurals.round_line_deep, s.count, s.count)
+        RoundPages.together(round) -> {
+            togetherLine(type, s.count > 0)
+        }
+
+        type in LineTypes && s.total > 0 -> {
+            stringResource(if (s.gap == null) R.string.round_line_sides_all else R.string.round_line_sides)
+        }
+
+        s.total == 0 || (type == GameType.DeepTalk && s.count == 0) -> {
+            stringResource(R.string.round_line_none)
+        }
+
+        type == GameType.KnowMe && s.new == 0 -> {
+            stringResource(R.string.round_line_know_all)
+        }
+
+        type == GameType.KnowMe -> {
+            pluralStringResource(R.plurals.round_line_know, s.new, s.new)
+        }
+
+        type == GameType.ThisOrThat && s.debates == 0 -> {
+            stringResource(R.string.round_line_tot_all)
+        }
+
+        type == GameType.ThisOrThat -> {
+            pluralStringResource(R.plurals.round_line_tot, s.debates, s.debates)
+        }
+
+        type == GameType.MostLikely && s.bothMe == 0 -> {
+            stringResource(R.string.round_line_ml_none)
+        }
+
+        type == GameType.MostLikely -> {
+            pluralStringResource(R.plurals.round_line_ml, s.bothMe, s.bothMe)
+        }
+
+        else -> {
+            pluralStringResource(R.plurals.round_line_deep, s.count, s.count)
+        }
     }
+
+/** The line under a wish list or a check-up. */
+@Composable
+private fun togetherLine(
+    type: GameType,
+    any: Boolean,
+): String =
+    stringResource(
+        when {
+            type == GameType.WishList && any -> R.string.round_line_wish
+            type == GameType.WishList -> R.string.round_wish_none_text
+            any -> R.string.round_line_check
+            else -> R.string.round_line_check_none
+        },
+    )
 
 @Composable
 private fun ringLabel(
@@ -521,50 +620,14 @@ private fun Cards(
                 stringResource(if (expanded) R.string.round_expanded else R.string.round_collapsed),
                 { open = if (expanded) null else prompt.id },
             ) {
-                CardBack(prompt, verdict, type, state, actions)
+                if (type in LineTypes) {
+                    Sides(prompt, type, state)
+                    Reactions(prompt, state, actions)
+                } else {
+                    CardBack(prompt, verdict, type, state, actions)
+                }
                 OwnAnswer(prompt, state, actions)
             }
-        }
-    }
-}
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun OwnAnswer(
-    prompt: RoundPrompt,
-    state: RoundUiState,
-    actions: RoundActions,
-) {
-    val mine = prompt.mine.values.filter { it.value != null }
-    if (mine.isEmpty()) return
-    val private = mine.all { it.private }
-    Column(
-        Modifier.padding(top = FloveTheme.spacing.s2),
-        verticalArrangement = Arrangement.spacedBy(FloveTheme.spacing.s2),
-    ) {
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(FloveTheme.spacing.s2),
-            verticalArrangement = Arrangement.spacedBy(FloveTheme.spacing.s2),
-        ) {
-            FloveChip(
-                stringResource(R.string.round_private),
-                private,
-                { actions.onKeepPrivate(prompt, !private) },
-                icon = FloveIcons.EyeOff,
-            )
-            FloveChip(
-                stringResource(R.string.round_delete),
-                false,
-                { actions.onSheet(RoundSheet.DeleteAnswer(prompt.id)) },
-                icon = FloveIcons.Trash2,
-            )
-        }
-        if (private) {
-            Text(
-                stringResource(R.string.round_private_note, state.people.partner),
-                style = FloveTheme.type.caption,
-                color = FloveTheme.colors.text2,
-            )
         }
     }
 }
@@ -582,24 +645,30 @@ private fun ResultActions(
         modifier.padding(bottom = FloveTheme.spacing.s8),
         verticalArrangement = Arrangement.spacedBy(FloveTheme.spacing.s2),
     ) {
-        FloveButton(
-            stringResource(if (left > 0) R.string.round_again else R.string.round_again_seen),
-            actions.onPlayAgain,
-            Modifier.fillMaxWidth(),
-            leadingIcon = FloveIcons.Repeat,
-            loading = state.busy,
-        )
-        Text(
-            if (left > 0) {
-                pluralStringResource(R.plurals.round_again_note, left, left)
-            } else {
-                stringResource(R.string.round_again_all)
-            },
-            Modifier.fillMaxWidth(),
-            style = FloveTheme.type.caption,
-            color = FloveTheme.colors.text2,
-            textAlign = TextAlign.Center,
-        )
+        if (round.card.checkUp) {
+            NextCheckUp(round, actions)
+        } else {
+            FloveButton(
+                stringResource(if (left > 0) R.string.round_again else R.string.round_again_seen),
+                actions.onPlayAgain,
+                Modifier.fillMaxWidth(),
+                leadingIcon = FloveIcons.Repeat,
+                loading = state.busy,
+            )
+        }
+        if (!round.card.checkUp) {
+            Text(
+                if (left > 0) {
+                    pluralStringResource(R.plurals.round_again_note, left, left)
+                } else {
+                    stringResource(R.string.round_again_all)
+                },
+                Modifier.fillMaxWidth(),
+                style = FloveTheme.type.caption,
+                color = FloveTheme.colors.text2,
+                textAlign = TextAlign.Center,
+            )
+        }
         if (fresh) {
             Row(horizontalArrangement = Arrangement.spacedBy(FloveTheme.spacing.s2)) {
                 FloveButton(
@@ -620,7 +689,7 @@ private fun ResultActions(
 }
 
 @Composable
-private fun Section(
+internal fun Section(
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) = Column(

@@ -16,6 +16,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.text.style.TextAlign
 import com.hypergrapher.flove.core.designsystem.FloveButton
 import com.hypergrapher.flove.core.designsystem.FloveButtonVariant
 import com.hypergrapher.flove.core.designsystem.FloveIcons
@@ -38,6 +40,7 @@ internal fun ColumnScope.DeckSheet(
     onStart: () -> Unit,
     onRetry: () -> Unit,
     onUnlock: () -> Unit,
+    onComfort: () -> Unit,
 ) {
     val c = FloveTheme.colors
     val deck = sheet.deck
@@ -89,8 +92,37 @@ internal fun ColumnScope.DeckSheet(
             }
         }
     }
+    DeckAction(deck, state, onStart, onUnlock, onComfort)
+}
+
+/** What this deck offers now: start it, open it with Premium, or go deeper first. */
+@Composable
+private fun DeckAction(
+    deck: GameDeck,
+    state: ExploreUiState,
+    onStart: () -> Unit,
+    onUnlock: () -> Unit,
+    onComfort: () -> Unit,
+) {
     val button = Modifier.fillMaxWidth().padding(top = FloveTheme.spacing.s4)
-    if (ExploreRules.canStart(deck, state.explore?.premium == true)) {
+    if (deck.freeFrom != null || (!deck.playable && deck.opensAt != null)) {
+        Text(
+            seenLine(deck),
+            Modifier.fillMaxWidth().padding(top = FloveTheme.spacing.s4),
+            style = FloveTheme.type.small,
+            color = FloveTheme.colors.text2,
+            textAlign = TextAlign.Center,
+        )
+    }
+    if (!deck.playable && deck.opensAt != null) {
+        FloveButton(
+            stringResource(R.string.explore_cd_comfort),
+            onComfort,
+            button,
+            variant = FloveButtonVariant.Tonal,
+            leadingIcon = FloveIcons.SlidersHorizontal,
+        )
+    } else if (ExploreRules.canStart(deck, state.explore?.premium == true)) {
         FloveButton(
             stringResource(R.string.explore_start),
             onStart,
