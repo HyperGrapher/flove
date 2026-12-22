@@ -22,6 +22,11 @@ import com.hypergrapher.flove.core.model.calendar.EventDraft
 import com.hypergrapher.flove.core.model.calendar.EventOccurrence
 import com.hypergrapher.flove.core.model.calendar.EventSnapshot
 import com.hypergrapher.flove.core.model.calendar.NextTogether
+import com.hypergrapher.flove.core.model.games.DeckPrompts
+import com.hypergrapher.flove.core.model.games.ExploreState
+import com.hypergrapher.flove.core.model.games.GameHistory
+import com.hypergrapher.flove.core.model.games.GameRound
+import com.hypergrapher.flove.core.model.games.GameValue
 import com.hypergrapher.flove.core.model.letters.Letter
 import com.hypergrapher.flove.core.model.letters.LetterBody
 import com.hypergrapher.flove.core.model.memories.Memory
@@ -34,6 +39,8 @@ import com.hypergrapher.flove.core.model.rituals.TonightState
 import com.hypergrapher.flove.core.model.streak.CoupleStats
 import com.hypergrapher.flove.core.model.streak.StreakState
 import kotlinx.coroutines.flow.Flow
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
 import java.time.Instant
 import java.time.LocalDate
 
@@ -525,4 +532,115 @@ interface CalendarDataSource {
 
     /** My birthday, or null to clear it. */
     suspend fun setBirthday(day: LocalDate?)
+}
+
+/** Explore and games (M14, docs/design/02-backend.md 4.10). Every rule is on the server; the app only asks. */
+interface GamesDataSource {
+    suspend fun exploreState(): ExploreState
+
+    suspend fun deckPrompts(deckKey: String): DeckPrompts
+
+    /** Sets my comfort level and returns the couple's shared one. */
+    suspend fun setComfort(level: Int): Int
+
+    /** Starts a round, or returns the open one of that deck. */
+    suspend fun startRound(
+        deckKey: String,
+        live: Boolean,
+    ): String
+
+    suspend fun round(roundId: String): GameRound
+
+    suspend fun answer(
+        promptId: String,
+        role: String,
+        value: GameValue,
+    )
+
+    /** Passes one role, or without a role the whole card. */
+    suspend fun pass(
+        promptId: String,
+        role: String?,
+    )
+
+    suspend fun finishTurn(roundId: String)
+
+    suspend fun markRevealed(roundId: String)
+
+    suspend fun react(
+        promptId: String,
+        reaction: String?,
+    )
+
+    suspend fun nudge(roundId: String)
+
+    suspend fun endRound(roundId: String)
+
+    suspend fun deleteAnswer(
+        promptId: String,
+        role: String,
+    )
+
+    suspend fun setAnswerPrivate(
+        promptId: String,
+        role: String,
+        private: Boolean,
+    )
+
+    suspend fun history(
+        before: Instant?,
+        typeKey: String?,
+    ): GameHistory
+
+    /** The thread under an open card, oldest first. */
+    suspend fun thread(promptId: String): List<ThreadMessage>
+
+    suspend fun postMessage(
+        promptId: String,
+        authorId: String,
+        body: String,
+    ): ThreadMessage
+
+    suspend fun markThreadRead(promptId: String)
+}
+
+/** Where somebody is while Explore or a round is on their screen; never what they type. */
+@Serializable
+data class GamePlace(
+    val user: String,
+    val screen: String,
+    @SerialName("round_id") val roundId: String? = null,
+) {
+    companion object {
+        const val EXPLORE = "explore"
+        const val ROUND = "round"
+    }
+}
+
+/** A card just opened in a live round: the other phone turns it at the same moment. */
+@Serializable
+data class CardFlip(
+    @SerialName("round_id") val roundId: String,
+    @SerialName("prompt_id") val promptId: String,
+)
+
+sealed interface GamesRoomEvent {
+    /** Everybody in the room right now, me included. */
+    data class Present(
+        val places: List<GamePlace>,
+    ) : GamesRoomEvent
+
+    data class Flip(
+        val flip: CardFlip,
+    ) : GamesRoomEvent
+}
+
+/** The couple's private realtime room `games:<couple_id>` (docs/design/13-explore-games.md §8). */
+interface GamesRoomDataSource {
+    /** Collecting joins the room and shows [place]; sent [flips] reach the partner. Throws when the connection drops. */
+    fun room(
+        coupleId: String,
+        place: Flow<GamePlace>,
+        flips: Flow<CardFlip>,
+    ): Flow<GamesRoomEvent>
 }

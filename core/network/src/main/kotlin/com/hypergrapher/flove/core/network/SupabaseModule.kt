@@ -91,6 +91,12 @@ abstract class DataSourceBindingsModule {
     abstract fun calendar(impl: SupabaseCalendarDataSource): CalendarDataSource
 
     @dagger.Binds
+    abstract fun games(impl: SupabaseGamesDataSource): GamesDataSource
+
+    @dagger.Binds
+    abstract fun gamesRoom(impl: SupabaseGamesRoomDataSource): GamesRoomDataSource
+
+    @dagger.Binds
     abstract fun realtime(impl: SupabaseRealtimeDataSource): RealtimeDataSource
 
     @dagger.Binds

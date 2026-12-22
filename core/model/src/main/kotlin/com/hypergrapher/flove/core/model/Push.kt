@@ -25,6 +25,10 @@ object PushTypes {
     const val EVENT_UPDATED = "event_updated"
     const val EVENT_REMINDER = "event_reminder"
 
+    const val GAME_TURN = "game_turn"
+    const val GAME_FINISHED = "game_finished"
+    const val GAME_NUDGE = "game_nudge"
+
     /** Sent by the server's ritual reminder job (not a feed type, so no switch: its time is the setting). */
     const val RITUAL_REMINDER = "ritual_reminder"
 
@@ -48,6 +52,9 @@ object PushTypes {
             MEMORY_SIDE_ASKED,
             LETTER_SEALED,
             LETTER_DELIVERED,
+            GAME_TURN,
+            GAME_FINISHED,
+            GAME_NUDGE,
         )
 }
 
@@ -117,6 +124,15 @@ sealed interface OpenTarget {
         val eventId: String,
         val occurrence: String? = null,
     ) : OpenTarget
+
+    /** One round of a game (M14): play, reveal or its past page. [promptId] is the card whose thread is meant. */
+    data class Round(
+        val roundId: String,
+        val promptId: String? = null,
+    ) : OpenTarget
+
+    /** The Explore tab (M14). */
+    data object Explore : OpenTarget
 }
 
 object OpenLinks {
@@ -140,6 +156,8 @@ object OpenLinks {
             "letter" -> parts.getOrNull(1)?.let(OpenTarget::Letter) ?: OpenTarget.Letters
             "calendar" -> OpenTarget.Calendar
             "event" -> event(parts)
+            "explore" -> OpenTarget.Explore
+            "round" -> parts.getOrNull(1)?.let { OpenTarget.Round(it, parts.getOrNull(2)) } ?: OpenTarget.Explore
             else -> null
         }
     }

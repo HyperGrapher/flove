@@ -128,7 +128,7 @@ val MIGRATION_8_9 =
     }
 
 /** The Room schema version; the migration test upgrades to this one (review M09 L6). */
-const val FLOVE_DB_VERSION = 10
+const val FLOVE_DB_VERSION = 11
 
 /**
  * Room is the screens' source of truth (docs/design/01-architecture.md §4.1). Every schema change needs a
@@ -140,6 +140,22 @@ val MIGRATION_9_10 =
             connection.execSQL(
                 "CREATE TABLE IF NOT EXISTS `calendar_events` (`eventId` TEXT NOT NULL, `createdBy` TEXT, " +
                     "`who` TEXT NOT NULL, `startsAt` INTEGER NOT NULL, `myResponse` TEXT, PRIMARY KEY(`eventId`))",
+            )
+        }
+    }
+
+/** M14: the cached game state and the queue of answers (docs/design/13-explore-games.md §7.2). */
+val MIGRATION_10_11 =
+    object : androidx.room.migration.Migration(10, 11) {
+        override fun migrate(connection: androidx.sqlite.SQLiteConnection) {
+            connection.execSQL(
+                "CREATE TABLE IF NOT EXISTS `game_documents` (`key` TEXT NOT NULL, `json` TEXT NOT NULL, " +
+                    "PRIMARY KEY(`key`))",
+            )
+            connection.execSQL(
+                "CREATE TABLE IF NOT EXISTS `game_queue` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                    "`roundId` TEXT NOT NULL, `action` TEXT NOT NULL, `promptId` TEXT, `role` TEXT, `value` TEXT, " +
+                    "`attempts` INTEGER NOT NULL)",
             )
         }
     }
@@ -160,6 +176,8 @@ val MIGRATION_9_10 =
         MemorySideEntity::class,
         LetterEntity::class,
         CalendarEventEntity::class,
+        GameDocumentEntity::class,
+        GameQueueEntity::class,
     ],
     version = FLOVE_DB_VERSION,
     exportSchema = true,
@@ -183,6 +201,8 @@ abstract class FloveDatabase : RoomDatabase() {
 
     abstract fun calendarDao(): CalendarDao
 
+    abstract fun gamesDao(): GamesDao
+
     /** Deletes every row (sign-out). `clearAllTables` must not run on the main thread. */
     suspend fun wipe() = withContext(Dispatchers.IO) { clearAllTables() }
 
@@ -201,6 +221,7 @@ abstract class FloveDatabase : RoomDatabase() {
                 MIGRATION_7_8,
                 MIGRATION_8_9,
                 MIGRATION_9_10,
+                MIGRATION_10_11,
             )
     }
 }
@@ -244,4 +265,7 @@ object DatabaseModule {
 
     @Provides
     fun provideCalendarDao(db: FloveDatabase): CalendarDao = db.calendarDao()
+
+    @Provides
+    fun provideGamesDao(db: FloveDatabase): GamesDao = db.gamesDao()
 }

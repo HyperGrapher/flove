@@ -43,6 +43,14 @@ object FeedTypes {
     /** Changed without a feed row: the partner's calendar refetches (silent, D-182). Never shown. */
     const val EVENT_CHANGED = "event_changed"
 
+    const val GAME_TURN = "game_turn"
+    const val GAME_FINISHED = "game_finished"
+    const val GAME_NUDGE = "game_nudge"
+    const val GAME_REACTION = "game_reaction"
+
+    /** Every game row; their subject is the round (docs/design/05-feed.md, M14). `game_changed` is silent. */
+    val GAME_EVENTS = setOf(GAME_TURN, GAME_FINISHED, GAME_NUDGE, GAME_REACTION)
+
     /** Every memory event; their subject is the memory, and a row whose memory is gone is not shown. */
     val MEMORY_EVENTS = setOf(MEMORY_CREATED, MEMORY_SIDE_ADDED, MEMORY_PHOTO_ADDED, MEMORY_SIDE_ASKED)
 
@@ -73,6 +81,7 @@ object FeedActivity {
             in FeedTypes.MEMORY_EVENTS -> ActivityType.Memory
             in FeedTypes.LETTER_EVENTS -> ActivityType.Letter
             in FeedTypes.EVENT_EVENTS -> ActivityType.Calendar
+            in FeedTypes.GAME_EVENTS -> ActivityType.Game
             else -> ActivityType.Nudge
         }
 
@@ -142,6 +151,10 @@ data class FeedContext(
      * Needs you only while its event is in here.
      */
     val awaitingEventIds: Set<String> = emptySet(),
+    /** Open rounds where it is my turn; a `game_turn` row is Needs you while its round is in here (M14). */
+    val gameTurnIds: Set<String> = emptySet(),
+    /** Finished rounds whose reveal I have not opened; the same for `game_finished`. */
+    val gameRevealIds: Set<String> = emptySet(),
 )
 
 /** A feed event with its computed state. Needs you and unread are never stored (they can never go stale). */
@@ -221,12 +234,30 @@ object FeedTargets {
         }
     }
 
+    /** A game row opens its round; a message under a card opens the round at that card. */
+    private fun gameTarget(event: FeedEvent): OpenTarget? {
+        val subject = event.subjectId ?: return null
+        return when {
+            event.type in FeedTypes.GAME_EVENTS -> {
+                OpenTarget.Round(subject)
+            }
+
+            event.type == FeedTypes.THREAD_MESSAGE && event.subjectType == "game" -> {
+                NeedsYouRules.payloadField(event, "round_id")?.let { OpenTarget.Round(it, subject) }
+            }
+
+            else -> {
+                null
+            }
+        }
+    }
+
     fun of(event: FeedEvent): OpenTarget {
         val subject = event.subjectId
         val aboutQuestion =
             event.type == FeedTypes.QUESTION_ANSWERED ||
                 (event.type == FeedTypes.THREAD_MESSAGE && event.subjectType == "question")
-        return letterTarget(event) ?: when {
+        return letterTarget(event) ?: gameTarget(event) ?: when {
             aboutQuestion && subject != null -> {
                 OpenTarget.Question(subject)
             }
@@ -376,6 +407,14 @@ object NeedsYouRules {
                 item.subjectId != null && item.subjectId in context.awaitingEventIds
             }
 
+            FeedTypes.GAME_TURN -> {
+                item.subjectId in context.gameTurnIds
+            }
+
+            FeedTypes.GAME_FINISHED -> {
+                item.subjectId in context.gameRevealIds
+            }
+
             else -> {
                 false
             }
@@ -486,8 +525,9 @@ object FeedBuilder {
                             ),
                     title =
                         event.subjectId?.let { ctx.titles[it] }
-                            ?: if (event.type in
-                                FeedTypes.EVENT_EVENTS
+                            ?: if (event.type in FeedTypes.EVENT_EVENTS ||
+                                event.type in FeedTypes.GAME_EVENTS ||
+                                event.subjectType == "game"
                             ) {
                                 NeedsYouRules.payloadField(event, "title")
                             } else {

@@ -1,0 +1,225 @@
+package com.hypergrapher.flove.core.testing
+
+import com.hypergrapher.flove.core.data.ForegroundState
+import com.hypergrapher.flove.core.model.ThreadMessage
+import com.hypergrapher.flove.core.model.games.DeckPrompt
+import com.hypergrapher.flove.core.model.games.DeckPrompts
+import com.hypergrapher.flove.core.model.games.ExploreState
+import com.hypergrapher.flove.core.model.games.GameAnswer
+import com.hypergrapher.flove.core.model.games.GameHistory
+import com.hypergrapher.flove.core.model.games.GameRound
+import com.hypergrapher.flove.core.model.games.GameValue
+import com.hypergrapher.flove.core.model.games.RoundCard
+import com.hypergrapher.flove.core.network.CardFlip
+import com.hypergrapher.flove.core.network.GamePlace
+import com.hypergrapher.flove.core.network.GamesDataSource
+import com.hypergrapher.flove.core.network.GamesRoomDataSource
+import com.hypergrapher.flove.core.network.GamesRoomEvent
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.channelFlow
+import kotlinx.coroutines.launch
+import java.time.Instant
+
+/** The game functions on an in-memory [state] and [rounds]; answers are stored on the round like the server does. */
+@Suppress("TooManyFunctions") // one per server function
+class FakeGamesDataSource : GamesDataSource {
+    var state = ExploreState()
+    val rounds = linkedMapOf<String, GameRound>()
+    val threads = mutableMapOf<String, List<ThreadMessage>>()
+    var pastRounds = GameHistory()
+    var startedRound = "round1"
+
+    /** Every write, in order, in a short form ("answer p1 self x"). */
+    val calls = mutableListOf<String>()
+
+    /** Every call fails with this until it is cleared. */
+    var error: Throwable? = null
+
+    /** Only the write that starts with this text fails, once, with [refusal]. */
+    var refuse: String? = null
+    var refusal: Throwable = IllegalStateException("FLOVE:INVALID:locked")
+
+    private fun record(call: String) {
+        error?.let { throw it }
+        if (refuse?.let(call::startsWith) == true) {
+            refuse = null
+            throw refusal
+        }
+        calls += call
+    }
+
+    private fun read() {
+        error?.let { throw it }
+    }
+
+    private fun store(
+        promptId: String,
+        roles: (GameRound) -> List<String>,
+        answer: GameAnswer,
+    ) {
+        val (id, round) = rounds.entries.firstOrNull { it.value.prompt(promptId) != null } ?: return
+        val prompts =
+            round.prompts.map { p ->
+                if (p.id == promptId) p.copy(mine = p.mine + roles(round).associateWith { answer }) else p
+            }
+        rounds[id] = round.copy(body = round.body.copy(prompts = prompts))
+    }
+
+    override suspend fun exploreState(): ExploreState = state.also { read() }
+
+    override suspend fun deckPrompts(deckKey: String): DeckPrompts {
+        read()
+        return DeckPrompts(state.decks.first { it.key == deckKey }, teasers = listOf(DeckPrompt("Your karaoke move?")))
+    }
+
+    override suspend fun setComfort(level: Int): Int {
+        record("comfort $level")
+        state = state.copy(myComfort = level, comfort = minOf(level, state.comfort))
+        return state.comfort
+    }
+
+    override suspend fun startRound(
+        deckKey: String,
+        live: Boolean,
+    ): String {
+        record("start $deckKey ${if (live) "live" else "async"}")
+        return startedRound
+    }
+
+    override suspend fun round(roundId: String): GameRound {
+        read()
+        return rounds[roundId] ?: error("FLOVE:NOT_FOUND")
+    }
+
+    override suspend fun answer(
+        promptId: String,
+        role: String,
+        value: GameValue,
+    ) {
+        record("answer $promptId $role ${value.option ?: value.n ?: value.who ?: value.text}")
+        store(promptId, { listOf(role) }, GameAnswer(value))
+    }
+
+    override suspend fun pass(
+        promptId: String,
+        role: String?,
+    ) {
+        record("pass $promptId")
+        store(promptId, { round -> role?.let(::listOf) ?: round.roles }, GameAnswer(passed = true))
+    }
+
+    override suspend fun finishTurn(roundId: String) {
+        record("finish $roundId")
+        rounds[roundId]?.let {
+            rounds[roundId] =
+                it.copy(
+                    card =
+                        it.card.copy(
+                            myFinishedAt = Instant.EPOCH,
+                            status =
+                                if (it.card.partnerFinishedAt !=
+                                    null
+                                ) {
+                                    RoundCard.STATUS_COMPLETE
+                                } else {
+                                    it.card.status
+                                },
+                        ),
+                )
+        }
+    }
+
+    override suspend fun markRevealed(roundId: String) = record("revealed $roundId")
+
+    override suspend fun react(
+        promptId: String,
+        reaction: String?,
+    ) = record("react $promptId $reaction")
+
+    override suspend fun nudge(roundId: String) = record("nudge $roundId")
+
+    override suspend fun endRound(roundId: String) = record("end $roundId")
+
+    override suspend fun deleteAnswer(
+        promptId: String,
+        role: String,
+    ) {
+        record("delete $promptId $role")
+        store(promptId, { listOf(role) }, GameAnswer(deleted = true))
+    }
+
+    override suspend fun setAnswerPrivate(
+        promptId: String,
+        role: String,
+        private: Boolean,
+    ) = record("private $promptId $role $private")
+
+    override suspend fun history(
+        before: Instant?,
+        typeKey: String?,
+    ): GameHistory {
+        read()
+        return pastRounds.copy(
+            rounds =
+                pastRounds.rounds.filter {
+                    (typeKey == null || it.typeKey == typeKey) &&
+                        (before == null || it.completedAt?.isBefore(before) == true)
+                },
+        )
+    }
+
+    override suspend fun thread(promptId: String): List<ThreadMessage> = threads[promptId].orEmpty().also { read() }
+
+    override suspend fun postMessage(
+        promptId: String,
+        authorId: String,
+        body: String,
+    ): ThreadMessage {
+        record("post $promptId $body")
+        val message = ThreadMessage("m${calls.size}", promptId, authorId, body, Instant.EPOCH)
+        threads[promptId] = threads[promptId].orEmpty() + message
+        return message
+    }
+
+    override suspend fun markThreadRead(promptId: String) = record("read $promptId")
+}
+
+/** The couple's room: tests put the partner in it and turn cards. */
+class FakeGamesRoomDataSource : GamesRoomDataSource {
+    val places = MutableStateFlow<List<GamePlace>>(emptyList())
+    val partnerFlips = MutableSharedFlow<CardFlip>(extraBufferCapacity = 4)
+
+    /** What I showed and sent. */
+    val shown = mutableListOf<GamePlace>()
+    val sent = mutableListOf<CardFlip>()
+    var open = 0
+        private set
+
+    override fun room(
+        coupleId: String,
+        place: Flow<GamePlace>,
+        flips: Flow<CardFlip>,
+    ): Flow<GamesRoomEvent> =
+        channelFlow {
+            open++
+            try {
+                launch { place.collect { shown += it } }
+                launch { flips.collect { sent += it } }
+                launch { places.collect { send(GamesRoomEvent.Present(it)) } }
+                launch { partnerFlips.collect { send(GamesRoomEvent.Flip(it)) } }
+                awaitCancellation()
+            } finally {
+                open--
+            }
+        }
+}
+
+/** The app is in front unless a test says otherwise. */
+class FakeForeground(
+    initially: Boolean = true,
+) : ForegroundState {
+    override val isForeground = MutableStateFlow(initially)
+}
