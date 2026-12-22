@@ -77,6 +77,50 @@ class SyncDispatcherTest {
             assertEquals(1, env.feedSource.fetchCalls)
         }
 
+    // M13 follow-up: the partner's "Just me" event has no other way onto a phone that was away
+    @Test
+    fun theCatchUpBringsInAJustMeEventRow() =
+        runTest(UnconfinedTestDispatcher()) {
+            val env = DataTestEnv(backgroundScope)
+            env.paired()
+            val old = feedEvent("old", "question_answered", "{}", 10)
+            val added = feedEvent("e2", "event_created", """{"title":"Dentist","just_me":true}""", 20)
+
+            // cold start with an empty cache
+            env.feedSource.events = listOf(old)
+            env.dispatcher.dispatch(RealtimeSignal.Subscribed)
+            // back from the background: the channel rejoins, and the new row is there
+            env.feedSource.events = listOf(added, old)
+            env.dispatcher.dispatch(RealtimeSignal.Subscribed)
+
+            assertEquals(
+                listOf("e2", "old"),
+                env.feed
+                    .observeRecent("couple1")
+                    .first()
+                    .map { it.id },
+            )
+            env.close()
+        }
+
+    private fun feedEvent(
+        id: String,
+        type: String,
+        payload: String,
+        at: Long,
+    ) = FeedEvent(
+        id,
+        "couple1",
+        "partner",
+        type,
+        null,
+        null,
+        LocalDate.of(2026, 12, 16),
+        payload,
+        false,
+        Instant.ofEpochSecond(at),
+    )
+
     @Test
     fun premiumChangedRefetchesTheCoupleSoBothPhonesAgree() =
         runTest(UnconfinedTestDispatcher()) {

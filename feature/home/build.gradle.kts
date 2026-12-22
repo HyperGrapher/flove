@@ -5,6 +5,7 @@ plugins {
 
 dependencies {
     implementation(project(":core:data"))
+    implementation(project(":feature:calendar"))
     implementation(project(":feature:memories"))
     implementation(project(":core:notifications"))
     implementation(project(":feature:rituals"))

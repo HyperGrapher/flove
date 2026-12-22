@@ -53,4 +53,6 @@
   <string name="jar_heart_cd">Heart this note</string>
   <string name="jar_heart_failed">The heart did not go through. Try again.</string>
   <string name="jar_nothing_to_show">Nothing to show yet</string>
+  <string name="us_tile_calendar">Calendar</string>
+  <string name="us_tile_calendar_hint">Dates and plans</string>
 </resources>

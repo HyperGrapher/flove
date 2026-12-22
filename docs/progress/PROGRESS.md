@@ -20,7 +20,7 @@ Status values: `not started`, `in progress`, `in review` (PR ready, waiting for 
 | M10 | Streak and Us tab | done | [#20](https://github.com/HyperGrapher/flove/pull/20) | Merged 2026-12-20. | Branch `m10-streak-us`. Shared streak with weekly freezes and milestones (migration `20261229100000_streak_us.sql`, 15-minute close job, `streak_state()`, `couple_stats()`), Us tab with streak card, week strip and space tiles, Jar of appreciations, Home streak pill and heart burst, feed rows and the `streak_milestone` push. Decisions D-109 to D-120. pgTAP runs in CI (Docker isn't available locally, D-120). |
 | M11 | Memories | done | [#22](https://github.com/HyperGrapher/flove/pull/22) | Merged 2026-12-21. | Branch `m11-memories`. Memories tab (timeline and grid, On this day), memory detail with both sides, editor with photos (free 10, premium 30), full-screen viewer, Home On this day card, Reveal "Save as memory", feed rows, Settings switches and pushes for memories, Test partner memory actions. Photo uploads are WorkManager jobs that survive closing the app and network drops. Migration `20261231100000_memories.sql`, Room v8, decisions D-127 to D-142. pgTAP runs in CI. |
 | M12 | Open When letters | ready for review | [#24](https://github.com/HyperGrapher/flove/pull/24) | Branch `m12-letters`. Letters backend (migrations 20261231110000 and 20261231110100), letters model, push and feed types, Room v9, the feature/letters module (list, Writer, letter view), the Us tile and the Test partner action. Decisions D-154 to D-170. Open question for Burak in the PR: D-157 (free limit). |
-| M13 | Shared calendar | not started | | |
+| M13 | Shared calendar | in progress | [#27](https://github.com/HyperGrapher/flove/pull/27) | Branch `m13-calendar`. #27 replaces [#26](https://github.com/HyperGrapher/flove/pull/26), which was closed when its head branch was renamed; same commits. Migrations `20261231120000_calendar.sql` and `20261231120100_dev_calendar.sql`, pgTAP `100_calendar` and `101_calendar_review` (905 tests in the full suite on the local stand-in). The calendar module (month, day list, birthday prompt, editor, detail), the Home countdown card, the Us tile, Reveal "Make it a date", the feed rows, the pushes and the Test partner actions. Decisions D-178 to D-205. The review fixes are in (see Review M13 2026-12-22). The phone test is not run yet. |
 | M14 | Explore games | not started | | |
 | M15 | Explore extras | not started | | |
 | M16 | Settings and account | not started | | |
@@ -126,6 +126,22 @@ Share your feeling (`docs/reviews/review-M09-2026-12-19.md`, H1 to H3; decisions
 - **For M21:** photo objects of a failed upload that no letter points to are cleaned up by a job (L11, D-173).
 - **Not done:** withdrawing a sealed letter (not decided, D-157); the sign-in screens do not keep their input (D-176).
 
+### Review M13 2026-12-22
+`docs/reviews/review-M13-2026-12-22.md` (H1, H2, M1 to M9, L1 to L15; decisions D-196 to D-205). Migration `20261231120200_calendar_review_fixes.sql`, pgTAP `101_calendar_review`. App: occurrence-aware detail and links, the self-updating "together" card, all-day reminders, the editor (kept input, discard sheet, keyboard, together switch), "Coming up", visible errors.
+
+- **Fixed:** H1, H2, M1 to M9, L1 to L10, L13 to L15; Burak's three decisions.
+- **L11 (M16):** a screen to bring hidden automatic events back; named in M16's plan.
+- **L12:** day cells are read out with their date and event count; the zone note still shows the raw zone id.
+- **Not verified in the sandbox:** `supabase test db` (no Docker; the suite ran against a local Postgres stand-in, CI runs the real one), the keyboard and notifications on a real phone.
+
+
+### M13 follow-up 2026-12-22
+`docs/prompts/followup-M13-2026-12-22.md` (decisions D-206 to D-208). Migration `20261231120300_calendar_followup.sql`, pgTAP `102_calendar_followup`.
+
+- **Done:** quiet reminders, "Just me" events reach the partner, Home "Coming up", German "Nächstes Mal zusammen".
+- **Not verified:** the cause of the missing reminder (no flove-dev access), `supabase test db` (local Postgres stand-in), a phone.
+- **Not reproduced:** the missing feed row for the partner; the catch-up tests pass without a fix.
+
 ### Review M11 2026-12-20
 `docs/reviews/review-M11-2026-12-20.md` (H1 to H4, M1 to M8, L1 to L10; decisions D-143 to D-152). Migration 20261231100200: storage insert/update rules, photo positions, one photo row per batch, `ask_memory_side` and its push.
 
@@ -146,3 +162,5 @@ Share your feeling (`docs/reviews/review-M09-2026-12-19.md`, H1 to H3; decisions
 - **Decisions:** D-94 to D-101.
 - **Not verified on device:** the ritual reminder arrives at its time, the partner's blur on Android 12 and up, and nudges on the phone.
 - **Open for Burak:** whether the ritual reminder should default on (D-94).
+
+- Phone test fixes (2026-12-22, D-209): an event without an end is past once it starts; past events are dimmed in the calendar.

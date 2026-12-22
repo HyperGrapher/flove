@@ -77,4 +77,7 @@
     <string name="devtools_push_server_hint">Every phone registered for your account.</string>
     <string name="devtools_push_server">Devices on the server</string>
     <string name="devtools_push_test_result">Sent to %1$d device(s).</string>
+  <string name="test_partner_action_plan_event">Plan a dinner in 15 min</string>
+  <string name="test_partner_action_set_birthday">Give them a birthday</string>
+  <string name="test_partner_action_respond_events">Say yes to their plans</string>
 </resources>

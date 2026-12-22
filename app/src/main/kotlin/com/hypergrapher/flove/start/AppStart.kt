@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.hypergrapher.flove.BuildConfig
 import com.hypergrapher.flove.core.common.Outcome
 import com.hypergrapher.flove.core.data.AuthRepository
+import com.hypergrapher.flove.core.data.CalendarRepository
 import com.hypergrapher.flove.core.data.CoupleRepository
 import com.hypergrapher.flove.core.data.DeviceSettingsSync
 import com.hypergrapher.flove.core.data.MemoryUploads
@@ -117,6 +118,8 @@ private fun routeSignedIn(info: SignedInInfo): AppStartState =
         else -> AppStartState.Loading
     }
 
+// The app's start touches every repository that has to be ready on it.
+@Suppress("LongParameterList")
 @HiltViewModel
 class AppStartViewModel
     @Inject
@@ -131,6 +134,7 @@ class AppStartViewModel
         private val questions: QuestionsRepository,
         private val clock: com.hypergrapher.flove.core.common.Clock,
         private val memoryUploads: dagger.Lazy<MemoryUploads>,
+        private val calendar: CalendarRepository,
         realtime: RealtimeManager,
     ) : ViewModel() {
         private val refresh = MutableStateFlow(RefreshProgress())
@@ -233,6 +237,8 @@ class AppStartViewModel
                 if (session.state.value is SessionState.SignedIn && refresh.value.done) {
                     syncDeviceSettings()
                     questions.refreshIfDayEnded(clock)
+                    // H2 (review M13): a "together" event may have ended while the app was away.
+                    if (state.value == AppStartState.Main) calendar.refreshOnForeground()
                 }
             }
         }

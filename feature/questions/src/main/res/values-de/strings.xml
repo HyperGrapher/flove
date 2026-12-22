@@ -57,4 +57,5 @@
   <string name="reveal_load_failed_title">Die Frage konnte nicht geladen werden</string>
   <string name="reveal_load_failed_body">Prüfe deine Verbindung und versuche es noch einmal.</string>
   <string name="reveal_load_failed_retry">Erneut versuchen</string>
+  <string name="reveal_make_date">Date planen</string>
 </resources>

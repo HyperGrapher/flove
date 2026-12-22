@@ -17,6 +17,8 @@ data class PushMessage(
     val open: OpenTarget?,
     val silent: Boolean,
     val collapseKey: String?,
+    /** Shown without sound or banner: a reminder that fell in quiet hours (D-207). */
+    val quiet: Boolean = false,
 )
 
 object PushMessages {
@@ -40,6 +42,7 @@ object PushMessages {
             open = OpenLinks.parse(link),
             silent = data["silent"] == "true",
             collapseKey = collapseKey,
+            quiet = data["quiet"] == "true",
         )
     }
 

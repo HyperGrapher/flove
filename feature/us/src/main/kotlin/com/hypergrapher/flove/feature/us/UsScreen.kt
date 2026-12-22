@@ -72,6 +72,7 @@ fun UsRoute(
     onOpenJar: () -> Unit,
     onOpenPremium: () -> Unit,
     onOpenSettings: () -> Unit,
+    onOpenCalendar: () -> Unit = {},
     modifier: Modifier = Modifier,
     viewModel: UsViewModel = hiltViewModel(),
 ) {
@@ -88,6 +89,7 @@ fun UsRoute(
             onOpenJar = onOpenJar,
             onOpenPremium = onOpenPremium,
             onOpenSettings = onOpenSettings,
+            onOpenCalendar = onOpenCalendar,
             onAppreciate = { appreciating = true },
         )
         if (appreciating) {
@@ -113,6 +115,7 @@ fun UsContent(
     onOpenJar: () -> Unit = {},
     onOpenPremium: () -> Unit = {},
     onOpenSettings: () -> Unit = {},
+    onOpenCalendar: () -> Unit = {},
     onAppreciate: () -> Unit = {},
 ) {
     val spacing = FloveTheme.spacing
@@ -139,7 +142,7 @@ fun UsContent(
                 verticalArrangement = Arrangement.spacedBy(spacing.s3),
             ) {
                 state.streak?.let { streak -> StreakCard(streak, state.partnerName) }
-                SpaceSection(state, onOpenLetters, onOpenJar, onOpenPremium, onOpenSettings)
+                SpaceSection(state, onOpenLetters, onOpenJar, onOpenPremium, onOpenSettings, onOpenCalendar)
                 SectionHeader(
                     title = stringResource(R.string.us_jar_title),
                     actionText = stringResource(R.string.us_jar_open),
@@ -173,6 +176,7 @@ private fun SpaceSection(
     onOpenJar: () -> Unit,
     onOpenPremium: () -> Unit,
     onOpenSettings: () -> Unit,
+    onOpenCalendar: () -> Unit,
 ) {
     val colors = FloveTheme.colors
     val notes = state.stats?.notesInJar ?: 0
@@ -213,6 +217,14 @@ private fun SpaceSection(
         }
         Row(horizontalArrangement = Arrangement.spacedBy(spacing.s3)) {
             SpaceTile(
+                icon = FloveIcons.CalendarHeart,
+                tint = ActivityType.Calendar.color,
+                title = stringResource(R.string.us_tile_calendar),
+                subtitle = stringResource(R.string.us_tile_calendar_hint),
+                modifier = Modifier.weight(1f),
+                onClick = onOpenCalendar,
+            )
+            SpaceTile(
                 icon = FloveIcons.Settings,
                 tint = colors.text2,
                 title = stringResource(R.string.us_tile_settings),
@@ -220,7 +232,6 @@ private fun SpaceSection(
                 modifier = Modifier.weight(1f),
                 onClick = onOpenSettings,
             )
-            Spacer(Modifier.weight(1f))
             Spacer(Modifier.weight(1f))
         }
     }
@@ -355,6 +366,7 @@ fun EntryProviderScope<NavKey>.usEntry(
     onOpenJar: () -> Unit = {},
     onOpenPremium: () -> Unit = {},
     onOpenSettings: () -> Unit = {},
+    onOpenCalendar: () -> Unit = {},
 ) {
     entry<UsKey> {
         UsRoute(
@@ -362,6 +374,7 @@ fun EntryProviderScope<NavKey>.usEntry(
             onOpenJar = onOpenJar,
             onOpenPremium = onOpenPremium,
             onOpenSettings = onOpenSettings,
+            onOpenCalendar = onOpenCalendar,
         )
     }
 }

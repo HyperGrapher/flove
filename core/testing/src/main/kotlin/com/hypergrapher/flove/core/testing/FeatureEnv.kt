@@ -1,6 +1,7 @@
 package com.hypergrapher.flove.core.testing
 
 import android.content.Context
+import com.hypergrapher.flove.core.data.CalendarRepository
 import com.hypergrapher.flove.core.data.CoupleRepository
 import com.hypergrapher.flove.core.data.DevPartnerRepository
 import com.hypergrapher.flove.core.data.FeedRepository
@@ -93,6 +94,8 @@ class FeatureEnv(
             context,
             scope,
         )
+    val calendarSource = FakeCalendarDataSource()
+    val calendar = CalendarRepository(calendarSource, db.calendarDao(), profiles, session, clock, scope)
     val uploadQueue = FakeMemoryUploadQueue()
     val uploads = MemoryUploads(context, uploadQueue, couples, memories)
     val feed =
@@ -104,6 +107,7 @@ class FeatureEnv(
             rituals,
             memories,
             letters,
+            calendar,
             session,
             couples,
             clock,

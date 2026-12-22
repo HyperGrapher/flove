@@ -107,4 +107,21 @@ class NotificationTextTest {
         assertTrue(NotificationChannels.channelFor("new_day") == NotificationChannels.REMINDERS)
         assertTrue(NotificationChannels.channelFor("premium_changed") == NotificationChannels.ACCOUNT)
     }
+
+    // review M13 2026-12-22, L5: a birthday reminder is worded here, from whose birthday it is
+    @Test
+    fun aBirthdayReminderSaysWhoseItIs() {
+        val partner = mapOf("title" to "Deniz", "kind" to "birthday", "own" to "false")
+        val mine = partner + ("own" to "true")
+        val key = "notif_event_reminder_tomorrow_title"
+        assertEquals("Tomorrow: Deniz's birthday", text.title(message(key, args = partner)))
+        assertEquals("Tomorrow: your birthday", text.title(message(key, args = mine)))
+    }
+
+    // M13 follow-up: a "Just me" event of the partner is "added", not "planned"
+    @Test
+    fun theAddedPushNamesTheEvent() {
+        val added = message("notif_event_added_title", args = mapOf("name" to "Deniz", "title" to "Dentist"))
+        assertEquals("Deniz added Dentist to the calendar", text.title(added))
+    }
 }

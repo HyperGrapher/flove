@@ -120,4 +120,26 @@
   <string name="feed_streak_freeze_used">A freeze kept your streak going</string>
   <string name="feed_streak_milestone_unknown">Your streak reached a milestone</string>
   <string name="feed_activity_streak">Streak</string>
+  <string name="feed_action_respond">Respond</string>
+  <string name="feed_event_untitled">an event</string>
+  <string name="feed_event_created">%1$s planned %2$s</string>
+  <string name="feed_event_created_mine">You planned %1$s</string>
+  <string name="feed_event_created_untitled">%1$s planned something</string>
+  <string name="feed_event_created_mine_untitled">You planned something</string>
+  <string name="feed_event_updated">%1$s changed %2$s</string>
+  <string name="feed_event_updated_mine">You changed %1$s</string>
+  <string name="feed_event_updated_untitled">%1$s changed an event</string>
+  <string name="feed_event_updated_mine_untitled">You changed an event</string>
+  <string name="feed_event_added_own">%1$s added %2$s (just for %1$s)</string>
+  <string name="feed_event_added_own_mine">You added %1$s (just for you)</string>
+  <string name="feed_event_updated_own">%1$s changed %2$s (just for %1$s)</string>
+  <string name="feed_event_updated_own_mine">You changed %1$s (just for you)</string>
+  <string name="feed_event_yes">%1$s is in for %2$s</string>
+  <string name="feed_event_yes_mine">You\'re in for %1$s</string>
+  <string name="feed_event_maybe">%1$s might come to %2$s</string>
+  <string name="feed_event_maybe_mine">You might come to %1$s</string>
+  <string name="feed_event_no">%1$s can\'t make %2$s</string>
+  <string name="feed_event_no_mine">You can\'t make %1$s</string>
+  <string name="feed_event_answered">%1$s answered %2$s</string>
+  <string name="feed_event_answered_mine">You answered %1$s</string>
 </resources>

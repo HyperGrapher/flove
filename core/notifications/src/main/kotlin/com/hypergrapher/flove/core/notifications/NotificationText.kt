@@ -38,7 +38,29 @@ class NotificationText(
         val id = TEXTS[key] ?: TEXTS[fallbackKey] ?: return ""
         // every text takes the partner's name as %1$s and, where it names one, the memory's title as %2$s; texts
         // without them ignore the arguments
-        return resources.getString(id, args["name"].orEmpty(), args["title"].orEmpty())
+        return resources.getString(id, args["name"].orEmpty(), titleArgument(args))
+    }
+
+    /** A birthday or the anniversary is worded in this phone's language; the server sends the name only. */
+    private fun titleArgument(args: Map<String, String>): String {
+        val title = args["title"].orEmpty()
+        return when (args["kind"]) {
+            "birthday" -> {
+                if (args["own"] == "true") {
+                    resources.getString(R.string.notif_event_own_birthday)
+                } else {
+                    resources.getString(R.string.notif_event_birthday, title)
+                }
+            }
+
+            "anniversary" -> {
+                resources.getString(R.string.notif_event_anniversary)
+            }
+
+            else -> {
+                title
+            }
+        }
     }
 
     companion object {
@@ -86,6 +108,21 @@ class NotificationText(
                 "notif_letter_sealed_body" to R.string.notif_letter_sealed_body,
                 "notif_letter_delivered_title" to R.string.notif_letter_delivered_title,
                 "notif_letter_delivered_body" to R.string.notif_letter_delivered_body,
+                "notif_event_created_title" to R.string.notif_event_created_title,
+                "notif_event_created_body" to R.string.notif_event_created_body,
+                "notif_event_added_title" to R.string.notif_event_added_title,
+                "notif_event_updated_title" to R.string.notif_event_updated_title,
+                "notif_event_updated_body" to R.string.notif_event_updated_body,
+                "notif_event_reminder_title" to R.string.notif_event_reminder_title,
+                "notif_event_reminder_body" to R.string.notif_event_reminder_body,
+                "notif_event_reminder_now_title" to R.string.notif_event_reminder_now_title,
+                "notif_event_reminder_10m_title" to R.string.notif_event_reminder_10m_title,
+                "notif_event_reminder_30m_title" to R.string.notif_event_reminder_30m_title,
+                "notif_event_reminder_1h_title" to R.string.notif_event_reminder_1h_title,
+                "notif_event_reminder_2h_title" to R.string.notif_event_reminder_2h_title,
+                "notif_event_reminder_today_title" to R.string.notif_event_reminder_today_title,
+                "notif_event_reminder_tomorrow_title" to R.string.notif_event_reminder_tomorrow_title,
+                "notif_event_updated_reanswer_body" to R.string.notif_event_updated_reanswer_body,
                 "notif_ritual_reminder_title" to R.string.notif_ritual_reminder_title,
                 "notif_ritual_reminder_body" to R.string.notif_ritual_reminder_body,
                 "notif_ritual_reminder_partner_body" to R.string.notif_ritual_reminder_partner_body,

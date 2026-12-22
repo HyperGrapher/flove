@@ -57,4 +57,5 @@
   <string name="reveal_load_failed_title">Couldn’t load this question</string>
   <string name="reveal_load_failed_body">Check your connection and try again.</string>
   <string name="reveal_load_failed_retry">Try again</string>
+  <string name="reveal_make_date">Make it a date</string>
 </resources>

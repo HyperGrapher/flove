@@ -26,5 +26,8 @@ class VisibleScreens
         fun suppresses(
             open: OpenTarget?,
             appInForeground: Boolean,
-        ): Boolean = appInForeground && open != null && open == visible.value
+        ): Boolean = appInForeground && open != null && open.screen() == visible.value?.screen()
+
+        /** One event's detail is the same screen whichever day of it is shown. */
+        private fun OpenTarget.screen(): OpenTarget = if (this is OpenTarget.Event) copy(occurrence = null) else this
     }
