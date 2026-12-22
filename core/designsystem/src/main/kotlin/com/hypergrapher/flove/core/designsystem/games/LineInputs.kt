@@ -63,10 +63,14 @@ import com.hypergrapher.flove.core.designsystem.AvatarSize
 import com.hypergrapher.flove.core.designsystem.FloveColors
 import com.hypergrapher.flove.core.designsystem.FloveMotion
 import com.hypergrapher.flove.core.designsystem.FloveTheme
+import com.hypergrapher.flove.core.designsystem.cardIn
 import com.hypergrapher.flove.core.designsystem.floveGlow
 import com.hypergrapher.flove.core.designsystem.icon
+import com.hypergrapher.flove.core.designsystem.onVisible
+import com.hypergrapher.flove.core.designsystem.over
 import com.hypergrapher.flove.core.designsystem.pressScale
 import com.hypergrapher.flove.core.designsystem.rememberAnimationsEnabled
+import com.hypergrapher.flove.core.designsystem.tintedCard
 import com.hypergrapher.flove.core.model.games.GameType
 import kotlin.math.abs
 import kotlin.math.min

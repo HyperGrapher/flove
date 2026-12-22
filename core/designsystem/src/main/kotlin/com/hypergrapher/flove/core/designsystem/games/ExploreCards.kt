@@ -46,6 +46,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.hypergrapher.flove.core.designsystem.AngledGradient
 import com.hypergrapher.flove.core.designsystem.AvatarSize
 import com.hypergrapher.flove.core.designsystem.FloveBrushes
 import com.hypergrapher.flove.core.designsystem.FloveButton
@@ -54,23 +55,20 @@ import com.hypergrapher.flove.core.designsystem.FloveButtonVariant
 import com.hypergrapher.flove.core.designsystem.FloveIcons
 import com.hypergrapher.flove.core.designsystem.FloveMotion
 import com.hypergrapher.flove.core.designsystem.FloveTheme
+import com.hypergrapher.flove.core.designsystem.Glow
 import com.hypergrapher.flove.core.designsystem.R
+import com.hypergrapher.flove.core.designsystem.Standard
+import com.hypergrapher.flove.core.designsystem.cardClick
 import com.hypergrapher.flove.core.designsystem.floveGlow
+import com.hypergrapher.flove.core.designsystem.glowSurface
+import com.hypergrapher.flove.core.designsystem.keyframe
+import com.hypergrapher.flove.core.designsystem.onVisible
+import com.hypergrapher.flove.core.designsystem.over
 import com.hypergrapher.flove.core.designsystem.pressScale
 import com.hypergrapher.flove.core.designsystem.rememberAnimationsEnabled
+import com.hypergrapher.flove.core.designsystem.rememberLoop
+import com.hypergrapher.flove.core.designsystem.tintedCard
 import com.hypergrapher.flove.core.model.games.GameType
-
-/** A tap on a whole card: it gives a little, and has no ripple. */
-@Composable
-internal fun Modifier.cardClick(
-    onClick: () -> Unit,
-    role: Role = Role.Button,
-): Modifier {
-    val interaction = remember { MutableInteractionSource() }
-    return this
-        .pressScale(interaction)
-        .clickable(interaction, indication = null, role = role, onClick = onClick)
-}
 
 private const val DIM_ALPHA = 0.32f
 
@@ -97,7 +95,7 @@ fun GameTypeCard(
     animate: Boolean = true,
 ) {
     val c = FloveTheme.colors
-    val shape = RoundedCornerShape(26.dp)
+    val shape = RoundedCornerShape(FloveTheme.radii.panel)
     val fade by animateFloatAsState(if (dimmed) DIM_ALPHA else 1f, tween(FloveMotion.MEDIUM), label = "dim")
     Box(
         modifier
@@ -208,14 +206,10 @@ fun NewBadge(
     maxLines = 1,
 )
 
-/** The old card images that decorate three decks until every deck has its own background (§12). */
-private fun decoration(artKey: String?): Int? =
-    when (artKey) {
-        "deck-little-things" -> R.drawable.card_asset_3
-        "deck-warm-up-to-real" -> R.drawable.card_asset_2
-        "deck-closer-with-care" -> R.drawable.card_asset_1
-        else -> null
-    }
+/** The decks that show their type's mark until every deck has its own background (§12). */
+private val markedDecks = setOf("deck-little-things", "deck-warm-up-to-real", "deck-closer-with-care")
+
+private fun hasMark(artKey: String?): Boolean = artKey in markedDecks
 
 /** What a deck card and a deck page show. */
 @androidx.compose.runtime.Immutable
@@ -243,7 +237,7 @@ fun DeckCard(
 ) {
     val c = FloveTheme.colors
     val color = deck.type.color
-    val shape = RoundedCornerShape(22.dp)
+    val shape = RoundedCornerShape(FloveTheme.radii.card)
     Box(
         modifier
             .cardClick(onClick)
@@ -254,7 +248,7 @@ fun DeckCard(
         propagateMinConstraints = true,
     ) {
         DeckBackdrop(deck, Modifier.matchParentSize())
-        val hasImage = !hasArt(deck.artKey) && decoration(deck.artKey) != null
+        val hasImage = !hasArt(deck.artKey) && hasMark(deck.artKey)
         SpreadColumn(Modifier.fillMaxWidth().heightIn(min = 168.dp).padding(14.dp), {
             Text(
                 deck.typeName.uppercase(),
@@ -317,15 +311,15 @@ private fun DeckBackdrop(
             ArtBackground(deck.artKey, color, Modifier.matchParentSize(), ArtScrim.Start, fallbackKey = typeArt)
         } else {
             Box(Modifier.matchParentSize().background(Glow(color.copy(alpha = 0.10f), 1f, 1f, 1f, 0.8f)))
-            decoration(deck.artKey)?.let {
-                Image(
-                    painterResource(it),
-                    null,
+            if (hasMark(deck.artKey)) {
+                TypeMark(
+                    deck.type,
                     Modifier
                         .align(Alignment.BottomEnd)
                         .offset(x = 16.dp, y = (-40).dp)
-                        .size(66.dp)
                         .rotate(8f),
+                    size = 66.dp,
+                    animate = false,
                 )
             }
         }
@@ -344,7 +338,7 @@ fun BigDeckCard(
 ) {
     val c = FloveTheme.colors
     val color = deck.type.color
-    val shape = RoundedCornerShape(24.dp)
+    val shape = RoundedCornerShape(FloveTheme.radii.cardLarge)
     Box(
         modifier
             .fillMaxWidth()
@@ -354,20 +348,20 @@ fun BigDeckCard(
     ) {
         ArtBackground(deck.artKey, color, Modifier.matchParentSize(), ArtScrim.Start, ArtGlow.TopEnd)
         if (!hasArt(deck.artKey)) {
-            decoration(deck.artKey)?.let {
-                Image(
-                    painterResource(it),
-                    null,
+            if (hasMark(deck.artKey)) {
+                TypeMark(
+                    deck.type,
                     Modifier
                         .align(Alignment.TopEnd)
                         .offset(x = 6.dp, y = 14.dp)
-                        .size(78.dp)
                         .rotate(8f),
+                    size = 78.dp,
+                    animate = false,
                 )
             }
         }
         Column(Modifier.fillMaxWidth().padding(FloveTheme.spacing.s4)) {
-            val hasImage = decoration(deck.artKey) != null
+            val hasImage = hasMark(deck.artKey)
             Column(Modifier.padding(end = if (hasImage) 84.dp else 36.dp)) {
                 Text(deck.title, style = FloveTheme.type.cardTitle, color = c.text)
                 Text(deck.description, Modifier.padding(top = 4.dp), style = FloveTheme.type.small, color = c.text2)
@@ -552,7 +546,7 @@ fun InPlayCard(
     modifier: Modifier = Modifier,
 ) {
     val c = FloveTheme.colors
-    val shape = RoundedCornerShape(22.dp)
+    val shape = RoundedCornerShape(FloveTheme.radii.card)
     Row(
         modifier
             .cardClick(onClick)
@@ -605,9 +599,9 @@ fun PresenceStrip(
     Row(
         modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(26.dp))
+            .clip(RoundedCornerShape(FloveTheme.radii.panel))
             .background(c.mint.copy(alpha = 0.07f))
-            .border(1.dp, c.mint.copy(alpha = 0.25f), RoundedCornerShape(26.dp))
+            .border(1.dp, c.mint.copy(alpha = 0.25f), RoundedCornerShape(FloveTheme.radii.panel))
             .padding(start = 16.dp, top = 8.dp, bottom = 8.dp, end = 8.dp)
             .heightIn(min = 36.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -645,31 +639,3 @@ fun TypePlate(
         contentAlignment = Alignment.Center,
     ) { TypeMark(type, size = 36.dp, animate = animate) }
 }
-
-/** Fades and lifts a card in with a small overshoot, 60 ms after the one before it (mockup `cardIn`). */
-fun Modifier.cardIn(
-    index: Int = 0,
-    key: Any? = Unit,
-): Modifier =
-    composed {
-        val animate = rememberAnimationsEnabled()
-        val progress =
-            remember(key) {
-                androidx.compose.animation.core
-                    .Animatable(if (animate) 0f else 1f)
-            }
-        androidx.compose.runtime.LaunchedEffect(key) {
-            progress.animateTo(
-                1f,
-                tween(GameMotion.CARD_IN, index * GameMotion.CARD_STAGGER, GameMotion.spring),
-            )
-        }
-        graphicsLayer {
-            val p = progress.value
-            alpha = p.coerceIn(0f, 1f)
-            translationY = (1f - p) * 24.dp.toPx()
-            val s = 0.96f + 0.04f * p
-            scaleX = s
-            scaleY = s
-        }
-    }

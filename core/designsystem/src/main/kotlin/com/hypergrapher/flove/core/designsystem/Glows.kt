@@ -1,4 +1,4 @@
-package com.hypergrapher.flove.core.designsystem.games
+package com.hypergrapher.flove.core.designsystem
 
 import android.graphics.Matrix
 import androidx.compose.foundation.background
@@ -15,6 +15,7 @@ import androidx.compose.ui.graphics.Shader
 import androidx.compose.ui.graphics.ShaderBrush
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.TileMode
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.unit.dp
 import kotlin.math.PI
 import kotlin.math.abs
@@ -90,3 +91,9 @@ internal fun Modifier.glowSurface(
         .background(base)
         .then(glows.fold(Modifier as Modifier) { m, glow -> m.background(glow) })
         .border(1.dp, border, shape)
+
+/** The CSS `color-mix(in srgb, this share, other)` of the mockups. */
+internal fun Color.mix(
+    share: Float,
+    other: Color,
+): Color = lerp(other, this, share)

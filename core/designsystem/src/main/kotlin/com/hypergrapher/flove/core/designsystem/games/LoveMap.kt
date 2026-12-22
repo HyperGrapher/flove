@@ -47,10 +47,13 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.hypergrapher.flove.core.designsystem.FloveColors
 import com.hypergrapher.flove.core.designsystem.FloveTheme
+import com.hypergrapher.flove.core.designsystem.Glow
 import com.hypergrapher.flove.core.designsystem.IconTile
 import com.hypergrapher.flove.core.designsystem.LocalWindowClass
 import com.hypergrapher.flove.core.designsystem.color
 import com.hypergrapher.flove.core.designsystem.dashedBorder
+import com.hypergrapher.flove.core.designsystem.glowSurface
+import com.hypergrapher.flove.core.designsystem.onVisible
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.atan2

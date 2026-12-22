@@ -35,6 +35,8 @@ import com.hypergrapher.flove.core.designsystem.AvatarImage
 import com.hypergrapher.flove.core.designsystem.AvatarSize
 import com.hypergrapher.flove.core.designsystem.AvatarTone
 import com.hypergrapher.flove.core.designsystem.FloveTheme
+import com.hypergrapher.flove.core.designsystem.Standard
+import com.hypergrapher.flove.core.designsystem.over
 import com.hypergrapher.flove.core.designsystem.rememberAnimationsEnabled
 import com.hypergrapher.flove.core.model.games.GameType
 import kotlinx.coroutines.launch

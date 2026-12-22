@@ -1,5 +1,7 @@
 package com.hypergrapher.flove.core.designsystem
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -23,10 +25,19 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
@@ -137,6 +148,36 @@ fun FloveTabBar(
     }
 }
 
+private const val TAB_LIFT = 0.08f
+private const val TAB_LIGHT = 0.30f
+private const val TAB_OPEN_FROM = 0.4f
+
+/** The lit pill behind the selected icon, [on] from closed (0) to open (1), with soft light around it. */
+private fun DrawScope.tabLight(
+    on: Float,
+    colors: FloveColors,
+) {
+    val shown = on.coerceIn(0f, 1f)
+    if (shown == 0f) return
+    val halo = size.width * 0.75f
+    drawCircle(
+        Brush.radialGradient(listOf(colors.rose.copy(alpha = TAB_LIGHT * shown), Color.Transparent), center, halo),
+        halo,
+    )
+    val width = size.width * (TAB_OPEN_FROM + (1f - TAB_OPEN_FROM) * on)
+    val left = (size.width - width) / 2
+    val round = CornerRadius(size.height / 2)
+    drawRoundRect(colors.roseSoft, Offset(left, 0f), Size(width, size.height), round, alpha = shown)
+    drawRoundRect(
+        colors.roseLine,
+        Offset(left, 0f),
+        Size(width, size.height),
+        round,
+        style = Stroke(1.dp.toPx()),
+        alpha = shown,
+    )
+}
+
 @Composable
 private fun TabButton(
     item: FloveTabItem,
@@ -145,6 +186,13 @@ private fun TabButton(
     modifier: Modifier = Modifier,
 ) {
     val colors = FloveTheme.colors
+    val animate = rememberAnimationsEnabled()
+    // the pill opens from the middle and the icon rises a little: Explore's spring, not a jump
+    val on by animateFloatAsState(
+        targetValue = if (selected) 1f else 0f,
+        animationSpec = tween(if (animate) FloveMotion.SLOW else 0, easing = FloveMotion.spring),
+        label = "tab",
+    )
     Column(
         modifier =
             modifier
@@ -158,22 +206,18 @@ private fun TabButton(
             modifier =
                 Modifier
                     .size(indicatorWidth, indicatorHeight)
-                    .background(
-                        if (selected) colors.roseSoft else Color.Transparent,
-                        RoundedCornerShape(indicatorHeight / 2),
-                    ).then(
-                        if (selected) {
-                            Modifier.border(1.dp, colors.roseLine, RoundedCornerShape(indicatorHeight / 2))
-                        } else {
-                            Modifier
-                        },
-                    ),
+                    .drawBehind { tabLight(on, colors) },
             contentAlignment = Alignment.Center,
         ) {
             Icon(
                 imageVector = item.icon,
                 contentDescription = null,
-                modifier = Modifier.size(FloveTabBarDefaults.Icon),
+                modifier =
+                    Modifier.size(FloveTabBarDefaults.Icon).graphicsLayer {
+                        val grow = 1f + TAB_LIFT * on
+                        scaleX = grow
+                        scaleY = grow
+                    },
                 tint = if (selected) colors.roseIcon else colors.text3,
             )
             if (item.badgeCount > 0) {

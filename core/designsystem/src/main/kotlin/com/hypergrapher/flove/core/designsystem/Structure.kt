@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
@@ -44,6 +45,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawOutline
@@ -164,11 +166,13 @@ fun ListRow(
     subtitle: String? = null,
     danger: Boolean = false,
     divider: Boolean = true,
+    /** The colour of the icon tile when the row is about one kind of thing; violet by default. */
+    tint: Color? = null,
     onClick: (() -> Unit)? = null,
     trailing: (@Composable RowScope.() -> Unit)? = null,
 ) {
     val c = FloveTheme.colors
-    val accent = if (danger) c.error else c.violet2
+    val accent = if (danger) c.error else tint ?: c.violet2
     Column(modifier) {
         Row(
             modifier =
@@ -277,6 +281,8 @@ fun FloveTopBar(
 @Composable
 fun FloveSheetSurface(
     modifier: Modifier = Modifier,
+    /** Soft light at the top edge, in the colour of what the sheet is about; null keeps it plain. */
+    accent: Color? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val c = FloveTheme.colors
@@ -286,6 +292,7 @@ fun FloveSheetSurface(
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(topStart = FloveTheme.radii.x2l, topEnd = FloveTheme.radii.x2l))
                 .background(c.surface)
+                .sheetLight(accent)
                 .padding(horizontal = FloveTheme.spacing.s5)
                 .padding(bottom = FloveTheme.spacing.s6),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -310,6 +317,8 @@ private fun SheetHandle() {
 @Composable
 fun FloveBottomSheet(
     onDismiss: () -> Unit,
+    /** Soft light at the top edge, in the colour of what the sheet is about; null keeps it plain. */
+    accent: Color? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val c = FloveTheme.colors
@@ -321,7 +330,9 @@ fun FloveBottomSheet(
         containerColor = c.surface,
         scrimColor = c.scrim,
         shape = RoundedCornerShape(topStart = FloveTheme.radii.x2l, topEnd = FloveTheme.radii.x2l),
-        dragHandle = { SheetHandle() },
+        dragHandle = {
+            Box(Modifier.fillMaxWidth().sheetLight(accent), contentAlignment = Alignment.TopCenter) { SheetHandle() }
+        },
     ) {
         Column(
             Modifier.padding(horizontal = FloveTheme.spacing.s5).padding(bottom = FloveTheme.spacing.s6),
@@ -329,6 +340,22 @@ fun FloveBottomSheet(
         )
     }
 }
+
+private const val SHEET_LIGHT = 0.30f
+
+/** Light that falls from the top edge of a sheet and is gone after a finger's height, so it never meets the text. */
+private fun Modifier.sheetLight(accent: Color?): Modifier =
+    if (accent == null) {
+        this
+    } else {
+        drawBehind {
+            val reach = SheetLightHeight.toPx()
+            val glow = Glow(accent.copy(alpha = SHEET_LIGHT), 0.5f, 0f, 0.6f, 1f, end = 1f)
+            drawRect(glow, size = Size(size.width, minOf(reach, size.height)))
+        }
+    }
+
+private val SheetLightHeight = 28.dp
 
 private const val TOAST_MILLIS = 3000L
 
@@ -350,7 +377,11 @@ fun rememberFloveToastState(): FloveToastState = remember { FloveToastState() }
 
 /** One host per screen: a `card2` message 104 dp above the bottom that disappears after 3 s. */
 @Composable
-fun BoxScope.FloveToastHost(state: FloveToastState) {
+fun BoxScope.FloveToastHost(
+    state: FloveToastState,
+    /** Light in the message, outside the games. */
+    accent: Color? = null,
+) {
     val c = FloveTheme.colors
     AnimatedVisibility(
         visible = state.message != null,
@@ -358,7 +389,8 @@ fun BoxScope.FloveToastHost(state: FloveToastState) {
             Modifier
                 .align(
                     Alignment.BottomCenter,
-                ).padding(bottom = 104.dp, start = FloveTheme.spacing.screen, end = FloveTheme.spacing.screen),
+                ).navigationBarsPadding()
+                .padding(bottom = 104.dp, start = FloveTheme.spacing.screen, end = FloveTheme.spacing.screen),
         enter = fadeIn() + slideInVertically { it / 2 },
         exit = fadeOut() + slideOutVertically { it / 2 },
     ) {
@@ -371,7 +403,13 @@ fun BoxScope.FloveToastHost(state: FloveToastState) {
                 Modifier
                     .clip(shape)
                     .background(c.card2.copy(alpha = 0.96f))
-                    .border(1.dp, c.line2, shape)
+                    .then(
+                        if (accent != null) {
+                            Modifier.background(Glow(accent.copy(alpha = 0.28f), 0f, 0f, 0.8f, 1.6f))
+                        } else {
+                            Modifier
+                        },
+                    ).border(1.dp, accent?.copy(alpha = 0.4f) ?: c.line2, shape)
                     .padding(horizontal = FloveTheme.spacing.s4, vertical = FloveTheme.spacing.s3),
         )
     }

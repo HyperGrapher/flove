@@ -53,7 +53,14 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.hypergrapher.flove.core.designsystem.FloveIcons
 import com.hypergrapher.flove.core.designsystem.FloveTheme
+import com.hypergrapher.flove.core.designsystem.cardClick
+import com.hypergrapher.flove.core.designsystem.cardIn
+import com.hypergrapher.flove.core.designsystem.mix
+import com.hypergrapher.flove.core.designsystem.onVisible
+import com.hypergrapher.flove.core.designsystem.over
 import com.hypergrapher.flove.core.designsystem.rememberAnimationsEnabled
+import com.hypergrapher.flove.core.designsystem.rememberLoop
+import com.hypergrapher.flove.core.designsystem.tintedCard
 import com.hypergrapher.flove.core.model.games.GameType
 import kotlin.math.PI
 import kotlin.math.cos

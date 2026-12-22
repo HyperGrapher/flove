@@ -61,10 +61,4 @@ object FloveBrushes {
 
     /** Default avatar fill for the partner. */
     val avatarPartner: Brush = DiagonalGradient(listOf(0f to Color(0xFFFF7FA8), 1f to Color(0xFFD63A73)))
-
-    /** Tinted card: an accent at 16% fading into the card colour at 55% (160° in the mockups). */
-    fun accentCard(
-        accent: Color,
-        card: Color,
-    ): Brush = DiagonalGradient(listOf(0f to accent.copy(alpha = 0.16f), 0.55f to card, 1f to card))
 }

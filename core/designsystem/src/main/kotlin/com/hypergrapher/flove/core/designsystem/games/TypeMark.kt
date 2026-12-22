@@ -34,7 +34,12 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import com.hypergrapher.flove.core.designsystem.FloveFontFamily
 import com.hypergrapher.flove.core.designsystem.FloveTheme
+import com.hypergrapher.flove.core.designsystem.Linear
+import com.hypergrapher.flove.core.designsystem.Standard
+import com.hypergrapher.flove.core.designsystem.keyframe
+import com.hypergrapher.flove.core.designsystem.onVisible
 import com.hypergrapher.flove.core.designsystem.rememberAnimationsEnabled
+import com.hypergrapher.flove.core.designsystem.rememberLoop
 import com.hypergrapher.flove.core.model.games.GameType
 import kotlin.math.PI
 import kotlin.math.abs

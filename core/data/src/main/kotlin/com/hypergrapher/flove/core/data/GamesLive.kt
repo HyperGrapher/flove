@@ -28,14 +28,14 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 import javax.inject.Singleton
 
-/** Where my partner is in the games right now. */
+/** Where my partner is right now: in a round, or on Home or Explore. */
 data class PartnerPlace(
     val roundId: String?,
 )
 
 /**
- * Who is in Explore or in a round right now, and the cards that open for both at once (docs/design/13-explore-games.md
- * §8). The room is only open while a game screen is on (and the app in front); it is never needed to play.
+ * Who has Home, Explore or a round open right now, and the cards that open for both at once (docs/design/13-explore-games.md
+ * §8). The room is only open while one of those is on (and the app in front); it is never needed to play.
  */
 @Singleton
 class GamesLive
@@ -56,7 +56,7 @@ class GamesLive
         private val outgoing = MutableSharedFlow<CardFlip>(extraBufferCapacity = BUFFER)
         private val incoming = MutableSharedFlow<CardFlip>(extraBufferCapacity = BUFFER)
 
-        /** Null while my partner has no game screen open. */
+        /** Null while my partner has none of these screens open. */
         val partner: StateFlow<PartnerPlace?> = partnerState.asStateFlow()
 
         /** Cards the partner's phone just turned; the round is fetched before this is sent on. */
@@ -96,8 +96,13 @@ class GamesLive
             }.distinctUntilChanged()
 
         /** Shows me on a game screen while it runs; call it from the screen and cancel it when the screen goes. */
-        suspend fun stay(roundId: String? = null): Nothing {
-            val place = Place(if (roundId == null) GamePlace.EXPLORE else GamePlace.ROUND, roundId)
+        suspend fun stay(roundId: String? = null): Nothing =
+            stay(Place(if (roundId == null) GamePlace.EXPLORE else GamePlace.ROUND, roundId))
+
+        /** Home is a place too (D-231): both see that the other one has Flove open. */
+        suspend fun stayOnHome(): Nothing = stay(Place(GamePlace.HOME, null))
+
+        private suspend fun stay(place: Place): Nothing {
             screens.update { it + place }
             try {
                 kotlinx.coroutines.awaitCancellation()

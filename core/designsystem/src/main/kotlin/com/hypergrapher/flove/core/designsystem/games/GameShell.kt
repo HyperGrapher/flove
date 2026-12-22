@@ -40,7 +40,12 @@ import com.hypergrapher.flove.core.designsystem.AvatarSize
 import com.hypergrapher.flove.core.designsystem.FloveIconButton
 import com.hypergrapher.flove.core.designsystem.FloveIcons
 import com.hypergrapher.flove.core.designsystem.FloveTheme
+import com.hypergrapher.flove.core.designsystem.Glow
+import com.hypergrapher.flove.core.designsystem.Standard
+import com.hypergrapher.flove.core.designsystem.glowSurface
+import com.hypergrapher.flove.core.designsystem.over
 import com.hypergrapher.flove.core.designsystem.rememberAnimationsEnabled
+import com.hypergrapher.flove.core.designsystem.tintedCard
 import com.hypergrapher.flove.core.model.games.GameType
 
 /** The bar of a round: close, the type and the deck, and the comfort level (mockup `.gbar`). */

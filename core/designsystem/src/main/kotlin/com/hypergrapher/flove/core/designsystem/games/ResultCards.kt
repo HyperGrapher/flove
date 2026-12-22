@@ -49,7 +49,14 @@ import androidx.compose.ui.unit.dp
 import com.hypergrapher.flove.core.designsystem.AvatarSize
 import com.hypergrapher.flove.core.designsystem.FloveIcons
 import com.hypergrapher.flove.core.designsystem.FloveTheme
+import com.hypergrapher.flove.core.designsystem.Glow
 import com.hypergrapher.flove.core.designsystem.GradientText
+import com.hypergrapher.flove.core.designsystem.cardClick
+import com.hypergrapher.flove.core.designsystem.cardIn
+import com.hypergrapher.flove.core.designsystem.glowSurface
+import com.hypergrapher.flove.core.designsystem.mix
+import com.hypergrapher.flove.core.designsystem.onVisible
+import com.hypergrapher.flove.core.designsystem.over
 import com.hypergrapher.flove.core.designsystem.rememberAnimationsEnabled
 
 /** Runs from 0 to 1 once, the first time the element is on screen. Charts below the fold wait for their moment. */
@@ -282,7 +289,7 @@ fun StoryCard(
     modifier: Modifier = Modifier,
 ) {
     val c = FloveTheme.colors
-    val shape = RoundedCornerShape(26.dp)
+    val shape = RoundedCornerShape(FloveTheme.radii.panel)
     Column(
         modifier
             .fillMaxWidth()
