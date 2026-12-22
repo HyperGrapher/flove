@@ -1,7 +1,11 @@
 name: android
 # Built and published by release.yml (pull requests and master). Not triggered on its own.
-# All checks run through one Gradle task, `ciCheck`, defined in the root build (M00), so this file
-# does not change when modules or tools are added.
+# Three jobs run at the same time on separate machines (D-210):
+#   lint  ./gradlew ciLint   (affectedLint with the tests-only label): formatting, detekt, design tokens,
+#         Flove B variant check, Android lint
+#   test  ./gradlew ciTest   (affectedTest with the tests-only label): unit and screenshot tests
+#   apk   assembles the signed release APK and Flove B (skipped with the tests-only label)
+# The Gradle tasks are defined in the root build, so this file does not change when modules or tools are added.
 on:
   workflow_call:
     inputs:
@@ -13,24 +17,114 @@ on:
         description: "false runs the checks only (tests-only label): no APK is assembled, collected or uploaded"
         type: boolean
         default: true
+      scope:
+        description: "ci checks every module; affected checks the modules the PR changed and the modules that use them"
+        type: string
+        default: ci
     outputs:
       signed:
         description: "true when the APK is signed with the release key, false when debug-signed"
-        value: ${{ jobs.build.outputs.signed }}
+        value: ${{ jobs.apk.outputs.signed }}
 
 permissions:
   contents: read
 
+env:
+  # Dev APKs include the component gallery (second launcher icon "Flove Gallery"). Remove before the Play build (M22).
+  # Set for every job, so lint sees the same release dependencies as the APK.
+  FLOVE_DEV_TOOLS: "true"
+
 jobs:
-  build:
+  checks:
+    name: ${{ matrix.part }}
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [lint, test]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # The PR's merge commit and its first parent (master), so the affected scope can list the PR's files.
+          fetch-depth: 2
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          # PR runs save their cache too (it stays with the PR), so the next push restores the tasks that did not change.
+          cache-read-only: false
+
+      # No secrets in this job: Gradle runs the PR's code here (review M23).
+      - name: Checks (${{ matrix.part }}, ${{ inputs.scope }})
+        env:
+          PART: ${{ matrix.part }}
+          SCOPE: ${{ inputs.scope }}
+        run: |
+          set -o pipefail
+          # ciLint, ciTest, affectedLint or affectedTest
+          task="${SCOPE}$(printf '%s' "${PART:0:1}" | tr '[:lower:]' '[:upper:]')${PART:1}"
+          args=()
+          if [ "$SCOPE" = "affected" ]; then
+            # The checkout is the PR's merge commit; its first parent is master as the PR sees it.
+            args+=("-Pflove.affectedBase=HEAD^1")
+          fi
+          ./gradlew "$task" "${args[@]}" --continue 2>&1 | tee "$RUNNER_TEMP/$PART.log"
+
+      - name: Summarize the failure for the PR comment
+        if: failure()
+        env:
+          PART: ${{ matrix.part }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/failure"
+          out="$RUNNER_TEMP/failure/summary-$PART.md"
+          {
+            echo "**Failed tasks ($PART):**"
+            echo
+            grep -hE "^> Task .* FAILED|^FAILURE: |What went wrong" "$RUNNER_TEMP"/*.log 2>/dev/null | sort -u | head -30 | sed 's/^/- /' || true
+            echo
+            if [ "$PART" = "test" ]; then
+              echo "**Failed tests:**"
+              echo
+              # JUnit XML reports: list failing test cases with the first line of the message.
+              find . -path '*/build/test-results/*' -name '*.xml' -print0 2>/dev/null \
+                | xargs -0 -r grep -l '<failure' \
+                | xargs -r python3 .github/scripts/junit_failures.py | head -40 || true
+              echo
+            fi
+            # L33: the raw log tail is not posted (it would bypass GitHub's secret masking); the run has the log.
+            echo "Full log: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+          } > "$out"
+          cat "$out"
+
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: Flove-ci-failure-${{ matrix.part }}
+          path: ${{ runner.temp }}/failure
+          retention-days: 7
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Flove-reports-${{ matrix.part }}
+          path: |
+            **/build/reports/**
+            **/build/outputs/roborazzi/**
+            **/build/test-results/**
+          retention-days: 7
+          if-no-files-found: ignore
+
+  apk:
+    if: inputs.build_apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
     outputs:
       signed: ${{ steps.signing.outputs.signed }}
     env:
       APP_VERSION_NAME: ${{ inputs.version_name }}
-      # Dev APKs include the component gallery (second launcher icon "Flove Gallery"). Remove before the Play build (M22).
-      FLOVE_DEV_TOOLS: "true"
       # Flove B (docs/plan/M04a-solo-testing.md): Google sign-in there needs its own Android OAuth client; set the
       # repository variable FLOVE_B_GOOGLE to "true" once that exists.
       FLOVE_B_GOOGLE: ${{ vars.FLOVE_B_GOOGLE }}
@@ -48,6 +142,8 @@ jobs:
           distribution: temurin
           java-version: '21'
       - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: false
 
       - name: Write google-services.json (only when the secret exists, from M07)
         run: |
@@ -58,18 +154,11 @@ jobs:
             echo "No GOOGLE_SERVICES_JSON secret: push notifications are disabled in this build."
           fi
 
-      # No signing secrets in this step: Gradle runs the PR's code here (review M23).
-      - name: Checks (lint, static analysis, unit and screenshot tests)
-        id: checks
-        run: |
-          set -o pipefail
-          ./gradlew ciCheck --continue 2>&1 | tee "$RUNNER_TEMP/checks.log"
-
       # The only step that sees the signing secrets. The keystore is decoded here and deleted again at the end.
       # Without the secrets (fork PR or not configured yet) both APKs are signed with the debug key.
+      # release.yml publishes the APKs only when the lint and test jobs pass too.
       - name: Assemble the APKs (signed when the secrets exist)
         id: signing
-        if: inputs.build_apk
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
@@ -94,7 +183,6 @@ jobs:
           exit $status
 
       - name: Collect APKs
-        if: inputs.build_apk
         run: |
           mkdir -p "$RUNNER_TEMP/out"
           if [ "${{ steps.signing.outputs.signed }}" = "true" ]; then
@@ -108,7 +196,6 @@ jobs:
 
       # Actions artifacts are always downloaded as a zip; release.yml publishes the bare .apk.
       - uses: actions/upload-artifact@v4
-        if: inputs.build_apk
         with:
           name: Flove-apk
           path: |
@@ -120,20 +207,12 @@ jobs:
         if: failure()
         run: |
           mkdir -p "$RUNNER_TEMP/failure"
-          out="$RUNNER_TEMP/failure/summary.md"
+          out="$RUNNER_TEMP/failure/summary-apk.md"
           {
-            echo "**Failed tasks:**"
+            echo "**Failed tasks (apk):**"
             echo
             grep -hE "^> Task .* FAILED|^FAILURE: |What went wrong" "$RUNNER_TEMP"/*.log 2>/dev/null | sort -u | head -30 | sed 's/^/- /' || true
             echo
-            echo "**Failed tests:**"
-            echo
-            # JUnit XML reports: list failing test cases with the first line of the message.
-            find . -path '*/build/test-results/*' -name '*.xml' -print0 2>/dev/null \
-              | xargs -0 -r grep -l '<failure' \
-              | xargs -r python3 .github/scripts/junit_failures.py | head -40 || true
-            echo
-            # L33: the raw log tail is not posted (it would bypass GitHub's secret masking); the run has the log.
             echo "Full log: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
           } > "$out"
           cat "$out"
@@ -141,17 +220,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
-          name: Flove-ci-failure
+          name: Flove-ci-failure-apk
           path: ${{ runner.temp }}/failure
           retention-days: 7
-
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: Flove-reports
-          path: |
-            **/build/reports/**
-            **/build/outputs/roborazzi/**
-            **/build/test-results/**
-          retention-days: 7
-          if-no-files-found: ignore

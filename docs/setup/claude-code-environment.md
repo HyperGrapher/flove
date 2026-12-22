@@ -91,7 +91,7 @@ Then start sessions for the flove repo with this environment selected.
 | Compile the app and every module | `./gradlew assembleDebug` |
 | Run unit tests, ViewModel tests, Room tests | `./gradlew testDebugUnitTest` (Robolectric, no device) |
 | **See the UI** | Roborazzi screenshot tests render each screen to PNG on the JVM (Robolectric native graphics), at your S7 Edge's size and a modern phone's size, in English and German. Claude Code opens the PNGs with its Read tool, looks at them like an image, and fixes what's off (spacing, overflow, colours). Details in `docs/design/10-testing.md`. |
-| Run lint, detekt, formatting | `./gradlew ciCheck` (the same as CI) |
+| Run lint, detekt, formatting | `./gradlew affectedCheck` (only the changed modules and the modules that use them) or `./gradlew ciCheck` (everything, the same as CI's full run) |
 | Test the database | `supabase start` + `supabase db reset` + `supabase test db` (pgTAP) when Docker works in the sandbox; otherwise the CI "Supabase" job runs the same tests on every PR |
 | Know whether CI passed | CI posts a comment on the PR with the result, the APK link, failed tests and changed screenshots; Claude Code reads it with `gh api` |
 
