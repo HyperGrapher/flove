@@ -82,8 +82,9 @@ class ComingUpBoardTest {
 
     @Test
     fun whatIsOverOrHiddenIsLeftOut() {
-        val over = occurrence("over", 0, hour = 9)
-        val running = occurrence("running", 0, hour = 11)
+        // it is 12:00; neither has an end unless given one (D-209)
+        val over = occurrence("over", 0, hour = 11)
+        val running = occurrence("running", 0, hour = 11).let { it.copy(endsAt = now.plusSeconds(600)) }
         val all =
             listOf(over, running, occurrence("hidden", 1, hidden = true), occurrence("yesterday", -1, auto = true))
         val board = comingUpBoard(together(over), all, now, zone)

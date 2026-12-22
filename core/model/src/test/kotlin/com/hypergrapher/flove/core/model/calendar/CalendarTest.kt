@@ -103,11 +103,12 @@ class TogetherCountdownTest {
     }
 
     @Test
-    fun h2AnEventIsOverAtItsEndOrTwoHoursIn() {
+    fun h2AnEventIsOverAtItsEndOrAtItsStartWithoutOne() {
         val open = NextTogether("e", "Dinner", EventKind.Date, allDay = false, startsAt = now)
-        assertFalse(open.isOver(now.plusSeconds(2 * 3600 - 1), zone))
-        assertTrue(open.isOver(now.plusSeconds(2 * 3600), zone))
+        assertFalse(open.isOver(now.minusSeconds(1), zone))
+        assertTrue(open.isOver(now, zone))
         val ending = open.copy(endsAt = now.plusSeconds(600))
+        assertFalse(ending.isOver(now.plusSeconds(599), zone))
         assertTrue(ending.isOver(now.plusSeconds(600), zone))
         val allDay = open.copy(allDay = true, startsAt = Instant.parse("2026-12-20T23:00:00Z"))
         assertFalse(allDay.isOver(Instant.parse("2026-12-21T22:59:00Z"), zone))

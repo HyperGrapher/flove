@@ -159,6 +159,7 @@ Full-bleed cover with extra photos as thumbnails over it (tap to view full scree
 - Letter view: open animation (envelope art), body, photo, reply via thread.
 
 ### Calendar — `15-calendar.html` — M13
+- Past events (ended, or started when they have no end) are dimmed (D-209).
 
 - "Next time together" countdown card at the top (from events flagged `together`).
 - Month grid with type-coloured dots (cyan events, pink-violet memories, amber birthdays, rose anniversaries).

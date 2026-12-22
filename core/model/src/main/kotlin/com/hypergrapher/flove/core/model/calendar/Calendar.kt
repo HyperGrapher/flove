@@ -151,8 +151,8 @@ data class NextTogether(
     val endsAt: Instant? = null,
 ) {
     /**
-     * When the card stops showing it (H2): a timed event at its end, or two hours after it started when it has none; an
-     * all-day event at the end of its day.
+     * When it is past (H2, D-209): a timed event at its end, or as soon as it starts when it has none; an all-day
+     * event at the end of its day.
      */
     fun overAt(zone: ZoneId): Instant =
         if (allDay) {
@@ -163,7 +163,7 @@ data class NextTogether(
                 .atStartOfDay(zone)
                 .toInstant()
         } else {
-            endsAt ?: startsAt.plus(OPEN_END_LENGTH)
+            endsAt ?: startsAt
         }
 
     fun isOver(
@@ -172,16 +172,24 @@ data class NextTogether(
     ): Boolean = !now.isBefore(overAt(zone))
 }
 
-/** How long an event without an end counts as running. */
-private val OPEN_END_LENGTH: Duration = Duration.ofHours(2)
-
 /** An event on one day. A recurring event has one occurrence per day it happens on. */
 data class EventOccurrence(
     val event: CalendarEvent,
     val day: LocalDate,
     val startsAt: Instant,
     val endsAt: Instant?,
-)
+) {
+    /** Whether it is past, by the same rule as [NextTogether.overAt]; an all-day event lasts its [day]. */
+    fun isOver(
+        now: Instant,
+        zone: ZoneId,
+    ): Boolean =
+        if (event.allDay) {
+            day.isBefore(now.atZone(zone).toLocalDate())
+        } else {
+            !now.isBefore(endsAt ?: startsAt)
+        }
+}
 
 /** The start and end of one occurrence of an event. */
 data class OccurrenceTimes(

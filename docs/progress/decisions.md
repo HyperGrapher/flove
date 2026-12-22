@@ -729,3 +729,6 @@ Why: a reminder has no feed row, so a silent one was lost. This is the likely ca
 ### D-208: Home "Coming up" (Burak, 2026-12-22; updates D-188)
 Decision: it replaces the "Next together" card. A main card (next time together), a warm card for each birthday and the anniversary within 92 days, then three events a person made. "Together" includes meeting remotely (D-204), so German says "Nächstes Mal zusammen", not "Wiedersehen".
 Smaller choices: the three rows leave out birthdays and the anniversary, so those never take a slot or show twice; the repository reads 400 days ahead so the three rows fill in a quiet calendar; countdown texts stay as they were.
+
+### D-209: An event without an end is past once it starts (Burak, 2026-12-22; updates D-197)
+Decision: without an end, a timed event leaves Home and "next time together" at its start, not two hours later. In the calendar, past events (ended, or started without an end; all-day ones from the next day) read dimmed.

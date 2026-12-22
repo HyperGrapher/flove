@@ -162,3 +162,5 @@ Share your feeling (`docs/reviews/review-M09-2026-12-19.md`, H1 to H3; decisions
 - **Decisions:** D-94 to D-101.
 - **Not verified on device:** the ritual reminder arrives at its time, the partner's blur on Android 12 and up, and nudges on the phone.
 - **Open for Burak:** whether the ritual reminder should default on (D-94).
+
+- Phone test fixes (2026-12-22, D-209): an event without an end is past once it starts; past events are dimmed in the calendar.

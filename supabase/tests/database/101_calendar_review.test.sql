@@ -138,11 +138,11 @@ select is((select next_starts_at from public.get_event(:'trip')), '2031-06-09 22
 -- H2, L4: next together --------------------------------------------------------------------------------------------------
 select tests.authenticate_as(:'c');
 select public.create_event('Ended', null, now() - interval '3 hours', null, false, 'plan', true, 'none', 'both', '{}') as ended \gset
-select public.create_event('Running', null, now() - interval '1 hour', null, false, 'plan', true, 'none', 'both', '{}') as running \gset
+select public.create_event('Running', null, now() - interval '1 hour', now() + interval '1 hour', false, 'plan', true, 'none', 'both', '{}') as running \gset
 select public.create_event('Next', null, now() + interval '2 days', null, false, 'plan', true, 'none', 'both', '{}') as nxt \gset
 select public.create_event('Later', null, now() + interval '900 days', null, false, 'plan', true, 'none', 'both', '{}') as later \gset
 select is((select event_id from public.next_together()), :'running',
-  'H2: a running event (2 hours without an end) is still next; an ended one is not');
+  'H2: a running event is still next; one that started without an end is not (D-209)');
 select public.update_event(:'running', 'Running', null, now() - interval '1 hour', now() - interval '1 minute', false, 'plan', true, 'none', 'both', '{}');
 select is((select event_id from public.next_together()), :'nxt', 'H2: an event past its end is not');
 select tests.authenticate_as(:'d');

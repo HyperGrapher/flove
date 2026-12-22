@@ -50,14 +50,3 @@ fun comingUpBoard(
                 .distinctBy { it.event.id },
     )
 }
-
-/** The same end as [NextTogether.overAt]: an all-day event lasts its day, one without an end two hours. */
-private fun EventOccurrence.isOver(
-    now: Instant,
-    zone: ZoneId,
-): Boolean =
-    if (event.allDay) {
-        day.isBefore(now.atZone(zone).toLocalDate())
-    } else {
-        NextTogether(event.id, event.title, event.kind, false, startsAt, endsAt).isOver(now, zone)
-    }

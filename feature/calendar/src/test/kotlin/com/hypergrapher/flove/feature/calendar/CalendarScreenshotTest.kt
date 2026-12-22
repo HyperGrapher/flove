@@ -58,6 +58,17 @@ class CalendarScreenshotTest {
             CalendarContent(calendarState(TODAY, monthDays()), GERMAN_CLOCK, noCalendarActions())
         }
 
+    // D-209: late in the evening, today's events are past and read dimmed
+    @Test fun past_small_de() =
+        shoot("Calendar_PastToday", FloveDevice.Small, FloveLocale.De, scrollToEnd = true) {
+            val evening = Instant.parse("2026-12-19T22:00:00Z")
+            CalendarContent(
+                calendarState(TODAY, monthDays()).copy(now = evening),
+                GERMAN_CLOCK,
+                noCalendarActions(),
+            )
+        }
+
     @Test fun emptyDay_small_en() =
         shoot("Calendar_EmptyDay", FloveDevice.Small, FloveLocale.En) {
             CalendarContent(calendarState(LocalDate.of(2026, 12, 24), monthDays()), US_CLOCK, noCalendarActions())

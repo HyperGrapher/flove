@@ -254,6 +254,7 @@ private fun LazyListScope.comingUpEvents(
 }
 
 private const val BIRTHDAY_GUESS_YEARS = 25L
+private const val PAST_BAR_ALPHA = 0.4f
 
 private fun CalendarActions.open(occurrence: EventOccurrence): () -> Unit =
     { onOpenEvent(occurrence.event.id, occurrence.day) }
@@ -564,6 +565,11 @@ private fun EventRow(
     val sizes = FloveTheme.sizes
     val event = occurrence.event
     val attendance = state.myId?.let { event.attendanceFor(it) }
+    // A past event reads dimmed (D-209).
+    val past = occurrence.isOver(state.now, state.zone)
+    val titleColor = if (past) colors.text3 else colors.text
+    val detailColor = if (past) colors.text3 else colors.text2
+    val barColor = kindColor(event.kind)
     val time =
         if (event.allDay) {
             stringResource(
@@ -584,7 +590,7 @@ private fun EventRow(
         Text(
             text = if (showDate) columnDate(occurrence.day, clock.locale) else time,
             style = FloveTheme.type.small,
-            color = colors.text2,
+            color = detailColor,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.width(sizes.calendarWhen),
@@ -594,21 +600,21 @@ private fun EventRow(
                 .width(sizes.calendarBar)
                 .fillMaxHeight()
                 .clip(CircleShape)
-                .background(kindColor(event.kind)),
+                .background(if (past) barColor.copy(alpha = PAST_BAR_ALPHA) else barColor),
         )
         Spacer(Modifier.width(spacing.s3))
         Column(Modifier.weight(1f).padding(vertical = spacing.s2)) {
             Text(
                 text = eventTitle(event, state.names),
                 style = FloveTheme.type.heading,
-                color = colors.text,
+                color = titleColor,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
                 text = rowCaption(event, state, time.takeIf { showDate }),
                 style = FloveTheme.type.small,
-                color = colors.text2,
+                color = detailColor,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
