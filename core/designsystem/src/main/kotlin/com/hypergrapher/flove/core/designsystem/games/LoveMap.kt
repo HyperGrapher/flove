@@ -1,6 +1,10 @@
 package com.hypergrapher.flove.core.designsystem.games
 
-import androidx.compose.foundation.Canvas
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -114,7 +118,7 @@ fun LoveMapChart(
         modifier.fillMaxWidth().onVisible { visible = it },
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Canvas(
+        Spacer(
             Modifier
                 .fillMaxWidth()
                 .height(if (LocalWindowClass.current.compact) 236.dp else 250.dp)
@@ -124,38 +128,44 @@ fun LoveMapChart(
                         val hit = petalAt(it.x - size.width / 2f, it.y - size.height / 2f, petals.size)
                         picked = if (picked == hit) null else hit
                     }
+                }.drawWithCache {
+                    // Labels and paths are made once per size, data and pick; a frame of the animation only scales (M4).
+                    if (petals.isEmpty()) return@drawWithCache onDrawBehind {}
+                    val center = Offset(size.width / 2, size.height / 2)
+                    val room = LABEL_ROOM.dp.toPx().toInt()
+                    val labels =
+                        petals.mapIndexed { i, petal ->
+                            val ink = style.copy(color = if (picked == i) c.text else c.text2)
+                            measurer.measure(petal.label, ink, constraints = Constraints(maxWidth = room))
+                        }
+                    val radius = radiusFor(size, labels.map { it.size.width })
+                    val flower = petals.mapIndexed { i, petal -> petalShape(petal, i, petals.size, center, radius, c) }
+                    onDrawBehind {
+                        listOf(0.5f, 1f).forEach {
+                            drawCircle(Color.White.copy(alpha = 0.06f), radius * it, center, style = Stroke(1.dp.toPx()))
+                        }
+                        flower.forEachIndexed { i, shape ->
+                            val local =
+                                ((progress ?: draw()) * (1 + STAGGER) - STAGGER * i / petals.size).coerceIn(0f, 1f)
+                            val faded = picked != null && picked != i
+                            petal(shape, center, local, if (faded) 0.35f else 1f, c)
+                            val text = labels[i]
+                            val angle = shape.angle
+                            val at = center + Offset(cos(angle), sin(angle)) * (radius + LABEL_GAP.dp.toPx())
+                            drawText(
+                                text,
+                                topLeft =
+                                    Offset(
+                                        at.x - text.size.width * (1 - lean(angle)) / 2,
+                                        at.y - text.size.height * (1 - sin(angle)) / 2,
+                                    ),
+                            )
+                        }
+                        drawCircle(c.card, radius * CORE * 0.7f, center)
+                        drawCircle(c.violetLine, radius * CORE * 0.7f, center, style = Stroke(1.dp.toPx()))
+                    }
                 },
-        ) {
-            if (petals.isEmpty()) return@Canvas
-            val room = LABEL_ROOM.dp.toPx().toInt()
-            val labels =
-                petals.mapIndexed { i, petal ->
-                    val ink = style.copy(color = if (picked == i) c.text else c.text2)
-                    measurer.measure(petal.label, ink, constraints = Constraints(maxWidth = room))
-                }
-            val radius = radiusFor(labels.map { it.size.width })
-            listOf(0.5f, 1f).forEach {
-                drawCircle(Color.White.copy(alpha = 0.06f), radius * it, center, style = Stroke(1.dp.toPx()))
-            }
-            petals.forEachIndexed { i, petal ->
-                val angle = (FULL_TURN * i / petals.size - PI / 2).toFloat()
-                val local = ((progress ?: draw()) * (1 + STAGGER) - STAGGER * i / petals.size).coerceIn(0f, 1f)
-                val faded = picked != null && picked != i
-                petal(petal, angle, radius, petals.size, local, if (faded) 0.35f else 1f, c)
-                val text = labels[i]
-                val at = center + Offset(cos(angle), sin(angle)) * (radius + LABEL_GAP.dp.toPx())
-                drawText(
-                    text,
-                    topLeft =
-                        Offset(
-                            at.x - text.size.width * (1 - lean(angle)) / 2,
-                            at.y - text.size.height * (1 - sin(angle)) / 2,
-                        ),
-                )
-            }
-            drawCircle(c.card, radius * CORE * 0.7f, center)
-            drawCircle(c.violetLine, radius * CORE * 0.7f, center, style = Stroke(1.dp.toPx()))
-        }
+        )
         Text(
             picked?.let { petals.getOrNull(it)?.detail } ?: hint,
             Modifier.fillMaxWidth().heightIn(min = 38.dp).semantics { liveRegion = LiveRegionMode.Polite },
@@ -170,7 +180,10 @@ fun LoveMapChart(
 private fun lean(angle: Float) = (cos(angle) * 1.8f).coerceIn(-1f, 1f)
 
 /** The largest flower whose labels, [widths] px wide, all stay on the canvas. */
-private fun DrawScope.radiusFor(widths: List<Int>): Float {
+private fun Density.radiusFor(
+    size: Size,
+    widths: List<Int>,
+): Float {
     val gap = LABEL_GAP.dp.toPx()
     val sides =
         widths.mapIndexed { i, width ->
@@ -181,41 +194,79 @@ private fun DrawScope.radiusFor(widths: List<Int>): Float {
     return min(sides.min(), size.height / 2 - gap - LABEL_HEIGHT.dp.toPx())
 }
 
-private fun DrawScope.petal(
+/** One petal's paths at their full size. A frame of the growing flower scales them about the centre. */
+private class PetalShape(
+    val angle: Float,
+    val track: Path,
+    val explored: Filled?,
+    val inSync: Filled?,
+) {
+    /** [full] is how far the petal reaches once grown, [core] how far it reaches before it starts. */
+    class Filled(
+        val path: Path,
+        val brush: Brush?,
+        val full: Float,
+        val core: Float,
+    ) {
+        fun scaleAt(progress: Float) = (core + (full - core) * progress) / full
+    }
+}
+
+private fun petalShape(
     petal: LoveMapPetal,
-    angle: Float,
-    radius: Float,
+    index: Int,
     count: Int,
+    center: Offset,
+    radius: Float,
+    c: FloveColors,
+): PetalShape {
+    val angle = (FULL_TURN * index / count - PI / 2).toFloat()
+    val half = (PI / count).toFloat()
+    val core = radius * CORE
+
+    fun reach(share: Float) = radius * (CORE + (1 - CORE) * share.coerceIn(0f, 1f))
+    val explored =
+        petal.explored.takeIf { it > 0f }?.let {
+            val colors = listOf(c.violet.copy(alpha = 0.18f), c.violet2.copy(alpha = 0.62f))
+            val brush = Brush.radialGradient(colors, center, radius)
+            PetalShape.Filled(petalPath(center, angle, reach(it), half * 0.86f), brush, reach(it), core)
+        }
+    val inSync =
+        petal.inSync?.let {
+            PetalShape.Filled(petalPath(center, angle, reach(it), half * 0.40f), null, reach(it), core)
+        }
+    return PetalShape(angle, petalPath(center, angle, radius, half * 0.86f), explored, inSync)
+}
+
+private fun DrawScope.petal(
+    shape: PetalShape,
+    center: Offset,
     progress: Float,
     alpha: Float,
     c: FloveColors,
 ) {
-    val half = (PI / count).toFloat()
-    drawPath(petalPath(angle, radius, half * 0.86f), Color.White.copy(alpha = 0.045f))
-
-    fun reach(share: Float) = radius * (CORE + (1 - CORE) * share.coerceIn(0f, 1f) * progress)
-    if (petal.explored > 0f) {
-        val path = petalPath(angle, reach(petal.explored), half * 0.86f)
-        val fill =
-            Brush.radialGradient(
-                listOf(c.violet.copy(alpha = 0.18f), c.violet2.copy(alpha = 0.62f)),
-                center,
-                radius,
-            )
-        drawPath(path, fill, alpha)
-        drawPath(path, c.violet2, alpha, Stroke(1.5.dp.toPx(), join = StrokeJoin.Round))
+    drawPath(shape.track, Color.White.copy(alpha = 0.045f))
+    shape.explored?.let {
+        val k = it.scaleAt(progress)
+        scale(k, center) {
+            drawPath(it.path, checkNotNull(it.brush), alpha)
+            drawPath(it.path, c.violet2, alpha, Stroke(1.5.dp.toPx() / k, join = StrokeJoin.Round))
+        }
     }
-    if (petal.inSync != null) {
-        val path = petalPath(angle, reach(petal.inSync), half * 0.40f)
-        drawPath(path, c.rose.copy(alpha = 0.75f), alpha)
-        drawPath(path, c.card, alpha, Stroke(1.dp.toPx(), join = StrokeJoin.Round))
-        val tip = center + Offset(cos(angle), sin(angle)) * reach(petal.inSync)
+    shape.inSync?.let {
+        val k = it.scaleAt(progress)
+        scale(k, center) {
+            drawPath(it.path, c.rose.copy(alpha = 0.75f), alpha)
+            drawPath(it.path, c.card, alpha, Stroke(1.dp.toPx() / k, join = StrokeJoin.Round))
+        }
+        val tip = center + Offset(cos(shape.angle), sin(shape.angle)) * (it.full * k)
         drawCircle(c.rose, 3.dp.toPx(), tip, alpha)
     }
 }
 
 /** A petal from the centre to [reach]: slim at the bottom, round at the top. */
-private fun DrawScope.petalPath(
+private fun petalPath(
+    center: Offset,
     angle: Float,
     reach: Float,
     half: Float,
