@@ -10,35 +10,41 @@ The app never loads these PNGs directly. Claude Code converts them to WebP (qual
 | File | Resource | Used on |
 |---|---|---|
 | `home-hero-bg.png` | `art_hero_bg` | Home hero, Welcome, widget background |
-| `home-game-card-asset-1.png` … `-3.png` | `art_card_1` … `art_card_3` | Question cards, Home, a widget corner |
 | `flove-app-icon.png` | launcher icon source (adaptive icon foreground + monochrome derived in M00/M19) | App icon |
 | `notification-heart.png` | reference for `ic_notification` (rebuilt as a white vector, notification icons must be single-colour) | Status bar |
 
 ## Style for every generated image
 
-Use this sentence at the start of each prompt so they all match the old card art:
+Use this sentence at the start of each prompt so they all match:
 
 > Glossy 3D illustration, soft rounded shapes with a glowing neon outline, mostly violet (#8B5CF6) with rose (#E8457A) and peach (#FFB38A) accents, soft inner light, dark-theme friendly, transparent background, centred with padding, no text, no letters, no logos.
 
 Export transparent PNG, square, at least 1024 × 1024. Faces only on the cute heart characters, nowhere else.
 
-## To generate (10 items, 13 files; plus the Explore backgrounds below)
+## Icons to generate (2 items)
 
-| # | File(s) in `generated/` | Prompt (after the style sentence) | Used on |
+The other pictures of the old list (linked hearts, moon, photo stack, envelopes, jar, flame, calendar, empty mailbox) are drawn in code since the design polish pass (`SceneArt`, D-232), so they need no file.
+
+| # | File in `generated/` | Prompt (after the style sentence) | Used on |
 |---|---|---|---|
-| 1 | `linked-hearts.png` | Two glossy hearts, one rose and one violet, linked like chain rings. | Onboarding, Pairing |
-| 2 | `moon-heart.png` | A crescent moon holding a small glowing heart, two tiny stars, indigo glow. | Tonight ritual |
-| 3, 4 | (replaced on 2026-12-22) | The game mechanic icons and the check-in bubbles are replaced by the backgrounds in "Explore and games backgrounds" below. | — |
-| 5 | `polaroid-stack.png` | Three tilted instant photos with blank pastel pictures, a tiny heart pin on top. | Memories, On this day |
-| 6 | `envelope-sealed.png`, `envelope-open.png` | A peach envelope with a rose wax seal shaped like a heart. Second image: the same envelope opened with a letter peeking out. | Letters |
-| 7 | `jar-of-hearts.png` | A small glass jar filled with tiny folded paper hearts, cork lid. | Us, the Jar |
 | 8 | `map-pins.png` | Two map pins, rose and violet, leaning toward each other, a dotted heart-shaped path between them. | Location consent, Places |
 | 9 | `crown-heart.png` | A peach-gold crown with a rose heart gem, warm glow. | Premium |
-| 10 | `streak-flame.png` | A soft heart-shaped flame in peach and rose. | Us streak, Home |
-| 11 | `countdown-calendar.png` | A little desk calendar page with a heart on it. | Home countdown, Calendar |
-| 12 | `empty-mailbox.png`, `empty-sleeping-cat.png`, `empty-confetti.png` | Three small matching scenes: an empty mailbox; a sleeping cat curled on a heart cushion; a burst of confetti hearts. | Feed and empty lists ("all caught up") |
 
 Resource names: the file name with `-` replaced by `_` and prefixed `art_` (for example `art_moon_heart`).
+
+## Home and Us card backgrounds (optional)
+
+The cards draw their own light and a small scene, so nothing is missing without these. An image replaces the scene and gets a dark scrim on the left. Same style sentence and export as the Explore backgrounds below. Landscape **1536 × 768 (2:1)**, subject in the **right third**, the **left two thirds stay dark**: the title, the text and the buttons sit there.
+
+| File in `generated/` | Card | Accent | Subject |
+|---|---|---|---|
+| `bg-home-today.png` | Home, Today's questions | violet `#8B5CF6` | Two floating question cards with a heart on the front one. |
+| `bg-home-feeling.png` | Home, your partner's feeling | amber `#FBBF24` | A small glowing cloud with warm light breaking through it. |
+| `bg-home-tonight.png` | Home, Tonight's ritual | indigo `#818CF8` | A crescent moon with a small heart hanging from it on a thread, a few stars. |
+| `bg-home-thinking.png` | Home, Thinking of you | rose `#E8457A` | Soft rings of light going out from a small glowing heart. |
+| `bg-home-next-together.png` | Home, Next time together | cyan `#22D3EE` | A small glowing desk calendar with a heart on one day. |
+| `bg-us-streak.png` | Us, the shared streak | peach `#FF9A76` | A heart-shaped flame with a few sparks. |
+| `bg-us-jar.png` | Us, Appreciation jar | pink `#F472B6` | A glass jar full of small glowing paper hearts. |
 
 ## Explore and games backgrounds (M14 to M16)
 

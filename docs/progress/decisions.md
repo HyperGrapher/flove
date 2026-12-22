@@ -878,3 +878,12 @@ Decision: `game_experiment_set` writes a feed row without a push. It says the ar
 
 ### D-230: The Test partner in the new games (M15)
 Decision: it answers every third slider far from mine, so a "Worth a chat" always appears; wishes in a fixed mix of yes, maybe and no; in a check-up it picks the first area and writes a wish; its pause word is "Pineapple".
+
+### D-231: Home's hero and live presence (design polish)
+Decision: the Home hero is a full page top, not a card, and may be taller than 34% of a small screen. Home joins the couple's live channel, so both see "Deniz is here" while the other has Flove open. Burak approved this.
+Why: the live state was known only inside Explore and games. Being on Home is its own place (`home`) and is left out of `GamesLive.partner`, so Explore's "Play live" still appears only when the partner is in Explore or a round.
+Note: a phone with an older build doesn't know `home` and shows its partner as "here now" in Explore until it is updated.
+
+### D-232: One look for the whole app, drawn in code (design polish)
+Decision: cards outside Explore use Explore's light (`FloveCard`), corners, entrance and count-up; the shared pieces moved from `games/` to the design system. The three old card images are deleted everywhere. Small pictures are drawn (`SceneArt`) in place of images and "IMG" boxes, so eight of the ten icons in `art/README.md` are no longer needed.
+Why: one style, no files to wait for, and the pictures can move and react (the jar fills with the notes).

@@ -74,9 +74,10 @@ Four steps, gradient `ProgressBar` at top, one `Primary` "Continue" at the botto
 ### Home — `04-home.html` — M05 (Today card), M09 (mood + tonight), M10 (streak), M13 (countdown), M11 (on this day)
 
 Top to bottom:
-1. **Hero card**: `home-hero-bg`, both avatars joined by a glowing line and a pulsing heart, "412 days together" (from `together_since`), streak flame + count. Tapping the heart sends a nudge (M09) and shows a toast.
-2. **Daily questions card**: "Today's questions", progress dots for me and partner (4 each), card art stacked right, one button whose label follows state: "Start" / "Continue (2 of 4)" / "See answers" / "Waiting for Deniz".
-3. **Partner feeling** + **Tonight** side by side (two half-width cards; stack vertically under 380 dp).
+1. **Hero** (`HomeHero`, D-231): `home-hero-bg` to the edges and under the status bar with a scrim. A greeting that follows the hour; both avatars joined by a line of light, with the feeling each shares as a badge; a mint ring and "Deniz is here" while the partner has Flove open; the days together as the big number (without a start date the streak, without a streak both names); the streak pill (opens Us); one next step. The heart between the avatars sends a nudge (M09). The parts rise in one after the other; on scroll the art moves slower than the page.
+   The next step: my open questions, then (from 18:00) rating the day, then the answers to read, then "Send an appreciation" while the partner still answers. It only picks among what the page offers anyway.
+2. **Daily questions card**: "Today's questions", four short bars each for me and my partner, the drawn cards at the right, one button whose label follows state: "Start" / "Continue (2 of 4)" / "See answers" / "Waiting for Deniz".
+3. **Partner feeling**, then **Tonight**, one card per row.
 4. **Thinking of you** row: one-tap nudge.
 5. **On this day** memory (M11), shown only when one exists.
 6. **Coming up** (M13, D-208), after the feeling and Tonight cards: the next time together as the main card with its countdown; birthdays and the anniversary within three months in their own warm cards; then the next three events (date, title, time, who). Each opens its occurrence, the header opens the calendar. With nothing ahead, one card opens the editor.
