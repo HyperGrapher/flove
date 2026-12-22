@@ -43,6 +43,8 @@ import com.hypergrapher.flove.core.designsystem.FloveTopBar
 import com.hypergrapher.flove.core.designsystem.ListGroup
 import com.hypergrapher.flove.core.designsystem.ListRow
 import com.hypergrapher.flove.core.designsystem.OptionRow
+import com.hypergrapher.flove.core.designsystem.Scene
+import com.hypergrapher.flove.core.designsystem.SceneArt
 import com.hypergrapher.flove.core.designsystem.SectionHeader
 import com.hypergrapher.flove.core.model.calendar.Attendees
 import com.hypergrapher.flove.core.model.calendar.DraftProblem
@@ -156,6 +158,7 @@ fun EventEditorContent(
                 EmptyState(
                     title = stringResource(R.string.calendar_not_found),
                     body = "",
+                    image = { SceneArt(Scene.Calendar, size = FloveTheme.sizes.sceneEmpty) },
                     modifier = Modifier.fillMaxSize().padding(spacing.screen),
                 )
             }

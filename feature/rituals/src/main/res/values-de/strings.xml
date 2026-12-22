@@ -19,7 +19,6 @@
   <string name="tonight_conflict">%1$s hat zwischenzeitlich bewertet, die Bewertungen von heute stehen jetzt fest.</string>
   <string name="tonight_save">Heute Abend speichern</string>
   <string name="tonight_error">Speichern hat nicht geklappt. Versuch es nochmal.</string>
-  <string name="tonight_art_label">Mond mit Herz</string>
   <string name="appreciation_title">Eine Anerkennung schicken</string>
   <string name="appreciation_hint">Etwas, das dir an %1$s aufgefallen ist.</string>
   <string name="appreciation_field">Schreib es auf</string>

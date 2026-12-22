@@ -19,7 +19,6 @@
   <string name="tonight_conflict">%1$s rated in the meantime, so today\'s ratings are set.</string>
   <string name="tonight_save">Save tonight</string>
   <string name="tonight_error">Couldn\'t save. Try again.</string>
-  <string name="tonight_art_label">Moon with a heart</string>
   <string name="appreciation_title">Send an appreciation</string>
   <string name="appreciation_hint">Something you noticed about %1$s.</string>
   <string name="appreciation_field">Write it down</string>

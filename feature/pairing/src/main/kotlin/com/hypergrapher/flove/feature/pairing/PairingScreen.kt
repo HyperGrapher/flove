@@ -48,8 +48,9 @@ import com.hypergrapher.flove.core.designsystem.FloveIcons
 import com.hypergrapher.flove.core.designsystem.FloveTheme
 import com.hypergrapher.flove.core.designsystem.FloveToastHost
 import com.hypergrapher.flove.core.designsystem.FloveTopBar
-import com.hypergrapher.flove.core.designsystem.ImagePlaceholder
 import com.hypergrapher.flove.core.designsystem.LocalWindowClass
+import com.hypergrapher.flove.core.designsystem.Scene
+import com.hypergrapher.flove.core.designsystem.SceneArt
 import com.hypergrapher.flove.core.designsystem.rememberFloveToastState
 import com.hypergrapher.flove.core.designsystem.toAvatarImage
 import com.hypergrapher.flove.core.model.InviteCodes
@@ -83,10 +84,7 @@ fun PairingContent(
         modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        ImagePlaceholder(
-            Modifier.size(96.dp), // token-exception: invite art placeholder
-            label = stringResource(R.string.pairing_invite_art),
-        )
+        SceneArt(Scene.Hearts, size = FloveTheme.sizes.sceneEmpty)
         Text(
             stringResource(R.string.pairing_your_code),
             style = FloveTheme.type.title,
@@ -257,7 +255,9 @@ private fun PairPreviewSheet(
     onAccept: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    FloveBottomSheet(onDismiss = onDismiss) { PairPreviewContent(preview, accepting, onAccept, onDismiss) }
+    FloveBottomSheet(onDismiss = onDismiss, accent = FloveTheme.colors.rose) {
+        PairPreviewContent(preview, accepting, onAccept, onDismiss)
+    }
 }
 
 /**
@@ -306,7 +306,7 @@ fun PairingPane(
                     ),
             )
         }
-        FloveToastHost(toast)
+        FloveToastHost(toast, accent = FloveTheme.colors.violet2)
     }
     state.preview?.let { preview ->
         PairPreviewSheet(preview, state.accepting, onAccept = viewModel::accept, onDismiss = viewModel::dismissPreview)

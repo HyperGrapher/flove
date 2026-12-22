@@ -143,4 +143,10 @@
         <item quantity="one">Tag in Folge</item>
         <item quantity="other">Tage in Folge</item>
     </plurals>
+    <string name="notif_settings_group_questions">Fragen</string>
+    <string name="notif_settings_group_daily">Jeden Tag</string>
+    <string name="notif_settings_group_memories">Erinnerungen und Briefe</string>
+    <string name="notif_settings_group_games">Spiele</string>
+    <string name="notif_settings_group_couple">Ihr zwei</string>
+    <string name="notif_settings_group_times">Zeiten</string>
 </resources>

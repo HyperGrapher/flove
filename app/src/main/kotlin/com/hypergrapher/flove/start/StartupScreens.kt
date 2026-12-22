@@ -20,9 +20,9 @@ import com.hypergrapher.flove.core.designsystem.EmptyState
 import com.hypergrapher.flove.core.designsystem.FloveButton
 import com.hypergrapher.flove.core.designsystem.FloveButtonVariant
 import com.hypergrapher.flove.core.designsystem.FloveCard
-import com.hypergrapher.flove.core.designsystem.FloveIcons
 import com.hypergrapher.flove.core.designsystem.FloveTheme
-import com.hypergrapher.flove.core.designsystem.IconTile
+import com.hypergrapher.flove.core.designsystem.Scene
+import com.hypergrapher.flove.core.designsystem.SceneArt
 
 /** Shown when the build has no Supabase keys. Lists the missing value names, never any values. */
 @Composable
@@ -44,7 +44,7 @@ fun BackendNotConfiguredScreen(
         EmptyState(
             title = stringResource(R.string.backend_not_configured_title),
             body = stringResource(R.string.backend_not_configured_body),
-            image = { IconTile(icon = FloveIcons.Settings) },
+            image = { SceneArt(Scene.Cloud, size = FloveTheme.sizes.sceneEmpty) },
         )
         FloveCard(modifier = Modifier.fillMaxWidth()) {
             Column(verticalArrangement = Arrangement.spacedBy(spacing.s1)) {
@@ -83,7 +83,7 @@ fun LoadFailedScreen(
         EmptyState(
             title = stringResource(R.string.load_failed_title),
             body = stringResource(R.string.load_failed_body),
-            image = { IconTile(icon = FloveIcons.Settings) },
+            image = { SceneArt(Scene.Cloud, size = FloveTheme.sizes.sceneEmpty) },
             action = { FloveButton(stringResource(R.string.load_failed_retry), onRetry) },
         )
         FloveButton(stringResource(R.string.load_failed_sign_out), onSignOut, variant = FloveButtonVariant.Ghost)

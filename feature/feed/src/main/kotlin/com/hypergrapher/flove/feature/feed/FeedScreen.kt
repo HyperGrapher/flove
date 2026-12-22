@@ -54,7 +54,8 @@ import com.hypergrapher.flove.core.designsystem.FloveIcons
 import com.hypergrapher.flove.core.designsystem.FloveTabBarDefaults
 import com.hypergrapher.flove.core.designsystem.FloveTheme
 import com.hypergrapher.flove.core.designsystem.FloveTopBar
-import com.hypergrapher.flove.core.designsystem.IconTile
+import com.hypergrapher.flove.core.designsystem.Scene
+import com.hypergrapher.flove.core.designsystem.SceneArt
 import com.hypergrapher.flove.core.model.ActivityType
 import com.hypergrapher.flove.core.model.OpenTarget
 import com.hypergrapher.flove.core.model.feed.FeedBuilder
@@ -145,7 +146,7 @@ fun FeedContent(
                     EmptyState(
                         title = stringResource(R.string.feed_filtered_empty_title),
                         body = stringResource(R.string.feed_filtered_empty_body),
-                        image = { IconTile(FloveIcons.PartyPopper, large = true) },
+                        image = { SceneArt(Scene.Bubbles, size = FloveTheme.sizes.sceneEmpty) },
                         action = {
                             FloveButton(
                                 stringResource(R.string.feed_clear_filters),
@@ -161,7 +162,7 @@ fun FeedContent(
                     EmptyState(
                         title = stringResource(R.string.feed_empty_title),
                         body = stringResource(R.string.feed_empty_body),
-                        image = { IconTile(FloveIcons.MessageCircleQuestion, large = true) },
+                        image = { SceneArt(Scene.Questions, size = FloveTheme.sizes.sceneEmpty) },
                         action = {
                             FloveButton(
                                 stringResource(R.string.feed_empty_action),

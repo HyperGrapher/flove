@@ -35,7 +35,6 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
-import androidx.compose.ui.unit.dp
 import com.hypergrapher.flove.core.designsystem.Dot
 import com.hypergrapher.flove.core.designsystem.DotTone
 import com.hypergrapher.flove.core.designsystem.FloveBrushes

@@ -143,4 +143,10 @@
         <item quantity="one">day in a row</item>
         <item quantity="other">days in a row</item>
     </plurals>
+    <string name="notif_settings_group_questions">Questions</string>
+    <string name="notif_settings_group_daily">Every day</string>
+    <string name="notif_settings_group_memories">Memories and letters</string>
+    <string name="notif_settings_group_games">Games</string>
+    <string name="notif_settings_group_couple">The two of you</string>
+    <string name="notif_settings_group_times">Times</string>
 </resources>

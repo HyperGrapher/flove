@@ -50,7 +50,8 @@ import com.hypergrapher.flove.core.designsystem.FloveToastHost
 import com.hypergrapher.flove.core.designsystem.FloveTopBar
 import com.hypergrapher.flove.core.designsystem.HeartRating
 import com.hypergrapher.flove.core.designsystem.HeartRow
-import com.hypergrapher.flove.core.designsystem.ImagePlaceholder
+import com.hypergrapher.flove.core.designsystem.Scene
+import com.hypergrapher.flove.core.designsystem.SceneArt
 import com.hypergrapher.flove.core.designsystem.rememberFloveToastState
 import com.hypergrapher.flove.core.model.nav.TonightKey
 import com.hypergrapher.flove.core.model.rituals.RitualLimits
@@ -75,7 +76,7 @@ fun TonightScreen(
             onStarter = viewModel::addStarter,
             onSave = viewModel::save,
         )
-        FloveToastHost(toast)
+        FloveToastHost(toast, accent = FloveTheme.colors.violet2)
     }
 }
 
@@ -282,11 +283,7 @@ private fun TonightIntro() {
         textAlign = TextAlign.Center,
         modifier = Modifier.padding(top = spacing.s2),
     )
-    ImagePlaceholder(
-        modifier = Modifier.size(FloveTheme.sizes.art),
-        label = stringResource(R.string.tonight_art_label),
-        shape = CircleShape,
-    )
+    SceneArt(Scene.Moon, size = FloveTheme.sizes.sceneEmpty)
     Text(
         stringResource(R.string.tonight_headline),
         style = FloveTheme.type.title,

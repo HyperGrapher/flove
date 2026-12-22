@@ -122,7 +122,7 @@ fun FeelingSheetContent(
     val spacing = FloveTheme.spacing
     val c = FloveTheme.colors
     val mine = state.mine
-    FloveBottomSheet(onDismiss = onDismiss) {
+    FloveBottomSheet(onDismiss = onDismiss, accent = FloveTheme.colors.violet2) {
         Column(
             Modifier.fillMaxWidth().padding(horizontal = spacing.screen).padding(bottom = spacing.s6),
             verticalArrangement = Arrangement.spacedBy(spacing.s3),

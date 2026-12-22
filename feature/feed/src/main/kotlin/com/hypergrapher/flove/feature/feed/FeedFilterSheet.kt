@@ -25,12 +25,10 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import com.hypergrapher.flove.core.designsystem.FloveBottomSheet
 import com.hypergrapher.flove.core.designsystem.FloveButton
 import com.hypergrapher.flove.core.designsystem.FloveButtonSize
 import com.hypergrapher.flove.core.designsystem.FloveButtonVariant
-import com.hypergrapher.flove.core.designsystem.FloveIcons
 import com.hypergrapher.flove.core.designsystem.FloveTheme
 import com.hypergrapher.flove.core.designsystem.SegmentedControl
 import com.hypergrapher.flove.core.designsystem.SelectTile
@@ -55,7 +53,7 @@ fun FeedFilterSheet(
     onClear: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    FloveBottomSheet(onDismiss = onDismiss) {
+    FloveBottomSheet(onDismiss = onDismiss, accent = FloveTheme.colors.violet2) {
         val s = FloveTheme.spacing
         Column(Modifier.verticalScroll(rememberScrollState()).padding(top = s.s1)) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
