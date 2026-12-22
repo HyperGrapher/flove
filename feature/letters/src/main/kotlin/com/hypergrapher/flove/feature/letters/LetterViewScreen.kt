@@ -37,6 +37,8 @@ import com.hypergrapher.flove.core.designsystem.FloveTopBar
 import com.hypergrapher.flove.core.designsystem.LetterEnvelope
 import com.hypergrapher.flove.core.designsystem.LockedStrip
 import com.hypergrapher.flove.core.designsystem.PhotoImage
+import com.hypergrapher.flove.core.designsystem.Scene
+import com.hypergrapher.flove.core.designsystem.SceneArt
 import com.hypergrapher.flove.core.designsystem.ThreadBubble
 import com.hypergrapher.flove.core.model.letters.Letter
 
@@ -104,6 +106,7 @@ fun LetterViewContent(
                     title = stringResource(R.string.letters_view_not_found_title),
                     body = stringResource(R.string.letters_view_not_found_body),
                     modifier = Modifier.padding(top = spacing.s6),
+                    image = { SceneArt(Scene.Envelope, size = FloveTheme.sizes.sceneEmpty) },
                 )
             }
             return@Column
