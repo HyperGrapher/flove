@@ -1,6 +1,10 @@
 package com.hypergrapher.flove.core.designsystem.games
 
-import androidx.compose.animation.core.Animatable
+import kotlinx.coroutines.Job
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.animation.core.AnimationSpec
+import androidx.compose.animation.core.animate
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.VectorConverter
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -129,26 +133,41 @@ fun ConsentSwiper(
     val scope = rememberCoroutineScope()
     val haptics = LocalHapticFeedback.current
     val animate = rememberAnimationsEnabled()
-    val offset = remember(enterKey) { Animatable(Offset.Zero, Offset.VectorConverter) }
+    // The finger writes the position at once; only flying out and snapping back are animated (M3).
+    var position by remember(enterKey) { mutableStateOf(Offset.Zero) }
+    var moving by remember(enterKey) { mutableStateOf<Job?>(null) }
     var leaving by remember(enterKey) { mutableStateOf<Consent?>(null) }
     val choose by rememberUpdatedState(onSelect)
+
+    suspend fun glideTo(
+        target: Offset,
+        spec: AnimationSpec<Offset> = spring(),
+    ) = animate(Offset.VectorConverter, position, target, animationSpec = spec) { value, _ -> position = value }
+
+    fun snapBack() {
+        moving = scope.launch { glideTo(Offset.Zero) }
+    }
 
     fun leave(consent: Consent) {
         if (leaving != null) return
         leaving = consent
         haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-        scope.launch {
+        moving?.cancel()
+        moving = scope.launch {
             val out =
                 when (consent) {
                     Consent.No -> Offset(-far * 5, far)
                     Consent.Maybe -> Offset(0f, -far * 5)
                     Consent.Yes -> Offset(far * 5, far)
                 }
-            if (animate) offset.animateTo(out, tween(FLY_MILLIS))
+            if (animate) glideTo(out, tween(FLY_MILLIS))
             choose(consent)
         }
     }
-    val pulled = Consent.ofSwipe(offset.value.x, offset.value.y, far / 2) ?: leaving
+    // recomposes only when the stamp changes, not on every frame of a drag
+    val pulled by remember(enterKey, far) {
+        derivedStateOf { Consent.ofSwipe(position.x, position.y, far / 2) ?: leaving }
+    }
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Box(Modifier.fillMaxWidth()) {
             if (more) NextWish(color, Modifier.matchParentSize())
@@ -160,21 +179,22 @@ fun ConsentSwiper(
                 Modifier
                     .cardIn(0, enterKey)
                     .graphicsLayer {
-                        translationX = offset.value.x
-                        translationY = offset.value.y
-                        rotationZ = TILT * (offset.value.x / (far * 4)).coerceIn(-1f, 1f)
+                        translationX = position.x
+                        translationY = position.y
+                        rotationZ = TILT * (position.x / (far * 4)).coerceIn(-1f, 1f)
                     }.pointerInput(enterKey) {
                         detectDragGestures(
+                            onDragStart = { moving?.cancel() },
                             onDragEnd = {
-                                val consent = Consent.ofSwipe(offset.value.x, offset.value.y, far)
-                                if (consent != null) leave(consent) else scope.launch { offset.animateTo(Offset.Zero) }
+                                val consent = Consent.ofSwipe(position.x, position.y, far)
+                                if (consent != null) leave(consent) else snapBack()
                             },
-                            onDragCancel = { scope.launch { offset.animateTo(Offset.Zero) } },
+                            onDragCancel = { snapBack() },
                         ) { change, by ->
                             change.consume()
                             // sideways and up move the card; down is only a little give
-                            val to = offset.value + by
-                            scope.launch { offset.snapTo(to.copy(y = to.y.coerceAtMost(far / 4))) }
+                            val to = position + by
+                            if (leaving == null) position = to.copy(y = to.y.coerceAtMost(far / 4))
                         }
                     },
                 stamp = pulled?.let { { Stamp(label(it), it.color) } },
