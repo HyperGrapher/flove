@@ -844,3 +844,37 @@ Why: "needs you" in the feed must not stay because someone skipped to the result
 ### D-220: Shared game words live in `core/ui` (M14)
 Decision: names of types, areas and depths, the comfort sheet and the premium sheet are in `core/ui`, used by `feature/explore` and `feature/games`. A round is its own module.
 Why: features must not depend on each other, and both need the same words in two languages.
+
+### D-221: The love map is a flower, not a radar (M15; Burak allowed improvements)
+Decision: each of the 13 areas is a petal: its length is how much we explored, a line inside it how often our guesses landed. A tap on a petal tells its numbers. A petal is full at 8 different cards answered by both, and wish and rating cards count too.
+Why: on a radar the shape depends on the order of the areas and 13 labels don't fit a small phone. A share of all prompts would make the map shrink with every new deck.
+
+### D-222: What a check-up stores and shows (M15)
+Decision: `focus_area` holds the prompt's key; the server adds its title. The wishes stay in `game_growth` and are not copied into `game_results`. Finishing without an area and a wish is refused (`FLOVE:INVALID:growth`). A check-up asks about every area of the deck, so it does not use the comfort level. A wish cannot be deleted afterwards; a rating can.
+Why: the key stays the same when a text is edited, and one place for the wishes means one privacy rule.
+
+### D-223: The free check-up of the month (M15)
+Decision: it counts from the day the round was started, by calendar month in the couple's time zone. A check-up that was ended before both finished gives the month back. The deck card shows "Next check-up from …" and leads to the premium sheet.
+
+### D-224: The one-week experiment (M15)
+Decision: seven days with the first day counted. "Not yet" keeps it going and can still become a yes. It stays on What we've learned for 14 days after its end. "Change it" offers both wishes again; the old experiment becomes `changed`. Either of us answers for both.
+
+### D-225: Wishes and ratings are never shown card by card (M15)
+Decision: Wish List and the check-up have one shared page instead of a card-by-card reveal, and the results list only shared wishes or strengths, plus my own answers under "Only you see these". Nothing says how many were not shared, and there are no reactions or threads on cards that are not shared.
+Why: a skipped or empty card would tell what the partner said.
+
+### D-226: Same Page and the talk decks lie open (M15)
+Decision: their cards are not flipped; both dots land on the line and then the verdict and hearts follow. A gap of one step still counts as aligned. The "Worth a chat" card carries "Talk about it" and "Plan a call", so the separate call card shows only when there is no gap.
+
+### D-227: The Know Me chart adds up (M15)
+Decision: "Know Me over time" shows all guesses in sync so far, round by round; each point tells that round's own result.
+Why: the design says it always counts up. A line per round would go down after a bad evening.
+
+### D-228: Shared wishes without a state until M16 (M15)
+Decision: "Wishes you share" lists every shared yes with "Plan it". Planned, on the bucket list and done come with the bucket list in M16. The three unbuilt parts have no buttons yet: bucket list, repair guide and the weekly check-in question.
+
+### D-229: The feed row of an experiment names the area only (M15)
+Decision: `game_experiment_set` writes a feed row without a push. It says the area ("Time just for us"), never the wish.
+
+### D-230: The Test partner in the new games (M15)
+Decision: it answers every third slider far from mine, so a "Worth a chat" always appears; wishes in a fixed mix of yes, maybe and no; in a check-up it picks the first area and writes a wish; its pause word is "Pineapple".

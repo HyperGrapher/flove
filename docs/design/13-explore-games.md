@@ -228,9 +228,9 @@ The comfort sheet (Explore header and round intro): Light ("Funny, everyday, eas
 
 ## 10. History, past rounds and What we've learned
 
-- **Our games** (`history.html`, M14; timeline and charts M15): rounds still open on top, then finished rounds by month with the result line and a strip of matches; filter chips by type; team stats (rounds, things learned, reactions). M15 adds "Rounds by type" and "Know Me over time" (guesses in sync per month; it always counts up).
+- **Our games** (`history.html`, M14; timeline and charts M15): rounds still open on top, then finished rounds by month with the result line and a strip of matches; filter chips by type; team stats (rounds, things learned, reactions). M15 adds "Rounds by type" and "Know Me over time" (all guesses in sync so far, added up round by round, D-227).
 - **A past round** (`past-game.html`, M14): the stored snapshot: summary (ring, new things, reactions, threads), when each of you played (each in their own local time), every card expandable to both directions with reactions and its thread, Things you learned, Play again. **Own-answer controls** on each of my answers: **Keep out of insights** (sets `private_insights`) and **Delete my answer** (confirm; the answer becomes "Deleted" for both and the results are recomputed without it). Nobody can change or delete the partner's answers.
-- **What we've learned** (`learned.html`, M15): love map radar over the 13 areas (explored together vs. how often guesses land), Things you learned wall, Shared strengths (from Grow Together, never ratings), This month's experiment (Did we try it this week? Yes, we did / Not yet / Change it), Wishes you share (planned, on the bucket list, done), and a disabled "Insights, later" card ("Turns on only when you both say yes").
+- **What we've learned** (`learned.html`, M15): love map over the 13 areas as a flower (petal length = explored together, line inside = how often guesses land, D-221), Things you learned wall, Shared strengths (from Grow Together, never ratings), This month's experiment (Did we try it this week? Yes, we did / Not yet / Change it), Wishes you share (planned, on the bucket list, done), and a disabled "Insights, later" card ("Turns on only when you both say yes").
 - **Free and premium** (D-G04): free couples see their last 10 finished rounds, every round finished while premium, the love map and counts on What we've learned and the current experiment; premium sees the full history, the timeline charts and everything on What we've learned.
 
 ## 11. Motion
@@ -276,7 +276,10 @@ In `core:designsystem` (shared, in the gallery) and `feature:games` / `feature:e
 | `PromptCard` | Who line, area tag with depth dots, flips between self and guess. |
 | `ChoiceTiles`, `ScaleHearts`, `TwoWayPick`, `WhoPicker` | Inputs; 48 dp minimum targets, choice tiles 112 dp tall. |
 | `LineSlider`, `RankTopThree` | Same Page inputs, reused in the reveal. |
-| `ConsentSwiper` | Swipe stack plus three buttons and the reassurance line. |
+| `ConsentSwiper`, `SharedWish` | Swipe stack plus three buttons and the reassurance line; a shared wish with what to do with it. |
+| `AreaRater`, `AreaPicker`, `WishField`, `ExperimentCard` | The check-up's three steps and the week it leads to. |
+| `DotLine`, `DotMap`, `RankCompare` | Both answers on one line, all lines of a round, both top threes. |
+| `LoveMapChart`, `TypeBars`, `TrendChart` | Love map, rounds by type and Know Me over time; a tap reads a value. |
 | `AreaRater`, `AreaPicker`, `WishField` | Grow Together check-up steps with the private note. |
 | `WaitingOrbit` | Waiting state with sealed stack and nudge row. |
 | `RevealCard`, `ReactionBar` | Flip card with verdict, answers, hint, reactions, Tell me more. |
