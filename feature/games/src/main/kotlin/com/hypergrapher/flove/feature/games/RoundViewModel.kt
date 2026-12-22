@@ -9,6 +9,7 @@ import com.hypergrapher.flove.core.data.FeedRepository
 import com.hypergrapher.flove.core.data.GamePeopleSource
 import com.hypergrapher.flove.core.data.GamesLive
 import com.hypergrapher.flove.core.data.GamesRepository
+import com.hypergrapher.flove.core.data.RefusedTurn
 import com.hypergrapher.flove.core.model.ThreadMessage
 import com.hypergrapher.flove.core.model.games.ExploreState
 import com.hypergrapher.flove.core.model.games.GamePeople
@@ -16,6 +17,7 @@ import com.hypergrapher.flove.core.model.games.GameRound
 import com.hypergrapher.flove.core.model.games.GameType
 import com.hypergrapher.flove.core.model.games.GameValue
 import com.hypergrapher.flove.core.model.games.GrowthWish
+import com.hypergrapher.flove.core.model.games.PendingTurn
 import com.hypergrapher.flove.core.model.games.RoundPrompt
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
@@ -72,7 +74,7 @@ sealed interface RoundSheet {
     ) : RoundSheet
 }
 
-enum class RoundNotice { Offline, Failed, Nudged, DeckEmpty }
+enum class RoundNotice { Offline, Failed, Nudged, DeckEmpty, CardWasOpen, AnswersMissing, AnswerNotSaved, NudgedToday }
 
 data class RoundUiState(
     val round: GameRound? = null,
@@ -157,6 +159,8 @@ class RoundViewModel
             val place: RoundPlace? = null,
             val failed: Boolean = false,
             val gone: Boolean = false,
+            /** A finished round outside the free history. */
+            val locked: Boolean = false,
             val sheet: RoundSheet? = null,
             val notice: RoundNotice? = null,
             val drafts: Map<String, String> = emptyMap(),
@@ -209,12 +213,45 @@ class RoundViewModel
                 }
             }
             viewModelScope.launch {
+                // where I am survives the app being closed by the system (review M14 M5)
+                local
+                    .map { it.place }
+                    .filterNotNull()
+                    .distinctUntilChanged()
+                    .collect { saved[KEY_PLACE] = it }
+            }
+            viewModelScope.launch {
+                games.refused.collect { all -> all.filter { it.roundId == roundId }.forEach { onRefused(it) } }
+            }
+            viewModelScope.launch {
                 live.flips.collect { if (it.roundId == roundId) turnOver(it.promptId) }
             }
         }
 
+        /** An answer, pass or Finish the server did not take (review M14 H1). */
+        private suspend fun onRefused(turn: RefusedTurn) {
+            val open = turn.promptId?.let { current()?.prompt(it)?.open } == true
+            val notice =
+                when {
+                    turn.action == PendingTurn.Action.Finish && turn.reason == FloveError.Validation("unanswered") -> {
+                        RoundNotice.AnswersMissing
+                    }
+
+                    turn.action != PendingTurn.Action.Finish && open -> {
+                        RoundNotice.CardWasOpen
+                    }
+
+                    else -> {
+                        RoundNotice.AnswerNotSaved
+                    }
+                }
+            // a refused Finish puts my turn back: the reason stands where I am again
+            local.update { it.copy(notice = notice) }
+            games.refusalShown(turn)
+        }
+
         private fun open(first: GameRound) {
-            local.update { it.copy(place = RoundPages.start(first)) }
+            local.update { it.copy(place = saved.get<RoundPlace>(KEY_PLACE) ?: RoundPages.start(first)) }
             if (promptId != null && first.prompt(promptId)?.open == true) onThread(promptId)
         }
 
@@ -224,6 +261,7 @@ class RoundViewModel
         ): RoundPage =
             when {
                 local.gone -> RoundPage.Gone
+                local.locked -> RoundPage.Locked
                 round != null && local.place != null -> RoundPages.page(round, local.place)
                 local.failed -> RoundPage.Failed
                 else -> RoundPage.Loading
@@ -242,7 +280,7 @@ class RoundViewModel
             }
 
         private suspend fun load() {
-            local.update { it.copy(failed = false) }
+            local.update { it.copy(failed = false, locked = false) }
             when (val result = games.refreshRound(roundId)) {
                 is Outcome.Success -> {
                     current()?.let(::onRoundChanged)
@@ -250,7 +288,13 @@ class RoundViewModel
                 }
 
                 is Outcome.Failure -> {
-                    local.update { it.copy(failed = true, gone = result.error == FloveError.NotFound) }
+                    local.update {
+                        it.copy(
+                            failed = true,
+                            gone = result.error == FloveError.NotFound,
+                            locked = result.error == FloveError.PremiumRequired,
+                        )
+                    }
                 }
             }
         }
@@ -312,7 +356,10 @@ class RoundViewModel
                 viewModelScope.launch {
                     val prompt = current()?.prompts?.getOrNull(page.index) ?: return@launch
                     games.answer(roundId, prompt.id, page.role, value)
-                    if (goOn) {
+                    // the card opened while I was writing: I stay, so what I typed is still in front of me (H1)
+                    val now = current()?.prompt(prompt.id)
+                    val kept = value.text != null && now?.open == true && now.mine[page.role]?.value?.text != value.text
+                    if (goOn && !kept) {
                         delay(PICK_SHOWN_MILLIS)
                         step()
                     }
@@ -330,7 +377,10 @@ class RoundViewModel
             stepping =
                 viewModelScope.launch {
                     val prompt = current()?.prompts?.getOrNull(page.index) ?: return@launch
-                    games.pass(roundId, prompt.id)
+                    // on the guess, only the guess is passed: the answer I gave about myself stays (review M14 M2)
+                    val guessOnly =
+                        page.role == RoundPrompt.ROLE_GUESS && prompt.mine[RoundPrompt.ROLE_SELF]?.value != null
+                    games.pass(roundId, prompt.id, page.role.takeIf { guessOnly })
                     step()
                 }
         }
@@ -656,6 +706,7 @@ class RoundViewModel
             const val TOP_PICKS = 3
             const val KEY_DRAFTS = "drafts"
             const val KEY_MESSAGE = "message"
+            const val KEY_PLACE = "place"
         }
     }
 
@@ -663,6 +714,7 @@ internal fun noticeOf(result: Outcome<*>): RoundNotice? =
     when ((result as? Outcome.Failure)?.error) {
         null -> null
         FloveError.Network -> RoundNotice.Offline
+        FloveError.LimitReached("nudge") -> RoundNotice.NudgedToday
         FloveError.Validation("deck_empty") -> RoundNotice.DeckEmpty
         else -> RoundNotice.Failed
     }

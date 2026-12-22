@@ -351,7 +351,6 @@ private fun KnowMeSections(
                 c.violet2,
                 modifier,
                 stringResource(R.string.round_sec_new_note),
-                aboutPartner.size,
             )
             LearnedRail(round, aboutPartner, false, partner, actions)
         }
@@ -363,7 +362,6 @@ private fun KnowMeSections(
                 stringResource(R.string.round_sec_learned, partner),
                 c.rose,
                 modifier,
-                count = aboutMe.size,
             )
             LearnedRail(round, aboutMe, true, partner, actions)
         }

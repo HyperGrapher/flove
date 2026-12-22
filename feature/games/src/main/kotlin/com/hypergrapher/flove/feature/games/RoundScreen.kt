@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -28,6 +29,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
@@ -36,6 +39,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import com.hypergrapher.flove.core.designsystem.EmptyState
 import com.hypergrapher.flove.core.designsystem.FloveButton
+import com.hypergrapher.flove.core.designsystem.FloveButtonVariant
 import com.hypergrapher.flove.core.designsystem.FloveIconButton
 import com.hypergrapher.flove.core.designsystem.FloveIcons
 import com.hypergrapher.flove.core.designsystem.FloveMotion
@@ -127,7 +131,11 @@ internal fun BoxScope.RoundToast(
             RoundNotice.Offline -> stringResource(R.string.round_n_offline)
             RoundNotice.Failed -> stringResource(R.string.round_n_failed)
             RoundNotice.Nudged -> stringResource(R.string.round_n_nudged)
+            RoundNotice.NudgedToday -> stringResource(R.string.round_nudged)
             RoundNotice.DeckEmpty -> stringResource(R.string.round_n_deck_empty)
+            RoundNotice.CardWasOpen -> stringResource(R.string.round_n_card_open)
+            RoundNotice.AnswersMissing -> stringResource(R.string.round_n_missing)
+            RoundNotice.AnswerNotSaved -> stringResource(R.string.round_n_not_saved)
             null -> ""
         }
     LaunchedEffect(notice) {
@@ -236,6 +244,26 @@ private fun WithoutRound(
                 )
             }
 
+            RoundPage.Locked -> {
+                EmptyState(
+                    stringResource(R.string.round_locked),
+                    stringResource(R.string.round_locked_text),
+                    action = {
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(FloveTheme.spacing.s2),
+                        ) {
+                            FloveButton(stringResource(R.string.round_see_premium), actions.onPremium)
+                            FloveButton(
+                                stringResource(R.string.round_leave),
+                                actions.onLeave,
+                                variant = FloveButtonVariant.Ghost,
+                            )
+                        }
+                    },
+                )
+            }
+
             else -> {
                 SkeletonBox(Modifier.padding(FloveTheme.spacing.screen).fillMaxWidth().weight(1f))
             }
@@ -281,13 +309,22 @@ internal fun RoundFrame(
                     .fillMaxWidth()
                     .verticalScroll(rememberScrollState())
                     .heightIn(min = room)
-                    .padding(horizontal = FloveTheme.spacing.screen, vertical = FloveTheme.spacing.s2),
+                    .padding(horizontal = FloveTheme.spacing.screen)
+                    .padding(top = FloveTheme.spacing.s2, bottom = FloveTheme.spacing.s5),
                 verticalArrangement =
                     Arrangement.spacedBy(
                         FloveTheme.spacing.s3,
                         if (centered) Alignment.CenterVertically else Alignment.Top,
                     ),
                 content = content,
+            )
+            // what scrolls on goes under a short fade, not into a hard cut (review M14 L10)
+            Box(
+                Modifier
+                    .align(Alignment.BottomCenter)
+                    .fillMaxWidth()
+                    .height(FloveTheme.spacing.s5)
+                    .background(Brush.verticalGradient(listOf(Color.Transparent, FloveTheme.colors.bg))),
             )
         }
         Column(

@@ -9,8 +9,8 @@
     <string name="explore_play_live">Play live</string>
     <string name="explore_join">Join</string>
     <string name="explore_time_same">%1$s for both of you</string>
-    <string name="explore_time_ahead">%1$s for %2$s, %3$s ahead</string>
-    <string name="explore_time_behind">%1$s for %2$s, %3$s behind</string>
+    <string name="explore_time_ahead">%1$s for %2$s, %3$s ahead of you</string>
+    <string name="explore_time_behind">%1$s for %2$s, %3$s behind you</string>
     <plurals name="explore_hours">
         <item quantity="one">%1$d hour</item>
         <item quantity="other">%1$d hours</item>

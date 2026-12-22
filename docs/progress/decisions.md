@@ -815,7 +815,7 @@ Decision: in live rounds and Deep Talk, a card opens when both partners have ans
 Why: in Know Me, seeing the partner's own answer after answering for myself would give away the guess I still have to make.
 
 ### D-213: Quiet game events (M14)
-Decision: answers, reactions and ended rounds send a silent `game_changed` so the other phone refreshes. `game_reaction` writes at most one feed row per round in 30 minutes.
+Decision: answers, reactions and ended rounds send a silent `game_changed` so the other phone refreshes. `game_reaction` writes at most one feed row per round and person in 30 minutes (review M14 L6: per person on purpose, so a partner's reaction is never silenced by mine).
 Why: a reveal has up to 12 cards and a reaction on each would flood the feed.
 
 ### D-214: Games are stored on the phone as whole documents, answers in a queue (M14)
@@ -887,3 +887,21 @@ Note: a phone with an older build doesn't know `home` and shows its partner as "
 ### D-232: One look for the whole app, drawn in code (design polish)
 Decision: cards outside Explore use Explore's light (`FloveCard`), corners, entrance and count-up; the shared pieces moved from `games/` to the design system. The three old card images are deleted everywhere. Small pictures are drawn (`SceneArt`) in place of images and "IMG" boxes, so eight of the ten icons in `art/README.md` are no longer needed.
 Why: one style, no files to wait for, and the pictures can move and react (the jar fills with the notes).
+
+### D-233: A refused answer is said on the round (review M14 H1)
+The server's refusals are kept in memory (`GamesRepository.refused`) until the round's screen has shown them. A card that opened meanwhile: "That card had opened already, so your first answer counts." A refused Finish with unanswered cards: "Some answers are missing." Anything else: "Couldn't save that answer." A refused Deep Talk text stays in the field and the screen does not move on; Next then opens the card. A server error holds only that round's queued rows; a missing connection still stops the queue.
+
+### D-234: One action for thread messages (review M14 H2)
+`thread_message` is bound to `ThreadSyncAction`, which refreshes the questions (and through them letters) and the games. The signal does not say which subject it belongs to, and games only refetches what is on screen.
+
+### D-235: Pass on the guess passes the guess (review M14 M2)
+"Pass skips both" holds on the first step. On the guess step, when my own answer about myself is in, only the guess is passed.
+
+### D-236: Results without both partners are emptied (review M14 M4)
+An `after delete` trigger on `game_answers` recomputes the results of finished rounds. A round with one player left compares nobody, so its numbers and lists are zeroed. Without this, This or That would compare the remaining person with themself.
+
+### D-237: No counts on the Know Me result lists (review M14 L2)
+The two rails stay; the count badges next to their headings are gone, because side by side they read as a score per person (rule 2). The mockup shows them.
+
+### D-238: Smaller rules from the M14 review
+The type intro is remembered per user on the phone (L4), so couples who already played see each intro once more. A nudge needs my own turn handed over (L5). Cached rounds that are not open, waiting or recent and were not written for 30 days are dropped; another couple's cache and queue are cleared (L7, Room 12). Older rounds on a free couple show a locked page (M1).

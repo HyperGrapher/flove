@@ -64,6 +64,11 @@ interface UserPreferences {
 
     suspend fun setFeedFilters(json: String)
 
+    /** The game types whose intro I have seen, so each partner sees each one once (per user; review M14 L4). */
+    val seenGameIntros: Flow<Set<String>>
+
+    suspend fun markGameIntroSeen(typeKey: String)
+
     /** Removes everything that belongs to the signed-in user, keeps device-level flags like [introSeen]. */
     suspend fun clearUserData()
 }
@@ -75,6 +80,9 @@ internal object PreferenceKeys {
     val cacheOwner = stringPreferencesKey("cache_owner")
     val passwordResetPending = booleanPreferencesKey("password_reset_pending")
     val feedFilters = stringPreferencesKey("feed_filters")
+    val seenGameIntros =
+        androidx.datastore.preferences.core
+            .stringSetPreferencesKey("seen_game_intros")
     val celebratedStreakEvent = stringPreferencesKey("celebrated_streak_event")
     val celebratedReveals =
         androidx.datastore.preferences.core
@@ -148,11 +156,18 @@ class DataStoreUserPreferences(
         store.edit { it[PreferenceKeys.feedFilters] = json }
     }
 
+    override val seenGameIntros: Flow<Set<String>> = data.map { it[PreferenceKeys.seenGameIntros].orEmpty() }
+
+    override suspend fun markGameIntroSeen(typeKey: String) {
+        store.edit { it[PreferenceKeys.seenGameIntros] = it[PreferenceKeys.seenGameIntros].orEmpty() + typeKey }
+    }
+
     override suspend fun clearUserData() {
         store.edit {
             it.remove(PreferenceKeys.feedFilters)
             it.remove(PreferenceKeys.celebratedReveals)
             it.remove(PreferenceKeys.celebratedStreakEvent)
+            it.remove(PreferenceKeys.seenGameIntros)
             it.remove(PreferenceKeys.lastSeenVersionCode)
             it.remove(PreferenceKeys.pendingInviteCode)
             it.remove(PreferenceKeys.passwordResetPending)

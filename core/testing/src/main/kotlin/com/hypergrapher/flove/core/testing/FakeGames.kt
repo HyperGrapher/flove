@@ -124,7 +124,7 @@ class FakeGamesDataSource : GamesDataSource {
         promptId: String,
         role: String?,
     ) {
-        record("pass $promptId")
+        record("pass $promptId" + role?.let { " $it" }.orEmpty())
         store(promptId, { round -> role?.let(::listOf) ?: round.roles }, GameAnswer(passed = true))
     }
 

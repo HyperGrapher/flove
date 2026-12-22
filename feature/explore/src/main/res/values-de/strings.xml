@@ -9,11 +9,11 @@
     <string name="explore_play_live">Live spielen</string>
     <string name="explore_join">Dazukommen</string>
     <string name="explore_time_same">%1$s bei euch beiden</string>
-    <string name="explore_time_ahead">%1$s bei %2$s, %3$s vor</string>
-    <string name="explore_time_behind">%1$s bei %2$s, %3$s zurück</string>
+    <string name="explore_time_ahead">%1$s bei %2$s, %3$s später als bei dir</string>
+    <string name="explore_time_behind">%1$s bei %2$s, %3$s früher als bei dir</string>
     <plurals name="explore_hours">
-        <item quantity="one">%1$d Stunde</item>
-        <item quantity="other">%1$d Stunden</item>
+        <item quantity="one">%1$d\u00A0Stunde</item>
+        <item quantity="other">%1$d\u00A0Stunden</item>
     </plurals>
     <string name="explore_hours_minutes">%1$d Std. %2$d Min.</string>
     <string name="explore_move_reveal">Bereit zum Aufdecken</string>

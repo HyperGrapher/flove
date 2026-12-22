@@ -89,8 +89,8 @@ fun TypeMark(
                 GameType.KnowMe -> knowMe(at, shapes)
                 GameType.ThisOrThat -> thisOrThat(at, measurer)
                 GameType.MostLikely -> mostLikely(at, shapes)
-                GameType.DeepTalk -> deepTalk(at)
-                GameType.SamePage -> samePage(at, background)
+                GameType.DeepTalk -> deepTalk(at, shapes)
+                GameType.SamePage -> samePage(at, background, shapes)
                 GameType.WishList -> wishList(at, shapes)
                 GameType.GrowTogether -> growTogether(at, shapes)
             }
@@ -99,6 +99,14 @@ fun TypeMark(
 }
 
 internal class MarkShapes {
+    /** The gradients are in the mark's own units, so one of each serves every frame and size (review M14 L10). */
+    private val brushes = HashMap<Any, Brush>()
+
+    fun brush(
+        key: Any,
+        make: () -> Brush,
+    ): Brush = brushes.getOrPut(key, make)
+
     /** 16 x 14 heart. */
     val heart: Path = PathParser().parsePathString(HEART).toPath()
 
@@ -200,8 +208,8 @@ private fun DrawScope.mostLikely(
     p: Float,
     shapes: MarkShapes,
 ) {
-    face(Offset(19f, 48f), Color(0xFF6366F1), Color(0xFF8B5CF6), look = 1f)
-    face(Offset(53f, 48f), Color(0xFFE8457A), Color(0xFFF472B6), look = -1f)
+    face(shapes, Offset(19f, 48f), Color(0xFF6366F1), Color(0xFF8B5CF6), look = 1f)
+    face(shapes, Offset(53f, 48f), Color(0xFFE8457A), Color(0xFFF472B6), look = -1f)
     val spring = GameMotion.spring
     val x = keyframe(p, spring, 0f to -16f, 0.25f to 0f, 0.5f to 16f, 0.75f to 0f, 1f to -16f)
     val y = keyframe(p, spring, 0f to 10f, 0.25f to -4f, 0.5f to 10f, 0.75f to -4f, 1f to 10f)
@@ -213,13 +221,16 @@ private fun DrawScope.mostLikely(
 
 /** A round face with two eyes and a small smile, looking a little toward the other one. */
 private fun DrawScope.face(
+    shapes: MarkShapes,
     center: Offset,
     from: Color,
     to: Color,
     look: Float,
 ) {
     drawCircle(
-        Brush.linearGradient(listOf(from, to), center - Offset(14f, 14f), center + Offset(14f, 14f)),
+        shapes.brush(center) {
+            Brush.linearGradient(listOf(from, to), center - Offset(14f, 14f), center + Offset(14f, 14f))
+        },
         14f,
         center,
     )
@@ -237,7 +248,10 @@ private fun DrawScope.face(
     )
 }
 
-private fun DrawScope.deepTalk(p: Float) {
+private fun DrawScope.deepTalk(
+    p: Float,
+    shapes: MarkShapes,
+) {
     val c = GameType.DeepTalk.color
     listOf(14f to 56f, 18f to 40f, 22f to 24f).forEachIndexed { i, (inset, top) ->
         val at = (p - i * 0.15f + 1f) % 1f
@@ -258,18 +272,23 @@ private fun DrawScope.deepTalk(p: Float) {
     }
     val dot = keyframe(p, Linear, 0f to 0.2f, 0.3f to 0.2f, 0.5f to 1f, 0.85f to 1f, 1f to 0.2f)
     val center = Offset(36f, 11f)
-    drawCircle(Brush.radialGradient(listOf(c.copy(alpha = 0.8f * dot), c.copy(alpha = 0f)), center, 14f), 14f, center)
+    val halo =
+        shapes.brush(GameType.DeepTalk) {
+            Brush.radialGradient(listOf(c.copy(alpha = 0.8f), c.copy(alpha = 0f)), center, 14f)
+        }
+    drawCircle(halo, 14f, center, alpha = dot)
     drawCircle(Color.White.copy(alpha = dot), 5f * (0.5f + dot / 2), center)
 }
 
 private fun DrawScope.samePage(
     p: Float,
     background: Color,
+    shapes: MarkShapes,
 ) {
     val c = GameType.SamePage.color
     val faint = Color.White.copy(alpha = 0.08f)
     drawRoundRect(
-        Brush.horizontalGradient(listOf(faint, c, faint), 6f, 66f),
+        shapes.brush(GameType.SamePage) { Brush.horizontalGradient(listOf(faint, c, faint), 6f, 66f) },
         Offset(6f, 35f),
         Size(60f, 3f),
         CornerRadius(2f),
@@ -330,7 +349,8 @@ private fun DrawScope.growTogether(
         val grow = keyframe(at, spring, 0f to 0.12f, 0.08f to 0.12f, 0.35f to 1f, 0.85f to 1f, 1f to 0.12f)
         val h = height * grow
         drawRoundRect(
-            Brush.verticalGradient(listOf(c, Color(0xFFC2410C)), 60f - h, 60f),
+            // anchored to the bar at full height
+            shapes.brush(left) { Brush.verticalGradient(listOf(c, Color(0xFFC2410C)), 60f - height, 60f) },
             Offset(left, 60f - h),
             Size(10f, h),
             CornerRadius(4f),

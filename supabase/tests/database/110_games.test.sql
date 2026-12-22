@@ -275,6 +275,8 @@ select public.answer(:'l1', 'guess', :'lv');
 select is((select count(*)::int from public.game_answers where round_prompt_id = :'l1' and user_id = :'a'), 2, 'after my guess the card opens');
 
 -- Nudges ------------------------------------------------------------------------------------------------------------------------
+-- a nudge needs my own turn handed over (review M14 L5, 115_games_review_m14)
+reset role; update public.game_round_players set finished_at = now() where round_id = :'lr' and user_id = :'b'; select tests.authenticate_as(:'b');
 select lives_ok(format($$select public.nudge_round(%L)$$, :'lr'), 'a nudge');
 select throws_ok(format($$select public.nudge_round(%L)$$, :'lr'), 'P0001', 'FLOVE:LIMIT:nudge', 'once per round and day');
 reset role;

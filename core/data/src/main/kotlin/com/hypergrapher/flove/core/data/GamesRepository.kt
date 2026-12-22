@@ -1,5 +1,6 @@
 package com.hypergrapher.flove.core.data
 
+import com.hypergrapher.flove.core.common.Clock
 import com.hypergrapher.flove.core.common.FloveError
 import com.hypergrapher.flove.core.common.FloveLog
 import com.hypergrapher.flove.core.common.Outcome
@@ -28,18 +29,32 @@ import dagger.hilt.components.SingletonComponent
 import dagger.multibindings.IntoMap
 import dagger.multibindings.StringKey
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.json.Json
+import java.time.Duration
 import java.time.Instant
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicInteger
 import javax.inject.Inject
 import javax.inject.Singleton
+
+/** Something I did that the server did not take (review M14 H1); the screen of that round says so. */
+data class RefusedTurn(
+    val roundId: String,
+    val action: PendingTurn.Action,
+    val promptId: String?,
+    val reason: FloveError,
+)
 
 /** Asks for another try once the phone is online again, even when the app is closed by then. */
 fun interface GameSendLater {
@@ -59,11 +74,19 @@ class GamesRepository
         private val source: GamesDataSource,
         private val dao: GamesDao,
         private val session: SessionRepository,
+        private val couples: CurrentCouple,
+        private val clock: Clock,
         private val sendLater: GameSendLater,
     ) {
         private val json = Json { ignoreUnknownKeys = true }
         private val exploreLock = Mutex()
         private val queueLock = Mutex()
+        private val refusedTurns = MutableStateFlow<List<RefusedTurn>>(emptyList())
+
+        /** What the server refused and no screen has shown yet; a round opened later still hears of it. */
+        val refused: StateFlow<List<RefusedTurn>> = refusedTurns.asStateFlow()
+
+        fun refusalShown(turn: RefusedTurn) = refusedTurns.update { it - turn }
 
         /** Rounds on a screen right now; a change signal refreshes these. */
         private val watched = ConcurrentHashMap<String, AtomicInteger>()
@@ -76,10 +99,33 @@ class GamesRepository
         val explore: Flow<ExploreState?> =
             dao.observeDocument(EXPLORE).distinctUntilChanged().map { decode(it, ExploreState.serializer()) }
 
-        suspend fun refreshExplore(): Outcome<Unit> =
-            exploreLock.withLock {
+        suspend fun refreshExplore(): Outcome<Unit> {
+            dropOtherCouplesCache()
+            return exploreLock.withLock {
                 store(EXPLORE, ExploreState.serializer()) { source.exploreState() }
+                    .also { if (it is Outcome.Success) pruneOldRounds() }
             }
+        }
+
+        /** After re-pairing nothing of the couple before stays, neither cached nor waiting to be sent (L7). */
+        private suspend fun dropOtherCouplesCache() {
+            val couple = couples.coupleId.first() ?: return
+            val stored = dao.document(COUPLE)
+            if (stored == couple) return
+            val marker = document(COUPLE, couple)
+            if (stored == null) dao.put(marker) else dao.startOver(marker)
+        }
+
+        private suspend fun pruneOldRounds() {
+            val state = decode(dao.document(EXPLORE), ExploreState.serializer()) ?: return
+            val keep = (state.open + state.reveal + state.recent).map { roundKey(it.id) }
+            dao.pruneRounds(keep, clock.now().minus(ROUND_KEPT).toEpochMilli())
+        }
+
+        private fun document(
+            key: String,
+            json: String,
+        ) = GameDocumentEntity(key, json, clock.now().toEpochMilli())
 
         suspend fun deckPrompts(deckKey: String): Outcome<DeckPrompts> =
             runCatchingFlove { source.deckPrompts(deckKey) }
@@ -177,11 +223,12 @@ class GamesRepository
             value: GameValue,
         ) = enqueue(PendingTurn(roundId, PendingTurn.Action.Answer, promptId, role, value))
 
-        /** Passes the whole card. */
+        /** Passes the whole card, or only my [role] of it. */
         suspend fun pass(
             roundId: String,
             promptId: String,
-        ) = enqueue(PendingTurn(roundId, PendingTurn.Action.Pass, promptId))
+            role: String? = null,
+        ) = enqueue(PendingTurn(roundId, PendingTurn.Action.Pass, promptId, role))
 
         /** The check-up's area and wish; it goes out before my turn is finished. */
         suspend fun setGrowth(
@@ -265,42 +312,55 @@ class GamesRepository
 
         /**
          * Sends what waits, oldest first, one run at a time. A connection problem stops the run and asks for another
-         * try later. An answer the server refuses (the card is already open, the round ended) is dropped, and the
-         * round is fetched again so the phone shows what counts.
+         * try later; another server error holds only that round's rows. An answer the server refuses (the card is
+         * already open, the round ended) is dropped, the round is fetched again so the phone shows what counts, and
+         * [refused] tells the screen.
          */
         suspend fun sendQueue() {
+            dropOtherCouplesCache()
             queueLock.withLock {
-                val changed = mutableSetOf<String>()
+                val run = QueueRun()
                 var row = dao.nextInQueue()
                 while (row != null) {
-                    row = if (sendRow(row, changed)) dao.nextInQueue() else null
+                    sendRow(row, run)
+                    row = if (run.offline) null else dao.nextInQueueExcept(run.held.toList())
                 }
-                changed.forEach { id -> store(roundKey(id), GameRound.serializer()) { source.round(id) } }
-                if (changed.isNotEmpty()) refreshExplore()
+                run.changed.forEach { id -> store(roundKey(id), GameRound.serializer()) { source.round(id) } }
+                // only now: the screen looks at the round as the server has it to choose its words
+                refusedTurns.update { it + run.refused }
+                if (run.changed.isNotEmpty()) refreshExplore()
             }
         }
 
-        /** Sends one row and notes in [changed] which round to fetch again. False when the queue has to wait. */
+        /** What one run of the queue learned. */
+        private class QueueRun {
+            val changed = mutableSetOf<String>()
+            val held = mutableSetOf<String>()
+            val refused = mutableListOf<RefusedTurn>()
+            var offline = false
+        }
+
         private suspend fun sendRow(
             row: GameQueueEntity,
-            changed: MutableSet<String>,
-        ): Boolean {
+            run: QueueRun,
+        ) {
             val turn = toTurn(row)
             val error = (runCatchingFlove { send(turn) } as? Outcome.Failure)?.error
             if (error == null) {
                 confirm(row, turn)
-                if (turn.action == PendingTurn.Action.Finish || isPerPrompt(row.roundId)) changed += row.roundId
-                return true
+                if (turn.action == PendingTurn.Action.Finish || isPerPrompt(row.roundId)) run.changed += row.roundId
+                return
             }
             if (waits(error) && row.attempts < MAX_ATTEMPTS) {
                 if (error != FloveError.Network) dao.countAttempt(row.id)
                 sendLater.whenOnline()
-                return false
+                if (error == FloveError.Network) run.offline = true else run.held += row.roundId
+                return
             }
             FloveLog.w("games", "answer refused: $error")
             dao.dequeue(row.id)
-            changed += row.roundId
-            return true
+            run.changed += row.roundId
+            run.refused += RefusedTurn(row.roundId, turn.action, turn.promptId, error)
         }
 
         private fun waits(error: FloveError): Boolean =
@@ -334,7 +394,7 @@ class GamesRepository
             val document =
                 stored?.let {
                     val next = PendingAnswers.apply(it, listOf(turn))
-                    GameDocumentEntity(roundKey(row.roundId), json.encodeToString(GameRound.serializer(), next))
+                    document(roundKey(row.roundId), json.encodeToString(GameRound.serializer(), next))
                 }
             dao.confirm(row.id, document)
         }
@@ -369,8 +429,8 @@ class GamesRepository
                 }
 
                 is Outcome.Success -> {
-                    val document = GameDocumentEntity(key, json.encodeToString(serializer, fetched.value))
-                    if (dao.putIf({ me() == user }, document)) {
+                    val written = document(key, json.encodeToString(serializer, fetched.value))
+                    if (dao.putIf({ me() == user }, written)) {
                         Outcome.Success(Unit)
                     } else {
                         Outcome.Failure(FloveError.Unauthorized)
@@ -388,7 +448,9 @@ class GamesRepository
         private companion object {
             const val EXPLORE = "explore"
             const val LEARNED = "learned"
+            const val COUPLE = "couple"
             const val MAX_ATTEMPTS = 5
+            val ROUND_KEPT: Duration = Duration.ofDays(30)
 
             fun roundKey(id: String) = "round:$id"
         }

@@ -9,6 +9,7 @@ import com.hypergrapher.flove.core.data.GamePeopleSource
 import com.hypergrapher.flove.core.data.GamesLive
 import com.hypergrapher.flove.core.data.GamesRepository
 import com.hypergrapher.flove.core.data.PartnerPlace
+import com.hypergrapher.flove.core.datastore.UserPreferences
 import com.hypergrapher.flove.core.model.games.DeckPrompts
 import com.hypergrapher.flove.core.model.games.ExploreRules
 import com.hypergrapher.flove.core.model.games.ExploreState
@@ -23,6 +24,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
@@ -85,6 +87,7 @@ class ExploreViewModel
         private val live: GamesLive,
         people: GamePeopleSource,
         private val clock: Clock,
+        private val preferences: UserPreferences,
     ) : ViewModel() {
         private data class Page(
             val sheet: ExploreSheet? = null,
@@ -131,7 +134,13 @@ class ExploreViewModel
             viewModelScope.launch {
                 page.update { it.copy(failed = false) }
                 val result = games.refreshExplore()
-                page.update { it.copy(failed = result is Outcome.Failure) }
+                // over a cached Explore a toast says that it is old (review M14 L8)
+                val stale = result is Outcome.Failure && games.explore.first() != null
+                val notice =
+                    (result as? Outcome.Failure)?.takeIf { stale }?.let {
+                        if (it.error == FloveError.Network) ExploreNotice.Offline else ExploreNotice.Failed
+                    }
+                page.update { it.copy(failed = result is Outcome.Failure, notice = notice ?: it.notice) }
             }
         }
 
@@ -181,24 +190,30 @@ class ExploreViewModel
             page.update { it.copy(sheet = ExploreSheet.Premium(deck.title.takeIf { deck.premium })) }
 
         /**
-         * Starts a round. The first round of a type, and every start with [intro] (the type page), shows how it goes
-         * first; later ones open right away.
+         * Starts a round. The first one of a type on this phone, and every start with [intro] (the type page),
+         * shows how it goes first; later ones open right away.
          */
         fun onStart(
             deck: GameDeck,
             intro: Boolean = false,
         ) {
             val open = deck.openRound
-            val decks =
-                state.value.explore
-                    ?.decks
-                    .orEmpty()
-            val firstOfType = decks.none { it.typeKey == deck.typeKey && it.lastPlayedAt != null }
             when {
-                open != null -> goTo(ExploreNav.Round(open))
-                !canStart(deck) -> onUnlock(deck)
-                intro || firstOfType -> goTo(ExploreNav.Intro(deck.key, live = false))
-                else -> start(deck)
+                open != null -> {
+                    goTo(ExploreNav.Round(open))
+                }
+
+                !canStart(deck) -> {
+                    onUnlock(deck)
+                }
+
+                else -> {
+                    viewModelScope.launch {
+                        // each partner sees it once, whoever played the type first (review M14 L4)
+                        val first = deck.typeKey !in preferences.seenGameIntros.first()
+                        if (intro || first) showIntro(deck, live = false) else start(deck)
+                    }
+                }
             }
         }
 
@@ -211,8 +226,16 @@ class ExploreViewModel
                     ?.takeIf { id -> explore.open.any { it.id == id } }
             when {
                 joined != null -> goTo(ExploreNav.Round(joined))
-                else -> ExploreRules.liveDeck(explore)?.let { goTo(ExploreNav.Intro(it.key, live = true)) }
+                else -> ExploreRules.liveDeck(explore)?.let { viewModelScope.launch { showIntro(it, live = true) } }
             }
+        }
+
+        private suspend fun showIntro(
+            deck: GameDeck,
+            live: Boolean,
+        ) {
+            preferences.markGameIntroSeen(deck.typeKey)
+            goTo(ExploreNav.Intro(deck.key, live))
         }
 
         private fun goTo(target: ExploreNav) {

@@ -180,3 +180,11 @@ Share your feeling (`docs/reviews/review-M09-2026-12-19.md`, H1 to H3; decisions
 - **Android:** new inputs, reveal parts and charts in `core/designsystem/games` (all in the gallery), the three games in `feature/games`, What we've learned and the history charts in `feature/explore`, the experiment card and the wish sheet in `core/ui`, feed row `game_experiment_set`.
 - **Left for M16:** bucket list, repair guide link and the check-in question about the experiment.
 - Decisions D-221 to D-230.
+
+### Review M14 2026-12-22
+`docs/reviews/review-M14-2026-12-22.md` (H1, H2, M1 to M5, L1 to L10; decisions D-233 to D-238, D-213 changed). Migration `20261231150000_games_review_m14.sql`, pgTAP `115_games_review_m14`, Room 11 to 12.
+
+- **Fixed:** H1, H2, M1 to M5, L1 to L5, L7, L8, L10.
+- **Decision only:** L6 (one reaction row per round and person, D-213).
+- **L9:** the write case was already in `110_games`; `115` adds the read case.
+- **Not verified:** a phone.

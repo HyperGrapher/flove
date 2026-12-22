@@ -228,9 +228,4 @@ abstract class QuestionsSyncModule {
     @dagger.multibindings.IntoMap
     @dagger.multibindings.StringKey("questions_completed")
     abstract fun completed(impl: QuestionsSyncAction): SyncAction
-
-    @dagger.Binds
-    @dagger.multibindings.IntoMap
-    @dagger.multibindings.StringKey("thread_message")
-    abstract fun thread(impl: QuestionsSyncAction): SyncAction
 }

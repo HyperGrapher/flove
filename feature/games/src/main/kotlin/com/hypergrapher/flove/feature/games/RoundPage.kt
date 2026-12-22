@@ -16,6 +16,9 @@ sealed interface RoundPage {
 
     data object Ended : RoundPage
 
+    /** An older finished round that only Premium keeps open. */
+    data object Locked : RoundPage
+
     /** Answering card [index] as [role]. */
     data class Play(
         val index: Int,
@@ -70,7 +73,7 @@ data class RoundPlace(
     val stage: CheckUpStage = CheckUpStage.Rate,
     /** It was already revealed when I opened it. */
     val past: Boolean = false,
-)
+) : java.io.Serializable
 
 /** The one rule for which page a round shows, without any state of its own. */
 object RoundPages {

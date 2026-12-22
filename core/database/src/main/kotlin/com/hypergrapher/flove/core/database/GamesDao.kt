@@ -23,6 +23,27 @@ interface GamesDao {
     @Query("DELETE FROM game_documents WHERE `key` = :key")
     suspend fun remove(key: String)
 
+    /** Drops cached rounds that are not in [keep] and were last written before [before] (review M14 L7). */
+    @Query("DELETE FROM game_documents WHERE `key` LIKE 'round:%' AND `key` NOT IN (:keep) AND writtenAt < :before")
+    suspend fun pruneRounds(
+        keep: List<String>,
+        before: Long,
+    )
+
+    @Query("DELETE FROM game_documents")
+    suspend fun clearDocuments()
+
+    @Query("DELETE FROM game_queue")
+    suspend fun clearQueue()
+
+    /** The cache of another couple goes, queue and all, in one step (review M14 L7). */
+    @Transaction
+    suspend fun startOver(marker: GameDocumentEntity) {
+        clearDocuments()
+        clearQueue()
+        put(marker)
+    }
+
     /** Writes only while [stillCurrent] holds: a fetch that ran during sign-out must not come back (review H2). */
     @Transaction
     suspend fun putIf(
@@ -39,6 +60,10 @@ interface GamesDao {
 
     @Query("SELECT * FROM game_queue ORDER BY id LIMIT 1")
     suspend fun nextInQueue(): GameQueueEntity?
+
+    /** The oldest waiting row of a round that is not in [held]: one round's trouble does not stop the others. */
+    @Query("SELECT * FROM game_queue WHERE roundId NOT IN (:held) ORDER BY id LIMIT 1")
+    suspend fun nextInQueueExcept(held: List<String>): GameQueueEntity?
 
     @Insert
     suspend fun enqueue(row: GameQueueEntity)
