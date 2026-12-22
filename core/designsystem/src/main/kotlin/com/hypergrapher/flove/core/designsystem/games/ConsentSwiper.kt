@@ -1,7 +1,7 @@
 package com.hypergrapher.flove.core.designsystem.games
 
-import androidx.compose.animation.core.VectorConverter
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.VectorConverter
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -56,9 +56,9 @@ import com.hypergrapher.flove.core.designsystem.LocalWindowClass
 import com.hypergrapher.flove.core.designsystem.pressScale
 import com.hypergrapher.flove.core.designsystem.rememberAnimationsEnabled
 import com.hypergrapher.flove.core.designsystem.style
+import kotlinx.coroutines.launch
 import kotlin.math.abs
 import kotlin.math.min
-import kotlinx.coroutines.launch
 
 // Wish List: one small wish at a time, and in the end only those we both said yes to.
 

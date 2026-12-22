@@ -299,8 +299,13 @@ private fun PauseWord(
     val self = RoundPrompt.ROLE_SELF
     val words =
         listOf(true to prompt.mine[self], false to prompt.theirs[self])
-            .mapNotNull { (mine, answer) -> answer?.value?.text?.trim()?.let { mine to it } }
-            .distinctBy { it.second.lowercase() }
+            .mapNotNull { (mine, answer) ->
+                answer
+                    ?.value
+                    ?.text
+                    ?.trim()
+                    ?.let { mine to it }
+            }.distinctBy { it.second.lowercase() }
     if (words.isEmpty()) return
     val chosen = round.body.pauseWord
     Section(modifier) {

@@ -55,7 +55,12 @@ class LearnedViewModelTest {
     @Test
     fun changingItOffersBothWishesAndStartsThePickedOne() =
         open { vm, env ->
-            val wishes = vm.state.first { it.learned != null }.learned!!.experiment!!.wishes
+            val wishes =
+                vm.state
+                    .first { it.learned != null }
+                    .learned!!
+                    .experiment!!
+                    .wishes
             vm.onChoose(true)
             vm.state.first { it.choosing }
             vm.onPick(wishes[1])
@@ -80,6 +85,12 @@ class LearnedViewModelTest {
             vm.state.first { it.failed }
             env.gamesSource.error = null
             vm.onRetry()
-            assertEquals(18, vm.state.first { it.learned != null }.learned!!.story.learned)
+            assertEquals(
+                18,
+                vm.state
+                    .first { it.learned != null }
+                    .learned!!
+                    .story.learned,
+            )
         }
 }

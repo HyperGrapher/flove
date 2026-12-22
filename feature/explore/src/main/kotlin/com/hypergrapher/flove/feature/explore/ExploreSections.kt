@@ -57,7 +57,6 @@ import com.hypergrapher.flove.core.model.games.GameMood
 import com.hypergrapher.flove.core.model.games.GamePeople
 import com.hypergrapher.flove.core.model.games.GameType
 import com.hypergrapher.flove.core.model.games.YourMove
-import com.hypergrapher.flove.core.ui.R as UiR
 import com.hypergrapher.flove.core.ui.games.areaRes
 import com.hypergrapher.flove.core.ui.games.faces
 import com.hypergrapher.flove.core.ui.games.labelRes
@@ -69,6 +68,7 @@ import java.time.format.TextStyle
 import kotlin.math.ceil
 import kotlin.math.floor
 import kotlin.math.roundToInt
+import com.hypergrapher.flove.core.ui.R as UiR
 
 @Composable
 internal fun PartnerHere(

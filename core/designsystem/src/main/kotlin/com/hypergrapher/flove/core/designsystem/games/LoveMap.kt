@@ -48,8 +48,8 @@ import androidx.compose.ui.unit.dp
 import com.hypergrapher.flove.core.designsystem.FloveColors
 import com.hypergrapher.flove.core.designsystem.FloveTheme
 import com.hypergrapher.flove.core.designsystem.IconTile
-import com.hypergrapher.flove.core.designsystem.color
 import com.hypergrapher.flove.core.designsystem.LocalWindowClass
+import com.hypergrapher.flove.core.designsystem.color
 import com.hypergrapher.flove.core.designsystem.dashedBorder
 import kotlin.math.PI
 import kotlin.math.abs
@@ -193,7 +193,12 @@ private fun DrawScope.petal(
     fun reach(share: Float) = radius * (CORE + (1 - CORE) * share.coerceIn(0f, 1f) * progress)
     if (petal.explored > 0f) {
         val path = petalPath(angle, reach(petal.explored), half * 0.86f)
-        val fill = Brush.radialGradient(listOf(c.violet.copy(alpha = 0.18f), c.violet2.copy(alpha = 0.62f)), center, radius)
+        val fill =
+            Brush.radialGradient(
+                listOf(c.violet.copy(alpha = 0.18f), c.violet2.copy(alpha = 0.62f)),
+                center,
+                radius,
+            )
         drawPath(path, fill, alpha)
         drawPath(path, c.violet2, alpha, Stroke(1.5.dp.toPx(), join = StrokeJoin.Round))
     }
@@ -250,11 +255,18 @@ fun LoveMapCard(
             ).padding(vertical = 16.dp, horizontal = 6.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Text(eyebrow.uppercase(), Modifier.padding(horizontal = 10.dp), style = FloveTheme.type.eyebrow, color = c.violet2)
+        Text(
+            eyebrow.uppercase(),
+            Modifier.padding(horizontal = 10.dp),
+            style = FloveTheme.type.eyebrow,
+            color = c.violet2,
+        )
         Text(
             title,
             Modifier.padding(horizontal = 10.dp).semantics { heading() },
-            style = FloveTheme.type.option, color = c.text)
+            style = FloveTheme.type.option,
+            color = c.text,
+        )
         chart()
         Row(
             Modifier.fillMaxWidth().padding(horizontal = 10.dp),

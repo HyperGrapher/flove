@@ -99,11 +99,26 @@ internal fun ResultsPage(
             Hero(page.fresh, round, type, summary, state)
             if (!page.fresh) Played(round, state, screen)
             when (type) {
-                GameType.KnowMe -> KnowMeSections(round, summary, state, actions, screen)
-                GameType.ThisOrThat -> ThisOrThatSections(round, state, screen)
-                GameType.MostLikely -> MostLikelySections(round, state, screen)
-                GameType.DeepTalk -> CallSection(round, state, actions, screen)
-                GameType.WishList -> WishSections(round, state, actions, screen)
+                GameType.KnowMe -> {
+                    KnowMeSections(round, summary, state, actions, screen)
+                }
+
+                GameType.ThisOrThat -> {
+                    ThisOrThatSections(round, state, screen)
+                }
+
+                GameType.MostLikely -> {
+                    MostLikelySections(round, state, screen)
+                }
+
+                GameType.DeepTalk -> {
+                    CallSection(round, state, actions, screen)
+                }
+
+                GameType.WishList -> {
+                    WishSections(round, state, actions, screen)
+                }
+
                 GameType.SamePage, GameType.GrowTogether -> {
                     if (round.card.checkUp) {
                         GrowthSections(round, state, actions, screen)
@@ -219,14 +234,37 @@ private fun heroLine(
             stringResource(if (s.gap == null) R.string.round_line_sides_all else R.string.round_line_sides)
         }
 
-        s.total == 0 || (type == GameType.DeepTalk && s.count == 0) -> stringResource(R.string.round_line_none)
-        type == GameType.KnowMe && s.new == 0 -> stringResource(R.string.round_line_know_all)
-        type == GameType.KnowMe -> pluralStringResource(R.plurals.round_line_know, s.new, s.new)
-        type == GameType.ThisOrThat && s.debates == 0 -> stringResource(R.string.round_line_tot_all)
-        type == GameType.ThisOrThat -> pluralStringResource(R.plurals.round_line_tot, s.debates, s.debates)
-        type == GameType.MostLikely && s.bothMe == 0 -> stringResource(R.string.round_line_ml_none)
-        type == GameType.MostLikely -> pluralStringResource(R.plurals.round_line_ml, s.bothMe, s.bothMe)
-        else -> pluralStringResource(R.plurals.round_line_deep, s.count, s.count)
+        s.total == 0 || (type == GameType.DeepTalk && s.count == 0) -> {
+            stringResource(R.string.round_line_none)
+        }
+
+        type == GameType.KnowMe && s.new == 0 -> {
+            stringResource(R.string.round_line_know_all)
+        }
+
+        type == GameType.KnowMe -> {
+            pluralStringResource(R.plurals.round_line_know, s.new, s.new)
+        }
+
+        type == GameType.ThisOrThat && s.debates == 0 -> {
+            stringResource(R.string.round_line_tot_all)
+        }
+
+        type == GameType.ThisOrThat -> {
+            pluralStringResource(R.plurals.round_line_tot, s.debates, s.debates)
+        }
+
+        type == GameType.MostLikely && s.bothMe == 0 -> {
+            stringResource(R.string.round_line_ml_none)
+        }
+
+        type == GameType.MostLikely -> {
+            pluralStringResource(R.plurals.round_line_ml, s.bothMe, s.bothMe)
+        }
+
+        else -> {
+            pluralStringResource(R.plurals.round_line_deep, s.count, s.count)
+        }
     }
 
 @Composable
@@ -687,24 +725,30 @@ private fun ResultActions(
         modifier.padding(bottom = FloveTheme.spacing.s8),
         verticalArrangement = Arrangement.spacedBy(FloveTheme.spacing.s2),
     ) {
-        if (round.card.checkUp) NextCheckUp(round, actions) else FloveButton(
-            stringResource(if (left > 0) R.string.round_again else R.string.round_again_seen),
-            actions.onPlayAgain,
-            Modifier.fillMaxWidth(),
-            leadingIcon = FloveIcons.Repeat,
-            loading = state.busy,
-        )
-        if (!round.card.checkUp) Text(
-            if (left > 0) {
-                pluralStringResource(R.plurals.round_again_note, left, left)
-            } else {
-                stringResource(R.string.round_again_all)
-            },
-            Modifier.fillMaxWidth(),
-            style = FloveTheme.type.caption,
-            color = FloveTheme.colors.text2,
-            textAlign = TextAlign.Center,
-        )
+        if (round.card.checkUp) {
+            NextCheckUp(round, actions)
+        } else {
+            FloveButton(
+                stringResource(if (left > 0) R.string.round_again else R.string.round_again_seen),
+                actions.onPlayAgain,
+                Modifier.fillMaxWidth(),
+                leadingIcon = FloveIcons.Repeat,
+                loading = state.busy,
+            )
+        }
+        if (!round.card.checkUp) {
+            Text(
+                if (left > 0) {
+                    pluralStringResource(R.plurals.round_again_note, left, left)
+                } else {
+                    stringResource(R.string.round_again_all)
+                },
+                Modifier.fillMaxWidth(),
+                style = FloveTheme.type.caption,
+                color = FloveTheme.colors.text2,
+                textAlign = TextAlign.Center,
+            )
+        }
         if (fresh) {
             Row(horizontalArrangement = Arrangement.spacedBy(FloveTheme.spacing.s2)) {
                 FloveButton(

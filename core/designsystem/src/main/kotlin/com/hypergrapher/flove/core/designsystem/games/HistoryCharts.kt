@@ -113,7 +113,11 @@ fun TypeBars(
                     val round = CornerRadius(4.dp.toPx())
                     drawRoundRect(Color.White.copy(alpha = 0.05f), cornerRadius = round)
                     val width = size.width * item.count / most * draw()
-                    if (width > 0f) drawRoundRect(item.type.color, size = Size(width, size.height), cornerRadius = round)
+                    if (width >
+                        0f
+                    ) {
+                        drawRoundRect(item.type.color, size = Size(width, size.height), cornerRadius = round)
+                    }
                 }
                 Text(
                     item.count.toString(),

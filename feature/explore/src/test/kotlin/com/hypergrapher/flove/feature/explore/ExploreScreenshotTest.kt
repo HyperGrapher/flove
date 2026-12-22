@@ -23,13 +23,13 @@ import com.hypergrapher.flove.core.testing.captureScreen
 import com.hypergrapher.flove.core.ui.games.ComfortSheet
 import com.hypergrapher.flove.core.ui.games.ExperimentActions
 import com.hypergrapher.flove.core.ui.games.GamePremiumSheet
-import kotlin.Suppress
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.ParameterizedRobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import kotlin.Suppress
 
 /** Explore, the type pages, the sheets and history, each on the modern phone in English and the small one in German. */
 @RunWith(ParameterizedRobolectricTestRunner::class)

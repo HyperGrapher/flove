@@ -14,7 +14,6 @@ import com.hypergrapher.flove.core.designsystem.FloveButton
 import com.hypergrapher.flove.core.designsystem.FloveButtonSize
 import com.hypergrapher.flove.core.designsystem.FloveButtonVariant
 import com.hypergrapher.flove.core.designsystem.FloveTheme
-import com.hypergrapher.flove.core.designsystem.games.color
 import com.hypergrapher.flove.core.designsystem.games.AreaPicker
 import com.hypergrapher.flove.core.designsystem.games.AreaRater
 import com.hypergrapher.flove.core.designsystem.games.ChartCard
@@ -40,6 +39,7 @@ import com.hypergrapher.flove.core.designsystem.games.TypeBars
 import com.hypergrapher.flove.core.designsystem.games.TypeCount
 import com.hypergrapher.flove.core.designsystem.games.WeekDot
 import com.hypergrapher.flove.core.designsystem.games.WishField
+import com.hypergrapher.flove.core.designsystem.games.color
 import com.hypergrapher.flove.core.designsystem.optionIcon
 import com.hypergrapher.flove.core.model.games.GameType
 

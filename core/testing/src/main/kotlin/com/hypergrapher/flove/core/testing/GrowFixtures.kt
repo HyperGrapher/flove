@@ -142,8 +142,15 @@ object GrowFixtures {
         area: String,
         rating: Int,
     ) = GameFixtures
-        .prompt(id, PromptBody(self = text, icon = icon), self(GameValue(n = rating)), emptyMap(), "area_rating", area, 2)
-        .copy(key = id)
+        .prompt(
+            id,
+            PromptBody(self = text, icon = icon),
+            self(GameValue(n = rating)),
+            emptyMap(),
+            "area_rating",
+            area,
+            2,
+        ).copy(key = id)
 
     private val growth =
         Growth(
@@ -318,9 +325,20 @@ object GrowFixtures {
             decks =
                 GameFixtures.playing.decks.map {
                     when (it.key) {
-                        "how-are-we-doing" -> it.copy(freeFrom = LocalDate.of(2027, 1, 1), lastPlayedAt = GameFixtures.now)
-                        "map-future" -> it.copy(eligible = 0, fresh = 0, opensAt = 2)
-                        else -> it
+                        "how-are-we-doing" -> {
+                            it.copy(
+                                freeFrom = LocalDate.of(2027, 1, 1),
+                                lastPlayedAt = GameFixtures.now,
+                            )
+                        }
+
+                        "map-future" -> {
+                            it.copy(eligible = 0, fresh = 0, opensAt = 2)
+                        }
+
+                        else -> {
+                            it
+                        }
                     }
                 },
         )

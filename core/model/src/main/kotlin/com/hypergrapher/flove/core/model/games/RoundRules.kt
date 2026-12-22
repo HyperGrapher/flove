@@ -161,7 +161,10 @@ object RoundRules {
     }
 
     /** The one card worth a chat (Same Page and talk decks). */
-    fun gap(round: GameRound): RoundPrompt? = round.card.summary?.gap?.let(round::prompt)
+    fun gap(round: GameRound): RoundPrompt? =
+        round.card.summary
+            ?.gap
+            ?.let(round::prompt)
 
     private fun knowMe(prompt: RoundPrompt): CardVerdict {
         val results =

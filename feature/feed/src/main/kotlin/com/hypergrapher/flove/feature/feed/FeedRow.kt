@@ -52,7 +52,6 @@ import com.hypergrapher.flove.core.designsystem.TimelineRail
 import com.hypergrapher.flove.core.designsystem.color
 import com.hypergrapher.flove.core.designsystem.icon
 import com.hypergrapher.flove.core.designsystem.needsYouRow
-import com.hypergrapher.flove.core.model.feed.NeedsYouRules
 import com.hypergrapher.flove.core.model.ActivityType
 import com.hypergrapher.flove.core.model.FeedEvent
 import com.hypergrapher.flove.core.model.feed.FeedActivity
@@ -60,6 +59,7 @@ import com.hypergrapher.flove.core.model.feed.FeedItem
 import com.hypergrapher.flove.core.model.feed.FeedPayloads
 import com.hypergrapher.flove.core.model.feed.FeedRow
 import com.hypergrapher.flove.core.model.feed.FeedTypes
+import com.hypergrapher.flove.core.model.feed.NeedsYouRules
 import com.hypergrapher.flove.core.model.feed.RelativeTime
 import com.hypergrapher.flove.core.model.rituals.MoodKeys
 import java.time.Instant

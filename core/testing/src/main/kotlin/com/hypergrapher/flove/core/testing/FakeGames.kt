@@ -103,7 +103,9 @@ class FakeGamesDataSource : GamesDataSource {
         role: String,
         value: GameValue,
     ) {
-        record("answer $promptId $role ${value.option ?: value.n ?: value.who ?: value.text ?: value.consent ?: value.top}")
+        record(
+            "answer $promptId $role ${value.option ?: value.n ?: value.who ?: value.text ?: value.consent ?: value.top}",
+        )
         store(promptId, { listOf(role) }, GameAnswer(value))
     }
 

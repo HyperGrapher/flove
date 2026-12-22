@@ -201,7 +201,11 @@ private fun IntroPage(
             NotedHeader(stringResource(R.string.round_how), null)
             StepList(gameSteps(type, partner, deck.checkUp), type.color)
         }
-        KindNote(AnnotatedString(stringResource(kindRes(type, deck.checkUp), partner)), FloveIcons.HeartHandshake, screen)
+        KindNote(
+            AnnotatedString(stringResource(kindRes(type, deck.checkUp), partner)),
+            FloveIcons.HeartHandshake,
+            screen,
+        )
         Column(
             screen.padding(bottom = FloveTheme.spacing.s4),
             verticalArrangement = Arrangement.spacedBy(FloveTheme.spacing.s3),

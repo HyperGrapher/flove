@@ -1,8 +1,5 @@
 package com.hypergrapher.flove.feature.explore
 
-import androidx.lifecycle.repeatOnLifecycle
-import com.hypergrapher.flove.core.designsystem.games.color
-import com.hypergrapher.flove.core.ui.R as UiR
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -37,6 +34,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import com.hypergrapher.flove.core.designsystem.EmptyState
 import com.hypergrapher.flove.core.designsystem.FloveBottomSheet
 import com.hypergrapher.flove.core.designsystem.FloveButton
@@ -57,6 +55,7 @@ import com.hypergrapher.flove.core.designsystem.games.LoveMapPetal
 import com.hypergrapher.flove.core.designsystem.games.ResultHeading
 import com.hypergrapher.flove.core.designsystem.games.SharedChip
 import com.hypergrapher.flove.core.designsystem.games.SharedWish
+import com.hypergrapher.flove.core.designsystem.games.color
 import com.hypergrapher.flove.core.designsystem.games.icon
 import com.hypergrapher.flove.core.designsystem.optionIcon
 import com.hypergrapher.flove.core.model.games.GamePeople
@@ -74,6 +73,7 @@ import com.hypergrapher.flove.core.ui.games.WishSheet
 import com.hypergrapher.flove.core.ui.games.faces
 import com.hypergrapher.flove.core.ui.games.partner
 import com.hypergrapher.flove.core.ui.games.promptAreaRes
+import com.hypergrapher.flove.core.ui.R as UiR
 
 @Composable
 internal fun LearnedRoute(
@@ -294,7 +294,13 @@ private fun Thing(
     val hearts = thing.value.n
     val option = body.options.firstOrNull { it.key == thing.value.option }
     LearnedCard(
-        if (mine) stringResource(R.string.learned_about_you) else stringResource(R.string.learned_about, people.partner),
+        if (mine) {
+            stringResource(
+                R.string.learned_about_you,
+            )
+        } else {
+            stringResource(R.string.learned_about, people.partner)
+        },
         option?.label ?: hearts?.let { stringResource(R.string.learned_hearts, it) }.orEmpty(),
         modifier,
         index,

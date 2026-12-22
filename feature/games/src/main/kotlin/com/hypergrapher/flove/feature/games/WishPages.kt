@@ -17,8 +17,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
-import com.hypergrapher.flove.core.ui.games.partner
 import com.hypergrapher.flove.core.designsystem.FloveButton
 import com.hypergrapher.flove.core.designsystem.FloveButtonSize
 import com.hypergrapher.flove.core.designsystem.FloveButtonVariant
@@ -42,8 +42,8 @@ import com.hypergrapher.flove.core.model.games.RoundPrompt
 import com.hypergrapher.flove.core.model.games.RoundRules
 import com.hypergrapher.flove.core.ui.games.faces
 import com.hypergrapher.flove.core.ui.games.labelRes
+import com.hypergrapher.flove.core.ui.games.partner
 import com.hypergrapher.flove.core.ui.games.promptAreaRes
-import androidx.compose.ui.text.TextStyle
 
 /** One wish to swipe or tap. The line under it stays on every card: only shared yeses are ever shown. */
 @Composable

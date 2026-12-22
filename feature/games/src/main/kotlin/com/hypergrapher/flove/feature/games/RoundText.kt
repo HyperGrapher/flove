@@ -52,14 +52,40 @@ internal fun PromptBody.words(
 ): String {
     val hearts = value.n
     return when {
-        value.option != null -> labelOf(value.option).orEmpty()
-        value.top != null -> value.top.orEmpty().mapNotNull(::labelOf).joinToString(", ")
-        value.consent != null -> stringResource(Consent.fromKey(value.consent)?.labelRes ?: R.string.round_no_answer)
-        hearts != null && low != null -> lineWords(hearts)
-        hearts != null -> stringResource(R.string.round_scale_value, hearts)
-        value.who == "both" -> stringResource(R.string.round_both)
-        value.who != null -> if ((value.who == "me") == mine) stringResource(R.string.round_you) else partner
-        else -> value.text.orEmpty()
+        value.option != null -> {
+            labelOf(value.option).orEmpty()
+        }
+
+        value.top != null -> {
+            value.top
+                .orEmpty()
+                .mapNotNull(::labelOf)
+                .joinToString(", ")
+        }
+
+        value.consent != null -> {
+            stringResource(Consent.fromKey(value.consent)?.labelRes ?: R.string.round_no_answer)
+        }
+
+        hearts != null && low != null -> {
+            lineWords(hearts)
+        }
+
+        hearts != null -> {
+            stringResource(R.string.round_scale_value, hearts)
+        }
+
+        value.who == "both" -> {
+            stringResource(R.string.round_both)
+        }
+
+        value.who != null -> {
+            if ((value.who == "me") == mine) stringResource(R.string.round_you) else partner
+        }
+
+        else -> {
+            value.text.orEmpty()
+        }
     }
 }
 

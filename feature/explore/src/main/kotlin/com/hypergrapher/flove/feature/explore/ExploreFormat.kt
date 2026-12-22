@@ -14,7 +14,6 @@ import com.hypergrapher.flove.core.model.games.GamePeople
 import com.hypergrapher.flove.core.model.games.GameType
 import com.hypergrapher.flove.core.model.games.RoundCard
 import com.hypergrapher.flove.core.model.games.RoundRules
-import com.hypergrapher.flove.core.ui.R as UiR
 import com.hypergrapher.flove.core.ui.games.depthRangeRes
 import com.hypergrapher.flove.core.ui.games.depthRes
 import com.hypergrapher.flove.core.ui.games.nameRes
@@ -26,6 +25,7 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlin.math.abs
+import com.hypergrapher.flove.core.ui.R as UiR
 
 private const val MINUTES_PER_HOUR = 60
 
@@ -93,16 +93,35 @@ internal fun seenLine(
     long: Boolean = false,
 ): String =
     when {
-        deck.freeFrom != null -> stringResource(R.string.explore_deck_next, uiDay(checkNotNull(deck.freeFrom)))
-        !deck.playable ->
+        deck.freeFrom != null -> {
+            stringResource(R.string.explore_deck_next, uiDay(checkNotNull(deck.freeFrom)))
+        }
+
+        !deck.playable -> {
             deck.opensAt?.let { stringResource(R.string.explore_deck_opens_at, stringResource(depthRes(it))) }
                 ?: stringResource(R.string.explore_deck_soon)
+        }
+
         // every check-up asks about the same areas
-        deck.checkUp -> stringResource(R.string.explore_deck_check_up)
-        deck.fresh == 0 && deck.seen > 0 -> stringResource(R.string.explore_deck_all_seen)
-        deck.seen == 0 -> pluralStringResource(R.plurals.explore_deck_fresh, deck.fresh, deck.fresh)
-        long -> stringResource(R.string.explore_deck_seen_fresh, deck.seen, deck.fresh)
-        else -> stringResource(R.string.explore_deck_seen, deck.seen, deck.total)
+        deck.checkUp -> {
+            stringResource(R.string.explore_deck_check_up)
+        }
+
+        deck.fresh == 0 && deck.seen > 0 -> {
+            stringResource(R.string.explore_deck_all_seen)
+        }
+
+        deck.seen == 0 -> {
+            pluralStringResource(R.plurals.explore_deck_fresh, deck.fresh, deck.fresh)
+        }
+
+        long -> {
+            stringResource(R.string.explore_deck_seen_fresh, deck.seen, deck.fresh)
+        }
+
+        else -> {
+            stringResource(R.string.explore_deck_seen, deck.seen, deck.total)
+        }
     }
 
 @Composable

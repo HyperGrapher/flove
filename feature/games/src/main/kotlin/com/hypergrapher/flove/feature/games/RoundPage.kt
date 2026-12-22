@@ -103,8 +103,7 @@ object RoundPages {
     }
 
     /** Wishes and ratings are never shown card by card: that would tell which ones are not shared. */
-    fun together(round: GameRound): Boolean =
-        round.card.checkUp || round.card.typeKey == GameType.WishList.key
+    fun together(round: GameRound): Boolean = round.card.checkUp || round.card.typeKey == GameType.WishList.key
 
     /** Where a round opens: past the reveal, at its first card, or at the first card without my answer. */
     fun start(round: GameRound): RoundPlace {
@@ -178,7 +177,14 @@ object RoundPages {
     fun beginReveal(
         round: GameRound,
         place: RoundPlace,
-    ): RoundPlace = if (place.revealing || place.results || together(round)) place else nextReveal(round, place, from = 0)
+    ): RoundPlace =
+        if (place.revealing || place.results ||
+            together(round)
+        ) {
+            place
+        } else {
+            nextReveal(round, place, from = 0)
+        }
 
     /** The next card of the reveal I have not turned yet; past the last one come the results. */
     fun nextReveal(

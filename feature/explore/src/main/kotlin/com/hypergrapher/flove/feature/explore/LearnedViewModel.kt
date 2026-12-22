@@ -12,7 +12,6 @@ import com.hypergrapher.flove.core.model.games.GamePeople
 import com.hypergrapher.flove.core.model.games.LearnedSummary
 import com.hypergrapher.flove.core.ui.games.partner
 import dagger.hilt.android.lifecycle.HiltViewModel
-import javax.inject.Inject
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -21,6 +20,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 data class LearnedUiState(
     val people: GamePeople = GamePeople(),
@@ -67,12 +67,10 @@ class LearnedViewModel
         fun onNoticeShown() = page.update { it.copy(notice = null) }
 
         /** "Did we try it this week?" Either of us answers for both. */
-        fun onStatus(status: String) =
-            withExperiment { games.setExperimentStatus(it, status) }
+        fun onStatus(status: String) = withExperiment { games.setExperimentStatus(it, status) }
 
         /** Tries the other wish for a week, or the same one again. */
-        fun onPick(wish: ExperimentWish) =
-            withExperiment { games.startExperiment(it.roundId, wish.user) }
+        fun onPick(wish: ExperimentWish) = withExperiment { games.startExperiment(it.roundId, wish.user) }
 
         private fun withExperiment(change: suspend (Experiment) -> Outcome<Unit>) {
             val experiment = state.value.learned?.experiment ?: return

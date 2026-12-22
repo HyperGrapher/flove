@@ -279,9 +279,25 @@ fun DotLine(
             fun seen(delay: Int) = landed(progress ?: draw(), delay)
             val together = line.mine != null && line.mine == line.partner
             val shift = if (together) 9.dp else 0.dp
-            line.mine?.let { MyFace(faces, AvatarSize.Xs, Modifier.offset(x = room * fraction(it, steps) - shift).graphicsLayer { alpha = seen(0) }) }
+            line.mine?.let {
+                MyFace(
+                    faces,
+                    AvatarSize.Xs,
+                    Modifier.offset(x = room * fraction(it, steps) - shift).graphicsLayer {
+                        alpha =
+                            seen(0)
+                    },
+                )
+            }
             line.partner?.let {
-                PartnerFace(faces, AvatarSize.Xs, Modifier.offset(x = room * fraction(it, steps) + shift).graphicsLayer { alpha = seen(DOT_FOLLOW) })
+                PartnerFace(
+                    faces,
+                    AvatarSize.Xs,
+                    Modifier.offset(x = room * fraction(it, steps) + shift).graphicsLayer {
+                        alpha =
+                            seen(DOT_FOLLOW)
+                    },
+                )
             }
         }
     }

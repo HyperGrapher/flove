@@ -72,13 +72,30 @@ class GrowViewModelTest {
             vm.onRank("s2", "roots")
             vm.until { it.picks(prompt).size == 2 }
             vm.onRank("s2", "skill")
-            val done = vm.until { it.round!!.prompts[1].mine.isNotEmpty() }
-            val top = done.round!!.prompts[1].mine.getValue("self").value!!.top
+            val done =
+                vm.until {
+                    it.round!!
+                        .prompts[1]
+                        .mine
+                        .isNotEmpty()
+                }
+            val top =
+                done.round!!
+                    .prompts[1]
+                    .mine
+                    .getValue("self")
+                    .value!!
+                    .top
             assertEquals(listOf("city", "roots", "skill"), top)
             // a fourth tap changes nothing, and the card stays until Next
             vm.onRank("s2", "festival")
             assertEquals(RoundPage.Play(1, "self"), vm.state.value.page)
-            assertEquals(3, vm.state.value.picks(prompt).size)
+            assertEquals(
+                3,
+                vm.state.value
+                    .picks(prompt)
+                    .size,
+            )
         }
 
     @Test
@@ -87,7 +104,15 @@ class GrowViewModelTest {
             vm.until { it.page == RoundPage.Play(0, "self") }
             vm.onAnswer(GameValue(consent = "maybe"), goOn = true)
             val next = vm.until { it.page == RoundPage.Play(1, "self") }
-            assertEquals("maybe", next.round!!.prompts[0].mine.getValue("self").value!!.consent)
+            assertEquals(
+                "maybe",
+                next.round!!
+                    .prompts[0]
+                    .mine
+                    .getValue("self")
+                    .value!!
+                    .consent,
+            )
         }
 
     @Test
@@ -96,11 +121,21 @@ class GrowViewModelTest {
         play(round) { vm, env ->
             vm.until { it.page == RoundPage.CheckUp(CheckUpStage.Rate) }
             vm.onRate("goals", 2)
-            vm.until { it.round!!.prompt("goals")!!.mine.isNotEmpty() }
+            vm.until {
+                it.round!!
+                    .prompt("goals")!!
+                    .mine
+                    .isNotEmpty()
+            }
             // "Leave the rest out" passes the last area and goes on
             vm.onPassRest()
             vm.until { it.page == RoundPage.CheckUp(CheckUpStage.Pick) }
-            vm.until { it.round!!.prompt("distance")!!.mine["self"]?.passed == true }
+            vm.until {
+                it.round!!
+                    .prompt("distance")!!
+                    .mine["self"]
+                    ?.passed == true
+            }
             // nothing picked yet: Next stays here
             vm.onStage()
             assertEquals(RoundPage.CheckUp(CheckUpStage.Pick), vm.state.value.page)

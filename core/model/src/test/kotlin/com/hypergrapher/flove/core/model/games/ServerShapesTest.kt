@@ -88,7 +88,10 @@ class ServerShapesTest {
                 .size,
         )
         // the phone and the server judge the cards alike
-        val server = round.card.summary!!.items.associate { it.id to it.verdict }
+        val server =
+            round.card.summary!!
+                .items
+                .associate { it.id to it.verdict }
         val phone = round.prompts.associate { it.id to RoundRules.verdict("same_page", it) }
         assertEquals(server.mapValues { (_, v) -> v == "aligned" }, phone.mapValues { it.value == CardVerdict.Aligned })
         assertEquals(CardVerdict.WorthAChat, RoundRules.verdict("same_page", RoundRules.gap(round)!!))

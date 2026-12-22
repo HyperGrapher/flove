@@ -67,7 +67,8 @@ internal fun RoundRoute(
             }
         }
     }
-    val playing = state.page is RoundPage.Play || state.page == RoundPage.Ready || state.page is RoundPage.Card ||
+    val playing =
+        state.page is RoundPage.Play || state.page == RoundPage.Ready || state.page is RoundPage.Card ||
             state.page is RoundPage.CheckUp
     val close = { if (playing) viewModel.onSheet(RoundSheet.Close()) else routes.onClose() }
     // Back goes one card back; at the first one it offers to leave.

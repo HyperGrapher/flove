@@ -88,14 +88,23 @@ class GrowScreenshotTest(
     @Test fun resultsSamePage() = round("Results_SamePage", GrowFixtures.samePage, RoundPage.Results(true))
 
     @Test fun resultsSamePageEnd() =
-        round("Results_SamePage", GrowFixtures.samePage, RoundPage.Results(true), end = true)
+        round(
+            "Results_SamePage",
+            GrowFixtures.samePage,
+            RoundPage.Results(true),
+            end = true,
+        )
 
     // --- Wish List
 
     @Test fun introWishList() = intro("Intro_WishList", "closer-with-care")
 
     @Test fun playWish() =
-        round("Play_WishList", GameFixtures.inPlay(GrowFixtures.wishList, 0), RoundPage.Play(0, "self"))
+        round(
+            "Play_WishList",
+            GameFixtures.inPlay(GrowFixtures.wishList, 0),
+            RoundPage.Play(0, "self"),
+        )
 
     @Test fun sharedWishes() = round("Reveal_WishList", GrowFixtures.wishList, RoundPage.Together)
 
@@ -104,7 +113,12 @@ class GrowScreenshotTest(
     @Test fun resultsWishList() = round("Results_WishList", GrowFixtures.wishList, RoundPage.Results(true))
 
     @Test fun resultsWishListEnd() =
-        round("Results_WishList", GrowFixtures.wishList, RoundPage.Results(true), end = true)
+        round(
+            "Results_WishList",
+            GrowFixtures.wishList,
+            RoundPage.Results(true),
+            end = true,
+        )
 
     // --- Grow Together
 
@@ -112,13 +126,23 @@ class GrowScreenshotTest(
 
     @Test fun introCheckUpEnd() = intro("Intro_CheckUp", "how-are-we-doing", end = true)
 
-    private val rating = GameFixtures.inPlay(GrowFixtures.checkUp, 3).let { it.copy(body = it.body.copy(growth = null)) }
+    private val rating =
+        GameFixtures
+            .inPlay(
+                GrowFixtures.checkUp,
+                3,
+            ).let { it.copy(body = it.body.copy(growth = null)) }
     private val rated = GameFixtures.inPlay(GrowFixtures.checkUp, 8).let { it.copy(body = it.body.copy(growth = null)) }
 
     @Test fun rate() = round("CheckUp_1Rate", rating, RoundPage.CheckUp(CheckUpStage.Rate))
 
     @Test fun pick() =
-        round("CheckUp_2Pick", rated, RoundPage.CheckUp(CheckUpStage.Pick), drafts = mapOf("focus" to "time"))
+        round(
+            "CheckUp_2Pick",
+            rated,
+            RoundPage.CheckUp(CheckUpStage.Pick),
+            drafts = mapOf("focus" to "time"),
+        )
 
     @Test fun wish() =
         round(
@@ -137,7 +161,12 @@ class GrowScreenshotTest(
     @Test fun resultsCheckUp() = round("Results_CheckUp", GrowFixtures.withExperiment, RoundPage.Results(true))
 
     @Test fun resultsCheckUpEnd() =
-        round("Results_CheckUp", GrowFixtures.withExperiment, RoundPage.Results(true), end = true)
+        round(
+            "Results_CheckUp",
+            GrowFixtures.withExperiment,
+            RoundPage.Results(true),
+            end = true,
+        )
 
     @Test fun resultsRepairKit() = round("Results_RepairKit", GrowFixtures.repairKit, RoundPage.Results(true))
 

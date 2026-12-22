@@ -11,10 +11,13 @@ import com.hypergrapher.flove.core.network.GamePlace
 import com.hypergrapher.flove.core.testing.FeatureEnv
 import com.hypergrapher.flove.core.testing.GameFixtures
 import com.hypergrapher.flove.core.testing.TEST_COUPLE
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withContext
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -124,6 +127,8 @@ class RoundViewModelTest {
             vm.on(RoundPage.Reveal(1, false))
             vm.onSkipToResults()
             vm.on(RoundPage.Results(fresh = true))
+            // the mark is sent in the background, on a real thread
+            withContext(Dispatchers.Default) { while ("revealed r1" !in env.gamesSource.calls) delay(POLL_MILLIS) }
             assertEquals(1, env.gamesSource.calls.count { it == "revealed r1" })
             env.close()
         }
@@ -256,3 +261,5 @@ class RoundViewModelTest {
             env.close()
         }
 }
+
+private const val POLL_MILLIS = 10L
