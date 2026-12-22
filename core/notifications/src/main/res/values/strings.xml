@@ -71,4 +71,10 @@
     <string name="notif_event_own_birthday">your birthday</string>
     <string name="notif_event_anniversary">your anniversary</string>
     <string name="notif_event_reminder_body">Tap to see it.</string>
+    <string name="notif_game_turn_title">Your turn: %2$s</string>
+    <string name="notif_game_turn_body">%1$s has played. Play your cards, then reveal them together.</string>
+    <string name="notif_game_finished_title">Ready to reveal: %2$s</string>
+    <string name="notif_game_finished_body">You have both played. Flip the cards and see.</string>
+    <string name="notif_game_nudge_title">%1$s is looking forward to %2$s</string>
+    <string name="notif_game_nudge_body">Your turn, whenever it suits you.</string>
 </resources>

@@ -142,4 +142,15 @@
   <string name="feed_event_no_mine">You can\'t make %1$s</string>
   <string name="feed_event_answered">%1$s answered %2$s</string>
   <string name="feed_event_answered_mine">You answered %1$s</string>
+  <string name="feed_action_your_turn">Your turn</string>
+  <string name="feed_action_reveal">Reveal</string>
+  <string name="feed_game_turn">%1$s played %2$s. Your turn</string>
+  <string name="feed_game_played">%1$s played %2$s</string>
+  <string name="feed_game_turn_mine">You played %1$s</string>
+  <string name="feed_game_ready">%1$s is ready to reveal</string>
+  <string name="feed_game_finished">You both finished %1$s</string>
+  <string name="feed_game_nudge">%1$s is looking forward to your turn in %2$s</string>
+  <string name="feed_game_nudge_mine">You nudged %1$s about %2$s</string>
+  <string name="feed_game_reaction">%1$s reacted to your cards in %2$s</string>
+  <string name="feed_game_reaction_mine">You reacted to cards in %1$s</string>
 </resources>

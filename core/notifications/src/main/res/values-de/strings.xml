@@ -70,4 +70,10 @@
     <string name="notif_event_own_birthday">dein Geburtstag</string>
     <string name="notif_event_anniversary">euer Jahrestag</string>
     <string name="notif_event_reminder_body">Tippe, um ihn anzusehen.</string>
+    <string name="notif_game_turn_title">Du bist dran: %2$s</string>
+    <string name="notif_game_turn_body">%1$s hat gespielt. Spiel deine Karten, dann deckt ihr gemeinsam auf.</string>
+    <string name="notif_game_finished_title">Bereit zum Aufdecken: %2$s</string>
+    <string name="notif_game_finished_body">Ihr habt beide gespielt. Dreht die Karten um.</string>
+    <string name="notif_game_nudge_title">%1$s freut sich auf %2$s</string>
+    <string name="notif_game_nudge_body">Du bist dran, wann immer es dir passt.</string>
 </resources>

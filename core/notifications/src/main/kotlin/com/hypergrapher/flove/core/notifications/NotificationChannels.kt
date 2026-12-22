@@ -29,8 +29,9 @@ object NotificationChannels {
             PushTypes.MEMORY_CREATED, PushTypes.MEMORY_SIDE_ADDED, PushTypes.MEMORY_SIDE_ASKED -> PARTNER
             PushTypes.LETTER_SEALED, PushTypes.LETTER_DELIVERED -> PARTNER
             PushTypes.EVENT_CREATED, PushTypes.EVENT_UPDATED -> PARTNER
+            PushTypes.GAME_TURN, PushTypes.GAME_FINISHED -> PARTNER
             PushTypes.EVENT_REMINDER -> REMINDERS
-            PushTypes.NUDGE_SENT -> NUDGES
+            PushTypes.NUDGE_SENT, PushTypes.GAME_NUDGE -> NUDGES
             PushTypes.NEW_DAY, PushTypes.RITUAL_REMINDER -> REMINDERS
             else -> ACCOUNT
         }

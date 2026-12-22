@@ -142,4 +142,15 @@
   <string name="feed_event_no_mine">Du schaffst %1$s nicht</string>
   <string name="feed_event_answered">%1$s hat auf %2$s geantwortet</string>
   <string name="feed_event_answered_mine">Du hast auf %1$s geantwortet</string>
+  <string name="feed_action_your_turn">Du bist dran</string>
+  <string name="feed_action_reveal">Aufdecken</string>
+  <string name="feed_game_turn">%1$s hat %2$s gespielt. Du bist dran</string>
+  <string name="feed_game_played">%1$s hat %2$s gespielt</string>
+  <string name="feed_game_turn_mine">Du hast %1$s gespielt</string>
+  <string name="feed_game_ready">%1$s kann aufgedeckt werden</string>
+  <string name="feed_game_finished">Ihr habt beide %1$s gespielt</string>
+  <string name="feed_game_nudge">%1$s freut sich auf deinen Zug bei %2$s</string>
+  <string name="feed_game_nudge_mine">Du hast %1$s an %2$s erinnert</string>
+  <string name="feed_game_reaction">%1$s hat auf eure Karten in %2$s reagiert</string>
+  <string name="feed_game_reaction_mine">Du hast auf Karten in %1$s reagiert</string>
 </resources>

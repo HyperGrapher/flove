@@ -124,4 +124,7 @@
         <item quantity="one">Unser Jahrestag in %2$d Monat</item>
         <item quantity="other">Unser Jahrestag in %2$d Monaten</item>
     </plurals>
+  <string name="notif_settings_type_game_turn">Wenn du in einem Spiel dran bist</string>
+  <string name="notif_settings_type_game_finished">Wenn ein Spiel aufgedeckt werden kann</string>
+  <string name="notif_settings_type_game_nudge">Wenn dein Gegenüber dich an ein Spiel erinnert</string>
 </resources>

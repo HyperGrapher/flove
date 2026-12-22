@@ -124,4 +124,7 @@
         <item quantity="one">Our anniversary in %2$d month</item>
         <item quantity="other">Our anniversary in %2$d months</item>
     </plurals>
+  <string name="notif_settings_type_game_turn">When it is your turn in a game</string>
+  <string name="notif_settings_type_game_finished">When a game is ready to reveal</string>
+  <string name="notif_settings_type_game_nudge">When your partner nudges you about a game</string>
 </resources>
