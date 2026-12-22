@@ -77,7 +77,8 @@ class GamesLive
                     screens.map { it.isNotEmpty() }.distinctUntilChanged().lingering(),
                 ) { couple, state, inFront, playing ->
                     val user = (state as? SessionState.SignedIn)?.userId
-                    if (couple != null && user != null && inFront && playing) couple to user else null
+                    val open = inFront && playing
+                    if (couple != null && user != null && open) couple to user else null
                 }.distinctUntilChanged()
                     .flatMapLatest { key -> key?.let { (couple, user) -> room(couple, user) } ?: flowOf(null) }
                     .collect { partnerState.value = it }

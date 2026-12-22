@@ -36,6 +36,7 @@ object ExploreRules {
         }
 
     /** About how long a round takes, in minutes. */
+    @Suppress("MagicNumber") // this is the table
     fun minutes(type: GameType): Int =
         when (type) {
             GameType.KnowMe -> 5

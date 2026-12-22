@@ -140,6 +140,7 @@ object OpenLinks {
     private const val PREFIX = "flove://open/"
 
     /** Builds the link the server writes into a push: `flove://open/question/{id}` and so on. */
+    @Suppress("CyclomaticComplexMethod") // a table: one line per link
     fun parse(link: String?): OpenTarget? {
         if (link.isNullOrBlank() || !link.startsWith(PREFIX)) return null
         val parts = link.removePrefix(PREFIX).split('/').filter { it.isNotBlank() }

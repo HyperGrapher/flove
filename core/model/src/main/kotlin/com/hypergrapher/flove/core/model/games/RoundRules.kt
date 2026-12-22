@@ -2,7 +2,7 @@ package com.hypergrapher.flove.core.model.games
 
 import kotlin.math.abs
 
-/** What a card says once it is open. A mismatch is a discovery, never a mistake (docs/design/13-explore-games.md §14). */
+/** What an open card says. A mismatch is a discovery, never a mistake (docs/design/13-explore-games.md §14). */
 enum class CardVerdict {
     /** Know Me: both guesses landed. */
     SyncBoth,
@@ -54,6 +54,7 @@ sealed interface RoundStep {
     data object Ended : RoundStep
 }
 
+@Suppress("TooManyFunctions") // the rules of a round in one place, without state
 object RoundRules {
     private const val SELF = RoundPrompt.ROLE_SELF
     private const val GUESS = RoundPrompt.ROLE_GUESS

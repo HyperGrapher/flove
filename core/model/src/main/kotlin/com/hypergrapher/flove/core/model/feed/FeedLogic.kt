@@ -367,6 +367,7 @@ object NeedsYouRules {
      * Needs you, per type (the "Needs you?" column of 05-feed.md §1). Only the types the feed knows yet are covered:
      * a partner's answer I have not given, and an unread thread message.
      */
+    @Suppress("CyclomaticComplexMethod") // a table: one line per type
     fun needsYou(
         item: FeedEvent,
         context: FeedContext,

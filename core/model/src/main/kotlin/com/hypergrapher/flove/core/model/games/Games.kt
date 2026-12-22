@@ -11,8 +11,8 @@ import java.time.Instant
 import java.time.OffsetDateTime
 
 /*
- * What the game functions return (docs/design/02-backend.md §4.10). The same shapes are read from the server and kept as
- * JSON in Room, so there is one set of classes. Every field a later server might leave out has a default.
+ * What the game functions return (docs/design/02-backend.md §4.10). The same shapes are read from the server and kept
+ * as JSON in Room, so there is one set of classes. Every field a later server might leave out has a default.
  */
 
 /** A timestamp as Postgres writes it into JSON (`2026-12-22T19:04:05.123456+00:00`). */

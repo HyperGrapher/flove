@@ -228,6 +228,7 @@ abstract class FloveDatabase : RoomDatabase() {
 
 @Module
 @InstallIn(SingletonComponent::class)
+@Suppress("TooManyFunctions") // one per DAO
 object DatabaseModule {
     @Provides
     @Singleton

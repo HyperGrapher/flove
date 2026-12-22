@@ -44,9 +44,9 @@ fun interface GameSendLater {
 }
 
 /**
- * Explore and the games (docs/design/13-explore-games.md). Room holds the last Explore state and the rounds, so both open
- * instantly; the server decides everything. Answers go into a queue in Room first and are sent in order: a card never
- * waits for the network, and an answer given offline survives the app being closed.
+ * Explore and the games (docs/design/13-explore-games.md). Room holds the last Explore state and the rounds, so both
+ * open instantly; the server decides everything. Answers go into a queue in Room first and are sent in order: a card
+ * never waits for the network, and an answer given offline survives the app being closed.
  */
 @Singleton
 @Suppress("TooManyFunctions") // the calls of one server area
@@ -221,35 +221,43 @@ class GamesRepository
         }
 
         /**
-         * Sends what waits, oldest first, one run at a time. A connection problem stops the run and asks for another try
-         * later; an answer the server refuses (the card is already open, the round ended) is dropped, and the round is
-         * fetched again so the phone shows what counts.
+         * Sends what waits, oldest first, one run at a time. A connection problem stops the run and asks for another
+         * try later. An answer the server refuses (the card is already open, the round ended) is dropped, and the
+         * round is fetched again so the phone shows what counts.
          */
         suspend fun sendQueue() {
             queueLock.withLock {
                 val changed = mutableSetOf<String>()
-                while (true) {
-                    val row = dao.nextInQueue() ?: break
-                    val turn = toTurn(row)
-                    val result = runCatchingFlove { send(turn) }
-                    if (result is Outcome.Success) {
-                        confirm(row, turn)
-                        if (turn.action == PendingTurn.Action.Finish || isPerPrompt(row.roundId)) changed += row.roundId
-                        continue
-                    }
-                    val error = (result as Outcome.Failure).error
-                    if (waits(error) && row.attempts < MAX_ATTEMPTS) {
-                        if (error != FloveError.Network) dao.countAttempt(row.id)
-                        sendLater.whenOnline()
-                        break
-                    }
-                    FloveLog.w("games", "answer refused: $error")
-                    dao.dequeue(row.id)
-                    changed += row.roundId
+                var row = dao.nextInQueue()
+                while (row != null) {
+                    row = if (sendRow(row, changed)) dao.nextInQueue() else null
                 }
                 changed.forEach { id -> store(roundKey(id), GameRound.serializer()) { source.round(id) } }
                 if (changed.isNotEmpty()) refreshExplore()
             }
+        }
+
+        /** Sends one row and notes in [changed] which round to fetch again. False when the queue has to wait. */
+        private suspend fun sendRow(
+            row: GameQueueEntity,
+            changed: MutableSet<String>,
+        ): Boolean {
+            val turn = toTurn(row)
+            val error = (runCatchingFlove { send(turn) } as? Outcome.Failure)?.error
+            if (error == null) {
+                confirm(row, turn)
+                if (turn.action == PendingTurn.Action.Finish || isPerPrompt(row.roundId)) changed += row.roundId
+                return true
+            }
+            if (waits(error) && row.attempts < MAX_ATTEMPTS) {
+                if (error != FloveError.Network) dao.countAttempt(row.id)
+                sendLater.whenOnline()
+                return false
+            }
+            FloveLog.w("games", "answer refused: $error")
+            dao.dequeue(row.id)
+            changed += row.roundId
+            return true
         }
 
         private fun waits(error: FloveError): Boolean =

@@ -272,6 +272,7 @@ private fun TimeSheet(
     onDismiss = onDismiss,
 )
 
+@Suppress("CyclomaticComplexMethod") // a table: one line per type
 private fun typeLabel(type: String): Int =
     when (type) {
         PushTypes.QUESTION_ANSWERED -> R.string.notif_settings_type_question_answered

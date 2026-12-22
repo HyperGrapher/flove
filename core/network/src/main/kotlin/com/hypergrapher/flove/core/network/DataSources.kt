@@ -535,6 +535,7 @@ interface CalendarDataSource {
 }
 
 /** Explore and games (M14, docs/design/02-backend.md 4.10). Every rule is on the server; the app only asks. */
+@Suppress("TooManyFunctions") // one per server function
 interface GamesDataSource {
     suspend fun exploreState(): ExploreState
 
@@ -637,7 +638,7 @@ sealed interface GamesRoomEvent {
 
 /** The couple's private realtime room `games:<couple_id>` (docs/design/13-explore-games.md §8). */
 interface GamesRoomDataSource {
-    /** Collecting joins the room and shows [place]; sent [flips] reach the partner. Throws when the connection drops. */
+    /** Joins the room while collected and shows [place]; [flips] reach the partner. Throws when the line drops. */
     fun room(
         coupleId: String,
         place: Flow<GamePlace>,

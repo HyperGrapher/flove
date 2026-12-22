@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.Flow
 
 /** M14: Explore, the open rounds and the answers waiting to be sent. */
 @Dao
+@Suppress("TooManyFunctions") // documents and the answer queue change in one transaction
 interface GamesDao {
     @Query("SELECT json FROM game_documents WHERE `key` = :key")
     fun observeDocument(key: String): Flow<String?>
