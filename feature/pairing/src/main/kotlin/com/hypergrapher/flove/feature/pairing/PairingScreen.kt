@@ -84,7 +84,9 @@ fun PairingContent(
         modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        SceneArt(Scene.Hearts, size = FloveTheme.sizes.sceneEmpty)
+        // smaller on compact screens, so both ways to share the code stay in view
+        val compact = LocalWindowClass.current.compact
+        SceneArt(Scene.Hearts, size = if (compact) FloveTheme.sizes.sceneSmall else FloveTheme.sizes.sceneEmpty)
         Text(
             stringResource(R.string.pairing_your_code),
             style = FloveTheme.type.title,
