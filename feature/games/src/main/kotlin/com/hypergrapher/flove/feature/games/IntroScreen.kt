@@ -199,9 +199,9 @@ private fun IntroPage(
         )
         Column(screen) {
             NotedHeader(stringResource(R.string.round_how), null)
-            StepList(gameSteps(type, partner), type.color)
+            StepList(gameSteps(type, partner, deck.checkUp), type.color)
         }
-        KindNote(AnnotatedString(stringResource(kindRes(type))), FloveIcons.HeartHandshake, screen)
+        KindNote(AnnotatedString(stringResource(kindRes(type, deck.checkUp), partner)), FloveIcons.HeartHandshake, screen)
         Column(
             screen.padding(bottom = FloveTheme.spacing.s4),
             verticalArrangement = Arrangement.spacedBy(FloveTheme.spacing.s3),
@@ -224,12 +224,18 @@ private fun IntroPage(
     }
 }
 
-private fun kindRes(type: GameType): Int =
+private fun kindRes(
+    type: GameType,
+    checkUp: Boolean,
+): Int =
     when (type) {
         GameType.KnowMe -> R.string.round_kind_know_me
         GameType.ThisOrThat -> R.string.round_kind_this_or_that
         GameType.MostLikely -> R.string.round_kind_most_likely
-        else -> R.string.round_kind_deep_talk
+        GameType.DeepTalk -> R.string.round_kind_deep_talk
+        GameType.SamePage -> R.string.round_kind_same_page
+        GameType.WishList -> R.string.round_kind_wish_list
+        GameType.GrowTogether -> if (checkUp) R.string.round_kind_check_up else R.string.round_kind_talk
     }
 
 @Composable

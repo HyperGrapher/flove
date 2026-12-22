@@ -31,6 +31,7 @@ import com.hypergrapher.flove.core.designsystem.games.color
 import com.hypergrapher.flove.core.model.games.RoundPrompt
 import com.hypergrapher.flove.core.ui.games.ComfortSheet
 import com.hypergrapher.flove.core.ui.games.GamePremiumSheet
+import com.hypergrapher.flove.core.ui.games.WishSheet
 import com.hypergrapher.flove.core.ui.games.gameSteps
 import com.hypergrapher.flove.core.ui.games.partner
 
@@ -73,8 +74,12 @@ internal fun RoundSheets(
             RoundSheet.HowItWorks -> {
                 state.type?.let { type ->
                     SheetTitle(stringResource(R.string.round_how_link))
-                    StepList(gameSteps(type, partner), type.color)
+                    StepList(gameSteps(type, partner, state.round?.card?.checkUp == true), type.color)
                 }
+            }
+
+            RoundSheet.ChooseWish -> {
+                WishSheet(experimentWishes(state), state.people, state.busy) { viewModel.onExperiment(it.user) }
             }
 
             RoundSheet.Opened -> {

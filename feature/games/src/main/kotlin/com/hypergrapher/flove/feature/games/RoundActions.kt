@@ -13,6 +13,8 @@ data class RoundRoutes(
     val onPremium: () -> Unit = {},
     /** Plans a call with this title. */
     val onPlanCall: (title: String) -> Unit = {},
+    /** Plans something of ours, a shared wish for example. */
+    val onPlan: (title: String) -> Unit = {},
 )
 
 /** The taps inside a round. */
@@ -22,6 +24,11 @@ data class RoundActions(
     val onRetry: () -> Unit = {},
     val onSheet: (RoundSheet) -> Unit = {},
     val onAnswer: (GameValue, goOn: Boolean) -> Unit = { _, _ -> },
+    /** One of the top three: the first tap picks it, another takes it back. */
+    val onRank: (promptId: String, key: String) -> Unit = { _, _ -> },
+    val onRate: (promptId: String, Int) -> Unit = { _, _ -> },
+    val onPassRest: () -> Unit = {},
+    val onStage: () -> Unit = {},
     val onDraft: (promptId: String, String) -> Unit = { _, _ -> },
     val onShare: (promptId: String) -> Unit = {},
     val onNext: () -> Unit = {},
@@ -38,4 +45,7 @@ data class RoundActions(
     val onPlayAgain: () -> Unit = {},
     val onHistory: () -> Unit = {},
     val onPlanCall: (String) -> Unit = {},
+    val onPlanWish: (String) -> Unit = {},
+    val onPremium: () -> Unit = {},
+    val onPauseWord: (String) -> Unit = {},
 )

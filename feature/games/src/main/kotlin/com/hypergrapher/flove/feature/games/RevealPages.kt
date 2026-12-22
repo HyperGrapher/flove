@@ -49,6 +49,9 @@ import com.hypergrapher.flove.core.ui.games.rungRes
 /** The burst waits until the card faces us. */
 private const val BURST_DELAY = 520L
 
+/** Hearts wait until both dots are on the line. */
+private const val DOTS_LANDED = 1_200L
+
 /** The finished round, card by card: tap to flip, read, react, go on (docs/design/13-explore-games.md §7.4). */
 @Composable
 internal fun RevealPage(
@@ -60,8 +63,8 @@ internal fun RevealPage(
 ) {
     val prompt = round.prompts.getOrNull(page.index) ?: return
     val last = page.index == round.prompts.lastIndex
-    // Deep Talk has nothing to guess, so its cards lie open
-    val flipped = page.flipped || type == GameType.DeepTalk
+    // these games have nothing to guess, so their cards lie open
+    val flipped = page.flipped || type.liesOpen
     RoundFrame(
         round.card.title,
         stringResource(R.string.round_sub_reveal, page.index + 1, round.prompts.size),
@@ -159,6 +162,9 @@ internal fun CardPage(
     }
 }
 
+/** Shown with both answers at once: there is no closed side to turn. */
+private val GameType.liesOpen get() = this in setOf(GameType.DeepTalk, GameType.SamePage, GameType.GrowTogether)
+
 /** The card itself with its burst: hearts for a match, stars for something new, confetti when both said ME. */
 @Composable
 private fun TurningCard(
@@ -173,11 +179,13 @@ private fun TurningCard(
     val verdict = RoundRules.verdict(type.key, prompt)
     var burst by remember { mutableIntStateOf(0) }
     // a card that is open when it comes into view (after a rotation) does not burst again
-    val before = remember { flipped && type != GameType.DeepTalk }
+    val before = remember { flipped && !type.liesOpen }
     LaunchedEffect(flipped) { if (flipped && !before) burst = 1 }
     Box {
         if (type == GameType.DeepTalk && flipped) {
             Exchange(prompt, state, actions)
+        } else if (type.liesOpen) {
+            SidesCard(prompt, type, state, actions)
         } else {
             FlipCard(
                 flipped,
@@ -198,7 +206,12 @@ private fun TurningCard(
                 it,
                 burst,
                 Modifier.matchParentSize(),
-                startDelayMillis = if (type == GameType.DeepTalk) 0 else BURST_DELAY,
+                startDelayMillis =
+                    when (type) {
+                        GameType.DeepTalk -> 0
+                        GameType.SamePage, GameType.GrowTogether -> DOTS_LANDED
+                        else -> BURST_DELAY
+                    },
             )
         }
     }
@@ -208,7 +221,7 @@ private fun burstOf(verdict: CardVerdict): ParticleKind? =
     when (verdict) {
         CardVerdict.BothSaidMe -> ParticleKind.Confetti
         CardVerdict.NowYouKnow, CardVerdict.TinyDebate, CardVerdict.Differ -> ParticleKind.Stars
-        CardVerdict.Passed -> null
+        CardVerdict.Passed, CardVerdict.WorthAChat -> null
         else -> ParticleKind.Hearts
     }
 
@@ -319,6 +332,10 @@ internal fun OpenCard(
     actions: RoundActions,
     own: (@Composable ColumnScope.() -> Unit)? = null,
 ) {
+    if (type.liesOpen && type != GameType.DeepTalk) {
+        SidesCard(prompt, type, state, actions)
+        return
+    }
     if (type != GameType.DeepTalk) {
         CardBack(prompt, RoundRules.verdict(type.key, prompt), type, state, actions)
         return
