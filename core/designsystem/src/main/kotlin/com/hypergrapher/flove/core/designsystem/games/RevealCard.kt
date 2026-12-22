@@ -91,14 +91,14 @@ fun FlipCard(
     }
 }
 
-/** The closed side: the question, both of us, and "Tap to flip together". */
+/** The closed side: the question, both of us, and "Tap to flip together". Without [onFlip] it only waits. */
 @Composable
 fun RevealFront(
     question: String,
     tapLabel: String,
     faces: CoupleFaces,
     color: Color,
-    onFlip: () -> Unit,
+    onFlip: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
     val c = FloveTheme.colors
@@ -130,7 +130,7 @@ fun RevealFront(
                         x += step * 1.41f
                     }
                 }
-            }.clickable(role = Role.Button, onClick = onFlip)
+            }.then(if (onFlip != null) Modifier.clickable(role = Role.Button, onClick = onFlip) else Modifier)
             .padding(FloveTheme.spacing.s5),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
@@ -273,6 +273,7 @@ fun AnswerBox(
     val color = if (answer.mine) c.violet2 else c.rose
     Column(
         modifier
+            .semantics(mergeDescendants = true) {}
             .clip(shape)
             .background(
                 if (answer.hit) tintedCard(c.rose, 0.18f, c.card, 1f) else tintedCard(color, 0.09f, c.card, 0.8f),

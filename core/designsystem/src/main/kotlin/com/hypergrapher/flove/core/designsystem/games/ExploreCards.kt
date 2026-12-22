@@ -74,6 +74,9 @@ internal fun Modifier.cardClick(
 
 private const val DIM_ALPHA = 0.32f
 
+/** The rail of types snaps to this. */
+val GameTypeCardWidth = 176.dp
+
 /**
  * A game type on Explore (mockup `.typecard`): background, animated mark, area, name, one line and the depth bar.
  * [dimmed] is a type outside the chosen mood: it stays in place and still opens.
@@ -100,7 +103,7 @@ fun GameTypeCard(
         modifier
             .graphicsLayer { alpha = fade }
             .cardClick(onClick)
-            .width(176.dp)
+            .width(GameTypeCardWidth)
             .heightIn(min = 258.dp)
             .clip(shape)
             .border(1.dp, type.color.copy(alpha = 0.32f), shape),
@@ -125,8 +128,8 @@ fun GameTypeCard(
         }) {
             DepthBar(type.depthRange, type.color, lightLabel, deepLabel)
             Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text(footerStart, style = FloveTheme.type.mood, color = c.text3, maxLines = 1)
-                Text(footerEnd, style = FloveTheme.type.mood, color = c.text3, maxLines = 1)
+                Text(footerStart, style = FloveTheme.type.mood, color = c.text2, maxLines = 1)
+                Text(footerEnd, style = FloveTheme.type.mood, color = c.text2, maxLines = 1)
             }
         }
     }
@@ -269,26 +272,28 @@ fun DeckCard(
                 maxLines = 2,
             )
             Text(
+                deck.depthLabel,
+                Modifier.padding(top = 3.dp, end = if (hasImage) 38.dp else 0.dp),
+                style = FloveTheme.type.mood,
+                color = c.text2,
+            )
+            Text(
                 deck.description,
-                Modifier.padding(top = 4.dp, end = if (hasImage) 38.dp else 0.dp),
+                Modifier.padding(top = 5.dp, end = if (hasImage) 38.dp else 0.dp),
                 style = FloveTheme.type.mood.copy(fontWeight = FloveTheme.type.body.fontWeight),
-                color = c.text3,
-                maxLines = 4,
+                color = c.text2,
+                maxLines = 3,
                 overflow = TextOverflow.Ellipsis,
             )
         }) {
             SeenBar(deck.seenFraction, color)
-            Row(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text(deck.seenLabel, style = FloveTheme.type.mood, color = c.text3, maxLines = 1)
-                Text(
-                    deck.depthLabel,
-                    Modifier.padding(start = 6.dp),
-                    style = FloveTheme.type.mood,
-                    color = c.text3,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
+            Text(
+                deck.seenLabel,
+                Modifier.padding(top = 6.dp),
+                style = FloveTheme.type.mood,
+                color = c.text2,
+                maxLines = 2,
+            )
         }
         Box(Modifier.matchParentSize().padding(12.dp), contentAlignment = Alignment.TopEnd) {
             when {
@@ -374,7 +379,12 @@ fun BigDeckCard(
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) { pills.forEach { SmallPill(it) } }
             SeenBar(deck.seenFraction, color, Modifier.padding(top = 14.dp))
-            Text(deck.seenLabel, Modifier.padding(top = 6.dp), style = FloveTheme.type.mood, color = c.text3)
+            Text(
+                deck.seenLabel,
+                Modifier.padding(top = 6.dp, bottom = 14.dp),
+                style = FloveTheme.type.mood,
+                color = c.text2,
+            )
             actions()
         }
         if (deck.lockedLabel != null) {
@@ -563,7 +573,7 @@ fun InPlayCard(
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
-            Text(status, Modifier.padding(top = 3.dp), style = FloveTheme.type.caption, color = c.text3, maxLines = 2)
+            Text(status, Modifier.padding(top = 3.dp), style = FloveTheme.type.caption, color = c.text2, maxLines = 2)
         }
     }
 }
@@ -595,16 +605,16 @@ fun PresenceStrip(
     Row(
         modifier
             .fillMaxWidth()
-            .clip(CircleShape)
+            .clip(RoundedCornerShape(26.dp))
             .background(c.mint.copy(alpha = 0.07f))
-            .border(1.dp, c.mint.copy(alpha = 0.25f), CircleShape)
+            .border(1.dp, c.mint.copy(alpha = 0.25f), RoundedCornerShape(26.dp))
             .padding(start = 16.dp, top = 8.dp, bottom = 8.dp, end = 8.dp)
             .heightIn(min = 36.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         LiveDot()
-        Text(text, Modifier.weight(1f), style = FloveTheme.type.small, color = c.text2, maxLines = 2)
+        Text(text, Modifier.weight(1f), style = FloveTheme.type.small, color = c.text2)
         if (onPlay != null) {
             FloveButton(
                 playLabel,

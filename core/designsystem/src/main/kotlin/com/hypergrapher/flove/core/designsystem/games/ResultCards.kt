@@ -121,7 +121,7 @@ fun AreaSyncBar(
     Column(modifier.fillMaxWidth().onVisible { visible = it }) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             Text(label, style = FloveTheme.type.chip, color = c.text)
-            Text(value, style = FloveTheme.type.chip, color = c.text3)
+            Text(value, style = FloveTheme.type.chip, color = c.text2)
         }
         Canvas(Modifier.fillMaxWidth().padding(top = 6.dp).height(10.dp)) {
             val steps = total.coerceAtLeast(1)
@@ -271,7 +271,7 @@ fun StoryCard(
     startLabel: String,
     endLabel: String,
     chartDescription: String,
-    onClick: () -> Unit,
+    onClick: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
     val c = FloveTheme.colors
@@ -279,7 +279,7 @@ fun StoryCard(
     Column(
         modifier
             .fillMaxWidth()
-            .cardClick(onClick)
+            .then(if (onClick != null) Modifier.cardClick(onClick) else Modifier)
             .glowSurface(
                 shape,
                 c.card,
@@ -299,15 +299,15 @@ fun StoryCard(
                     } else {
                         Text(number.value, style = style, color = c.text)
                     }
-                    Text(number.label, Modifier.padding(top = 2.dp), style = FloveTheme.type.mood, color = c.text3)
+                    Text(number.label, Modifier.padding(top = 2.dp), style = FloveTheme.type.mood, color = c.text2)
                 }
             }
         }
         if (points.size > 1) {
             SyncCurve(points, chartDescription, Modifier.padding(top = 14.dp))
             Row(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text(startLabel, style = FloveTheme.type.mood, color = c.text3)
-                Text(endLabel, style = FloveTheme.type.mood, color = c.text3)
+                Text(startLabel, style = FloveTheme.type.mood, color = c.text2)
+                Text(endLabel, style = FloveTheme.type.mood, color = c.text2)
             }
         }
     }
