@@ -13,6 +13,44 @@ object FloveIcons {
         )
     }
 
+    val Amphora: ImageVector by lazy {
+        lucideIcon(
+            "amphora",
+            "M10 2v5.632c0 .424-.272.795-.653.982A6 6 0 0 0 6 14c.006 4 3 7 5 8",
+            "M10 5H8a2 2 0 0 0 0 4h.68",
+            "M14 2v5.632c0 .424.272.795.652.982A6 6 0 0 1 18 14c0 4-3 7-5 8",
+            "M14 5h2a2 2 0 0 1 0 4h-.68",
+            "M18 22H6",
+            "M9 2h6",
+        )
+    }
+
+    val Apple: ImageVector by lazy {
+        lucideIcon(
+            "apple",
+            "M12 6.528V3a1 1 0 0 1 1-1",
+            "M18.237 21A15 15 0 0 0 22 11a6 6 0 0 0-10-4.472A6 6 0 0 0 2 11a15.1 15.1 0 0 0 3.763 10 3 3 0 0 0 3.648.648 5.5 5.5 0 0 1 5.178 0A3 3 0 0 0 18.237 21",
+        )
+    }
+
+    val Armchair: ImageVector by lazy {
+        lucideIcon(
+            "armchair",
+            "M19 9V6a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v3",
+            "M3 16a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5a2 2 0 0 0-4 0v1.5a.5.5 0 0 1-.5.5h-9a.5.5 0 0 1-.5-.5V11a2 2 0 0 0-4 0z",
+            "M5 18v2",
+            "M19 18v2",
+        )
+    }
+
+    val ArrowLeft: ImageVector by lazy {
+        lucideIcon(
+            "arrow-left",
+            "m12 19-7-7 7-7",
+            "M19 12H5",
+        )
+    }
+
     val ArrowLeftRight: ImageVector by lazy {
         lucideIcon(
             "arrow-left-right",
@@ -41,6 +79,15 @@ object FloveIcons {
             "M18 6v12",
             "M6 6v12",
             "M4 6h16a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-16a2 2 0 0 1 -2 -2v-8a2 2 0 0 1 2 -2Z",
+        )
+    }
+
+    val BatteryLow: ImageVector by lazy {
+        lucideIcon(
+            "battery-low",
+            "M22 14v-4",
+            "M6 14v-4",
+            "M4 6h12a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-8a2 2 0 0 1 2 -2Z",
         )
     }
 
@@ -92,6 +139,26 @@ object FloveIcons {
         )
     }
 
+    val Bird: ImageVector by lazy {
+        lucideIcon(
+            "bird",
+            "M16 7h.01",
+            "M3.4 18H12a8 8 0 0 0 8-8V7a4 4 0 0 0-7.28-2.3L2 20",
+            "m20 7 2 .5-2 .5",
+            "M10 18v3",
+            "M14 17.75V21",
+            "M7 18a6 6 0 0 0 3.84-10.61",
+        )
+    }
+
+    val BookOpen: ImageVector by lazy {
+        lucideIcon(
+            "book-open",
+            "M12 5v16",
+            "M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z",
+        )
+    }
+
     val Bookmark: ImageVector by lazy {
         lucideIcon(
             "bookmark",
@@ -118,6 +185,17 @@ object FloveIcons {
             "briefcase",
             "M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16",
             "M4 6h16a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-16a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2Z",
+        )
+    }
+
+    val Building2: ImageVector by lazy {
+        lucideIcon(
+            "building-2",
+            "M10 12h4",
+            "M10 8h4",
+            "M14 21v-3a2 2 0 0 0-4 0v3",
+            "M6 10H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2",
+            "M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16",
         )
     }
 
@@ -177,6 +255,60 @@ object FloveIcons {
         )
     }
 
+    val Candy: ImageVector by lazy {
+        lucideIcon(
+            "candy",
+            "M10 7v10.9",
+            "M14 6.1V17",
+            "M16 7V3a1 1 0 0 1 1.707-.707 2.5 2.5 0 0 0 2.152.717 1 1 0 0 1 1.131 1.131 2.5 2.5 0 0 0 .717 2.152A1 1 0 0 1 21 8h-4",
+            "M16.536 7.465a5 5 0 0 0-7.072 0l-2 2a5 5 0 0 0 0 7.07 5 5 0 0 0 7.072 0l2-2a5 5 0 0 0 0-7.07",
+            "M8 17v4a1 1 0 0 1-1.707.707 2.5 2.5 0 0 0-2.152-.717 1 1 0 0 1-1.131-1.131 2.5 2.5 0 0 0-.717-2.152A1 1 0 0 1 3 16h4",
+        )
+    }
+
+    val Car: ImageVector by lazy {
+        lucideIcon(
+            "car",
+            "M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2",
+            "M5 17a2 2 0 1 0 4 0a2 2 0 1 0 -4 0",
+            "M9 17h6",
+            "M15 17a2 2 0 1 0 4 0a2 2 0 1 0 -4 0",
+        )
+    }
+
+    val Castle: ImageVector by lazy {
+        lucideIcon(
+            "castle",
+            "M10 5V3",
+            "M14 5V3",
+            "M15 21v-3a3 3 0 0 0-6 0v3",
+            "M18 3v8",
+            "M18 5H6",
+            "M22 11H2",
+            "M22 9v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9",
+            "M6 3v8",
+        )
+    }
+
+    val Cat: ImageVector by lazy {
+        lucideIcon(
+            "cat",
+            "M12 5c.67 0 1.35.09 2 .26 1.78-2 5.03-2.84 6.42-2.26 1.4.58-.42 7-.42 7 .57 1.07 1 2.24 1 3.44C21 17.9 16.97 21 12 21s-9-3-9-7.56c0-1.25.5-2.4 1-3.44 0 0-1.89-6.42-.5-7s4.72.23 6.5 2.23A9 9 0 0 1 12 5",
+            "M8 14v.5",
+            "M16 14v.5",
+            "M11.25 16.25h1.5L12 17z",
+        )
+    }
+
+    val ChartNoAxesColumn: ImageVector by lazy {
+        lucideIcon(
+            "chart-no-axes-column",
+            "M5 21v-6",
+            "M12 21V3",
+            "M19 21V9",
+        )
+    }
+
     val Check: ImageVector by lazy {
         lucideIcon(
             "check",
@@ -189,6 +321,16 @@ object FloveIcons {
             "check-check",
             "M18 6 7 17l-5-5",
             "m22 10-7.5 7.5L13 16",
+        )
+    }
+
+    val ChefHat: ImageVector by lazy {
+        lucideIcon(
+            "chef-hat",
+            "M10 11v5",
+            "M14 11v5",
+            "M6 12.65c0-.457-.316-.844-.727-1.041A4 4 0 0 1 7.52 4.034a1.53 1.53 0 0 0 1.367-.547 4 4 0 0 1 6.225 0 1.53 1.53 0 0 0 1.367.547 4 4 0 0 1 2.248 7.575c-.411.197-.727.584-.727 1.04V19a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2z",
+            "M6 16h12",
         )
     }
 
@@ -237,6 +379,16 @@ object FloveIcons {
         )
     }
 
+    val Clapperboard: ImageVector by lazy {
+        lucideIcon(
+            "clapperboard",
+            "m12.296 3.464 3.02 3.956",
+            "M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3z",
+            "M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z",
+            "m6.18 5.276 3.1 3.899",
+        )
+    }
+
     val Clock: ImageVector by lazy {
         lucideIcon(
             "clock",
@@ -263,6 +415,27 @@ object FloveIcons {
         )
     }
 
+    val CloudSun: ImageVector by lazy {
+        lucideIcon(
+            "cloud-sun",
+            "M12 2v2",
+            "m4.93 4.93 1.41 1.41",
+            "M20 12h2",
+            "m19.07 4.93-1.41 1.41",
+            "M15.947 12.65a4 4 0 0 0-5.925-4.128",
+            "M13 22H7a5 5 0 1 1 4.9-6H13a3 3 0 0 1 0 6",
+        )
+    }
+
+    val Clover: ImageVector by lazy {
+        lucideIcon(
+            "clover",
+            "M16.17 7.83 2 22",
+            "M4.02 12a2.827 2.827 0 1 1 3.81-4.17A2.827 2.827 0 1 1 12 4.02a2.827 2.827 0 1 1 4.17 3.81A2.827 2.827 0 1 1 19.98 12a2.827 2.827 0 1 1-3.81 4.17A2.827 2.827 0 1 1 12 19.98a2.827 2.827 0 1 1-4.17-3.81A1 1 0 1 1 4 12",
+            "m7.83 7.83 8.34 8.34",
+        )
+    }
+
     val Coffee: ImageVector by lazy {
         lucideIcon(
             "coffee",
@@ -281,11 +454,47 @@ object FloveIcons {
         )
     }
 
+    val Cookie: ImageVector by lazy {
+        lucideIcon(
+            "cookie",
+            "M11 17h.01",
+            "M11.496 2c.324-.016.558.292.529.615a4 4 0 0 0 4.235 4.368.713.713 0 0 1 .758.757 4 4 0 0 0 4.366 4.237c.323-.03.63.204.614.527a10 10 0 0 1-2.915 6.566A1 1 0 1 1 4.93 4.918 10 10 0 0 1 11.496 2",
+            "M12 12h.01",
+            "M16 16h.01",
+            "M16 3h.01",
+            "M21 4h.01",
+            "M21 8h.01",
+            "M7 14h.01",
+            "M9 8h.01",
+        )
+    }
+
+    val CookingPot: ImageVector by lazy {
+        lucideIcon(
+            "cooking-pot",
+            "M2 12h20",
+            "M20 12v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8",
+            "m4 8 16-4",
+            "m8.86 6.78-.45-1.81a2 2 0 0 1 1.45-2.43l1.94-.48a2 2 0 0 1 2.43 1.46l.45 1.8",
+        )
+    }
+
     val Copy: ImageVector by lazy {
         lucideIcon(
             "copy",
             "M10 8h10a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2Z",
             "M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2",
+        )
+    }
+
+    val Croissant: ImageVector by lazy {
+        lucideIcon(
+            "croissant",
+            "M10.2 18H4.774a1.5 1.5 0 0 1-1.352-.97 11 11 0 0 1 .132-6.487",
+            "M18 10.2V4.774a1.5 1.5 0 0 0-.97-1.352 11 11 0 0 0-6.486.132",
+            "M18 5a4 3 0 0 1 4 3 2 2 0 0 1-2 2 10 10 0 0 0-5.139 1.42",
+            "M5 18a3 4 0 0 0 3 4 2 2 0 0 0 2-2 10 10 0 0 1 1.42-5.14",
+            "M8.709 2.554a10 10 0 0 0-6.155 6.155 1.5 1.5 0 0 0 .676 1.626l9.807 5.42a2 2 0 0 0 2.718-2.718l-5.42-9.807a1.5 1.5 0 0 0-1.626-.676",
         )
     }
 
@@ -297,12 +506,78 @@ object FloveIcons {
         )
     }
 
+    val Dices: ImageVector by lazy {
+        lucideIcon(
+            "dices",
+            "M4 10h8a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2v-8a2 2 0 0 1 2 -2Z",
+            "m17.92 14 3.5-3.5a2.24 2.24 0 0 0 0-3l-5-4.92a2.24 2.24 0 0 0-3 0L10 6",
+            "M6 18h.01",
+            "M10 14h.01",
+            "M15 6h.01",
+            "M18 9h.01",
+        )
+    }
+
+    val Disc3: ImageVector by lazy {
+        lucideIcon(
+            "disc-3",
+            "M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0",
+            "M6 12c0-1.7.7-3.2 1.8-4.2",
+            "M10 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0",
+            "M18 12c0 1.7-.7 3.2-1.8 4.2",
+        )
+    }
+
+    val Dog: ImageVector by lazy {
+        lucideIcon(
+            "dog",
+            "M11.25 16.25h1.5L12 17z",
+            "M16 14v.5",
+            "M4.42 11.247A13.2 13.2 0 0 0 4 14.556C4 18.728 7.582 21 12 21s8-2.272 8-6.444a11.7 11.7 0 0 0-.493-3.309",
+            "M8 14v.5",
+            "M8.5 8.5c-.384 1.05-1.083 2.028-2.344 2.5-1.931.722-3.576-.297-3.656-1-.113-.994 1.177-6.53 4-7 1.923-.321 3.651.845 3.651 2.235A7.5 7.5 0 0 1 14 5.277c0-1.39 1.844-2.598 3.767-2.277 2.823.47 4.113 6.006 4 7-.08.703-1.725 1.722-3.656 1-1.261-.472-1.855-1.45-2.239-2.5",
+        )
+    }
+
+    val DoorClosed: ImageVector by lazy {
+        lucideIcon(
+            "door-closed",
+            "M19 21V5a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v16",
+            "M2 21h20",
+            "M9 12h.01",
+        )
+    }
+
     val Download: ImageVector by lazy {
         lucideIcon(
             "download",
             "M12 15V3",
             "M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4",
             "m7 10 5 5 5-5",
+        )
+    }
+
+    val Droplets: ImageVector by lazy {
+        lucideIcon(
+            "droplets",
+            "M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3.19S7.29 6.75 7 5.3c-.29 1.45-1.14 2.84-2.29 3.76S3 11.1 3 12.25c0 2.22 1.8 4.05 4 4.05",
+            "M12.56 6.6A11 11 0 0 0 14 3.02c.5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a6.98 6.98 0 0 1-11.91 4.97",
+        )
+    }
+
+    val Ear: ImageVector by lazy {
+        lucideIcon(
+            "ear",
+            "M6 8.5a6.5 6.5 0 1 1 13 0c0 6-6 6-6 10a3.5 3.5 0 1 1-7 0",
+            "M15 8.5a2.5 2.5 0 0 0-5 0v1a2 2 0 1 1 0 4",
+        )
+    }
+
+    val EggFried: ImageVector by lazy {
+        lucideIcon(
+            "egg-fried",
+            "M8 12.5a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0 -7 0",
+            "M3 8c0-3.5 2.5-6 6.5-6 5 0 4.83 3 7.5 5s5 2 5 6c0 4.5-2.5 6.5-7 6.5-2.5 0-2.5 2.5-6 2.5s-7-2-7-5.5c0-3 1.5-3 1.5-5C3.5 10 3 9 3 8",
         )
     }
 
@@ -349,10 +624,43 @@ object FloveIcons {
         )
     }
 
+    val Fish: ImageVector by lazy {
+        lucideIcon(
+            "fish",
+            "M6.5 12c.94-3.46 4.94-6 8.5-6s6.06 2.54 7 6c-.94 3.47-3.44 6-7 6s-7.56-2.53-8.5-6",
+            "M18 12v.5",
+            "M16 17.93a9.77 9.77 0 0 1 0-11.86",
+            "M7 10.67C7 8 5.58 5.97 2.73 5.5c-1 1.5-1 5 .23 6.5-1.24 1.5-1.24 5-.23 6.5C5.58 18.03 7 16 7 13.33",
+            "M10.46 7.26C10.2 5.88 9.17 4.24 8 3h5.8a2 2 0 0 1 1.98 1.67l.23 1.4",
+            "m16.01 17.93-.23 1.4A2 2 0 0 1 13.8 21H9.5a5.96 5.96 0 0 0 1.49-3.98",
+        )
+    }
+
     val Flame: ImageVector by lazy {
         lucideIcon(
             "flame",
             "M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4",
+        )
+    }
+
+    val Flower2: ImageVector by lazy {
+        lucideIcon(
+            "flower-2",
+            "M12 5a3 3 0 1 1 3 3m-3-3a3 3 0 1 0-3 3m3-3v1M9 8a3 3 0 1 0 3 3M9 8h1m5 0a3 3 0 1 1-3 3m3-3h-1m-2 3v-1",
+            "M10 8a2 2 0 1 0 4 0a2 2 0 1 0 -4 0",
+            "M12 10v12",
+            "M12 22c4.2 0 7-1.667 7-5-4.2 0-7 1.667-7 5",
+            "M12 22c-4.2 0-7-1.667-7-5 4.2 0 7 1.667 7 5",
+        )
+    }
+
+    val Footprints: ImageVector by lazy {
+        lucideIcon(
+            "footprints",
+            "M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0",
+            "M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0",
+            "M16 17h4",
+            "M4 13h4",
         )
     }
 
@@ -377,6 +685,14 @@ object FloveIcons {
         )
     }
 
+    val Gauge: ImageVector by lazy {
+        lucideIcon(
+            "gauge",
+            "m12 14 4-4",
+            "M3.34 19a10 10 0 1 1 17.32 0",
+        )
+    }
+
     val Gift: ImageVector by lazy {
         lucideIcon(
             "gift",
@@ -384,6 +700,35 @@ object FloveIcons {
             "M20 11v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8",
             "M7.5 7a1 1 0 0 1 0-5A4.8 8 0 0 1 12 7a4.8 8 0 0 1 4.5-5 1 1 0 0 1 0 5",
             "M4 7h16a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-16a1 1 0 0 1 -1 -1v-2a1 1 0 0 1 1 -1Z",
+        )
+    }
+
+    val Guitar: ImageVector by lazy {
+        lucideIcon(
+            "guitar",
+            "m11.9 12.1 4.514-4.514",
+            "M20.1 2.3a1 1 0 0 0-1.4 0l-1.114 1.114A2 2 0 0 0 17 4.828v1.344a2 2 0 0 1-.586 1.414A2 2 0 0 1 17.828 7h1.344a2 2 0 0 0 1.414-.586L21.7 5.3a1 1 0 0 0 0-1.4z",
+            "m6 16 2 2",
+            "M8.23 9.85A3 3 0 0 1 11 8a5 5 0 0 1 5 5 3 3 0 0 1-1.85 2.77l-.92.38A2 2 0 0 0 12 18a4 4 0 0 1-4 4 6 6 0 0 1-6-6 4 4 0 0 1 4-4 2 2 0 0 0 1.85-1.23z",
+        )
+    }
+
+    val Hammer: ImageVector by lazy {
+        lucideIcon(
+            "hammer",
+            "m15 12-9.373 9.373a1 1 0 0 1-3.001-3L12 9",
+            "m18 15 4-4",
+            "m21.5 11.5-1.914-1.914A2 2 0 0 1 19 8.172v-.344a2 2 0 0 0-.586-1.414l-1.657-1.657A6 6 0 0 0 12.516 3H9l1.243 1.243A6 6 0 0 1 12 8.485V10l2 2h1.172a2 2 0 0 1 1.414.586L18.5 14.5",
+        )
+    }
+
+    val Hand: ImageVector by lazy {
+        lucideIcon(
+            "hand",
+            "M18 11V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2",
+            "M14 10V4a2 2 0 0 0-2-2 2 2 0 0 0-2 2v2",
+            "M10 10.5V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2v8",
+            "M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15",
         )
     }
 
@@ -446,6 +791,15 @@ object FloveIcons {
         )
     }
 
+    val IceCreamCone: ImageVector by lazy {
+        lucideIcon(
+            "ice-cream-cone",
+            "m7 11 4.08 10.35a1 1 0 0 0 1.84 0L17 11",
+            "M17 7A5 5 0 0 0 7 7",
+            "M17 7a2 2 0 0 1 0 4H7a2 2 0 0 1 0-4",
+        )
+    }
+
     val Image: ImageVector by lazy {
         lucideIcon(
             "image",
@@ -476,6 +830,18 @@ object FloveIcons {
         )
     }
 
+    val Landmark: ImageVector by lazy {
+        lucideIcon(
+            "landmark",
+            "M10 18v-7",
+            "M11.119 2.205a2 2 0 0 1 1.762 0l7.84 3.846A.5.5 0 0 1 20.5 7h-17a.5.5 0 0 1-.22-.949z",
+            "M14 18v-7",
+            "M18 18v-7",
+            "M3 22h18",
+            "M6 18v-7",
+        )
+    }
+
     val Languages: ImageVector by lazy {
         lucideIcon(
             "languages",
@@ -485,6 +851,25 @@ object FloveIcons {
             "M7 2h1",
             "m22 22-5-10-5 10",
             "M14 18h6",
+        )
+    }
+
+    val Laugh: ImageVector by lazy {
+        lucideIcon(
+            "laugh",
+            "M15 10V9",
+            "M7.084 14.302a5.12 5.12 0 0 0 9.833 0 .24.24 0 0 0-.235-.302H7.32a.24.24 0 0 0-.235.302",
+            "M9 10V9",
+            "M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0",
+        )
+    }
+
+    val Layers: ImageVector by lazy {
+        lucideIcon(
+            "layers",
+            "M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z",
+            "M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12",
+            "M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17",
         )
     }
 
@@ -552,6 +937,18 @@ object FloveIcons {
             "M9 17H7A5 5 0 0 1 7 7h2",
             "M15 7h2a5 5 0 1 1 0 10h-2",
             "M8 12L16 12",
+        )
+    }
+
+    val List: ImageVector by lazy {
+        lucideIcon(
+            "list",
+            "M3 5h.01",
+            "M3 12h.01",
+            "M3 19h.01",
+            "M8 5h13",
+            "M8 12h13",
+            "M8 19h13",
         )
     }
 
@@ -637,6 +1034,27 @@ object FloveIcons {
         )
     }
 
+    val Medal: ImageVector by lazy {
+        lucideIcon(
+            "medal",
+            "M7.21 15 2.66 7.14a2 2 0 0 1 .13-2.2L4.4 2.8A2 2 0 0 1 6 2h12a2 2 0 0 1 1.6.8l1.6 2.14a2 2 0 0 1 .14 2.2L16.79 15",
+            "M11 12 5.12 2.2",
+            "m13 12 5.88-9.8",
+            "M8 7h8",
+            "M7 17a5 5 0 1 0 10 0a5 5 0 1 0 -10 0",
+            "M12 18v-2h-.5",
+        )
+    }
+
+    val Megaphone: ImageVector by lazy {
+        lucideIcon(
+            "megaphone",
+            "M11 6a13 13 0 0 0 8.4-2.8A1 1 0 0 1 21 4v12a1 1 0 0 1-1.6.8A13 13 0 0 0 11 14H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z",
+            "M6 14a12 12 0 0 0 2.4 7.2 2 2 0 0 0 3.2-2.4A8 8 0 0 1 10 14",
+            "M8 6v8",
+        )
+    }
+
     val MessageCircle: ImageVector by lazy {
         lucideIcon(
             "message-circle",
@@ -661,11 +1079,38 @@ object FloveIcons {
         )
     }
 
+    val MessageCircleQuestionMark: ImageVector by lazy {
+        lucideIcon(
+            "message-circle-question-mark",
+            "M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719",
+            "M9 9.5a3 2.5 0 0 1 6 0c0 2-2 2-3 3.5",
+            "M12 17h.01",
+        )
+    }
+
     val MessagesSquare: ImageVector by lazy {
         lucideIcon(
             "messages-square",
             "M16 10a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 14.286V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z",
             "M20 9a2 2 0 0 1 2 2v10.286a.71.71 0 0 1-1.212.502l-2.202-2.202A2 2 0 0 0 17.172 19H10a2 2 0 0 1-2-2v-1",
+        )
+    }
+
+    val Mic: ImageVector by lazy {
+        lucideIcon(
+            "mic",
+            "M12 19v3",
+            "M19 10v2a7 7 0 0 1-14 0v-2",
+            "M12 2h0a3 3 0 0 1 3 3v7a3 3 0 0 1 -3 3h0a3 3 0 0 1 -3 -3v-7a3 3 0 0 1 3 -3Z",
+        )
+    }
+
+    val MicVocal: ImageVector by lazy {
+        lucideIcon(
+            "mic-vocal",
+            "m11 7.601-5.994 8.19a1 1 0 0 0 .1 1.298l.817.818a1 1 0 0 0 1.314.087L15.09 12",
+            "M16.5 21.174C15.5 20.5 14.372 20 13 20c-2.058 0-3.928 2.356-6 2s-2.775-3.369-1.5-4.5",
+            "M11 7a5 5 0 1 0 10 0a5 5 0 1 0 -10 0",
         )
     }
 
@@ -694,6 +1139,13 @@ object FloveIcons {
         )
     }
 
+    val Mountain: ImageVector by lazy {
+        lucideIcon(
+            "mountain",
+            "M9.895 2.553a1 1 0 0 0-1.777-.021l-.061.135-6 17A1 1 0 0 0 3 21h18a1 1 0 0 0 .942-1.336l-5-14a1 1 0 0 0-1.717-.296l-1.208 1.993a1 1 0 0 1-1.752-.067z",
+        )
+    }
+
     val Music: ImageVector by lazy {
         lucideIcon(
             "music",
@@ -715,6 +1167,16 @@ object FloveIcons {
         lucideIcon(
             "navigation",
             "M10.03 15.76a3 3 0 0 0-1.8-1.8l-5.71-2.08a1 1 0 0 1 .1-1.8l17-7a1 1 0 0 1 1.3 1.3l-7 17a1 1 0 0 1-1.86-.04z",
+        )
+    }
+
+    val PackageOpen: ImageVector by lazy {
+        lucideIcon(
+            "package-open",
+            "M12 22v-9",
+            "M15.17 2.21a1.67 1.67 0 0 1 1.63 0L21 4.57a1.93 1.93 0 0 1 0 3.36L8.82 14.79a1.66 1.66 0 0 1-1.64 0L3 12.43a1.93 1.93 0 0 1 0-3.36z",
+            "M20 13v3.87a2.06 2.06 0 0 1-1.11 1.83l-6 3.08a1.93 1.93 0 0 1-1.78 0l-6-3.08A2.06 2.06 0 0 1 4 16.87V13",
+            "M21 12.43a1.93 1.93 0 0 0 0-3.36L8.83 2.2a1.64 1.64 0 0 0-1.63 0L3 4.57a1.93 1.93 0 0 0 0 3.36l12.18 6.86a1.64 1.64 0 0 0 1.63 0z",
         )
     }
 
@@ -742,11 +1204,49 @@ object FloveIcons {
         )
     }
 
+    val PawPrint: ImageVector by lazy {
+        lucideIcon(
+            "paw-print",
+            "M9 4a2 2 0 1 0 4 0a2 2 0 1 0 -4 0",
+            "M16 8a2 2 0 1 0 4 0a2 2 0 1 0 -4 0",
+            "M18 16a2 2 0 1 0 4 0a2 2 0 1 0 -4 0",
+            "M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045q-.64-2.065-2.7-2.705A3.5 3.5 0 0 1 5.5 10Z",
+        )
+    }
+
     val PenLine: ImageVector by lazy {
         lucideIcon(
             "pen-line",
             "M13 21h8",
             "M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z",
+        )
+    }
+
+    val Pencil: ImageVector by lazy {
+        lucideIcon(
+            "pencil",
+            "M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z",
+            "m15 5 4 4",
+        )
+    }
+
+    val PhoneCall: ImageVector by lazy {
+        lucideIcon(
+            "phone-call",
+            "M13 2a9 9 0 0 1 9 9",
+            "M13 6a5 5 0 0 1 5 5",
+            "M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384",
+        )
+    }
+
+    val Pizza: ImageVector by lazy {
+        lucideIcon(
+            "pizza",
+            "m12 14-1 1",
+            "m13.75 18.25-1.25 1.42",
+            "M17.775 5.654a15.68 15.68 0 0 0-12.121 12.12",
+            "M18.8 9.3a1 1 0 0 0 2.1 7.7",
+            "M21.964 20.732a1 1 0 0 1-1.232 1.232l-18-5a1 1 0 0 1-.695-1.232A19.68 19.68 0 0 1 15.732 2.037a1 1 0 0 1 1.232.695z",
         )
     }
 
@@ -772,10 +1272,68 @@ object FloveIcons {
         )
     }
 
+    val Popcorn: ImageVector by lazy {
+        lucideIcon(
+            "popcorn",
+            "M18 8a2 2 0 0 0 0-4 2 2 0 0 0-4 0 2 2 0 0 0-4 0 2 2 0 0 0-4 0 2 2 0 0 0 0 4",
+            "M10 22 9 8",
+            "m14 22 1-14",
+            "M20 8c.5 0 .9.4.8 1l-2.6 12c-.1.5-.7 1-1.2 1H7c-.6 0-1.1-.4-1.2-1L3.2 9c-.1-.6.3-1 .8-1Z",
+        )
+    }
+
     val Puzzle: ImageVector by lazy {
         lucideIcon(
             "puzzle",
             "M15.39 4.39a1 1 0 0 0 1.68-.474 2.5 2.5 0 1 1 3.014 3.015 1 1 0 0 0-.474 1.68l1.683 1.682a2.414 2.414 0 0 1 0 3.414L19.61 15.39a1 1 0 0 1-1.68-.474 2.5 2.5 0 1 0-3.014 3.015 1 1 0 0 1 .474 1.68l-1.683 1.682a2.414 2.414 0 0 1-3.414 0L8.61 19.61a1 1 0 0 0-1.68.474 2.5 2.5 0 1 1-3.014-3.015 1 1 0 0 0 .474-1.68l-1.683-1.682a2.414 2.414 0 0 1 0-3.414L4.39 8.61a1 1 0 0 1 1.68.474 2.5 2.5 0 1 0 3.014-3.015 1 1 0 0 1-.474-1.68l1.683-1.682a2.414 2.414 0 0 1 3.414 0z",
+        )
+    }
+
+    val Refrigerator: ImageVector by lazy {
+        lucideIcon(
+            "refrigerator",
+            "M5 6a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z",
+            "M5 10h14",
+            "M15 7v6",
+        )
+    }
+
+    val Repeat: ImageVector by lazy {
+        lucideIcon(
+            "repeat",
+            "m17 2 4 4-4 4",
+            "M3 11v-1a4 4 0 0 1 4-4h14",
+            "m7 22-4-4 4-4",
+            "M21 13v1a4 4 0 0 1-4 4H3",
+        )
+    }
+
+    val Rocket: ImageVector by lazy {
+        lucideIcon(
+            "rocket",
+            "M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5",
+            "M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09",
+            "M9 12a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.4 22.4 0 0 1-4 2z",
+            "M9 12H4s.55-3.03 2-4c1.62-1.08 5 .05 5 .05",
+        )
+    }
+
+    val RotateCw: ImageVector by lazy {
+        lucideIcon(
+            "rotate-cw",
+            "M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8",
+            "M21 3v5h-5",
+        )
+    }
+
+    val Sandwich: ImageVector by lazy {
+        lucideIcon(
+            "sandwich",
+            "m2.37 11.223 8.372-6.777a2 2 0 0 1 2.516 0l8.371 6.777",
+            "M21 15a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1h-5.25",
+            "M3 15a1 1 0 0 0-1 1v2a1 1 0 0 0 1 1h9",
+            "m6.67 15 6.13 4.6a2 2 0 0 0 2.8-.4l3.15-4.2",
+            "M3 11h18a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-18a1 1 0 0 1 -1 -1v-2a1 1 0 0 1 1 -1Z",
         )
     }
 
@@ -814,11 +1372,35 @@ object FloveIcons {
         )
     }
 
+    val Shield: ImageVector by lazy {
+        lucideIcon(
+            "shield",
+            "M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z",
+        )
+    }
+
     val ShieldCheck: ImageVector by lazy {
         lucideIcon(
             "shield-check",
             "M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z",
             "m9 12 2 2 4-4",
+        )
+    }
+
+    val ShoppingBag: ImageVector by lazy {
+        lucideIcon(
+            "shopping-bag",
+            "M16 10a4 4 0 0 1-8 0",
+            "M3.103 6.034h17.794",
+            "M3.4 5.467a2 2 0 0 0-.4 1.2V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.667a2 2 0 0 0-.4-1.2l-2-2.667A2 2 0 0 0 17 2H7a2 2 0 0 0-1.6.8z",
+        )
+    }
+
+    val SkipForward: ImageVector by lazy {
+        lucideIcon(
+            "skip-forward",
+            "M21 4v16",
+            "M6.029 4.285A2 2 0 0 0 3 6v12a2 2 0 0 0 3.029 1.715l9.997-5.998a2 2 0 0 0 .003-3.432z",
         )
     }
 
@@ -834,6 +1416,14 @@ object FloveIcons {
             "M21 5h-7",
             "M8 10v4",
             "M8 12H3",
+        )
+    }
+
+    val Smartphone: ImageVector by lazy {
+        lucideIcon(
+            "smartphone",
+            "M8 2h8a2 2 0 0 1 2 2v16a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2v-16a2 2 0 0 1 2 -2Z",
+            "M12 18h.01",
         )
     }
 
@@ -865,6 +1455,36 @@ object FloveIcons {
         )
     }
 
+    val Sofa: ImageVector by lazy {
+        lucideIcon(
+            "sofa",
+            "M20 9V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v3",
+            "M2 16a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-5a2 2 0 0 0-4 0v1.5a.5.5 0 0 1-.5.5h-11a.5.5 0 0 1-.5-.5V11a2 2 0 0 0-4 0z",
+            "M4 18v2",
+            "M20 18v2",
+            "M12 4v9",
+        )
+    }
+
+    val Soup: ImageVector by lazy {
+        lucideIcon(
+            "soup",
+            "M11.248 3c.273.1.808.53.747 1.36-.05.83-.938 1.2-.989 2.02-.06.78.333 1.24.727 1.62",
+            "M16.252 3c.268.1.794.53.745 1.36-.06.83-.923 1.2-.993 2.02-.05.78.338 1.24.725 1.62",
+            "M19.5 12 22 6",
+            "M4 12a1 1 0 0 0-.99 1.133A9 9 0 0 0 12 21a9 9 0 0 0 8.99-7.867A1 1 0 0 0 20 12z",
+            "M6.252 3c.268.1.794.53.745 1.36-.06.83-.923 1.2-.993 2.02-.05.78.338 1.24.735 1.62",
+            "M7 21h10",
+        )
+    }
+
+    val Sparkle: ImageVector by lazy {
+        lucideIcon(
+            "sparkle",
+            "M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z",
+        )
+    }
+
     val Sparkles: ImageVector by lazy {
         lucideIcon(
             "sparkles",
@@ -875,10 +1495,86 @@ object FloveIcons {
         )
     }
 
+    val Split: ImageVector by lazy {
+        lucideIcon(
+            "split",
+            "M16 3h5v5",
+            "M8 3H3v5",
+            "M12 22v-8.3a4 4 0 0 0-1.172-2.872L3 3",
+            "m15 9 6-6",
+        )
+    }
+
+    val Sprout: ImageVector by lazy {
+        lucideIcon(
+            "sprout",
+            "M14 9.536V7a4 4 0 0 1 4-4h1.5a.5.5 0 0 1 .5.5V5a4 4 0 0 1-4 4 4 4 0 0 0-4 4c0 2 1 3 1 5a5 5 0 0 1-1 3",
+            "M4 9a5 5 0 0 1 8 4 5 5 0 0 1-8-4",
+            "M5 21h14",
+        )
+    }
+
     val Star: ImageVector by lazy {
         lucideIcon(
             "star",
             "M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z",
+        )
+    }
+
+    val Sun: ImageVector by lazy {
+        lucideIcon(
+            "sun",
+            "M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0",
+            "M12 2v2",
+            "M12 20v2",
+            "m4.93 4.93 1.41 1.41",
+            "m17.66 17.66 1.41 1.41",
+            "M2 12h2",
+            "M20 12h2",
+            "m6.34 17.66-1.41 1.41",
+            "m19.07 4.93-1.41 1.41",
+        )
+    }
+
+    val Sunrise: ImageVector by lazy {
+        lucideIcon(
+            "sunrise",
+            "M12 3v6",
+            "M16 17a4 4 0 0 0-8 0",
+            "m19.07 9.93-1.41 1.41",
+            "M2 17h2",
+            "M20 17h2",
+            "M22 21H2",
+            "m4.93 9.93 1.41 1.41",
+            "m9 6 3-3 3 3",
+        )
+    }
+
+    val Sunset: ImageVector by lazy {
+        lucideIcon(
+            "sunset",
+            "M12 9V3",
+            "m15 6-3 3-3-3",
+            "M16 17a4 4 0 0 0-8 0",
+            "m19.07 9.93-1.41 1.41",
+            "M2 17h2",
+            "M20 17h2",
+            "M22 21H2",
+            "m4.93 9.93 1.41 1.41",
+        )
+    }
+
+    val Swords: ImageVector by lazy {
+        lucideIcon(
+            "swords",
+            "m13 19 6-6",
+            "M14.5 17.5 3.586 6.586A2 2 0 0 1 3 5.172V3h2.172a2 2 0 0 1 1.414.586L17.5 14.5",
+            "m14.828 6.172 2.586-2.586A2 2 0 0 1 18.828 3H21v2.172a2 2 0 0 1-.586 1.414l-2.586 2.586",
+            "m16 16 4 4",
+            "m19 21 2-2",
+            "m5 14 4 4",
+            "m5 21-2-2",
+            "M7.5 16.5 4 20",
         )
     }
 
@@ -920,6 +1616,38 @@ object FloveIcons {
         )
     }
 
+    val Timer: ImageVector by lazy {
+        lucideIcon(
+            "timer",
+            "M10 2L14 2",
+            "M12 14L15 11",
+            "M4 14a8 8 0 1 0 16 0a8 8 0 1 0 -16 0",
+        )
+    }
+
+    val Tornado: ImageVector by lazy {
+        lucideIcon(
+            "tornado",
+            "M21 4H3",
+            "M18 8H6",
+            "M19 12H9",
+            "M16 16h-6",
+            "M11 20H9",
+        )
+    }
+
+    val TrainFront: ImageVector by lazy {
+        lucideIcon(
+            "train-front",
+            "M8 3.1V7a4 4 0 0 0 8 0V3.1",
+            "m9 15-1-1",
+            "m15 15 1-1",
+            "M9 19c-2.8 0-5-2.2-5-5v-4a8 8 0 0 1 16 0v4c0 2.8-2.2 5-5 5Z",
+            "m8 19-2 3",
+            "m16 19 2 3",
+        )
+    }
+
     val Trash2: ImageVector by lazy {
         lucideIcon(
             "trash-2",
@@ -931,12 +1659,102 @@ object FloveIcons {
         )
     }
 
+    val Trees: ImageVector by lazy {
+        lucideIcon(
+            "trees",
+            "M10 10v.2A3 3 0 0 1 8.9 16H5a3 3 0 0 1-1-5.8V10a3 3 0 0 1 6 0",
+            "M7 16v6",
+            "M13 19v3",
+            "M12 19h8.3a1 1 0 0 0 .7-1.7L18 14h.3a1 1 0 0 0 .7-1.7L16 9h.2a1 1 0 0 0 .8-1.7L13 3l-1.4 1.5",
+        )
+    }
+
+    val Umbrella: ImageVector by lazy {
+        lucideIcon(
+            "umbrella",
+            "M12 13v7a2 2 0 0 0 4 0",
+            "M12 2v2",
+            "M20.992 13a1 1 0 0 0 .97-1.274 10.284 10.284 0 0 0-19.923 0A1 1 0 0 0 3 13z",
+        )
+    }
+
     val UserMinus: ImageVector by lazy {
         lucideIcon(
             "user-minus",
             "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2",
             "M5 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0",
             "M22 11L16 11",
+        )
+    }
+
+    val Users: ImageVector by lazy {
+        lucideIcon(
+            "users",
+            "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2",
+            "M16 3.128a4 4 0 0 1 0 7.744",
+            "M22 21v-2a4 4 0 0 0-3-3.87",
+            "M5 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0",
+        )
+    }
+
+    val Utensils: ImageVector by lazy {
+        lucideIcon(
+            "utensils",
+            "M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2",
+            "M7 2v20",
+            "M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2zm0 0v7",
+        )
+    }
+
+    val Video: ImageVector by lazy {
+        lucideIcon(
+            "video",
+            "m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5",
+            "M4 6h10a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-8a2 2 0 0 1 2 -2Z",
+        )
+    }
+
+    val VolumeX: ImageVector by lazy {
+        lucideIcon(
+            "volume-x",
+            "M11 4.702a.7.7 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.7.7 0 0 0 11 19.298z",
+            "m16.5 14.5 5-5",
+            "m16.5 9.5 5 5",
+        )
+    }
+
+    val Waves: ImageVector by lazy {
+        lucideIcon(
+            "waves",
+            "M2 12q2.5 2 5 0t5 0 5 0 5 0",
+            "M2 19q2.5 2 5 0t5 0 5 0 5 0",
+            "M2 5q2.5 2 5 0t5 0 5 0 5 0",
+        )
+    }
+
+    val Wind: ImageVector by lazy {
+        lucideIcon(
+            "wind",
+            "M12.8 19.6A2 2 0 1 0 14 16H2",
+            "M17.5 8a2.5 2.5 0 1 1 2 4H2",
+            "M9.8 4.4A2 2 0 1 1 11 8H2",
+        )
+    }
+
+    val Wine: ImageVector by lazy {
+        lucideIcon(
+            "wine",
+            "M8 22h8",
+            "M7 10h10",
+            "M12 15v7",
+            "M12 15a5 5 0 0 0 5-5c0-2-.5-4-2-8H9c-1.5 4-2 6-2 8a5 5 0 0 0 5 5",
+        )
+    }
+
+    val Wrench: ImageVector by lazy {
+        lucideIcon(
+            "wrench",
+            "M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z",
         )
     }
 
