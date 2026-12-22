@@ -1,5 +1,123 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="explore_coming_soon">Entdecken kommt bald</string>
-  <string name="explore_coming_soon_hint">Hier findest du bald Spiele, Date-Ideen und Check-ins.</string>
+    <string name="explore_title">Entdecken</string>
+    <string name="explore_subtitle">Spielen, reden, wachsen</string>
+    <string name="explore_cd_history">Unsere Spiele</string>
+    <string name="explore_cd_comfort">Wie tief Spiele gehen</string>
+    <string name="explore_here">%1$s ist gerade hier</string>
+    <string name="explore_here_round">%1$s ist in einer Runde</string>
+    <string name="explore_play_live">Live spielen</string>
+    <string name="explore_join">Dazukommen</string>
+    <string name="explore_time_same">%1$s bei euch beiden</string>
+    <string name="explore_time_ahead">%1$s bei %2$s, %3$s vor</string>
+    <string name="explore_time_behind">%1$s bei %2$s, %3$s zurück</string>
+    <plurals name="explore_hours">
+        <item quantity="one">%1$d Stunde</item>
+        <item quantity="other">%1$d Stunden</item>
+    </plurals>
+    <string name="explore_hours_minutes">%1$d Std. %2$d Min.</string>
+    <string name="explore_move_reveal">Bereit zum Aufdecken</string>
+    <string name="explore_move_reveal_title">%1$s ist versiegelt</string>
+    <string name="explore_move_reveal_text">Ihr habt beide gespielt. Dreht die Karten um.</string>
+    <string name="explore_move_reveal_button">Jetzt aufdecken</string>
+    <string name="explore_move_turn">Du bist dran</string>
+    <string name="explore_move_turn_waiting">%1$s hat %2$s gespielt</string>
+    <string name="explore_move_turn_waiting_text">Spiel deine Karten, dann deckt ihr gemeinsam auf.</string>
+    <string name="explore_move_turn_open">%1$s ist noch offen</string>
+    <string name="explore_move_turn_open_text">%1$d von %2$d geschafft. Spiel weiter, wann du magst.</string>
+    <string name="explore_move_turn_button">Deinen Zug spielen</string>
+    <string name="explore_pick">Für heute Abend</string>
+    <string name="explore_pick_title">Kurz und leicht oder etwas tiefer?</string>
+    <string name="explore_pick_quick">Kurz</string>
+    <string name="explore_pick_deep">Tiefer</string>
+    <string name="explore_minutes">%1$d Min.</string>
+    <string name="explore_in_play">Laufende Runden</string>
+    <string name="explore_in_play_note">Nach jeder Antwort gespeichert</string>
+    <string name="explore_status_turn">Du bist dran</string>
+    <string name="explore_status_progress">" · %1$d von %2$d"</string>
+    <string name="explore_status_waiting">%1$s ist dran · %2$d von %3$d</string>
+    <string name="explore_cd_progress">Du: %1$d von %3$d. %4$s: %2$d von %3$d.</string>
+    <string name="explore_types">So könnt ihr spielen</string>
+    <plurals name="explore_type_decks">
+        <item quantity="one">%1$d Deck</item>
+        <item quantity="other">%1$d Decks</item>
+    </plurals>
+    <string name="explore_type_decks_free">%1$s · %2$d gratis</string>
+    <string name="explore_decks">Decks für euch zwei</string>
+    <string name="explore_decks_note">Jede Runde neue Fragen</string>
+    <string name="explore_deck_seen">%1$d von %2$d gespielt</string>
+    <plurals name="explore_deck_fresh">
+        <item quantity="one">%1$d neue Frage</item>
+        <item quantity="other">%1$d neue Fragen</item>
+    </plurals>
+    <string name="explore_deck_seen_fresh">%1$d gespielt · %2$d neu</string>
+    <string name="explore_deck_all_seen">Alles gespielt, die ältesten zuerst</string>
+    <string name="explore_deck_soon">Kommt bald</string>
+    <string name="explore_deck_open">Runde läuft</string>
+    <string name="explore_deck_meta">%1$s · %2$s</string>
+    <string name="explore_story">Eure Geschichte bisher</string>
+    <string name="explore_story_history">Alle Spiele</string>
+    <string name="explore_story_empty">Eure erste Runde beginnt die Geschichte.</string>
+    <plurals name="explore_story_rounds">
+        <item quantity="one">Runde gespielt</item>
+        <item quantity="other">Runden gespielt</item>
+    </plurals>
+    <plurals name="explore_story_learned">
+        <item quantity="one">Neues gelernt</item>
+        <item quantity="other">Neues gelernt</item>
+    </plurals>
+    <plurals name="explore_story_reactions">
+        <item quantity="one">Reaktion</item>
+        <item quantity="other">Reaktionen</item>
+    </plurals>
+    <string name="explore_story_chart">Treffer bei „Kennst du mich?“</string>
+    <string name="explore_story_latest">%1$d von %2$d im %3$s</string>
+    <string name="explore_story_chart_cd">Treffer bei „Kennst du mich?“ pro Runde, von %1$d von %2$d bis %3$d von %4$d</string>
+    <string name="explore_lately">Zuletzt gespielt</string>
+    <string name="explore_loading_failed">Entdecken wurde nicht geladen</string>
+    <string name="explore_loading_failed_text">Prüfe deine Verbindung und versuche es noch einmal.</string>
+    <string name="explore_retry">Noch einmal</string>
+    <string name="explore_notice_offline">Für eine neue Runde brauchst du Internet. Versuch es gleich noch einmal.</string>
+    <string name="explore_notice_empty">In diesem Deck passt noch keine Frage zu eurer gemeinsamen Stufe.</string>
+    <string name="explore_notice_failed">Das hat nicht geklappt. Bitte versuche es noch einmal.</string>
+    <string name="explore_type_minutes">%1$d Min. pro Runde</string>
+    <string name="explore_type_size">%1$d pro Runde</string>
+    <string name="explore_type_modes">Jederzeit oder live</string>
+    <string name="explore_type_how">So läuft eine Runde</string>
+    <string name="explore_type_decks_title">Decks</string>
+    <string name="explore_type_decks_note">Es kommen immer neue Fragen dazu</string>
+    <string name="explore_see_prompts">Fragen ansehen</string>
+    <string name="explore_start">Runde starten</string>
+    <string name="explore_continue">Weiterspielen</string>
+    <string name="explore_unlock">Freischalten</string>
+    <string name="explore_your_rounds">Eure Runden</string>
+    <string name="explore_no_rounds">Noch keine Runden. Eure erste erscheint hier.</string>
+    <string name="explore_sheet_meta">%1$s · %2$s · %3$s</string>
+    <plurals name="explore_sheet_prompts">
+        <item quantity="one">%1$d Frage</item>
+        <item quantity="other">%1$d Fragen</item>
+    </plurals>
+    <string name="explore_sheet_text">Eine Runde zieht %1$d, die ihr noch nicht kennt, nie tiefer als eure gemeinsame Stufe.</string>
+    <string name="explore_sheet_seen_title">Aus euren Runden</string>
+    <string name="explore_sheet_next_title">Ein kleiner Vorgeschmack</string>
+    <string name="explore_sheet_seen">Gespielt</string>
+    <string name="explore_sheet_unseen">Noch nicht gespielt</string>
+    <plurals name="explore_sheet_more">
+        <item quantity="one">und %1$d weitere Frage</item>
+        <item quantity="other">und %1$d weitere Fragen</item>
+    </plurals>
+    <string name="explore_sheet_failed">Die Fragen wurden nicht geladen.</string>
+    <string name="explore_unlock_premium">Mit Premium freischalten</string>
+    <string name="explore_history_title">Unsere Spiele</string>
+    <string name="explore_history_subtitle">Jede Runde, die ihr gespielt habt</string>
+    <string name="explore_history_open">Noch offen</string>
+    <string name="explore_history_started">Seit %1$s</string>
+    <string name="explore_history_all">Alle</string>
+    <string name="explore_history_empty">Noch keine beendeten Runden</string>
+    <string name="explore_history_empty_text">Wenn ihr beide eine Runde beendet, bleibt sie hier, mit allem, was ihr gelernt habt.</string>
+    <plurals name="explore_history_hidden">
+        <item quantity="one">%1$d ältere Runde ist für euch aufgehoben. Premium öffnet sie.</item>
+        <item quantity="other">%1$d ältere Runden sind für euch aufgehoben. Premium öffnet sie.</item>
+    </plurals>
+    <string name="explore_history_failed">Eure Spiele wurden nicht geladen.</string>
 </resources>

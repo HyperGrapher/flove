@@ -1,5 +1,123 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="explore_coming_soon">Explore is coming soon</string>
-  <string name="explore_coming_soon_hint">Games, date ideas and check-ins will live here.</string>
+    <string name="explore_title">Explore</string>
+    <string name="explore_subtitle">Play, talk and grow, at your own pace</string>
+    <string name="explore_cd_history">Our games</string>
+    <string name="explore_cd_comfort">How deep games go</string>
+    <string name="explore_here">%1$s is here now</string>
+    <string name="explore_here_round">%1$s is in a round</string>
+    <string name="explore_play_live">Play live</string>
+    <string name="explore_join">Join</string>
+    <string name="explore_time_same">%1$s for both of you</string>
+    <string name="explore_time_ahead">%1$s for %2$s, %3$s ahead</string>
+    <string name="explore_time_behind">%1$s for %2$s, %3$s behind</string>
+    <plurals name="explore_hours">
+        <item quantity="one">%1$d hour</item>
+        <item quantity="other">%1$d hours</item>
+    </plurals>
+    <string name="explore_hours_minutes">%1$d h %2$d min</string>
+    <string name="explore_move_reveal">Ready to reveal</string>
+    <string name="explore_move_reveal_title">%1$s is sealed</string>
+    <string name="explore_move_reveal_text">You have both played. Flip the cards and see.</string>
+    <string name="explore_move_reveal_button">Reveal now</string>
+    <string name="explore_move_turn">Your turn</string>
+    <string name="explore_move_turn_waiting">%1$s played %2$s</string>
+    <string name="explore_move_turn_waiting_text">Play your cards, then reveal them together.</string>
+    <string name="explore_move_turn_open">%1$s is waiting to be played</string>
+    <string name="explore_move_turn_open_text">%1$d of %2$d done. Pick it up any time.</string>
+    <string name="explore_move_turn_button">Play your turn</string>
+    <string name="explore_pick">Pick for tonight</string>
+    <string name="explore_pick_title">Quick and light, or a little deeper?</string>
+    <string name="explore_pick_quick">Quick</string>
+    <string name="explore_pick_deep">Deeper</string>
+    <string name="explore_minutes">%1$d min</string>
+    <string name="explore_in_play">In play</string>
+    <string name="explore_in_play_note">Saved after every answer</string>
+    <string name="explore_status_turn">Your turn</string>
+    <string name="explore_status_progress">" · %1$d of %2$d"</string>
+    <string name="explore_status_waiting">Waiting on %1$s · %2$d of %3$d</string>
+    <string name="explore_cd_progress">You: %1$d of %3$d. %4$s: %2$d of %3$d.</string>
+    <string name="explore_types">Ways to play</string>
+    <plurals name="explore_type_decks">
+        <item quantity="one">%1$d deck</item>
+        <item quantity="other">%1$d decks</item>
+    </plurals>
+    <string name="explore_type_decks_free">%1$s · %2$d free</string>
+    <string name="explore_decks">Decks for you two</string>
+    <string name="explore_decks_note">Fresh prompts every round</string>
+    <string name="explore_deck_seen">%1$d of %2$d seen</string>
+    <plurals name="explore_deck_fresh">
+        <item quantity="one">%1$d fresh prompt</item>
+        <item quantity="other">%1$d fresh prompts</item>
+    </plurals>
+    <string name="explore_deck_seen_fresh">%1$d seen · %2$d fresh</string>
+    <string name="explore_deck_all_seen">All seen, starting with the oldest</string>
+    <string name="explore_deck_soon">Coming soon</string>
+    <string name="explore_deck_open">Round in play</string>
+    <string name="explore_deck_meta">%1$s · %2$s</string>
+    <string name="explore_story">Your story so far</string>
+    <string name="explore_story_history">All games</string>
+    <string name="explore_story_empty">Your first round starts the story.</string>
+    <plurals name="explore_story_rounds">
+        <item quantity="one">round played</item>
+        <item quantity="other">rounds played</item>
+    </plurals>
+    <plurals name="explore_story_learned">
+        <item quantity="one">new thing learned</item>
+        <item quantity="other">new things learned</item>
+    </plurals>
+    <plurals name="explore_story_reactions">
+        <item quantity="one">reaction</item>
+        <item quantity="other">reactions</item>
+    </plurals>
+    <string name="explore_story_chart">Know Me guesses in sync</string>
+    <string name="explore_story_latest">%1$d of %2$d in %3$s</string>
+    <string name="explore_story_chart_cd">Know Me guesses in sync per round, from %1$d of %2$d to %3$d of %4$d</string>
+    <string name="explore_lately">Played lately</string>
+    <string name="explore_loading_failed">Explore didn\'t load</string>
+    <string name="explore_loading_failed_text">Check your connection and try again.</string>
+    <string name="explore_retry">Try again</string>
+    <string name="explore_notice_offline">A new round needs a connection. Try again when you\'re online.</string>
+    <string name="explore_notice_empty">No prompts fit your shared level in this deck yet.</string>
+    <string name="explore_notice_failed">That didn\'t work. Please try again.</string>
+    <string name="explore_type_minutes">%1$d min a round</string>
+    <string name="explore_type_size">%1$d per round</string>
+    <string name="explore_type_modes">Any time or live</string>
+    <string name="explore_type_how">How a round goes</string>
+    <string name="explore_type_decks_title">Decks</string>
+    <string name="explore_type_decks_note">New prompts keep coming</string>
+    <string name="explore_see_prompts">See prompts</string>
+    <string name="explore_start">Start a round</string>
+    <string name="explore_continue">Keep playing</string>
+    <string name="explore_unlock">Unlock</string>
+    <string name="explore_your_rounds">Your rounds</string>
+    <string name="explore_no_rounds">No rounds yet. Your first one will show here.</string>
+    <string name="explore_sheet_meta">%1$s · %2$s · %3$s</string>
+    <plurals name="explore_sheet_prompts">
+        <item quantity="one">%1$d prompt</item>
+        <item quantity="other">%1$d prompts</item>
+    </plurals>
+    <string name="explore_sheet_text">A round draws %1$d you haven\'t seen, never deeper than your shared level.</string>
+    <string name="explore_sheet_seen_title">From your rounds</string>
+    <string name="explore_sheet_next_title">A taste of what\'s next</string>
+    <string name="explore_sheet_seen">Seen</string>
+    <string name="explore_sheet_unseen">Not seen yet</string>
+    <plurals name="explore_sheet_more">
+        <item quantity="one">and %1$d more prompt</item>
+        <item quantity="other">and %1$d more prompts</item>
+    </plurals>
+    <string name="explore_sheet_failed">The prompts didn\'t load.</string>
+    <string name="explore_unlock_premium">Unlock with Premium</string>
+    <string name="explore_history_title">Our games</string>
+    <string name="explore_history_subtitle">Every round you\'ve played, kept for you two</string>
+    <string name="explore_history_open">Still open</string>
+    <string name="explore_history_started">Started %1$s</string>
+    <string name="explore_history_all">All</string>
+    <string name="explore_history_empty">No finished rounds yet</string>
+    <string name="explore_history_empty_text">When you both finish a round, it stays here with everything you learned.</string>
+    <plurals name="explore_history_hidden">
+        <item quantity="one">%1$d older round is kept for you. Premium opens it.</item>
+        <item quantity="other">%1$d older rounds are kept for you. Premium opens them.</item>
+    </plurals>
+    <string name="explore_history_failed">Your games didn\'t load.</string>
 </resources>
