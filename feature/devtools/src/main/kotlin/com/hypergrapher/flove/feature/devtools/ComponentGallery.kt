@@ -136,6 +136,10 @@ enum class GallerySection(
     GamesResults("Games: results"),
     GamesPages("Games: type page, intro and pick"),
     GamesSummary("Games: results page"),
+    GamesSamePage("Games: Same Page"),
+    GamesWishes("Games: Wish List"),
+    GamesGrow("Games: Grow Together"),
+    GamesLearned("Games: what we've learned and the history charts"),
 }
 
 /** Every component in every state. Reachable from the "Flove Gallery" launcher icon in debug builds. */
