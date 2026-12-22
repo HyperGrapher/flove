@@ -50,7 +50,7 @@ Status values: `not started`, `in progress`, `in review` (PR ready, waiting for 
 ## Planning (done)
 
 - 2026-12-16: design docs, 24 milestone plans, CI workflows, setup guide, prompts and art list written. Mockups in `docs/mockups/`. Decisions in `decisions.md`.
-- 2026-12-22: Explore and games re-planned (decisions D-G01 to D-G12): `docs/design/13-explore-games.md`, mockups in `docs/mockups/explore-games/`, M14 split into M14 and M15, the old M15 became M16 and later milestones moved up by one (Play Billing is M24), seed decks in `content/games/`, background image list in `art/README.md`.
+- 2026-12-22: Explore and games re-planned (decisions D-G01 to D-G13): `docs/design/13-explore-games.md`, mockups in `docs/mockups/explore-games/`, M14 split into M14 and M15, the old M15 became M16 and later milestones moved up by one (Play Billing is M24), seed decks in `content/games/`, background image list in `art/README.md`.
 
 ### M02
 - Backend: `supabase/` project, 7 migrations (extensions, `private` helpers, identity + couple tables, couple day functions, `is_premium`, `feed_events`/`feed_reads` + `private.emit`, realtime), RLS on every table, pgTAP tests (RLS scan, identity, couple day incl. DST, premium + feed). Passes `supabase db reset`, `supabase test db`, `supabase db lint`.

@@ -4,7 +4,7 @@
 
 **Depends on:** M14. **Branch:** `m15-explore-games-2`.
 
-**Read first:** `docs/design/13-explore-games.md` (§4.5–4.7, §10, §11 "Dots land", §16), mockups `docs/mockups/explore-games/` (`play-same-page.html`, `play-wish-list.html`, `play-grow-together.html`, `learned.html`, `history.html`, `explore.html`), `02-backend.md` §4.10, `12-content.md` §3, `content/games/README.md`, `07-premium.md`. Decisions `D-G01` to `D-G12`.
+**Read first:** `docs/design/13-explore-games.md` (§4.5–4.7, §10, §11 "Dots land", §16), mockups `docs/mockups/explore-games/` (`play-same-page.html`, `play-wish-list.html`, `play-grow-together.html`, `learned.html`, `history.html`, `explore.html`), `02-backend.md` §4.10, `12-content.md` §3, `content/games/README.md`, `07-premium.md`. Decisions `D-G01` to `D-G13`.
 
 ## Scope
 
@@ -36,7 +36,7 @@
 
 ## Strings
 
-All new UI strings in EN and DE (du-form): the three types, rating steps, area names (already from M14), Learned, experiment texts. Kind wording from §14 for gaps and wishes.
+All new UI strings in EN and DE (du-form): the three types, rating steps, area names (already from M14), Learned, experiment texts. Prompts and deck texts are English only (D-G13). Kind wording from §14 for gaps and wishes.
 
 ## Tests
 
@@ -45,7 +45,7 @@ All new UI strings in EN and DE (du-form): the three types, rating steps, area n
 
 ## Acceptance criteria
 
-- All seven types playable on two phones in EN and DE; Explore shows seven type cards.
+- All seven types playable on two phones with the app in English and German (prompts in English); Explore shows seven type cards.
 - Wish List and Grow Together privacy rules proved by pgTAP; nothing private appears in feed rows or pushes.
 - What we've learned reflects real rounds; the experiment can be started, answered and replaced.
 

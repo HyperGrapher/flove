@@ -49,7 +49,7 @@ Decision: minSdk 26 so Burak's Galaxy S7 Edge works; design for modern phones (โ
 
 ## Planning update: Explore and games (2026-12-22, agreed with Burak)
 
-These use the prefix `D-G` so they can't collide with the numbers milestone PRs add at the bottom. Background: the games research report and the mockups in `docs/mockups/explore-games/` (Dec 22, 2026). Burak accepted the recommended option of all seven open decisions (G01 to G07 below record them with his extra requirements).
+These use the prefix `D-G` so they can't collide with the numbers milestone PRs add at the bottom. Background: the games research report and the mockups in `docs/mockups/explore-games/` (Dec 22, 2026). Burak accepted the recommended option of all seven open decisions (G01 to G07 below record them with his extra requirements); G13 is his later call on languages.
 
 ### D-G01: The old Expo app's games are not used
 Decision: Explore and its games start from `docs/design/13-explore-games.md` and `content/games/`. Nothing from the old app's games, game questions or results code is read or reused.
@@ -97,9 +97,14 @@ Why: Burak's request; placeholders keep development unblocked.
 Instead of: small transparent mechanic icons, generated only in the art milestone.
 
 ### D-G10: Seed prompts reach the database through the content pipeline
-Decision: `content/games/<type>/<deck>.yaml` is compiled by `build_content.py` into a forward-only content migration that CI applies (and deploys to `flove-dev`). The seed inserts new prompts and revises changed seed prompts, but never touches a prompt edited in the admin panel (`admin_edited_at`). 248 seed prompts in 14 decks, EN and DE, for Burak to fine-tune.
+Decision: `content/games/<type>/<deck>.yaml` is compiled by `build_content.py` into a forward-only content migration that CI applies (and deploys to `flove-dev`). The seed inserts new prompts and revises changed seed prompts, but never touches a prompt edited in the admin panel (`admin_edited_at`). 248 seed prompts in 14 decks, in English (D-G13), for Burak to fine-tune.
 Why: one reviewable source, no manual database steps, and admin edits always win.
 Instead of: seeding by hand or overwriting on every deploy.
+
+### D-G13: Explore content is English only
+Decision: game decks and prompts (titles, descriptions, prompt texts, options, hints) and the other Explore content (check-in questions, date ideas, What fills your cup, repair guide) are written, stored and shown in English only, on every phone. The app UI around them stays in English and German. An in-app translation API may translate content later, cached per immutable prompt revision (`12-content.md` ยง3.4); nothing for it is built now. Daily questions keep English and German.
+Why: Burak (2026-12-22): keeping prompts in sync across languages while adding and editing them every week would be a nightmare.
+Instead of: English and German for every prompt.
 
 ### D-G11: The comfort level of the partner is never shown
 Decision: Explore and intros show only the shared level ("Together this round goes up to Personal"), never which level the partner picked.

@@ -9,7 +9,7 @@
 ## Scope
 
 **In:**
-- Content: `checkin.yaml` (6 questions, each tagged with an area like game prompts, hearts or short text), `date-ideas.yaml` (120 ideas with tags `apart`, `together`, `free`, `at_home`, `outside`, `planning`, duration, and premium flags), `cup.yaml` (the seven ways of feeling loved with a short line each, and 3 small ideas per way), `repair-guide.yaml` (the five steps of the mockup: Pause, Calm, Listen, Own, Reconnect, each with words you can say). EN and DE.
+- Content: `checkin.yaml` (6 questions, each tagged with an area like game prompts, hearts or short text), `date-ideas.yaml` (120 ideas with tags `apart`, `together`, `free`, `at_home`, `outside`, `planning`, duration, and premium flags), `cup.yaml` (the seven ways of feeling loved with a short line each, and 3 small ideas per way), `repair-guide.yaml` (the five steps of the mockup: Pause, Calm, Listen, Own, Reconnect, each with words you can say). Content in English only (D-G13); the screens' UI in English and German.
 - Tables and functions from `02-backend.md` §4.10 "Explore extras"; feed rows `checkin_done`, `date_idea_match`, `bucket_item_added`, `bucket_item_done`; Needs you for this week's check-in.
 - Explore: the check-in in Your move (and a wide card in Beyond games), the Beyond games section with backgrounds, matches count, bucket progress.
 - Links into the games: the check-in's experiment question (sets the experiment's status; "One more week" extends it 7 days), Wish List and Same Page results get **Add to bucket list**, date idea matches get Add to bucket list and Plan it, Grow Together's gentle note links to the repair guide, the repair guide shows the couple's pause word from Repair Kit (`game_couple_prefs.pause_word`, set in M15).
@@ -35,7 +35,7 @@
 
 ## Strings
 
-All texts EN and DE; content in YAML.
+UI strings EN and DE; content (check-in questions, date ideas, cup texts, repair guide) English only, in YAML (D-G13).
 
 ## Tests
 

@@ -39,7 +39,7 @@ Flove is a couples app: two partners answer daily questions, keep a shared feed,
 ## Rules
 
 - **Design tokens only.** Colours, type, spacing, radii and motion come from `core/designsystem` (`FloveTheme`). No hard-coded colours or sizes in feature code. Reuse shared components; add new ones to the design system and its gallery.
-- **Every user-visible string in English and German** (`values/` and `values-de/`, German in du-form). No hard-coded text. Content (questions, games) in `content/` with both languages.
+- **Every user-visible string in English and German** (`values/` and `values-de/`, German in du-form). No hard-coded text. Daily questions in `content/` with both languages; Explore content (game decks and prompts, check-in, date ideas) is English only (`docs/progress/decisions.md` D-G13).
 - **Small screens:** design for ≈411 × 891 dp, make it look decent at 360 × 640 dp. Every screen scrolls; sticky actions stay above the keyboard.
 - **Android 8.0 works.** minSdk 26. Guard newer APIs (`Build.VERSION.SDK_INT`), provide fallbacks (blur, notification permission, exact alarms, photo picker backport).
 - **Backend:** every table has RLS and pgTAP tests. Migrations are forward-only: never edit a migration that CI may have deployed; add a new one. Server logic in SQL functions or Edge Functions, errors as `FLOVE:CODE` (see `docs/design/02-backend.md`). New feed event types go into `docs/design/05-feed.md`.

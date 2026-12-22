@@ -6,7 +6,6 @@ flow: standard
 art: deck-sweet-and-silly
 stage: []
 en: { title: "Sweet and Silly", description: "Silly and sweet traits" }
-de: { title: "Süß und albern", description: "Alberne und süße Eigenheiten" }
 prompts:
   - key: ss_own_joke
     kind: who
@@ -17,8 +16,6 @@ prompts:
     sensitivity: normal
     en:
       self: "…laugh at their own joke before finishing it"
-    de:
-      self: "…über den eigenen Witz lachen, bevor er zu Ende ist"
   - key: ss_third_plant
     kind: who
     depth: 1
@@ -28,8 +25,6 @@ prompts:
     sensitivity: normal
     en:
       self: "…adopt a third plant “by accident”"
-    de:
-      self: "…„aus Versehen“ eine dritte Pflanze adoptieren"
   - key: ss_screenshot
     kind: who
     depth: 1
@@ -39,8 +34,6 @@ prompts:
     sensitivity: normal
     en:
       self: "…keep a screenshot of a sweet message for years"
-    de:
-      self: "…einen Screenshot einer lieben Nachricht jahrelang aufheben"
   - key: ss_shortcut
     kind: who
     depth: 1
@@ -50,8 +43,6 @@ prompts:
     sensitivity: normal
     en:
       self: "…get us lost while insisting it's a shortcut"
-    de:
-      self: "…uns verlaufen lassen und behaupten, es sei eine Abkürzung"
   - key: ss_kitchen_dance
     kind: who
     depth: 1
@@ -61,8 +52,6 @@ prompts:
     sensitivity: normal
     en:
       self: "…start a dance party in the kitchen"
-    de:
-      self: "…eine Tanzparty in der Küche starten"
   - key: ss_cry_advert
     kind: who
     depth: 1
@@ -72,8 +61,6 @@ prompts:
     sensitivity: normal
     en:
       self: "…cry at an advert"
-    de:
-      self: "…bei einer Werbung weinen"
   - key: ss_toilet_paper
     kind: who
     depth: 1
@@ -83,8 +70,6 @@ prompts:
     sensitivity: normal
     en:
       self: "…notice we're out of toilet paper"
-    de:
-      self: "…merken, dass das Klopapier alle ist"
   - key: ss_group_chat
     kind: who
     depth: 1
@@ -94,8 +79,6 @@ prompts:
     sensitivity: normal
     en:
       self: "…be the family group chat's favourite"
-    de:
-      self: "…der Liebling im Familien-Gruppenchat sein"
   - key: ss_pet_name
     kind: who
     depth: 1
@@ -105,8 +88,6 @@ prompts:
     sensitivity: normal
     en:
       self: "…name a pet after a food"
-    de:
-      self: "…ein Haustier nach einem Essen benennen"
   - key: ss_spoil_surprise
     kind: who
     depth: 1
@@ -116,8 +97,6 @@ prompts:
     sensitivity: normal
     en:
       self: "…plan a surprise and accidentally spoil it"
-    de:
-      self: "…eine Überraschung planen und sie aus Versehen verraten"
   - key: ss_shower_concert
     kind: who
     depth: 1
@@ -127,8 +106,6 @@ prompts:
     sensitivity: normal
     en:
       self: "…sing in the shower like it's a concert"
-    de:
-      self: "…unter der Dusche singen wie auf einem Konzert"
   - key: ss_last_bite
     kind: who
     depth: 1
@@ -138,8 +115,6 @@ prompts:
     sensitivity: normal
     en:
       self: "…save the last bite for the other"
-    de:
-      self: "…dem anderen den letzten Bissen aufheben"
   - key: ss_animal_voice
     kind: who
     depth: 1
@@ -149,8 +124,6 @@ prompts:
     sensitivity: normal
     en:
       self: "…talk to animals in a special voice"
-    de:
-      self: "…mit Tieren in einer besonderen Stimme sprechen"
   - key: ss_first_date_details
     kind: who
     depth: 1
@@ -160,8 +133,6 @@ prompts:
     sensitivity: normal
     en:
       self: "…remember tiny details from our first date"
-    de:
-      self: "…sich an winzige Details unseres ersten Dates erinnern"
   - key: ss_one_more_episode
     kind: who
     depth: 1
@@ -171,8 +142,6 @@ prompts:
     sensitivity: normal
     en:
       self: "…watch “one more episode” three times in a row"
-    de:
-      self: "…dreimal hintereinander „nur noch eine Folge“ schauen"
   - key: ss_film_sleep
     kind: who
     depth: 1
@@ -182,8 +151,6 @@ prompts:
     sensitivity: normal
     en:
       self: "…fall asleep during a film"
-    de:
-      self: "…beim Film einschlafen"
   - key: ss_gadget
     kind: who
     depth: 1
@@ -193,8 +160,6 @@ prompts:
     sensitivity: normal
     en:
       self: "…buy a gadget we definitely don't need"
-    de:
-      self: "…ein Gerät kaufen, das wir bestimmt nicht brauchen"
   - key: ss_hug_first
     kind: who
     depth: 1
@@ -204,8 +169,6 @@ prompts:
     sensitivity: normal
     en:
       self: "…go in for a hug first"
-    de:
-      self: "…sich zuerst eine Umarmung holen"
   - key: ss_wrong_moment_laugh
     kind: who
     depth: 1
@@ -215,8 +178,6 @@ prompts:
     sensitivity: normal
     en:
       self: "…laugh at exactly the wrong moment"
-    de:
-      self: "…genau im falschen Moment lachen"
   - key: ss_cheer_loudest
     kind: who
     depth: 1
@@ -226,5 +187,3 @@ prompts:
     sensitivity: normal
     en:
       self: "…cheer the loudest at the other's big moment"
-    de:
-      self: "…beim großen Moment des anderen am lautesten jubeln"

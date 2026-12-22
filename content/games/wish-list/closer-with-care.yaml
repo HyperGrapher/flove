@@ -6,7 +6,6 @@ flow: standard
 art: deck-closer-with-care
 stage: []
 en: { title: "Closer, With Care", description: "Small wishes for affection and time" }
-de: { title: "Näher, mit Gefühl", description: "Kleine Wünsche für Zärtlichkeit und gemeinsame Zeit" }
 prompts:
   - key: cc_phones_down
     kind: consent
@@ -18,8 +17,6 @@ prompts:
     ai: false
     en:
       self: "A phones-down hour together every week"
-    de:
-      self: "Jede Woche eine Stunde zusammen ohne Handy"
   - key: cc_ten_words
     kind: consent
     depth: 1
@@ -30,8 +27,6 @@ prompts:
     ai: false
     en:
       self: "Learning ten words of each other's language"
-    de:
-      self: "Zehn Wörter der Sprache des anderen lernen"
   - key: cc_same_sunset
     kind: consent
     depth: 1
@@ -42,8 +37,6 @@ prompts:
     ai: false
     en:
       self: "Watching the sunset at the same time from wherever we are"
-    de:
-      self: "Den Sonnenuntergang zur selben Zeit ansehen, wo wir auch sind"
   - key: cc_slow_dance
     kind: consent
     depth: 1
@@ -54,8 +47,6 @@ prompts:
     ai: false
     en:
       self: "Slow dancing in the kitchen, or on a video call"
-    de:
-      self: "Langsam tanzen in der Küche oder im Videocall"
   - key: cc_hand_holding
     kind: consent
     depth: 1
@@ -66,8 +57,6 @@ prompts:
     ai: false
     en:
       self: "More hand-holding when we're out"
-    de:
-      self: "Öfter Händchen halten, wenn wir unterwegs sind"
   - key: cc_sleep_on_call
     kind: consent
     depth: 1
@@ -78,8 +67,6 @@ prompts:
     ai: false
     en:
       self: "Falling asleep on a call together"
-    de:
-      self: "Zusammen beim Telefonieren einschlafen"
   - key: cc_monthly_letter
     kind: consent
     depth: 1
@@ -90,8 +77,6 @@ prompts:
     ai: false
     en:
       self: "A handwritten letter each month"
-    de:
-      self: "Jeden Monat ein handgeschriebener Brief"
   - key: cc_breakfast_call
     kind: consent
     depth: 1
@@ -102,8 +87,6 @@ prompts:
     ai: false
     en:
       self: "Breakfast together on a video call, once a week"
-    de:
-      self: "Einmal pro Woche zusammen frühstücken, per Videocall"
   - key: cc_hello_hug
     kind: consent
     depth: 1
@@ -114,8 +97,6 @@ prompts:
     ai: false
     en:
       self: "A long hug when we meet, before anything else"
-    de:
-      self: "Eine lange Umarmung zur Begrüßung, vor allem anderen"
   - key: cc_daily_compliment
     kind: consent
     depth: 1
@@ -126,8 +107,6 @@ prompts:
     ai: false
     en:
       self: "One honest compliment a day"
-    de:
-      self: "Jeden Tag ein ehrliches Kompliment"
   - key: cc_pause_code
     kind: consent
     depth: 2
@@ -138,8 +117,6 @@ prompts:
     ai: false
     en:
       self: "A code word that means “let's pause and come back in 20 minutes”"
-    de:
-      self: "Ein Codewort für „Lass uns kurz Pause machen und in 20 Minuten weiterreden“"
   - key: cc_photo_of_day
     kind: consent
     depth: 1
@@ -150,8 +127,6 @@ prompts:
     ai: false
     en:
       self: "Sending each other a photo of our day, every day"
-    de:
-      self: "Uns jeden Tag ein Foto von unserem Tag schicken"
   - key: cc_favourite_dish
     kind: consent
     depth: 1
@@ -162,8 +137,6 @@ prompts:
     ai: false
     en:
       self: "Cooking each other's favourite dish"
-    de:
-      self: "Das Lieblingsgericht des anderen kochen"
   - key: cc_morning_message
     kind: consent
     depth: 1
@@ -174,8 +147,6 @@ prompts:
     ai: false
     en:
       self: "A good-morning message before anything else"
-    de:
-      self: "Eine Guten-Morgen-Nachricht vor allem anderen"
   - key: cc_shared_playlist
     kind: consent
     depth: 1
@@ -186,8 +157,6 @@ prompts:
     ai: false
     en:
       self: "A shared playlist we both keep adding to"
-    de:
-      self: "Eine gemeinsame Playlist, die wir beide füllen"
   - key: cc_aimless_walk
     kind: consent
     depth: 1
@@ -198,8 +167,6 @@ prompts:
     ai: false
     en:
       self: "A long walk with no destination, just talking"
-    de:
-      self: "Ein langer Spaziergang ohne Ziel, nur reden"
   - key: cc_film_then_call
     kind: consent
     depth: 1
@@ -210,8 +177,6 @@ prompts:
     ai: false
     en:
       self: "Watching the same film at the same time, then a call"
-    de:
-      self: "Denselben Film zur selben Zeit schauen, danach telefonieren"
   - key: cc_read_aloud
     kind: consent
     depth: 1
@@ -222,8 +187,6 @@ prompts:
     ai: false
     en:
       self: "Reading to each other before sleep"
-    de:
-      self: "Uns vor dem Schlafen etwas vorlesen"
   - key: cc_weekly_thanks
     kind: consent
     depth: 2
@@ -234,8 +197,6 @@ prompts:
     ai: false
     en:
       self: "Saying one thing we're grateful for about each other each week"
-    de:
-      self: "Jede Woche eine Sache sagen, für die wir einander dankbar sind"
   - key: cc_foot_rub
     kind: consent
     depth: 1
@@ -246,8 +207,6 @@ prompts:
     ai: false
     en:
       self: "A foot rub after a long day"
-    de:
-      self: "Eine Fußmassage nach einem langen Tag"
   - key: cc_monthly_date
     kind: consent
     depth: 1
@@ -258,8 +217,6 @@ prompts:
     ai: false
     en:
       self: "A proper date once a month, dressed up"
-    de:
-      self: "Einmal im Monat ein richtiges Date, schick angezogen"
   - key: cc_no_plans_evening
     kind: consent
     depth: 1
@@ -270,8 +227,6 @@ prompts:
     ai: false
     en:
       self: "One evening a week with no plans except each other"
-    de:
-      self: "Ein Abend pro Woche, an dem wir nichts vorhaben außer uns"
   - key: cc_hidden_notes
     kind: consent
     depth: 1
@@ -282,8 +237,6 @@ prompts:
     ai: false
     en:
       self: "Hiding small notes for each other to find"
-    de:
-      self: "Kleine Zettel füreinander verstecken"
   - key: cc_memory_box
     kind: consent
     depth: 1
@@ -294,5 +247,3 @@ prompts:
     ai: false
     en:
       self: "A box for tickets, notes and little memories"
-    de:
-      self: "Eine Kiste für Tickets, Zettel und kleine Erinnerungen"

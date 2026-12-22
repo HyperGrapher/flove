@@ -6,7 +6,6 @@ flow: standard
 art: deck-what-we-value
 stage: []
 en: { title: "What We Value", description: "Home, money attitudes, time, friends and family" }
-de: { title: "Was uns wichtig ist", description: "Zuhause, Umgang mit Geld, Zeit, Freunde und Familie" }
 prompts:
   - key: wv_home_feel
     kind: rank
@@ -16,17 +15,14 @@ prompts:
     measure: preference
     sensitivity: normal
     options:
-      - { key: calm, en: "Calm", de: "Ruhig" }
-      - { key: lively, en: "Lively and full of people", de: "Lebendig und voller Menschen" }
-      - { key: creative, en: "A creative mess", de: "Wie ein kreatives Chaos" }
-      - { key: cosy, en: "Organised and cosy", de: "Ordentlich und gemütlich" }
-      - { key: open_family, en: "Open for family", de: "Offen für die Familie" }
+      - { key: calm, en: "Calm" }
+      - { key: lively, en: "Lively and full of people" }
+      - { key: creative, en: "A creative mess" }
+      - { key: cosy, en: "Organised and cosy" }
+      - { key: open_family, en: "Open for family" }
     en:
       self: "Our home should feel…"
       hint: "Which home from your childhood felt best, and why?"
-    de:
-      self: "Unser Zuhause sollte sich anfühlen…"
-      hint: "Welches Zuhause aus deiner Kindheit hat sich am besten angefühlt, und warum?"
   - key: wv_friends_time
     kind: scale
     depth: 2
@@ -38,10 +34,6 @@ prompts:
       self: "Time with friends:"
       low: "Mostly as a couple"
       high: "Mostly on our own"
-    de:
-      self: "Zeit mit Freunden:"
-      low: "Meist als Paar"
-      high: "Meist jeder für sich"
   - key: wv_jobs_forever
     kind: rank
     depth: 2
@@ -50,15 +42,13 @@ prompts:
     measure: preference
     sensitivity: normal
     options:
-      - { key: cooking, en: "Cooking", de: "Kochen" }
-      - { key: dishes, en: "Dishes", de: "Abwasch" }
-      - { key: laundry, en: "Laundry", de: "Wäsche" }
-      - { key: trips, en: "Planning trips", de: "Reisen planen" }
-      - { key: paperwork, en: "Paperwork", de: "Papierkram" }
+      - { key: cooking, en: "Cooking" }
+      - { key: dishes, en: "Dishes" }
+      - { key: laundry, en: "Laundry" }
+      - { key: trips, en: "Planning trips" }
+      - { key: paperwork, en: "Paperwork" }
     en:
       self: "Jobs you'd happily take forever:"
-    de:
-      self: "Aufgaben, die du gern für immer übernimmst:"
   - key: wv_alone_time
     kind: scale
     depth: 2
@@ -71,11 +61,6 @@ prompts:
       low: "Hardly any"
       high: "Quite a lot"
       hint: "What do you like to do with time alone?"
-    de:
-      self: "Zeit allein in einer Woche:"
-      low: "Kaum welche"
-      high: "Ziemlich viel"
-      hint: "Was machst du am liebsten mit Zeit für dich?"
   - key: wv_family_visits
     kind: scale
     depth: 2
@@ -87,10 +72,6 @@ prompts:
       self: "Family visits:"
       low: "Now and then"
       high: "Often"
-    de:
-      self: "Besuche bei der Familie:"
-      low: "Ab und zu"
-      high: "Oft"
   - key: wv_big_purchases
     kind: scale
     depth: 2
@@ -102,10 +83,6 @@ prompts:
       self: "Bigger purchases:"
       low: "Decide fast"
       high: "Sleep on it"
-    de:
-      self: "Größere Anschaffungen:"
-      low: "Schnell entscheiden"
-      high: "Erst drüber schlafen"
   - key: wv_week_together
     kind: rank
     depth: 2
@@ -114,15 +91,13 @@ prompts:
     measure: preference
     sensitivity: normal
     options:
-      - { key: fun, en: "Having fun", de: "Spaß haben" }
-      - { key: real_talks, en: "Real talks", de: "Echte Gespräche" }
-      - { key: rest, en: "Resting", de: "Ausruhen" }
-      - { key: new, en: "Doing something new", de: "Etwas Neues erleben" }
-      - { key: closeness, en: "Being close", de: "Nähe" }
+      - { key: fun, en: "Having fun" }
+      - { key: real_talks, en: "Real talks" }
+      - { key: rest, en: "Resting" }
+      - { key: new, en: "Doing something new" }
+      - { key: closeness, en: "Being close" }
     en:
       self: "What matters most in a week together?"
-    de:
-      self: "Was ist in einer gemeinsamen Woche am wichtigsten?"
   - key: wv_money_talk
     kind: scale
     depth: 2
@@ -134,10 +109,6 @@ prompts:
       self: "Talking about money:"
       low: "Rarely, when needed"
       high: "Regularly and openly"
-    de:
-      self: "Über Geld reden:"
-      low: "Selten, wenn nötig"
-      high: "Regelmäßig und offen"
   - key: wv_gifts
     kind: scale
     depth: 2
@@ -149,10 +120,6 @@ prompts:
       self: "Gifts:"
       low: "Small and often"
       high: "Rare and special"
-    de:
-      self: "Geschenke:"
-      low: "Klein und oft"
-      high: "Selten und besonders"
   - key: wv_holidays_family
     kind: scale
     depth: 2
@@ -164,10 +131,6 @@ prompts:
       self: "Big holidays:"
       low: "With family"
       high: "Just us"
-    de:
-      self: "Große Feiertage:"
-      low: "Mit der Familie"
-      high: "Nur wir"
   - key: wv_home_values
     kind: rank
     depth: 2
@@ -176,16 +139,14 @@ prompts:
     measure: preference
     sensitivity: normal
     options:
-      - { key: honesty, en: "Honesty", de: "Ehrlichkeit" }
-      - { key: humour, en: "Humour", de: "Humor" }
-      - { key: kindness, en: "Kindness", de: "Freundlichkeit" }
-      - { key: curiosity, en: "Curiosity", de: "Neugier" }
-      - { key: loyalty, en: "Loyalty", de: "Loyalität" }
-      - { key: calm, en: "Calm", de: "Gelassenheit" }
+      - { key: honesty, en: "Honesty" }
+      - { key: humour, en: "Humour" }
+      - { key: kindness, en: "Kindness" }
+      - { key: curiosity, en: "Curiosity" }
+      - { key: loyalty, en: "Loyalty" }
+      - { key: calm, en: "Calm" }
     en:
       self: "Values we live by at home:"
-    de:
-      self: "Werte, nach denen wir zu Hause leben:"
   - key: wv_tidiness
     kind: scale
     depth: 2
@@ -197,10 +158,6 @@ prompts:
       self: "At home:"
       low: "Lived-in is fine"
       high: "Tidy feels good"
-    de:
-      self: "Zu Hause:"
-      low: "Gemütlich unordentlich"
-      high: "Ordnung tut gut"
   - key: wv_plans_others
     kind: scale
     depth: 2
@@ -212,10 +169,6 @@ prompts:
       self: "Plans with others:"
       low: "Spontaneous"
       high: "Booked ahead"
-    de:
-      self: "Pläne mit anderen:"
-      low: "Spontan"
-      high: "Lange im Voraus"
   - key: wv_work_us
     kind: scale
     depth: 2
@@ -227,10 +180,6 @@ prompts:
       self: "Work talk at home:"
       low: "Work stays at work"
       high: "We share it all"
-    de:
-      self: "Über die Arbeit reden zu Hause:"
-      low: "Arbeit bleibt bei der Arbeit"
-      high: "Wir teilen alles"
   - key: wv_weekend_must
     kind: rank
     depth: 2
@@ -239,15 +188,13 @@ prompts:
     measure: preference
     sensitivity: normal
     options:
-      - { key: outside, en: "Time outside", de: "Zeit draußen" }
-      - { key: friends, en: "Friends", de: "Freunde" }
-      - { key: culture, en: "A film, show or museum", de: "Film, Show oder Museum" }
-      - { key: sleep_in, en: "Sleeping in", de: "Ausschlafen" }
-      - { key: project, en: "A project together", de: "Ein gemeinsames Projekt" }
+      - { key: outside, en: "Time outside" }
+      - { key: friends, en: "Friends" }
+      - { key: culture, en: "A film, show or museum" }
+      - { key: sleep_in, en: "Sleeping in" }
+      - { key: project, en: "A project together" }
     en:
       self: "Our weekends should include…"
-    de:
-      self: "Unsere Wochenenden sollten enthalten…"
   - key: wv_when_upset
     kind: scale
     depth: 2
@@ -260,8 +207,3 @@ prompts:
       low: "Just listen"
       high: "Help me solve it"
       hint: "What does listening well look like to you?"
-    de:
-      self: "Wenn ich aufgewühlt bin, möchte ich, dass du…"
-      low: "Einfach zuhörst"
-      high: "Mir beim Lösen hilfst"
-      hint: "Wie sieht gutes Zuhören für dich aus?"

@@ -6,7 +6,6 @@ flow: standard
 art: deck-after-midnight
 stage: []
 en: { title: "After Midnight", description: "Dreams, fears you outgrew, family patterns, being a team" }
-de: { title: "Nach Mitternacht", description: "Träume, überwundene Ängste, Familienmuster, ein Team sein" }
 prompts:
   - key: am_family_habit
     kind: text
@@ -17,8 +16,6 @@ prompts:
     sensitivity: normal
     en:
       self: "Which family habit are you glad you grew out of?"
-    de:
-      self: "Welche Familiengewohnheit hast du gern hinter dir gelassen?"
   - key: am_most_yourself
     kind: text
     depth: 2
@@ -28,8 +25,6 @@ prompts:
     sensitivity: normal
     en:
       self: "When do you feel most like yourself?"
-    de:
-      self: "Wann fühlst du dich am meisten wie du selbst?"
   - key: am_tradition
     kind: text
     depth: 2
@@ -39,8 +34,6 @@ prompts:
     sensitivity: normal
     en:
       self: "Which family tradition would you love us to keep, and which would you happily let go?"
-    de:
-      self: "Welche Familientradition möchtest du mit uns weiterführen, und welche lässt du gern los?"
   - key: am_admire_learn
     kind: text
     depth: 2
@@ -50,8 +43,6 @@ prompts:
     sensitivity: normal
     en:
       self: "What do you admire in me that you'd like to learn for yourself?"
-    de:
-      self: "Was bewunderst du an mir und würdest es gern selbst lernen?"
   - key: am_taught_love
     kind: text
     depth: 2
@@ -61,8 +52,6 @@ prompts:
     sensitivity: normal
     en:
       self: "Which person in your life taught you the most about love?"
-    de:
-      self: "Welcher Mensch in deinem Leben hat dir am meisten über Liebe beigebracht?"
   - key: am_ordinary_tuesday
     kind: text
     depth: 2
@@ -72,8 +61,6 @@ prompts:
     sensitivity: normal
     en:
       self: "Describe a perfectly ordinary Tuesday in our life five years from now."
-    de:
-      self: "Beschreib einen ganz normalen Dienstag in unserem Leben in fünf Jahren."
   - key: am_same_team
     kind: text
     depth: 3
@@ -83,8 +70,6 @@ prompts:
     sensitivity: normal
     en:
       self: "What does being on the same team mean to you when life gets hard?"
-    de:
-      self: "Was bedeutet es für dich, im selben Team zu sein, wenn das Leben schwer wird?"
   - key: am_outgrown_fear
     kind: text
     depth: 3
@@ -94,8 +79,6 @@ prompts:
     sensitivity: normal
     en:
       self: "What's a fear you've outgrown, and what helped?"
-    de:
-      self: "Welche Angst hast du hinter dir gelassen, und was hat dir dabei geholfen?"
   - key: am_hard_topic
     kind: text
     depth: 3
@@ -106,9 +89,6 @@ prompts:
     en:
       self: "Is there a topic you find hard to bring up with me? What would make it easier?"
       hint: "Thank each other for answering this one."
-    de:
-      self: "Gibt es ein Thema, das du bei mir schwer ansprechen kannst? Was würde es leichter machen?"
-      hint: "Bedankt euch füreinander für diese Antwort."
   - key: am_stopped_dream
     kind: text
     depth: 3
@@ -118,8 +98,6 @@ prompts:
     sensitivity: normal
     en:
       self: "What's a dream you've stopped talking about? Would you like me to ask about it more?"
-    de:
-      self: "Von welchem Traum erzählst du nicht mehr? Soll ich öfter danach fragen?"
   - key: am_people_say
     kind: text
     depth: 3
@@ -129,8 +107,6 @@ prompts:
     sensitivity: normal
     en:
       self: "What do you hope people say about us in twenty years?"
-    de:
-      self: "Was sollen die Leute in zwanzig Jahren über uns sagen?"
   - key: am_count_on_me
     kind: text
     depth: 3
@@ -140,5 +116,3 @@ prompts:
     sensitivity: normal
     en:
       self: "What's a moment you knew you could really count on me?"
-    de:
-      self: "In welchem Moment wusstest du, dass du dich wirklich auf mich verlassen kannst?"

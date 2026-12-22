@@ -10,7 +10,7 @@ The file format and the checks the script runs are in `docs/design/12-content.md
 
 1. Open the deck's file and add an item at the end of `prompts:` (copy one of the same kind).
 2. Give it a new `key`: the deck's prefix, an underscore and a few words (`lt_` Little Things, `iw_` Inner Weather, `td_` Tiny Debates, `wy_` Would You Rather: Us, `ss_` Sweet and Silly, `uw_` Us in the Wild, `wr_` Warm-up to Real, `am_` After Midnight, `mf_` Map of Our Future, `wv_` What We Value, `cc_` Closer, With Care, `la_` Little Adventures, `hd_` How Are We Doing, `rk_` Repair Kit). Keys are forever: never reuse or rename one.
-3. Write the English and the German (du-form, natural, not word for word).
+3. Write it in English only. Explore content has no other languages for now (D-G13); a translation API may translate it in the app later, so plain, clear English translates best: no wordplay that only works in English.
 4. Run `python3 tools/content/build_content.py` (from M14 on it understands games) and commit the YAML, the new migration and the manifest. Or just commit the YAML in a PR and ask Claude Code to run the script.
 
 To retire a prompt, set `active: false`; never delete it, because past rounds point to it. Fixing wording is fine at any time: the change becomes a new revision, and old rounds keep showing what was asked then. Changing a prompt's `kind` or its option keys is not allowed once it was played; write a new prompt instead.
@@ -20,8 +20,8 @@ To retire a prompt, set `active: false`; never delete it, because past rounds po
 - **Kind and curious.** Every answer should be nice to reveal. If an answer could hurt when the partner reads it, rewrite the prompt.
 - **No money amounts, sex, health conditions, exes by name, or grievances.** Money attitudes are fine ("decide fast or sleep on it"), amounts are not. Affection is fine, sexual content is not (an opt-in 18+ deck may come later as its own decision).
 - **Weak spots become wishes.** Never "What annoys you about…" or "What's missing". Ask what would make things better ("I'd love it if we…").
-- **Short.** One sentence; at most 140 characters, options at most 40 (This or That at most 32, they sit side by side). Test it on a small phone in German, which runs longer.
-- **Fits both of you.** No "he" or "she"; use `{partner}` for the partner's name (Know Me guesses) and "each other" or "the other" elsewhere. In German avoid genitive forms of the name (`{partner}s` breaks for names like Deniz): write "von {partner}" or rephrase.
+- **Short.** One sentence; at most 140 characters, options at most 40 (This or That at most 32, they sit side by side). Translated text later may run longer, so shorter is safer.
+- **Fits both of you.** No "he" or "she"; use `{partner}` for the partner's name (Know Me guesses) and "each other" or "the other" elsewhere. Names end in any letter, so "{partner}'s" is fine in English; avoid putting the name where grammar would change it.
 - **Works apart and together.** Many couples, like you two, live in different places. Mark prompts that only make sense for some couples with `stage` (`long_distance`, `living_together`, `new`, `kids`) instead of leaving them out.
 - **Tag honestly.** `depth` 1 light (easy on the go), 2 personal (feelings, memories), 3 deep (dreams, fears, hard things). `area` is the main relationship area (13 areas in `docs/design/13-explore-games.md` §3.2). `tone` keeps a round from getting heavy. `measure` says what the answer means (preference, perception, satisfaction, wish). These tags drive the draw today and the insights later.
 - **A hint is a gift.** The optional `hint` is the "talk about it" line under a revealed card: a warm follow-up question, never advice.
@@ -40,6 +40,6 @@ To retire a prompt, set `active: false`; never delete it, because past rounds po
 
 ## Checklist before you commit
 
-- Read the English and the German aloud once each.
+- Read it aloud once.
 - Imagine both answers revealed side by side: is it still a nice moment?
 - Is the key new, and are the tags right?

@@ -36,7 +36,7 @@ From biggest to smallest: a **game type** holds **decks**; a **round** draws **p
 | **Snapshot** | An answered prompt points to the exact prompt revision that was shown, and the results are stored when both finish. Editing a prompt later never changes an old round. |
 | **Experiment** | The one-week thing to try that comes out of Grow Together (M15). The weekly check-in asks if you tried it (M16). |
 
-German UI terms (keep them the same everywhere): Spielart (game type), Deck (deck), Runde (round), Frage (prompt), Komfortstufe (comfort level), Leicht / Persönlich / Tief, Passen (pass), Im Einklang (in sync), Jetzt weißt du's (now you know), Kleine Debatte (tiny debate), Gemeinsames Ja (shared yes), Experiment.
+**Language:** decks, prompts, options and hints are English only, on every phone (D-G13; `12-content.md` §3.4). Everything else on these screens is app UI in English and German. German UI terms (keep them the same everywhere): Spielart (game type), Deck (deck), Runde (round), Frage (prompt), Komfortstufe (comfort level), Leicht / Persönlich / Tief, Passen (pass), Im Einklang (in sync), Jetzt weißt du's (now you know), Kleine Debatte (tiny debate), Gemeinsames Ja (shared yes), Experiment.
 
 ## 2. Twelve rules every game follows
 
@@ -90,6 +90,7 @@ Display names EN/DE are app strings (`game_area_<key>`).
 | `wish_list` | Wish List / Wunschliste | `#34D399` | closer, plan | `consent` (Yes · Maybe · Not for me) | 12 | round, shared yeses only | no | Closer, With Care / Little Adventures | M15 |
 | `grow_together` | Grow Together / Zusammen wachsen | `#FF9A76` | closer, deep | check-up decks: `area_rating` + focus + wish; talk decks: `choice`, `rank`, `text` | check-up: all area items of the deck (8–13); talk: 8 | round | no | How Are We Doing (free once a month) / Repair Kit | M15 |
 
+- Type names, lines and moods are app strings (EN and DE); deck titles come from the database in English.
 - Colours become design tokens (`FloveTheme.gameColors`), never literals in feature code. Each type also has an animated mark (§11) and a background image (§12).
 - Moods: `laugh` Laugh / Lachen, `learn` Learn about each other / Mehr übereinander erfahren, `deep` Talk deep / Tief reden, `plan` Dream and plan / Träumen und planen, `closer` Feel closer / Näher fühlen.
 - Round sizes live in `game_types` (min/max) so they can be tuned without an app release; the app shows the count the server drew.

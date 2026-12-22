@@ -256,8 +256,7 @@ game_types            key text pk ('know_me','this_or_that','most_likely','deep_
 game_decks            id uuid pk, key text unique (stable forever), type_key fk, premium bool, sort int,
                       flow ('standard','checkup') default 'standard' (checkup only for grow_together), art_key text null,
                       stage_tags text[] default '{}', active bool, origin ('seed','admin'), seed_hash text null,
-                      admin_edited_at timestamptz null, created_at, updated_at
-game_deck_texts       deck_id, locale, title (1..40), description (1..140)   -- pk (deck_id, locale)
+                      admin_edited_at timestamptz null, title (1..40), description (1..140), created_at, updated_at
 game_prompts          id uuid pk, deck_id fk, key text unique (stable forever), kind ('choice','scale','who','text','rank',
                       'consent','area_rating'), depth smallint 1..3, area text, area2 text null, tone text, measure text,
                       sensitivity ('normal','sensitive','consent'), guess_safe bool, stage_tags text[], ai_eligible bool, special text null,
@@ -267,7 +266,7 @@ game_prompt_revisions prompt_id, rev int, kind, depth, area, area2, tone, measur
                       body jsonb, created_at   -- pk (prompt_id, rev); insert-only (a trigger rejects update and delete)
 ```
 
-- `body` holds every locale: `{"en": {"self": "...", "guess": "...", "hint": "...", "low": "...", "high": "...", "options": [{"key": "coffee", "label": "..."}]}, "de": {...}}`. Option keys are the same in every locale and never change meaning. `guess` only for Know Me, `low`/`high` only for sliders.
+- `body` is English (D-G13): `{"self": "...", "guess": "...", "hint": "...", "low": "...", "high": "...", "options": [{"key": "coffee", "label": "..."}]}`. Option keys never change meaning. `guess` only for Know Me, `low`/`high` only for sliders. Deck titles and descriptions are English too. Machine translation comes later as a cache per revision (`12-content.md` §3.4); nothing for it is built in M14 to M16.
 - **Snapshots, not copies:** a round stores `(prompt_id, rev)` for each drawn prompt. Editing a prompt's text, options, depth or tags (seed or admin) inserts a new revision and bumps `game_prompts.rev`; old revisions never change, so every answered prompt keeps showing exactly what was asked. A prompt's `kind` and its option keys can't change once any revision was drawn: that needs a new prompt (`private.revise_prompt` raises `FLOVE:INVALID:prompt_kind`). Retiring = `active = false` (never delete).
 - **Seed vs admin:** content migrations (`12-content.md` §4) upsert through `private.seed_game_deck(...)` and `private.seed_game_prompt(...)`: insert when the key is new; when it exists, `origin = 'seed'` and `admin_edited_at is null`, and the YAML hash changed, update and add a revision; otherwise (edited in the admin panel) leave it. The admin panel (later milestone) sets `admin_edited_at` on every edit and uses the same `private.revise_prompt`.
 - **No cap on prompts:** decks grow weekly. Counts are always computed (`count(*)` of active prompts), never stored.
@@ -305,7 +304,7 @@ game_couple_prefs     couple_id pk, pause_word text null (1..30), pause_word_set
 - `deck_prompts(deck_key)`: the deck sheet list: seen prompts with text, up to three unseen teasers, the remaining count.
 - `set_game_comfort(level)`.
 - `start_round(deck_key, mode)`: returns the open round of that deck, else creates one: checks premium (`FLOVE:PREMIUM_REQUIRED`), the monthly free check-up (`FLOVE:LIMIT:grow_monthly`), `live` only for `live_ok` types, sets `depth_cap`, calls `private.draw_round` (`13-explore-games.md` §7.6; `FLOVE:DECK_EMPTY` below 4 eligible prompts), marks drawn prompts seen.
-- `get_round(round_id)`: round, players' progress, prompts with the revision body in the caller's locale (falling back to `en`), the caller's answers, the partner answers the reveal rule allows, reactions, results when complete.
+- `get_round(round_id)`: round, players' progress, prompts with their revision body (English), the caller's answers, the partner answers the reveal rule allows, reactions, results when complete.
 - `answer(round_prompt_id, role, value)` and `pass_prompt(round_prompt_id, role)`: validate value against the revision's kind and option keys; allowed until the caller finished (Deep Talk and live: until the partner answered that prompt).
 - `finish_turn(round_id)`: every prompt answered or passed in every role; emits `game_turn` to the partner, or, when both finished, sets `complete`, `premium_at_finish`, stores `private.game_results(round)` and emits `game_finished`. Counts as a core action for the streak (`private.note_activity`).
 - `mark_revealed(round_id)`, `react(round_prompt_id, reaction or null)` (emits `game_reaction`, grouped, no push), `nudge_round(round_id)` (once per round per day, `FLOVE:LIMIT:nudge`; emits `game_nudge`), `end_round(round_id)` (unmarks unanswered prompts as seen).
@@ -328,7 +327,7 @@ game_couple_prefs     couple_id pk, pause_word text null (1..30), pause_word_set
 ```
 checkins              id, couple_id, week text (ISO week), started_by, created_at   -- unique (couple_id, week)
 checkin_answers       checkin_id, user_id, question_key, value jsonb
-date_ideas            id, key, premium, tags   + date_idea_texts(locale, title, description)
+date_ideas            id, key, premium, tags, title, description   -- English (D-G13)
 date_idea_votes       couple_id, idea_id, user_id, vote ('yes','no','maybe')
 bucket_items          id, couple_id, created_by, title, source ('manual','wish_list','same_page','date_idea'), source_key null,
                       done_at null, done_by null

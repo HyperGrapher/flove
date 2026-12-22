@@ -4,7 +4,7 @@
 
 **Depends on:** M13. **Branch:** `m14-explore-games`.
 
-**Read first:** `docs/design/13-explore-games.md` (the whole file: how Explore and every game work), mockups `docs/mockups/explore-games/` (open `index.html`; `principles.html` for motion, words and components; `explore.html`, `type.html`, `play-know-me.html`, `play-this-or-that.html`, `play-most-likely.html`, `play-deep-talk.html`, `history.html`, `past-game.html`), `02-backend.md` §4.10, `12-content.md` §3–4, `content/games/README.md`, `07-premium.md`, `05-feed.md` (game rows), `art/README.md` → "Explore and games backgrounds". Decisions `D-G01` to `D-G12` in `docs/progress/decisions.md`.
+**Read first:** `docs/design/13-explore-games.md` (the whole file: how Explore and every game work), mockups `docs/mockups/explore-games/` (open `index.html`; `principles.html` for motion, words and components; `explore.html`, `type.html`, `play-know-me.html`, `play-this-or-that.html`, `play-most-likely.html`, `play-deep-talk.html`, `history.html`, `past-game.html`), `02-backend.md` §4.10, `12-content.md` §3–4, `content/games/README.md`, `07-premium.md`, `05-feed.md` (game rows), `art/README.md` → "Explore and games backgrounds". Decisions `D-G01` to `D-G13` in `docs/progress/decisions.md`.
 
 **Do not read or reuse the old Expo app's games, questions or results code** (D-G01). Everything starts from the docs and `content/games/`.
 
@@ -36,7 +36,7 @@ The mockups are HTML; translate their layout, spacing, colours, gradients and mo
 2. **Realtime:** the private `games:<couple_id>` channel policy on `realtime.messages` (members only).
 3. **Feed and push:** event types and push texts in `private.push_types` (`game_turn`, `game_finished`, `game_nudge`; `game_reaction` feed only), payloads with keys only (round id, type, deck key); `05-feed.md` lists them. Streak: `finish_turn` calls `private.note_activity`.
 4. **Content pipeline:** extend `tools/content/build_content.py` for `content/games/` (format and checks in `12-content.md` §3; the script compiles only the types listed in a `GAME_TYPES_LIVE` set, here the four M14 types), unit tests in `test_build_content.py`, manifest entries for games, and the generated content migration. Questions keep working exactly as before (`--check` on the existing content must still pass).
-5. **pgTAP** `110_games.test.sql`: RLS for every table (member, non-member, partner before and after reveal); a revision can't be updated or deleted; `kind` can't change after a draw; the seed skips admin-edited prompts and revises changed seed prompts; `start_round` premium gate, one open round per deck, `depth_cap` = lower comfort, Know Me draws only `guess_safe`, `sensitive` only at cap 3, unseen first, stage priority, area spread, deck-used-up fallback, `FLOVE:DECK_EMPTY`; answer validation per kind and role; editing allowed until finish; Deep Talk and live per-prompt visibility; `finish_turn` events and the snapshot; results for each of the four types on fixtures (including passes and the scale "so close"); `delete_my_answer` recomputes results; nudge once a day; `end_round` unmarks seen; `game_history` free limit and `premium_at_finish`; `explore_state` counts (`total`, `seen`, `fresh`, `new_since_last`); comfort is never readable by the partner. `111_games_content.test.sql`: the seeded decks exist with both locales and valid option keys.
+5. **pgTAP** `110_games.test.sql`: RLS for every table (member, non-member, partner before and after reveal); a revision can't be updated or deleted; `kind` can't change after a draw; the seed skips admin-edited prompts and revises changed seed prompts; `start_round` premium gate, one open round per deck, `depth_cap` = lower comfort, Know Me draws only `guess_safe`, `sensitive` only at cap 3, unseen first, stage priority, area spread, deck-used-up fallback, `FLOVE:DECK_EMPTY`; answer validation per kind and role; editing allowed until finish; Deep Talk and live per-prompt visibility; `finish_turn` events and the snapshot; results for each of the four types on fixtures (including passes and the scale "so close"); `delete_my_answer` recomputes results; nudge once a day; `end_round` unmarks seen; `game_history` free limit and `premium_at_finish`; `explore_state` counts (`total`, `seen`, `fresh`, `new_since_last`); comfort is never readable by the partner. `111_games_content.test.sql`: the seeded decks exist with English texts and valid option keys.
 
 ## Android
 
@@ -51,7 +51,7 @@ The mockups are HTML; translate their layout, spacing, colours, gradients and mo
 
 ## Strings
 
-All UI strings in EN and DE (du-form): type names and lines, mood chips, area names, comfort levels, verdicts, results texts, the words table (§14), push and feed texts. Prompt texts come from the database.
+All UI strings in EN and DE (du-form): type names and lines, mood chips, area names, comfort levels, verdicts, results texts, the words table (§14), push and feed texts. Deck and prompt texts come from the database and are **English only** (D-G13), also on a German phone; leave no space for a language switch on them. Feed rows and pushes that quote a deck title quote it in English.
 
 ## Tests
 
@@ -60,7 +60,7 @@ All UI strings in EN and DE (du-form): type names and lines, mood chips, area na
 
 ## Acceptance criteria
 
-- All four types playable start to finish on two phones (or main app + Flove B), async and live, in EN and DE.
+- All four types playable start to finish on two phones (or main app + Flove B), async and live, with the app in English and in German (prompts in English in both).
 - No prompt repeats for the couple until its deck is used up; editing a prompt's text in the database changes new rounds but not a past round (pgTAP proves it).
 - Comfort level caps depth; neither partner can read the other's level.
 - Screens match the mockups in layout, colours and motion; animations run smoothly on the S7 Edge and turn into fades with animations off.
