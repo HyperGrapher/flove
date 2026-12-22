@@ -119,4 +119,71 @@
         <item quantity="other">%1$d older rounds are kept for you. Premium opens them.</item>
     </plurals>
     <string name="explore_history_failed">Your games didn\'t load.</string>
+    <string name="explore_deck_next">Next check-up from %1$s</string>
+    <string name="explore_deck_opens_at">Opens at %1$s</string>
+    <string name="explore_deck_check_up">A few minutes, once a month</string>
+    <string name="explore_notice_offline_change">That needs a connection. Try again when you\'re online.</string>
+    <string name="explore_story_learned_text">Your love map, strengths and shared wishes</string>
+    <string name="explore_chart_types">Rounds by type</string>
+    <string name="explore_chart_know">Know Me over time</string>
+    <string name="explore_chart_know_note">Every guess that landed, added up</string>
+    <string name="explore_chart_know_point">%1$s · %2$d in sync so far (%3$d of %4$d that round)</string>
+    <string name="explore_chart_know_cd">%1$d guesses in sync over %2$d Know Me rounds</string>
+    <string name="learned_title">What we\'ve learned</string>
+    <string name="learned_from_none">It fills in as you play</string>
+    <string name="learned_failed">This didn\'t load.</string>
+    <string name="learned_map">Your love map</string>
+    <string name="learned_map_start">Every round fills in a little more</string>
+    <string name="learned_map_best">Your guesses land best here: %1$s</string>
+    <string name="learned_map_best_two">Your guesses land best here: %1$s, %2$s</string>
+    <string name="learned_map_explored">How much you\'ve explored</string>
+    <string name="learned_map_sync">Guesses in sync</string>
+    <string name="learned_map_hint">Tap a petal to read it</string>
+    <string name="learned_map_cd">Love map: you have explored %1$d of %2$d areas together</string>
+    <string name="learned_petal_sync">%1$d of %2$d guesses in sync</string>
+    <string name="learned_experiment">This week\'s experiment</string>
+    <string name="learned_things">Things you learned</string>
+    <string name="learned_things_note">Every guess that missed became one</string>
+    <string name="learned_things_none">A Know Me round brings the first one.</string>
+    <string name="learned_things_all">Show all</string>
+    <string name="learned_about_you">About you</string>
+    <string name="learned_about">About %1$s</string>
+    <string name="learned_hearts">%1$d of 5 hearts</string>
+    <string name="learned_strengths">Shared strengths</string>
+    <string name="learned_strengths_note">What you both see working</string>
+    <string name="learned_wishes">Wishes you share</string>
+    <string name="learned_wishes_note">You both said yes</string>
+    <string name="learned_plan">Plan it</string>
+    <string name="learned_kept">All of it is kept for you. Premium opens the lists, for both of you.</string>
+    <string name="learned_later">Gentle insights from your answers</string>
+    <string name="learned_later_text">Turns on only when you both say yes. Wish List answers and anything you keep private are never read.</string>
+    <string name="learned_later_badge">Later</string>
+    <plurals name="explore_story_wishes">
+        <item quantity="one">shared wish</item>
+        <item quantity="other">shared wishes</item>
+    </plurals>
+    <plurals name="explore_chart_types_note">
+        <item quantity="one">%1$d round finished together</item>
+        <item quantity="other">%1$d rounds finished together</item>
+    </plurals>
+    <plurals name="learned_from">
+        <item quantity="one">From %1$d round together</item>
+        <item quantity="other">From %1$d rounds together</item>
+    </plurals>
+    <plurals name="learned_petal">
+        <item quantity="one">%1$d card explored</item>
+        <item quantity="other">%1$d cards explored</item>
+    </plurals>
+    <plurals name="learned_count_things">
+        <item quantity="one">%1$d new thing learned</item>
+        <item quantity="other">%1$d new things learned</item>
+    </plurals>
+    <plurals name="learned_count_strengths">
+        <item quantity="one">%1$d shared strength</item>
+        <item quantity="other">%1$d shared strengths</item>
+    </plurals>
+    <plurals name="learned_count_wishes">
+        <item quantity="one">%1$d shared wish</item>
+        <item quantity="other">%1$d shared wishes</item>
+    </plurals>
 </resources>

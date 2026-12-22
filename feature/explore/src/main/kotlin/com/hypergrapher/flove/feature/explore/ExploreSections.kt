@@ -34,6 +34,8 @@ import com.hypergrapher.flove.core.data.PartnerPlace
 import com.hypergrapher.flove.core.designsystem.FloveChip
 import com.hypergrapher.flove.core.designsystem.FloveIcons
 import com.hypergrapher.flove.core.designsystem.FloveTheme
+import com.hypergrapher.flove.core.designsystem.ListGroup
+import com.hypergrapher.flove.core.designsystem.ListRow
 import com.hypergrapher.flove.core.designsystem.SectionHeader
 import com.hypergrapher.flove.core.designsystem.games.DeckCard
 import com.hypergrapher.flove.core.designsystem.games.GameTypeCard
@@ -55,6 +57,7 @@ import com.hypergrapher.flove.core.model.games.GameMood
 import com.hypergrapher.flove.core.model.games.GamePeople
 import com.hypergrapher.flove.core.model.games.GameType
 import com.hypergrapher.flove.core.model.games.YourMove
+import com.hypergrapher.flove.core.ui.R as UiR
 import com.hypergrapher.flove.core.ui.games.areaRes
 import com.hypergrapher.flove.core.ui.games.faces
 import com.hypergrapher.flove.core.ui.games.labelRes
@@ -66,7 +69,6 @@ import java.time.format.TextStyle
 import kotlin.math.ceil
 import kotlin.math.floor
 import kotlin.math.roundToInt
-import com.hypergrapher.flove.core.ui.R as UiR
 
 @Composable
 internal fun PartnerHere(
@@ -343,17 +345,24 @@ internal fun DecksSection(
 }
 
 @Composable
-internal fun storyNumbers(story: com.hypergrapher.flove.core.model.games.GameStory): List<StoryNumber> =
+internal fun storyNumbers(
+    story: com.hypergrapher.flove.core.model.games.GameStory,
+    wishes: Boolean,
+): List<StoryNumber> =
     listOf(
         StoryNumber(story.rounds.toString(), pluralStringResource(R.plurals.explore_story_rounds, story.rounds)),
         StoryNumber(story.learned.toString(), pluralStringResource(R.plurals.explore_story_learned, story.learned)),
-        StoryNumber(
-            story.reactions.toString(),
-            pluralStringResource(R.plurals.explore_story_reactions, story.reactions),
-        ),
+        if (wishes) {
+            StoryNumber(story.wishes.toString(), pluralStringResource(R.plurals.explore_story_wishes, story.wishes))
+        } else {
+            StoryNumber(
+                story.reactions.toString(),
+                pluralStringResource(R.plurals.explore_story_reactions, story.reactions),
+            )
+        },
     )
 
-/** Team numbers and how Know Me grows; tapping it leads to all games. */
+/** Team numbers and how Know Me grows; tapping it leads to What we've learned. */
 @Composable
 internal fun StorySection(
     explore: ExploreState,
@@ -376,7 +385,16 @@ internal fun StorySection(
             actionText = stringResource(R.string.explore_story_history),
             onAction = { routes.onHistory(null) },
         )
-        StoryChartCard(story, { routes.onHistory(null) })
+        StoryChartCard(story, routes.onLearned, wishes = true)
+        ListGroup {
+            ListRow(
+                stringResource(R.string.learned_title),
+                icon = FloveIcons.HeartHandshake,
+                subtitle = stringResource(R.string.explore_story_learned_text),
+                divider = false,
+                onClick = routes.onLearned,
+            )
+        }
     }
 }
 
@@ -385,13 +403,14 @@ internal fun StoryChartCard(
     story: com.hypergrapher.flove.core.model.games.GameStory,
     onClick: (() -> Unit)?,
     modifier: Modifier = Modifier,
+    wishes: Boolean = false,
 ) {
     val locale = LocalConfiguration.current.locales[0]
     val trend = story.trend.filter { it.total > 0 }
     val first = trend.firstOrNull()
     val last = trend.lastOrNull()
     StoryCard(
-        storyNumbers(story),
+        storyNumbers(story, wishes),
         trend.map { it.count.toFloat() / it.total },
         stringResource(R.string.explore_story_chart),
         last

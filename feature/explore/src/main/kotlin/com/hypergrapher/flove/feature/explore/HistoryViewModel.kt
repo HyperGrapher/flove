@@ -7,12 +7,14 @@ import com.hypergrapher.flove.core.data.GamePeopleSource
 import com.hypergrapher.flove.core.data.GamesRepository
 import com.hypergrapher.flove.core.model.games.GamePeople
 import com.hypergrapher.flove.core.model.games.GameStory
+import com.hypergrapher.flove.core.model.games.GameTimeline
 import com.hypergrapher.flove.core.model.games.GameType
 import com.hypergrapher.flove.core.model.games.RoundCard
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
+import java.time.Instant
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -24,7 +26,6 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import java.time.Instant
 
 data class HistoryUiState(
     val people: GamePeople = GamePeople(),
@@ -38,6 +39,8 @@ data class HistoryUiState(
     val loading: Boolean = true,
     val failed: Boolean = false,
     val more: Boolean = false,
+    /** The charts over all our rounds; null for a free couple. */
+    val timeline: GameTimeline? = null,
 )
 
 /** Our games (docs/design/13-explore-games.md §10), also the "Your rounds" of a type page. */
@@ -113,6 +116,7 @@ class HistoryViewModel
                                     rounds = if (fresh) page.value.rounds else it.rounds + page.value.rounds,
                                     hidden = page.value.hidden,
                                     story = page.value.story,
+                                    timeline = page.value.timeline ?: it.timeline,
                                     more = page.value.rounds.size >= PAGE,
                                     loading = false,
                                 )

@@ -33,6 +33,7 @@ import com.hypergrapher.flove.core.designsystem.FloveButtonVariant
 import com.hypergrapher.flove.core.designsystem.FloveIconButton
 import com.hypergrapher.flove.core.designsystem.FloveIcons
 import com.hypergrapher.flove.core.designsystem.FloveTheme
+import com.hypergrapher.flove.core.designsystem.R as DsR
 import com.hypergrapher.flove.core.designsystem.SectionHeader
 import com.hypergrapher.flove.core.designsystem.games.BigDeckCard
 import com.hypergrapher.flove.core.designsystem.games.DepthBar
@@ -48,6 +49,7 @@ import com.hypergrapher.flove.core.designsystem.games.depthRange
 import com.hypergrapher.flove.core.model.games.ExploreRules
 import com.hypergrapher.flove.core.model.games.GameDeck
 import com.hypergrapher.flove.core.model.games.GameType
+import com.hypergrapher.flove.core.ui.R as UiR
 import com.hypergrapher.flove.core.ui.games.PlayableTypes
 import com.hypergrapher.flove.core.ui.games.areaRes
 import com.hypergrapher.flove.core.ui.games.depthRangeRes
@@ -55,8 +57,6 @@ import com.hypergrapher.flove.core.ui.games.gameSteps
 import com.hypergrapher.flove.core.ui.games.lineRes
 import com.hypergrapher.flove.core.ui.games.nameRes
 import com.hypergrapher.flove.core.ui.games.partner
-import com.hypergrapher.flove.core.designsystem.R as DsR
-import com.hypergrapher.flove.core.ui.R as UiR
 
 /** One page per game type (docs/design/13-explore-games.md §6). The tabs change the type in place. */
 @Composable

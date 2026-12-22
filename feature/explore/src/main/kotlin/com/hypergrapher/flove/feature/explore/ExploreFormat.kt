@@ -14,16 +14,18 @@ import com.hypergrapher.flove.core.model.games.GamePeople
 import com.hypergrapher.flove.core.model.games.GameType
 import com.hypergrapher.flove.core.model.games.RoundCard
 import com.hypergrapher.flove.core.model.games.RoundRules
+import com.hypergrapher.flove.core.ui.R as UiR
 import com.hypergrapher.flove.core.ui.games.depthRangeRes
+import com.hypergrapher.flove.core.ui.games.depthRes
 import com.hypergrapher.flove.core.ui.games.nameRes
 import com.hypergrapher.flove.core.ui.games.resultLine
 import com.hypergrapher.flove.core.ui.games.resultSub
 import java.time.Instant
+import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlin.math.abs
-import com.hypergrapher.flove.core.ui.R as UiR
 
 private const val MINUTES_PER_HOUR = 60
 
@@ -77,6 +79,12 @@ internal fun monthText(
     return DateTimeFormatter.ofPattern("LLLL yyyy", locale).format(at.atZone(zone))
 }
 
+/** "1 January" in the phone's language. */
+private fun uiDay(day: LocalDate): String {
+    val locale = Locale.getDefault()
+    return DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "MMMMd"), locale).format(day)
+}
+
 /** What is left in a deck, in words. */
 @Composable
 @ReadOnlyComposable
@@ -85,7 +93,12 @@ internal fun seenLine(
     long: Boolean = false,
 ): String =
     when {
-        !deck.playable -> stringResource(R.string.explore_deck_soon)
+        deck.freeFrom != null -> stringResource(R.string.explore_deck_next, uiDay(checkNotNull(deck.freeFrom)))
+        !deck.playable ->
+            deck.opensAt?.let { stringResource(R.string.explore_deck_opens_at, stringResource(depthRes(it))) }
+                ?: stringResource(R.string.explore_deck_soon)
+        // every check-up asks about the same areas
+        deck.checkUp -> stringResource(R.string.explore_deck_check_up)
         deck.fresh == 0 && deck.seen > 0 -> stringResource(R.string.explore_deck_all_seen)
         deck.seen == 0 -> pluralStringResource(R.plurals.explore_deck_fresh, deck.fresh, deck.fresh)
         long -> stringResource(R.string.explore_deck_seen_fresh, deck.seen, deck.fresh)
@@ -112,7 +125,7 @@ internal fun deckLook(
         seenFraction = if (deck.total == 0) 0f else deck.seen.toFloat() / deck.total,
         seenLabel = if (deck.openRound != null) stringResource(R.string.explore_deck_open) else seenLine(deck, long),
         depthLabel = if (long) depth else stringResource(R.string.explore_deck_meta, depth, tier),
-        lockedLabel = if (locked) tier else null,
+        lockedLabel = if (locked) stringResource(UiR.string.game_premium) else null,
         newLabel = if (deck.newSinceLast > 0) stringResource(UiR.string.game_new) else null,
     )
 }

@@ -14,7 +14,10 @@ import com.hypergrapher.flove.core.model.games.ExploreRules
 import com.hypergrapher.flove.core.model.games.ExploreState
 import com.hypergrapher.flove.core.model.games.GameDeck
 import com.hypergrapher.flove.core.model.games.GamePeople
+import com.hypergrapher.flove.core.ui.games.partner
 import dagger.hilt.android.lifecycle.HiltViewModel
+import java.time.Instant
+import javax.inject.Inject
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -27,8 +30,6 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import java.time.Instant
-import javax.inject.Inject
 
 /** The sheet over Explore or a type page. */
 sealed interface ExploreSheet {
@@ -47,7 +48,7 @@ sealed interface ExploreSheet {
 }
 
 /** What went wrong with the last tap. */
-enum class ExploreNotice { Offline, DeckEmpty, Failed }
+enum class ExploreNotice { Offline, OfflineChange, DeckEmpty, Failed }
 
 data class ExploreUiState(
     /** Null until Explore was fetched once on this phone. */
@@ -152,7 +153,7 @@ class ExploreViewModel
             val open = deck.openRound
             when {
                 open != null -> navigation.trySend(ExploreNav.Round(open))
-                !canStart(deck) -> page.update { it.copy(sheet = ExploreSheet.Premium(deck.title)) }
+                !canStart(deck) -> onUnlock(deck)
                 else -> onPrompts(deck)
             }
         }
@@ -175,7 +176,9 @@ class ExploreViewModel
             }
         }
 
-        fun onUnlock(deck: GameDeck?) = page.update { it.copy(sheet = ExploreSheet.Premium(deck?.title)) }
+        /** A free check-up that is used up for this month is not a deck to unlock, so the sheet names no deck. */
+        fun onUnlock(deck: GameDeck) =
+            page.update { it.copy(sheet = ExploreSheet.Premium(deck.title.takeIf { deck.premium })) }
 
         /**
          * Starts a round. The first round of a type, and every start with [intro] (the type page), shows how it goes
@@ -233,7 +236,7 @@ class ExploreViewModel
             deck: GameDeck,
             error: FloveError,
         ) {
-            if (error is FloveError.PremiumRequired) return onUnlock(deck)
+            if (error is FloveError.PremiumRequired || error is FloveError.LimitReached) return onUnlock(deck)
             val notice =
                 when (error) {
                     FloveError.Network -> ExploreNotice.Offline

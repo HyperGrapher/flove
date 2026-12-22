@@ -119,4 +119,71 @@
         <item quantity="other">%1$d ältere Runden sind für euch aufgehoben. Premium öffnet sie.</item>
     </plurals>
     <string name="explore_history_failed">Eure Spiele wurden nicht geladen.</string>
+    <string name="explore_deck_next">Nächster Check-up ab %1$s</string>
+    <string name="explore_deck_opens_at">Ab Stufe „%1$s“</string>
+    <string name="explore_deck_check_up">Ein paar Minuten, einmal im Monat</string>
+    <string name="explore_notice_offline_change">Dafür brauchst du Internet. Versuch es später noch mal.</string>
+    <string name="explore_story_learned_text">Eure Liebeslandkarte, Stärken und gemeinsame Wünsche</string>
+    <string name="explore_chart_types">Runden nach Spiel</string>
+    <string name="explore_chart_know">„Kennst du mich?“ im Lauf der Zeit</string>
+    <string name="explore_chart_know_note">Alle Treffer zusammengezählt</string>
+    <string name="explore_chart_know_point">%1$s · bisher %2$d Treffer (%3$d von %4$d in der Runde)</string>
+    <string name="explore_chart_know_cd">%1$d Treffer in %2$d „Kennst du mich?“-Runden</string>
+    <string name="learned_title">Was wir gelernt haben</string>
+    <string name="learned_from_none">Füllt sich, während ihr spielt</string>
+    <string name="learned_failed">Das konnte nicht geladen werden.</string>
+    <string name="learned_map">Eure Liebeslandkarte</string>
+    <string name="learned_map_start">Jede Runde füllt sie ein bisschen mehr</string>
+    <string name="learned_map_best">Hier ratet ihr am besten: %1$s</string>
+    <string name="learned_map_best_two">Hier ratet ihr am besten: %1$s, %2$s</string>
+    <string name="learned_map_explored">Wie viel ihr erkundet habt</string>
+    <string name="learned_map_sync">Treffer beim Raten</string>
+    <string name="learned_map_hint">Tipp ein Blatt an, um es zu lesen</string>
+    <string name="learned_map_cd">Liebeslandkarte: %1$d von %2$d Bereichen habt ihr schon zusammen erkundet</string>
+    <string name="learned_petal_sync">%1$d von %2$d richtig geraten</string>
+    <string name="learned_experiment">Das Experiment der Woche</string>
+    <string name="learned_things">Was ihr gelernt habt</string>
+    <string name="learned_things_note">Aus jedem Danebenraten wurde eins</string>
+    <string name="learned_things_none">Die erste „Kennst du mich?“-Runde bringt das erste.</string>
+    <string name="learned_things_all">Alle zeigen</string>
+    <string name="learned_about_you">Über dich</string>
+    <string name="learned_about">Über %1$s</string>
+    <string name="learned_hearts">%1$d von 5 Herzen</string>
+    <string name="learned_strengths">Gemeinsame Stärken</string>
+    <string name="learned_strengths_note">Was für euch beide gut läuft</string>
+    <string name="learned_wishes">Wünsche, die ihr teilt</string>
+    <string name="learned_wishes_note">Ihr habt beide Ja gesagt</string>
+    <string name="learned_plan">Einplanen</string>
+    <string name="learned_kept">Alles ist für euch aufgehoben. Premium öffnet die Listen, für euch beide.</string>
+    <string name="learned_later">Sanfte Einblicke aus euren Antworten</string>
+    <string name="learned_later_text">Nur wenn ihr beide Ja sagt. Antworten aus der Wunschliste und alles Private werden nie gelesen.</string>
+    <string name="learned_later_badge">Später</string>
+    <plurals name="explore_story_wishes">
+        <item quantity="one">gemeinsamer Wunsch</item>
+        <item quantity="other">gemeinsame Wünsche</item>
+    </plurals>
+    <plurals name="explore_chart_types_note">
+        <item quantity="one">%1$d Runde zusammen beendet</item>
+        <item quantity="other">%1$d Runden zusammen beendet</item>
+    </plurals>
+    <plurals name="learned_from">
+        <item quantity="one">Aus %1$d gemeinsamen Runde</item>
+        <item quantity="other">Aus %1$d gemeinsamen Runden</item>
+    </plurals>
+    <plurals name="learned_petal">
+        <item quantity="one">%1$d Karte erkundet</item>
+        <item quantity="other">%1$d Karten erkundet</item>
+    </plurals>
+    <plurals name="learned_count_things">
+        <item quantity="one">%1$d neue Sache gelernt</item>
+        <item quantity="other">%1$d neue Dinge gelernt</item>
+    </plurals>
+    <plurals name="learned_count_strengths">
+        <item quantity="one">%1$d gemeinsame Stärke</item>
+        <item quantity="other">%1$d gemeinsame Stärken</item>
+    </plurals>
+    <plurals name="learned_count_wishes">
+        <item quantity="one">%1$d gemeinsamer Wunsch</item>
+        <item quantity="other">%1$d gemeinsame Wünsche</item>
+    </plurals>
 </resources>
