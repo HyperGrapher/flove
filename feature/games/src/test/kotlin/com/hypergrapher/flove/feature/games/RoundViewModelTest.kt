@@ -258,7 +258,10 @@ class RoundViewModelTest {
             val env = env(round)
             val vm = open(env, round)
             vm.on(RoundPage.Play(0, "self"))
-            val option = round.prompts[0].body.options[0].key
+            val option =
+                round.prompts[0]
+                    .body.options[0]
+                    .key
             vm.onAnswer(GameValue(option = option), goOn = true)
             vm.on(RoundPage.Play(0, "guess"))
             vm.onPass()

@@ -214,7 +214,11 @@ class RoundViewModel
             }
             viewModelScope.launch {
                 // where I am survives the app being closed by the system (review M14 M5)
-                local.map { it.place }.filterNotNull().distinctUntilChanged().collect { saved[KEY_PLACE] = it }
+                local
+                    .map { it.place }
+                    .filterNotNull()
+                    .distinctUntilChanged()
+                    .collect { saved[KEY_PLACE] = it }
             }
             viewModelScope.launch {
                 games.refused.collect { all -> all.filter { it.roundId == roundId }.forEach { onRefused(it) } }

@@ -166,7 +166,9 @@ val MIGRATION_11_12 =
         override fun migrate(connection: androidx.sqlite.SQLiteConnection) {
             connection.execSQL("ALTER TABLE `game_documents` ADD COLUMN `writtenAt` INTEGER NOT NULL DEFAULT 0")
             // what is cached now counts as written today
-            connection.execSQL("UPDATE `game_documents` SET `writtenAt` = CAST(strftime('%s', 'now') AS INTEGER) * 1000")
+            connection.execSQL(
+                "UPDATE `game_documents` SET `writtenAt` = CAST(strftime('%s', 'now') AS INTEGER) * 1000",
+            )
         }
     }
 

@@ -190,8 +190,8 @@ class ExploreViewModel
             page.update { it.copy(sheet = ExploreSheet.Premium(deck.title.takeIf { deck.premium })) }
 
         /**
-         * Starts a round. The first one of a type on this phone, and every start with [intro] (the type page), shows how
-         * it goes first; later ones open right away.
+         * Starts a round. The first one of a type on this phone, and every start with [intro] (the type page),
+         * shows how it goes first; later ones open right away.
          */
         fun onStart(
             deck: GameDeck,
