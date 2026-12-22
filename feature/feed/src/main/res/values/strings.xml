@@ -130,6 +130,10 @@
   <string name="feed_event_updated_mine">You changed %1$s</string>
   <string name="feed_event_updated_untitled">%1$s changed an event</string>
   <string name="feed_event_updated_mine_untitled">You changed an event</string>
+  <string name="feed_event_added_own">%1$s added %2$s (just for %1$s)</string>
+  <string name="feed_event_added_own_mine">You added %1$s (just for you)</string>
+  <string name="feed_event_updated_own">%1$s changed %2$s (just for %1$s)</string>
+  <string name="feed_event_updated_own_mine">You changed %1$s (just for you)</string>
   <string name="feed_event_yes">%1$s is in for %2$s</string>
   <string name="feed_event_yes_mine">You\'re in for %1$s</string>
   <string name="feed_event_maybe">%1$s might come to %2$s</string>

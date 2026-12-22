@@ -4,6 +4,8 @@
     <string name="notif_channel_partner_description">Antworten, Nachrichten und Neuigkeiten von deinem Partner</string>
     <string name="notif_channel_reminders_name">Erinnerungen</string>
     <string name="notif_channel_reminders_description">Neue Fragen und Erinnerungen</string>
+    <string name="notif_channel_reminders_quiet_name">Leise Erinnerungen</string>
+    <string name="notif_channel_reminders_quiet_description">Erinnerungen in deiner Ruhezeit, ohne Ton</string>
     <string name="notif_channel_account_name">Konto</string>
     <string name="notif_channel_account_description">Eure Verbindung und Premium</string>
 
@@ -52,6 +54,7 @@
     <string name="notif_letter_delivered_body">Tippe, um ihn zu öffnen.</string>
     <string name="notif_event_created_title">%1$s hat %2$s geplant</string>
     <string name="notif_event_created_body">Tippe, um ihn anzusehen.</string>
+    <string name="notif_event_added_title">%1$s hat %2$s in den Kalender eingetragen</string>
     <string name="notif_event_updated_title">%1$s hat %2$s geändert</string>
     <string name="notif_event_updated_body">Tippe, um ihn anzusehen.</string>
     <string name="notif_event_reminder_title">Gleich: %2$s</string>

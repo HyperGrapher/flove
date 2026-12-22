@@ -15,6 +15,10 @@ object NotificationChannels {
     const val REMINDERS = "reminders"
     const val ACCOUNT = "account"
     const val NUDGES = "nudges"
+    const val REMINDERS_QUIET = "reminders_quiet"
+
+    /** The channel a push is shown in: a quiet one (D-207) goes to the silent channel whatever its type. */
+    fun channelFor(message: PushMessage): String = if (message.quiet) REMINDERS_QUIET else channelFor(message.type)
 
     /** The channel a push type is shown in. Anything unknown goes to Account. */
     fun channelFor(type: String): String =
@@ -51,6 +55,18 @@ object NotificationChannels {
                 R.string.notif_channel_reminders_description,
                 NotificationManager.IMPORTANCE_DEFAULT,
             ),
+        )
+        manager.createNotificationChannel(
+            channel(
+                context,
+                REMINDERS_QUIET,
+                R.string.notif_channel_reminders_quiet_name,
+                R.string.notif_channel_reminders_quiet_description,
+                NotificationManager.IMPORTANCE_LOW,
+            ).apply {
+                setSound(null, null)
+                enableVibration(false)
+            },
         )
         manager.createNotificationChannel(
             channel(

@@ -1,5 +1,6 @@
 package com.hypergrapher.flove.feature.feed
 
+import com.hypergrapher.flove.core.model.feed.FeedItem
 import com.hypergrapher.flove.core.model.feed.FeedTypes
 
 /**
@@ -8,13 +9,17 @@ import com.hypergrapher.flove.core.model.feed.FeedTypes
  */
 internal fun eventText(
     context: android.content.Context,
-    type: String,
     mine: Boolean,
     name: String,
     quoted: String?,
-    answer: String?,
+    item: FeedItem,
 ): String {
+    val type = item.event.type
+    val justMe = item.justMe
     val title = quoted ?: context.getString(R.string.feed_event_untitled)
+    if (justMe && (type == FeedTypes.EVENT_CREATED || type == FeedTypes.EVENT_UPDATED)) {
+        return justMeText(context, type == FeedTypes.EVENT_CREATED, mine, name, title)
+    }
     return when (type) {
         FeedTypes.EVENT_CREATED -> {
             when {
@@ -35,10 +40,25 @@ internal fun eventText(
         }
 
         else -> {
-            answerText(context, mine, name, title, answer)
+            answerText(context, mine, name, title, item.answer)
         }
     }
 }
+
+/** A "Just me" event reads as its creator's own plan (D-206). */
+private fun justMeText(
+    context: android.content.Context,
+    created: Boolean,
+    mine: Boolean,
+    name: String,
+    title: String,
+): String =
+    when {
+        created && mine -> context.getString(R.string.feed_event_added_own_mine, title)
+        created -> context.getString(R.string.feed_event_added_own, name, title)
+        mine -> context.getString(R.string.feed_event_updated_own_mine, title)
+        else -> context.getString(R.string.feed_event_updated_own, name, title)
+    }
 
 /** The row for an answer to an event: who said yes, maybe or no, or the generic "answered" for any other answer. */
 private fun answerText(

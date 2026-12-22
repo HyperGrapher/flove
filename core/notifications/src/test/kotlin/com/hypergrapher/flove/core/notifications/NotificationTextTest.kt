@@ -117,4 +117,11 @@ class NotificationTextTest {
         assertEquals("Tomorrow: Deniz's birthday", text.title(message(key, args = partner)))
         assertEquals("Tomorrow: your birthday", text.title(message(key, args = mine)))
     }
+
+    // M13 follow-up: a "Just me" event of the partner is "added", not "planned"
+    @Test
+    fun theAddedPushNamesTheEvent() {
+        val added = message("notif_event_added_title", args = mapOf("name" to "Deniz", "title" to "Dentist"))
+        assertEquals("Deniz added Dentist to the calendar", text.title(added))
+    }
 }

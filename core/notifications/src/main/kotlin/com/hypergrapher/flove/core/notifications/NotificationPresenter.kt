@@ -23,9 +23,12 @@ class NotificationPresenter
         @ApplicationContext private val context: Context,
         private val text: NotificationText,
     ) {
-        /** Posts the notification. Does nothing when the user has turned notifications off for the app. */
+        /**
+         * Posts the notification. Does nothing for a silent push (a refresh signal) or when the user has turned
+         * notifications off for the app.
+         */
         fun show(message: PushMessage) {
-            if (!NotificationPermissions.allowed(context)) return
+            if (message.silent || !NotificationPermissions.allowed(context)) return
             // Android 13 and later: a revoked runtime permission means nothing may be posted.
             if (ContextCompat.checkSelfPermission(context, NotificationPermissions.RUNTIME_PERMISSION) !=
                 PackageManager.PERMISSION_GRANTED &&
@@ -34,9 +37,10 @@ class NotificationPresenter
                 return
             }
             val tag = message.collapseKey ?: message.type
+            val channel = NotificationChannels.channelFor(message)
             val notification =
                 NotificationCompat
-                    .Builder(context, NotificationChannels.channelFor(message.type))
+                    .Builder(context, channel)
                     .setSmallIcon(R.drawable.ic_notification_heart)
                     .setColor(ActivityType.Question.color.toArgb())
                     .setContentTitle(text.title(message))
@@ -46,15 +50,17 @@ class NotificationPresenter
                     .setGroup(message.type)
                     .setAutoCancel(true)
                     .setOnlyAlertOnce(false)
-                    .setPriority(
-                        if (NotificationChannels.channelFor(message.type) == NotificationChannels.PARTNER) {
-                            NotificationCompat.PRIORITY_HIGH
-                        } else {
-                            NotificationCompat.PRIORITY_DEFAULT
-                        },
-                    ).build()
+                    .setPriority(priorityOf(channel))
+                    .build()
             runCatching { NotificationManagerCompat.from(context).notify(tag, NOTIFICATION_ID, notification) }
         }
+
+        private fun priorityOf(channel: String): Int =
+            when (channel) {
+                NotificationChannels.PARTNER -> NotificationCompat.PRIORITY_HIGH
+                NotificationChannels.REMINDERS_QUIET -> NotificationCompat.PRIORITY_LOW
+                else -> NotificationCompat.PRIORITY_DEFAULT
+            }
 
         private fun contentIntent(message: PushMessage): PendingIntent {
             val launch =

@@ -110,6 +110,7 @@ class NotificationText(
                 "notif_letter_delivered_body" to R.string.notif_letter_delivered_body,
                 "notif_event_created_title" to R.string.notif_event_created_title,
                 "notif_event_created_body" to R.string.notif_event_created_body,
+                "notif_event_added_title" to R.string.notif_event_added_title,
                 "notif_event_updated_title" to R.string.notif_event_updated_title,
                 "notif_event_updated_body" to R.string.notif_event_updated_body,
                 "notif_event_reminder_title" to R.string.notif_event_reminder_title,

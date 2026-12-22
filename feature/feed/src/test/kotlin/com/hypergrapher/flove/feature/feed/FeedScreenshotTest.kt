@@ -146,6 +146,35 @@ class FeedScreenshotTest {
             ),
         )
 
+    // M13 follow-up (D-206): the partner's "Just me" event, added and changed, and a shared one beside it
+    private fun calendarRows(): List<FeedEvent> =
+        listOf(
+            event(
+                "own",
+                FeedTypes.EVENT_CREATED,
+                subjectType = "event",
+                subjectId = "dentist",
+                payload = """{"title":"Dentist","just_me":true}""",
+                minutesAgo = 4,
+            ),
+            event(
+                "own-changed",
+                FeedTypes.EVENT_UPDATED,
+                subjectType = "event",
+                subjectId = "run",
+                payload = """{"title":"Morning run","just_me":true}""",
+                minutesAgo = 30,
+            ),
+            event(
+                "shared",
+                FeedTypes.EVENT_CREATED,
+                subjectType = "event",
+                subjectId = "dinner",
+                payload = """{"title":"Dinner"}""",
+                minutesAgo = 90,
+            ),
+        )
+
     private val titles =
         mapOf(
             "item-dream" to "Where would our dream trip go?",
@@ -225,6 +254,10 @@ class FeedScreenshotTest {
 
     @Test fun ritualsHearted_small_de() =
         shoot("Feed_RitualsHearted", FloveDevice.Small, FloveLocale.De, state(rituals(hearted = true)))
+
+    @Test fun justMe_modern_en() = shoot("Feed_JustMe", FloveDevice.Modern, FloveLocale.En, state(calendarRows()))
+
+    @Test fun justMe_small_de() = shoot("Feed_JustMe", FloveDevice.Small, FloveLocale.De, state(calendarRows()))
 
     @Test fun streak_modern_en() = shoot("Feed_Streak", FloveDevice.Modern, FloveLocale.En, state(streakRows()))
 

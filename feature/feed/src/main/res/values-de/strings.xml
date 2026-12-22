@@ -130,6 +130,10 @@
   <string name="feed_event_updated_mine">Du hast %1$s geändert</string>
   <string name="feed_event_updated_untitled">%1$s hat einen Termin geändert</string>
   <string name="feed_event_updated_mine_untitled">Du hast einen Termin geändert</string>
+  <string name="feed_event_added_own">%1$s hat %2$s eingetragen (nur für %1$s)</string>
+  <string name="feed_event_added_own_mine">Du hast %1$s eingetragen (nur für dich)</string>
+  <string name="feed_event_updated_own">%1$s hat %2$s geändert (nur für %1$s)</string>
+  <string name="feed_event_updated_own_mine">Du hast %1$s geändert (nur für dich)</string>
   <string name="feed_event_yes">%1$s ist bei %2$s dabei</string>
   <string name="feed_event_yes_mine">Du bist bei %1$s dabei</string>
   <string name="feed_event_maybe">%1$s kommt vielleicht zu %2$s</string>

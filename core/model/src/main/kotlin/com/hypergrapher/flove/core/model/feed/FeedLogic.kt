@@ -159,6 +159,8 @@ data class FeedItem(
     val hearted: Boolean = false,
     /** The mood key of a `mood_set` event (`miss_you`), so the row can name it. */
     val mood: String? = null,
+    /** A calendar row about an event its actor added for themselves only (D-206). */
+    val justMe: Boolean = false,
 )
 
 /** Rows the list shows: one event, or consecutive thread messages on one subject collapsed into one row. */
@@ -494,6 +496,9 @@ object FeedBuilder {
                     body = if (event.type == FeedTypes.APPRECIATION_SENT) NeedsYouRules.bodyOf(event) else null,
                     hearted = event.type == FeedTypes.APPRECIATION_SENT && event.subjectId in hearted,
                     mood = if (event.type == FeedTypes.MOOD_SET) NeedsYouRules.moodOf(event) else null,
+                    justMe =
+                        event.type in FeedTypes.EVENT_EVENTS &&
+                            NeedsYouRules.payloadField(event, "just_me") == "true",
                     answer =
                         if (event.type ==
                             FeedTypes.EVENT_RESPONSE

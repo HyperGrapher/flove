@@ -55,6 +55,7 @@ import com.hypergrapher.flove.core.designsystem.needsYouRow
 import com.hypergrapher.flove.core.model.ActivityType
 import com.hypergrapher.flove.core.model.FeedEvent
 import com.hypergrapher.flove.core.model.feed.FeedActivity
+import com.hypergrapher.flove.core.model.feed.FeedItem
 import com.hypergrapher.flove.core.model.feed.FeedPayloads
 import com.hypergrapher.flove.core.model.feed.FeedRow
 import com.hypergrapher.flove.core.model.feed.FeedTypes
@@ -166,6 +167,16 @@ private fun RowBody(
                 canHeart = item.event.actorId != me,
                 hearted = item.hearted || heartedNow,
                 onHeart = onHeart,
+            )
+        }
+        // The other one's "Just me" plan asks for nothing; the button says it can be looked at (D-206).
+        if (item.justMe && !item.needsYou && item.event.actorId != me) {
+            Spacer(Modifier.size(s.s1))
+            FloveButton(
+                text = stringResource(R.string.feed_action_open),
+                onClick = onOpen,
+                size = FloveButtonSize.Small,
+                variant = FloveButtonVariant.Soft,
             )
         }
         if (item.needsYou) {
@@ -307,7 +318,7 @@ private fun rowText(
             }
 
             else -> {
-                singleText(context, first.type, mine, name, quoted, row.first.answer)
+                singleText(context, mine, name, quoted, row.first)
             }
         }
     return styled(raw, FloveTheme.colors.text)
@@ -356,15 +367,14 @@ private fun threadRunText(
 
 private fun singleText(
     context: android.content.Context,
-    type: String,
     mine: Boolean,
     name: String,
     quoted: String?,
-    answer: String?,
+    item: FeedItem,
 ): String =
-    when (type) {
+    when (val type = item.event.type) {
         in FeedTypes.EVENT_EVENTS -> {
-            eventText(context, type, mine, name, quoted, answer)
+            eventText(context, mine, name, quoted, item)
         }
 
         FeedTypes.QUESTION_ANSWERED -> {

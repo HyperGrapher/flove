@@ -47,4 +47,11 @@ class PushMessagesTest {
         assertTrue(PushMessages.parse(full + ("silent" to "true"))!!.silent)
         assertTrue(!PushMessages.parse(full + ("silent" to "1"))!!.silent)
     }
+
+    @Test
+    fun aQuietPushIsMarkedAndNotSilent() {
+        val message = PushMessages.parse(full + ("quiet" to "true"))!!
+        assertTrue(message.quiet && !message.silent)
+        assertTrue(!PushMessages.parse(full)!!.quiet)
+    }
 }
