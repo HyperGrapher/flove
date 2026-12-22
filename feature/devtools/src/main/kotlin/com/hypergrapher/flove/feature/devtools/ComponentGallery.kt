@@ -134,6 +134,8 @@ enum class GallerySection(
     GamesReveal("Games: reveal"),
     GamesMotionFrames("Games: frames of the flip and the bursts"),
     GamesResults("Games: results"),
+    GamesPages("Games: type page, intro and pick"),
+    GamesSummary("Games: results page"),
 }
 
 /** Every component in every state. Reachable from the "Flove Gallery" launcher icon in debug builds. */

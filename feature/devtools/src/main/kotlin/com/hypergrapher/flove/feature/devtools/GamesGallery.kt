@@ -25,6 +25,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
+import com.hypergrapher.flove.core.designsystem.AvatarSize
 import com.hypergrapher.flove.core.designsystem.FloveButton
 import com.hypergrapher.flove.core.designsystem.FloveButtonSize
 import com.hypergrapher.flove.core.designsystem.FloveButtonVariant
@@ -39,23 +40,40 @@ import com.hypergrapher.flove.core.designsystem.games.CoupleFaces
 import com.hypergrapher.flove.core.designsystem.games.DebateRow
 import com.hypergrapher.flove.core.designsystem.games.DeckCard
 import com.hypergrapher.flove.core.designsystem.games.DeckLook
+import com.hypergrapher.flove.core.designsystem.games.ExchangeCard
 import com.hypergrapher.flove.core.designsystem.games.FlashPill
 import com.hypergrapher.flove.core.designsystem.games.FlipCard
+import com.hypergrapher.flove.core.designsystem.games.FoldCard
+import com.hypergrapher.flove.core.designsystem.games.GameHero
 import com.hypergrapher.flove.core.designsystem.games.GameOption
 import com.hypergrapher.flove.core.designsystem.games.GameReaction
+import com.hypergrapher.flove.core.designsystem.games.GameStep
 import com.hypergrapher.flove.core.designsystem.games.GameTopBar
 import com.hypergrapher.flove.core.designsystem.games.GameTypeCard
+import com.hypergrapher.flove.core.designsystem.games.HeroPill
 import com.hypergrapher.flove.core.designsystem.games.InPlayCard
+import com.hypergrapher.flove.core.designsystem.games.KindNote
 import com.hypergrapher.flove.core.designsystem.games.LearnedCard
+import com.hypergrapher.flove.core.designsystem.games.LevelRow
+import com.hypergrapher.flove.core.designsystem.games.LiveDot
 import com.hypergrapher.flove.core.designsystem.games.MiniStrip
+import com.hypergrapher.flove.core.designsystem.games.ModeCard
 import com.hypergrapher.flove.core.designsystem.games.MoveHero
+import com.hypergrapher.flove.core.designsystem.games.MyFace
 import com.hypergrapher.flove.core.designsystem.games.ParticleBurst
 import com.hypergrapher.flove.core.designsystem.games.ParticleKind
+import com.hypergrapher.flove.core.designsystem.games.PartnerFace
 import com.hypergrapher.flove.core.designsystem.games.PartnerPill
+import com.hypergrapher.flove.core.designsystem.games.PickHero
+import com.hypergrapher.flove.core.designsystem.games.PickOption
+import com.hypergrapher.flove.core.designsystem.games.PlayedBox
 import com.hypergrapher.flove.core.designsystem.games.PresenceStrip
 import com.hypergrapher.flove.core.designsystem.games.PromptCard
 import com.hypergrapher.flove.core.designsystem.games.PromptSide
+import com.hypergrapher.flove.core.designsystem.games.QuoteCard
 import com.hypergrapher.flove.core.designsystem.games.ReactionBar
+import com.hypergrapher.flove.core.designsystem.games.ResultHeading
+import com.hypergrapher.flove.core.designsystem.games.ResultHero
 import com.hypergrapher.flove.core.designsystem.games.RevealAnswer
 import com.hypergrapher.flove.core.designsystem.games.RevealBack
 import com.hypergrapher.flove.core.designsystem.games.RevealDots
@@ -66,6 +84,7 @@ import com.hypergrapher.flove.core.designsystem.games.SealedBubble
 import com.hypergrapher.flove.core.designsystem.games.SealedStack
 import com.hypergrapher.flove.core.designsystem.games.SegmentProgress
 import com.hypergrapher.flove.core.designsystem.games.SharedChip
+import com.hypergrapher.flove.core.designsystem.games.StepList
 import com.hypergrapher.flove.core.designsystem.games.StoryCard
 import com.hypergrapher.flove.core.designsystem.games.StoryNumber
 import com.hypergrapher.flove.core.designsystem.games.SyncRing
@@ -115,6 +134,8 @@ internal fun GamesSectionContent(section: GallerySection) {
         GallerySection.GamesReveal -> GamesReveal()
         GallerySection.GamesMotionFrames -> GamesMotionFrames()
         GallerySection.GamesResults -> GamesResults()
+        GallerySection.GamesPages -> GamesPages()
+        GallerySection.GamesSummary -> GamesSummary()
         else -> Unit
     }
 }
@@ -371,5 +392,68 @@ private fun GamesResults() {
         com.hypergrapher.flove.core.designsystem.OptionIcons.names.forEach {
             androidx.compose.material3.Icon(optionIcon(it), it, Modifier.size(20.dp), tint = FloveTheme.colors.text2)
         }
+    }
+}
+
+/** The pieces of the type page, the intro and history. */
+@Composable
+private fun GamesPages() {
+    var live by remember { mutableStateOf(true) }
+    var level by remember { mutableIntStateOf(2) }
+    GameHero(
+        GameType.KnowMe,
+        "Know Me",
+        "Little Things",
+        "Everyday habits, comfort and funny self-knowledge",
+        listOf(HeroPill(optionIcon("clock"), "5 min"), HeroPill(optionIcon("gift"), "Free")),
+    )
+    StepList(
+        listOf(
+            GameStep(optionIcon("pencil"), "Answer for you", "Pick what is true for you."),
+            GameStep(optionIcon("sparkles"), "Guess Deniz", "The card flips."),
+        ),
+        GameType.KnowMe.color,
+    )
+    KindNote(AnnotatedString("No winner. Your score is shared."), optionIcon("heart-handshake"))
+    Row(Modifier.fillMaxWidth().height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        val tile = Modifier.weight(1f).fillMaxHeight()
+        val color = GameType.KnowMe.color
+        ModeCard(optionIcon("clock"), "In your own time", "Deniz plays later.", !live, color, { live = false }, tile)
+        ModeCard(optionIcon("users"), "Together now", "Deniz is here.", live, color, { live = true }, tile, badge = { LiveDot() })
+    }
+    LevelRow(1, "Light", "Everyday and playful", level == 1, { level = 1 })
+    LevelRow(2, "Personal", "Closer, still easy", level == 2, { level = 2 })
+    PickHero(
+        "Pick for tonight",
+        "Two decks you haven't tried",
+        listOf(
+            PickOption("a", GameType.DeepTalk, "Go deeper", "Warm-up to Real", "15 min"),
+            PickOption("b", GameType.ThisOrThat, "Quick laugh", "Tiny Debates", "3 min"),
+        ),
+        {},
+    )
+}
+
+/** The pieces of the results and of a past round. */
+@Composable
+private fun GamesSummary() {
+    var open by remember { mutableStateOf(true) }
+    ResultHero(GameType.MostLikely, "Who's More Likely · Sweet and Silly", "You agree on 8 of 12", "And 1 “you both said ME” moment.", 0) {
+        SyncRing(8, 12, "of 12 agreed", faces, "You agree on 8 of 12")
+    }
+    ResultHeading(optionIcon("heart"), "Your fond portrait", FloveTheme.colors.rose, note = "What you agree on", count = 8)
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        PlayedBox("You", "17 Dec, 21:10", { MyFace(faces, AvatarSize.Sm) }, Modifier.weight(1f))
+        PlayedBox("Deniz", "18 Dec, 08:30", { PartnerFace(faces, AvatarSize.Sm) }, Modifier.weight(1f))
+    }
+    FoldCard("Your karaoke move?", optionIcon("heart"), FloveTheme.colors.rose, open, "Open", { open = !open }) {
+        Text("What we both said", style = FloveTheme.type.small, color = FloveTheme.colors.text2)
+    }
+    QuoteCard("What's a dream you've stopped talking about?", "Some answers are better out loud.", FloveTheme.colors.rose) {
+        FloveButton("Plan a call", {}, variant = FloveButtonVariant.Soft)
+    }
+    ExchangeCard("Closer", "Fondness", "What have you changed your mind about since we met?", 2) {
+        AnswerBubble("That I'm bad at long phone calls.", "You", mine = true)
+        AnswerBubble("That distance means drifting apart.", "Deniz", mine = false, index = 1)
     }
 }

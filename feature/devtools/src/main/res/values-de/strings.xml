@@ -78,6 +78,8 @@
     <string name="devtools_push_server">Geräte auf dem Server</string>
     <string name="devtools_push_test_result">An %1$d Gerät(e) gesendet.</string>
   <string name="test_partner_action_plan_event">Ein Essen in 15 Min. planen</string>
+  <string name="test_partner_action_play_round">Offene Runden spielen</string>
+  <string name="test_partner_action_start_round">Eine „Kennst du mich?“-Runde starten</string>
   <string name="test_partner_action_set_birthday">Ihr einen Geburtstag geben</string>
   <string name="test_partner_action_respond_events">Zu ihren Plänen Ja sagen</string>
 </resources>
