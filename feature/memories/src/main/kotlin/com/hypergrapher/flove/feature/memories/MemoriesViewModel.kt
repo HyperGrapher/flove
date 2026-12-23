@@ -23,8 +23,8 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
-/** The two ways the Memories tab shows the memories: a timeline of cards, or a grid of photos. */
-enum class MemoriesView { Timeline, Grid }
+/** How the Memories tab shows the memories: a timeline of cards, a grid of photos, or on the map (M20). */
+enum class MemoriesView { Timeline, Grid, Places }
 
 /** What the Memories tab shows. [memories] is null until the first fetch: the tab shows placeholders, not "empty". */
 data class MemoriesUiState(
@@ -119,7 +119,7 @@ class MemoriesViewModel
                 shown: MemoriesView,
             ): List<String> =
                 when (shown) {
-                    MemoriesView.Timeline -> list.mapNotNull { it.cover?.smallPath }
+                    MemoriesView.Timeline, MemoriesView.Places -> list.mapNotNull { it.cover?.smallPath }
                     MemoriesView.Grid -> list.flatMap { memory -> memory.photos.map { it.smallPath } }
                 }
         }

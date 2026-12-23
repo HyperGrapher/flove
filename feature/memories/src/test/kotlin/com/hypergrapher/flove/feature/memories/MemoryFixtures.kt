@@ -1,5 +1,6 @@
 package com.hypergrapher.flove.feature.memories
 
+import com.hypergrapher.flove.core.model.location.GeoPoint
 import com.hypergrapher.flove.core.model.memories.Memory
 import com.hypergrapher.flove.core.model.memories.MemoryPhoto
 import com.hypergrapher.flove.core.model.memories.MemorySide
@@ -98,6 +99,15 @@ internal object MemoryFixtures {
         )
 
     val timeline: List<Memory> = listOf(both, partnerWrote, mineOnly, noPhotos)
+
+    /** The same memories, three of them on the map; two at nearly the same spot. */
+    val placed: List<Memory> =
+        listOf(
+            both.copy(position = GeoPoint(52.4890, 13.3950)),
+            partnerWrote.copy(position = GeoPoint(52.5200, 13.4100)),
+            mineOnly.copy(position = GeoPoint(52.5003, 13.4301)),
+            noPhotos.copy(position = GeoPoint(52.4891, 13.3951)),
+        )
 
     val onThisDay =
         OnThisDayMemory(

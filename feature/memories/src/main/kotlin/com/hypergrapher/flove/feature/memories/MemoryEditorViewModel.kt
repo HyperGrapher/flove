@@ -16,6 +16,8 @@ import com.hypergrapher.flove.core.data.PremiumRepository
 import com.hypergrapher.flove.core.data.ProfileRepository
 import com.hypergrapher.flove.core.data.SignedUrls
 import com.hypergrapher.flove.core.data.coupleToday
+import com.hypergrapher.flove.core.location.DeviceLocation
+import com.hypergrapher.flove.core.model.location.GeoPoint
 import com.hypergrapher.flove.core.model.memories.MEMORY_PLACE_MAX
 import com.hypergrapher.flove.core.model.memories.MEMORY_TITLE_MAX
 import com.hypergrapher.flove.core.model.memories.Memory
@@ -58,6 +60,8 @@ data class MemoryEditorState(
     val dateChanged: Boolean = false,
     val place: String = "",
     val side: String = "",
+    /** Where it happened, picked on the map (M20). */
+    val position: GeoPoint? = null,
     val titleMissing: Boolean = false,
     val saving: Boolean = false,
     /** Photos the memory has on the server. */
@@ -85,6 +89,7 @@ class MemoryEditorViewModel
         private val profiles: ProfileRepository,
         couples: CoupleRepository,
         private val clock: Clock,
+        private val device: DeviceLocation,
         premium: PremiumRepository,
         signed: SignedUrls,
     ) : ViewModel() {
@@ -109,6 +114,7 @@ class MemoryEditorViewModel
                 title = handle[KEY_TITLE] ?: "",
                 place = handle[KEY_PLACE] ?: "",
                 side = handle[KEY_SIDE] ?: "",
+                position = handle.get<DoubleArray>(KEY_POSITION)?.let { GeoPoint(it[0], it[1]) },
                 date = day?.let(LocalDate::ofEpochDay) ?: LocalDate.now(),
                 dateChanged = handle[KEY_DATE_CHANGED] ?: false,
                 picked = picked,
@@ -122,13 +128,14 @@ class MemoryEditorViewModel
             handle[KEY_TITLE] = f.title
             handle[KEY_PLACE] = f.place
             handle[KEY_SIDE] = f.side
+            handle[KEY_POSITION] = f.position?.let { doubleArrayOf(it.lat, it.lng) }
             handle[KEY_DATE] = f.date.toEpochDay()
             handle[KEY_DATE_CHANGED] = f.dateChanged
             handle[KEY_PICKED] = ArrayList(f.picked.map(Uri::toString))
         }
 
         private fun forget() {
-            listOf(KEY_DIRTY, KEY_TITLE, KEY_PLACE, KEY_SIDE, KEY_DATE, KEY_DATE_CHANGED, KEY_PICKED)
+            listOf(KEY_DIRTY, KEY_TITLE, KEY_PLACE, KEY_SIDE, KEY_POSITION, KEY_DATE, KEY_DATE_CHANGED, KEY_PICKED)
                 .forEach { handle.remove<Any>(it) }
         }
 
@@ -226,6 +233,7 @@ class MemoryEditorViewModel
                             date = memory.happenedOn,
                             place = memory.placeName.orEmpty(),
                             side = sideBefore,
+                            position = memory.position,
                         )
                     }
                 }
@@ -246,6 +254,24 @@ class MemoryEditorViewModel
             form.update { it.copy(place = place.take(MEMORY_PLACE_MAX)) }
             keep()
         }
+
+        /** Puts the memory on the map, or takes it off. An empty place gets the spot's name when the phone knows it. */
+        fun setPosition(position: GeoPoint?) {
+            form.update { it.copy(position = position) }
+            keep()
+            if (position == null || form.value.place.isNotBlank()) return
+            viewModelScope.launch {
+                val name = device.nameOf(position) ?: return@launch
+                if (form.value.place.isBlank() && form.value.position == position) setPlace(name)
+            }
+        }
+
+        /** Where the picker starts: this memory's spot, or the newest one that has a spot. */
+        suspend fun pickerStart(): GeoPoint? =
+            form.value.position ?: memories.memories.first().firstNotNullOfOrNull { it.position }
+
+        /** "Where I am now"; null when the phone cannot tell. */
+        suspend fun here(): GeoPoint? = device.current()?.point
 
         fun setSide(side: String) {
             form.update { it.copy(side = side.take(SIDE_MAX)) }
@@ -322,8 +348,9 @@ class MemoryEditorViewModel
                     f.date.takeIf { f.dateChanged },
                     place,
                     side.ifEmpty { null },
+                    f.position,
                 )
-            return memories.update(memoryId, title, f.date, place).flatMap {
+            return memories.update(memoryId, title, f.date, place, f.position).flatMap {
                 if (side.isEmpty() || side == sideBefore) {
                     Outcome.Success(memoryId)
                 } else {
@@ -338,6 +365,7 @@ class MemoryEditorViewModel
             const val KEY_TITLE = "title"
             const val KEY_PLACE = "place"
             const val KEY_SIDE = "side"
+            const val KEY_POSITION = "position"
             const val KEY_DATE = "date"
             const val KEY_DATE_CHANGED = "dateChanged"
             const val KEY_PICKED = "picked"

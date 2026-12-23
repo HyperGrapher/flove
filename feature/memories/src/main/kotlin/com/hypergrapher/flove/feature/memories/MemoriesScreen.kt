@@ -113,14 +113,23 @@ fun MemoriesContent(
     val memories = state.memories
     val months = remember(memories) { memories?.let(MemoryGrouping::byMonth).orEmpty() }
     val viewOptions =
-        listOf(stringResource(R.string.memories_view_timeline), stringResource(R.string.memories_view_grid))
+        listOf(
+            stringResource(R.string.memories_view_timeline),
+            stringResource(R.string.memories_view_grid),
+            stringResource(R.string.memories_view_places),
+        )
     Box(modifier.fillMaxSize().background(c.bg)) {
         Column(Modifier.fillMaxSize()) {
             FloveTopBar(
                 title = stringResource(R.string.memories_title),
                 subtitle = memories?.let { pluralStringResource(R.plurals.memories_moments, it.size, it.size) },
-                scrolled = scrolled,
+                scrolled = scrolled && state.view != MemoriesView.Places,
             )
+            if (state.view == MemoriesView.Places) {
+                ViewSwitch(viewOptions, state.view, onView)
+                MemoryMap(state, onOpenMemory, Modifier.weight(1f).fillMaxWidth())
+                return@Column
+            }
             LazyColumn(
                 state = listState,
                 modifier = Modifier.fillMaxSize(),
@@ -135,12 +144,7 @@ fun MemoriesContent(
                     ),
             ) {
                 item(key = "view") {
-                    SegmentedControl(
-                        options = viewOptions,
-                        selectedIndex = if (state.view == MemoriesView.Timeline) 0 else 1,
-                        onSelect = { onView(if (it == 0) MemoriesView.Timeline else MemoriesView.Grid) },
-                        modifier = Modifier.padding(horizontal = spacing.screen, vertical = spacing.s2),
-                    )
+                    ViewSwitch(viewOptions, state.view, onView)
                 }
                 state.onThisDay?.let { onThisDay ->
                     item(key = "on-this-day") {
@@ -157,6 +161,20 @@ fun MemoriesContent(
         }
         if (memories != null) AddMemoryButton(onAddMemory)
     }
+}
+
+@Composable
+private fun ViewSwitch(
+    options: List<String>,
+    view: MemoriesView,
+    onView: (MemoriesView) -> Unit,
+) {
+    SegmentedControl(
+        options = options,
+        selectedIndex = view.ordinal,
+        onSelect = { onView(MemoriesView.entries[it]) },
+        modifier = Modifier.padding(horizontal = FloveTheme.spacing.screen, vertical = FloveTheme.spacing.s2),
+    )
 }
 
 /** The list's body: placeholders while it loads, the empty state, or the months with their memories. */
@@ -201,7 +219,7 @@ private fun LazyListScope.memoryList(
                     MonthHeader(MemoryFormat.monthHeading(month.year, month.month, locale))
                 }
                 itemsIndexed(month.memories, key = { _, memory -> memory.id }) { index, memory ->
-                    if (state.view == MemoriesView.Timeline) {
+                    if (state.view != MemoriesView.Grid) {
                         MemoryRow(
                             memory,
                             state,
@@ -285,7 +303,7 @@ private fun MemoryRow(
 }
 
 @Composable
-private fun MemoryText(
+internal fun MemoryText(
     memory: Memory,
     state: MemoriesUiState,
     modifier: Modifier = Modifier,

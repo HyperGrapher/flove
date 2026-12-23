@@ -5,6 +5,11 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -74,6 +79,31 @@ import java.time.LocalDate
 import java.util.Locale
 import com.hypergrapher.flove.core.designsystem.R as DesignR
 
+/** The map slides over the form, which keeps what was typed. */
+@Composable
+private fun SpotPickerLayer(
+    viewModel: MemoryEditorViewModel,
+    open: Boolean,
+    onDone: () -> Unit,
+) {
+    AnimatedVisibility(
+        open,
+        enter = fadeIn() + slideInVertically { it / SLIDE_PART },
+        exit = fadeOut() + slideOutVertically { it / SLIDE_PART },
+    ) {
+        SpotPickerRoute(
+            viewModel,
+            onPicked = {
+                viewModel.setPosition(it)
+                onDone()
+            },
+            onBack = onDone,
+        )
+    }
+}
+
+private const val SLIDE_PART = 8
+
 /** One tile of the photo grid in the editor. */
 private sealed interface EditorTile {
     data class Saved(
@@ -99,6 +129,8 @@ class MemoryEditorActions(
     val onRemovePicked: (Uri) -> Unit = {},
     val onOpenPremium: () -> Unit = {},
     val onSave: () -> Unit = {},
+    val onPickSpot: () -> Unit = {},
+    val onRemoveSpot: () -> Unit = {},
 )
 
 /** The memory editor (M11): create a memory, or edit the one [memoryId] names; [prefillTitle] comes from a question. */
@@ -116,6 +148,7 @@ fun MemoryEditorRoute(
     val scope = rememberCoroutineScope()
     val toast = rememberFloveToastState()
     val removeFailed = stringResource(R.string.memory_remove_failed)
+    var picking by rememberSaveable { mutableStateOf(false) }
     var showDatePicker by rememberSaveable { mutableStateOf(false) }
     // How many of the last picked photos did not fit; shown once as a toast (review M11 L3).
     var notFitting by rememberSaveable { mutableIntStateOf(0) }
@@ -160,11 +193,14 @@ fun MemoryEditorRoute(
             onRemovePicked = viewModel::removePicked,
             onOpenPremium = onOpenPremium,
             onSave = viewModel::save,
+            onPickSpot = { picking = true },
+            onRemoveSpot = { viewModel.setPosition(null) },
         )
 
     Box(modifier.fillMaxSize()) {
         MemoryEditorContent(state = state, actions = actions, modifier = Modifier.fillMaxSize())
         FloveToastHost(toast, accent = FloveTheme.colors.violet2)
+        SpotPickerLayer(viewModel, picking, onDone = { picking = false })
     }
     if (showDatePicker) {
         FloveDatePickerDialog(
@@ -234,6 +270,7 @@ fun MemoryEditorContent(
                     onPlace = actions.onPlace,
                     onSide = actions.onSide,
                     onDate = actions.onDate,
+                    spot = { SpotRow(state.position != null, actions.onPickSpot, actions.onRemoveSpot) },
                     modifier = Modifier.weight(1f),
                     tiles = {
                         PhotoGrid(
@@ -276,6 +313,7 @@ private fun EditorFields(
     onPlace: (String) -> Unit,
     onSide: (String) -> Unit,
     onDate: () -> Unit,
+    spot: @Composable () -> Unit,
     tiles: @Composable () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -306,6 +344,7 @@ private fun EditorFields(
             placeholder = stringResource(R.string.memory_field_place_hint),
             modifier = Modifier.fillMaxWidth().padding(top = spacing.s4),
         )
+        spot()
         SectionHeader(
             title = stringResource(R.string.memory_photos),
             actionText =

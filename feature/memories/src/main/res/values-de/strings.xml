@@ -83,4 +83,15 @@
         <item quantity="other">%1$d Fotos passten nicht mehr hinein (Limit %2$d)</item>
     </plurals>
     <string name="memory_remove_failed">Das Foto konnte nicht entfernt werden. Versuch es noch einmal.</string>
+    <string name="memories_view_places">Orte</string>
+    <string name="memories_places_empty">Bringt eure Erinnerungen auf die Karte</string>
+    <string name="memories_places_empty_hint">Öffne eine Erinnerung, tippe auf Bearbeiten und wähle, wo es war.</string>
+    <string name="memory_spot">Auf der Karte</string>
+    <string name="memory_spot_hint">Wähle, wo es war</string>
+    <string name="memory_spot_set">Gesetzt. Tippen zum Verschieben</string>
+    <string name="memory_spot_remove">Von der Karte nehmen</string>
+    <string name="memory_spot_title">Wo war das?</string>
+    <string name="memory_spot_here">Wo ich gerade bin</string>
+    <string name="memory_spot_move">Verschiebe die Karte, bis der Pin an der Stelle steht.</string>
+    <string name="memory_spot_pick">Hier setzen</string>
 </resources>
