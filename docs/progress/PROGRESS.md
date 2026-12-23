@@ -24,7 +24,7 @@ Status values: `not started`, `in progress`, `in review` (PR ready, waiting for 
 | M14 | Explore and games, part 1 | done (merged 2026-12-22) | [#32](https://github.com/HyperGrapher/flove/pull/32) | Branch `m14-explore-games`. Explore tab, game type pages, Know Me, This or That, Who's More Likely and Deep Talk Ladder from intro to results, live play, comfort level, our games, feed rows and pushes, Test partner actions. Decisions D-211 to D-220. |
 | M15 | Explore and games, part 2 | done (merged 2026-12-22) | [#33](https://github.com/HyperGrapher/flove/pull/33) | Branch `m15-explore-games-2`. Same Page, Wish List and Grow Together from intro to results, the one-week experiment, What we've learned, history charts, the monthly free check-up, Test partner answers. Decisions D-221 to D-230. |
 | – | Design polish outside Explore | done (merged 2026-12-22) | [#34](https://github.com/HyperGrapher/flove/pull/34) | Branch `design-polish`. Home hero with live presence, lit cards, drawn scenes, Memories timeline, Us, Jar, Letters, grouped notification settings; old card images removed. Plan: `docs/plan/design-polish.md`. Decisions D-231, D-232. |
-| M16 | Explore extras | in review | [#39](https://github.com/HyperGrapher/flove/pull/39) | Branch `m16-explore-extras`. Weekly check-in, date ideas, What fills your cup, bucket list, repair guide, Beyond games on Explore, cups on Us, Test partner. Decisions D-241 to D-248. |
+| M16 | Explore extras | in review | [#39](https://github.com/HyperGrapher/flove/pull/39) | Branch `m16-explore-extras`. Weekly check-in, date ideas, What fills your cup, bucket list, repair guide, Beyond games on Explore, cups on Us, Test partner. Decisions D-241 to D-251. The fixes of the review of 2026-12-23 are in (see Review M16 2026-12-23). |
 | M17 | Settings and account | not started | | |
 | M18 | Widgets | not started | | |
 | M19 | Art and motion | not started | | |
@@ -186,6 +186,10 @@ Share your feeling (`docs/reviews/review-M09-2026-12-19.md`, H1 to H3; decisions
 - **Android:** new module `feature:extras`, `ExtrasRepository`, components in `core/designsystem/games` (all in the gallery), `core:ui/games` with the page frame, thread sheet and wish buttons shared with the rounds.
 - **Not verified:** a phone.
 - Decisions D-241 to D-248.
+
+### Review M16 2026-12-23
+Fixed in PR #39: H1, M1 to M4, L2 to L9. L1 is documented in D-243 ("Let's change it" counts as not tried). Also fixed: Start on last week's check-in opened this week's instead.
+- **L10 (no change):** a round's refresh holds the lock of the answer queue. Compare versions instead if answers feel slow in the phone test.
 
 ### Review M14 2026-12-22
 `docs/reviews/review-M14-2026-12-22.md` (H1, H2, M1 to M5, L1 to L10; decisions D-233 to D-238, D-213 changed). Migration `20261231150000_games_review_m14.sql`, pgTAP `115_games_review_m14`, Room 11 to 12.

@@ -922,15 +922,15 @@ Decision: `checkin_cards` copies the questions when the week's check-in starts. 
 Why: a content update in the middle of a week can't change what was asked.
 
 ### D-243: When the check-in asks about the experiment, and what the answers do (M16)
-Decision: the question is there only if the experiment ran before the first answer of that week. The status changes once both finished: one Yes makes it "tried", otherwise "not tried". "One more week" adds 7 days. After the week ends, a check-in can still be answered if the partner finished it less than 3 days ago.
+Decision: the question is there only if the experiment was running when the week's check-in was made (review M16 M1; before, until the first answer). The status changes once both finished: one Yes makes it "tried", otherwise "not tried"; "Let's change it" from both counts as not tried, and the reveal offers the other wish. "One more week" adds 7 days, works only from the newest check-in that asked, and keeps that it was tried before (review M16 L1, L2). After the week ends, a check-in can still be answered if the partner finished it less than 3 days ago (D-249).
 Why: nobody gets a new question after finishing, and a late answer isn't lost.
 
 ### D-244: The partner's cup shows after mine (M16)
-Decision: until I filled in mine, I only see that the partner did. A way with 0 hearts is never in a top three; the earlier way wins a tie.
+Decision: until I filled in mine, I only see that the partner did. A way with 0 hearts is never in a top three; the earlier way wins a tie. A cup belongs to the couple it was filled in with: after re-pairing both start with an empty one (review M16 M3).
 Why: the same rule as the games: answer first, then see both.
 
 ### D-245: One bucket item per shared wish (M16)
-Decision: an item from Wish List or date ideas takes its title from the server, which checks that both said yes. For a Same Page pick the server checks that the card is from one of our finished rounds. Adding the same one again returns the same item. A wish with a calendar event of the same title counts as planned.
+Decision: an item from Wish List or date ideas takes its title from the server, which checks that both said yes. For a Same Page pick the server checks that the option is in both top threes and takes its words from the card (review M16 L3). Adding the same one again returns the same item. A wish with a calendar event of the same title counts as planned.
 Why: both partners can tap the button without making two items, and nobody can use it to test for a hidden No.
 
 ### D-246: Date ideas come in one order for both (M16)
@@ -942,3 +942,14 @@ Decision: a lock around `FeedRepository.flushUnsynced`. Two syncs at once sent t
 
 ### D-248: Fetching a round and sending answers take turns (M16)
 Decision: `GamesRepository.refreshRound` fetches under the same lock as the answer queue. A copy fetched just before an answer went out could arrive after it and hide that answer until the next refresh.
+
+### D-249: Last week's check-in stays while it can still be finished (review M16 H1)
+Decision: when one of us finished and the week turns over, `extras_state()` returns it as `late_checkin` with `late_until` (3 days after that Finish). Explore and Needs you show it before this week's to the one who has not finished. The one who finished sees it waiting until this week's has begun. Finish after that says that the week is over and drops the draft; drafts of other weeks go at the next refresh (L7).
+Why: one of us finishing on Sunday and the other on Monday is the usual case.
+
+### D-250: "It's a match" shows on both phones (review M16 M4)
+Decision: each phone remembers which matches it has shown. An unseen one takes the whole screen when Date ideas opens (also from the push) or arrives while it is open, one at a time. After the first, only the two newest others follow; the rest are in Matches. On a phone that never opened Date ideas, matches older than a day count as shown.
+Why: after a partner's long evening of swiping, twenty full screens in a row would be a chore.
+
+### D-251: The extras are fetched where something can have changed (review M16 M2)
+Decision: a vote fetches the state only when it made a match, a round only on finished Wish List and Same Page rounds, and a message refetches only the check-in on the screen.
