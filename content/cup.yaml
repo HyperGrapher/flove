@@ -1,0 +1,59 @@
+# What fills your cup: seven ways of feeling loved, rated 0 to 5 "lately" (docs/design/13-explore-games.md §9, D-G05).
+# English only (D-G13). The order breaks ties. Ideas are small and never homework; {partner} is the other's name.
+ways:
+  - key: time_together
+    icon: clock
+    en: { title: "Time together", text: "Undivided attention, near or far" }
+    from_afar: "From a distance, an evening call with no plans counts."
+    ideas:
+      - "Keep one evening free for {partner}, without a plan"
+      - "Put your phone away for the first ten minutes together"
+      - "Do something boring together on a call"
+  - key: kind_words
+    icon: message-circle-heart
+    en: { title: "Kind words", text: "Being told, out loud or written" }
+    from_afar: "Words travel well: a voice note reaches as far as you need."
+    ideas:
+      - "Tell {partner} one thing you admired this week"
+      - "Leave a note in the appreciation jar"
+      - "Say thank you for something nobody noticed"
+  - key: touch_or_voice
+    icon: hand-heart
+    en: { title: "Touch, or a voice close by", text: "Hugs, or a voice on the line" }
+    from_afar: "When you can't hug, a voice close by helps more than you think."
+    ideas:
+      - "Record a goodnight voice note for {partner}"
+      - "Hug for twenty seconds, or call just to say hello"
+      - "Fall asleep on the same call"
+  - key: little_surprises
+    icon: gift
+    en: { title: "Little surprises", text: "Small things that say “I thought of you”" }
+    from_afar: "A photo from your walk is a surprise too."
+    ideas:
+      - "Send {partner} a song that made you think of them"
+      - "Seal a letter in Flove for a day that needs one"
+      - "Bring or send a favourite snack"
+  - key: help_with_things
+    icon: hand-helping
+    en: { title: "Help with things", text: "Taking something off my plate" }
+    from_afar: "You can take over a booking or a search from anywhere."
+    ideas:
+      - "Ask {partner}: “What can I take off your plate?”"
+      - "Do one errand before being asked"
+      - "Sit with {partner} while they do the annoying thing"
+  - key: support_for_goals
+    icon: target
+    en: { title: "Support for my goals", text: "Cheering on what I'm building" }
+    from_afar: "A message right before the big moment works from any country."
+    ideas:
+      - "Ask {partner} how the thing they're building is going"
+      - "Write down their next big day and send luck that morning"
+      - "Celebrate one small step this week"
+  - key: play_and_laughter
+    icon: laugh
+    en: { title: "Play and laughter", text: "Being silly together" }
+    from_afar: "Play a quick round in Flove, or send the worst joke you know."
+    ideas:
+      - "Send {partner} the clip that made you laugh"
+      - "Play a round of This or That tonight"
+      - "Be silly on purpose for five minutes"

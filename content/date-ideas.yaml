@@ -1,0 +1,243 @@
+# Date ideas (docs/design/12-content.md §3.5). English only (D-G13). A key never changes meaning; retire with `active: false`.
+# Tags: apart, together, free, at_home, outside, planning. `apart` and `together` say where it works; both is fine.
+ideas:
+  - { key: movie_in_sync, icon: popcorn, premium: false, tags: [apart, at_home, free], duration: "2 h",
+      en: { title: "Movie night in sync", text: "Press play at the same second and keep the call open." } }
+  - { key: sunrise_walk, icon: sunrise, premium: false, tags: [apart, outside, free], duration: "1 h",
+      en: { title: "The same sunrise walk", text: "Two streets, one phone call, and the first light of the day." } }
+  - { key: same_recipe, icon: chef-hat, premium: true, tags: [apart, at_home], duration: "1 h",
+      en: { title: "Cook the same recipe on a call", text: "Same dish, two kitchens. Eat together at the end." } }
+  - { key: museum_tour, icon: landmark, premium: false, tags: [apart, at_home, free], duration: "1 h",
+      en: { title: "A museum tour online", text: "Pick a museum with an online tour and choose one piece each to take home." } }
+  - { key: next_visit, icon: ticket, premium: false, tags: [apart, planning], duration: "1 h",
+      en: { title: "Plan the next visit", text: "Dates, tickets, and the first thing you'll do together." } }
+  - { key: playlist_swap, icon: music, premium: true, tags: [apart, at_home, free], duration: "1 week",
+      en: { title: "Swap playlists for a week", text: "Ten songs each. Listen on the way to work, talk about them on Sunday." } }
+  - { key: read_aloud, icon: book-open, premium: false, tags: [apart, at_home, free], duration: "45 min",
+      en: { title: "Read a short story aloud", text: "One reads, one listens with closed eyes. Swap halfway." } }
+  - { key: colour_hunt, icon: palette, premium: false, tags: [apart, outside, free], duration: "1 day",
+      en: { title: "A colour hunt", text: "Pick a colour in the morning and send each other everything you find." } }
+  - { key: parcel_five, icon: gift, premium: true, tags: [apart, at_home], duration: "1 week",
+      en: { title: "A parcel with five small things", text: "Agree on a small budget and open them together on a call." } }
+  - { key: house_tour, icon: house, premium: false, tags: [apart, at_home, free], duration: "30 min",
+      en: { title: "A slow tour of your rooms", text: "Show the corners the camera never sees, with the story behind them." } }
+  - { key: sky_same_time, icon: moon, premium: false, tags: [apart, at_home, free], duration: "15 min",
+      en: { title: "Look at the same moon", text: "Go to the window at the same minute and describe your sky." } }
+  - { key: coffee_date, icon: coffee, premium: true, tags: [apart, at_home], duration: "30 min",
+      en: { title: "A coffee date on a call", text: "Make it properly, sit down, no phones except this one." } }
+  - { key: quiz_night, icon: lightbulb, premium: false, tags: [apart, at_home, free], duration: "1 h",
+      en: { title: "A quiz you write for each other", text: "Ten questions each, about anything. The loser picks the next film." } }
+  - { key: draw_each_other, icon: pen-line, premium: false, tags: [apart, at_home, free], duration: "30 min",
+      en: { title: "Draw each other in ten minutes", text: "No talent needed. Show the results at the same time." } }
+  - { key: photo_walk, icon: camera, premium: true, tags: [apart, outside], duration: "2 h",
+      en: { title: "A photo walk in two places", text: "One hour, ten photos, then tell the story of three of them." } }
+  - { key: letter_hour, icon: mail-open, premium: false, tags: [apart, at_home, free], duration: "1 h",
+      en: { title: "Write letters for an hour", text: "Stay on the call, say nothing, and write to each other by hand." } }
+  - { key: childhood_street, icon: map-pinned, premium: false, tags: [apart, at_home, free], duration: "45 min",
+      en: { title: "Walk your childhood street on a map", text: "Use street view and show where everything happened." } }
+  - { key: same_series, icon: video, premium: true, tags: [apart, at_home], duration: "1 h",
+      en: { title: "A series only for the two of you", text: "One episode a week, never without the other." } }
+  - { key: karaoke_call, icon: mic-vocal, premium: false, tags: [apart, at_home, free], duration: "45 min",
+      en: { title: "Karaoke on a call", text: "Three songs each. The neighbours will survive." } }
+  - { key: errand_together, icon: shopping-bag, premium: false, tags: [apart, outside, free], duration: "45 min",
+      en: { title: "Run an errand together", text: "Take each other to the supermarket in your pocket." } }
+  - { key: language_hour, icon: languages, premium: true, tags: [apart, at_home, free], duration: "45 min",
+      en: { title: "Teach each other ten words", text: "Words you really use. Test each other at the end of the week." } }
+  - { key: sleep_call, icon: bed, premium: false, tags: [apart, at_home, free], duration: "1 night",
+      en: { title: "Fall asleep on the same call", text: "Volume low, phones on the pillow, first one asleep wins." } }
+  - { key: breakfast_dinner, icon: croissant, premium: false, tags: [apart, at_home], duration: "1 h",
+      en: { title: "Breakfast for one, dinner for the other", text: "Use the time difference. Dress up for whichever meal it is." } }
+  - { key: dream_home, icon: sofa, premium: true, tags: [apart, at_home, free], duration: "1 h",
+      en: { title: "Furnish an imaginary home", text: "Collect rooms, chairs and lamps. Argue about the sofa." } }
+  - { key: time_capsule, icon: hourglass, premium: false, tags: [apart, at_home, free], duration: "30 min",
+      en: { title: "Record a message for next year", text: "Say what today is like. Open them together in twelve months." } }
+  - { key: craft_kit, icon: pen-line, premium: false, tags: [apart, at_home], duration: "2 h",
+      en: { title: "The same craft kit", text: "Order the same small kit and build it side by side on a call." } }
+  - { key: bench_call, icon: trees, premium: true, tags: [apart, outside, free], duration: "30 min",
+      en: { title: "Find a bench each", text: "Sit outside at the same time and tell each other who walks past." } }
+  - { key: two_truths, icon: sparkles, premium: false, tags: [apart, at_home, free], duration: "20 min",
+      en: { title: "Two truths and a wish", text: "Two true things from this week and one thing you wish for." } }
+  - { key: game_online, icon: gamepad-2, premium: false, tags: [apart, at_home, free], duration: "1 h",
+      en: { title: "An online game as a team", text: "Play on the same side, not against each other." } }
+  - { key: visit_wishlist, icon: list-checks, premium: true, tags: [apart, planning, free], duration: "30 min",
+      en: { title: "A list for the next visit", text: "Three places, three meals, one lazy day." } }
+  - { key: compliment_relay, icon: message-circle-heart, premium: false, tags: [apart, at_home, free], duration: "15 min",
+      en: { title: "A compliment relay", text: "Take turns until someone runs out. Nobody runs out." } }
+  - { key: flowers_window, icon: flower-2, premium: false, tags: [apart, at_home], duration: "1 week",
+      en: { title: "The same flowers", text: "Buy the same flowers and put them where the camera sees them." } }
+  - { key: same_dish_out, icon: utensils, premium: true, tags: [apart, outside], duration: "1 h",
+      en: { title: "Order the same dish out", text: "Two restaurants, one cuisine, one phone on the table." } }
+  - { key: stretch_together, icon: leaf, premium: false, tags: [apart, at_home, free], duration: "20 min",
+      en: { title: "A gentle stretch before bed", text: "Follow the same short video and breathe out the day." } }
+  - { key: photo_archive, icon: camera, premium: false, tags: [apart, at_home, free], duration: "45 min",
+      en: { title: "Dig through old photos", text: "Show five pictures the other has never seen." } }
+  - { key: bucket_evening, icon: list-checks, premium: true, tags: [apart, at_home, free], duration: "30 min",
+      en: { title: "Add three things to the bucket list", text: "One small, one big, one a bit crazy." } }
+  - { key: podcast_walk, icon: footprints, premium: false, tags: [apart, at_home, free], duration: "1 h",
+      en: { title: "One podcast, two walks", text: "Start it together, then talk about the part that stayed with you." } }
+  - { key: puzzle_race, icon: puzzle, premium: false, tags: [apart, at_home], duration: "1 weekend",
+      en: { title: "The same puzzle", text: "Two boxes, one weekend. Send a picture when the edges are done." } }
+  - { key: middle_city, icon: train-front, premium: true, tags: [apart, planning], duration: "1 weekend",
+      en: { title: "Meet in the middle", text: "Find a city between you that neither has seen." } }
+  - { key: future_day, icon: sun, premium: false, tags: [apart, at_home, free], duration: "30 min",
+      en: { title: "Describe a normal Tuesday in five years", text: "From breakfast to bed. Notice where you agree." } }
+  - { key: picnic_park, icon: sandwich, premium: false, tags: [together, outside, free], duration: "2 h",
+      en: { title: "A picnic with whatever is at home", text: "A blanket, two forks, and an hour without phones." } }
+  - { key: ferry_islands, icon: ship, premium: true, tags: [together, outside], duration: "1 day",
+      en: { title: "A boat to somewhere small", text: "Take the ferry, walk until lunch, take a late one back." } }
+  - { key: pottery, icon: amphora, premium: false, tags: [together, outside], duration: "3 h",
+      en: { title: "A pottery class", text: "Make two crooked cups and drink from them for years." } }
+  - { key: living_room_camp, icon: tent, premium: false, tags: [together, at_home, free], duration: "1 night",
+      en: { title: "Camp in the living room", text: "Blankets, torches, and stories only." } }
+  - { key: sunset_spot, icon: sunset, premium: true, tags: [together, outside, free], duration: "1 h",
+      en: { title: "Find your sunset spot", text: "Try a new place each week until one is yours." } }
+  - { key: pasta_scratch, icon: cooking-pot, premium: false, tags: [together, at_home], duration: "2 h",
+      en: { title: "Fresh pasta from scratch", text: "Flour on everything. Worth it." } }
+  - { key: night_market, icon: utensils, premium: false, tags: [together, outside], duration: "2 h",
+      en: { title: "A night market or street food tour", text: "Share every dish so you can try twice as many." } }
+  - { key: swim_cold, icon: waves, premium: true, tags: [together, outside], duration: "2 h",
+      en: { title: "A cold swim and a hot drink", text: "Count to three together. No cheating." } }
+  - { key: massage_swap, icon: hand-heart, premium: false, tags: [together, at_home, free], duration: "30 min",
+      en: { title: "Swap massages", text: "Ten minutes each, with a timer, so nobody has to ask." } }
+  - { key: slow_dance, icon: disc-3, premium: false, tags: [together, at_home, free], duration: "10 min",
+      en: { title: "Slow dance in the kitchen", text: "One song. Then maybe one more." } }
+  - { key: concert_small, icon: guitar, premium: true, tags: [together, outside], duration: "3 h",
+      en: { title: "A concert of someone you don't know", text: "Small room, unknown band, a new shared song." } }
+  - { key: city_tourists, icon: map, premium: false, tags: [together, outside, free], duration: "half a day",
+      en: { title: "Be tourists in your own city", text: "Take the bus with the big windows and visit what you always skip." } }
+  - { key: bookshop_date, icon: library, premium: false, tags: [together, outside], duration: "1 h",
+      en: { title: "A bookshop date", text: "Choose a book for each other. No hints until the till." } }
+  - { key: wine_blind, icon: wine, premium: true, tags: [together, at_home], duration: "1 h",
+      en: { title: "A blind tasting", text: "Chocolate, juice, wine or crisps. Blindfold and very serious notes." } }
+  - { key: stargazing, icon: telescope, premium: false, tags: [together, outside, free], duration: "2 h",
+      en: { title: "Stargazing with a thermos", text: "Drive or walk to where it's dark. Make up your own constellations." } }
+  - { key: bike_day, icon: bike, premium: false, tags: [together, outside], duration: "1 day",
+      en: { title: "A day by bike", text: "No plan except where lunch is." } }
+  - { key: phones_in_drawer, icon: smartphone, premium: true, tags: [together, at_home, free], duration: "1 evening",
+      en: { title: "An evening with phones in a drawer", text: "See what happens at nine o'clock." } }
+  - { key: breakfast_in_bed, icon: egg-fried, premium: false, tags: [together, at_home], duration: "2 h",
+      en: { title: "A very long breakfast in bed", text: "Crumbs are allowed today." } }
+  - { key: escape_room, icon: key-round, premium: false, tags: [together, outside], duration: "1 h",
+      en: { title: "An escape room", text: "Find out who panics and who finds the key." } }
+  - { key: flea_market, icon: shopping-bag, premium: true, tags: [together, outside, free], duration: "2 h",
+      en: { title: "A flea market with a tiny budget", text: "Buy each other one strange thing." } }
+  - { key: board_games, icon: dices, premium: false, tags: [together, at_home, free], duration: "1 h",
+      en: { title: "Dust off a board game", text: "Best of three. The winner makes tea." } }
+  - { key: climbing, icon: mountain, premium: false, tags: [together, outside], duration: "2 h",
+      en: { title: "Try climbing", text: "One holds the rope. There's a lesson in there." } }
+  - { key: dance_class, icon: footprints, premium: true, tags: [together, outside], duration: "2 h",
+      en: { title: "A beginners' dance class", text: "Two left feet each make four chances." } }
+  - { key: rain_walk, icon: cloud-rain, premium: false, tags: [together, outside, free], duration: "1 h",
+      en: { title: "A walk in the rain", text: "On purpose, then dry socks and soup." } }
+  - { key: bake_bread, icon: cookie, premium: false, tags: [together, at_home], duration: "half a day",
+      en: { title: "Bake bread", text: "It takes all day and most of it is waiting together." } }
+  - { key: weekend_no_plan, icon: train-front, premium: true, tags: [together, planning], duration: "1 weekend",
+      en: { title: "A weekend without a plan", text: "Pack one bag, choose the train on the day." } }
+  - { key: aquarium_zoo, icon: fish, premium: false, tags: [together, outside], duration: "3 h",
+      en: { title: "Visit the animals", text: "Pick the one that is most like the other." } }
+  - { key: portrait_session, icon: camera, premium: false, tags: [together, at_home, free], duration: "1 h",
+      en: { title: "A portrait session at home", text: "Window light, silly poses, one serious one." } }
+  - { key: beach_winter, icon: waves, premium: true, tags: [together, outside, free], duration: "half a day",
+      en: { title: "The beach out of season", text: "Big coat, empty sand, hot chips." } }
+  - { key: fondue, icon: soup, premium: false, tags: [together, at_home], duration: "2 h",
+      en: { title: "Fondue or hotpot at the table", text: "Slow food that makes you stay and talk." } }
+  - { key: farm_picking, icon: apple, premium: false, tags: [together, outside], duration: "half a day",
+      en: { title: "Pick your own fruit", text: "Eat half on the way back. Make jam from the rest." } }
+  - { key: memory_box, icon: package-open, premium: true, tags: [together, at_home, free], duration: "1 h",
+      en: { title: "Make a memory box", text: "Tickets, notes and a photo or two. Label it with the year." } }
+  - { key: spa_day, icon: droplets, premium: false, tags: [together, outside], duration: "half a day",
+      en: { title: "A day of warm water", text: "Sauna, bath or hot spring. Talk little." } }
+  - { key: swap_chores, icon: hammer, premium: false, tags: [together, at_home, free], duration: "30 min",
+      en: { title: "Do one annoying chore as a team", text: "Loud music, twenty minutes, then something sweet." } }
+  - { key: theatre, icon: ticket, premium: true, tags: [together, outside], duration: "2 h",
+      en: { title: "Theatre or improv", text: "Sit in the middle and laugh at the wrong moment." } }
+  - { key: sketch_museum, icon: palette, premium: false, tags: [together, outside, free], duration: "2 h",
+      en: { title: "Draw in a museum", text: "One bench, one object, two very different drawings." } }
+  - { key: winter_skate, icon: snowflake, premium: false, tags: [together, outside], duration: "2 h",
+      en: { title: "Ice skating", text: "Holding hands is a safety measure." } }
+  - { key: kitchen_concert, icon: mic-vocal, premium: true, tags: [together, at_home, free], duration: "30 min",
+      en: { title: "A private concert", text: "Play, hum or lip-sync for an audience of one." } }
+  - { key: train_window, icon: train-front, premium: false, tags: [together, outside], duration: "1 day",
+      en: { title: "A train ride for the view", text: "The line matters more than the destination." } }
+  - { key: cook_childhood, icon: chef-hat, premium: false, tags: [together, at_home], duration: "2 h",
+      en: { title: "Cook a dish from each childhood", text: "Call a parent for the secret if you need to." } }
+  - { key: volunteer, icon: hand-heart, premium: true, tags: [together, outside, free], duration: "3 h",
+      en: { title: "Volunteer for a morning", text: "An animal shelter, a food bank, a clean-up." } }
+  - { key: picnic_dinner, icon: flame, premium: false, tags: [together, outside], duration: "2 h",
+      en: { title: "Dinner outside, properly", text: "Real plates, candles in jars, and a park." } }
+  - { key: question_jar, icon: message-circle-question-mark, premium: false, tags: [together, at_home, free], duration: "2 weeks",
+      en: { title: "A jar of questions", text: "Write ten each and pull one every evening." } }
+  - { key: canoe, icon: waves, premium: true, tags: [together, outside], duration: "2 h",
+      en: { title: "Rent a canoe", text: "Steer together. Forgive quickly." } }
+  - { key: home_cinema, icon: clapperboard, premium: false, tags: [together, at_home], duration: "3 h",
+      en: { title: "Build a home cinema", text: "Tickets, popcorn, no talking until the credits." } }
+  - { key: geocache, icon: compass, premium: false, tags: [together, outside, free], duration: "2 h",
+      en: { title: "Go on a treasure hunt", text: "Follow a geocache or hide clues for each other." } }
+  - { key: trip_draft, icon: plane, premium: true, tags: [together, planning], duration: "1 h",
+      en: { title: "Draft a big trip", text: "Not to book it yet. Just to say where and why." } }
+  - { key: brunch_new, icon: coffee, premium: false, tags: [together, outside], duration: "2 h",
+      en: { title: "Brunch in a part of town you never visit", text: "Then get lost on purpose." } }
+  - { key: early_night, icon: moon-star, premium: false, tags: [together, at_home, free], duration: "1 evening",
+      en: { title: "An early night", text: "In bed at nine, talking until eleven." } }
+  - { key: hill_view, icon: mountain, premium: true, tags: [together, outside, free], duration: "2 h",
+      en: { title: "Climb to the best view", text: "Bring something small to eat at the top." } }
+  - { key: gratitude_three, icon: heart, premium: false, tags: [apart, together, at_home, free], duration: "10 min",
+      en: { title: "Three good things", text: "Say three things about today you'd keep, and why." } }
+  - { key: new_cuisine, icon: map-pinned, premium: false, tags: [apart, together, at_home], duration: "2 h",
+      en: { title: "A country for dinner", text: "Spin a globe, cook what they eat there, play their music." } }
+  - { key: teach_skill, icon: graduation-cap, premium: true, tags: [apart, together, at_home, free], duration: "45 min",
+      en: { title: "Teach each other one thing", text: "A knot, a chord, a card trick, a recipe." } }
+  - { key: no_photo_day, icon: eye, premium: false, tags: [apart, together, outside, free], duration: "half a day",
+      en: { title: "An afternoon without photos", text: "Describe the best moment to each other afterwards." } }
+  - { key: song_story, icon: music, premium: false, tags: [apart, together, at_home, free], duration: "45 min",
+      en: { title: "The song of your story", text: "Agree on one song for each year so far." } }
+  - { key: grow_plant, icon: sprout, premium: true, tags: [apart, together, at_home], duration: "2 months",
+      en: { title: "Grow the same plant", text: "Same seeds, same day. Name them." } }
+  - { key: dream_job, icon: mic, premium: false, tags: [apart, together, at_home, free], duration: "30 min",
+      en: { title: "Interview each other", text: "As if you were a famous guest on a talk show." } }
+  - { key: anniversary_draft, icon: calendar-heart, premium: false, tags: [apart, together, planning, free], duration: "30 min",
+      en: { title: "Dream up the next anniversary", text: "Each writes a version. Mix the best of both." } }
+  - { key: vision_board, icon: target, premium: true, tags: [apart, together, at_home, free], duration: "1 h",
+      en: { title: "A picture board for the year", text: "Ten pictures each of what you want more of." } }
+  - { key: old_messages, icon: smartphone, premium: false, tags: [apart, together, at_home, free], duration: "30 min",
+      en: { title: "Read your first messages again", text: "Out loud, with the voices you had back then." } }
+  - { key: learn_course, icon: book-open, premium: false, tags: [apart, together, at_home], duration: "1 month",
+      en: { title: "A short course together", text: "Something neither of you needs for work." } }
+  - { key: run_same_morning, icon: footprints, premium: true, tags: [apart, together, outside, free], duration: "1 h",
+      en: { title: "Run or walk on the same morning", text: "Same distance, own pace, call at the finish." } }
+  - { key: poem_exchange, icon: pen-line, premium: false, tags: [apart, together, at_home, free], duration: "20 min",
+      en: { title: "Write each other four lines", text: "They don't have to rhyme." } }
+  - { key: comedy_night, icon: laugh, premium: false, tags: [apart, together, at_home, free], duration: "45 min",
+      en: { title: "A comedy night", text: "Each brings the three clips that make you laugh every time." } }
+  - { key: recipe_book, icon: book-open, premium: true, tags: [apart, together, at_home, free], duration: "45 min",
+      en: { title: "Start your own recipe book", text: "One page for every meal that went well." } }
+  - { key: paint_night, icon: palette, premium: false, tags: [apart, together, at_home], duration: "2 h",
+      en: { title: "A paint night", text: "One picture to copy, two very different results." } }
+  - { key: birds_morning, icon: bird, premium: false, tags: [apart, together, outside, free], duration: "30 min",
+      en: { title: "Listen for birds", text: "Ten quiet minutes and an app that names them." } }
+  - { key: festival_find, icon: party-popper, premium: true, tags: [apart, together, planning, free], duration: "30 min",
+      en: { title: "Find a festival for next summer", text: "Music, food, lanterns or books. Pick one and note the date." } }
+  - { key: family_stories, icon: users, premium: false, tags: [apart, together, at_home, free], duration: "30 min",
+      en: { title: "A family story each", text: "The one that is told at every party." } }
+  - { key: small_dares, icon: zap, premium: false, tags: [apart, together, at_home, free], duration: "1 week",
+      en: { title: "Three small dares", text: "Kind, a bit silly, done by the weekend." } }
+  - { key: dress_up, icon: shirt, premium: true, tags: [apart, together, at_home], duration: "1 evening",
+      en: { title: "Dress up for no reason", text: "Then do something completely ordinary." } }
+  - { key: digital_tidy, icon: camera, premium: false, tags: [apart, together, at_home, free], duration: "45 min",
+      en: { title: "Tidy your shared photos", text: "Delete the blurry ones, keep the funny ones." } }
+  - { key: charity_shop, icon: shirt, premium: false, tags: [apart, together, outside], duration: "2 h",
+      en: { title: "Dress each other for ten euros", text: "A second-hand shop each, or the same one." } }
+  - { key: future_letters, icon: mail-open, premium: true, tags: [apart, together, at_home, free], duration: "30 min",
+      en: { title: "Letters to your future selves", text: "Seal them in Flove and choose the day." } }
+  - { key: class_gift, icon: gift, premium: false, tags: [apart, together, planning], duration: "2 h",
+      en: { title: "Give each other a class", text: "A voucher for something the other has always wanted to try." } }
+  - { key: quiet_hour, icon: book-open, premium: false, tags: [apart, together, at_home, free], duration: "1 h",
+      en: { title: "A quiet hour", text: "Same room or same call. Books, tea, nothing to say." } }
+  - { key: weather_report, icon: cloud-sun, premium: true, tags: [apart, together, at_home, free], duration: "15 min",
+      en: { title: "An emotional weather report", text: "Sunny, cloudy, storms expected. Then one question each." } }
+  - { key: litter_walk, icon: leaf, premium: false, tags: [apart, together, outside, free], duration: "1 h",
+      en: { title: "A walk that leaves it nicer", text: "One bag each. Count the strangest find." } }
+  - { key: mystery_bag, icon: refrigerator, premium: false, tags: [apart, together, at_home], duration: "1 h",
+      en: { title: "A mystery ingredient", text: "Choose one for each other and cook with it." } }
+  - { key: first_date_again, icon: heart, premium: true, tags: [apart, together, at_home, free], duration: "1 evening",
+      en: { title: "Do your first date again", text: "As close as you can get it, near or far." } }

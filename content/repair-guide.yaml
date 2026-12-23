@@ -1,0 +1,38 @@
+# The repair guide: five calm steps after a rough moment (docs/design/13-explore-games.md §9). English only (D-G13).
+# Nothing about it is stored. `words` is something you can actually say, or do.
+steps:
+  - key: pause
+    icon: hourglass
+    en:
+      name: "Pause"
+      title: "Take 20 minutes apart"
+      text: "A racing heart makes it hard to hear each other. Step away kindly, and say when you'll be back."
+      words: "“I want to get this right. Can we pause and talk in twenty minutes?”"
+  - key: calm
+    icon: wind
+    en:
+      name: "Calm"
+      title: "Do something soothing"
+      text: "A walk, a shower, music. Try not to replay the argument in your head."
+      words: "“I'm not leaving this. I'm just getting calm.”"
+  - key: listen
+    icon: ear
+    en:
+      name: "Listen"
+      title: "Start with what they felt"
+      text: "Before your side, say back what you heard. You don't have to agree yet."
+      words: "“It sounds like you felt left out when I didn't call.”"
+  - key: own
+    icon: hand-heart
+    en:
+      name: "Own"
+      title: "Take your part"
+      text: "Name one thing you'd do differently. Keep it short and specific."
+      words: "“I got defensive, and I'm sorry. Next time I'll tell you when I'm stressed.”"
+  - key: reconnect
+    icon: heart-handshake
+    en:
+      name: "Reconnect"
+      title: "Close the loop"
+      text: "End with something warm: a hug, a call, a plan for tomorrow."
+      words: "“Thank you for talking it through. A film on Friday?”"

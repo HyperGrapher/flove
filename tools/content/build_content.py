@@ -23,6 +23,7 @@ except ImportError:  # pragma: no cover - environment problem, not a content pro
     sys.exit("PyYAML is missing: pip install pyyaml")
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import extras
 import games  # noqa: E402  (next to this file)
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -250,6 +251,8 @@ def run(content_dir: Path, migrations_dir: Path, check: bool, timestamp: str | N
     decks, icons, game_errors = games.load(content_dir)
     found, warnings = games.validate(decks, icons, manifest)
     errors += game_errors + found
+    docs, ideas, extra_errors = extras.load(content_dir)
+    errors += extra_errors + extras.validate(docs, ideas, icons, manifest)
     if errors:
         print("Content is invalid:", file=sys.stderr)
         for e in errors:
@@ -259,13 +262,14 @@ def run(content_dir: Path, migrations_dir: Path, check: bool, timestamp: str | N
         print(f"warning: {w}", file=sys.stderr)
     cats, qs = changes(manifest, categories, questions)
     new_decks, new_prompts = games.changes(manifest, decks)
+    new_docs, new_ideas = extras.changes(manifest, docs, ideas)
 
     if check:
         problems = []
-        if cats or qs or new_decks or new_prompts:
+        if cats or qs or new_decks or new_prompts or new_docs or new_ideas:
             problems.append(
-                f"{len(qs)} question(s), {len(cats)} categor(y/ies), {len(new_prompts)} game prompt(s) and "
-                f"{len(new_decks)} deck(s) changed since the last generated migration; "
+                f"{len(qs)} question(s), {len(cats)} categor(y/ies), {len(new_prompts)} game prompt(s), "
+                f"{len(new_decks)} deck(s), {len(new_docs)} extra(s) and {len(new_ideas)} date idea(s) changed since the last generated migration; "
                 "run `python3 tools/content/build_content.py` and commit the new migration and manifest"
             )
         for name, digest in manifest["migrations"].items():
@@ -281,26 +285,30 @@ def run(content_dir: Path, migrations_dir: Path, check: bool, timestamp: str | N
             return 1
         print(f"Content OK: {len(questions)} questions in {len(categories)} categories, "
               f"{sum(len(d['prompts']) for d in decks)} game prompts in {len(decks)} decks, "
+              f"{len(ideas)} date ideas, "
               f"{len(manifest['migrations'])} content migration(s).")
         return 0
 
-    if not (cats or qs or new_decks or new_prompts):
+    if not (cats or qs or new_decks or new_prompts or new_docs or new_ideas):
         print("Content is up to date; nothing to generate.")
         return 0
     version = manifest["version"] + 1
     name = f"{next_timestamp(migrations_dir, now or dt.datetime.now(dt.timezone.utc), timestamp)}_content_v{version}.sql"
     path = migrations_dir / name
-    path.write_text(compile_sql(version, cats, qs) + games.compile_sql(new_decks, new_prompts), encoding="utf-8")
+    path.write_text(compile_sql(version, cats, qs) + games.compile_sql(new_decks, new_prompts)
+                    + extras.compile_sql(docs, new_docs, ideas, new_ideas), encoding="utf-8")
     manifest["version"] = version
     for c in cats:
         manifest["categories"][c["slug"]] = category_hash(c)
     for q in qs:
         manifest["questions"][q["key"]] = item_hash(q)
     games.remember(manifest, new_decks, new_prompts)
+    extras.remember(manifest, docs, new_docs, ideas, new_ideas)
     manifest["migrations"][name] = file_hash(path)
     manifest_path.write_text(json.dumps(manifest, indent=1, sort_keys=True) + "\n", encoding="utf-8")
     print(f"Wrote {name}: {len(qs)} question(s), {len(cats)} categor(y/ies), "
-          f"{len(new_prompts)} game prompt(s), {len(new_decks)} deck(s).")
+          f"{len(new_prompts)} game prompt(s), {len(new_decks)} deck(s), "
+          f"{len(new_docs)} extra(s), {len(new_ideas)} date idea(s).")
     return 0
 
 
