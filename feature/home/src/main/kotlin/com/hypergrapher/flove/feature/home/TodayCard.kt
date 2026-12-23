@@ -11,8 +11,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import com.hypergrapher.flove.core.designsystem.AvatarTone
 import com.hypergrapher.flove.core.designsystem.FloveButton
 import com.hypergrapher.flove.core.designsystem.FloveButtonSize
@@ -40,8 +42,10 @@ internal fun TodayCard(
     val sizes = FloveTheme.sizes
     val today = state.today
     val deck = if (LocalWindowClass.current.compact) sizes.deckCardSmall else sizes.deckCard
+    // review M19 L6: with large text the words need the whole width, so the hand lies above them
+    val stacked = LocalDensity.current.fontScale > LARGE_TEXT
     LakeCard(modifier.fillMaxWidth(), onClick = onOpen) {
-        if (!today?.cards.isNullOrEmpty()) {
+        if (!stacked && !today?.cards.isNullOrEmpty()) {
             QuestionDeck(
                 today.cards,
                 Modifier.align(Alignment.TopEnd).offset(x = spacing.s3, y = -spacing.s1),
@@ -49,8 +53,11 @@ internal fun TodayCard(
             )
         }
         Column(verticalArrangement = Arrangement.spacedBy(spacing.s6)) {
+            if (stacked && !today?.cards.isNullOrEmpty()) {
+                QuestionDeck(today.cards, Modifier.align(Alignment.CenterHorizontally), width = deck)
+            }
             Column(
-                Modifier.padding(end = deck - spacing.s2),
+                Modifier.padding(end = if (stacked) 0.dp else deck - spacing.s2),
                 verticalArrangement = Arrangement.spacedBy(spacing.s2),
             ) {
                 Text(
@@ -75,6 +82,8 @@ internal fun TodayCard(
         }
     }
 }
+
+private const val LARGE_TEXT = 1.3f
 
 @Composable
 private fun Foot(
