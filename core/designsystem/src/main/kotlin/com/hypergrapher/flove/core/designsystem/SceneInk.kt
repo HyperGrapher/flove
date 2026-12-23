@@ -36,6 +36,16 @@ internal fun breath(
 internal class SceneInk(
     val c: FloveColors,
 ) {
+    /** The halos of the scenes, each gradient made once (review design polish L1). */
+    private val halos = HashMap<HaloKey, Brush>()
+
+    private data class HaloKey(
+        val color: Color,
+        val center: Offset,
+        val radius: Float,
+        val alpha: Float,
+    )
+
     val questionInk by lazy { QuestionSceneInk(this) }
     val pinInk by lazy { PinSceneInk(this) }
 
@@ -122,7 +132,13 @@ internal class SceneInk(
         center: Offset,
         radius: Float,
         alpha: Float = 0.34f,
-    ) = halo(haloBrush(color, center, radius, alpha), center, radius)
+    ) = halo(
+        halos.getOrPut(HaloKey(color, center, radius, alpha)) {
+            haloBrush(color, center, radius, alpha)
+        },
+        center,
+        radius,
+    )
 
     fun DrawScope.halo(
         brush: Brush,

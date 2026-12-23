@@ -10,6 +10,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.autoSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -31,22 +32,26 @@ fun Modifier.cardClick(
         .clickable(interaction, indication = null, role = role, onClick = onClick)
 }
 
-/** Fades and lifts a card in with a small overshoot, 60 ms after the one before it (mockup `cardIn`). */
+/**
+ * Fades and lifts a card in with a small overshoot, 60 ms after the one before it (mockup `cardIn`). It does so once:
+ * coming back to the page (another tab, back from a detail) shows the card where it ended (review design polish M2).
+ */
 fun Modifier.cardIn(
     index: Int = 0,
     key: Any? = Unit,
 ): Modifier =
     composed {
         val animate = rememberAnimationsEnabled()
-        val progress =
-            remember(key) {
-                Animatable(if (animate) 0f else 1f)
-            }
+        var entered by rememberSaveable(key, stateSaver = autoSaver()) { mutableStateOf(false) }
+        val progress = remember(key) { Animatable(if (!animate || entered) 1f else 0f) }
         LaunchedEffect(key) {
-            progress.animateTo(
-                1f,
-                tween(FloveMotion.CARD_IN, index * FloveMotion.CARD_STAGGER, FloveMotion.spring),
-            )
+            entered = true
+            if (progress.value < 1f) {
+                progress.animateTo(
+                    1f,
+                    tween(FloveMotion.CARD_IN, index * FloveMotion.CARD_STAGGER, FloveMotion.spring),
+                )
+            }
         }
         graphicsLayer {
             val p = progress.value
