@@ -28,3 +28,9 @@
 }
 
 # Hilt and Dagger ship their own consumer rules.
+
+# The heart on the feeling widget (M18): Glance creates the callback by its name. Its own rule keeps the class but not
+# the constructor, which R8 no longer keeps by itself.
+-keep class * implements androidx.glance.appwidget.action.ActionCallback {
+    <init>();
+}
