@@ -1,5 +1,14 @@
 package com.hypergrapher.flove.feature.location
 
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.snap
+import com.hypergrapher.flove.core.designsystem.rememberAnimationsEnabled
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.EnterTransition
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateDpAsState
@@ -182,7 +191,11 @@ fun PlaceEditorContent(
     val typing = WindowInsets.isImeVisible
     BoxWithConstraints(modifier.fillMaxSize().background(FloveTheme.colors.bg)) {
         // the map makes room for the keyboard
-        val mapHeight by animateDpAsState(maxHeight * if (typing) MAP_TYPING else MAP_PART, label = "map")
+        val mapHeight by animateDpAsState(
+            maxHeight * if (typing) MAP_TYPING else MAP_PART,
+            if (rememberAnimationsEnabled()) spring() else snap(),
+            label = "map",
+        )
         val circleRoom = minOf(maxWidth, maxHeight * MAP_PART)
         Column(Modifier.fillMaxSize().statusBarsPadding().imePadding()) {
             FloveTopBar(
@@ -281,7 +294,12 @@ private fun PlaceForm(
             error = if (state.nameMissing) stringResource(R.string.place_name_missing) else null,
         )
         val suggestion = state.suggestion
-        AnimatedVisibility(suggestion != null && suggestion != state.name) {
+        val animate = rememberAnimationsEnabled()
+        AnimatedVisibility(
+            suggestion != null && suggestion != state.name,
+            enter = if (animate) fadeIn() + expandVertically() else EnterTransition.None,
+            exit = if (animate) fadeOut() + shrinkVertically() else ExitTransition.None,
+        ) {
             FloveChip(
                 suggestion.orEmpty(),
                 false,

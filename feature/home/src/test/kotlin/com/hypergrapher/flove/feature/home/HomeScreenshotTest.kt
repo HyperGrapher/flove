@@ -1,12 +1,30 @@
 package com.hypergrapher.flove.feature.home
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.windowInsetsTopHeight
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.assertHasClickAction
+import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.junit4.v2.createComposeRule
-import com.hypergrapher.flove.core.designsystem.DeckCard
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
+import com.github.takahirom.roborazzi.captureRoboImage
 import com.hypergrapher.flove.core.designsystem.FloveTheme
+import com.hypergrapher.flove.core.model.HandCard
 import com.hypergrapher.flove.core.model.QuestionKind
 import com.hypergrapher.flove.core.model.TodayCardState
 import com.hypergrapher.flove.core.model.memories.OnThisDayMemory
@@ -15,6 +33,7 @@ import com.hypergrapher.flove.core.model.rituals.FeelingsState
 import com.hypergrapher.flove.core.testing.FloveDevice
 import com.hypergrapher.flove.core.testing.FloveLocale
 import com.hypergrapher.flove.core.testing.captureScreen
+import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -45,7 +64,7 @@ class HomeScreenshotTest {
                 mine,
                 partner,
                 4,
-                QuestionKind.entries.mapIndexed { i, kind -> DeckCard(kind, i < mine, i < partner) },
+                QuestionKind.entries.mapIndexed { i, kind -> HandCard(kind, i < mine, i < partner) },
             ),
     )
 
@@ -74,6 +93,14 @@ class HomeScreenshotTest {
 
     @Test fun continue_small_de() =
         shoot("Home_TodayContinue", FloveDevice.Small, FloveLocale.De, home(TodayCardState.Continue(2, 4), 2, 4))
+
+    // review M19 L6: with large text the hand lies above the words
+    @Test fun continue_small_de_largeText() =
+        rule.captureScreen("Home_TodayContinue", FloveDevice.Small, FloveLocale.De, fontScale = LARGE_TEXT) {
+            Box(Modifier.fillMaxSize().background(FloveTheme.colors.bg).padding(FloveTheme.spacing.screen)) {
+                TodayCard(home(TodayCardState.Continue(2, 4), 2, 4), onOpen = {})
+            }
+        }
 
     @Test fun seeAnswers_modern_en() =
         shoot("Home_TodaySeeAnswers", FloveDevice.Modern, FloveLocale.En, home(TodayCardState.SeeAnswers, 4, 4))
@@ -150,6 +177,63 @@ class HomeScreenshotTest {
     @Test fun heroLargeText_small_de() =
         shootHero("Home_HeroLargeText", FloveDevice.Small, FloveLocale.De, fontScale = LARGE_TEXT)
 
+    // review design polish L9
+    @Test fun heroSomewhatLargeText_small_de() =
+        shootHero("Home_HeroLargeText", FloveDevice.Small, FloveLocale.De, fontScale = SOMEWHAT_LARGE_TEXT)
+
+    /**
+     * Review design polish L9: with a status bar drawn over the window, at the top of the page and scrolled, where
+     * the shade has to keep the clock readable.
+     */
+    @Test fun heroStatusBar_small_de() {
+        rule.captureScreen(
+            "Home_HeroStatusBar",
+            FloveDevice.Small,
+            FloveLocale.De,
+            systemBars = true,
+            settleMillis = SETTLE,
+        ) {
+            Box(Modifier.fillMaxSize().background(FloveTheme.colors.bg)) {
+                HomeContent(full, animate = false)
+                FakeStatusBar()
+            }
+        }
+        rule.onNode(hasScrollAction()).performSemanticsAction(SemanticsActions.ScrollBy) { it(0f, SCROLLED) }
+        rule.waitForIdle()
+        rule.onRoot().captureRoboImage("screenshots/Home_HeroStatusBarScrolled_small_de.png")
+    }
+
+    /** The clock and the battery, as the system draws them over an edge-to-edge window. */
+    @Composable
+    private fun FakeStatusBar() =
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .windowInsetsTopHeight(WindowInsets.statusBars)
+                .padding(horizontal = FloveTheme.spacing.s4),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text("09:41", style = FloveTheme.type.caption, color = FloveTheme.colors.text)
+            Text("100 %", style = FloveTheme.type.caption, color = FloveTheme.colors.text)
+        }
+
+    // review design polish L4
+    @Test fun theStreakNumberOpensUsWithoutAStartDate() {
+        var opened = 0
+        rule.setContent {
+            FloveTheme {
+                HomeContent(
+                    home(TodayCardState.Start, 0, 0).copy(togetherSince = null, daysTogether = null, streakCurrent = 5),
+                    onOpenUs = { opened++ },
+                    animate = false,
+                )
+            }
+        }
+        rule.onNodeWithContentDescription("5", substring = true).assertHasClickAction().performClick()
+        assertEquals(1, opened)
+    }
+
     /** Without a start date the names are the title; the night greets differently. */
     @Test fun heroNoDate_small_de() =
         shootHero(
@@ -163,5 +247,7 @@ class HomeScreenshotTest {
     private companion object {
         const val SETTLE = 3_000L
         const val LARGE_TEXT = 1.6f
+        const val SOMEWHAT_LARGE_TEXT = 1.3f
+        const val SCROLLED = 300f
     }
 }

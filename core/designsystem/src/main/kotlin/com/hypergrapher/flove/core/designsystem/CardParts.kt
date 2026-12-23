@@ -28,7 +28,20 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.unit.dp
+
+/**
+ * The light tint of [color] for small text on a lit card (review design polish L6): the text token where there is one,
+ * else half way to the text colour.
+ */
+internal fun FloveColors.textTint(color: Color): Color =
+    when (color) {
+        rose -> roseText
+        amber -> amberText
+        peach -> peachText
+        else -> lerp(color, text, 0.5f)
+    }
 
 /** A date as a small calendar leaf: a strip in the event's colour, the day, the month. */
 @Composable
@@ -57,7 +70,7 @@ fun DateLeaf(
             month,
             Modifier.padding(start = 4.dp, end = 4.dp, bottom = 4.dp),
             style = FloveTheme.type.mood,
-            color = color,
+            color = c.textTint(color),
             maxLines = 1,
         )
     }

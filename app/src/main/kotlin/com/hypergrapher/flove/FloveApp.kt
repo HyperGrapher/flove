@@ -93,6 +93,7 @@ import com.hypergrapher.flove.start.AppStartState
 import com.hypergrapher.flove.start.AppStartViewModel
 import com.hypergrapher.flove.start.BackendNotConfiguredScreen
 import com.hypergrapher.flove.start.LoadFailedScreen
+import com.hypergrapher.flove.widget.widgetsEntry
 
 /** Root of the app UI: sign-in, set-up and pairing, then the five tabs. */
 @Composable
@@ -109,8 +110,7 @@ fun FloveApp(
     LifecycleEventEffect(Lifecycle.Event.ON_START) { startViewModel.onAppStart() }
     SessionScope(sessionKey, activity) {
         Box(Modifier.fillMaxSize()) {
-            AppRoute(start, startViewModel, pendingOpen, visibleScreens)
-            FarewellOverlay()
+            FarewellOverlay { AppRoute(start, startViewModel, pendingOpen, visibleScreens) }
             // Dev builds only: the Dev button and the Test partner screen (docs/plan/M04a-solo-testing.md).
             if (start !is AppStartState.Loading) devTools.forEach { it.Overlay() }
         }
@@ -221,6 +221,7 @@ internal fun MainTabs(
                     )
                     tonightEntry(onBack = { navigator.back() })
                     settingsEntries(onBack = { navigator.back() }, onOpen = { navigator.push(it) })
+                    widgetsEntry(onBack = { navigator.back() })
                     questionsEntries(
                         onBack = { navigator.back() },
                         onOpenReveal = { itemId -> navigator.push(RevealKey(itemId)) },

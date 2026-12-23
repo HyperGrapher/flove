@@ -100,13 +100,14 @@ internal fun MapLibreSurface(
             images.toMap(),
             state.zoom.toStep(),
         ) { current.draw(content, images, state.zoom) }
+        val animate by rememberUpdatedState(rememberAnimationsEnabled())
         LaunchedEffect(current) {
             snapshotFlow { state.move }.filterNotNull().collect {
-                current.go(it)
+                current.go(it, animate)
                 state.move = null
             }
         }
-        if (rememberAnimationsEnabled()) Ripples(current, content.faces)
+        Ripples(current, content.faces, animate)
     }
     AndroidView({ view }, modifier.semantics { contentDescription = description })
 }
@@ -119,10 +120,16 @@ private fun Double.toStep(): Int = (this * 2).toInt()
 private fun Ripples(
     drawing: MapDrawing,
     faces: List<MapFace>,
+    animate: Boolean,
 ) {
     val partner = faces.firstOrNull { it.tone == AvatarTone.Partner } ?: return
     val ring = remember(drawing) { Animatable(0f) }
-    LaunchedEffect(drawing, partner.label, partner.live) {
+    LaunchedEffect(drawing, partner.label, partner.live, animate) {
+        if (!animate) {
+            // a ring on its way is gone at once
+            drawing.ripple(1f)
+            return@LaunchedEffect
+        }
         ring.snapTo(0f)
         repeat(RIPPLES) {
             ring.snapTo(0f)
@@ -393,7 +400,10 @@ internal class MapDrawing(
         )
     }
 
-    fun go(move: MapMove) {
+    fun go(
+        move: MapMove,
+        allowed: Boolean,
+    ) {
         val update =
             when (move) {
                 is MapMove.To -> {
@@ -405,7 +415,7 @@ internal class MapDrawing(
                 }
             } ?: return
         val animated = if (move is MapMove.To) move.animate else (move as MapMove.Fit).animate
-        if (animated) map.animateCamera(update, FLY_MS) else map.moveCamera(update)
+        if (animated && allowed) map.animateCamera(update, FLY_MS) else map.moveCamera(update)
     }
 
     private fun fit(points: List<GeoPoint>): org.maplibre.android.camera.CameraUpdate? {

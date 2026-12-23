@@ -994,14 +994,14 @@ Decision: `Farewell` marks the deletion, and the page lies over everything until
 Why: the session ends with the account, which removes the screen that deleted it.
 
 ### D-262: All art is drawn in code (M19)
-Decision: no generated images (Burak, 2026-12-23: vector graphics are good enough). The crown and one scene per question kind are new; the map pins come with M20. `ImagePlaceholder` is deleted instead of guarded by a test: code that doesn't exist can't be used. `tools/art/convert.py` is not needed.
+Decision: no generated images (Burak, 2026-12-23: vector graphics are good enough). The crown and one scene per question kind are new, and so are the map pins (`Scene.Pins`, review M19 L2): M20 only places them on the location consent screen and the empty Places list. `ImagePlaceholder` is deleted instead of guarded by a test: code that doesn't exist can't be used. `tools/art/convert.py` is not needed.
 
 ### D-263: One deck of cards for the daily questions (M19)
 Decision: Home's card and the questions page show the same drawn hand of today's cards over a close, half see-through detail of the hero picture (Burak: it shouldn't look like the hero again). It replaces the progress bars. Options carry the letters A, B, C, and a revealed card opens its answers wherever it is tapped. What can be answered and when it opens is unchanged.
-Why: Burak didn't like the old card and page, and the mockup puts the hero picture behind the card.
+Why: Burak didn't like the old card and page and asked for this; the mockup `04-home.html` has a violet gradient there, not the hero picture.
 
 ### D-264: Loops rest when nobody can see them (M19)
-Decision: the heartbeat and the loading skeleton stop with animations off, and the skeleton also off screen (review item L26). The unused `floaty` modifier is gone.
+Decision: the heartbeat and the loading skeleton stop with animations off and off screen (review item L26; the heartbeat since D-279). The unused `floaty` modifier is gone.
 Why: an infinite transition asks for a frame every 16 ms even when its value doesn't change.
 
 ### D-265: Adaptive launcher icon with a themed layer (M19)
@@ -1009,7 +1009,7 @@ Decision: `mipmap-anydpi/ic_launcher.xml` uses the layers M00 made but never wir
 
 ### D-266: One `MainDispatcherRule` that ends what a test leaves running (M19)
 Decision: the 16 copies of the rule are one in `core:testing`. After each test it cancels everything that ran on Main and waits for it, then gives Main back.
-Why: nobody clears the view models of a test. They called Main from database threads while the next test replaced it, and the runs on `master` after M16 and M17 failed in a different test each time ("Dispatchers.Main is used concurrently with setting it").
+Why: nobody clears the view models of a test. They called Main from database threads while the next test replaced it, and the runs on `master` after M16 and M17 failed in a different test each time ("Dispatchers.Main is used concurrently with setting it"). It implements the coroutines-internal `Delay`, so check it (its own test does) whenever `kotlinx-coroutines` is updated. It waits 5 seconds for a stuck job (review M19 L12).
 
 ### D-267: The cup sheet stays until its save is over (M19)
 Decision: `CupUiState.rating` also holds while a save is running.
@@ -1044,3 +1044,114 @@ Why: Memories needs the map without the consent screens. A captured composable i
 ### D-275: No "By car" (M20)
 Decision: the map's third number is when the spot was updated, not the mockup's driving time.
 Why: driving times need a routing service, which costs money or sends both positions to somebody else.
+
+### D-278: "Remove animations" is followed live (review M19 M3)
+Decision: `MainActivity` provides `LocalAnimationsEnabled` from an `AnimationsSetting` (a `ContentObserver`, registered while the activity is started). `rememberAnimationsEnabled()` reads it and keeps the one-off read for previews and screenshot tests. `rememberLoop`, which every endless loop goes through, checks it itself and goes back to its resting picture. The games' pick timer keeps counting: it is a rule of the game, not an animation.
+Why: Flove stays in memory on the S7, so a value read once per screen kept the pictures moving.
+
+### D-279: The heartbeat is a loop that rests off screen (review M19 M2)
+Decision: `BigLoveButton` and `HeroHeart` find out their own visibility and beat in `graphicsLayer` only; `pulse` means "allowed to move". This updates D-264.
+Why: it kept running, and recomposing, on the part of Home below the fold.
+
+### D-280: Reveal opens at the answers (review M19 M4)
+Decision: the view model notes how many messages were there at the first successful load; the page scrolls to the end only for messages beyond that.
+Why: with a conversation, the verdict and answers were scrolled away on a small phone.
+
+### D-281: Still pictures when nothing moves (review M19 M1, L14)
+Decision: the standing card of the deck breathes in a layer of its own, the lake's alpha is applied without an offscreen buffer (`ModulateAlpha`), and with animations off the lake and the Home hero don't follow the scroll.
+Why: steady redrawing and buffers cost frames on the S7. The lake's screenshots were recorded again: the alpha rounds differently, nearly always by one or two colour levels.
+
+### D-305: A widget's face is a drawing (M18)
+Decision: `WidgetInk` in the design system draws the surface and the words of every widget with our tokens, font and art. The widget gets them as pictures; the heart, the badge and the animations are views on top. TalkBack reads the picture's description. The app's own previews use the same drawing. Sizes are exact (`SizeMode.Exact`), so nothing is stretched.
+Why: a launcher has neither our font nor gradients or glows. Glance's own text would look like any other widget.
+Picture budget (review M18 M3): one update, all sizes it carries, stays under 3 MB. The surface is drawn at 1.25 px per dp at most (soft gradients, stretched anyway; its hairline edge is drawn with the words, so it stays sharp), the words and art at up to 3 px per dp, within what the surface leaves of 1.45 MB per size, which only large widgets fill. Launchers limit the picture memory of a widget and show "Problem loading widget" beyond it.
+
+### D-306: Widgets move once, never in a loop (M18)
+Decision: an echo around the heart, sparkles over the date cards, a pulse while a heart is on its way and a burst when it arrived. Each plays once when the widget comes into view or changes. They start and end invisible, so with animations off nothing is missing.
+Why: a loop on the home screen costs battery all day (D-264).
+
+### D-307: The countdown widget counts days (M18)
+Decision: "3 days", then "Tomorrow", then "Today" with the time. No hours or minutes.
+Why: a widget is not drawn every minute; a number of hours would soon be wrong.
+
+### D-308: Silent `refresh` pushes for what pushes nothing (M18)
+Decision: a feeling that ends, a second answer of a day, a changed date or a type the partner switched off sends one silent message per event, which shows nothing. The sync job of a closed app waits for the session before it fetches.
+Why: without it the widget would say something old until the six-hour refresh. Android can delay silent messages (they are not urgent), so these take longer than a visible push.
+Since D-315 only a phone with a widget on it is woken.
+
+### D-309: "Deniz is waiting for you" follows the cards (M18)
+Decision: it shows whenever the partner answered a question I have not. The number under it counts all my open ones.
+
+### D-310: Widgets have a page in Settings (M18)
+Decision: Settings, App, Widgets shows all four, adds them to the home screen and changes the style of each placed one.
+Why: Android 8 to 11 opens the style page only while a widget is added, so the style could never be changed later on the S7.
+
+### D-311: Style per widget, kept when Premium ends (M18)
+Decision: each placed widget keeps its own style on this phone. Without Premium a glass or warm widget shows the love style and gets its own back when Premium returns. The locked styles can be looked at, not used.
+
+### D-312: Darker widgets (M18)
+Decision: the love and warm gradients lie under a layer of night, and the glows on glass are fainter (Burak, 2026-12-23: a bit darker tones).
+
+### D-313: The preview pictures are test goldens (M18)
+Decision: `WidgetPreviewImagesTest` draws the pictures of the widget picker (Android 8 to 14) into `widget/src/main/res`, in both languages. Android 15 and later get live previews with the couple's own data.
+Why: a preview can't drift from the widget.
+
+### D-314: New dependencies: Glance, `work-testing` (M18)
+Decision: `androidx.glance:glance-appwidget` 1.2.0 with its test library (named in the design), and `androidx.work:work-testing` for tests only (the sync and widget jobs).
+
+### D-315: Silent pushes only to phones with a widget (review M18 M1)
+Decision: `UserPreferences.widgetsPlaced` follows the receivers and every redraw. It goes to the server with the push token (`push_tokens.widgets`, `set_push_token_widgets`) at each registration and, as a job of its own, when it changes. `enqueue_widget_refresh` requires it, and the phone ignores a `refresh` while it is off. This updates D-308.
+Why: every partner phone was woken for a full sync, widget or not.
+
+### D-316: A session that is still unknown is tried again (review M18 M2)
+Decision: `SessionRepository.awaitSession` answers `Unknown` when the stored session isn't read within the limit. `SyncWorker` then returns retry, `WidgetDataRepository.refresh` reports a failed run and the token registration tries again; signed out still ends the job.
+Why: a slow cold start under Doze read as signed out, and the push was dropped.
+
+### D-317: A widget's moment carries how the phone writes things (review M18 M5, L1)
+Decision: `WidgetMoment` has the language, the time zone and the 12/24-hour setting, read at every tick; the running composition builds its words from them, and `WidgetRefresher.start()` ticks. Times use the calendar's rule (`EventTimes.clock`). A phone without a pattern for the countdown's date uses the medium date.
+Why: a session that was still running kept the old language and zone, and the widget ignored the 24-hour switch.
+
+### D-285: The day starts between 00:00 and 11:59 (review M17 H1; extends D-254)
+Decision: the server refuses a day start from 720 minutes on, and the app says why instead of saving it. Couples that had one are moved to 04:00 (Burak's choice for an exact time), from the next day and without a feed row. New couples still start at 00:00, the column default, which was not changed.
+Why: a day is dated by the calendar day it starts on, so an evening start dated most of the day with yesterday and split Tonight.
+
+### D-286: The export holds what I wrote in earlier couples (review M17 M1, M3; extends D-257)
+Decision: `export_my_data()` adds `earlier_couples` and my own extras, read by SECURITY DEFINER helpers that filter on the caller. A partner's memory appears with its title beside my side or my photo, nothing else of theirs. An event I answered has its title only if I wrote the event or still share the calendar.
+Why: after unpairing the row policies hide the couple, but a person may ask for what is stored about them.
+
+### D-287: The unpair push is quiet, not silent (review M17 M2; see D-207)
+Why: it has no feed row, so a silent one was never seen.
+
+### D-288: One new export in ten minutes (review M17 L11)
+Decision: asked again within 10 minutes, `export-data` answers a new link to the last file instead of building another, unless I joined or left a couple in between: the file name carries `membership_stamp()`, and only a file with today's stamp is answered again. So the export right after unpairing is a new one, with `earlier_couples`. Other changes can be up to 10 minutes late.
+Why: a loop or a stuck retry could fill the bucket.
+
+### D-289: Small choices of the M17 review (L4, L8)
+Decision: Edit profile keeps uploading a picked photo at once and now says it is saved already (L4). When the partner's name is blank, the word "unpair" ("trennen") is typed instead (L8).
+
+### D-295: Loops and drawings rest, and visibility is told only when it changes (review design polish M1, L1; extends D-264, D-279)
+Decision: `onVisible` calls back only when an element comes on or leaves the screen. The gradients of the joined faces, the scenes' halos, the love button's glow and the envelope are made once per size and colour; a frame moves or fades them.
+Why: a scroll frame or an animation frame should allocate next to nothing on the S7.
+
+### D-296: The entrance plays once per visit of the app, the hero picture is decoded once (review design polish M2)
+Decision: the Home hero, `cardIn` and the lake card remember in saved state that they have entered, so coming back (another tab, back from a detail) shows the end state in the first frame; a fresh start plays it. `HeroPicture` decodes `home_hero_bg` off the main thread on first use and keeps it for the process; until then the page colour stands there. Screenshot tests decode it up front.
+Why: the tab switch to Home faded in from black and decoded a 1400 px picture on the main thread every time.
+
+### D-297: The hero's evening ends with the couple's day, and its hour ticks (review design polish L2)
+Decision: the evening runs from 18:00 on this phone until the next couple day starts (not until 05:00). Home reads the time at every full hour and at the day start. The greeting keeps its fixed parts of the day.
+Why: a Home left open kept its old greeting, and the day's rating could be asked for a day that had just begun.
+
+### D-298: Answers that were opened are not suggested again (review design polish L3)
+Decision: the phone remembers the set whose reveal was opened after both had answered all of it (a reveal opened earlier leaves answers to come). The hero then offers no button instead of "You both answered. Go and look."; rating the day still comes first in the evening. "Send an appreciation" was not used: its line says that the partner is still answering.
+Why: the hero sent people to answers they had read.
+
+### D-299: Small choices of the design polish review (L4, L6, L8)
+Decision: without a start date the streak number on the hero opens Us (no second pill). The month on a date leaf uses the light tint of the event's colour. `FloveCard` keeps its press scale of 0.985 and the design system says so; `cardClick` tiles stay at 0.97. `GameColors` mirrors the default theme colours and says so.
+Why: 0.985 is what Burak has on his phone; a second theme does not exist.
+
+### D-318: The export keeps the spots of my earlier memories (M20 on top of review M17; extends D-286)
+Decision: next to `memory_places` (the memories of the couple I am in) the export has `earlier_memory_places`: title, day and spot of memories I made in couples I left, read by a SECURITY DEFINER helper that filters on the caller. Positions and our places are deleted with the unpair (D-270), so there is nothing of them to export then.
+Why: `earlier_couples` has my memories with the name of the place, but knows nothing of the spot; the row policies hide it after an unpair.
+
+### D-319: The map follows "Remove animations" too (M20; extends D-278)
+Decision: MapLibre moves its camera itself, so the map asks `rememberAnimationsEnabled()`: with animations off it jumps instead of flying, faces don't glide, and a ring that is on its way disappears. Every other movement of the location screens asks the same switch. The map pins scene is the one M19 drew.

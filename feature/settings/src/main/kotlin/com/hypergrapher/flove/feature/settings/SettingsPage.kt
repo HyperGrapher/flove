@@ -1,5 +1,6 @@
 package com.hypergrapher.flove.feature.settings
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -85,10 +86,12 @@ internal fun PageIntro(
 internal fun ErrorText(
     error: FloveError?,
     modifier: Modifier = Modifier,
+    /** What a refusal means where it can happen; anywhere else it is just a failure. */
+    @StringRes forbidden: Int = R.string.settings_error,
 ) {
     if (error == null) return
     Text(
-        stringResource(errorText(error)),
+        stringResource(if (error == FloveError.Forbidden) forbidden else errorText(error)),
         modifier.fillMaxWidth(),
         style = FloveTheme.type.small,
         color = FloveTheme.colors.error,
@@ -99,7 +102,7 @@ private fun errorText(error: FloveError): Int =
     when (error) {
         FloveError.Network -> R.string.settings_error_network
         FloveError.InvalidCredentials -> R.string.delete_wrong_password
-        FloveError.Forbidden -> R.string.delete_other_google
+        FloveError.Unauthorized -> R.string.settings_error_signin
         FloveError.ReauthRequired -> R.string.delete_reauth_again
         FloveError.TooManyRequests -> R.string.settings_error_wait
         else -> R.string.settings_error

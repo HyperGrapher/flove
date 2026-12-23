@@ -1,5 +1,8 @@
 package com.hypergrapher.flove.feature.location
 
+import com.hypergrapher.flove.core.designsystem.rememberAnimationsEnabled
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
@@ -272,11 +275,12 @@ private fun Panel(
     val spacing = FloveTheme.spacing
     val shape = RoundedCornerShape(topStart = FloveTheme.radii.x2l, topEnd = FloveTheme.radii.x2l)
     val sharing = state.location.sharing
+    val animate = rememberAnimationsEnabled()
     GlassSurface(modifier.fillMaxWidth().border(1.dp, FloveTheme.colors.line2, shape), shape) {
         Column(
             Modifier
                 .fillMaxWidth()
-                .animateContentSize()
+                .then(if (animate) Modifier.animateContentSize() else Modifier)
                 .navigationBarsPadding()
                 .padding(horizontal = spacing.screen)
                 .padding(top = spacing.s5, bottom = spacing.s4),
@@ -297,7 +301,9 @@ private fun Panel(
                 AnimatedContent(
                     lines,
                     Modifier.weight(1f),
-                    transitionSpec = { fadeIn() togetherWith fadeOut() },
+                    transitionSpec = {
+                        if (animate) fadeIn() togetherWith fadeOut() else EnterTransition.None togetherWith ExitTransition.None
+                    },
                     label = "headline",
                 ) { (title, caption) ->
                     Column {
@@ -315,8 +321,8 @@ private fun Panel(
             }
             AnimatedVisibility(
                 state.location.partner.position != null,
-                enter = fadeIn() + expandVertically(),
-                exit = fadeOut() + shrinkVertically(),
+                enter = if (animate) fadeIn() + expandVertically() else EnterTransition.None,
+                exit = if (animate) fadeOut() + shrinkVertically() else ExitTransition.None,
             ) { Stats(state) }
             if (sharing.bothSaidYes) PanelButtons(state, actions) else ToConsent(actions)
         }

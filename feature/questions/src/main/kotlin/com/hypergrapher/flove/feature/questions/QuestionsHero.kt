@@ -14,7 +14,6 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.style.TextAlign
 import com.hypergrapher.flove.core.designsystem.AvatarSize
 import com.hypergrapher.flove.core.designsystem.AvatarTone
-import com.hypergrapher.flove.core.designsystem.DeckCard
 import com.hypergrapher.flove.core.designsystem.FloveTheme
 import com.hypergrapher.flove.core.designsystem.LakeCard
 import com.hypergrapher.flove.core.designsystem.LakeView
@@ -23,6 +22,7 @@ import com.hypergrapher.flove.core.designsystem.QuestionDeck
 import com.hypergrapher.flove.core.designsystem.StepAvatar
 import com.hypergrapher.flove.core.designsystem.cardIn
 import com.hypergrapher.flove.core.designsystem.toAvatarImage
+import com.hypergrapher.flove.core.model.HandCard
 
 /** The head of the page: the day's hand of cards between the two of us, over the lake. */
 @Composable
@@ -53,7 +53,7 @@ internal fun QuestionsHero(state: QuestionsUiState) {
                     state.set
                         ?.items
                         .orEmpty()
-                        .map { DeckCard(it.kind, it.mine, it.theirs) },
+                        .map { HandCard(it.kind, it.mine, it.theirs) },
                     width = if (LocalWindowClass.current.compact) sizes.deckCardSmall else sizes.deckHero,
                 )
                 Side(

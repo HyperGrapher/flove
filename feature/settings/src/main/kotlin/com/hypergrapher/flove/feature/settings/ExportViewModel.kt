@@ -1,6 +1,7 @@
 package com.hypergrapher.flove.feature.settings
 
 import android.net.Uri
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.hypergrapher.flove.core.common.Clock
@@ -13,6 +14,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.io.File
+import java.io.IOException
 import java.time.ZoneId
 import javax.inject.Inject
 
@@ -49,10 +51,20 @@ class ExportViewModel
                         is Outcome.Success -> {
                             val name = SettingsLogic.exportName(clock.now(), ZoneId.systemDefault())
                             val size = result.value.size.toLong()
-                            ExportUi(file = files.write(name, result.value), sizeBytes = size)
+                            try {
+                                ExportUi(file = files.write(name, result.value), sizeBytes = size)
+                            } catch (e: IOException) {
+                                // a full phone (review M17 L7)
+                                Log.w(TAG, "could not write the export", e)
+                                ExportUi(error = FloveError.Unknown)
+                            }
                         }
                     }
             }
+        }
+
+        private companion object {
+            const val TAG = "ExportViewModel"
         }
 
         fun saveTo(target: Uri?) {

@@ -12,6 +12,7 @@ dependencies {
     implementation(project(":core:model"))
     implementation(project(":core:designsystem"))
     implementation(project(":core:data"))
+    implementation(project(":core:datastore"))
     implementation(libs.firebase.messaging)
     implementation(libs.androidx.work.runtime)
     implementation(libs.androidx.lifecycle.process)

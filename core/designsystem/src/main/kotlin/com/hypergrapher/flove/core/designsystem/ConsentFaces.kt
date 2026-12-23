@@ -1,5 +1,7 @@
 package com.hypergrapher.flove.core.designsystem
 
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -99,21 +101,21 @@ fun ConsentFaces(
             horizontalArrangement = Arrangement.spacedBy(FloveTheme.spacing.s1),
             verticalAlignment = Alignment.Top,
         ) {
-            Person(me, AvatarTone.Me, Modifier.weight(1f))
+            Person(me, AvatarTone.Me, motion, Modifier.weight(1f))
             Row(
                 Modifier.padding(top = FloveTheme.spacing.s4),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(LinkGap),
             ) {
-                Dots(me.answer, towardsEnd = true) { travel.floatValue }
+                Dots(me.answer, towardsEnd = true, motion) { travel.floatValue }
                 LockMark(
                     open,
                     paused = me.answer == ConsentAnswer.Paused || partner.answer == ConsentAnswer.Paused,
                     motion,
                 )
-                Dots(partner.answer, towardsEnd = false) { travel.floatValue }
+                Dots(partner.answer, towardsEnd = false, motion) { travel.floatValue }
             }
-            Person(partner, AvatarTone.Partner, Modifier.weight(1f))
+            Person(partner, AvatarTone.Partner, motion, Modifier.weight(1f))
         }
         HeartBurst(bursts, radius = FloveTheme.sizes.sceneSmall)
     }
@@ -125,6 +127,7 @@ private val ConsentAnswer.saidYes get() = this == ConsentAnswer.Yes || this == C
 private fun Person(
     person: ConsentPerson,
     tone: AvatarTone,
+    animate: Boolean,
     modifier: Modifier = Modifier,
 ) {
     val c = FloveTheme.colors
@@ -134,7 +137,7 @@ private fun Person(
             ConsentAnswer.Paused, ConsentAnswer.Waiting -> c.amber
             ConsentAnswer.Open -> Color.Transparent
         },
-        tween(FloveMotion.SLOW),
+        tween(if (animate) FloveMotion.SLOW else 0),
         label = "ring",
     )
     val glow = if (tone == AvatarTone.Me) c.violet else c.rose
@@ -163,7 +166,13 @@ private fun Person(
         )
         AnimatedContent(
             person.answer to person.status,
-            transitionSpec = { (fadeIn() + scaleIn(initialScale = 0.85f)) togetherWith fadeOut() },
+            transitionSpec = {
+                if (animate) {
+                    (fadeIn() + scaleIn(initialScale = 0.85f)) togetherWith fadeOut()
+                } else {
+                    EnterTransition.None togetherWith ExitTransition.None
+                }
+            },
             label = "status",
         ) { (answer, status) -> StatusPill(answer, status) }
     }
@@ -203,6 +212,7 @@ private fun StatusPill(
 private fun Dots(
     answer: ConsentAnswer,
     towardsEnd: Boolean,
+    animate: Boolean,
     phase: () -> Float,
 ) {
     val c = FloveTheme.colors
@@ -212,7 +222,7 @@ private fun Dots(
             ConsentAnswer.Paused -> c.amber.copy(alpha = 0.5f)
             else -> c.line2
         },
-        tween(FloveMotion.SLOW),
+        tween(if (animate) FloveMotion.SLOW else 0),
         label = "dots",
     )
     Canvas(Modifier.size(DotsWidth, DotsHeight)) {
@@ -252,7 +262,7 @@ private fun LockMark(
             open -> c.mint
             else -> c.text3
         }
-    val color by animateColorAsState(target, tween(FloveMotion.SLOW), label = "lockColor")
+    val color by animateColorAsState(target, tween(if (animate) FloveMotion.SLOW else 0), label = "lockColor")
     Canvas(Modifier.size(LockSize)) {
         val reach = size.width * 0.85f
         val shine = opened.coerceIn(0f, 1f)

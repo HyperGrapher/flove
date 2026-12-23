@@ -112,7 +112,7 @@ One family, pill shape, three heights: `Small` 36 dp, `Medium` 48 dp (default), 
 
 ### Cards: `FloveCard`
 
-Every card is lit (D-232, the look Explore set): a soft light in the card's colour from the top right corner and a faint one opposite over `card`, a border in the same colour, radius `card` (22 dp; `Large` has `cardLarge`, 24 dp), padding `s4`. Variants name the colour: `Default` (violet, faint), `Violet`, `Rose`, `Indigo`, `Warm` (peach); `accent` takes any other one. `Flat` stays unlit. Pressing scales it to 0.97.
+Every card is lit (D-232, the look Explore set): a soft light in the card's colour from the top right corner and a faint one opposite over `card`, a border in the same colour, radius `card` (22 dp; `Large` has `cardLarge`, 24 dp), padding `s4`. Variants name the colour: `Default` (violet, faint), `Violet`, `Rose`, `Indigo`, `Warm` (peach); `accent` takes any other one. `Flat` stays unlit. Pressing scales it to 0.985 (a large surface moves enough with less; small tiles with `cardClick` use 0.97).
 
 - `edge`: a coloured line at the left, when the row is about somebody or something that waits.
 - `scene`: a drawn picture at the right edge (`SceneArt`, 104 dp, 76 dp on compact screens). `stars` for the night cards.
@@ -185,6 +185,8 @@ Tokens `FloveMotion`: `fast` 120 ms, `medium` 240 ms, `slow` 400 ms; easing `sta
 - Content appears with `fadeIn + slide up 8 dp`, staggered 40 ms per item for the first 6 items only.
 - Celebrations (both answered, streak milestone, letter opened): one-off heart burst built from Compose shapes (no Lottie dependency), max 1.2 s, skipped when the system "remove animations" setting is on (`Settings.Global.ANIMATOR_DURATION_SCALE == 0`).
 - Floating hero art: 5 s up-down 6 dp loop, only while on screen.
+- Entrances (`cardIn`, the hero) play once per visit of the app; a return to a page shows the end state at once.
+- "Remove animations" is followed live: the activity provides `LocalAnimationsEnabled` from a `ContentObserver`, every loop goes through `rememberLoop` and stops, and pictures that follow the scroll stay put.
 - Reveal: partner's answer card flips in (rotationY 90° → 0°, `slow`).
 
 ## 7. Icons and art

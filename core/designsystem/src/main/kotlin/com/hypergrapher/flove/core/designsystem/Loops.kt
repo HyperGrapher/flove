@@ -9,13 +9,15 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.composed
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 
 /**
  * A loop from 0 to 1 every [durationMillis], starting at [rest]. While [running] is false no frame is requested at
- * all, so a mark that is off screen costs nothing (docs/design/13-explore-games.md §11). Read the value while drawing
- * or in `graphicsLayer`, not in composition.
+ * all, so a mark that is off screen costs nothing (docs/design/13-explore-games.md §11). With animations turned off it
+ * goes back to [rest], as if the screen had just opened. Read the value while drawing or in `graphicsLayer`, not in
+ * composition.
  */
 @Composable
 internal fun rememberLoop(
@@ -24,8 +26,10 @@ internal fun rememberLoop(
     rest: Float = 0f,
 ): FloatState {
     val phase = remember(durationMillis) { mutableFloatStateOf(rest) }
-    LaunchedEffect(durationMillis, running) {
-        if (!running) return@LaunchedEffect
+    val enabled = rememberAnimationsEnabled()
+    LaunchedEffect(durationMillis, running, enabled) {
+        if (!enabled) phase.floatValue = rest
+        if (!running || !enabled) return@LaunchedEffect
         val from = phase.floatValue
         var start = -1L
         while (true) {
@@ -38,9 +42,21 @@ internal fun rememberLoop(
     return phase
 }
 
-/** Tells whether any part of the element is on screen, also inside a scrolling column. */
+/**
+ * Tells whether any part of the element is on screen, also inside a scrolling column. It calls back only when that
+ * changes, so a scroll frame costs a comparison (review design polish M1).
+ */
 internal fun Modifier.onVisible(onChange: (Boolean) -> Unit): Modifier =
-    onGloballyPositioned { onChange(!it.boundsInWindow().isEmpty) }
+    composed {
+        val last = remember { arrayOfNulls<Boolean>(1) }
+        onGloballyPositioned {
+            val visible = !it.boundsInWindow().isEmpty
+            if (visible != last[0]) {
+                last[0] = visible
+                onChange(visible)
+            }
+        }
+    }
 
 /**
  * The value at [progress] (0..1) between CSS-style key frames; [easing] applies to each step between two frames, as in

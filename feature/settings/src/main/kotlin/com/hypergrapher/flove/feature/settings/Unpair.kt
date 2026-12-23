@@ -101,6 +101,8 @@ fun UnpairContent(
     onUnpair: () -> Unit,
 ) {
     val name = state.partnerName.orEmpty()
+    // a name of spaces can't be typed: then it is the word (review M17 L8)
+    val toType = name.ifBlank { stringResource(R.string.unpair_word) }
     SettingsPage(
         title = stringResource(R.string.unpair_title),
         onBack = onBack,
@@ -131,9 +133,9 @@ fun UnpairContent(
         FloveTextField(
             value = state.typed,
             onValueChange = onType,
-            label = stringResource(R.string.unpair_type, name),
+            label = stringResource(R.string.unpair_type, toType),
             modifier = Modifier.fillMaxWidth(),
-            placeholder = name,
+            placeholder = toType,
             keyboardOptions =
                 KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Done),
         )

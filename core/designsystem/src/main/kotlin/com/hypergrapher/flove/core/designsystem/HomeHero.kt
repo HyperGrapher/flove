@@ -4,6 +4,7 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,7 +20,11 @@ import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
@@ -28,7 +33,7 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -41,7 +46,8 @@ import androidx.compose.ui.unit.dp
  * both of us, the one big number and what to do next. The parts rise in one after the other while the art settles;
  * on scroll the art moves at 40% of the page and the faces a little slower than the text, so the page has depth.
  *
- * [number] counts up once. [scroll] is the page's offset in pixels, read while drawing only.
+ * [number] counts up once, and the whole entrance plays once: coming back to the page shows it at rest (review design
+ * polish M2). [onNumber] makes the number a button. [scroll] is the page's offset in pixels, read while drawing only.
  */
 @Composable
 fun HomeHero(
@@ -52,14 +58,19 @@ fun HomeHero(
     modifier: Modifier = Modifier,
     detail: String? = null,
     scroll: () -> Int = { 0 },
+    onNumber: (() -> Unit)? = null,
     menu: @Composable () -> Unit = {},
     pills: (@Composable () -> Unit)? = null,
     next: (@Composable ColumnScope.() -> Unit)? = null,
 ) {
     val c = FloveTheme.colors
     val spacing = FloveTheme.spacing
+    val animate = rememberAnimationsEnabled()
+    var entered by rememberSaveable { mutableStateOf(false) }
+    val still = remember { !animate || entered }
+    LaunchedEffect(Unit) { entered = true }
     Box(modifier.fillMaxWidth().clipToBounds()) {
-        HeroArt(scroll, Modifier.matchParentSize())
+        HeroArt(scroll, still, Modifier.matchParentSize())
         Column(
             Modifier
                 .fillMaxWidth()
@@ -69,7 +80,7 @@ fun HomeHero(
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Row(
-                Modifier.fillMaxWidth().heightIn(min = MenuHeight).heroIn(0),
+                Modifier.fillMaxWidth().heightIn(min = MenuHeight).heroIn(0, still),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
@@ -83,23 +94,38 @@ fun HomeHero(
             Box(
                 Modifier
                     .padding(top = spacing.s3)
-                    .graphicsLayer { translationY = scroll() * FACES_DEPTH }
-                    .heroIn(1),
+                    .graphicsLayer { translationY = if (animate) scroll() * FACES_DEPTH else 0f }
+                    .heroIn(1, still),
             ) { faces() }
-            HeroNumber(number, numberLabel, Modifier.padding(top = spacing.s3).heroIn(2))
+            HeroNumber(
+                number,
+                numberLabel,
+                Modifier
+                    .padding(top = spacing.s3)
+                    .heroIn(2, still)
+                    .then(
+                        if (onNumber !=
+                            null
+                        ) {
+                            Modifier.clickable(role = Role.Button, onClick = onNumber)
+                        } else {
+                            Modifier
+                        },
+                    ),
+            )
             if (detail != null) {
                 Text(
                     detail,
-                    Modifier.padding(top = spacing.s1).heroIn(3),
+                    Modifier.padding(top = spacing.s1).heroIn(3, still),
                     style = FloveTheme.type.small,
                     color = c.text2,
                     textAlign = TextAlign.Center,
                 )
             }
-            if (pills != null) Box(Modifier.padding(top = spacing.s3).heroIn(3)) { pills() }
+            if (pills != null) Box(Modifier.padding(top = spacing.s3).heroIn(3, still)) { pills() }
             if (next != null) {
                 Column(
-                    Modifier.padding(top = spacing.s5).heroIn(4),
+                    Modifier.padding(top = spacing.s5).heroIn(4, still),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(spacing.s2),
                     content = next,
@@ -140,27 +166,35 @@ private fun HeroNumber(
 @Composable
 private fun HeroArt(
     scroll: () -> Int,
+    still: Boolean,
     modifier: Modifier = Modifier,
 ) {
     val bg = FloveTheme.colors.bg
     val animate = rememberAnimationsEnabled()
-    val settle = remember { Animatable(if (animate) 0f else 1f) }
-    LaunchedEffect(Unit) { settle.animateTo(1f, tween(ART_SETTLE, easing = FloveMotion.easeOut)) }
+    val settle = remember { Animatable(if (still) 1f else 0f) }
+    LaunchedEffect(Unit) {
+        if (settle.value < 1f) settle.animateTo(1f, tween(ART_SETTLE, easing = FloveMotion.easeOut))
+    }
+    val picture = rememberHeroPicture()
     Box(modifier) {
-        Image(
-            painterResource(R.drawable.home_hero_bg),
-            contentDescription = null,
-            contentScale = ContentScale.Crop,
-            alignment = BiasAlignment(HERO_FOCUS, 1f),
-            modifier =
-                Modifier.matchParentSize().graphicsLayer {
-                    alpha = settle.value
-                    val zoom = 1f + ART_ZOOM * (1f - settle.value)
-                    scaleX = zoom
-                    scaleY = zoom
-                    translationY = scroll() * ART_DEPTH
-                },
-        )
+        // until the picture is decoded, only the scrim colour stands here
+        if (picture != null) {
+            Image(
+                picture,
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                alignment = BiasAlignment(HERO_FOCUS, 1f),
+                modifier =
+                    Modifier.matchParentSize().graphicsLayer {
+                        alpha = settle.value
+                        val zoom = 1f + ART_ZOOM * (1f - settle.value)
+                        scaleX = zoom
+                        scaleY = zoom
+                        // review M19 L14: with animations off the art scrolls with the page
+                        translationY = if (animate) scroll() * ART_DEPTH else 0f
+                    },
+            )
+        }
         Box(
             Modifier.matchParentSize().background(
                 Brush.verticalGradient(
@@ -177,12 +211,14 @@ private fun HeroArt(
 }
 
 /** Fades and rises a part of the hero in, each a little after the one above it. No overshoot: this one is calm. */
-private fun Modifier.heroIn(index: Int): Modifier =
+private fun Modifier.heroIn(
+    index: Int,
+    still: Boolean,
+): Modifier =
     composed {
-        val animate = rememberAnimationsEnabled()
-        val progress = remember { Animatable(if (animate) 0f else 1f) }
+        val progress = remember { Animatable(if (still) 1f else 0f) }
         LaunchedEffect(Unit) {
-            progress.animateTo(1f, tween(HERO_IN, HERO_WAIT * index, FloveMotion.standard))
+            if (progress.value < 1f) progress.animateTo(1f, tween(HERO_IN, HERO_WAIT * index, FloveMotion.standard))
         }
         graphicsLayer {
             alpha = progress.value

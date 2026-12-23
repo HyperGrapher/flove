@@ -1,5 +1,6 @@
 package com.hypergrapher.flove.core.designsystem
 
+import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Canvas
@@ -51,10 +52,11 @@ fun StepSlider(
     val haptics = LocalHapticFeedback.current
     var width by remember { mutableFloatStateOf(1f) }
     var held by remember { mutableStateOf(false) }
-    val size by animateFloatAsState(if (held) 1f else 0f, spring(0.5f, 600f), label = "knob")
+    val animate = rememberAnimationsEnabled()
+    val size by animateFloatAsState(if (held) 1f else 0f, if (animate) spring(0.5f, 600f) else snap(), label = "knob")
     val at by animateFloatAsState(
         (value - range.first).toFloat() / (range.last - range.first),
-        spring(0.8f, 900f),
+        if (animate) spring(0.8f, 900f) else snap(),
         label = "at",
     )
     val current by rememberUpdatedState(value)

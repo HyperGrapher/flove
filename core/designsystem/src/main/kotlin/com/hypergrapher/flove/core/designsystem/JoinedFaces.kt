@@ -22,13 +22,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -70,10 +71,11 @@ fun JoinedFaces(
             .widthIn(max = FacesWidth)
             .fillMaxWidth()
             .onVisible { visible = it }
-            .drawBehind {
+            .drawWithCache {
                 val half = size.size.toPx() / 2
                 val top = FaceRing.toPx() + half
-                lightLine(Offset(half * 2, top), Offset(this.size.width - half * 2, top), travel.floatValue, c)
+                val line = LightLine(Offset(half * 2, top), Offset(this.size.width - half * 2, top), c, density)
+                onDrawBehind { with(line) { draw(travel.floatValue) } }
             },
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.Top,
@@ -81,7 +83,7 @@ fun JoinedFaces(
         Face(my, AvatarTone.Me, size, run)
         Box(Modifier.size(FloveTheme.sizes.heroHeart, size.size + FaceRing * 2), contentAlignment = Alignment.Center) {
             if (onHeart != null) {
-                HeroHeart(heartDescription, onHeart, pulse = run)
+                HeroHeart(heartDescription, onHeart, pulse = animate)
             } else {
                 Box(
                     Modifier
@@ -112,9 +114,19 @@ private fun Face(
     Column(Modifier.widthIn(max = FaceWidth), horizontalAlignment = Alignment.CenterHorizontally) {
         Box(
             Modifier
-                .drawBehind {
-                    halo(light)
-                    if (person.here) hereRing(c.mint, waves.floatValue)
+                .drawWithCache {
+                    val radius = this.size.width * 0.85f
+                    val center = Offset(this.size.width / 2, this.size.height / 2)
+                    val halo =
+                        Brush.radialGradient(
+                            listOf(light.copy(alpha = 0.45f), Color.Transparent),
+                            center,
+                            radius,
+                        )
+                    onDrawBehind {
+                        drawCircle(halo, radius, center)
+                        if (person.here) hereRing(c.mint, waves.floatValue)
+                    }
                 }.padding(FaceRing),
         ) {
             Avatar(person.name, size = size, tone = tone, image = person.image)
@@ -145,14 +157,6 @@ private fun Face(
     }
 }
 
-private fun DrawScope.halo(color: Color) {
-    val radius = size.width * 0.85f
-    drawCircle(
-        Brush.radialGradient(listOf(color.copy(alpha = 0.45f), Color.Transparent), center, radius),
-        radius,
-    )
-}
-
 /** The mint ring of somebody who is here, and one wave going out from it. */
 private fun DrawScope.hereRing(
     mint: Color,
@@ -163,25 +167,29 @@ private fun DrawScope.hereRing(
     drawCircle(mint, radius, style = Stroke(2.dp.toPx()))
 }
 
-/** A soft wide line with a thin bright one in it, and a spot of light at [at] (0 to 1, there and back). */
-private fun DrawScope.lightLine(
-    from: Offset,
-    to: Offset,
-    at: Float,
+/**
+ * A soft wide line with a thin bright one in it, and a spot of light that runs there and back. The gradients are made
+ * once; a frame only moves the spot (review design polish L1).
+ */
+private class LightLine(
+    private val from: Offset,
+    private val to: Offset,
     c: FloveColors,
+    density: Float,
 ) {
-    val colors = listOf(c.violet2, c.roseIcon)
-    val soft = Brush.horizontalGradient(colors.map { it.copy(alpha = 0.22f) }, from.x, to.x)
-    drawLine(soft, from, to, 8.dp.toPx(), StrokeCap.Round)
-    drawLine(Brush.horizontalGradient(colors, from.x, to.x), from, to, 2.dp.toPx(), StrokeCap.Round)
-    val there = keyframe(at, FloveMotion.standard, 0f to 0f, 0.5f to 1f, 1f to 0f)
-    val spot = Offset(from.x + (to.x - from.x) * there, from.y)
-    val reach = 14.dp.toPx()
-    drawCircle(
-        Brush.radialGradient(listOf(Color.White.copy(alpha = 0.8f), Color.Transparent), spot, reach),
-        reach,
-        spot,
-    )
+    private val colors = listOf(c.violet2, c.roseIcon)
+    private val soft = Brush.horizontalGradient(colors.map { it.copy(alpha = 0.22f) }, from.x, to.x)
+    private val bright = Brush.horizontalGradient(colors, from.x, to.x)
+    private val reach = 14 * density
+    private val spot =
+        Brush.radialGradient(listOf(Color.White.copy(alpha = 0.8f), Color.Transparent), Offset.Zero, reach)
+
+    fun DrawScope.draw(at: Float) {
+        drawLine(soft, from, to, 8.dp.toPx(), StrokeCap.Round)
+        drawLine(bright, from, to, 2.dp.toPx(), StrokeCap.Round)
+        val there = keyframe(at, FloveMotion.standard, 0f to 0f, 0.5f to 1f, 1f to 0f)
+        translate(from.x + (to.x - from.x) * there, from.y) { drawCircle(spot, reach, Offset.Zero) }
+    }
 }
 
 private val FacesWidth = 288.dp

@@ -24,6 +24,13 @@ class FakeUserPreferences : UserPreferences {
         gameIntros.value += typeKey
     }
 
+    private val answersOpened = MutableStateFlow<String?>(null)
+    override val openedAnswersSet: Flow<String?> = answersOpened
+
+    override suspend fun setOpenedAnswersSet(setId: String) {
+        answersOpened.value = setId
+    }
+
     private val streakCelebrated = MutableStateFlow<String?>(null)
     override val celebratedStreakEvent: Flow<String?> = streakCelebrated
 
@@ -68,7 +75,14 @@ class FakeUserPreferences : UserPreferences {
         invite.value = code
     }
 
+    override val widgetsPlaced = MutableStateFlow(false)
+
+    override suspend fun setWidgetsPlaced(placed: Boolean) {
+        widgetsPlaced.value = placed
+    }
+
     override suspend fun clearUserData() {
+        answersOpened.value = null
         version.value = 0
         invite.value = null
         celebrated.value = emptySet()

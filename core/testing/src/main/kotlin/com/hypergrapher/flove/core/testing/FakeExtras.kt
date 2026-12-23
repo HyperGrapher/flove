@@ -10,6 +10,7 @@ import com.hypergrapher.flove.core.model.games.CupState
 import com.hypergrapher.flove.core.model.games.DateIdeas
 import com.hypergrapher.flove.core.model.games.ExtrasState
 import com.hypergrapher.flove.core.network.ExtrasDataSource
+import kotlinx.coroutines.CompletableDeferred
 import java.time.Instant
 import java.util.concurrent.CopyOnWriteArrayList
 
@@ -30,6 +31,9 @@ class FakeExtrasDataSource : ExtrasDataSource {
 
     /** Only Finish fails with this. */
     var finishError: Throwable? = null
+
+    /** While set, a saved cup is stored but its answer doesn't come back until this completes (review M19 L11). */
+    var holdCup: CompletableDeferred<Unit>? = null
 
     private fun record(call: String) {
         error?.let { throw it }
@@ -125,6 +129,7 @@ class FakeExtrasDataSource : ExtrasDataSource {
         record("cup")
         val mine = CupResult(scores, CupRules.top3(current.ways, scores), Instant.EPOCH)
         current = current.copy(cup = current.cup.copy(mine = mine))
+        holdCup?.await()
         return current.cup
     }
 

@@ -5,7 +5,10 @@ import androidx.lifecycle.ProcessLifecycleOwner
 import com.google.firebase.messaging.FirebaseMessagingService
 import com.google.firebase.messaging.RemoteMessage
 import com.hypergrapher.flove.core.data.SyncWorker
+import com.hypergrapher.flove.core.datastore.UserPreferences
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
 import javax.inject.Inject
 
 /**
@@ -20,13 +23,17 @@ class FloveMessagingService : FirebaseMessagingService() {
 
     @Inject lateinit var visible: VisibleScreens
 
+    @Inject lateinit var preferences: UserPreferences
+
     override fun onNewToken(token: String) {
         registrar.onNewToken(token)
     }
 
     override fun onMessageReceived(message: RemoteMessage) {
-        val parsed = PushMessages.parse(message.data, message.collapseKey) ?: return
-        SyncWorker.enqueue(applicationContext, parsed.type)
+        // Firebase calls this on a background thread of its own, and waits for it before it lets the process go
+        val widgets = runBlocking { preferences.widgetsPlaced.first() }
+        val parsed = PushMessages.parse(message.data, message.collapseKey)?.takeIf { it.wakesFor(widgets) } ?: return
+        SyncWorker.enqueue(applicationContext, parsed.syncType)
         if (parsed.silent) return
         val foreground =
             ProcessLifecycleOwner

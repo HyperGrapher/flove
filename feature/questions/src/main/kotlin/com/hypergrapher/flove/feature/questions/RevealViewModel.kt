@@ -50,6 +50,11 @@ data class RevealUiState(
     /** Null for write questions and while one answer is missing. */
     val matched: Boolean? = null,
     val messages: List<ThreadMessage> = emptyList(),
+    /**
+     * How many messages the conversation had when this page opened, once known. Only messages beyond it scroll the page
+     * (review M19 M4).
+     */
+    val openedWith: Int? = null,
     val draft: String = "",
     val sending: Boolean = false,
     val sendError: FloveError? = null,
@@ -68,6 +73,7 @@ private data class Compose(
     val burst: Int = 0,
     val unavailable: Boolean = false,
     val loadFailed: Boolean = false,
+    val openedWith: Int? = null,
 )
 
 /** Null for write questions and while one answer is missing. */
@@ -149,6 +155,7 @@ class RevealViewModel
                     theirs = theirs,
                     matched = matchOf(item, mine, theirs),
                     messages = messages,
+                    openedWith = compose.openedWith,
                     draft = compose.draft,
                     sending = compose.sending,
                     sendError = compose.error,
@@ -189,10 +196,18 @@ class RevealViewModel
             compose.update { it.copy(unavailable = false, loadFailed = false) }
             val item = questions.observeItem(itemId).filterNotNull().first()
             questions.refreshAnswers(item.setId, item.questionId)
-            questions.refreshThread(itemId)
+            questions.markAnswersOpened(item.setId)
+            if (questions.refreshThread(itemId) is Outcome.Success) rememberOpening()
             questions.markRead(itemId)
             // review M08 M1: the feed rows about this question are read too
             feed.markSubjectRead(itemId)
+        }
+
+        /** What was there already is not news: the page stays at the verdict and both answers (review M19 M4). */
+        private suspend fun rememberOpening() {
+            if (compose.value.openedWith != null) return
+            val there = questions.observeThread(itemId).first().size
+            compose.update { it.copy(openedWith = it.openedWith ?: there) }
         }
 
         fun retry() {
@@ -213,7 +228,9 @@ class RevealViewModel
         fun onSend() {
             val body = compose.value.draft.trim()
             if (body.isEmpty() || compose.value.sending) return
-            compose.update { it.copy(sending = true, error = null) }
+            // offline at opening: what is on screen now was there before my message
+            val there = state.value.messages.size
+            compose.update { it.copy(sending = true, error = null, openedWith = it.openedWith ?: there) }
             viewModelScope.launch {
                 val result = questions.post(itemId, body)
                 compose.update {

@@ -616,7 +616,17 @@ as $$
   left join public.memories m on m.id = (x.memory ->> 'id')::uuid
 $$;
 
--- Export: what M17's file did not know yet. Still as the caller, behind the same row policies.
+-- Export: what M17's file did not know yet. Still as the caller, behind the same row policies. Those hide a couple that
+-- ended, so the spots of my own memories there are read like `private.export_earlier` does it (D-286).
+create function private.export_earlier_memory_places() returns jsonb
+language sql stable security definer set search_path = ''
+as $$
+  select coalesce(jsonb_agg(jsonb_build_object('title', m.title, 'day', m.happened_on, 'lat', m.lat, 'lng', m.lng)
+    order by m.happened_on, m.created_at), '[]'::jsonb)
+  from public.couple_members me
+  join public.memories m on m.couple_id = me.couple_id and m.created_by = me.user_id
+  where me.user_id = auth.uid() and me.left_at is not null and m.lat is not null
+$$;
 alter function public.export_my_data() set schema private;
 create function public.export_my_data() returns jsonb
 language sql stable security invoker set search_path = ''
@@ -632,7 +642,8 @@ as $$
       from public.place_events e join public.places p on p.id = e.place_id where e.user_id = auth.uid()), '[]'::jsonb),
     'memory_places', coalesce((
       select jsonb_agg(jsonb_build_object('title', m.title, 'day', m.happened_on, 'lat', m.lat, 'lng', m.lng) order by m.happened_on)
-      from public.memories m where m.lat is not null), '[]'::jsonb))
+      from public.memories m where m.lat is not null), '[]'::jsonb),
+    'earlier_memory_places', private.export_earlier_memory_places())
 $$;
 
 -- Push ---------------------------------------------------------------------------------------------------------------
@@ -785,11 +796,11 @@ revoke execute on function
   from public, anon, authenticated;
 revoke execute on function
   private.places_enabled(), private.location_active(uuid), private.location_side(uuid, uuid), private.place_json(public.places),
-  private.list_memories(), private.export_my_data()
+  private.list_memories(), private.export_my_data(), private.export_earlier_memory_places()
   from public, anon;
 grant execute on function
   private.places_enabled(), private.location_active(uuid), private.location_side(uuid, uuid), private.place_json(public.places),
-  private.list_memories(), private.export_my_data()
+  private.list_memories(), private.export_my_data(), private.export_earlier_memory_places()
   to authenticated;
 
 revoke execute on function

@@ -153,6 +153,20 @@ class DataTestEnv(
     val signedUrls = SignedUrls(storageSource, clock)
     val uploader = AvatarUploader(session, profiles, storageSource)
 
+    val widgetData =
+        WidgetDataRepository(
+            db.profileDao(),
+            db.coupleDao(),
+            db.questionsDao(),
+            db.widgetDao(),
+            preferences,
+            session,
+            couples,
+            questions,
+            rituals,
+            calendar,
+        )
+
     fun close() {
         // Stops the app-scoped flows (feed snapshot). The in-memory database is not closed: ViewModel scopes of the
         // tests are never cleared, and their last queries would hit a closed pool (same reason as commit 4829a54).

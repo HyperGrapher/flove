@@ -31,6 +31,7 @@
                 "androidx.emoji2",
                 "androidx.exifinterface",
                 "androidx.fragment",
+                "androidx.glance",
                 "androidx.graphics",
                 "androidx.hilt",
                 "androidx.interpolator",
@@ -90,8 +91,8 @@
         },
         {
             "name": "MIT License (Supabase Kotlin)",
-            "text": "",
-            "url": "https://github.com/supabase-community/supabase-kt/blob/master/LICENSE",
+            "text": "licence_supabase",
+            "url": "",
             "libraries": [
                 "io.github.jan-tennert.supabase"
             ]
@@ -105,11 +106,12 @@
             ]
         },
         {
-            "name": "BSD 3-Clause (Protocol Buffers)",
+            "name": "BSD 3-Clause (Protocol Buffers, as bundled by Jetpack DataStore)",
             "text": "licence_protobuf",
             "url": "",
             "libraries": [
-                "androidx.datastore"
+                "androidx.datastore",
+                "androidx.glance"
             ]
         },
         {

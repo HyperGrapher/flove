@@ -4,9 +4,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
@@ -15,6 +17,7 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
@@ -72,5 +75,20 @@ class ComponentsTest {
         rule.setContent { FloveTheme { FloveButton("Go", onClick = { clicks++ }, loading = true) } }
         rule.onNode(hasClickAction()).performClick()
         assertEquals(0, clicks)
+    }
+
+    // review M19 L4
+    @Test fun aChosenAnswerReadsOnlyItsTextAndState() {
+        rule.setContent { FloveTheme { AnswerOption("Coffee", 0, selected = true, color = Color.Red, onClick = {}) } }
+        rule.onNodeWithText("Coffee").assertIsSelected()
+        rule.onAllNodesWithText("A", useUnmergedTree = true).assertCountEquals(0)
+        rule.onNodeWithText("Coffee").assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.RadioButton))
+    }
+
+    // review M19 L4
+    @Test fun theStepsOfAFaceReadOnlyTheirLabel() {
+        rule.setContent { FloveTheme { StepAvatar("Deniz", AvatarTone.Partner, 2, 4, "Deniz answered 2 of 4") } }
+        rule.onNodeWithContentDescription("Deniz answered 2 of 4").assertExists()
+        rule.onAllNodesWithText("D").assertCountEquals(0)
     }
 }

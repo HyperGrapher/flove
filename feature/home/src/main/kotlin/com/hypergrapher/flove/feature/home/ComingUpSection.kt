@@ -114,7 +114,6 @@ private fun MainCard(
         accent = ActivityType.Calendar.color,
         edge = true,
         onClick = { actions.onOpenEvent(next.eventId, day) },
-        art = "home-next-together",
         scene = { SceneArt(Scene.Calendar, size = scene) },
     ) {
         Column(

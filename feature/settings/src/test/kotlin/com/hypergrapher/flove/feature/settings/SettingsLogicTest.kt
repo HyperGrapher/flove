@@ -23,8 +23,9 @@ class SettingsLogicTest {
         assertFalse(SettingsLogic.confirms("Denize", "Deniz"))
     }
 
+    // changed by review M17 L8: an empty field no longer confirms, the word does
     @Test
-    fun aPartnerWithoutANameIsNotAPlaceToGetStuck() = assertTrue(SettingsLogic.confirms("", " "))
+    fun aPartnerWithoutANameIsNotAPlaceToGetStuck() = assertTrue(SettingsLogic.confirms("unpair", " "))
 
     @Test
     fun zonesAreCalledByTheirCity() {

@@ -142,7 +142,7 @@ private fun DayCard(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(FloveTheme.spacing.s3),
         ) {
-            DayDial(state.dayStart, state.now) {
+            DayDial(state.dayStart, state.now, litFrom = state.litFrom) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(
                         stringResource(R.string.couple_day_starts),
@@ -169,6 +169,14 @@ private fun DayCard(
                 color = FloveTheme.colors.text2,
                 textAlign = TextAlign.Center,
             )
+            if (state.lateStart) {
+                Text(
+                    stringResource(R.string.couple_day_too_late),
+                    style = FloveTheme.type.small,
+                    color = FloveTheme.colors.error,
+                    textAlign = TextAlign.Center,
+                )
+            }
             FloveButton(
                 stringResource(R.string.couple_day_change),
                 onChange,

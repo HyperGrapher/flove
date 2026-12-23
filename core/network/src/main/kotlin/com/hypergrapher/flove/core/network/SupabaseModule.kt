@@ -14,6 +14,8 @@ import io.github.jan.supabase.postgrest.Postgrest
 import io.github.jan.supabase.realtime.Realtime
 import io.github.jan.supabase.storage.Storage
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withTimeoutOrNull
 import javax.inject.Singleton
 import kotlin.time.Duration.Companion.seconds
@@ -110,9 +112,22 @@ abstract class DataSourceBindingsModule {
     abstract fun push(impl: SupabasePushDataSource): PushDataSource
 }
 
-/** Waits (a few seconds at most) until the auth library has loaded the stored session, e.g. after the background. */
+/**
+ * Waits (a few seconds at most) until the auth library has loaded the stored session, e.g. after the background.
+ *
+ * The library unloads the session when the app leaves the screen and loads it again only when it returns. A push, a
+ * widget or a background job needs it in between, so if nobody is loading it, it is loaded here (M18).
+ */
 internal suspend fun SupabaseClient.awaitSessionLoaded() {
+    if (auth.sessionStatus.value !is SessionStatus.Initializing) return
+    // a start of the app loads it by itself in a moment; two loads could both refresh the same token
+    withTimeoutOrNull(SESSION_GRACE) { auth.sessionStatus.first { it !is SessionStatus.Initializing } }
+    reload.withLock {
+        if (auth.sessionStatus.value is SessionStatus.Initializing && !auth.isAutoRefreshRunning) auth.loadFromStorage()
+    }
     withTimeoutOrNull(SESSION_WAIT) { auth.sessionStatus.first { it !is SessionStatus.Initializing } }
 }
 
+private val reload = Mutex()
+private val SESSION_GRACE = 1.seconds
 private val SESSION_WAIT = 5.seconds

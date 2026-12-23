@@ -1,5 +1,8 @@
 package com.hypergrapher.flove.feature.location
 
+import com.hypergrapher.flove.core.designsystem.rememberAnimationsEnabled
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -356,10 +359,11 @@ private fun ConsentCard(
             ),
         )
     }
+    val animate = rememberAnimationsEnabled()
     AnimatedVisibility(
         state.premium && sharing == SharingState.OnlyMe,
-        enter = fadeIn() + expandVertically(),
-        exit = fadeOut() + shrinkVertically(),
+        enter = if (animate) fadeIn() + expandVertically() else EnterTransition.None,
+        exit = if (animate) fadeOut() + shrinkVertically() else ExitTransition.None,
     ) {
         FloveButton(
             stringResource(R.string.location_remind, state.people.partnerName),

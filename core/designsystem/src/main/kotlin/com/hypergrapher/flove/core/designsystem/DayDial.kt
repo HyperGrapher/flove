@@ -50,6 +50,8 @@ fun DayDial(
     now: Int,
     modifier: Modifier = Modifier,
     size: Dp = FloveTheme.sizes.dayDial,
+    /** Where the lit part begins, when the running day did not start at [start]. */
+    litFrom: Int? = null,
     content: @Composable BoxScope.() -> Unit,
 ) {
     val colors = FloveTheme.colors
@@ -83,13 +85,15 @@ fun DayDial(
             val box = Size(this.size.width - 2 * inset, this.size.height - 2 * inset)
             // the heart may have travelled below zero or past 24 hours: bring it back into one day
             val from = inOneDay(at.value) / DAY * FULL
-            val lived = inOneDay(now - at.value) / DAY * FULL
+            val begun = litFrom?.toFloat() ?: at.value
+            val lit = inOneDay(begun) / DAY * FULL
+            val lived = inOneDay(now - begun) / DAY * FULL
             val ring = Brush.sweepGradient(sky)
             rotate(-FULL / 4) {
                 drawArc(ring, 0f, FULL, false, Offset(inset, inset), box, alpha = 0.24f, style = Stroke(stroke))
-                rotate(from) {
+                rotate(lit) {
                     // the gradient belongs to the sky, so it turns back
-                    drawLived(sky, from, lived, Offset(inset, inset), box, stroke)
+                    drawLived(sky, lit, lived, Offset(inset, inset), box, stroke)
                 }
             }
             hourMarks(box.width / 2 - stroke, colors.text3)

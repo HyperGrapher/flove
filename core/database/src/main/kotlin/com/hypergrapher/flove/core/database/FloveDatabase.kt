@@ -128,7 +128,7 @@ val MIGRATION_8_9 =
     }
 
 /** The Room schema version; the migration test upgrades to this one (review M09 L6). */
-const val FLOVE_DB_VERSION = 14
+const val FLOVE_DB_VERSION = 15
 
 /**
  * Room is the screens' source of truth (docs/design/01-architecture.md §4.1). Every schema change needs a
@@ -183,9 +183,25 @@ val MIGRATION_12_13 =
         }
     }
 
-/** M20: where a memory was. */
+/** M18: what the home-screen widgets read and no other table holds. */
 val MIGRATION_13_14 =
     object : androidx.room.migration.Migration(13, 14) {
+        override fun migrate(connection: androidx.sqlite.SQLiteConnection) {
+            connection.execSQL(
+                "CREATE TABLE IF NOT EXISTS `partner_feelings` (`ownerId` TEXT NOT NULL, `mood` TEXT NOT NULL, " +
+                    "`createdAt` INTEGER NOT NULL, `expiresAt` INTEGER NOT NULL, PRIMARY KEY(`ownerId`))",
+            )
+            connection.execSQL(
+                "CREATE TABLE IF NOT EXISTS `next_together` (`ownerId` TEXT NOT NULL, `eventId` TEXT NOT NULL, " +
+                    "`title` TEXT NOT NULL, `kind` TEXT NOT NULL, `allDay` INTEGER NOT NULL, " +
+                    "`startsAt` INTEGER NOT NULL, `endsAt` INTEGER, PRIMARY KEY(`ownerId`))",
+            )
+        }
+    }
+
+/** M20: where a memory was. */
+val MIGRATION_14_15 =
+    object : androidx.room.migration.Migration(14, 15) {
         override fun migrate(connection: androidx.sqlite.SQLiteConnection) {
             connection.execSQL("ALTER TABLE `memories` ADD COLUMN `lat` REAL")
             connection.execSQL("ALTER TABLE `memories` ADD COLUMN `lng` REAL")
@@ -210,6 +226,8 @@ val MIGRATION_13_14 =
         CalendarEventEntity::class,
         GameDocumentEntity::class,
         GameQueueEntity::class,
+        PartnerFeelingEntity::class,
+        NextTogetherEntity::class,
     ],
     version = FLOVE_DB_VERSION,
     exportSchema = true,
@@ -235,6 +253,8 @@ abstract class FloveDatabase : RoomDatabase() {
 
     abstract fun gamesDao(): GamesDao
 
+    abstract fun widgetDao(): WidgetDao
+
     /** Deletes every row (sign-out). `clearAllTables` must not run on the main thread. */
     suspend fun wipe() = withContext(Dispatchers.IO) { clearAllTables() }
 
@@ -257,6 +277,7 @@ abstract class FloveDatabase : RoomDatabase() {
                 MIGRATION_11_12,
                 MIGRATION_12_13,
                 MIGRATION_13_14,
+                MIGRATION_14_15,
             )
     }
 }
@@ -304,4 +325,7 @@ object DatabaseModule {
 
     @Provides
     fun provideGamesDao(db: FloveDatabase): GamesDao = db.gamesDao()
+
+    @Provides
+    fun provideWidgetDao(db: FloveDatabase): WidgetDao = db.widgetDao()
 }

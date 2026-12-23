@@ -79,6 +79,6 @@ private class RememberingDispatcher(
     }
 
     private companion object {
-        const val PATIENCE_NANOS = 20_000_000_000L
+        const val PATIENCE_NANOS = 5_000_000_000L
     }
 }

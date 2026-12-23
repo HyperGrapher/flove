@@ -19,7 +19,20 @@ data class PushMessage(
     val collapseKey: String?,
     /** Shown without sound or banner: a reminder that fell in quiet hours (D-207). */
     val quiet: Boolean = false,
-)
+) {
+    /** The feed type to fetch for: a silent `refresh` (M18) carries it in its arguments. */
+    val syncType: String get() = if (type == REFRESH) args["type"] ?: type else type
+
+    /**
+     * A silent `refresh` only keeps widgets fresh: without one on the home screen there is nothing to do (review M18
+     * M1). The server holds these back too; this covers the moment before it has heard, and an account's other phone.
+     */
+    fun wakesFor(widgetsPlaced: Boolean): Boolean = type != REFRESH || widgetsPlaced
+
+    private companion object {
+        const val REFRESH = "refresh"
+    }
+}
 
 object PushMessages {
     private val REQUIRED = listOf("event_id", "type", "title_key", "body_key")

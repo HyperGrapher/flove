@@ -157,6 +157,7 @@ dependencies {
     implementation(project(":core:location"))
     implementation(project(":feature:location"))
     implementation(project(":feature:settings"))
+    implementation(project(":widget"))
     // Debug builds get a second launcher icon with the component gallery. CI dev APKs are release builds,
     // so they get it too when FLOVE_DEV_TOOLS=true (set in android.yml until the Play build in M22).
     debugImplementation(project(":feature:devtools"))
@@ -213,6 +214,10 @@ tasks.register("partnerBVariantCheck") {
         if (!resDir.file("drawable/ic_launcher_background.xml").asFile.exists()) {
             problems += "missing drawable/ic_launcher_background.xml for Flove B"
         }
+        // under themed icons only the monochrome layer is seen (review M19 L3)
+        if (!resDir.file("drawable/ic_launcher_monochrome.xml").asFile.exists()) {
+            problems += "missing drawable/ic_launcher_monochrome.xml for Flove B"
+        }
         // A literal authority would clash when both apps are installed.
         if (Regex("""android:authorities="(?!\$\{applicationId\})""").containsMatchIn(manifest.asFile.readText())) {
             problems += "provider authorities must use \${'$'}{applicationId}"
@@ -239,23 +244,23 @@ val licenceKinds =
         LicenceKind("Apache License 2.0", "licence_apache_2", "") { group, name ->
             "Apache" in name || group == "com.google.guava"
         },
-        LicenceKind(
-            "MIT License (Supabase Kotlin)",
-            "",
-            "https://github.com/supabase-community/supabase-kt/blob/master/LICENSE",
-        ) {
-            group,
-            _,
-            ->
+        LicenceKind("MIT License (Supabase Kotlin)", "licence_supabase", "") { group, _ ->
             group == "io.github.jan-tennert.supabase"
         },
         LicenceKind("MIT License (SLF4J)", "licence_slf4j", "") { group, _ -> group == "org.slf4j" },
-        LicenceKind("BSD 3-Clause (Protocol Buffers)", "licence_protobuf", "") { _, name -> name == "BSD-3-Clause" },
         LicenceKind(
             "BSD 2-Clause (MapLibre)",
             "",
             "https://github.com/maplibre/maplibre-native/blob/main/LICENSE.md",
         ) { group, _ -> group.startsWith("org.maplibre") },
+        LicenceKind(
+            "BSD 3-Clause (Protocol Buffers, as bundled by Jetpack DataStore)",
+            "licence_protobuf",
+            "",
+        ) { _, name ->
+            name ==
+                "BSD-3-Clause"
+        },
         LicenceKind("Android SDK terms", "", "https://developer.android.com/studio/terms.html") { _, name ->
             name == "Android Software Development Kit License"
         },

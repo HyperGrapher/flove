@@ -20,6 +20,7 @@ import kotlinx.coroutines.flow.map
 import javax.inject.Singleton
 
 /** Small local settings. Per-user values are removed by [clearUserData] on sign-out. */
+@Suppress("TooManyFunctions") // one setter per stored value
 interface UserPreferences {
     /** The app version code the user last saw ("what's new" later). */
     val lastSeenVersionCode: Flow<Int>
@@ -40,6 +41,11 @@ interface UserPreferences {
     val celebratedReveals: Flow<Set<String>>
 
     suspend fun markRevealCelebrated(itemId: String)
+
+    /** The daily set whose answers I opened last, so Home stops sending me there (per user). */
+    val openedAnswersSet: Flow<String?>
+
+    suspend fun setOpenedAnswersSet(setId: String)
 
     /** The streak milestone feed event whose heart burst already played on this phone (M10; cleared on sign-out). */
     val celebratedStreakEvent: Flow<String?>
@@ -69,6 +75,14 @@ interface UserPreferences {
 
     suspend fun markGameIntroSeen(typeKey: String)
 
+    /**
+     * Whether one of Flove's widgets is on the home screen (M18, review M1). It is about this phone, not the account,
+     * so [clearUserData] keeps it.
+     */
+    val widgetsPlaced: Flow<Boolean>
+
+    suspend fun setWidgetsPlaced(placed: Boolean)
+
     /** Removes everything that belongs to the signed-in user, keeps device-level flags like [introSeen]. */
     suspend fun clearUserData()
 }
@@ -78,12 +92,14 @@ internal object PreferenceKeys {
     val introSeen = booleanPreferencesKey("intro_seen")
     val pendingInviteCode = stringPreferencesKey("pending_invite_code")
     val cacheOwner = stringPreferencesKey("cache_owner")
+    val widgetsPlaced = booleanPreferencesKey("widgets_placed")
     val passwordResetPending = booleanPreferencesKey("password_reset_pending")
     val feedFilters = stringPreferencesKey("feed_filters")
     val seenGameIntros =
         androidx.datastore.preferences.core
             .stringSetPreferencesKey("seen_game_intros")
     val celebratedStreakEvent = stringPreferencesKey("celebrated_streak_event")
+    val openedAnswersSet = stringPreferencesKey("opened_answers_set")
     val celebratedReveals =
         androidx.datastore.preferences.core
             .stringSetPreferencesKey("celebrated_reveals")
@@ -131,6 +147,12 @@ class DataStoreUserPreferences(
         store.edit { it[PreferenceKeys.celebratedReveals] = it[PreferenceKeys.celebratedReveals].orEmpty() + itemId }
     }
 
+    override val openedAnswersSet: Flow<String?> = data.map { it[PreferenceKeys.openedAnswersSet] }
+
+    override suspend fun setOpenedAnswersSet(setId: String) {
+        store.edit { it[PreferenceKeys.openedAnswersSet] = setId }
+    }
+
     override val celebratedStreakEvent: Flow<String?> = data.map { it[PreferenceKeys.celebratedStreakEvent] }
 
     override suspend fun setCelebratedStreakEvent(eventId: String) {
@@ -162,11 +184,18 @@ class DataStoreUserPreferences(
         store.edit { it[PreferenceKeys.seenGameIntros] = it[PreferenceKeys.seenGameIntros].orEmpty() + typeKey }
     }
 
+    override val widgetsPlaced: Flow<Boolean> = data.map { it[PreferenceKeys.widgetsPlaced] ?: false }
+
+    override suspend fun setWidgetsPlaced(placed: Boolean) {
+        store.edit { it[PreferenceKeys.widgetsPlaced] = placed }
+    }
+
     override suspend fun clearUserData() {
         store.edit {
             it.remove(PreferenceKeys.feedFilters)
             it.remove(PreferenceKeys.celebratedReveals)
             it.remove(PreferenceKeys.celebratedStreakEvent)
+            it.remove(PreferenceKeys.openedAnswersSet)
             it.remove(PreferenceKeys.seenGameIntros)
             it.remove(PreferenceKeys.lastSeenVersionCode)
             it.remove(PreferenceKeys.pendingInviteCode)

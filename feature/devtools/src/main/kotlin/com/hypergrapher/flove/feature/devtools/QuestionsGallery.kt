@@ -16,7 +16,6 @@ import com.hypergrapher.flove.core.designsystem.AvatarPair
 import com.hypergrapher.flove.core.designsystem.AvatarSize
 import com.hypergrapher.flove.core.designsystem.AvatarTone
 import com.hypergrapher.flove.core.designsystem.CardFoot
-import com.hypergrapher.flove.core.designsystem.DeckCard
 import com.hypergrapher.flove.core.designsystem.FloveIcons
 import com.hypergrapher.flove.core.designsystem.FloveTheme
 import com.hypergrapher.flove.core.designsystem.LakeCard
@@ -28,6 +27,7 @@ import com.hypergrapher.flove.core.designsystem.TonePill
 import com.hypergrapher.flove.core.designsystem.cardClick
 import com.hypergrapher.flove.core.designsystem.color
 import com.hypergrapher.flove.core.designsystem.icon
+import com.hypergrapher.flove.core.model.HandCard
 import com.hypergrapher.flove.core.model.QuestionKind
 
 /** The daily questions: tap the first hand to answer one card after the other and watch it turn. */
@@ -37,7 +37,7 @@ internal fun QuestionsGallery() {
     var step by remember { mutableIntStateOf(1) }
     LakeCard(Modifier.fillMaxWidth()) {
         QuestionDeck(
-            kinds.mapIndexed { i, kind -> DeckCard(kind, mine = i < step, theirs = i < 2) },
+            kinds.mapIndexed { i, kind -> HandCard(kind, mine = i < step, theirs = i < 2) },
             Modifier.align(Alignment.Center).cardClick({ step = (step + 1) % (kinds.size + 1) }),
         )
     }
@@ -48,7 +48,7 @@ internal fun QuestionsGallery() {
             verticalAlignment = Alignment.CenterVertically,
         ) {
             StepAvatar("Ada", AvatarTone.Me, 2, kinds.size, "2 of 4", size = AvatarSize.Md)
-            QuestionDeck(kinds.map { DeckCard(it, mine = true, theirs = true) })
+            QuestionDeck(kinds.map { HandCard(it, mine = true, theirs = true) })
             StepAvatar("Deniz", AvatarTone.Partner, kinds.size, kinds.size, "4 of 4", size = AvatarSize.Md)
         }
     }

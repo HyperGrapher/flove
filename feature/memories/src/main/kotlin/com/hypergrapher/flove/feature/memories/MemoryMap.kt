@@ -1,5 +1,8 @@
 package com.hypergrapher.flove.feature.memories
 
+import com.hypergrapher.flove.core.designsystem.rememberAnimationsEnabled
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -152,12 +155,17 @@ internal fun MemoryMap(
             }
 
             else -> {
+                val animate = rememberAnimationsEnabled()
                 AnimatedContent(
                     shown,
                     Modifier.align(Alignment.BottomCenter).padding(bottom = cardBottom),
                     transitionSpec = {
-                        (fadeIn() + slideInVertically { it / 2 }) togetherWith
-                            (fadeOut() + slideOutVertically { it / 2 })
+                        if (animate) {
+                            (fadeIn() + slideInVertically { it / 2 }) togetherWith
+                                (fadeOut() + slideOutVertically { it / 2 })
+                        } else {
+                            EnterTransition.None togetherWith ExitTransition.None
+                        }
                     },
                     contentKey = { it?.id },
                     label = "spot",

@@ -14,6 +14,8 @@ import com.hypergrapher.flove.core.model.DailyItem
 import com.hypergrapher.flove.core.model.DailySet
 import com.hypergrapher.flove.core.model.Profile
 import com.hypergrapher.flove.core.model.QuestionKind
+import com.hypergrapher.flove.core.model.feed.CoupleDay
+import com.hypergrapher.flove.core.model.feed.DayRule
 import com.hypergrapher.flove.core.model.firstOpenPosition
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -30,6 +32,7 @@ import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.time.temporal.ChronoField
 import javax.inject.Inject
 
 /** What the person typed or picked, per question item, until it is submitted. */
@@ -52,9 +55,11 @@ data class QuestionsUiState(
     val partnerName: String = "",
     val myAvatar: AvatarLink? = null,
     val partnerAvatar: AvatarLink? = null,
+    /** When the next set comes: minutes after midnight in the couple's zone (review M17 L1). */
     val dayStartMinutes: Int = 0,
     val loading: Boolean = true,
-    val loadFailed: Boolean = false,
+    /** Why today's questions could not be loaded; null while they load or when they are there (review M19 L7). */
+    val loadError: FloveError? = null,
     /** The card that is open for editing: the person's pick, else the first question not answered yet. */
     val expanded: Int? = null,
     val drafts: QuestionDrafts = QuestionDrafts(),
@@ -62,13 +67,14 @@ data class QuestionsUiState(
     val errors: Map<String, FloveError> = emptyMap(),
 ) {
     val total: Int get() = set?.items?.size ?: 0
+    val loadFailed: Boolean get() = loadError != null
     val myCount: Int get() = set?.items?.count { it.mine } ?: 0
     val partnerCount: Int get() = set?.items?.count { it.theirs } ?: 0
 }
 
 private data class Local(
     val loading: Boolean = true,
-    val failed: Boolean = false,
+    val failed: FloveError? = null,
     val picked: Int? = null,
     val drafts: QuestionDrafts = QuestionDrafts(),
     val submitting: Set<String> = emptySet(),
@@ -120,9 +126,9 @@ class QuestionsViewModel
             ) { set, people, couple, local ->
                 people.copy(
                     set = set,
-                    dayStartMinutes = couple?.couple?.dayStart ?: 0,
+                    dayStartMinutes = couple?.couple?.dayRule?.let(::nextSetMinutes) ?: 0,
                     loading = local.loading && set == null,
-                    loadFailed = local.failed && set == null,
+                    loadError = local.failed.takeIf { set == null },
                     expanded = local.picked ?: set?.items?.firstOpenPosition(),
                     drafts = local.drafts,
                     submitting = local.submitting,
@@ -136,11 +142,18 @@ class QuestionsViewModel
             viewModelScope.launch { questions.keepFresh(clock) }
         }
 
+        /** The header's time: while a day start waits, the next set does not come at the old or only at the new one. */
+        private fun nextSetMinutes(rule: DayRule): Int {
+            val next = CoupleDay.nextStart(clock.now(), rule)
+            val zone = rule.pending?.takeIf { !next.isBefore(it.from) }?.zone ?: rule.zone
+            return next.atZone(zone).get(ChronoField.MINUTE_OF_DAY)
+        }
+
         fun refresh() {
-            local.update { it.copy(loading = true, failed = false) }
+            local.update { it.copy(loading = true, failed = null) }
             viewModelScope.launch {
                 val result = questions.refreshToday()
-                local.update { it.copy(loading = false, failed = result is Outcome.Failure) }
+                local.update { it.copy(loading = false, failed = (result as? Outcome.Failure)?.error) }
             }
         }
 

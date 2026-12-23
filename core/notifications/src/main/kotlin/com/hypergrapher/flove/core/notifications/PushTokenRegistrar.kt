@@ -9,10 +9,12 @@ import com.hypergrapher.flove.core.data.ApplicationScope
 import com.hypergrapher.flove.core.data.PushRepository
 import com.hypergrapher.flove.core.data.SessionRepository
 import com.hypergrapher.flove.core.data.SignOutHook
+import com.hypergrapher.flove.core.datastore.UserPreferences
 import com.hypergrapher.flove.core.model.SessionState
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.distinctUntilChangedBy
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
 import javax.inject.Inject
@@ -33,6 +35,7 @@ class PushTokenRegistrar
         private val session: SessionRepository,
         private val push: PushRepository,
         private val retry: PushTokenRetry,
+        private val preferences: UserPreferences,
     ) : PushTokenStatus {
         private var started = false
 
@@ -62,11 +65,14 @@ class PushTokenRegistrar
 
         /**
          * Asks Firebase for this phone's token and registers it. Used on sign-in, by the retry worker and by DevTools.
+         * A job may run in a process that has only just started, so it waits for the session (review M18 M2).
          * Returns false when the registration did not go through and must be tried again.
          */
         suspend fun registerCurrent(): Boolean {
-            val ready = FirebaseSetup.ensure(context, config) && session.state.value is SessionState.SignedIn
-            if (!ready) return true
+            if (!FirebaseSetup.ensure(context, config)) return true
+            val state = session.awaitSession()
+            // signed out there is nothing to register; a session still being read is tried again
+            if (state !is SessionState.SignedIn) return state == SessionState.SignedOut
             val token =
                 runCatching { currentToken() }
                     .onFailure { Log.w(TAG, "FCM token unavailable: ${it.javaClass.simpleName}") }
@@ -93,7 +99,12 @@ class PushTokenRegistrar
             return registered
         }
 
-        private suspend fun register(token: String): Outcome<Unit> = push.registerToken(token, deviceLabel())
+        /** The token, and with it whether this phone has a widget (review M18 M1). */
+        private suspend fun register(token: String): Outcome<Unit> {
+            val registered = push.registerToken(token, deviceLabel())
+            if (registered !is Outcome.Success) return registered
+            return push.setTokenWidgets(token, preferences.widgetsPlaced.first())
+        }
 
         private suspend fun currentToken(): String? = FirebaseMessaging.getInstance().token.await()
 

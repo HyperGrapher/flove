@@ -14,8 +14,8 @@ import com.hypergrapher.flove.core.data.QuestionsRepository
 import com.hypergrapher.flove.core.data.RitualsRepository
 import com.hypergrapher.flove.core.data.SignedUrls
 import com.hypergrapher.flove.core.data.StreakRepository
-import com.hypergrapher.flove.core.designsystem.DeckCard
 import com.hypergrapher.flove.core.model.AvatarLink
+import com.hypergrapher.flove.core.model.HandCard
 import com.hypergrapher.flove.core.model.TodayCardState
 import com.hypergrapher.flove.core.model.feed.CoupleDay
 import com.hypergrapher.flove.core.model.memories.OnThisDayMemory
@@ -58,7 +58,9 @@ data class TodayCardUi(
     val partnerCount: Int,
     val total: Int,
     /** The questions as cards of the hand, in order. */
-    val cards: List<DeckCard> = emptyList(),
+    val cards: List<HandCard> = emptyList(),
+    /** Both answered and I have opened the answers on this phone. */
+    val answersSeen: Boolean = false,
 )
 
 data class HomeUiState(
@@ -85,6 +87,14 @@ data class HomeUiState(
     val partnerHere: Boolean = false,
     /** The hour on this phone, for the greeting and for what comes next. */
     val hour: Int = 12,
+    /** Whether the evening of the couple's day runs ([eveningRuns]); null goes by the [hour] alone. */
+    val evening: Boolean? = null,
+)
+
+/** What the hero needs to know of the time. */
+private data class HourUi(
+    val hour: Int,
+    val evening: Boolean,
 )
 
 /** What "Ask how they are" came back as: asked, too soon after the last ask (once an hour), or failed. */
@@ -149,14 +159,44 @@ class HomeViewModel
                 )
             }
 
-        val state: StateFlow<HomeUiState> =
+        /** Today's set, and whether I have opened its answers. */
+        private val todaysSet =
+            combine(questions.observeToday(), questions.openedAnswers) { set, opened ->
+                set to (set != null && set.id == opened)
+            }
+
+        /**
+         * Review design polish L2: the time, now and then at every full hour and when the couple's day starts, so a
+         * Home that stays open greets and suggests for the hour it is.
+         */
+        private val hours: Flow<HourUi> =
+            couples
+                .observe()
+                .map { it?.couple?.dayRule }
+                .distinctUntilChanged()
+                .flatMapLatest { rule ->
+                    flow {
+                        while (true) {
+                            val now = clock.now()
+                            val local = now.atZone(ZoneId.systemDefault())
+                            emit(HourUi(local.hour, eveningRuns(now, local.zone, rule)))
+                            val hour = local.truncatedTo(ChronoUnit.HOURS).plusHours(1).toInstant()
+                            val next = rule?.let { minOf(hour, CoupleDay.nextStart(now, it)) } ?: hour
+                            delay(millisUntil(next, now) + ROLLOVER_GRACE_MS)
+                            // a clock that did not move with the delay (a fixed test clock) would spin forever
+                            if (clock.now() == now) break
+                        }
+                    }
+                }.distinctUntilChanged()
+
+        private val content =
             combine(
                 withStreak,
-                questions.observeToday(),
+                todaysSet,
                 rituals.tonight,
                 rituals.nudgesToday,
                 rituals.activeFeelings(clock),
-            ) { base, set, tonight, nudges, feelings ->
+            ) { base, (set, seen), tonight, nudges, feelings ->
                 base.copy(
                     today =
                         set?.let {
@@ -167,15 +207,19 @@ class HomeViewModel
                                 },
                                 it.items.count { item -> item.theirs },
                                 it.items.size,
-                                it.items.map { item -> DeckCard(item.kind, item.mine, item.theirs) },
+                                it.items.map { item -> HandCard(item.kind, item.mine, item.theirs) },
+                                answersSeen = seen,
                             )
                         },
                     tonight = tonight,
                     nudgesToday = nudges,
                     feelings = feelings,
-                    hour = clock.now().atZone(ZoneId.systemDefault()).hour,
                 )
-            }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), HomeUiState())
+            }
+
+        val state: StateFlow<HomeUiState> =
+            combine(content, hours) { ui, time -> ui.copy(hour = time.hour, evening = time.evening) }
+                .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), HomeUiState())
 
         private val feedback = MutableSharedFlow<NudgeFeedback>(extraBufferCapacity = 1)
 

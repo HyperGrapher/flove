@@ -760,7 +760,7 @@ class FakeQuestionsDataSource(
     val messages = mutableListOf<ThreadMessage>()
     var error: Throwable? = null
     var submitError: Throwable? = null
-    val calls = mutableListOf<String>()
+    val calls: MutableList<String> = java.util.concurrent.CopyOnWriteArrayList()
 
     private fun check(call: String) {
         calls += call
@@ -903,6 +903,17 @@ class FakePushDataSource : PushDataSource {
     ) {
         step("register:$token")
         registered[token] = label
+    }
+
+    /** The `widgets` flag of each token, as last set. */
+    val widgetFlags = mutableMapOf<String, Boolean>()
+
+    override suspend fun setTokenWidgets(
+        token: String,
+        on: Boolean,
+    ) {
+        step("widgets:$token:$on")
+        widgetFlags[token] = on
     }
 
     override suspend fun unregisterToken(token: String) {

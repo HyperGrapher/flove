@@ -24,6 +24,8 @@ class FloveErrorsTest {
                 "FLOVE:CONFLICT" to FloveError.Conflict,
                 "FLOVE:NOT_FOUND" to FloveError.NotFound,
                 "FLOVE:FORBIDDEN" to FloveError.Forbidden,
+                // review M17 L3: the Edge Functions on an invalid token
+                "FLOVE:UNAUTHORIZED" to FloveError.Unauthorized,
                 "FLOVE:EMAIL_IN_USE" to FloveError.EmailInUse,
                 "FLOVE:INVALID_CREDENTIALS" to FloveError.InvalidCredentials,
                 "FLOVE:EMAIL_NOT_CONFIRMED" to FloveError.EmailNotConfirmed,

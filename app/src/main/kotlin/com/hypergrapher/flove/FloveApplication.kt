@@ -7,6 +7,7 @@ import com.hypergrapher.flove.core.data.FloveWorkerFactory
 import com.hypergrapher.flove.core.location.LocationWorkerFactory
 import com.hypergrapher.flove.core.notifications.NotificationChannels
 import com.hypergrapher.flove.core.notifications.PushWorkerFactory
+import com.hypergrapher.flove.widget.WidgetWorkerFactory
 import dagger.hilt.android.HiltAndroidApp
 import javax.inject.Inject
 
@@ -23,6 +24,7 @@ class FloveApplication :
     @Inject lateinit var pushWorkerFactory: PushWorkerFactory
 
     @Inject lateinit var locationWorkerFactory: LocationWorkerFactory
+    @Inject lateinit var widgetWorkerFactory: WidgetWorkerFactory
 
     // The token registrar is started by MainActivity, not here: injecting it builds the session and the Supabase
     // client, which the Application should not do before a screen needs them.
@@ -40,6 +42,7 @@ class FloveApplication :
                         addFactory(workerFactory)
                         addFactory(pushWorkerFactory)
                         addFactory(locationWorkerFactory)
+                        addFactory(widgetWorkerFactory)
                     },
                 ).build()
 }

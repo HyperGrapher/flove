@@ -423,7 +423,14 @@ private fun singleText(
         }
 
         FeedTypes.COUPLE_SETTINGS_CHANGED -> {
-            settingsText(context, mine, name, NeedsYouRules.payloadField(item.event, "what"))
+            settingsText(
+                context,
+                mine,
+                name,
+                what = NeedsYouRules.payloadField(item.event, "what"),
+                minutes = NeedsYouRules.payloadField(item.event, "minutes")?.toIntOrNull(),
+                timezone = NeedsYouRules.payloadField(item.event, "timezone"),
+            )
         }
 
         FeedTypes.MEMORY_CREATED,
