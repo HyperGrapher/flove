@@ -16,6 +16,8 @@ If a tapped invite link offers both apps, pick Flove B. You can always type the 
 
 In the dev APK: the small **Dev** button at the top right (on every screen, also while unpaired) → **Test partner** (needs section E of `before-you-start.md`, so your account is a tester). **Create and pair test partner** makes a fake account and pairs it with you. Then one button per action makes it answer the daily question, react, send a letter, add a memory, send a feeling, or respond to anything waiting (**Do everything pending**). **Unpair and delete** removes it. It runs on the server, only for tester accounts, and uses the same rules as a real partner. **Unpair (ends the couple)** makes the Test partner end the pairing, as a real partner would, to see the push and the way back to Pairing. Buttons appear as the milestones that add the features land.
 
+For location (M20) it can share, pause, stop, come over ("on my way", from a made-up spot nearby) and arrive at or leave one of your places.
+
 Good for: seeing what a partner's action does to your screen (reveal, feed, "Needs you", notifications you receive), without switching apps. You do not need a second email.
 
 Limits: it only does what the app's features allow, with canned content; it is not a second device (no push to the partner's phone, no location from a different place).
@@ -31,7 +33,8 @@ Best, and sometimes the only way, for: **live location** (M20: two real position
 | A screen or flow with two accounts | Flove B |
 | What I see when my partner answers, reacts, writes | Bot |
 | Many two-sided states quickly, no typing | Bot |
-| Push, location, widgets, invite link in a messenger | Real second phone |
+| Location: the screens, the map, the feed rows | Bot |
+| Push, two real positions, places while walking, widgets, invite link in a messenger | Real second phone |
 | Premium for the couple | Either (premium follows the couple) |
 
 ## Setup for Flove B (only when you need it)

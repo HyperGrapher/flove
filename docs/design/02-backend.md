@@ -351,15 +351,19 @@ cup_results           id, couple_id, user_id, scores jsonb (seven ways, 0..5 eac
 See `06-location.md`.
 
 ```
-location_consent    couple_id, user_id, consented bool, mode ('live','on_my_way'), paused bool, updated_at   -- pk
-live_locations      user_id pk, couple_id, lat, lng, accuracy_m, battery int null, updated_at, expires_at null
-places              id, couple_id, created_by, name (1..40), lat, lng, radius_m (100..1000), notify ('both','me','partner'), created_at
+location_consent    couple_id, user_id, consented bool, mode ('live','on_my_way'), paused bool, trip start and end, asked_at, updated_at   -- pk
+live_locations      user_id pk, couple_id, lat, lng, accuracy_m, battery int null, updated_at, expires_at
+places              id, couple_id, created_by, name (1..40), icon, lat, lng, radius_m (100..1000), who, active, created_at
 place_events        id, couple_id, user_id, place_id, kind ('arrive','leave'), created_at
 ```
 
 - `live_locations` keeps only the latest point per user (no history). A partner's row is readable only when: both `consented`, neither `paused`, the row is not expired, and `is_premium(couple)`.
 - Max 5 places per couple. `report_place_event(place_id, kind)` emits `place_arrive`/`place_leave` for the partner (only if both consented).
-- A nightly job deletes expired `live_locations` and `place_events` older than 30 days.
+- `location_state()` is the one read: both sides, the places and the partner's position when it may be seen. The app never reads the tables.
+- `set_location_consent(consented, mode)`, `ask_location_consent()` (every 12 h, D-271), `pause_location(paused)`, `report_location(...)` (false when nobody may see it), `start_on_my_way()` / `stop_on_my_way()` (2 h), `create_place`, `update_place`, `delete_place`, `report_place_event(place_id, kind, at)`.
+- `memories.lat` / `lng` are set and cleared by the memory functions; both or neither.
+- `app_config.places_enabled` (`false`) switches the places off for everyone without an app update; live sharing goes on.
+- `location-cleanup` (every 15 min) deletes expired `live_locations` and `place_events` older than 30 days.
 
 ### 4.12 Account (M17)
 
@@ -398,7 +402,8 @@ Functions are TypeScript for Deno, use `npm:`/`jsr:` imports pinned to exact ver
 | `deliver-letters` | 5 min | M12 |
 | `event-reminders` | 5 min | M13 |
 | `ritual-reminder` (per user `ritual_reminder` time, skip if already rated) | 15 min | M09 |
-| `cleanup` (expired invites, old outbox, old feed, expired locations, ended couples) | daily 03:00 UTC | M07, extended later |
+| `location-cleanup` (expired positions, trips that are over, place events older than 30 days) | 15 min | M20 |
+| `cleanup` (expired invites, old outbox, old feed, ended couples) | daily 03:00 UTC | M07, extended later |
 
 ## 8. Testing the backend
 

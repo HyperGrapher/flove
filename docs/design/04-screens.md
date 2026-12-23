@@ -128,7 +128,7 @@ Everything about the Explore tab, the game type page, rounds (intro, play, waiti
 ### Memories — `11-memories.html` — M11
 
 - "On this day" big photo card on top when one exists.
-- `SegmentedControl`: Timeline / Grid / Places (Places only with location, M20; hidden before).
+- `SegmentedControl`: Timeline / Grid / Places (M20). Places puts the memories that have a spot on the map as small photos; close ones share a pin with a number, and a tap brings up their cards. The editor has "On the map" to pick the spot.
 - Timeline grouped by month with sticky month headers. Each item: cover photo, title, date, whose sides are written; a missing side for me shows a rose "Add yours".
 - Add button: 56 dp `love` gradient rounded square floating above the tab bar on the right.
 - Empty state: polaroid-stack art.
@@ -171,6 +171,11 @@ Appreciations as a jar: a grid of folded notes, newest first, heart button on ea
 ### Location — `16-location.html`, Map — `17-map.html` — M20
 
 Full spec in `06-location.md`.
+
+- **Location:** two pins that lean into a heart, the headline for the state, `ConsentFaces` (the lock opens when both said yes), then what matters in that state: remind, pause, how you share, places, the promise, "Stop sharing". The main action stays at the bottom. Without Premium the same page explains it and leads to the paywall.
+- **Map:** the map is the screen; a pill on top says who shares, the panel at the bottom has the partner, three numbers (apart, updated, battery) and On my way, Nudge, Pause. A dotted trail joins the two pins, a moving pin glides, a trip ripples.
+- **Place editor:** the pin stands still, the map moves under it, the circle grows with the slider. Picture, name (the street is offered), size, whose arrivals.
+- **Us tile:** says who shares; with a crown while there is no Premium.
 
 ### Premium — `18-premium.html` — M06 (screen), M24 (purchase)
 

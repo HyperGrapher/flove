@@ -118,7 +118,7 @@ Every card is lit (D-232, the look Explore set): a soft light in the card's colo
 - `scene`: a drawn picture at the right edge (`SceneArt`, 104 dp, 76 dp on compact screens). `stars` for the night cards.
 - `art`: the name of a background image from `art/README.md`. Until the file exists the card shows its light and its scene.
 
-`SceneArt` draws the small pictures of the app (question cards, moon, jar, envelopes, photos, calendar, hearts, flame, bell, bubbles, cloud) on a Canvas. They move gently while on screen and stand still with animations off. Empty and error states use one at 144 dp.
+`SceneArt` draws the small pictures of the app (question cards, moon, jar, envelopes, photos, calendar, hearts, flame, bell, bubbles, cloud, map pins) on a Canvas. They move gently while on screen and stand still with animations off. Empty and error states use one at 144 dp.
 
 `GlassSurface`: for overlays on images (date pill, map controls). On API 31+ it uses `Modifier.blur` on a captured background (`graphicsLayer` render effect) at 14 dp with white 12% border; on API 26–30 it is a solid `surface` at 92% alpha. Same API for both; the caller never checks the SDK.
 
@@ -174,6 +174,7 @@ All of them are in the component gallery under "Games". Every loop and burst sto
 - `LakeCard`: a card with a close, half see-through detail of the Home hero's lake over violet light (`LakeView.Sky` or `Horizon`); it settles in and moves slower than the page. For the daily questions only, so it stays special.
 - `QuestionDeck`: today's questions as a hand of cards. Two dots per card (me, partner); a card both answered turns to its bright side with a heart, and my next card stands out. `StepAvatar`: a face with one arc per question.
 - `AnswerOption`, `ThumbTile`, `CardFoot`, `TonePill`: the parts of a question card, in the tone of its kind.
+- `ConsentFaces` (M20): two avatars with their answer and a lock between them; dots run from whoever said yes to the lock, and it springs open when both did. `ChoiceCard`: one of a few options with icon, title, line and radio. `StepSlider`: a slider with steps and a glowing thumb. `LiveDot`: a dot that breathes while something is live.
 - There are no image placeholders: every picture is drawn in code (`SceneArt`, D-262).
 
 ## 6. Motion

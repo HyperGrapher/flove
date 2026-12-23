@@ -46,6 +46,8 @@ flove/
 │  ├─ datastore/             DataStore preferences
 │  ├─ data/                  Repositories (Room + network), SyncDispatcher, realtime subscription
 │  ├─ notifications/         FCM service, channels, notification builders, deep link mapping
+│  ├─ map/                   The one map (MapLibre + OpenFreeMap), pins, picker (M20)
+│  ├─ location/              Position of the phone, trip service, geofences (M20)
 │  ├─ premium/               Entitlements repository, PremiumGate composable, paywall entry
 │  └─ testing/               Fakes, test rules, Roborazzi helpers, device configs, sample data
 ├─ feature/

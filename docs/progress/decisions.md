@@ -1018,3 +1018,29 @@ Why: the saved cup could show before the save had ended, and its end then closed
 ### D-268: The map is MapLibre with OpenFreeMap tiles, no Google Maps (M20)
 Decision: M20's map uses MapLibre Native for Android (OpenGL ES build, `org.maplibre.gl:android-sdk-opengl`) with OpenFreeMap vector tiles and our own dark style made from OpenFreeMap's `dark` style. No Google Maps SDK, no Maps Compose, no `MAPS_API_KEY`; M20 removes the key wiring M00 added. Location stays on Play services (fused location, geofencing). No address search in M20; names for places may come from Android's `Geocoder`, never from the public Nominatim API. Attribution stays visible on every map.
 Why: Burak (2026-12-23) wants location to cost nothing and need no billing account. Google Maps needs a Cloud billing account and a key; MapLibre and OpenFreeMap need neither, allow commercial use and run on Android 8. The OpenGL build is chosen because the default artifact is Vulkan-only and the S7 Edge's Vulkan drivers are old.
+
+### D-269: How long a position lives (M20)
+Decision: a live position expires 24 hours after it was told, a trip's with the trip. Pausing deletes it like switching off does. On the phone positions exist only in memory: the copy in Room has the consent and the places, never a position.
+Why: §1 promises the latest spot only. Without an end, a phone that is switched off would show a week-old spot.
+
+### D-270: What a yes survives (M20)
+Decision: losing Premium keeps both answers and deletes the positions; unpairing deletes everything about location. "Not now" is a no at the server, so the question leaves the partner's "Needs you".
+
+### D-271: Quiet about pauses, twelve hours between reminders (M20)
+Decision: pausing and stopping never ring the partner's phone; the screens just update, and stopping has a feed row. "Remind" works every 12 hours. Starting a trip sends no push.
+Why: a push "Deniz paused" would ask for the reason that §1 says nobody asks for.
+
+### D-272: Places have a picture, a side and a switch (M20)
+Decision: a place has an icon (home, work, uni, gym, café, pin), says whose arrivals it tells about, and can be switched off without deleting it. Both may edit every place. Arriving counts after two minutes inside, nothing is told when a place is made while standing in it, the same event twice is one, and events older than six hours are dropped.
+
+### D-273: "Places" in Memories is free (M20)
+Decision: memories on the map, and choosing where one happened, need no Premium. Burak can change this in the PR.
+Why: it shares nobody's position; it is a place somebody picked, like the place name that was always free.
+
+### D-274: `core:map` and `core:location` (M20)
+Decision: the map is a module of its own that hides MapLibre behind `FloveMap`; what the phone does (position, trip service, geofences) is `core:location` behind interfaces. `feature:location` and `feature:memories` use both. Pins are drawn on a canvas in the design system's colours instead of capturing composables, and the credits are a line of text next to MapLibre's button. Tests put a drawn sketch in place of the map (`LocalMapSurface`).
+Why: Memories needs the map without the consent screens. A captured composable is a hardware bitmap on Android 8, which MapLibre cannot read.
+
+### D-275: No "By car" (M20)
+Decision: the map's third number is when the spot was updated, not the mockup's driving time.
+Why: driving times need a routing service, which costs money or sends both positions to somebody else.

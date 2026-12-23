@@ -15,13 +15,13 @@ Mockups: `16-location.html` (consent) and `17-map.html` (map and places). Built 
 - `location_consent` row per user per couple: `consented`, `mode`, `paused`.
 - Sharing is **active** only when: both `consented`, neither `paused`, and `is_premium(couple)`. RLS on `live_locations` enforces this, so a partner's position is unreadable otherwise even if the app is wrong.
 - Turning consent on while the partner has not: shows "Waiting for Deniz" and emits `location_consent_changed` (a "Needs you" item for the partner: "Deniz would like to share locations").
-- Turning consent off or losing premium: the server deletes my `live_locations` row (trigger) and the app stops all location work.
+- Turning consent off, pausing or losing premium: the server deletes my `live_locations` row (trigger) and the app stops all location work. The yes itself stays when premium ends, so sharing goes on when it is back (D-270).
 - Consent status is visible to both on the Location screen, the Us tile, and the map pill.
 
 ## 3. Modes (simplified)
 
 1. **While we're both sharing** (`live`): the app reports my position **only while the app is in the foreground** (map or app open), every 60 s or 100 m. No background tracking. This avoids `ACCESS_BACKGROUND_LOCATION` for live sharing.
-2. **On my way** (`on_my_way`): a one-trip mode started from the map ("On my way to Deniz, for up to 2 hours"). Runs a **foreground service** (`foregroundServiceType="location"`, persistent notification "Sharing your trip with Deniz · Stop") reporting every 60 s / 150 m, stopping when I arrive within 150 m of the partner, after 2 h, or when I tap Stop. `expires_at` is set so the server hides the row afterwards even if the phone dies.
+2. **On my way** (`on_my_way`): a one-trip mode started from the map ("On my way to Deniz, for up to 2 hours"). Runs a **foreground service** (`foregroundServiceType="location"`, persistent notification "Sharing your trip with Deniz · Stop") reporting every 60 s / 150 m, stopping when I arrive within 150 m of the partner, after 2 h, or when I tap Stop. `expires_at` is set so the server hides the row afterwards even if the phone dies. A live position expires after 24 h (D-269). The service is not restarted by the system; opening Flove goes on with a trip that still runs.
 
 ## 4. Places (the old geofences)
 
@@ -44,14 +44,14 @@ Mockups: `16-location.html` (consent) and `17-map.html` (map and places). Built 
 - **MapLibre Native for Android** (`org.maplibre.gl:android-sdk-opengl`, 13.8.x, open source, BSD-2; minSdk 23) with vector tiles from **OpenFreeMap** (free, no key, no account, no request limit for map views, commercial use allowed). No Google Maps SDK and no Maps API key (decision D-268).
   - Use the **OpenGL ES** build, not the default `android-sdk` artifact, which is Vulkan-only. The S7 Edge's GPU runs OpenGL ES 3.x well; its Android 8 Vulkan drivers are old and Vulkan is the riskier choice there.
   - **Style:** start from OpenFreeMap's `dark` style (`https://tiles.openfreemap.org/styles/dark`, based on Dark Matter), save it as `res/raw/map_style_dark.json` and recolour it to the tokens: `bg` (#0B0A10) for land, `card` (#1C1A26) for water, `card2` (#25222F) for roads, `text3` (#8F8CA0) for labels, fewer labels and POIs. Keep its `sources`, `glyphs` and `sprite` URLs exactly as downloaded (all on `tiles.openfreemap.org`). Load it with `Style.Builder().fromJson(...)`. This keeps the look of mockup `17-map.html`.
-  - **Attribution (required by the OpenStreetMap and OpenMapTiles licences):** "© OpenMapTiles © OpenStreetMap contributors" must stay visible on every map. Keep MapLibre's attribution button (ⓘ, bottom left, opening the full credits with links) and do not hide it behind the bottom panel; move it with `uiSettings.setAttributionMargins` above the panel. Keep MapLibre's logo off (allowed) to keep the map calm. OpenFreeMap's own credit is optional but costs nothing, so the style's attribution text keeps it.
+  - **Attribution (required by the OpenStreetMap and OpenMapTiles licences):** "© OpenMapTiles © OpenStreetMap contributors" must stay visible on every map. MapLibre's ⓘ button (opens the full credits) stays, moved above the panel, and the app writes the line itself next to it, so it is readable without a tap. Keep MapLibre's logo off (allowed) to keep the map calm. OpenFreeMap's own credit is optional but costs nothing, so the style's attribution text keeps it.
   - **No address search** in M20. Places and memory coordinates are picked on the map (fixed centre pin, drag the map) or with "Use where I am now". A suggested place name can come from Android's `Geocoder` (`getFromLocation` on a background thread on API 26–32, the listener version on 33+; check `Geocoder.isPresent()`; it is free and keyless but may return nothing). Do **not** call the public OSM Nominatim API from the app: its usage policy allows at most 1 request per second for the whole app, forbids autocomplete and needs an identifying User-Agent and caching. If search is wanted later, it needs our own proxy with caching or a paid provider, and is a separate decision.
   - **No offline map downloads.** OpenFreeMap allows them only with a unique User-Agent and size limits; we don't need them. MapLibre's normal tile cache is enough.
   - The public OpenFreeMap server comes with no guarantee. If the style or tiles don't load, the map area shows a placeholder card ("Map unavailable right now") and the rest of the screen (pill, distance, last update, buttons) still works. If OpenFreeMap ever goes away, only the style's URLs change (self-hosted OpenFreeMap or another tile host); the code stays.
-- Pins are the two avatars as `SymbolLayer` icons (avatar composable drawn to a bitmap, re-made only when the avatar changes). My pin shows my live dot; the partner's shows "2 min ago".
+- Pins are the two avatars as `SymbolLayer` icons (drawn to a bitmap with the design system's colours, re-made only when the avatar or its label changes, D-274). My pin shows my live dot; the partner's shows "2 min ago".
 - Places as dashed `sky` circles with a label (GeoJSON polygon of the radius in a `FillLayer` + dashed `LineLayer`).
 - Always-visible pill: "Both sharing" (mint), "Deniz paused" (amber) or "Only you" (text3).
-- Bottom panel: distance between us, last update, partner battery (if shared), buttons **On my way**, **Nudge**, **Pause**.
+- Bottom panel: distance between us, last update, partner battery (if known), buttons **On my way**, **Nudge**, **Pause**.
 - Map is subscribed to `live_locations` realtime **only while the map is on screen**.
 
 ## 7. Battery and old devices
