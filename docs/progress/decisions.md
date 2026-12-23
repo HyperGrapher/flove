@@ -1014,3 +1014,39 @@ Why: nobody clears the view models of a test. They called Main from database thr
 ### D-267: The cup sheet stays until its save is over (M19)
 Decision: `CupUiState.rating` also holds while a save is running.
 Why: the saved cup could show before the save had ended, and its end then closed a sheet opened again in that moment. This is what made `ExtrasViewModelsTest` time out now and then since M16; its limit is back to 30 s.
+
+### D-268: A widget's face is a drawing (M18)
+Decision: `WidgetInk` in the design system draws the surface and the words of every widget with our tokens, font and art. The widget gets them as pictures; the heart, the badge and the animations are views on top. TalkBack reads the picture's description. The app's own previews use the same drawing. Sizes are exact (`SizeMode.Exact`), so nothing is stretched.
+Why: a launcher has neither our font nor gradients or glows. Glance's own text would look like any other widget.
+
+### D-269: Widgets move once, never in a loop (M18)
+Decision: an echo around the heart, sparkles over the date cards, a pulse while a heart is on its way and a burst when it arrived. Each plays once when the widget comes into view or changes. They start and end invisible, so with animations off nothing is missing.
+Why: a loop on the home screen costs battery all day (D-264).
+
+### D-270: The countdown widget counts days (M18)
+Decision: "3 days", then "Tomorrow", then "Today" with the time. No hours or minutes.
+Why: a widget is not drawn every minute; a number of hours would soon be wrong.
+
+### D-271: Silent `refresh` pushes for what pushes nothing (M18)
+Decision: a feeling that ends, a second answer of a day, a changed date or a type the partner switched off sends one silent message per event, which shows nothing. The sync job of a closed app waits for the session before it fetches.
+Why: without it the widget would say something old until the six-hour refresh. Android can delay silent messages (they are not urgent), so these take longer than a visible push.
+
+### D-272: "Deniz is waiting for you" follows the cards (M18)
+Decision: it shows whenever the partner answered a question I have not. The number under it counts all my open ones.
+
+### D-273: Widgets have a page in Settings (M18)
+Decision: Settings, App, Widgets shows all four, adds them to the home screen and changes the style of each placed one.
+Why: Android 8 to 11 opens the style page only while a widget is added, so the style could never be changed later on the S7.
+
+### D-274: Style per widget, kept when Premium ends (M18)
+Decision: each placed widget keeps its own style on this phone. Without Premium a glass or warm widget shows the love style and gets its own back when Premium returns. The locked styles can be looked at, not used.
+
+### D-275: Darker widgets (M18)
+Decision: the love and warm gradients lie under a layer of night, and the glows on glass are fainter (Burak, 2026-12-23: a bit darker tones).
+
+### D-276: The preview pictures are test goldens (M18)
+Decision: `WidgetPreviewImagesTest` draws the pictures of the widget picker (Android 8 to 14) into `widget/src/main/res`, in both languages. Android 15 and later get live previews with the couple's own data.
+Why: a preview can't drift from the widget.
+
+### D-277: New dependencies: Glance, `work-testing` (M18)
+Decision: `androidx.glance:glance-appwidget` 1.2.0 with its test library (named in the design), and `androidx.work:work-testing` for tests only (the sync and widget jobs).

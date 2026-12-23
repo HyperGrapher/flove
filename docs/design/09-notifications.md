@@ -83,7 +83,11 @@ Ask `POST_NOTIFICATIONS` after pairing on Home, with a short pre-prompt card ("K
 
 ## 7. Widgets refresh
 
-Every push (silent or not) that changes widget data (mood, nudge, answers, day change, countdown events) calls `GlanceAppWidget.updateAll()` for the affected widgets from the `SyncWorker`. Widgets also refresh on app start and every 6 hours through a WorkManager periodic job (no `updatePeriodMillis`).
+- Every push (silent or not) runs the `SyncWorker`: it waits for the session, fetches what changed and draws all placed widgets again (`WidgetUpdater`).
+- What changes a widget but pushes nothing (an ended feeling, a later answer, a changed date, a type that is switched off) sends a silent message of kind `refresh` (D-271, trigger `private.enqueue_widget_refresh`).
+- While the app runs, every change in Room reaches the widgets.
+- A one-time job draws them at the next moment something turns by itself: a new day, a feeling that ends.
+- Every 6 hours a WorkManager job fetches (no `updatePeriodMillis`). Both jobs exist only while a widget is placed.
 
 ## 8. Testing without a second phone
 
