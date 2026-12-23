@@ -27,6 +27,9 @@ object FloveMotion {
 
     /** One slow breath of a drawn scene. */
     const val SCENE = 4000
+
+    /** The hand of question cards fanning open, and one of its cards turning over. */
+    const val DECK = 700
     const val STAGGER = 40
     const val STAGGER_ITEMS = 6
     val standard = CubicBezierEasing(0.2f, 0.8f, 0.2f, 1f)

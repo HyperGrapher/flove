@@ -22,6 +22,8 @@ import com.hypergrapher.flove.core.designsystem.EmptyState
 import com.hypergrapher.flove.core.designsystem.FloveButton
 import com.hypergrapher.flove.core.designsystem.FloveTheme
 import com.hypergrapher.flove.core.designsystem.FloveToastHost
+import com.hypergrapher.flove.core.designsystem.Scene
+import com.hypergrapher.flove.core.designsystem.SceneArt
 import com.hypergrapher.flove.core.designsystem.SkeletonBox
 import com.hypergrapher.flove.core.designsystem.rememberFloveToastState
 import com.hypergrapher.flove.core.ui.games.GameFrame
@@ -86,6 +88,7 @@ internal fun WithoutContent(
         EmptyState(
             stringResource(R.string.extras_failed),
             stringResource(R.string.extras_failed_text),
+            image = { SceneArt(Scene.Cloud, size = FloveTheme.sizes.sceneEmpty) },
             action = { FloveButton(stringResource(UiR.string.game_retry), onRetry) },
         )
     } else {

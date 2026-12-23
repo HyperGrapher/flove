@@ -44,6 +44,7 @@ class QuestionsScreenshotTest {
         errors: Map<String, FloveError> = emptyMap(),
     ) = QuestionsUiState(
         set = set,
+        myName = "Ada",
         partnerName = "Deniz",
         loading = false,
         expanded = expanded,
@@ -147,12 +148,15 @@ class QuestionsScreenshotTest {
             ),
         )
 
+    @Test fun loading_small_de() =
+        shoot("Questions_Loading", FloveDevice.Small, FloveLocale.De, QuestionsUiState(loading = true))
+
     @Test fun failed_small_de() =
         shoot(
             "Questions_Failed",
             FloveDevice.Small,
             FloveLocale.De,
-            QuestionsUiState(loading = false, loadFailed = true),
+            QuestionsUiState(loading = false, loadError = FloveError.Network),
         )
 
     // Reveal ------------------------------------------------------------------------------------------------------
@@ -205,6 +209,15 @@ class QuestionsScreenshotTest {
 
     @Test fun revealMatch_small_de() =
         shootReveal("Reveal_Match", FloveDevice.Small, FloveLocale.De, reveal(1, answer(1), answer(1), true, thread))
+
+    // review M19 L5: a name that wraps makes the cards unequal; the heart stays in the gap
+    @Test fun revealLongName_small_de() =
+        shootReveal(
+            "Reveal_LongName",
+            FloveDevice.Small,
+            FloveLocale.De,
+            reveal(1, answer(1), answer(1), true, partner = "Maximiliane-Charlotte von Hohenberg"),
+        )
 
     // Review M08 H3
     @Test fun revealUnavailable_modern_en() =

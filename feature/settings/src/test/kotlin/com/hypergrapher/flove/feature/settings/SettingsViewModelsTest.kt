@@ -11,6 +11,7 @@ import com.hypergrapher.flove.core.network.AccountInfo
 import com.hypergrapher.flove.core.network.FloveBackendConfig
 import com.hypergrapher.flove.core.testing.FakeAppLanguages
 import com.hypergrapher.flove.core.testing.FeatureEnv
+import com.hypergrapher.flove.core.testing.MainDispatcherRule
 import com.hypergrapher.flove.core.testing.TEST_COUPLE
 import com.hypergrapher.flove.core.testing.TEST_ME
 import com.hypergrapher.flove.core.ui.DevToolsEntry

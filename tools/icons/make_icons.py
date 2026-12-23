@@ -10,6 +10,9 @@ colour-key cut-out ragged. Outputs under app/src/main/res/:
   drawable/ic_launcher_background.xml         `warm` gradient
   drawable/ic_launcher_monochrome.xml         white heart vector (themed icons)
   mipmap-<dpi>/ic_launcher(.png|_round.png)   legacy fallbacks
+The adaptive icon itself (mipmap-anydpi/ic_launcher.xml) is written by hand and points at these layers. Flove B has its
+own background (violet, by hand), monochrome heart with a "B" cut out (by hand) and foreground (with the badge) in
+src/partnerB/res.
 With --partner-b only the legacy icons for the "Flove B" build are written to app/src/partnerB/res/: a violet
 gradient tile and a rose disc with a white "B" at the lower right, so the two apps differ at a glance.
 """
@@ -177,7 +180,20 @@ def legacy(px, round_shape, partner_b=False):
     return tile.resize((px, px), Image.LANCZOS)
 
 
+def adaptive_b(px=432):
+    """Flove B's adaptive foreground: the heart with the B badge, inside the 66 dp that every launcher shape shows."""
+    fg = foreground(px * 2)
+    inner = int(px * 2 * 66 / 108)
+    tile = Image.new("RGBA", (inner, inner), (0, 0, 0, 0))
+    badge(tile, inner)
+    at = (px * 2 - inner) // 2
+    fg.alpha_composite(tile, (at, at))
+    return fg.resize((px, px), Image.LANCZOS)
+
+
 def main_partner_b():
+    (RES_B / "drawable-nodpi").mkdir(parents=True, exist_ok=True)
+    adaptive_b().save(RES_B / "drawable-nodpi/ic_launcher_foreground.png", optimize=True)
     for dpi, px in {"mdpi": 48, "hdpi": 72, "xhdpi": 96, "xxhdpi": 144, "xxxhdpi": 192}.items():
         d = RES_B / f"mipmap-{dpi}"
         d.mkdir(parents=True, exist_ok=True)

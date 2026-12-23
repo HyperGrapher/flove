@@ -51,6 +51,7 @@ import com.hypergrapher.flove.core.designsystem.Avatar
 import com.hypergrapher.flove.core.designsystem.AvatarPair
 import com.hypergrapher.flove.core.designsystem.AvatarSize
 import com.hypergrapher.flove.core.designsystem.AvatarTone
+import com.hypergrapher.flove.core.designsystem.EmptyState
 import com.hypergrapher.flove.core.designsystem.FloveButton
 import com.hypergrapher.flove.core.designsystem.FloveCard
 import com.hypergrapher.flove.core.designsystem.FloveCardVariant
@@ -61,6 +62,8 @@ import com.hypergrapher.flove.core.designsystem.FloveTheme
 import com.hypergrapher.flove.core.designsystem.FloveTopBar
 import com.hypergrapher.flove.core.designsystem.GradientText
 import com.hypergrapher.flove.core.designsystem.IconTile
+import com.hypergrapher.flove.core.designsystem.Scene
+import com.hypergrapher.flove.core.designsystem.SceneArt
 import com.hypergrapher.flove.core.designsystem.SectionHeader
 import com.hypergrapher.flove.core.model.ActivityType
 import com.hypergrapher.flove.core.model.calendar.Attendance
@@ -75,6 +78,7 @@ import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate
 import java.time.YearMonth
+import com.hypergrapher.flove.core.designsystem.R as DesignR
 
 /** What the calendar screen does. */
 data class CalendarActions(
@@ -685,20 +689,13 @@ private fun AttendeeAvatars(
     }
 }
 
+/** Review M19 L1: the drawn cloud, one line and one action, as on the other pages. */
 @Composable
 private fun LoadFailed(onRetry: () -> Unit) {
-    val spacing = FloveTheme.spacing
-    Column(
-        Modifier.fillMaxWidth().padding(vertical = spacing.s4),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(spacing.s3),
-    ) {
-        Text(
-            text = stringResource(R.string.calendar_load_failed),
-            style = FloveTheme.type.body,
-            color = FloveTheme.colors.text2,
-            textAlign = TextAlign.Center,
-        )
-        FloveButton(text = stringResource(R.string.calendar_retry), onClick = onRetry)
-    }
+    EmptyState(
+        title = stringResource(R.string.calendar_load_failed),
+        body = stringResource(DesignR.string.error_generic),
+        image = { SceneArt(Scene.Cloud, size = FloveTheme.sizes.sceneEmpty) },
+        action = { FloveButton(text = stringResource(R.string.calendar_retry), onClick = onRetry) },
+    )
 }

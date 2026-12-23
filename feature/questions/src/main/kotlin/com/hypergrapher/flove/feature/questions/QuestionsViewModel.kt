@@ -8,16 +8,25 @@ import com.hypergrapher.flove.core.common.Outcome
 import com.hypergrapher.flove.core.data.CoupleRepository
 import com.hypergrapher.flove.core.data.ProfileRepository
 import com.hypergrapher.flove.core.data.QuestionsRepository
+import com.hypergrapher.flove.core.data.SignedUrls
+import com.hypergrapher.flove.core.model.AvatarLink
 import com.hypergrapher.flove.core.model.DailyItem
 import com.hypergrapher.flove.core.model.DailySet
+import com.hypergrapher.flove.core.model.Profile
 import com.hypergrapher.flove.core.model.QuestionKind
 import com.hypergrapher.flove.core.model.firstOpenPosition
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -39,10 +48,14 @@ data class QuestionDrafts(
 
 data class QuestionsUiState(
     val set: DailySet? = null,
+    val myName: String = "",
     val partnerName: String = "",
+    val myAvatar: AvatarLink? = null,
+    val partnerAvatar: AvatarLink? = null,
     val dayStartMinutes: Int = 0,
     val loading: Boolean = true,
-    val loadFailed: Boolean = false,
+    /** Why today's questions could not be loaded; null while they load or when they are there (review M19 L7). */
+    val loadError: FloveError? = null,
     /** The card that is open for editing: the person's pick, else the first question not answered yet. */
     val expanded: Int? = null,
     val drafts: QuestionDrafts = QuestionDrafts(),
@@ -50,13 +63,14 @@ data class QuestionsUiState(
     val errors: Map<String, FloveError> = emptyMap(),
 ) {
     val total: Int get() = set?.items?.size ?: 0
+    val loadFailed: Boolean get() = loadError != null
     val myCount: Int get() = set?.items?.count { it.mine } ?: 0
     val partnerCount: Int get() = set?.items?.count { it.theirs } ?: 0
 }
 
 private data class Local(
     val loading: Boolean = true,
-    val failed: Boolean = false,
+    val failed: FloveError? = null,
     val picked: Int? = null,
     val drafts: QuestionDrafts = QuestionDrafts(),
     val submitting: Set<String> = emptySet(),
@@ -71,23 +85,46 @@ class QuestionsViewModel
         private val questions: QuestionsRepository,
         profiles: ProfileRepository,
         couples: CoupleRepository,
+        private val signedUrls: SignedUrls,
         private val clock: Clock,
     ) : ViewModel() {
         private val local = MutableStateFlow(Local())
 
+        // the page never waits for a photo: the initial stands in until its link is there
+        private fun avatar(profile: Flow<Profile?>): Flow<AvatarLink?> =
+            profile
+                .map { it?.avatarPath }
+                .distinctUntilChanged()
+                .flatMapLatest { path -> flow { emit(signedUrls.link(path)) } }
+                .onStart { emit(null) }
+
+        private val people: Flow<QuestionsUiState> =
+            combine(
+                profiles.observeMe(),
+                profiles.observePartner(),
+                avatar(profiles.observeMe()),
+                avatar(profiles.observePartner()),
+            ) { me, partner, myAvatar, partnerAvatar ->
+                QuestionsUiState(
+                    myName = me?.displayName.orEmpty(),
+                    partnerName = partner?.displayName.orEmpty(),
+                    myAvatar = myAvatar,
+                    partnerAvatar = partnerAvatar,
+                )
+            }
+
         val state: StateFlow<QuestionsUiState> =
             combine(
                 questions.observeToday(),
-                profiles.observePartner(),
+                people,
                 couples.observe(),
                 local,
-            ) { set, partner, couple, local ->
-                QuestionsUiState(
+            ) { set, people, couple, local ->
+                people.copy(
                     set = set,
-                    partnerName = partner?.displayName.orEmpty(),
                     dayStartMinutes = couple?.couple?.dayStart ?: 0,
                     loading = local.loading && set == null,
-                    loadFailed = local.failed && set == null,
+                    loadError = local.failed.takeIf { set == null },
                     expanded = local.picked ?: set?.items?.firstOpenPosition(),
                     drafts = local.drafts,
                     submitting = local.submitting,
@@ -102,10 +139,10 @@ class QuestionsViewModel
         }
 
         fun refresh() {
-            local.update { it.copy(loading = true, failed = false) }
+            local.update { it.copy(loading = true, failed = null) }
             viewModelScope.launch {
                 val result = questions.refreshToday()
-                local.update { it.copy(loading = false, failed = result is Outcome.Failure) }
+                local.update { it.copy(loading = false, failed = (result as? Outcome.Failure)?.error) }
             }
         }
 

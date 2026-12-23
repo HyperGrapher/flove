@@ -7,6 +7,7 @@ import com.hypergrapher.flove.core.model.PremiumSource
 import com.hypergrapher.flove.core.network.FloveBackendConfig
 import com.hypergrapher.flove.core.notifications.PushTokenStatus
 import com.hypergrapher.flove.core.testing.FeatureEnv
+import com.hypergrapher.flove.core.testing.MainDispatcherRule
 import com.hypergrapher.flove.core.testing.TEST_COUPLE
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest

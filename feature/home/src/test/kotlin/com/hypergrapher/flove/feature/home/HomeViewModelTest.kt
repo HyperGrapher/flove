@@ -1,6 +1,7 @@
 package com.hypergrapher.flove.feature.home
 
 import com.hypergrapher.flove.core.testing.FeatureEnv
+import com.hypergrapher.flove.core.testing.MainDispatcherRule
 import com.hypergrapher.flove.core.testing.TEST_COUPLE
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay

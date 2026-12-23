@@ -34,6 +34,8 @@ import com.hypergrapher.flove.core.designsystem.FloveIcons
 import com.hypergrapher.flove.core.designsystem.FloveTabBarDefaults
 import com.hypergrapher.flove.core.designsystem.FloveTheme
 import com.hypergrapher.flove.core.designsystem.FloveToastHost
+import com.hypergrapher.flove.core.designsystem.Scene
+import com.hypergrapher.flove.core.designsystem.SceneArt
 import com.hypergrapher.flove.core.designsystem.SkeletonBox
 import com.hypergrapher.flove.core.designsystem.rememberFloveToastState
 import com.hypergrapher.flove.core.model.games.ExploreState
@@ -297,6 +299,7 @@ private fun LoadingFailed(onRetry: () -> Unit) {
     EmptyState(
         stringResource(R.string.explore_loading_failed),
         stringResource(R.string.explore_loading_failed_text),
+        image = { SceneArt(Scene.Cloud, size = FloveTheme.sizes.sceneEmpty) },
         action = { FloveButton(stringResource(R.string.explore_retry), onRetry) },
     )
 }

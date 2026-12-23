@@ -1,7 +1,6 @@
 package com.hypergrapher.flove.core.designsystem
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
@@ -37,31 +36,27 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 
 /** 40 dp (52 dp large, 30 dp compact) rounded tile tinted with an accent: 16% fill, 32% border. */
 @Composable
@@ -446,21 +441,7 @@ fun EmptyState(
     }
 }
 
-/** The mockups' dashed "IMG" box for art that is not generated yet. Must be gone by M21. */
-@Composable
-fun ImagePlaceholder(
-    modifier: Modifier = Modifier,
-    label: String = "IMG",
-    /** The outline: a rounded box by default, a circle for round art (review M09 L5). */
-    shape: androidx.compose.ui.graphics.Shape = RoundedCornerShape(FloveTheme.radii.lg),
-) {
-    Box(
-        modifier = modifier.clip(shape).dashedBorder(shape, FloveTheme.colors.line2),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(label, style = FloveTheme.type.eyebrow, color = FloveTheme.colors.text3)
-    }
-}
+private const val SKELETON = 1800
 
 /** Loading placeholder that gently pulses its opacity (no shimmer). */
 @Composable
@@ -468,22 +449,16 @@ fun SkeletonBox(
     modifier: Modifier = Modifier,
     shape: androidx.compose.ui.graphics.Shape = RoundedCornerShape(FloveTheme.radii.md),
 ) {
-    val animate = rememberAnimationsEnabled()
-    val transition =
-        androidx.compose.animation.core
-            .rememberInfiniteTransition(label = "skeleton")
-    val pulse by transition.animateFloat(
-        initialValue = 0.5f,
-        targetValue = if (animate) 1f else 0.5f,
-        animationSpec =
-            androidx.compose.animation.core.infiniteRepeatable(
-                androidx.compose.animation.core
-                    .tween(900),
-                androidx.compose.animation.core.RepeatMode.Reverse,
-            ),
-        label = "skeletonPulse",
+    var visible by remember { mutableStateOf(false) }
+    // no frame is drawn for it off screen or with animations off
+    val loop = rememberLoop(SKELETON, running = visible && rememberAnimationsEnabled())
+    Box(
+        modifier
+            .onVisible { visible = it }
+            .clip(shape)
+            .graphicsLayer { alpha = 0.5f + 0.5f * breath(loop.floatValue) }
+            .background(FloveTheme.colors.card2),
     )
-    Box(modifier.clip(shape).background(FloveTheme.colors.card2).alpha(pulse))
 }
 
 /** "Today" / "Yesterday" style divider: a line, a caption, a line. */

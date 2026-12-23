@@ -208,6 +208,14 @@ tasks.register("partnerBVariantCheck") {
                 }
             }
         }
+        // the adaptive icon is shared, so its background is what tells the two apart on the launcher
+        if (!resDir.file("drawable/ic_launcher_background.xml").asFile.exists()) {
+            problems += "missing drawable/ic_launcher_background.xml for Flove B"
+        }
+        // under themed icons only the monochrome layer is seen (review M19 L3)
+        if (!resDir.file("drawable/ic_launcher_monochrome.xml").asFile.exists()) {
+            problems += "missing drawable/ic_launcher_monochrome.xml for Flove B"
+        }
         // A literal authority would clash when both apps are installed.
         if (Regex("""android:authorities="(?!\$\{applicationId\})""").containsMatchIn(manifest.asFile.readText())) {
             problems += "provider authorities must use \${'$'}{applicationId}"

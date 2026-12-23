@@ -7,9 +7,11 @@ import com.hypergrapher.flove.core.model.calendar.Attendees
 import com.hypergrapher.flove.core.model.calendar.EventAnswer
 import com.hypergrapher.flove.core.model.calendar.EventSnapshot
 import com.hypergrapher.flove.core.testing.FeatureEnv
+import com.hypergrapher.flove.core.testing.MainDispatcherRule
 import com.hypergrapher.flove.core.testing.TEST_COUPLE
 import com.hypergrapher.flove.core.testing.calendarEvent
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -17,6 +19,7 @@ import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withContext
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -64,12 +67,15 @@ class CalendarViewModelsTest {
 
     private fun FeatureEnv.today(): LocalDate = clock.now().atZone(zone).toLocalDate()
 
-    /** How often events were read, once it has stopped changing. */
-    private fun TestScope.settledReads(env: FeatureEnv): Int {
+    /**
+     * How often events were read, once it has stopped changing. It waits on another thread: what a finished refresh
+     * sets off is queued on this one, and a blocking wait would only let it run after the count.
+     */
+    private suspend fun TestScope.settledReads(env: FeatureEnv): Int {
         var reads = -1
         while (reads != env.calendarSource.ranges.size) {
             reads = env.calendarSource.ranges.size
-            Thread.sleep(SETTLE_MILLIS)
+            withContext(Dispatchers.IO) { Thread.sleep(SETTLE_MILLIS) }
             runCurrent()
         }
         return reads
@@ -111,7 +117,9 @@ class CalendarViewModelsTest {
             val vm = calendarVm(env)
             try {
                 vm.state.first { it.loaded }
-                // The refresh on opening reads the month once more when it lands (Room works off the test clock).
+                // The refresh on opening reads the month once more when it lands. One of our own waits its turn behind
+                // it, so nothing is still on its way when the counting starts, however slow the machine is.
+                env.calendar.refresh()
                 val calls = settledReads(env)
                 val month = env.today().withDayOfMonth(1)
                 vm.select(month.plusDays(2))

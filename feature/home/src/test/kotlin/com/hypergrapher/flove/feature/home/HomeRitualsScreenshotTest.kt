@@ -6,6 +6,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import com.hypergrapher.flove.core.designsystem.FloveTheme
+import com.hypergrapher.flove.core.model.HandCard
+import com.hypergrapher.flove.core.model.QuestionKind
 import com.hypergrapher.flove.core.model.TodayCardState
 import com.hypergrapher.flove.core.model.rituals.Feeling
 import com.hypergrapher.flove.core.model.rituals.FeelingsState
@@ -39,7 +41,7 @@ class HomeRitualsScreenshotTest {
         partnerName = "Deniz",
         togetherSince = LocalDate.of(2025, 10, 30),
         daysTogether = 412,
-        today = TodayCardUi(TodayCardState.Start, 0, 0, 4),
+        today = TodayCardUi(TodayCardState.Start, 0, 0, 4, QuestionKind.entries.map { HandCard(it) }),
         tonight = tonight,
         nudgesToday = 3,
         feelings = feelings,

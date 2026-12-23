@@ -46,6 +46,8 @@ import com.hypergrapher.flove.core.designsystem.FloveTheme
 import com.hypergrapher.flove.core.designsystem.FloveTopBar
 import com.hypergrapher.flove.core.designsystem.ListGroup
 import com.hypergrapher.flove.core.designsystem.ListRow
+import com.hypergrapher.flove.core.designsystem.Scene
+import com.hypergrapher.flove.core.designsystem.SceneArt
 import com.hypergrapher.flove.core.designsystem.SkeletonBox
 import com.hypergrapher.flove.core.designsystem.games.KindNote
 import com.hypergrapher.flove.core.designsystem.games.LaterCard
@@ -155,6 +157,7 @@ internal fun LearnedContent(
                     EmptyState(
                         stringResource(R.string.learned_failed),
                         stringResource(R.string.explore_loading_failed_text),
+                        image = { SceneArt(Scene.Cloud, size = FloveTheme.sizes.sceneEmpty) },
                         action = { FloveButton(stringResource(R.string.explore_retry), onRetry) },
                     )
                 }

@@ -26,7 +26,7 @@ import kotlin.math.sin
 private const val OUTLINE = 1.7f
 
 /** 0 to 1 and back over one loop, without a jump at the ends. [shift] starts it later. */
-private fun breath(
+internal fun breath(
     p: Float,
     shift: Float = 0f,
 ): Float = (0.5 - 0.5 * cos(2 * PI * (p + shift))).toFloat()
@@ -34,8 +34,11 @@ private fun breath(
 /** The colours and shapes of [SceneArt], made once and kept, so a frame allocates next to nothing. */
 @Suppress("MagicNumber", "TooManyFunctions") // a drawing: places on a 100-unit square, one function per scene
 internal class SceneInk(
-    private val c: FloveColors,
+    val c: FloveColors,
 ) {
+    val questionInk by lazy { QuestionSceneInk(this) }
+    val pinInk by lazy { PinSceneInk(this) }
+
     /** 16 x 14 heart. */
     private val heart: Path =
         PathParser()
@@ -114,18 +117,27 @@ internal class SceneInk(
         close()
     }
 
-    private fun DrawScope.halo(
+    fun DrawScope.halo(
         color: Color,
         center: Offset,
         radius: Float,
         alpha: Float = 0.34f,
-    ) = drawCircle(
-        Brush.radialGradient(listOf(color.copy(alpha = alpha), Color.Transparent), center, radius),
-        radius,
-        center,
-    )
+    ) = halo(haloBrush(color, center, radius, alpha), center, radius)
 
-    private fun DrawScope.heart(
+    fun DrawScope.halo(
+        brush: Brush,
+        center: Offset,
+        radius: Float,
+    ) = drawCircle(brush, radius, center)
+
+    fun haloBrush(
+        color: Color,
+        center: Offset,
+        radius: Float,
+        alpha: Float,
+    ): Brush = Brush.radialGradient(listOf(color.copy(alpha = alpha), Color.Transparent), center, radius)
+
+    fun DrawScope.heart(
         center: Offset,
         width: Float,
         color: Color,
@@ -134,7 +146,7 @@ internal class SceneInk(
         scale(width / 16f, width / 16f, Offset.Zero) { drawPath(heart, color, alpha = alpha.coerceIn(0f, 1f)) }
     }
 
-    private fun DrawScope.sparkle(
+    fun DrawScope.sparkle(
         center: Offset,
         width: Float,
         color: Color,
@@ -144,23 +156,32 @@ internal class SceneInk(
     }
 
     /** A sheet of dark glass with a lit outline: [paper] at the top runs into the card colour. */
-    private fun DrawScope.sheet(
+    fun DrawScope.sheet(
         topLeft: Offset,
         size: Size,
         paper: Color,
         line: Color,
         corner: Float = 9f,
+    ) = sheet(topLeft, size, paperBrush(topLeft, size, paper), line, corner)
+
+    fun DrawScope.sheet(
+        topLeft: Offset,
+        size: Size,
+        paper: Brush,
+        line: Color,
+        corner: Float = 9f,
     ) {
-        drawRoundRect(
-            Brush.verticalGradient(listOf(paper, c.card), topLeft.y, topLeft.y + size.height),
-            topLeft,
-            size,
-            CornerRadius(corner),
-        )
+        drawRoundRect(paper, topLeft, size, CornerRadius(corner))
         drawRoundRect(line, topLeft, size, CornerRadius(corner), style = Stroke(OUTLINE))
     }
 
-    private fun DrawScope.stroke(
+    fun paperBrush(
+        topLeft: Offset,
+        size: Size,
+        paper: Color,
+    ): Brush = Brush.verticalGradient(listOf(paper, c.card), topLeft.y, topLeft.y + size.height)
+
+    fun DrawScope.stroke(
         color: Color,
         from: Offset,
         to: Offset,
@@ -324,6 +345,9 @@ internal class SceneInk(
             Scene.Chest -> chest(p)
             Scene.Parting -> parting(p)
             Scene.Balloon -> balloon(p)
+            Scene.Guess, Scene.PickOne, Scene.YesNo, Scene.Write -> questionScene(this@SceneInk, scene, p)
+            Scene.Crown -> crown(this@SceneInk, p)
+            Scene.Pins -> pins(this@SceneInk, p)
             else -> cloud(p)
         }
     }

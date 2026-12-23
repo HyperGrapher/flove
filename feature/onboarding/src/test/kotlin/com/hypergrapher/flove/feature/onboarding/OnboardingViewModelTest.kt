@@ -6,6 +6,7 @@ import com.hypergrapher.flove.core.common.FloveError
 import com.hypergrapher.flove.core.model.OnboardingSteps
 import com.hypergrapher.flove.core.testing.FakeAvatarPhotos
 import com.hypergrapher.flove.core.testing.FeatureEnv
+import com.hypergrapher.flove.core.testing.MainDispatcherRule
 import com.hypergrapher.flove.core.testing.TEST_ME
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.TestScope

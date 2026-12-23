@@ -8,6 +8,7 @@ import com.hypergrapher.flove.core.model.games.GameType
 import com.hypergrapher.flove.core.network.GamePlace
 import com.hypergrapher.flove.core.testing.FeatureEnv
 import com.hypergrapher.flove.core.testing.GameFixtures
+import com.hypergrapher.flove.core.testing.MainDispatcherRule
 import com.hypergrapher.flove.core.testing.TEST_COUPLE
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch

@@ -5,11 +5,6 @@
   <string name="questions_loading">Getting today\'s questions…</string>
   <string name="questions_load_failed">We couldn\'t load today\'s questions.</string>
   <string name="questions_retry">Try again</string>
-  <string name="questions_hero_you">%1$d of %2$d</string>
-  <string name="questions_hero_you_label">you</string>
-  <string name="questions_hero_title_start">Four questions, one each for you two</string>
-  <string name="questions_hero_title_progress">You answered %1$d of %2$d</string>
-  <string name="questions_hero_title_done">You answered all %1$d</string>
   <string name="questions_hero_partner">%1$s answered %2$d of %3$d</string>
   <string name="questions_hero_hint">Each answer opens the moment you both answered the same question.</string>
   <string name="question_kind_guess">Guess</string>
@@ -26,7 +21,6 @@
   <string name="question_write_hint">Say it in your own words</string>
   <string name="question_submit">Lock in answer</string>
   <string name="question_see_answers">See answers</string>
-  <string name="question_locked_hint">Everything opens as soon as %1$s answers too.</string>
   <string name="question_error_locked">%1$s already answered, so this answer is locked.</string>
   <string name="question_error_expired">This question is closed. New ones are waiting.</string>
   <string name="reveal_title">Your answers</string>
@@ -58,4 +52,21 @@
   <string name="reveal_load_failed_body">Check your connection and try again.</string>
   <string name="reveal_load_failed_retry">Try again</string>
   <string name="reveal_make_date">Make it a date</string>
+  <string name="questions_hero_you_steps">You answered %1$d of %2$d</string>
+  <string name="questions_count">%1$d of %2$d</string>
+  <string name="questions_head_start">What will you find out today?</string>
+  <string name="questions_head_your_turn">%1$s is done. Your turn!</string>
+  <string name="questions_head_waiting">Now it\'s up to %1$s</string>
+  <string name="questions_head_done">Every card is open</string>
+  <string name="question_foot_waiting">It turns over when %1$s answers</string>
+  <string name="question_foot_revealed">Both of you</string>
+  <string name="question_foot_partner">%1$s is waiting for you</string>
+  <string name="question_foot_open">Nobody has answered yet</string>
+  <string name="question_answer">Answer</string>
+  <string name="reveal_matched_body">Same answer, both of you.</string>
+  <string name="reveal_now_body">Two answers, one more thing you know.</string>
+  <plurals name="questions_head_left">
+    <item quantity="one">Only one card left</item>
+    <item quantity="other">%1$d cards left to answer</item>
+  </plurals>
 </resources>

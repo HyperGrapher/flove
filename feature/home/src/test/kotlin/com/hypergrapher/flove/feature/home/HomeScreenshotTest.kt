@@ -3,9 +3,12 @@ package com.hypergrapher.flove.feature.home
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import com.hypergrapher.flove.core.designsystem.FloveTheme
+import com.hypergrapher.flove.core.model.HandCard
+import com.hypergrapher.flove.core.model.QuestionKind
 import com.hypergrapher.flove.core.model.TodayCardState
 import com.hypergrapher.flove.core.model.memories.OnThisDayMemory
 import com.hypergrapher.flove.core.model.rituals.Feeling
@@ -37,7 +40,14 @@ class HomeScreenshotTest {
         partnerName = "Deniz",
         togetherSince = LocalDate.of(2025, 10, 30),
         daysTogether = 412,
-        today = TodayCardUi(state, mine, partner, 4),
+        today =
+            TodayCardUi(
+                state,
+                mine,
+                partner,
+                4,
+                QuestionKind.entries.mapIndexed { i, kind -> HandCard(kind, i < mine, i < partner) },
+            ),
     )
 
     private fun shoot(
@@ -65,6 +75,14 @@ class HomeScreenshotTest {
 
     @Test fun continue_small_de() =
         shoot("Home_TodayContinue", FloveDevice.Small, FloveLocale.De, home(TodayCardState.Continue(2, 4), 2, 4))
+
+    // review M19 L6: with large text the hand lies above the words
+    @Test fun continue_small_de_largeText() =
+        rule.captureScreen("Home_TodayContinue", FloveDevice.Small, FloveLocale.De, fontScale = LARGE_TEXT) {
+            Box(Modifier.fillMaxSize().background(FloveTheme.colors.bg).padding(FloveTheme.spacing.screen)) {
+                TodayCard(home(TodayCardState.Continue(2, 4), 2, 4), onOpen = {})
+            }
+        }
 
     @Test fun seeAnswers_modern_en() =
         shoot("Home_TodaySeeAnswers", FloveDevice.Modern, FloveLocale.En, home(TodayCardState.SeeAnswers, 4, 4))

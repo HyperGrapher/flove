@@ -3,6 +3,7 @@ package com.hypergrapher.flove.feature.questions
 import com.hypergrapher.flove.core.common.FloveError
 import com.hypergrapher.flove.core.network.FloveServerException
 import com.hypergrapher.flove.core.testing.FeatureEnv
+import com.hypergrapher.flove.core.testing.MainDispatcherRule
 import com.hypergrapher.flove.core.testing.TEST_COUPLE
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.TestScope
@@ -16,6 +17,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import com.hypergrapher.flove.core.designsystem.R as DesignR
 
 @RunWith(RobolectricTestRunner::class)
 class QuestionsViewModelTest {
@@ -33,7 +35,8 @@ class QuestionsViewModelTest {
         return env
     }
 
-    private fun vm(env: FeatureEnv) = QuestionsViewModel(env.questions, env.profiles, env.couples, env.clock)
+    private fun vm(env: FeatureEnv) =
+        QuestionsViewModel(env.questions, env.profiles, env.couples, env.signedUrls, env.clock)
 
     @Test
     fun loadsTodaysSetAndOpensTheFirstQuestion() =
@@ -150,9 +153,23 @@ class QuestionsViewModelTest {
             val vm = vm(env)
             val state = vm.state.first { it.loadFailed }
             assertNull(state.set)
+            // review M19 L7: the server refused, so the page doesn't blame the connection
+            assertEquals(DesignR.string.error_generic, loadErrorText(state.loadError!!))
             env.questionsSource.error = null
             vm.refresh()
             assertNotNull(vm.state.first { it.set != null }.set)
+        }
+
+    // review M19 L7
+    @Test
+    fun aLoadWithoutAConnectionSaysSo() =
+        runTest(main.dispatcher) {
+            val env = env()
+            env.questionsSource.error = java.io.IOException("offline")
+            val vm = vm(env)
+            val state = vm.state.first { it.loadFailed }
+            assertEquals(FloveError.Network, state.loadError)
+            assertEquals(DesignR.string.error_network, loadErrorText(FloveError.Network))
         }
 
     @Test

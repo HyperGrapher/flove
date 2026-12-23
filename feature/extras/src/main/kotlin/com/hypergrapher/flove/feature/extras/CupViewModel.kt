@@ -60,7 +60,8 @@ class CupViewModel
                     people = who,
                     ways = stored?.ways?.takeIf { it.isNotEmpty() },
                     cup = stored?.cup ?: CupState(),
-                    rating = l.rating || stored?.cup?.mine == null,
+                    // the sheet stays until the save is over: its end would close one that was opened again
+                    rating = l.rating || l.busy || stored?.cup?.mine == null,
                     failed = l.failed && stored == null,
                 )
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), CupUiState())

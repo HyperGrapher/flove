@@ -5,6 +5,7 @@ import com.hypergrapher.flove.core.designsystem.OTP_LENGTH
 import com.hypergrapher.flove.core.model.SessionState
 import com.hypergrapher.flove.core.network.EmailAlreadyRegisteredException
 import com.hypergrapher.flove.core.network.EmailCodePurpose
+import com.hypergrapher.flove.core.testing.MainDispatcherRule
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope

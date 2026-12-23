@@ -755,7 +755,7 @@ class FakeQuestionsDataSource(
     val messages = mutableListOf<ThreadMessage>()
     var error: Throwable? = null
     var submitError: Throwable? = null
-    val calls = mutableListOf<String>()
+    val calls: MutableList<String> = java.util.concurrent.CopyOnWriteArrayList()
 
     private fun check(call: String) {
         calls += call

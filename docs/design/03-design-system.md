@@ -170,8 +170,11 @@ All of them are in the component gallery under "Games". Every loop and burst sto
 - `SectionHeader`: `section` title + optional trailing "See all" in `violet2`.
 - `FloveBottomSheet`: `surface`, 28 dp top radius, grab handle 40 × 4 dp, max 80% height. Use Material 3 `ModalBottomSheet` styled with tokens.
 - `FloveToast`: in-app message 104 dp above the bottom, `card2` at 96%, auto-dismiss 3 s. Use one host per screen (`SnackbarHost` styled).
-- `EmptyState`: image (from `art/`), title, body, optional button. Centered with 48 dp top padding.
-- `ImagePlaceholder`: the mockup's dashed "IMG" box. **Only** for images not generated yet; a lint-style test fails the build at M22 if any screen still uses it.
+- `EmptyState`: a drawn `SceneArt` (`Scene.Cloud` when loading failed), title, body, optional button. Centered with 48 dp top padding.
+- `LakeCard`: a card with a close, half see-through detail of the Home hero's lake over violet light (`LakeView.Sky` or `Horizon`); it settles in and moves slower than the page. For the daily questions only, so it stays special.
+- `QuestionDeck`: today's questions as a hand of cards. Two dots per card (me, partner); a card both answered turns to its bright side with a heart, and my next card stands out. `StepAvatar`: a face with one arc per question.
+- `AnswerOption`, `ThumbTile`, `CardFoot`, `TonePill`: the parts of a question card, in the tone of its kind.
+- There are no image placeholders: every picture is drawn in code (`SceneArt`, D-262).
 
 ## 6. Motion
 
@@ -181,6 +184,7 @@ Tokens `FloveMotion`: `fast` 120 ms, `medium` 240 ms, `slow` 400 ms; easing `sta
 - Content appears with `fadeIn + slide up 8 dp`, staggered 40 ms per item for the first 6 items only.
 - Celebrations (both answered, streak milestone, letter opened): one-off heart burst built from Compose shapes (no Lottie dependency), max 1.2 s, skipped when the system "remove animations" setting is on (`Settings.Global.ANIMATOR_DURATION_SCALE == 0`).
 - Floating hero art: 5 s up-down 6 dp loop, only while on screen.
+- "Remove animations" is followed live: the activity provides `LocalAnimationsEnabled` from a `ContentObserver`, every loop goes through `rememberLoop` and stops, and pictures that follow the scroll stay put.
 - Reveal: partner's answer card flips in (rotationY 90° → 0°, `slow`).
 
 ## 7. Icons and art

@@ -76,7 +76,7 @@ Four steps, gradient `ProgressBar` at top, one `Primary` "Continue" at the botto
 Top to bottom:
 1. **Hero** (`HomeHero`, D-231): `home-hero-bg` to the edges and under the status bar with a scrim. A greeting that follows the hour; both avatars joined by a line of light, with the feeling each shares as a badge; a mint ring and "Deniz is here" while the partner has Flove open; the days together as the big number (without a start date the streak, without a streak both names); the streak pill (opens Us); one next step. The heart between the avatars sends a nudge (M09). The parts rise in one after the other; on scroll the art moves slower than the page.
    The next step: my open questions, then (from 18:00) rating the day, then the answers to read, then "Send an appreciation" while the partner still answers. It only picks among what the page offers anyway.
-2. **Daily questions card**: "Today's questions", four short bars each for me and my partner, the drawn cards at the right, one button whose label follows state: "Start" / "Continue (2 of 4)" / "See answers" / "Waiting for Deniz".
+2. **Daily questions card** (`LakeCard`): "Today's questions", a headline that follows the state, the deck of today's cards at the right, both faces with one arc per question, and one button: "Start" / "Continue" / "See answers" / "Waiting for Deniz".
 3. **Partner feeling**, then **Tonight**, one card per row.
 4. **Thinking of you** row: one-tap nudge.
 5. **On this day** memory (M11), shown only when one exists.
@@ -86,8 +86,9 @@ Before a feature's milestone lands, its card is simply absent (not a placeholder
 
 ### Questions — `05-questions.html` — M05
 
-- Top bar with a `ProgressRing` (my answers out of 4) and "Day changes at {time}".
-- Four question cards. Each has a kind tone: Guess violet, Pick one rose, Yes/No blue (`sky`), Write pink-violet (`#E879F9`). States: **open** (options inline, `OptionRow`s or text area, Submit), **answered and waiting** (dimmed, "Waiting for Deniz", lock), **revealed** ("See answers" → Reveal).
+- Top bar with "Day changes at {time}" and the history button. No progress ring: the counts are in the hero.
+- Hero (`LakeCard`): the deck between both faces with their arcs, a headline that follows the state and one line of help.
+- Four question cards. Each has a kind tone: Guess violet, Pick one rose, Yes/No blue (`sky`), Write pink-violet (`#E879F9`). States: **open** (inline: `AnswerOption`s with the letters A, B, C, two large Yes and No tiles, or a text area; Submit), **answered and waiting** (dimmed, "Waiting for Deniz", lock), **revealed** ("See answers" → Reveal).
 - Only one card is expanded at a time; answering collapses it and opens the next unanswered one.
 - Guess questions show "What would Deniz pick?" framing.
 - Data: `get_today_set()` RPC result cached in Room; answers via `submit_answer`.
@@ -96,7 +97,7 @@ Before a feature's milestone lands, its card is simply absent (not a placeholder
 
 - Header "You matched" (mint) or "Now you know" (violet).
 - Two answer cards: mine with a violet left edge, partner's with a rose left edge, each with avatar and name. Flip-in animation; match celebration (heart burst) once per question.
-- Thread below as chat bubbles (mine `love` gradient, partner `card2`), input at the bottom. Read state written on open.
+- Thread below as chat bubbles (mine `love` gradient, partner `card2`), input at the bottom. Read state written on open. The page opens at the verdict and the answers; only a message that arrives later, or one I send, scrolls to the end.
 - Quick actions: "Make it a date" (opens EventEditor prefilled, M13) and "Save as memory" (MemoryEditor prefilled, M11). Hidden until those milestones exist.
 
 ### Share your feeling — Home card and sheet — M09 (review 2026-12-19)

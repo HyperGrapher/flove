@@ -83,6 +83,10 @@ data class FloveSizes(
     val calendarWhen: Dp = 64.dp,
     /** The 24-hour ring that shows when the couple's day starts. */
     val dayDial: Dp = 208.dp,
+    /** The fan of today's question cards: on Home's card and in the header of the questions page. */
+    val deckCard: Dp = 172.dp,
+    val deckCardSmall: Dp = 140.dp,
+    val deckHero: Dp = 200.dp,
 )
 
 val LocalFloveSizes = staticCompositionLocalOf { FloveSizes() }

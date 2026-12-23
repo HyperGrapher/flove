@@ -2,12 +2,10 @@ package com.hypergrapher.flove.core.designsystem
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -31,38 +29,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
-
-/** Someone's steps of today as short bars: the face, then one bar per question, lit in [color] when done. */
-@Composable
-fun FaceSteps(
-    name: String,
-    tone: AvatarTone,
-    done: Int,
-    total: Int,
-    modifier: Modifier = Modifier,
-    initial: String = name,
-    image: AvatarImage? = null,
-) {
-    val c = FloveTheme.colors
-    val color = if (tone == AvatarTone.Me) c.violet2 else c.rose
-    Row(
-        modifier,
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(FloveTheme.spacing.s2),
-    ) {
-        Avatar(initial, size = AvatarSize.Xs, tone = tone, image = image)
-        Row(horizontalArrangement = Arrangement.spacedBy(FloveTheme.spacing.s1)) {
-            repeat(total) { i ->
-                Box(
-                    Modifier
-                        .size(width = StepWidth, height = StepHeight)
-                        .background(if (i < done) color else Color.White.copy(alpha = STEP_OFF), CircleShape),
-                )
-            }
-        }
-        Text(name, style = FloveTheme.type.caption, color = c.text2, maxLines = 1)
-    }
-}
 
 /** A date as a small calendar leaf: a strip in the event's colour, the day, the month. */
 @Composable
@@ -183,9 +149,6 @@ fun PhotoStack(
     }
 }
 
-private val StepWidth = 14.dp
-private val StepHeight = 5.dp
-private const val STEP_OFF = 0.16f
 private val LeafWidth = 44.dp
 private val LeafStrip = 4.dp
 private const val WAVES = 2600

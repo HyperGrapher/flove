@@ -992,3 +992,41 @@ Why: after unpairing there are no tabs, and Google Play asks that an account can
 ### D-261: The goodbye page belongs to the app, not to a screen (M17)
 Decision: `Farewell` marks the deletion, and the page lies over everything until it is closed.
 Why: the session ends with the account, which removes the screen that deleted it.
+
+### D-262: All art is drawn in code (M19)
+Decision: no generated images (Burak, 2026-12-23: vector graphics are good enough). The crown and one scene per question kind are new, and so are the map pins (`Scene.Pins`, review M19 L2): M20 only places them on the location consent screen and the empty Places list. `ImagePlaceholder` is deleted instead of guarded by a test: code that doesn't exist can't be used. `tools/art/convert.py` is not needed.
+
+### D-263: One deck of cards for the daily questions (M19)
+Decision: Home's card and the questions page show the same drawn hand of today's cards over a close, half see-through detail of the hero picture (Burak: it shouldn't look like the hero again). It replaces the progress bars. Options carry the letters A, B, C, and a revealed card opens its answers wherever it is tapped. What can be answered and when it opens is unchanged.
+Why: Burak didn't like the old card and page and asked for this; the mockup `04-home.html` has a violet gradient there, not the hero picture.
+
+### D-264: Loops rest when nobody can see them (M19)
+Decision: the heartbeat and the loading skeleton stop with animations off and off screen (review item L26; the heartbeat since D-279). The unused `floaty` modifier is gone.
+Why: an infinite transition asks for a frame every 16 ms even when its value doesn't change.
+
+### D-265: Adaptive launcher icon with a themed layer (M19)
+Decision: `mipmap-anydpi/ic_launcher.xml` uses the layers M00 made but never wired. Flove B gets its own violet background and the B badge inside the area every launcher shape shows; `partnerBVariantCheck` checks for it.
+
+### D-266: One `MainDispatcherRule` that ends what a test leaves running (M19)
+Decision: the 16 copies of the rule are one in `core:testing`. After each test it cancels everything that ran on Main and waits for it, then gives Main back.
+Why: nobody clears the view models of a test. They called Main from database threads while the next test replaced it, and the runs on `master` after M16 and M17 failed in a different test each time ("Dispatchers.Main is used concurrently with setting it"). It implements the coroutines-internal `Delay`, so check it (its own test does) whenever `kotlinx-coroutines` is updated. It waits 5 seconds for a stuck job (review M19 L12).
+
+### D-267: The cup sheet stays until its save is over (M19)
+Decision: `CupUiState.rating` also holds while a save is running.
+Why: the saved cup could show before the save had ended, and its end then closed a sheet opened again in that moment. This is what made `ExtrasViewModelsTest` time out now and then since M16; its limit is back to 30 s.
+
+### D-278: "Remove animations" is followed live (review M19 M3)
+Decision: `MainActivity` provides `LocalAnimationsEnabled` from an `AnimationsSetting` (a `ContentObserver`, registered while the activity is started). `rememberAnimationsEnabled()` reads it and keeps the one-off read for previews and screenshot tests. `rememberLoop`, which every endless loop goes through, checks it itself and goes back to its resting picture. The games' pick timer keeps counting: it is a rule of the game, not an animation.
+Why: Flove stays in memory on the S7, so a value read once per screen kept the pictures moving.
+
+### D-279: The heartbeat is a loop that rests off screen (review M19 M2)
+Decision: `BigLoveButton` and `HeroHeart` find out their own visibility and beat in `graphicsLayer` only; `pulse` means "allowed to move". This updates D-264.
+Why: it kept running, and recomposing, on the part of Home below the fold.
+
+### D-280: Reveal opens at the answers (review M19 M4)
+Decision: the view model notes how many messages were there at the first successful load; the page scrolls to the end only for messages beyond that.
+Why: with a conversation, the verdict and answers were scrolled away on a small phone.
+
+### D-281: Still pictures when nothing moves (review M19 M1, L14)
+Decision: the standing card of the deck breathes in a layer of its own, the lake's alpha is applied without an offscreen buffer (`ModulateAlpha`), and with animations off the lake and the Home hero don't follow the scroll.
+Why: steady redrawing and buffers cost frames on the S7. The lake's screenshots were recorded again: the alpha rounds differently, nearly always by one or two colour levels.
