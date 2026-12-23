@@ -57,6 +57,15 @@ object FeedTypes {
     /** One of us changed the start date, the day start or the time zone (M17). */
     const val COUPLE_SETTINGS_CHANGED = "couple_settings_changed"
 
+    /** A yes or no to sharing locations (M20); a pause or a changed place is the silent `location_changed`. */
+    const val LOCATION_CONSENT_CHANGED = "location_consent_changed"
+    const val PLACE_ARRIVE = "place_arrive"
+    const val PLACE_LEAVE = "place_leave"
+
+    val PLACE_EVENTS = setOf(PLACE_ARRIVE, PLACE_LEAVE)
+
+    val LOCATION_EVENTS = PLACE_EVENTS + LOCATION_CONSENT_CHANGED
+
     /** Rows of the bucket list (M16); `extras_changed` is silent. */
     val BUCKET_EVENTS = setOf(BUCKET_ITEM_ADDED, BUCKET_ITEM_DONE)
 
@@ -95,6 +104,7 @@ object FeedActivity {
             in FeedTypes.EVENT_EVENTS -> ActivityType.Calendar
             in FeedTypes.GAME_EVENTS, FeedTypes.DATE_IDEA_MATCH -> ActivityType.Game
             in FeedTypes.BUCKET_EVENTS -> ActivityType.Memory
+            in FeedTypes.LOCATION_EVENTS -> ActivityType.Location
             else -> ActivityType.Nudge
         }
 
@@ -170,6 +180,8 @@ data class FeedContext(
     val gameRevealIds: Set<String> = emptySet(),
     /** Check-ins that wait for me: the partner is done and I am not, or both are and I have not looked (M16). */
     val checkInIds: Set<String> = emptySet(),
+    /** My partner said yes to sharing locations and I have not answered (M20); only the newest such row asks. */
+    val locationAsked: Boolean = false,
 )
 
 /** A feed event with its computed state. Needs you and unread are never stored (they can never go stale). */
@@ -296,6 +308,9 @@ object FeedTargets {
             FeedTypes.COUPLE_SETTINGS_CHANGED to OpenTarget.Settings,
             FeedTypes.STREAK_MILESTONE to OpenTarget.Us,
             FeedTypes.STREAK_FREEZE_USED to OpenTarget.Us,
+            FeedTypes.LOCATION_CONSENT_CHANGED to OpenTarget.Location,
+            FeedTypes.PLACE_ARRIVE to OpenTarget.Map,
+            FeedTypes.PLACE_LEAVE to OpenTarget.Map,
         )
 
     fun of(event: FeedEvent): OpenTarget {
@@ -466,6 +481,10 @@ object NeedsYouRules {
                 item.subjectId in context.checkInIds
             }
 
+            FeedTypes.LOCATION_CONSENT_CHANGED -> {
+                context.locationAsked && payloadField(item, "on") == "true"
+            }
+
             else -> {
                 false
             }
@@ -562,6 +581,12 @@ object FeedBuilder {
                 .values
                 .map { rows -> rows.maxBy { it.createdAt }.id }
                 .toSet()
+        // asked twice is still one question
+        val askingLocationRow =
+            events
+                .filter { it.type == FeedTypes.LOCATION_CONSENT_CHANGED && it.actorId != ctx.me }
+                .maxByOrNull { it.createdAt }
+                ?.id
         return events
             .filterNot { it.silent || isDeletedMemory(it, ctx) }
             .map { event ->
@@ -573,7 +598,8 @@ object FeedBuilder {
                             (
                                 (event.type != FeedTypes.EVENT_CREATED && event.type != FeedTypes.EVENT_UPDATED) ||
                                     event.id in askingEventRows
-                            ),
+                            ) &&
+                            (event.type != FeedTypes.LOCATION_CONSENT_CHANGED || event.id == askingLocationRow),
                     title =
                         event.subjectId?.let { ctx.titles[it] }
                             ?: event.takeIf(::carriesTitle)?.let { NeedsYouRules.payloadField(it, "title") },
@@ -710,4 +736,5 @@ private fun carriesTitle(event: FeedEvent): Boolean =
     event.type in TITLED || event.subjectType == "game" || event.subjectType == "checkin"
 
 private val TITLED =
-    FeedTypes.EVENT_EVENTS + FeedTypes.GAME_EVENTS + FeedTypes.BUCKET_EVENTS + FeedTypes.DATE_IDEA_MATCH
+    FeedTypes.EVENT_EVENTS + FeedTypes.GAME_EVENTS + FeedTypes.BUCKET_EVENTS + FeedTypes.PLACE_EVENTS +
+        FeedTypes.DATE_IDEA_MATCH

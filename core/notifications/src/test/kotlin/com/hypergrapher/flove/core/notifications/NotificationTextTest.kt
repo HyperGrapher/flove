@@ -124,4 +124,10 @@ class NotificationTextTest {
         val added = message("notif_event_added_title", args = mapOf("name" to "Deniz", "title" to "Dentist"))
         assertEquals("Deniz added Dentist to the calendar", text.title(added))
     }
+
+    @Test
+    fun anArrivalNamesThePlace() {
+        val args = mapOf("name" to "Deniz", "title" to "Home")
+        assertEquals("Deniz arrived at Home", text.title(message("notif_place_arrive_title", args = args)))
+    }
 }

@@ -368,6 +368,7 @@ private fun threadRunText(
     }
 }
 
+@Suppress("CyclomaticComplexMethod") // a table: one line per type
 private fun singleText(
     context: android.content.Context,
     mine: Boolean,
@@ -399,6 +400,10 @@ private fun singleText(
 
         FeedTypes.CHECKIN_DONE, FeedTypes.DATE_IDEA_MATCH, in FeedTypes.BUCKET_EVENTS -> {
             extrasText(context, mine, name, quoted, item)
+        }
+
+        in FeedTypes.LOCATION_EVENTS -> {
+            locationText(context, mine, name, quoted, item)
         }
 
         FeedTypes.THREAD_MESSAGE -> {

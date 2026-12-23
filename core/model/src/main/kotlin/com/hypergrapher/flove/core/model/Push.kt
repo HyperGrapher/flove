@@ -30,6 +30,9 @@ object PushTypes {
     const val GAME_NUDGE = "game_nudge"
     const val CHECKIN_DONE = "checkin_done"
     const val DATE_IDEA_MATCH = "date_idea_match"
+    const val LOCATION_CONSENT_CHANGED = "location_consent_changed"
+    const val PLACE_ARRIVE = "place_arrive"
+    const val PLACE_LEAVE = "place_leave"
 
     /** Sent by the server's ritual reminder job (not a feed type, so no switch: its time is the setting). */
     const val RITUAL_REMINDER = "ritual_reminder"
@@ -59,6 +62,9 @@ object PushTypes {
             GAME_NUDGE,
             CHECKIN_DONE,
             DATE_IDEA_MATCH,
+            LOCATION_CONSENT_CHANGED,
+            PLACE_ARRIVE,
+            PLACE_LEAVE,
         )
 }
 
@@ -146,6 +152,12 @@ sealed interface OpenTarget {
 
     data object BucketList : OpenTarget
 
+    /** Who shares their location, and our places (M20). */
+    data object Location : OpenTarget
+
+    /** Both of us on the map (M20). */
+    data object Map : OpenTarget
+
     /** Settings (M17). */
     data object Settings : OpenTarget
 
@@ -179,6 +191,8 @@ object OpenLinks {
             "checkin" -> OpenTarget.CheckIn(parts.getOrNull(1), parts.getOrNull(2))
             "dates" -> OpenTarget.DateIdeas
             "bucket" -> OpenTarget.BucketList
+            "location" -> OpenTarget.Location
+            "map" -> OpenTarget.Map
             "settings" -> OpenTarget.Settings
             "round" -> parts.getOrNull(1)?.let { OpenTarget.Round(it, parts.getOrNull(2)) } ?: OpenTarget.Explore
             else -> null

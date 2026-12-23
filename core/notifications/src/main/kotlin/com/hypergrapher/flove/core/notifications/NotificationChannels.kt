@@ -8,8 +8,8 @@ import com.hypergrapher.flove.core.model.PushTypes
 import android.app.NotificationManager as SystemNotifications
 
 /**
- * The channels of docs/design/09-notifications.md section 4. Three of the six are used now; the others arrive with
- * their types. Users can mute a channel in system settings; the in-app switches stop pushes at the server.
+ * The channels of docs/design/09-notifications.md section 4. Users can mute a channel in system
+ * settings; the in-app switches stop pushes at the server.
  */
 object NotificationChannels {
     const val PARTNER = "partner"
@@ -17,6 +17,12 @@ object NotificationChannels {
     const val ACCOUNT = "account"
     const val NUDGES = "nudges"
     const val REMINDERS_QUIET = "reminders_quiet"
+
+    /** Arrivals and departures (M20). */
+    const val PLACES = "places"
+
+    /** The lasting notification of an "On my way" trip (M20). */
+    const val TRIP = "trip"
 
     /** The channel a push is shown in: a quiet one (D-207) goes to the silent channel whatever its type. */
     fun channelFor(message: PushMessage): String = if (message.quiet) REMINDERS_QUIET else channelFor(message.type)
@@ -32,6 +38,8 @@ object NotificationChannels {
             PushTypes.EVENT_CREATED, PushTypes.EVENT_UPDATED -> PARTNER
             PushTypes.GAME_TURN, PushTypes.GAME_FINISHED -> PARTNER
             PushTypes.CHECKIN_DONE, PushTypes.DATE_IDEA_MATCH -> PARTNER
+            PushTypes.LOCATION_CONSENT_CHANGED -> PARTNER
+            PushTypes.PLACE_ARRIVE, PushTypes.PLACE_LEAVE -> PLACES
             PushTypes.EVENT_REMINDER -> REMINDERS
             PushTypes.NUDGE_SENT, PushTypes.GAME_NUDGE -> NUDGES
             PushTypes.NEW_DAY, PushTypes.RITUAL_REMINDER -> REMINDERS
@@ -83,6 +91,24 @@ object NotificationChannels {
                 enableVibration(true)
                 vibrationPattern = NUDGE_VIBRATION
             },
+        )
+        manager.createNotificationChannel(
+            channel(
+                context,
+                PLACES,
+                R.string.notif_channel_places_name,
+                R.string.notif_channel_places_description,
+                NotificationManager.IMPORTANCE_DEFAULT,
+            ),
+        )
+        manager.createNotificationChannel(
+            channel(
+                context,
+                TRIP,
+                R.string.notif_channel_trip_name,
+                R.string.notif_channel_trip_description,
+                NotificationManager.IMPORTANCE_LOW,
+            ),
         )
         manager.createNotificationChannel(
             channel(

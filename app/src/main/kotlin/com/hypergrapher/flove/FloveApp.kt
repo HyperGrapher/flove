@@ -41,6 +41,8 @@ import com.hypergrapher.flove.core.model.nav.JarKey
 import com.hypergrapher.flove.core.model.nav.LetterKey
 import com.hypergrapher.flove.core.model.nav.LetterWriterKey
 import com.hypergrapher.flove.core.model.nav.LettersKey
+import com.hypergrapher.flove.core.model.nav.LocationKey
+import com.hypergrapher.flove.core.model.nav.LocationMapKey
 import com.hypergrapher.flove.core.model.nav.MemoriesKey
 import com.hypergrapher.flove.core.model.nav.MemoryEditorKey
 import com.hypergrapher.flove.core.model.nav.MemoryKey
@@ -326,6 +328,7 @@ private fun EntryProviderScope<NavKey>.usTabScreens(navigator: TabNavigator) {
 }
 
 /** Pushes the screen a target names on the selected tab; Home just selects the Home tab. */
+@Suppress("CyclomaticComplexMethod", "LongMethod") // a table: one entry per target
 private fun TabNavigator.openTarget(
     target: OpenTarget,
     pendingOpen: PendingOpen,
@@ -381,6 +384,17 @@ private fun TabNavigator.openTarget(
             push(LetterKey(target.letterId))
         }
 
+        OpenTarget.Location -> {
+            select(TopLevelKeys.indexOf(UsKey))
+            push(LocationKey)
+        }
+
+        OpenTarget.Map -> {
+            select(TopLevelKeys.indexOf(UsKey))
+            push(LocationKey)
+            push(LocationMapKey)
+        }
+
         OpenTarget.Calendar -> {
             select(TopLevelKeys.indexOf(HomeKey))
             push(CalendarKey)
@@ -419,6 +433,7 @@ private fun TabNavigator.openTarget(
 }
 
 /** The visible screen for a notification target; null for screens a push never points at. */
+@Suppress("CyclomaticComplexMethod") // a table: one line per screen
 private fun NavKey?.toOpenTarget(): OpenTarget? =
     when (this) {
         HomeKey -> OpenTarget.Home
@@ -431,6 +446,8 @@ private fun NavKey?.toOpenTarget(): OpenTarget? =
         LettersKey -> OpenTarget.Letters
         is LetterKey -> OpenTarget.Letter(letterId)
         CalendarKey -> OpenTarget.Calendar
+        LocationKey -> OpenTarget.Location
+        LocationMapKey -> OpenTarget.Map
         ExploreKey -> OpenTarget.Explore
         is RoundKey -> OpenTarget.Round(roundId, promptId)
         is CheckInKey -> OpenTarget.CheckIn(checkInId, cardId)

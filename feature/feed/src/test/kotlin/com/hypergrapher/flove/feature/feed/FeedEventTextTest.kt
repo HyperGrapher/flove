@@ -70,4 +70,12 @@ class FeedEventTextTest {
         assertFalse(planned.justMe)
         assertEquals("Deniz planned Dinner", text(planned))
     }
+
+    @Test
+    fun arrivalsNameThePlace() {
+        val arrived = item(FeedTypes.PLACE_ARRIVE, """{"title":"Home"}""")
+        assertEquals("Deniz arrived at Home", text(arrived))
+        assertEquals("You arrived at Home", text(arrived, mine = true))
+        assertEquals("Deniz left Home", text(item(FeedTypes.PLACE_LEAVE, """{"title":"Home"}""")))
+    }
 }

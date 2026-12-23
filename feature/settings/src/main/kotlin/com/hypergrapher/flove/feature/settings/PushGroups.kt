@@ -53,6 +53,10 @@ internal enum class PushGroup(
             PushTypes.DATE_IDEA_MATCH,
         ),
     ),
+    Location(
+        R.string.notif_settings_group_location,
+        listOf(PushTypes.LOCATION_CONSENT_CHANGED, PushTypes.PLACE_ARRIVE, PushTypes.PLACE_LEAVE),
+    ),
     Couple(
         R.string.notif_settings_group_couple,
         listOf(PushTypes.STREAK_MILESTONE, PushTypes.PAIRED, PushTypes.PREMIUM_CHANGED),
@@ -84,6 +88,7 @@ internal fun typeLook(type: String): PushLook =
         PushTypes.PREMIUM_CHANGED -> PushLook(FloveIcons.Crown, FloveTheme.colors.amber)
         PushTypes.CHECKIN_DONE -> PushLook(FloveIcons.CalendarHeart, ActivityType.Ritual.color)
         PushTypes.DATE_IDEA_MATCH -> PushLook(FloveIcons.Sparkles, ActivityType.Game.color)
+        in PushGroup.Location.types -> PushLook(FloveIcons.MapPin, ActivityType.Location.color)
         in PushGroup.Memories.types -> PushLook(FloveIcons.Images, ActivityType.Memory.color)
         else -> PushLook(FloveIcons.PartyPopper, ActivityType.Game.color)
     }

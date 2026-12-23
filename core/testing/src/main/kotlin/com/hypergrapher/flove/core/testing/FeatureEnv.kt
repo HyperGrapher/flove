@@ -14,6 +14,7 @@ import com.hypergrapher.flove.core.data.GamesLive
 import com.hypergrapher.flove.core.data.GamesRepository
 import com.hypergrapher.flove.core.data.LettersRepository
 import com.hypergrapher.flove.core.data.LocalCache
+import com.hypergrapher.flove.core.data.LocationRepository
 import com.hypergrapher.flove.core.data.MemoriesRepository
 import com.hypergrapher.flove.core.data.MemoryUploads
 import com.hypergrapher.flove.core.data.PairingCelebration
@@ -119,6 +120,8 @@ class FeatureEnv(
     val extras = ExtrasRepository(extrasSource, db.gamesDao(), session, games, clock)
     val gamePeople = GamePeopleSource(profiles, signedUrls, couples, clock)
     val foreground = FakeForeground()
+    val locationSource = FakeLocationDataSource()
+    val location = LocationRepository(locationSource, db.gamesDao(), session, couples, premium, clock)
     val gamesLive = GamesLive(gamesRoom, games, session, couples, foreground, scope)
     val feed =
         FeedRepository(
@@ -132,6 +135,7 @@ class FeatureEnv(
             calendar,
             games,
             extras,
+            location,
             session,
             couples,
             clock,

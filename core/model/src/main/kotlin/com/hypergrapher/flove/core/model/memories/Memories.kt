@@ -1,5 +1,6 @@
 package com.hypergrapher.flove.core.model.memories
 
+import com.hypergrapher.flove.core.model.location.GeoPoint
 import java.time.Instant
 import java.time.LocalDate
 
@@ -24,6 +25,8 @@ data class Memory(
     val sides: List<MemorySide>,
     val createdAt: Instant,
     val updatedAt: Instant,
+    /** Where it was, when somebody picked it on the map. */
+    val position: GeoPoint? = null,
 ) {
     /** The photo shown on cards: the chosen cover, else the first photo. */
     val cover: MemoryPhoto? get() = photos.firstOrNull { it.id == coverPhotoId } ?: photos.firstOrNull()

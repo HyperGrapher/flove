@@ -153,4 +153,8 @@
     <string name="notif_settings_group_times">Zeiten</string>
     <string name="notif_settings_type_checkin_done">Wenn dein Lieblingsmensch den Wochen-Check-in gemacht hat</string>
     <string name="notif_settings_type_date_idea_match">Wenn euch beiden eine Date-Idee gefällt</string>
+    <string name="notif_settings_group_location">Standort</string>
+    <string name="notif_settings_type_location_consent">Wenn dein Lieblingsmensch Standorte teilen möchte</string>
+    <string name="notif_settings_type_place_arrive">Wenn dein Lieblingsmensch an einem Ort ankommt</string>
+    <string name="notif_settings_type_place_leave">Wenn dein Lieblingsmensch einen Ort verlässt</string>
 </resources>

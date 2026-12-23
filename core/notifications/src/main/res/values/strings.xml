@@ -84,4 +84,18 @@
     <string name="notif_date_match_body">You both want this. Pick a day for it?</string>
     <string name="notif_unpaired_title">You and %1$s are no longer paired</string>
     <string name="notif_unpaired_body">Your shared space has ended. Tap to see what you can do now.</string>
+    <string name="notif_channel_places_name">Places</string>
+    <string name="notif_channel_places_description">When your partner arrives at one of your places or leaves it</string>
+    <string name="notif_channel_trip_name">On my way</string>
+    <string name="notif_channel_trip_description">Shown while you share a trip, with a button to stop</string>
+    <string name="notif_location_asked_title">%1$s would like to share locations</string>
+    <string name="notif_location_asked_body">It only turns on when you both say yes. Tap to see how it works.</string>
+    <string name="notif_location_on_title">You both share your location now</string>
+    <string name="notif_location_on_body">%1$s said yes too. Tap to see the map.</string>
+    <string name="notif_location_changed_title">Location sharing changed</string>
+    <string name="notif_location_changed_body">Tap to see it.</string>
+    <string name="notif_place_arrive_title">%1$s arrived at %2$s</string>
+    <string name="notif_place_arrive_body">Tap to see the map.</string>
+    <string name="notif_place_leave_title">%1$s left %2$s</string>
+    <string name="notif_place_leave_body">Tap to see the map.</string>
 </resources>
