@@ -187,7 +187,10 @@ class GamesRepository
         suspend fun refreshRound(roundId: String): Outcome<Unit> {
             // While answers wait, the server's copy is older than the phone's; they are sent first.
             sendQueue()
-            return store(roundKey(roundId), GameRound.serializer()) { source.round(roundId) }
+            // not while an answer goes out: the copy fetched before it would land after it and take it off the screen
+            return queueLock.withLock {
+                store(roundKey(roundId), GameRound.serializer()) { source.round(roundId) }
+            }
         }
 
         /** Keeps a round fresh while [block] runs (it is on screen). */

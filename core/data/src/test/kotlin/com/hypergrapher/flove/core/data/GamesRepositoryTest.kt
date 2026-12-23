@@ -19,6 +19,7 @@ import com.hypergrapher.flove.core.model.games.RoundRules
 import com.hypergrapher.flove.core.model.games.RoundStep
 import com.hypergrapher.flove.core.network.CardFlip
 import com.hypergrapher.flove.core.network.GamePlace
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
@@ -100,6 +101,31 @@ class GamesRepositoryTest {
             )
             assertNull(env.db.gamesDao().nextInQueue())
             assertEquals(RoundStep.Waiting, RoundRules.step(env.shown()))
+        }
+
+    @Test
+    fun aRoundFetchedBeforeAnAnswerDoesNotTakeItAway() =
+        runTest(UnconfinedTestDispatcher()) {
+            val env = env()
+            val arrives = CompletableDeferred<Unit>()
+            env.gamesSource.onItsWay = arrives
+            val fetch = launch { env.games.refreshRound("r") }
+            until { env.gamesSource.roundReads > 1 }
+            val answer = launch { env.games.answer("r", "p1", "self", x) }
+            // time enough for the answer to go out, if nothing holds it back
+            withContext(Dispatchers.Default) { delay(300) }
+            env.gamesSource.onItsWay = null
+            arrives.complete(Unit)
+            fetch.join()
+            answer.join()
+            assertEquals(
+                x,
+                env
+                    .shown()
+                    .prompts[0]
+                    .mine["self"]
+                    ?.value,
+            )
         }
 
     @Test

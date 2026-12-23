@@ -939,3 +939,6 @@ Why: both see the same ideas in the same week, so matches happen.
 
 ### D-247: Read marks are sent one batch at a time (M16)
 Decision: a lock around `FeedRepository.flushUnsynced`. Two syncs at once sent the same marks twice (harmless on the server, and it failed `openingARowMarksItReadAndTheServerIsTold` now and then).
+
+### D-248: Fetching a round and sending answers take turns (M16)
+Decision: `GamesRepository.refreshRound` fetches under the same lock as the answer queue. A copy fetched just before an answer went out could arrive after it and hide that answer until the next refresh.
