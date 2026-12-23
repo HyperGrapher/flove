@@ -184,6 +184,7 @@ private fun OnScreen(viewModel: HomeViewModel) {
 @Composable
 fun HomeRoute(
     onOpenQuestions: () -> Unit,
+    onOpenPremium: () -> Unit,
     onOpenTonight: () -> Unit = {},
     onOpenUs: () -> Unit = {},
     onOpenMemory: (String) -> Unit = {},
@@ -263,6 +264,7 @@ fun HomeRoute(
                     appreciating = false
                     scope.launch { toast.show(appreciationSentText) }
                 },
+                onOpenPremium = onOpenPremium,
             )
         }
         FloveToastHost(toast, accent = FloveTheme.colors.rose)
@@ -338,6 +340,7 @@ private fun NudgeToasts(
 /** Registers this tab's root destination with the app's Navigation 3 host. */
 fun EntryProviderScope<NavKey>.homeEntry(
     onOpenQuestions: () -> Unit,
+    onOpenPremium: () -> Unit,
     onOpenTonight: () -> Unit = {},
     onOpenUs: () -> Unit = {},
     onOpenMemory: (String) -> Unit = {},
@@ -346,6 +349,7 @@ fun EntryProviderScope<NavKey>.homeEntry(
     entry<HomeKey> {
         HomeRoute(
             onOpenQuestions = onOpenQuestions,
+            onOpenPremium = onOpenPremium,
             onOpenTonight = onOpenTonight,
             onOpenUs = onOpenUs,
             onOpenMemory = onOpenMemory,

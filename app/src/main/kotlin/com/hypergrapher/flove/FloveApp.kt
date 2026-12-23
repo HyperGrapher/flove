@@ -209,6 +209,7 @@ internal fun MainTabs(
                 entryProvider {
                     homeEntry(
                         onOpenQuestions = { navigator.push(QuestionsKey) },
+                        onOpenPremium = { navigator.push(PremiumKey()) },
                         onOpenTonight = { navigator.push(TonightKey) },
                         onOpenUs = { navigator.select(TopLevelKeys.indexOf(UsKey)) },
                         onOpenMemory = { navigator.push(MemoryKey(it)) },
