@@ -10,6 +10,7 @@ import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
 import com.hypergrapher.flove.core.common.FloveLog
+import com.hypergrapher.flove.core.model.SessionState
 import com.hypergrapher.flove.core.network.RealtimeSignal
 import kotlinx.coroutines.CancellationException
 import java.time.Duration
@@ -31,16 +32,40 @@ class SyncWorker(
         val type = inputData.getString(KEY_TYPE)
         return try {
             // the push may have started the process: without the session nothing below knows whose data to fetch
-            if (session.awaitSignedIn() != null) {
-                dispatcher.dispatch(listOf(RealtimeSignal.FeedEventInserted(type)))
-                widgets.forEach { it.update() }
+            when (session.awaitSession()) {
+                is SessionState.SignedIn -> {
+                    dispatcher.dispatch(listOf(RealtimeSignal.FeedEventInserted(type)))
+                    draw()
+                    Result.success()
+                }
+
+                SessionState.SignedOut -> Result.success()
+
+                // a slow cold start: dropping the push would leave the widgets old for hours
+                SessionState.Unknown -> {
+                    FloveLog.w("sync", "session still unknown, trying again")
+                    Result.retry()
+                }
             }
-            Result.success()
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (error: Exception) {
             FloveLog.w("sync", "push sync failed: ${error.javaClass.simpleName}")
             Result.retry()
+        }
+    }
+
+    /** A launcher or Glance error must not make the fetched data be fetched again (review M18 L4). */
+    @Suppress("TooGenericExceptionCaught")
+    private suspend fun draw() {
+        widgets.forEach {
+            try {
+                it.update()
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                FloveLog.w("sync", "widgets not drawn: ${error.javaClass.simpleName}")
+            }
         }
     }
 

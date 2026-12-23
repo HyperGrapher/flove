@@ -18,13 +18,12 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import java.io.IOException
 import java.time.Duration
 
 /** M18: what the widgets read. It has to work in a process that a push or the launcher has just started. */
@@ -72,7 +71,7 @@ class WidgetDataRepositoryTest {
     fun `a refresh stores what the widgets show`() =
         runTest(UnconfinedTestDispatcher()) {
             val env = DataTestEnv(backgroundScope).withEverything()
-            assertTrue(env.widgetData.refresh())
+            assertEquals(WidgetRefresh.Done, env.widgetData.refresh())
             env.db.feedEventDao().upsertAll(listOf(nudge("n1", PARTNER.id), nudge("n2", ME.id)))
             env.profiles.refreshMe()
             val facts = env.widgetData.facts.first()
@@ -82,6 +81,22 @@ class WidgetDataRepositoryTest {
             assertEquals(dinner, facts.next)
             assertEquals(now, facts.nudgedAt)
             assertEquals(4, facts.questions?.items?.size)
+        }
+
+    // review M18 L5 and M2
+    @Test
+    fun `a refresh that could not reach the couple says so`() =
+        runTest(UnconfinedTestDispatcher()) {
+            val env = DataTestEnv(backgroundScope).withEverything()
+            env.coupleSource.error = IOException()
+            assertEquals(WidgetRefresh.Failed, env.widgetData.refresh())
+        }
+
+    @Test
+    fun `a session that is never read is a failed refresh, not signed out`() =
+        runTest(UnconfinedTestDispatcher()) {
+            val env = DataTestEnv(backgroundScope, startState = SessionState.Unknown)
+            assertEquals(WidgetRefresh.Failed, env.widgetData.refresh())
         }
 
     @Test
@@ -119,7 +134,7 @@ class WidgetDataRepositoryTest {
             env.session.signOut()
             assertEquals(WidgetFacts(), env.widgetData.facts.first())
             env.auth.state.value = SessionState.SignedOut
-            assertFalse(env.widgetData.refresh())
+            assertEquals(WidgetRefresh.SignedOut, env.widgetData.refresh())
         }
 
     @Test
@@ -128,7 +143,7 @@ class WidgetDataRepositoryTest {
             val env = DataTestEnv(backgroundScope).withEverything()
             env.widgetData.refresh()
             env.coupleSource.snapshot = null
-            assertTrue(env.widgetData.refresh())
+            assertEquals(WidgetRefresh.Done, env.widgetData.refresh())
             assertNull(
                 env.widgetData.facts
                     .first()

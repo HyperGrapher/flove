@@ -65,11 +65,16 @@ class PushTokenRegistrar
 
         /**
          * Asks Firebase for this phone's token and registers it. Used on sign-in, by the retry worker and by DevTools.
+         * A job may run in a process that has only just started, so it waits for the session (review M18 M2).
          * Returns false when the registration did not go through and must be tried again.
          */
         suspend fun registerCurrent(): Boolean {
-            val ready = FirebaseSetup.ensure(context, config) && session.state.value is SessionState.SignedIn
-            if (!ready) return true
+            if (!FirebaseSetup.ensure(context, config)) return true
+            when (session.awaitSession()) {
+                is SessionState.SignedIn -> Unit
+                SessionState.SignedOut -> return true
+                SessionState.Unknown -> return false
+            }
             val token =
                 runCatching { currentToken() }
                     .onFailure { Log.w(TAG, "FCM token unavailable: ${it.javaClass.simpleName}") }

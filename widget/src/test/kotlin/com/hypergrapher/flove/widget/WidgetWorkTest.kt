@@ -17,6 +17,7 @@ import androidx.work.testing.TestListenableWorkerBuilder
 import androidx.work.testing.WorkManagerTestInitHelper
 import androidx.work.workDataOf
 import com.hypergrapher.flove.core.data.WidgetPlacement
+import com.hypergrapher.flove.core.data.WidgetUpdater
 import com.hypergrapher.flove.core.model.widget.WidgetStyle
 import com.hypergrapher.flove.core.testing.FeatureEnv
 import com.hypergrapher.flove.core.testing.TEST_COUPLE
@@ -140,6 +141,8 @@ class WidgetWorkTest {
     private fun worker(
         env: FeatureEnv,
         scope: TestScope,
+        fetch: Boolean = true,
+        drawing: WidgetUpdater? = null,
     ): WidgetWorker {
         val refresher = refresher(env, scope)
         val factory =
@@ -148,15 +151,41 @@ class WidgetWorkTest {
                     appContext: Context,
                     workerClassName: String,
                     workerParameters: WorkerParameters,
-                ): ListenableWorker = WidgetWorker(appContext, workerParameters, env.widgetData, refresher)
+                ): ListenableWorker =
+                    WidgetWorker(appContext, workerParameters, env.widgetData, refresher, drawing ?: refresher)
             }
-        return TestListenableWorkerBuilder<WidgetWorker>(context, workDataOf("fetch" to true))
+        return TestListenableWorkerBuilder<WidgetWorker>(context, workDataOf("fetch" to fetch))
             .setWorkerFactory(factory)
             .build()
     }
 
     private fun scheduled(name: String): List<WorkInfo> =
         WorkManager.getInstance(context).getWorkInfosForUniqueWork(name).get()
+
+    // review M18 L5
+    @Test
+    fun `a fetch that failed is tried again, the one-time draw is not`() =
+        env { env ->
+            place(1, DaysWidgetReceiver::class.java)
+            env.coupleSource.error = IOException()
+            val drawn = mutableListOf<Boolean>()
+            val drawing = WidgetUpdater { drawn += true }
+            assertEquals(ListenableWorker.Result.retry(), worker(env, this, drawing = drawing).doWork())
+            assertEquals(
+                ListenableWorker.Result.success(),
+                worker(env, this, fetch = false, drawing = drawing).doWork(),
+            )
+            assertEquals(2, drawn.size)
+        }
+
+    // review M18 L4
+    @Test
+    fun `a widget that cannot be drawn does not fail the job`() =
+        env { env ->
+            place(1, DaysWidgetReceiver::class.java)
+            val broken = WidgetUpdater { error("launcher") }
+            assertEquals(ListenableWorker.Result.success(), worker(env, this, drawing = broken).doWork())
+        }
 
     @Test
     fun `every six hours with a network`() {

@@ -15,6 +15,8 @@ import androidx.work.WorkerParameters
 import androidx.work.workDataOf
 import com.hypergrapher.flove.core.common.FloveLog
 import com.hypergrapher.flove.core.data.WidgetDataRepository
+import com.hypergrapher.flove.core.data.WidgetRefresh
+import com.hypergrapher.flove.core.data.WidgetUpdater
 import kotlinx.coroutines.CancellationException
 import java.time.Duration
 import java.time.Instant
@@ -31,24 +33,42 @@ class WidgetWorker(
     params: WorkerParameters,
     private val repository: WidgetDataRepository,
     private val refresher: WidgetRefresher,
+    private val drawing: WidgetUpdater = refresher,
 ) : CoroutineWorker(context, params) {
-    @Suppress("TooGenericExceptionCaught") // whatever went wrong: the widgets are still drawn with what is there
     override suspend fun doWork(): Result {
         if (!WidgetRefresher.anyPlaced(applicationContext)) {
             refresher.removed()
             return Result.success()
         }
-        if (inputData.getBoolean(FETCH, false)) {
-            try {
-                repository.refresh()
-            } catch (cancelled: CancellationException) {
-                throw cancelled
-            } catch (error: Exception) {
-                FloveLog.w("widgets", "refresh failed: ${error.javaClass.simpleName}")
+        // only the run that fetches is tried again; the one-time draw shows what the phone has
+        val failed = inputData.getBoolean(FETCH, false) && !fetched()
+        draw()
+        return if (failed) Result.retry() else Result.success()
+    }
+
+    @Suppress("TooGenericExceptionCaught") // whatever went wrong: the widgets are still drawn with what is there
+    private suspend fun fetched(): Boolean =
+        try {
+            (repository.refresh() != WidgetRefresh.Failed).also { ok ->
+                if (!ok) FloveLog.w("widgets", "refresh failed, trying again")
             }
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (error: Exception) {
+            FloveLog.w("widgets", "refresh failed: ${error.javaClass.simpleName}")
+            false
         }
-        refresher.update()
-        return Result.success()
+
+    /** A drawing error is logged and no more (review M18 L4): the next push or run draws again. */
+    @Suppress("TooGenericExceptionCaught")
+    private suspend fun draw() {
+        try {
+            drawing.update()
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (error: Exception) {
+            FloveLog.w("widgets", "not drawn: ${error.javaClass.simpleName}")
+        }
     }
 
     companion object {

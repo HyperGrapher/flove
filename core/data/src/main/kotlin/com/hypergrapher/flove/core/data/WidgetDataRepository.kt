@@ -1,5 +1,6 @@
 package com.hypergrapher.flove.core.data
 
+import com.hypergrapher.flove.core.common.Outcome
 import com.hypergrapher.flove.core.database.CoupleDao
 import com.hypergrapher.flove.core.database.ProfileDao
 import com.hypergrapher.flove.core.database.QuestionsDao
@@ -11,6 +12,7 @@ import com.hypergrapher.flove.core.database.toSnapshot
 import com.hypergrapher.flove.core.datastore.UserPreferences
 import com.hypergrapher.flove.core.model.CoupleSnapshot
 import com.hypergrapher.flove.core.model.DailySet
+import com.hypergrapher.flove.core.model.SessionState
 import com.hypergrapher.flove.core.model.widget.WidgetFacts
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -28,6 +30,9 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import javax.inject.Inject
 import javax.inject.Singleton
+
+/** What [WidgetDataRepository.refresh] came to. */
+enum class WidgetRefresh { Done, SignedOut, Failed }
 
 /** Draws the home-screen widgets again. The `widget` module binds one; `core` does not know what a widget is. */
 fun interface WidgetUpdater {
@@ -132,15 +137,21 @@ class WidgetDataRepository
                 if (set == null) flowOf(null) else questions.observeItems(set.id).map { set.toModel(it) }
             }
 
-        /** Fetches what the widgets show. False when nobody is signed in (there is nothing to fetch). */
-        suspend fun refresh(): Boolean {
-            if (session.awaitSignedIn() == null) return false
-            coupleRepository.refresh()
+        /** Fetches what the widgets show. */
+        suspend fun refresh(): WidgetRefresh {
+            when (session.awaitSession()) {
+                is SessionState.SignedIn -> Unit
+                SessionState.SignedOut -> return WidgetRefresh.SignedOut
+                SessionState.Unknown -> return WidgetRefresh.Failed
+            }
+            // the couple says who the rest is about: when it could not be fetched, the run is tried again
+            val couple = coupleRepository.refresh()
+            val result = if (couple is Outcome.Failure) WidgetRefresh.Failed else WidgetRefresh.Done
             // without a partner the server would refuse the rest
-            if (coupleRepository.observe().first() == null) return true
+            if (coupleRepository.observe().first() == null) return result
             questionsRepository.refreshToday()
             rituals.refreshFeelings()
             calendar.refresh()
-            return true
+            return result
         }
     }

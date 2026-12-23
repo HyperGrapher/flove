@@ -1071,3 +1071,7 @@ Decision: `androidx.glance:glance-appwidget` 1.2.0 with its test library (named 
 ### D-315: Silent pushes only to phones with a widget (review M18 M1)
 Decision: `UserPreferences.widgetsPlaced` follows the receivers and every redraw. It goes to the server with the push token (`push_tokens.widgets`, `set_push_token_widgets`) at each registration and, as a job of its own, when it changes. `enqueue_widget_refresh` requires it, and the phone ignores a `refresh` while it is off. This updates D-308.
 Why: every partner phone was woken for a full sync, widget or not.
+
+### D-316: A session that is still unknown is tried again (review M18 M2)
+Decision: `SessionRepository.awaitSession` answers `Unknown` when the stored session isn't read within the limit. `SyncWorker` then returns retry, `WidgetDataRepository.refresh` reports a failed run and the token registration tries again; signed out still ends the job.
+Why: a slow cold start under Doze read as signed out, and the push was dropped.
