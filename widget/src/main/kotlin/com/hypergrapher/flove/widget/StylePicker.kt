@@ -43,6 +43,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
 import com.hypergrapher.flove.core.designsystem.FloveButton
 import com.hypergrapher.flove.core.designsystem.FloveButtonVariant
 import com.hypergrapher.flove.core.designsystem.FloveIcons
@@ -59,6 +60,8 @@ import com.hypergrapher.flove.core.model.widget.WidgetBoard
 import com.hypergrapher.flove.core.model.widget.WidgetStyle
 
 private const val STILL = 0.94f
+private val HAIRLINE = 1.dp
+private val THICK = 2.dp
 
 /**
  * The style of one placed widget: the widget itself on a wallpaper, and the three styles under it. A locked style can
@@ -195,7 +198,7 @@ private fun StyleTile(
         modifier
             .clip(shape)
             .background(fill)
-            .border(if (selected) FloveTheme.spacing.s1 / 2 else FloveTheme.spacing.s1 / 4, line, shape)
+            .border(if (selected) THICK else HAIRLINE, line, shape)
             .selectable(selected, role = Role.RadioButton, onClick = onClick)
             .semantics { if (locked) contentDescription = "$name. $lock" }
             .padding(vertical = FloveTheme.spacing.s4, horizontal = FloveTheme.spacing.s2),
@@ -210,7 +213,7 @@ private fun StyleTile(
                         .align(Alignment.BottomEnd)
                         .size(FloveTheme.spacing.s6)
                         .background(c.bg, CircleShape)
-                        .border(FloveTheme.spacing.s1 / 4, c.amber, CircleShape),
+                        .border(HAIRLINE, c.amber, CircleShape),
                     contentAlignment = Alignment.Center,
                 ) { Icon(FloveIcons.Lock, null, Modifier.size(FloveTheme.spacing.s3), tint = c.amber) }
             }

@@ -54,8 +54,8 @@ class WidgetRefresher
         }
 
         /**
-         * While the app runs, whatever changes on the phone (an answer, a sign-out, realtime) reaches the widgets. Called
-         * each time the main screen is created, which a new language does too.
+         * While the app runs, whatever changes on the phone (an answer, a sign-out, realtime) reaches the widgets.
+         * Called each time the main screen is created, which a new language does too.
          */
         @OptIn(FlowPreview::class)
         fun start() {
@@ -68,7 +68,7 @@ class WidgetRefresher
             }
         }
 
-        /** The widget picker of Android 15 shows what the app hands it. The system limits how often, so once per version. */
+        /** The widget picker of Android 15 shows what the app hands it. The system limits how often: once per version. */
         @RequiresApi(Build.VERSION_CODES.VANILLA_ICE_CREAM)
         private suspend fun publishPreviews() {
             val store = context.getSharedPreferences(PREVIEWS, Context.MODE_PRIVATE)

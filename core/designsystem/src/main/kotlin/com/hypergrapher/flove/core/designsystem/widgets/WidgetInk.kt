@@ -604,8 +604,7 @@ class WidgetInk(
         for (count in 1..lines) {
             for (style in styles) {
                 val laid = measurer.measure(text, tight(style), TextOverflow.Ellipsis, count > 1, count, limit)
-                if (laid.size.height > maxHeight) continue
-                if (laid.splitsAWord(text)) continue
+                if (laid.size.height > maxHeight || laid.splitsAWord(text)) continue
                 if (!laid.hasVisualOverflow && !laid.isLineEllipsized(laid.lineCount - 1)) return laid
                 last = laid
             }

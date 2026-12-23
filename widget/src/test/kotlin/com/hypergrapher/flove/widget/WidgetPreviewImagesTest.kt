@@ -29,8 +29,8 @@ import java.io.File
 import java.util.TimeZone
 
 /**
- * What the widget picker shows below Android 15. The pictures in `res` are the goldens of this test: recording makes them
- * new, verifying notices when a widget looks different from its preview.
+ * What the widget picker shows below Android 15. The pictures in `res` are the goldens of this test: recording
+ * makes them new, verifying notices when a widget looks different from its preview.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
