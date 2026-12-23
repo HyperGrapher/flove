@@ -21,6 +21,7 @@ import com.hypergrapher.flove.core.model.calendar.EventAnswerState
 import com.hypergrapher.flove.core.model.calendar.EventDraft
 import com.hypergrapher.flove.core.model.calendar.EventOccurrence
 import com.hypergrapher.flove.core.model.calendar.EventSnapshot
+import com.hypergrapher.flove.core.model.calendar.HiddenEvent
 import com.hypergrapher.flove.core.model.calendar.NextTogether
 import com.hypergrapher.flove.core.model.games.DeckPrompts
 import com.hypergrapher.flove.core.model.games.ExploreState
@@ -89,8 +90,29 @@ interface AuthDataSource {
         rawNonce: String,
     )
 
+    /** The signed-in account as the last session knows it, or null while signed out. */
+    suspend fun account(): AccountInfo?
+
     /** Ends the session on the server, and on this phone even when there is no connection. */
     suspend fun signOut()
+}
+
+/** How the signed-in person gets in. [googleId] is Google's own id of the linked account. */
+data class AccountInfo(
+    val email: String,
+    val hasPassword: Boolean,
+    val googleId: String?,
+)
+
+/** The export and the end of an account (Edge Functions, docs/design/02-backend.md 4.12). */
+interface AccountDataSource {
+    /** Collects my data on the server; the answer is a private link to the file. */
+    suspend fun requestExport(): String
+
+    suspend fun download(url: String): ByteArray
+
+    /** Deletes my account for good. Raises `REAUTH_REQUIRED` when the last sign-in is too long ago. */
+    suspend fun deleteAccount()
 }
 
 /** Sign-up for an email that already has an account (the server hides this by returning a user without identities). */
@@ -237,7 +259,17 @@ interface CoupleDataSource {
     suspend fun coupleToday(coupleId: String): LocalDate
 
     suspend fun nextDayStart(coupleId: String): Instant
+
+    /** `update_couple_settings`: null leaves a value as it is. Returns the couple as it is now. */
+    suspend fun updateSettings(patch: CoupleSettingsPatch): MyCouple?
 }
+
+/** What either partner can change for both. [dayStart] is minutes after midnight. */
+data class CoupleSettingsPatch(
+    val dayStart: Int? = null,
+    val togetherSince: LocalDate? = null,
+    val timezone: String? = null,
+)
 
 /** The answer of `get_my_couple`; [partner] is null when the server could not show the partner's profile. */
 data class MyCouple(
@@ -531,6 +563,9 @@ interface CalendarDataSource {
         id: String,
         hidden: Boolean,
     )
+
+    /** The automatic events that are hidden now. */
+    suspend fun hiddenEvents(): List<HiddenEvent>
 
     /** My birthday, or null to clear it. */
     suspend fun setBirthday(day: LocalDate?)

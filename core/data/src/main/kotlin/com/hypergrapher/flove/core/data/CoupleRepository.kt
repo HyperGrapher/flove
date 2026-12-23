@@ -11,6 +11,8 @@ import com.hypergrapher.flove.core.database.toSnapshot
 import com.hypergrapher.flove.core.model.CoupleSnapshot
 import com.hypergrapher.flove.core.model.SessionState
 import com.hypergrapher.flove.core.network.CoupleDataSource
+import com.hypergrapher.flove.core.network.CoupleSettingsPatch
+import com.hypergrapher.flove.core.network.MyCouple
 import com.hypergrapher.flove.core.network.ProfileDataSource
 import com.hypergrapher.flove.core.network.runCatchingFlove
 import kotlinx.coroutines.flow.Flow
@@ -47,28 +49,40 @@ class CoupleRepository
             val userId =
                 (session.state.value as? SessionState.SignedIn)?.userId
                     ?: return Outcome.Failure(FloveError.Unauthorized)
-            return runCatchingFlove {
-                val mine = coupleSource.fetchMyCouple()
-                val snapshot = mine?.snapshot
-                val cachedId =
-                    coupleDao
-                        .observeAll()
-                        .first()
-                        .currentFor(userId)
-                        ?.id
-                // M8: another couple (or none any more) means the old couple's data must not stay on the phone
-                if (cachedId != null && cachedId != snapshot?.couple?.id) coupleDao.clearCoupleScoped(userId)
-                if (snapshot == null) {
-                    coupleDao.clear()
-                } else {
-                    val partner =
-                        mine.partner
-                            ?: snapshot.partnerId?.let { profileSource.fetchProfile(it) }
-                    partner?.let { profileDao.upsert(it.toEntity()) }
-                    coupleDao.replace(snapshot.toEntity())
-                }
-                snapshot
+            return runCatchingFlove { store(userId, coupleSource.fetchMyCouple()) }
+        }
+
+        /** Changes what either of us may change for both (M17); Room has the new couple when this returns. */
+        suspend fun updateSettings(patch: CoupleSettingsPatch): Outcome<CoupleSnapshot?> {
+            val userId =
+                (session.state.value as? SessionState.SignedIn)?.userId
+                    ?: return Outcome.Failure(FloveError.Unauthorized)
+            return runCatchingFlove { store(userId, coupleSource.updateSettings(patch)) }
+        }
+
+        private suspend fun store(
+            userId: String,
+            mine: MyCouple?,
+        ): CoupleSnapshot? {
+            val snapshot = mine?.snapshot
+            val cachedId =
+                coupleDao
+                    .observeAll()
+                    .first()
+                    .currentFor(userId)
+                    ?.id
+            // M8: another couple (or none any more) means the old couple's data must not stay on the phone
+            if (cachedId != null && cachedId != snapshot?.couple?.id) coupleDao.clearCoupleScoped(userId)
+            if (snapshot == null) {
+                coupleDao.clear()
+            } else {
+                val partner =
+                    mine.partner
+                        ?: snapshot.partnerId?.let { profileSource.fetchProfile(it) }
+                partner?.let { profileDao.upsert(it.toEntity()) }
+                coupleDao.replace(snapshot.toEntity())
             }
+            return snapshot
         }
 
         suspend fun today(coupleId: String): Outcome<LocalDate> =

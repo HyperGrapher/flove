@@ -46,9 +46,40 @@ data object QuestionHistoryKey : NavKey
 @Serializable
 data object JarKey : NavKey
 
-/** Notification settings, reached from the Home menu (temporary until Settings, M16). */
+/** Settings (M17), from the Us tab, or from pairing for a person without a partner. */
+@Serializable
+data object SettingsKey : NavKey
+
 @Serializable
 data object NotificationSettingsKey : NavKey
+
+/** My photo, name and birthday. */
+@Serializable
+data object ProfileEditKey : NavKey
+
+/** The start date, when the day starts, and the time zone: the same for both. */
+@Serializable
+data object CoupleSettingsKey : NavKey
+
+/** Birthdays and the anniversary that were hidden from the calendar. */
+@Serializable
+data object HiddenEventsKey : NavKey
+
+@Serializable
+data object ExportKey : NavKey
+
+@Serializable
+data object UnpairKey : NavKey
+
+@Serializable
+data object DeleteAccountKey : NavKey
+
+/** Privacy and terms (placeholders until M23). */
+@Serializable
+data object LegalKey : NavKey
+
+@Serializable
+data object LicencesKey : NavKey
 
 /** Tonight's ritual: mood, day rating and one line (M09). Opened from Home, the Needs-you rows and notifications. */
 @Serializable

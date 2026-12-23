@@ -1,5 +1,8 @@
 package com.hypergrapher.flove.core.model
 
+import com.hypergrapher.flove.core.model.feed.CoupleDay
+import com.hypergrapher.flove.core.model.feed.DayRule
+import com.hypergrapher.flove.core.model.feed.PendingDayRule
 import java.time.Instant
 import java.time.LocalDate
 
@@ -14,7 +17,11 @@ data class Couple(
     val active: Boolean,
     val premiumSource: PremiumSource,
     val premiumUntil: Instant?,
+    /** A new day start or time zone that waits for the next day (D-254). */
+    val pending: PendingDayRule? = null,
 ) {
+    val dayRule: DayRule get() = DayRule(CoupleDay.zoneOf(timezone), dayStart, pending)
+
     /** Same rule as the server's `is_premium`; the server stays the authority. */
     fun isPremium(now: Instant): Boolean =
         premiumSource == PremiumSource.Test ||

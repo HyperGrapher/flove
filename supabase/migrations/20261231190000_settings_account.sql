@@ -217,8 +217,9 @@ begin
   end if;
   return coalesce((
     select jsonb_agg(jsonb_build_object('id', e.id, 'kind', e.kind, 'title', e.title, 'person_id', e.person_id,
-                                        'starts_at', e.starts_at) order by e.starts_at, e.id)
-    from public.events e where e.couple_id = v_couple and e.auto and e.hidden), '[]'::jsonb);
+                                        'day', (e.starts_at at time zone c.timezone)::date) order by e.starts_at, e.id)
+    from public.events e join public.couples c on c.id = e.couple_id
+    where e.couple_id = v_couple and e.auto and e.hidden), '[]'::jsonb);
 end
 $$;
 

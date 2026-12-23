@@ -1,6 +1,6 @@
 -- M17: couple settings, the changing day start, the unpair push, the export and account deletion.
 begin;
-select plan(69);
+select plan(70);
 
 select tests.create_user('s-a@example.test', 'Ada') as a \gset
 select tests.create_user('s-b@example.test', 'Ben') as b \gset
@@ -109,6 +109,7 @@ select id as anniv from public.events where couple_id = :'cpl' and auto and kind
 select is(public.hidden_events(), '[]'::jsonb, 'nothing is hidden');
 select public.set_event_hidden(:'anniv', true);
 select is(public.hidden_events() #>> '{0,id}', :'anniv', 'a hidden anniversary is listed');
+select is(public.hidden_events() #>> '{0,day}', '2024-10-30', 'with its day');
 select tests.authenticate_as(:'c');
 select throws_ok($$select public.hidden_events()$$, 'P0001', 'FLOVE:NOT_PAIRED', 'not for somebody else');
 select tests.authenticate_as(:'b');

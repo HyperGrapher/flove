@@ -277,20 +277,13 @@ class HomeViewModel
         private suspend fun keepRitualsFresh() {
             couples
                 .observe()
-                .map { it?.couple?.let { c -> CoupleDay.zoneOf(c.timezone) to c.dayStart } }
+                .map { it?.couple?.dayRule }
                 .distinctUntilChanged()
                 .collectLatest { rule ->
                     if (rule != null) {
                         while (true) {
                             val now = clock.now()
-                            val (zone, dayStart) = rule
-                            val next =
-                                CoupleDay
-                                    .today(now, zone, dayStart)
-                                    .plusDays(1)
-                                    .atStartOfDay(zone)
-                                    .plusMinutes(dayStart.toLong())
-                                    .toInstant()
+                            val next = CoupleDay.nextStart(now, rule)
                             delay(millisUntil(next, now).coerceAtLeast(MIN_ROLLOVER_WAIT_MS) + ROLLOVER_GRACE_MS)
                             rituals.refresh()
                             // A clock that did not move with the delay (a fixed test clock) would make this loop spin
@@ -306,7 +299,7 @@ class HomeViewModel
             now: java.time.Instant,
         ): Long? {
             val since = couple.togetherSince ?: return null
-            val today = CoupleDay.today(now, CoupleDay.zoneOf(couple.timezone), couple.dayStart)
+            val today = CoupleDay.today(now, couple.dayRule)
             return ChronoUnit.DAYS.between(since, today).coerceAtLeast(0)
         }
 

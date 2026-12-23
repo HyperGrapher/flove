@@ -4,6 +4,8 @@ import com.hypergrapher.flove.core.model.Couple
 import com.hypergrapher.flove.core.model.FeedEvent
 import com.hypergrapher.flove.core.model.PremiumSource
 import com.hypergrapher.flove.core.model.Profile
+import com.hypergrapher.flove.core.model.feed.CoupleDay
+import com.hypergrapher.flove.core.model.feed.PendingDayRule
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonElement
@@ -71,7 +73,21 @@ internal data class CoupleDto(
     val status: String = "active",
     @SerialName("premium_source") val premiumSource: String = "none",
     @SerialName("premium_until") val premiumUntil: String? = null,
+    @SerialName("pending_day_start") val pendingDayStart: Int? = null,
+    @SerialName("pending_timezone") val pendingTimezone: String? = null,
+    @SerialName("pending_from") val pendingFrom: String? = null,
+    @SerialName("pending_day") val pendingDay: String? = null,
 ) {
+    private fun pending(): PendingDayRule? {
+        if (pendingFrom == null || pendingDay == null) return null
+        return PendingDayRule(
+            zone = CoupleDay.zoneOf(pendingTimezone ?: timezone),
+            dayStart = pendingDayStart ?: dayStart,
+            from = parseInstant(pendingFrom),
+            day = LocalDate.parse(pendingDay),
+        )
+    }
+
     fun toModel() =
         Couple(
             id = id,
@@ -86,6 +102,7 @@ internal data class CoupleDto(
                     else -> PremiumSource.None
                 },
             premiumUntil = premiumUntil?.let(::parseInstant),
+            pending = pending(),
         )
 }
 

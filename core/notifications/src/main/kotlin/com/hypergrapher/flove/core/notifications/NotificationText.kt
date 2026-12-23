@@ -2,6 +2,7 @@ package com.hypergrapher.flove.core.notifications
 
 import android.content.Context
 import android.content.res.Resources
+import androidx.core.content.ContextCompat
 import com.hypergrapher.flove.core.designsystem.moodOfKey
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
@@ -11,12 +12,17 @@ import javax.inject.Inject
  * (or a key this app has no text for) falls back to a generic line, so an old app never shows a raw key.
  */
 class NotificationText(
-    private val resources: Resources,
+    private val currentResources: () -> Resources,
 ) {
+    constructor(resources: Resources) : this({ resources })
+
     @Inject
     constructor(
         @ApplicationContext context: Context,
-    ) : this(context.resources)
+    ) : this({ ContextCompat.getContextForLanguage(context).resources })
+
+    /** Looked up each time: below Android 13 the app's own context does not follow the language setting (M17). */
+    private val resources: Resources get() = currentResources()
 
     /**
      * A feeling's title is the sentence for its mood ("Deniz is feeling tired"); a push without a known mood keeps the
@@ -137,6 +143,8 @@ class NotificationText(
                 "notif_ritual_reminder_title" to R.string.notif_ritual_reminder_title,
                 "notif_ritual_reminder_body" to R.string.notif_ritual_reminder_body,
                 "notif_ritual_reminder_partner_body" to R.string.notif_ritual_reminder_partner_body,
+                "notif_unpaired_title" to R.string.notif_unpaired_title,
+                "notif_unpaired_body" to R.string.notif_unpaired_body,
                 "notif_test_title" to R.string.notif_test_title,
                 "notif_test_body" to R.string.notif_test_body,
                 FALLBACK_TITLE to R.string.notif_fallback_title,

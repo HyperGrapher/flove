@@ -8,6 +8,7 @@ import com.hypergrapher.flove.core.model.calendar.EventDraft
 import com.hypergrapher.flove.core.model.calendar.EventKind
 import com.hypergrapher.flove.core.model.calendar.EventOccurrence
 import com.hypergrapher.flove.core.model.calendar.EventSnapshot
+import com.hypergrapher.flove.core.model.calendar.HiddenEvent
 import com.hypergrapher.flove.core.model.calendar.NextTogether
 import com.hypergrapher.flove.core.model.calendar.Recurrence
 import com.hypergrapher.flove.core.network.CalendarDataSource
@@ -167,6 +168,10 @@ class FakeCalendarDataSource(
         val snapshot = events.getValue(id)
         events[id] = snapshot.copy(event = snapshot.event.copy(hidden = hidden))
     }
+
+    var hiddenOnes: List<HiddenEvent> = emptyList()
+
+    override suspend fun hiddenEvents(): List<HiddenEvent> = hiddenOnes
 
     override suspend fun setBirthday(day: LocalDate?) {
         failIfSet()

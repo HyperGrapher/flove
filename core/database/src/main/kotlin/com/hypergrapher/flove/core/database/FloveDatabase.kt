@@ -128,7 +128,7 @@ val MIGRATION_8_9 =
     }
 
 /** The Room schema version; the migration test upgrades to this one (review M09 L6). */
-const val FLOVE_DB_VERSION = 12
+const val FLOVE_DB_VERSION = 13
 
 /**
  * Room is the screens' source of truth (docs/design/01-architecture.md §4.1). Every schema change needs a
@@ -169,6 +169,17 @@ val MIGRATION_11_12 =
             connection.execSQL(
                 "UPDATE `game_documents` SET `writtenAt` = CAST(strftime('%s', 'now') AS INTEGER) * 1000",
             )
+        }
+    }
+
+/** M17: a day start or time zone that takes effect tomorrow. */
+val MIGRATION_12_13 =
+    object : androidx.room.migration.Migration(12, 13) {
+        override fun migrate(connection: androidx.sqlite.SQLiteConnection) {
+            connection.execSQL("ALTER TABLE `couples` ADD COLUMN `pendingDayStart` INTEGER")
+            connection.execSQL("ALTER TABLE `couples` ADD COLUMN `pendingTimezone` TEXT")
+            connection.execSQL("ALTER TABLE `couples` ADD COLUMN `pendingFrom` INTEGER")
+            connection.execSQL("ALTER TABLE `couples` ADD COLUMN `pendingDay` TEXT")
         }
     }
 
@@ -235,6 +246,7 @@ abstract class FloveDatabase : RoomDatabase() {
                 MIGRATION_9_10,
                 MIGRATION_10_11,
                 MIGRATION_11_12,
+                MIGRATION_12_13,
             )
     }
 }

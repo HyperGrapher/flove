@@ -81,4 +81,6 @@
     <string name="notif_checkin_open_body">Ihr habt ihn beide gemacht. Eure Antworten sind offen.</string>
     <string name="notif_date_match_title">Ein Match: %2$s</string>
     <string name="notif_date_match_body">Das wollt ihr beide. Sucht ihr einen Tag aus?</string>
+    <string name="notif_unpaired_title">Du und %1$s seid nicht mehr verbunden</string>
+    <string name="notif_unpaired_body">Euer gemeinsamer Bereich ist beendet. Tippe, um zu sehen, was du jetzt tun kannst.</string>
 </resources>

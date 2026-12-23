@@ -28,6 +28,7 @@ enum class DevPartnerActions(
     val ready: Boolean,
 ) {
     Ping("ping", "M04A", true),
+    Unpair("unpair", "M17", true),
     AnswerDaily("answer_daily", "M05", true),
     React("react", "M05", true),
     SendFeeling("send_feeling", "M09", true),

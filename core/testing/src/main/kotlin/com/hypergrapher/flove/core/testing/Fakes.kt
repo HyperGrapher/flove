@@ -2,6 +2,8 @@ package com.hypergrapher.flove.core.testing
 
 import android.content.Context
 import androidx.room.Room
+import com.hypergrapher.flove.core.data.AppLanguage
+import com.hypergrapher.flove.core.data.AppLanguages
 import com.hypergrapher.flove.core.data.EncodedPhoto
 import com.hypergrapher.flove.core.data.MemoryFileCleanup
 import com.hypergrapher.flove.core.data.MemoryUploadProgress
@@ -26,6 +28,8 @@ import com.hypergrapher.flove.core.model.ProfilePatch
 import com.hypergrapher.flove.core.model.QuestionKind
 import com.hypergrapher.flove.core.model.SessionState
 import com.hypergrapher.flove.core.model.ThreadMessage
+import com.hypergrapher.flove.core.model.feed.CoupleDay
+import com.hypergrapher.flove.core.model.feed.PendingDayRule
 import com.hypergrapher.flove.core.model.letters.FREE_SEALED_LETTER_LIMIT
 import com.hypergrapher.flove.core.model.letters.Letter
 import com.hypergrapher.flove.core.model.letters.LetterBody
@@ -42,8 +46,11 @@ import com.hypergrapher.flove.core.model.rituals.MyRating
 import com.hypergrapher.flove.core.model.rituals.NudgeResult
 import com.hypergrapher.flove.core.model.rituals.OwnDayRating
 import com.hypergrapher.flove.core.model.rituals.TonightState
+import com.hypergrapher.flove.core.network.AccountDataSource
+import com.hypergrapher.flove.core.network.AccountInfo
 import com.hypergrapher.flove.core.network.AuthDataSource
 import com.hypergrapher.flove.core.network.CoupleDataSource
+import com.hypergrapher.flove.core.network.CoupleSettingsPatch
 import com.hypergrapher.flove.core.network.DevPartnerDataSource
 import com.hypergrapher.flove.core.network.EmailCodePurpose
 import com.hypergrapher.flove.core.network.FeedDataSource
@@ -109,7 +116,7 @@ class FakeAuthDataSource(
         password: String,
     ) {
         record("signIn:$email")
-        state.value = SessionState.SignedIn("user-1")
+        state.value = SessionState.SignedIn(signsInAs)
     }
 
     override suspend fun verifyEmailCode(
@@ -118,7 +125,7 @@ class FakeAuthDataSource(
         purpose: EmailCodePurpose,
     ) {
         record("verify:$email:$code:$purpose")
-        state.value = SessionState.SignedIn("user-1")
+        state.value = SessionState.SignedIn(signsInAs)
     }
 
     override suspend fun resendSignUpCode(email: String) = record("resend:$email")
@@ -132,8 +139,15 @@ class FakeAuthDataSource(
         rawNonce: String,
     ) {
         record("google:$idToken:$rawNonce")
-        state.value = SessionState.SignedIn("user-1")
+        state.value = SessionState.SignedIn(signsInAs)
     }
+
+    var accountInfo: AccountInfo? = AccountInfo("ada@example.test", hasPassword = true, googleId = null)
+
+    /** Who a sign-in gives; set it to the current user for a second sign-in. */
+    var signsInAs = "user-1"
+
+    override suspend fun account(): AccountInfo? = accountInfo
 
     override suspend fun signOut() {
         signOutCalls++
@@ -481,6 +495,63 @@ class FakeCoupleDataSource : CoupleDataSource {
     override suspend fun coupleToday(coupleId: String): LocalDate = error?.let { throw it } ?: today
 
     override suspend fun nextDayStart(coupleId: String): Instant = error?.let { throw it } ?: nextStart
+
+    val settingsCalls = mutableListOf<CoupleSettingsPatch>()
+
+    /** Changes the start date at once; a day rule waits, as on the server. */
+    override suspend fun updateSettings(patch: CoupleSettingsPatch): MyCouple? {
+        error?.let { throw it }
+        settingsCalls += patch
+        snapshot =
+            snapshot?.let {
+                val couple = it.couple
+                val zone = CoupleDay.zoneOf(patch.timezone ?: couple.timezone)
+                val changesRule = patch.dayStart != null || patch.timezone != null
+                it.copy(
+                    couple =
+                        couple.copy(
+                            togetherSince = patch.togetherSince ?: couple.togetherSince,
+                            pending =
+                                if (changesRule) {
+                                    PendingDayRule(zone, patch.dayStart ?: couple.dayStart, nextStart, today)
+                                } else {
+                                    couple.pending
+                                },
+                        ),
+                )
+            }
+        return fetchMyCouple()
+    }
+}
+
+class FakeAccountDataSource : AccountDataSource {
+    var error: Throwable? = null
+    var file: ByteArray = "{}".toByteArray()
+    val calls = mutableListOf<String>()
+
+    private fun record(call: String) {
+        calls += call
+        error?.let { throw it }
+    }
+
+    override suspend fun requestExport(): String {
+        record("export")
+        return "https://example.test/export.json"
+    }
+
+    override suspend fun download(url: String): ByteArray = file.also { record("download:$url") }
+
+    override suspend fun deleteAccount() = record("delete")
+}
+
+class FakeAppLanguages(
+    override var chosen: AppLanguage = AppLanguage.System,
+) : AppLanguages {
+    override val spoken: String get() = chosen.tag ?: "en"
+
+    override fun choose(language: AppLanguage) {
+        chosen = language
+    }
 }
 
 class FakeFeedDataSource : FeedDataSource {

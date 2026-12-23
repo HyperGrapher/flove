@@ -52,6 +52,9 @@ abstract class DataSourceBindingsModule {
     abstract fun auth(impl: SupabaseAuthDataSource): AuthDataSource
 
     @dagger.Binds
+    abstract fun account(impl: SupabaseAccountDataSource): AccountDataSource
+
+    @dagger.Binds
     abstract fun profile(impl: SupabaseProfileDataSource): ProfileDataSource
 
     @dagger.Binds

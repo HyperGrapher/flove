@@ -146,6 +146,9 @@ sealed interface OpenTarget {
 
     data object BucketList : OpenTarget
 
+    /** Settings (M17). */
+    data object Settings : OpenTarget
+
     /** The Explore tab (M14). */
     data object Explore : OpenTarget
 }
@@ -176,6 +179,7 @@ object OpenLinks {
             "checkin" -> OpenTarget.CheckIn(parts.getOrNull(1), parts.getOrNull(2))
             "dates" -> OpenTarget.DateIdeas
             "bucket" -> OpenTarget.BucketList
+            "settings" -> OpenTarget.Settings
             "round" -> parts.getOrNull(1)?.let { OpenTarget.Round(it, parts.getOrNull(2)) } ?: OpenTarget.Explore
             else -> null
         }

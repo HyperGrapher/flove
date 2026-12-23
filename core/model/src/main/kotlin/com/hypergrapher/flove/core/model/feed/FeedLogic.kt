@@ -54,6 +54,9 @@ object FeedTypes {
     const val BUCKET_ITEM_ADDED = "bucket_item_added"
     const val BUCKET_ITEM_DONE = "bucket_item_done"
 
+    /** One of us changed the start date, the day start or the time zone (M17). */
+    const val COUPLE_SETTINGS_CHANGED = "couple_settings_changed"
+
     /** Rows of the bucket list (M16); `extras_changed` is silent. */
     val BUCKET_EVENTS = setOf(BUCKET_ITEM_ADDED, BUCKET_ITEM_DONE)
 
@@ -308,6 +311,10 @@ object FeedTargets {
 
             event.type == FeedTypes.FEELING_ASKED -> {
                 OpenTarget.Feeling
+            }
+
+            event.type == FeedTypes.COUPLE_SETTINGS_CHANGED -> {
+                OpenTarget.Settings
             }
 
             event.type == FeedTypes.STREAK_MILESTONE || event.type == FeedTypes.STREAK_FREEZE_USED -> {

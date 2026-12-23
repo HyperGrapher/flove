@@ -26,6 +26,7 @@ import io.github.jan.supabase.auth.status.SessionStatus
 import io.github.jan.supabase.postgrest.from
 import io.github.jan.supabase.postgrest.postgrest
 import io.github.jan.supabase.postgrest.query.Order
+import io.github.jan.supabase.postgrest.result.PostgrestResult
 import io.github.jan.supabase.postgrest.rpc
 import io.github.jan.supabase.realtime.PostgresAction
 import io.github.jan.supabase.realtime.RealtimeChannel
@@ -162,6 +163,24 @@ class SupabaseAuthDataSource
                 provider = Google
                 nonce = rawNonce
             }
+        }
+
+        override suspend fun account(): AccountInfo? {
+            val auth = supabase.requireClient().auth
+            val stored = auth.currentUserOrNull() ?: return null
+            // a session that was refreshed may come without the identities
+            val user = if (stored.identities == null) auth.retrieveUserForCurrentSession() else stored
+            val google = user.identities?.firstOrNull { it.provider == "google" }
+            return AccountInfo(
+                email = user.email.orEmpty(),
+                hasPassword = user.identities?.any { it.provider == "email" } == true,
+                googleId =
+                    google
+                        ?.identityData
+                        ?.get("sub")
+                        ?.jsonPrimitive
+                        ?.contentOrNull,
+            )
         }
 
         override suspend fun signOut() {
@@ -407,9 +426,26 @@ class SupabaseCoupleDataSource
                     .requireClient()
                     .postgrest
                     .rpc("get_my_couple")
-            // an unpaired user gets JSON null
-            if (result.data.trim() == "null") return null
-            val dto = result.decodeAs<MyCoupleDto>()
+            return result.toMyCouple()
+        }
+
+        override suspend fun updateSettings(patch: CoupleSettingsPatch): MyCouple? =
+            supabase
+                .requireClient()
+                .postgrest
+                .rpc(
+                    "update_couple_settings",
+                    buildJsonObject {
+                        put("p_day_start", patch.dayStart)
+                        put("p_together_since", patch.togetherSince?.toString())
+                        put("p_timezone", patch.timezone)
+                    },
+                ).toMyCouple()
+
+        /** An unpaired user gets JSON null. */
+        private fun PostgrestResult.toMyCouple(): MyCouple? {
+            if (data.trim() == "null") return null
+            val dto = decodeAs<MyCoupleDto>()
             if (dto.couple.status != "active") return null
             return MyCouple(CoupleSnapshot(dto.couple.toModel(), dto.partnerId), dto.partner?.toModel())
         }

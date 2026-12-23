@@ -12,7 +12,6 @@ import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import kotlinx.coroutines.flow.first
 import java.time.ZoneId
-import java.util.Locale
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -28,8 +27,10 @@ interface DeviceSettings {
 @Singleton
 class SystemDeviceSettings
     @Inject
-    constructor() : DeviceSettings {
-        override val language: String get() = if (Locale.getDefault().language == "de") "de" else "en"
+    constructor(
+        private val languages: AppLanguages,
+    ) : DeviceSettings {
+        override val language: String get() = languages.spoken
         override val timezoneId: String get() = ZoneId.systemDefault().id
     }
 
