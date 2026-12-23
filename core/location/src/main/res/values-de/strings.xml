@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="trip_notification_title">Du teilst deinen Weg mit %1$s</string>
+    <string name="trip_notification_body">Endet, wenn du da bist, oder um %1$s.</string>
+    <string name="trip_notification_stop">Beenden</string>
+    <string name="trip_notification_partner">deinem Lieblingsmenschen</string>
+</resources>

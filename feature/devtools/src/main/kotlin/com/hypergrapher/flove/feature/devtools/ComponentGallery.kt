@@ -147,6 +147,7 @@ enum class GallerySection(
     ExtrasCup("Extras: cups"),
     ExtrasBucket("Extras: bucket list"),
     ExtrasCalm("Extras: check-in and repair guide"),
+    Location("Location: the lock, choices and the map"),
 }
 
 /** Every component in every state. Reachable from the "Flove Gallery" launcher icon in debug builds. */
@@ -190,6 +191,7 @@ fun GallerySectionContent(
             GallerySection.Icons -> Icons()
             GallerySection.Brand -> Brand()
             GallerySection.Scenes -> ScenesGallery()
+            GallerySection.Location -> LocationGallery()
             GallerySection.Questions -> QuestionsGallery()
             else -> GamesSectionContent(section)
         }

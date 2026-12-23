@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="map_unavailable">Map unavailable right now</string>
+    <string name="map_unavailable_hint">Everything else still works. The map comes back when the connection does.</string>
+    <!-- The names in the credit stay as they are; the licences ask for them. -->
+    <string name="map_attribution" translatable="false">© OpenMapTiles © OpenStreetMap contributors</string>
+    <string name="map_description">Map</string>
+</resources>

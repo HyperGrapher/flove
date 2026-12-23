@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="map_unavailable">Karte gerade nicht erreichbar</string>
+    <string name="map_unavailable_hint">Alles andere funktioniert weiter. Die Karte kommt zurück, sobald die Verbindung wieder da ist.</string>
+    <string name="map_description">Karte</string>
+</resources>

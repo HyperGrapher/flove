@@ -326,6 +326,7 @@ internal class SceneInk(
             Scene.Balloon -> balloon(p)
             Scene.Guess, Scene.PickOne, Scene.YesNo, Scene.Write -> questionScene(this@SceneInk, scene, p)
             Scene.Crown -> crown(this@SceneInk, p)
+            Scene.Pins -> pins(this@SceneInk, p)
             else -> cloud(p)
         }
     }

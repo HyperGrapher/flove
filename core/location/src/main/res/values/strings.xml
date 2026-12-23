@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="trip_notification_title">Sharing your trip with %1$s</string>
+    <string name="trip_notification_body">Stops when you are there, or at %1$s.</string>
+    <string name="trip_notification_stop">Stop</string>
+    <string name="trip_notification_partner">your partner</string>
+</resources>
