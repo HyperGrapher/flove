@@ -1034,6 +1034,7 @@ Why: steady redrawing and buffers cost frames on the S7. The lake's screenshots 
 ### D-305: A widget's face is a drawing (M18)
 Decision: `WidgetInk` in the design system draws the surface and the words of every widget with our tokens, font and art. The widget gets them as pictures; the heart, the badge and the animations are views on top. TalkBack reads the picture's description. The app's own previews use the same drawing. Sizes are exact (`SizeMode.Exact`), so nothing is stretched.
 Why: a launcher has neither our font nor gradients or glows. Glance's own text would look like any other widget.
+Picture budget (review M18 M3): one update, all sizes it carries, stays under 3 MB. The surface is drawn at 1.5 px per dp at most (soft gradients, stretched anyway), the words and art at up to 3 px per dp and 225,000 pixels per size, which only large widgets reach. Launchers limit the picture memory of a widget and show "Problem loading widget" beyond it.
 
 ### D-306: Widgets move once, never in a loop (M18)
 Decision: an echo around the heart, sparkles over the date cards, a pulse while a heart is on its way and a burst when it arrived. Each plays once when the widget comes into view or changes. They start and end invisible, so with animations off nothing is missing.

@@ -2,6 +2,10 @@ package com.hypergrapher.flove.widget
 
 import android.app.Activity
 import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.drawable.BitmapDrawable
+import android.view.View
+import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
@@ -22,6 +26,7 @@ import com.hypergrapher.flove.core.testing.FloveDevice
 import com.hypergrapher.flove.core.testing.FloveLocale
 import kotlinx.coroutines.runBlocking
 import org.junit.After
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -110,6 +115,39 @@ class WidgetRemoteViewsTest {
             }
         }
 
+    /**
+     * Review M18 M3: the pictures of one update, portrait and landscape, stay under 3 MB even at the largest sizes, on
+     * the densest phones.
+     */
+    @Test
+    @OptIn(ExperimentalGlanceRemoteViewsApi::class)
+    fun `the pictures of the largest widgets stay within a launcher's budget`() {
+        RuntimeEnvironment.setQualifiers("+en-rUS-w411dp-h891dp-640dpi")
+        val controller = Robolectric.buildActivity(Activity::class.java)
+        controller.get().setTheme(android.R.style.Theme_Material_NoActionBar)
+        val activity = controller.setup().get()
+        val strips = listOf(DpSize(420.dp, 120.dp), DpSize(120.dp, 420.dp))
+        val squares = listOf(DpSize(250.dp, 250.dp), DpSize(300.dp, 200.dp))
+        WidgetKind.entries.forEach { kind ->
+            val bytes =
+                (if (kind.preview.width > 200.dp) strips else squares).sumOf { size ->
+                    val shown = Shown(kind, Boards.together, WidgetStyle.Love, size)
+                    val views = runBlocking { Fixed(shown, activity).compose(activity, size = size) }
+                    val view = views.apply(activity, FrameLayout(activity))
+                    pictures(view).distinct().sumOf { it.allocationByteCount }
+                }
+            assertTrue("$kind: no pictures found", bytes > 0)
+            assertTrue("$kind sends $bytes bytes of pictures", bytes < BUDGET)
+        }
+    }
+
+    private fun pictures(view: View): List<Bitmap> =
+        when (view) {
+            is ImageView -> listOfNotNull((view.drawable as? BitmapDrawable)?.bitmap)
+            is ViewGroup -> (0 until view.childCount).flatMap { pictures(view.getChildAt(it)) }
+            else -> emptyList()
+        }
+
     /** Android 8: no corner from the system, the one in the picture has to do. */
     @Test
     @Config(sdk = [26])
@@ -192,5 +230,6 @@ class WidgetRemoteViewsTest {
 
     private companion object {
         const val GAP = 14
+        const val BUDGET = 3 * 1024 * 1024
     }
 }
