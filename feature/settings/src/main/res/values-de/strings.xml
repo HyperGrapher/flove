@@ -34,9 +34,10 @@
     <string name="settings_error">Das hat nicht geklappt. Bitte versuch es noch mal.</string>
     <string name="settings_error_network">Keine Verbindung. Versuch es noch mal, wenn du online bist.</string>
     <string name="settings_error_wait">Zu viele Versuche. Bitte warte einen Moment.</string>
+    <string name="settings_error_signin">Bitte melde dich neu an.</string>
     <string name="profile_title">Dein Profil</string>
     <string name="profile_photo">Foto ändern</string>
-    <string name="profile_photo_uploading">Neues Foto ausgewählt. Es wird von selbst hochgeladen.</string>
+    <string name="profile_photo_uploading">Das Foto ist schon gespeichert. Es wird gerade hochgeladen.</string>
     <string name="profile_photo_unreadable">Dieses Foto lässt sich nicht lesen. Bitte wähle ein anderes.</string>
     <string name="profile_name">Dein Name</string>
     <string name="profile_name_empty">Bitte gib einen Namen ein</string>
@@ -50,6 +51,7 @@
     <string name="couple_day_from">Gilt ab %1$s</string>
     <string name="couple_day_body">Zu dieser Zeit bekommt ihr beide neue Fragen. Heute bleibt, wie es ist; eine neue Zeit gilt ab dem nächsten Tag.</string>
     <string name="couple_day_change">Zeit ändern</string>
+    <string name="couple_day_too_late">Wähle eine Zeit zwischen Mitternacht und Mittag, damit euer Abend ein Tag bleibt.</string>
     <string name="couple_zone">Zeitzone eures Tages</string>
     <string name="couple_zone_use">%1$s verwenden</string>
     <string name="couple_zone_use_hint">Die Zeitzone dieses Handys</string>
@@ -85,6 +87,7 @@
     <string name="unpair_told">%1$s bekommt eine Benachrichtigung</string>
     <string name="unpair_type">Tippe %1$s ein, um zu bestätigen</string>
     <string name="unpair_confirm">Jetzt trennen</string>
+    <string name="unpair_word">trennen</string>
     <string name="delete_title">Mein Konto löschen</string>
     <string name="delete_heading">Bevor du gehst</string>
     <string name="delete_body">Dein Konto wird endgültig gelöscht. Niemand kann es zurückholen, auch wir nicht.</string>

@@ -31,6 +31,7 @@ fun floveErrorFromMessage(message: String?): FloveError? {
         "CONFLICT" -> FloveError.Conflict
         "NOT_FOUND" -> FloveError.NotFound
         "FORBIDDEN" -> FloveError.Forbidden
+        "UNAUTHORIZED" -> FloveError.Unauthorized
         "EMAIL_IN_USE" -> FloveError.EmailInUse
         "INVALID_CREDENTIALS" -> FloveError.InvalidCredentials
         "EMAIL_NOT_CONFIRMED" -> FloveError.EmailNotConfirmed

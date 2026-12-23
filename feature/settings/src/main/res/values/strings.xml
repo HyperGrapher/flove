@@ -34,9 +34,10 @@
     <string name="settings_error">That didn\'t work. Please try again.</string>
     <string name="settings_error_network">No connection. Please try again when you\'re online.</string>
     <string name="settings_error_wait">Too many tries. Please wait a moment.</string>
+    <string name="settings_error_signin">Please sign in again.</string>
     <string name="profile_title">Your profile</string>
     <string name="profile_photo">Change photo</string>
-    <string name="profile_photo_uploading">New photo picked. It uploads on its own.</string>
+    <string name="profile_photo_uploading">This photo is saved already. It is uploading now.</string>
     <string name="profile_photo_unreadable">This photo can\'t be read. Please pick another one.</string>
     <string name="profile_name">Your name</string>
     <string name="profile_name_empty">Please enter a name</string>
@@ -50,6 +51,7 @@
     <string name="couple_day_from">Counts from %1$s</string>
     <string name="couple_day_body">Both of you get new questions at this time. Today stays as it is; a new time counts from the next day.</string>
     <string name="couple_day_change">Change the time</string>
+    <string name="couple_day_too_late">Pick a time between midnight and noon, so your evening stays one day.</string>
     <string name="couple_zone">Time zone of our day</string>
     <string name="couple_zone_use">Use %1$s</string>
     <string name="couple_zone_use_hint">The time zone of this phone</string>
@@ -85,6 +87,7 @@
     <string name="unpair_told">%1$s gets a notification</string>
     <string name="unpair_type">Type %1$s to confirm</string>
     <string name="unpair_confirm">Unpair now</string>
+    <string name="unpair_word">unpair</string>
     <string name="delete_title">Delete my account</string>
     <string name="delete_heading">Before you go</string>
     <string name="delete_body">Deleting your account is for good. Nobody can bring it back, not even us.</string>

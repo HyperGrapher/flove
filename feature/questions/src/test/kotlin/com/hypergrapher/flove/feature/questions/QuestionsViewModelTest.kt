@@ -1,6 +1,7 @@
 package com.hypergrapher.flove.feature.questions
 
 import com.hypergrapher.flove.core.common.FloveError
+import com.hypergrapher.flove.core.model.feed.PendingDayRule
 import com.hypergrapher.flove.core.network.FloveServerException
 import com.hypergrapher.flove.core.testing.FeatureEnv
 import com.hypergrapher.flove.core.testing.MainDispatcherRule
@@ -17,6 +18,9 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
 import com.hypergrapher.flove.core.designsystem.R as DesignR
 
 @RunWith(RobolectricTestRunner::class)
@@ -48,6 +52,31 @@ class QuestionsViewModelTest {
             assertEquals(1, state.expanded)
             assertEquals("Deniz", state.partnerName)
             assertFalse(state.loading)
+        }
+
+    // review M17 L1: on the day of a change the header names the time the next set really comes
+    @Test
+    fun l1_whileADayStartWaitsTheHeaderSaysWhenTheNextSetComes() =
+        runTest(main.dispatcher) {
+            val env = env()
+            val couple = TEST_COUPLE.couple
+            env.coupleSource.snapshot =
+                TEST_COUPLE.copy(
+                    couple =
+                        couple.copy(
+                            dayStart = 3 * 60,
+                            pending =
+                                PendingDayRule(
+                                    ZoneId.of("Europe/Berlin"),
+                                    6 * 60,
+                                    Instant.parse("2026-12-17T05:00:00Z"),
+                                    LocalDate.of(2026, 12, 16),
+                                ),
+                        ),
+                )
+            env.couples.refresh()
+            val state = vm(env).state.first { it.set != null && it.dayStartMinutes != 0 }
+            assertEquals(6 * 60, state.dayStartMinutes)
         }
 
     @Test

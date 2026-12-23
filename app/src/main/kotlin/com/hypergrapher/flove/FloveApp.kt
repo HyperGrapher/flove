@@ -106,8 +106,7 @@ fun FloveApp(
     LifecycleEventEffect(Lifecycle.Event.ON_START) { startViewModel.onAppStart() }
     SessionScope(sessionKey, activity) {
         Box(Modifier.fillMaxSize()) {
-            AppRoute(start, startViewModel, pendingOpen, visibleScreens)
-            FarewellOverlay()
+            FarewellOverlay { AppRoute(start, startViewModel, pendingOpen, visibleScreens) }
             // Dev builds only: the Dev button and the Test partner screen (docs/plan/M04a-solo-testing.md).
             if (start !is AppStartState.Loading) devTools.forEach { it.Overlay() }
         }

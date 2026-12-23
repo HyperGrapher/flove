@@ -77,7 +77,7 @@ fun DeleteAccountContent(
         title = stringResource(R.string.delete_title),
         onBack = actions.onBack,
         actions = {
-            ErrorText(state.error)
+            ErrorText(state.error, forbidden = R.string.delete_other_google)
             StepActions(state, actions)
         },
     ) {
