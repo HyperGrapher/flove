@@ -170,4 +170,8 @@
     <string name="feed_settings_day_mine">You changed when your day starts. It counts from the next day.</string>
     <string name="feed_settings_zone">%1$s changed the time zone of your day</string>
     <string name="feed_settings_zone_mine">You changed the time zone of your day</string>
+    <string name="feed_settings_day_at">%1$s changed when your day starts, to %2$s. It counts from the next day.</string>
+    <string name="feed_settings_day_at_mine">You changed when your day starts, to %1$s. It counts from the next day.</string>
+    <string name="feed_settings_zone_to">%1$s changed the time zone of your day to %2$s</string>
+    <string name="feed_settings_zone_to_mine">You changed the time zone of your day to %1$s</string>
 </resources>

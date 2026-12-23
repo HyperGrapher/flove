@@ -243,18 +243,18 @@ val licenceKinds =
         LicenceKind("Apache License 2.0", "licence_apache_2", "") { group, name ->
             "Apache" in name || group == "com.google.guava"
         },
-        LicenceKind(
-            "MIT License (Supabase Kotlin)",
-            "",
-            "https://github.com/supabase-community/supabase-kt/blob/master/LICENSE",
-        ) {
-            group,
-            _,
-            ->
+        LicenceKind("MIT License (Supabase Kotlin)", "licence_supabase", "") { group, _ ->
             group == "io.github.jan-tennert.supabase"
         },
         LicenceKind("MIT License (SLF4J)", "licence_slf4j", "") { group, _ -> group == "org.slf4j" },
-        LicenceKind("BSD 3-Clause (Protocol Buffers)", "licence_protobuf", "") { _, name -> name == "BSD-3-Clause" },
+        LicenceKind(
+            "BSD 3-Clause (Protocol Buffers, as bundled by Jetpack DataStore)",
+            "licence_protobuf",
+            "",
+        ) { _, name ->
+            name ==
+                "BSD-3-Clause"
+        },
         LicenceKind("Android SDK terms", "", "https://developer.android.com/studio/terms.html") { _, name ->
             name == "Android Software Development Kit License"
         },

@@ -11,11 +11,14 @@ import java.util.Locale
 internal object SettingsLogic {
     private val spaces = Regex("\\s+")
 
+    /** `unpair_word` in the app's languages: what to type when the partner's name is blank (review M17 L8). */
+    private val words = setOf("unpair", "trennen")
+
     /** "Type Deniz to confirm": upper and lower case and spaces around it don't matter. */
     fun confirms(
         typed: String,
         name: String,
-    ): Boolean = clean(name).isEmpty() || clean(typed) == clean(name)
+    ): Boolean = if (clean(name).isEmpty()) clean(typed) in words else clean(typed) == clean(name)
 
     private fun clean(text: String): String =
         Normalizer

@@ -82,7 +82,15 @@ class RoundViewModelTest {
             val vm = open(env, round)
             vm.on(RoundPage.Play(0, "self"))
             vm.onAnswer(GameValue(option = "rise"), goOn = true)
-            val state = vm.on(RoundPage.Play(1, "self"))
+            // the page and the round come from two flows: the answer may reach the state after the next page does
+            val state =
+                vm.state.first {
+                    it.page == RoundPage.Play(1, "self") && it.round
+                        ?.prompts
+                        ?.get(0)
+                        ?.mine
+                        ?.get("self") != null
+                }
             assertEquals(
                 "rise",
                 state.round!!

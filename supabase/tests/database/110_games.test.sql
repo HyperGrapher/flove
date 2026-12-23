@@ -33,10 +33,11 @@ language sql as $$
   select private.seed_game_prompt(p_deck, p_key, p_n, p_kind, p_depth, p_area, null, p_tone, 'preference', p_sens, p_safe,
     p_stage, true, null, true, p_body, md5(p_key || p_body::text))
 $$;
--- 12 Know Me prompts: k1..k8 choice, k9..k12 scale; four areas, three each
-select tests.seed('t-know', 'k' || n, n, case when n <= 8 then 'choice' else 'scale' end, 1,
+-- 12 Know Me prompts: k1..k7 choice, k8..k12 scale; four areas, three each. love_map holds two scale prompts (k8, k12)
+-- and gives two of its three, so every round has both kinds, whatever the draw (with one each, 1 in 81 had no scale).
+select tests.seed('t-know', 'k' || n, n, case when n <= 7 then 'choice' else 'scale' end, 1,
   (array['love_map', 'support', 'fun_play', 'everyday_life'])[1 + n % 4],
-  case when n <= 8 then '{"self": "S", "guess": "G", "options": [{"key": "x", "label": "X"}, {"key": "y", "label": "Y"}, {"key": "z", "label": "Z"}]}'::jsonb
+  case when n <= 7 then '{"self": "S", "guess": "G", "options": [{"key": "x", "label": "X"}, {"key": "y", "label": "Y"}, {"key": "z", "label": "Z"}]}'::jsonb
        else '{"self": "S", "guess": "G"}'::jsonb end)
 from generate_series(1, 12) n;
 select tests.seed('t-know', 'k_unsafe', 13, 'choice', 1, 'love_map', '{"self": "S", "guess": "G", "options": [{"key": "x", "label": "X"}, {"key": "y", "label": "Y"}]}', 'normal', false);

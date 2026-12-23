@@ -137,6 +137,11 @@ class SettingsScreenshotTest(
             )
         }
 
+    @Test fun coupleTooLate() =
+        shoot("Settings_CoupleTooLate", scrollToEnd = true) {
+            CoupleSettingsContent(rule6.copy(lateStart = true), CoupleSettingsActions())
+        }
+
     private val hidden =
         listOf(
             HiddenEvent("1", EventKind.Birthday, "Deniz", "partner", LocalDate.of(1997, 7, 2)),

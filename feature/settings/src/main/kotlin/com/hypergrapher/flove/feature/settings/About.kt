@@ -143,6 +143,7 @@ private fun readText(
         when (name) {
             "licence_apache_2" -> R.raw.licence_apache_2
             "licence_slf4j" -> R.raw.licence_slf4j
+            "licence_supabase" -> R.raw.licence_supabase
             "licence_protobuf" -> R.raw.licence_protobuf
             "licence_lucide" -> R.raw.licence_lucide
             "licence_plus_jakarta_sans" -> R.raw.licence_plus_jakarta_sans

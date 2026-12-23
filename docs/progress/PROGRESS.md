@@ -225,3 +225,7 @@ Fixed in PR #39: H1, M1 to M4, L2 to L9. L1 is documented in D-243 ("Let's chang
 
 ### Review M19 2026-12-23
 Fixed in PR #45: M1 to M4 and L1 to L14 of `docs/reviews/review-M19-2026-12-23.md` (decisions D-278 to D-281). Nothing is left for a later milestone. The unused legacy `mipmap-<dpi>/ic_launcher*.png` files stay (part of L3): `tools/icons/make_icons.py` writes them and `partnerBVariantCheck` requires Flove B's. M20 places `Scene.Pins` on the location consent screen and the empty Places list.
+
+### Review M17 2026-12-23
+Fixed in the branch `fix-review-M17-2026-12-23`: H1, M1 to M3 and L1 to L11 of `docs/reviews/review-M17-2026-12-23.md` (decisions D-285 to D-289). Nothing is left for a later milestone. Migrations `20261231230000_settings_review_m17.sql` and `20261231230100_export_membership_stamp.sql`, pgTAP `131_settings_review`.
+- **Not verified:** a phone, the deployed Edge Functions (Deno tests run against fakes).
