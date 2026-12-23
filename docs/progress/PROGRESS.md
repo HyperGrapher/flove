@@ -197,7 +197,7 @@ Share your feeling (`docs/reviews/review-M09-2026-12-19.md`, H1 to H3; decisions
 - **Backend:** migration `20261231200000_widget_refresh.sql`, pgTAP `140_widget_refresh` (run against the local stack).
 - **Android:** new module `widget` on Glance 1.2.0; the faces are drawn in `core/designsystem/widgets`. `WidgetDataRepository`, Room 13 to 14.
 - **Not verified:** a phone. A launcher's own behaviour (adding, resizing, replaying the animations) can't be tested here.
-- Decisions D-268 to D-277.
+- Decisions D-305 to D-314.
 
 ### Review M16 2026-12-23
 Fixed in PR #39: H1, M1 to M4, L2 to L9. L1 is documented in D-243 ("Let's change it" counts as not tried). Also fixed: Start on last week's check-in opened this week's instead.

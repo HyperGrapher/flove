@@ -32,7 +32,7 @@ data class WidgetPerson(
     val avatarPath: String?,
 )
 
-/** The next time together on the widget. It counts days; the day itself says when, so it can never be stale (D-270). */
+/** The next time together on the widget. It counts days; the day itself says when, so it can never be stale (D-307). */
 data class WidgetNext(
     val eventId: String,
     val title: String,
