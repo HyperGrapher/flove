@@ -108,6 +108,14 @@ class AvatarImageProcessorTest {
         assertFalse(text.contains("EXIF"))
     }
 
+    /** The bug behind "This photo can't be read": on a phone every pick was rejected, whatever the picture. */
+    @Test
+    fun aPhotoIsReadWhenTheSizeOnlyDecodeReturnsNoBitmap() {
+        val robolectric = processor.decode
+        processor.decode = { stream, options -> robolectric(stream, options).takeUnless { options.inJustDecodeBounds } }
+        assertNotNull(processor.process(jpeg(400, 300)))
+    }
+
     @Test
     fun aMissingFileGivesNull() {
         assertNull(runCatching { processor.process(Uri.fromFile(File(folder.root, "gone.jpg"))) }.getOrNull())
