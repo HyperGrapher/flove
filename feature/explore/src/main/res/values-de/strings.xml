@@ -216,8 +216,12 @@
     <string name="beyond_checkin_go_on">Mach deinen Check-in fertig</string>
     <string name="beyond_checkin_go_on_line">%1$d von %2$d beantwortet</string>
     <string name="beyond_checkin_partner">%1$s hat geantwortet, jetzt du</string>
+    <string name="beyond_checkin_late">Wie war unsere letzte Woche?</string>
+    <string name="beyond_checkin_late_line">%1$s hat den Check-in der letzten Woche gemacht. Du hast Zeit bis %2$s.</string>
     <string name="beyond_checkin_waiting">Deiner ist versiegelt</string>
     <string name="beyond_checkin_waiting_line">Öffnet sich, sobald auch %1$s fertig ist</string>
+    <string name="beyond_checkin_late_waiting">Der von letzter Woche ist versiegelt</string>
+    <string name="beyond_checkin_late_waiting_line">%1$s hat noch bis %2$s Zeit</string>
     <string name="beyond_checkin_reveal">Beide fertig für diese Woche</string>
     <string name="beyond_checkin_reveal_line">Seht eure Antworten nebeneinander</string>
     <string name="beyond_checkin_done">Eure Woche nebeneinander</string>

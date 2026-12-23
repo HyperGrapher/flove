@@ -29,6 +29,8 @@ data class Experiment(
     @SerialName("ends_on") val endsOn: GameDay,
     val status: String = STATUS_ACTIVE,
     @SerialName("status_by") val statusBy: String? = null,
+    /** This is one more week of something we already tried. */
+    @SerialName("tried_before") val triedBefore: Boolean = false,
     val today: GameDay = LocalDate.EPOCH,
     val wishes: List<ExperimentWish> = emptyList(),
 ) {

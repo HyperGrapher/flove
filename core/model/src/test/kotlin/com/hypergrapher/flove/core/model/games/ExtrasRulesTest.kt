@@ -176,4 +176,45 @@ class ExtrasRulesTest {
         assertEquals(OpenTarget.BucketList, target("bucket_item_done"))
         assertTrue(target("thread_message", "checkin") is OpenTarget.CheckIn)
     }
+
+    // review M16 H1
+    @Test
+    fun lastWeeksCheckInComesFirstWhileItCanStillBeFinished() {
+        val late = checkIn.copy(id = "c0", partnerDoneAt = now, lateUntil = now.plusSeconds(60))
+
+        fun current(
+            late: CheckIn?,
+            thisWeek: CheckIn? = null,
+        ) = CheckInRules.current(ExtrasState(checkin = thisWeek, lateCheckin = late))?.id
+        assertEquals("c0", current(late))
+        assertEquals("c0", current(late, checkIn))
+        assertEquals(CheckInStage.PartnerFirst, CheckInRules.stage(late))
+        // I finished it: it waits, until one of us did this week's
+        val mine = late.copy(mineDoneAt = now, partnerDoneAt = null)
+        assertEquals("c0", current(mine))
+        assertEquals("c0", current(mine, checkIn))
+        assertEquals("c1", current(mine, checkIn.copy(partnerDoneAt = now)))
+        assertEquals("c1", current(null, checkIn))
+    }
+
+    // review M16 M1
+    @Test
+    fun theFirstQuestionThatNeedsAnAnswerIsFound() {
+        assertEquals("connected", CheckInRules.firstMissing(checkIn, emptyMap()))
+        val hearts = mapOf("connected" to hearts, "heard" to hearts)
+        assertEquals("experiment", CheckInRules.firstMissing(checkIn, hearts))
+        assertNull(
+            CheckInRules.firstMissing(checkIn, hearts + ("experiment" to CheckInValue(tried = CheckInValue.YES))),
+        )
+    }
+
+    // review M16 M4
+    @Test
+    fun aFewMatchesAreAMomentAndTheRestAreInTheList() {
+        val matches = (1..6).map { DateIdea("i$it", "i$it", "", "", at = now.plusSeconds(it.toLong())) }
+        assertEquals("i6", MatchRules.unseen(matches, emptySet()).first().id)
+        val after = MatchRules.seenAfter(matches, emptySet(), "i6")
+        assertEquals(listOf("i5", "i4"), MatchRules.unseen(matches, after).map { it.id })
+        assertEquals(setOf("i1"), MatchRules.firstSeen(matches.take(2), now.plusSeconds(86_401)))
+    }
 }

@@ -2,6 +2,7 @@ package com.hypergrapher.flove.feature.extras
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.hypergrapher.flove.core.common.FloveError
 import com.hypergrapher.flove.core.common.Outcome
 import com.hypergrapher.flove.core.data.ExtrasRepository
 import com.hypergrapher.flove.core.data.FeedRepository
@@ -20,6 +21,10 @@ import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -27,12 +32,14 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /** What the check-in screen shows. */
 enum class CheckInPage { Loading, Failed, Intro, Answer, Waiting, Opened, Reveal }
@@ -54,6 +61,8 @@ data class CheckInUiState(
     val busy: Boolean = false,
     val thread: CheckInThread? = null,
     val notice: ExtrasNotice? = null,
+    /** The question to go back to, after a Finish that was refused for it. */
+    val missing: String? = null,
 ) {
     val canFinish: Boolean
         get() = checkIn?.cards.orEmpty().all { it.question.optional || it.question.key in answers }
@@ -89,7 +98,12 @@ class CheckInViewModel
             val busy: Boolean = false,
             val thread: CheckInThread? = null,
             val notice: ExtrasNotice? = null,
+            val missing: String? = null,
         )
+
+        /** Words as they are typed, on their way to Room (review M16 L6). */
+        private val typed = mutableMapOf<String, CheckInValue?>()
+        private var saving: Job? = null
 
         private val local = MutableStateFlow(Local(id = checkInId, seeing = cardId != null))
 
@@ -108,8 +122,18 @@ class CheckInViewModel
             combine(people.people, extras.state, stored, local) { who, state, (fetched, draft), l ->
                 val id = l.id
                 val checkIn =
-                    fetched
-                        ?: listOfNotNull(state?.checkin, state?.lastCheckin).firstOrNull { id == null || it.id == id }
+                    (
+                        fetched
+                            ?: state?.let { s ->
+                                if (id ==
+                                    null
+                                ) {
+                                    CheckInRules.current(s)
+                                } else {
+                                    s.checkIns.find { it.id == id }
+                                }
+                            }
+                    )?.withDeadline(state)
                 CheckInUiState(
                     people = who,
                     page = page(state, checkIn, draft, l),
@@ -119,8 +143,13 @@ class CheckInViewModel
                     busy = l.busy,
                     thread = l.thread,
                     notice = l.notice,
+                    missing = l.missing,
                 )
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), CheckInUiState())
+
+        /** The copy from before the week turned over does not know yet until when it can be finished. */
+        private fun CheckIn.withDeadline(state: ExtrasState?): CheckIn =
+            copy(lateUntil = lateUntil ?: state?.lateCheckin?.takeIf { it.id == id }?.lateUntil)
 
         private fun page(
             state: ExtrasState?,
@@ -156,9 +185,21 @@ class CheckInViewModel
 
         suspend fun whileOnScreen() {
             onRetry()
+            try {
+                showCurrent()
+            } finally {
+                // the screen goes: what was typed last must not go with it
+                withContext(NonCancellable) { saveWords() }
+            }
+        }
+
+        private suspend fun showCurrent() {
             current.filterNotNull().collectLatest { id ->
-                if (extras.refreshCheckIn(id) is Outcome.Success) openCard()
-                feed.markSubjectRead(id)
+                extras.watchingCheckIn(id) {
+                    if (extras.refreshCheckIn(id) is Outcome.Success) openCard()
+                    feed.markSubjectRead(id)
+                    awaitCancellation()
+                }
             }
         }
 
@@ -176,14 +217,23 @@ class CheckInViewModel
             cardId = null
         }
 
-        /** Gets this week's questions onto the phone; from then on answering needs no internet. */
-        fun onStart() =
+        /**
+         * Gets this week's questions onto the phone; from then on answering needs no internet. Last week's that can still be
+         * finished has its questions already.
+         */
+        fun onStart() {
+            val late = state.value.checkIn?.takeIf { it.late }
+            if (late != null) {
+                local.update { it.copy(id = late.id, started = true) }
+                return
+            }
             whileBusy {
                 when (val result = extras.startCheckIn()) {
                     is Outcome.Success -> local.update { it.copy(id = result.value, started = true) }
                     is Outcome.Failure -> local.update { it.copy(notice = result.error.notice()) }
                 }
             }
+        }
 
         fun onAnswer(
             question: String,
@@ -192,14 +242,73 @@ class CheckInViewModel
             val id = state.value.checkIn?.id ?: return
             viewModelScope.launch {
                 extras.answerCheckIn(id, question, value)
-                local.update { it.copy(started = true) }
+                local.update { it.copy(id = id, started = true) }
             }
         }
 
         fun onFinish() {
             val id = state.value.checkIn?.id ?: return
             if (!state.value.canFinish) return
-            whileBusy { note(extras.finishCheckIn(id)) }
+            whileBusy {
+                saveWords()
+                val sent = extras.finishCheckIn(id)
+                when ((sent as? Outcome.Failure)?.error) {
+                    // that week is over: on to this one
+                    FloveError.Expired -> {
+                        local.update { it.copy(id = null, started = false, notice = ExtrasNotice.WeekOver) }
+                    }
+
+                    is FloveError.Validation -> {
+                        backToMissing(id)
+                    }
+
+                    else -> {
+                        note(sent)
+                    }
+                }
+            }
+        }
+
+        /** The questions were fetched again: which one is it that has no answer? */
+        private suspend fun backToMissing(id: String) {
+            val missing =
+                extras.checkIn(id).first()?.let { checkIn ->
+                    CheckInRules.firstMissing(checkIn, CheckInRules.answers(checkIn, extras.draft(id).first()))
+                }
+            val notice = if (missing == null) ExtrasNotice.Failed else ExtrasNotice.Questions
+            local.update { it.copy(notice = notice, missing = missing) }
+        }
+
+        /** Every key press comes here; Room hears of it once the typing pauses, or at Finish, or when the screen goes. */
+        fun onWords(
+            question: String,
+            text: String,
+        ) {
+            typed[question] = text.trim().takeIf(String::isNotEmpty)?.let { CheckInValue(text = it) }
+            saving?.cancel()
+            saving =
+                viewModelScope.launch {
+                    delay(WORDS_PAUSE_MILLIS)
+                    withContext(NonCancellable) { saveWords() }
+                }
+        }
+
+        private suspend fun saveWords() {
+            val id = state.value.checkIn?.id ?: return
+            while (typed.isNotEmpty()) {
+                val (question, value) = typed.entries.first().toPair()
+                typed.remove(question)
+                extras.answerCheckIn(id, question, value)
+            }
+            local.update {
+                if (it.id == null &&
+                    state.value.page == CheckInPage.Answer
+                ) {
+                    it.copy(id = id, started = true)
+                } else {
+                    it
+                }
+            }
         }
 
         fun onSee() {
@@ -287,7 +396,7 @@ class CheckInViewModel
 
         fun onCloseThread() = local.update { it.copy(thread = null) }
 
-        fun onNoticeShown() = local.update { it.copy(notice = null) }
+        fun onNoticeShown() = local.update { it.copy(notice = null, missing = null) }
 
         private fun note(result: Outcome<*>) {
             if (result is Outcome.Failure) local.update { it.copy(notice = result.error.notice()) }
@@ -305,5 +414,6 @@ class CheckInViewModel
         private companion object {
             const val STOP_TIMEOUT_MILLIS = 5_000L
             const val MESSAGE_MAX = 1000
+            const val WORDS_PAUSE_MILLIS = 300L
         }
     }

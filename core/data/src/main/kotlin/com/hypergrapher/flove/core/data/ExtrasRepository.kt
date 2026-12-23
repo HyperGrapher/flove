@@ -10,8 +10,10 @@ import com.hypergrapher.flove.core.model.ThreadMessage
 import com.hypergrapher.flove.core.model.games.BucketItem
 import com.hypergrapher.flove.core.model.games.CheckIn
 import com.hypergrapher.flove.core.model.games.CheckInValue
+import com.hypergrapher.flove.core.model.games.DateIdea
 import com.hypergrapher.flove.core.model.games.DateIdeas
 import com.hypergrapher.flove.core.model.games.ExtrasState
+import com.hypergrapher.flove.core.model.games.MatchRules
 import com.hypergrapher.flove.core.network.ExtrasDataSource
 import com.hypergrapher.flove.core.network.runCatchingFlove
 import dagger.Binds
@@ -21,15 +23,19 @@ import dagger.hilt.components.SingletonComponent
 import dagger.multibindings.IntoMap
 import dagger.multibindings.StringKey
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.builtins.MapSerializer
+import kotlinx.serialization.builtins.SetSerializer
 import kotlinx.serialization.builtins.nullable
 import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.Json
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.atomic.AtomicInteger
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -50,6 +56,10 @@ class ExtrasRepository
     ) {
         private val json = Json { ignoreUnknownKeys = true }
         private val draftLock = Mutex()
+        private val seenLock = Mutex()
+
+        /** Check-ins on a screen right now; a message signal refetches these. */
+        private val watched = ConcurrentHashMap<String, AtomicInteger>()
 
         private fun me(): String? = (session.state.value as? SessionState.SignedIn)?.userId
 
@@ -60,6 +70,14 @@ class ExtrasRepository
         suspend fun refresh(): Outcome<Unit> {
             games.dropOtherCouplesCache()
             return store(STATE, ExtrasState.serializer()) { source.state() }
+                .also { if (it is Outcome.Success) pruneDrafts() }
+        }
+
+        /** A draft whose week is over can't be sent any more (L7); the one on the screen says so itself. */
+        private suspend fun pruneDrafts() {
+            val state = decode(dao.document(STATE), ExtrasState.serializer()) ?: return
+            val keep = listOfNotNull(state.checkin?.id, state.lateCheckin?.id) + watched.keys
+            dao.pruneDrafts(keep.map(::draftKey))
         }
 
         private suspend fun <T> change(call: suspend () -> T): Outcome<T> =
@@ -88,6 +106,19 @@ class ExtrasRepository
         suspend fun refreshCheckIn(id: String): Outcome<Unit> =
             store(checkInKey(id), CheckIn.serializer()) { source.checkIn(id) }
 
+        /** Keeps a check-in fresh while [block] runs (it is on screen). */
+        suspend fun watchingCheckIn(
+            id: String,
+            block: suspend () -> Unit,
+        ) {
+            watched.getOrPut(id) { AtomicInteger() }.incrementAndGet()
+            try {
+                block()
+            } finally {
+                if (watched[id]?.decrementAndGet() == 0) watched.remove(id)
+            }
+        }
+
         /** My answers on this phone; a null value is one I took back. */
         fun draft(id: String): Flow<Map<String, CheckInValue?>> =
             dao.observeDocument(draftKey(id)).distinctUntilChanged().map { decode(it, DRAFT).orEmpty() }
@@ -101,12 +132,33 @@ class ExtrasRepository
             dao.put(document(draftKey(id), json.encodeToString(DRAFT, draft)))
         }
 
-        /** Sends everything I said and finishes my part. The draft goes only once the server has it. */
+        /**
+         * Sends what I said to the questions of this check-in and finishes my part. The draft goes once the server has it,
+         * or once it says that the week is over. When the questions are not the ones this phone has, they are fetched again.
+         */
         suspend fun finishCheckIn(id: String): Outcome<Unit> =
             draftLock.withLock {
-                val draft = decode(dao.document(draftKey(id)), DRAFT).orEmpty()
+                val asked = known(id)?.cards?.map { it.question.key }
+                val draft =
+                    decode(dao.document(draftKey(id)), DRAFT)
+                        .orEmpty()
+                        .filterKeys { asked == null || it in asked }
                 when (val sent = runCatchingFlove { source.answerCheckIn(id, draft, done = true) }) {
                     is Outcome.Failure -> {
+                        when (sent.error) {
+                            FloveError.Expired -> {
+                                dao.remove(draftKey(id))
+                                refresh()
+                            }
+
+                            is FloveError.Validation -> {
+                                refreshCheckIn(id)
+                            }
+
+                            else -> {
+                                Unit
+                            }
+                        }
                         sent
                     }
 
@@ -119,6 +171,10 @@ class ExtrasRepository
                     }
                 }
             }
+
+        private suspend fun known(id: String): CheckIn? =
+            decode(dao.document(checkInKey(id)), CheckIn.serializer())
+                ?: decode(dao.document(STATE), ExtrasState.serializer())?.checkIns?.firstOrNull { it.id == id }
 
         suspend fun markRevealed(id: String): Outcome<Unit> =
             change { source.markCheckInRevealed(id) }.also { if (it is Outcome.Success) refreshCheckIn(id) }
@@ -136,7 +192,7 @@ class ExtrasRepository
             id: String,
             experimentId: String,
         ): Outcome<Unit> =
-            runCatchingFlove { source.extendExperiment(experimentId) }.also {
+            runCatchingFlove { source.extendExperiment(experimentId, id) }.also {
                 if (it is Outcome.Success) {
                     refreshCheckIn(id)
                     games.refreshLearned()
@@ -161,11 +217,37 @@ class ExtrasRepository
 
         suspend fun dateIdeas(tag: String?): Outcome<DateIdeas> = runCatchingFlove { source.dateIdeas(tag) }
 
-        /** True when it is a match. */
+        /** True when it is a match; only then is there anything new in the state (review M16 M2). */
         suspend fun vote(
             ideaId: String,
             vote: String,
-        ): Outcome<Boolean> = change { source.voteDateIdea(ideaId, vote) }
+        ): Outcome<Boolean> =
+            runCatchingFlove { source.voteDateIdea(ideaId, vote) }
+                .also { if (it is Outcome.Success && it.value) refresh() }
+
+        /** Matches this phone has not shown yet, the newest first; none before [prepareMatches] ran once. */
+        val unseenMatches: Flow<List<DateIdea>> =
+            combine(state, dao.observeDocument(MATCHES_SEEN).distinctUntilChanged()) { state, seen ->
+                decode(seen, SEEN)?.let { MatchRules.unseen(state?.matches.orEmpty(), it) }.orEmpty()
+            }
+
+        /** The first time on this phone, old matches are no news. */
+        suspend fun prepareMatches() =
+            seenLock.withLock {
+                val matches = decode(dao.document(STATE), ExtrasState.serializer())?.matches
+                if (matches != null && dao.document(MATCHES_SEEN) == null) {
+                    keepSeen(MatchRules.firstSeen(matches, clock.now()))
+                }
+            }
+
+        /** "It's a match" was on the screen. */
+        suspend fun markMatchSeen(ideaId: String) =
+            seenLock.withLock {
+                val matches = decode(dao.document(STATE), ExtrasState.serializer())?.matches.orEmpty()
+                keepSeen(MatchRules.seenAfter(matches, decode(dao.document(MATCHES_SEEN), SEEN).orEmpty(), ideaId))
+            }
+
+        private suspend fun keepSeen(ids: Set<String>) = dao.put(document(MATCHES_SEEN, json.encodeToString(SEEN, ids)))
 
         suspend fun saveCup(scores: Map<String, Int>): Outcome<Unit> =
             change {
@@ -208,10 +290,13 @@ class ExtrasRepository
         suspend fun onSync() {
             val before = decode(dao.document(STATE), ExtrasState.serializer())
             refresh()
-            listOfNotNull(before?.checkin, before?.lastCheckin).forEach { c ->
+            before?.checkIns.orEmpty().forEach { c ->
                 if (dao.document(checkInKey(c.id)) != null) refreshCheckIn(c.id)
             }
         }
+
+        /** A message somewhere: only a check-in on the screen has something new to show (review M16 M2). */
+        suspend fun onThread() = watched.keys.forEach { refreshCheckIn(it) }
 
         // --- documents ---
 
@@ -242,6 +327,8 @@ class ExtrasRepository
 
         private companion object {
             const val STATE = "extras"
+            const val MATCHES_SEEN = "extras-matches-seen"
+            val SEEN = SetSerializer(String.serializer())
             val DRAFT = MapSerializer(String.serializer(), CheckInValue.serializer().nullable)
 
             fun checkInKey(id: String) = "checkin:$id"

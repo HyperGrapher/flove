@@ -230,7 +230,7 @@ private fun ExperimentOutcome(
                     stringResource(R.string.checkin_exp_until, dayText(experiment.endsOn)),
                     icon = FloveIcons.Check,
                 )
-            } else {
+            } else if (experiment.extendable) {
                 FloveButton(
                     stringResource(R.string.checkin_exp_more),
                     actions.onOneMoreWeek,

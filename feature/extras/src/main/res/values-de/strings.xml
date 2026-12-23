@@ -7,6 +7,7 @@
     <string name="extras_n_offline">Du bist offline. Versuch es wieder, wenn du verbunden bist.</string>
     <string name="extras_n_failed">Das hat nicht geklappt. Versuch es noch einmal.</string>
     <string name="extras_n_week_over">Die Woche ist vorbei. Der Check-in dieser Woche ist auf Entdecken.</string>
+    <string name="extras_n_questions">Die Fragen haben sich geändert. Eine braucht noch deine Antwort.</string>
     <string name="extras_n_on_list">Auf eurer Bucket List</string>
     <string name="checkin_title">Wochen-Check-in</string>
     <string name="checkin_week">Woche ab %1$s</string>
@@ -14,6 +15,7 @@
     <string name="checkin_intro_title">Wie war unsere Woche?</string>
     <string name="checkin_intro_text">Sechs kurze Fragen. Eure Antworten bleiben verborgen, bis ihr beide fertig seid. Dann seht ihr sie nebeneinander.</string>
     <string name="checkin_partner_first">%1$s hat geantwortet</string>
+    <string name="checkin_late">%1$s ist schon fertig. Du hast Zeit bis %2$s.</string>
     <string name="checkin_intro_experiment">Diese Woche fragt er auch nach eurem Experiment aus Zusammen wachsen.</string>
     <string name="checkin_start">Los geht\'s</string>
     <string name="checkin_finish">Fertig</string>
@@ -27,6 +29,7 @@
     <string name="checkin_tried_change">Lass uns tauschen</string>
     <string name="checkin_wait_title">Deiner ist versiegelt</string>
     <string name="checkin_wait_text">Eure Antworten öffnen sich gemeinsam, sobald auch %1$s fertig ist.</string>
+    <string name="checkin_wait_late">%1$s hat noch bis %2$s Zeit. Eure Antworten öffnen sich, sobald ihr beide fertig seid.</string>
     <string name="checkin_wait_note">Du bekommst eine Nachricht, wenn es so weit ist.</string>
     <string name="checkin_both_title">Beide fertig für diese Woche</string>
     <string name="checkin_both_text">%1$s ist auch fertig, also öffnen sich eure Antworten jetzt.</string>

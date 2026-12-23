@@ -43,6 +43,7 @@ enum class DevPartnerActions(
     PlayRound("play_round", "M14", true),
     StartRound("start_round", "M14", true),
     DoCheckIn("do_checkin", "M16", true),
+    LateCheckIn("late_checkin", "M16", true),
     SwipeDates("swipe_dates", "M16", true),
     FillCup("fill_cup", "M16", true),
     AddBucket("add_bucket", "M16", true),

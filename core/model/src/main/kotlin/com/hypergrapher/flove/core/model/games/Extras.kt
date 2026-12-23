@@ -65,6 +65,8 @@ data class CheckInExperiment(
     val from: String? = null,
     val status: String = Experiment.STATUS_ACTIVE,
     @SerialName("ends_on") val endsOn: GameDay = LocalDate.EPOCH,
+    /** Only the newest check-in that asked about it offers one more week. */
+    val extendable: Boolean = true,
 )
 
 @Serializable
@@ -77,11 +79,14 @@ data class CheckIn(
     @SerialName("mine_done_at") val mineDoneAt: GameTime? = null,
     @SerialName("partner_done_at") val partnerDoneAt: GameTime? = null,
     val revealed: Boolean = false,
+    /** Its week is over and one of us finished it: until then the other still can. Null otherwise. */
+    @SerialName("late_until") val lateUntil: GameTime? = null,
     val cards: List<CheckInCard> = emptyList(),
     val experiment: CheckInExperiment? = null,
 ) {
     val mineDone: Boolean get() = mineDoneAt != null
     val partnerDone: Boolean get() = partnerDoneAt != null
+    val late: Boolean get() = lateUntil != null
 }
 
 /** One of the seven ways of feeling loved. */
@@ -195,6 +200,8 @@ data class ExtrasState(
     val today: GameDay = LocalDate.EPOCH,
     val checkin: CheckIn? = null,
     @SerialName("last_checkin") val lastCheckin: CheckIn? = null,
+    /** Last week's, finished by one of us and not yet by the other. */
+    @SerialName("late_checkin") val lateCheckin: CheckIn? = null,
     @SerialName("experiment_week") val experimentWeek: Boolean = false,
     val cup: CupState = CupState(),
     val ways: List<CupWay> = emptyList(),
@@ -205,5 +212,8 @@ data class ExtrasState(
     val steps: List<RepairStep> = emptyList(),
     @SerialName("pause_word") val pauseWord: String? = null,
 ) {
+    /** Every check-in the state brings along. */
+    val checkIns: List<CheckIn> get() = listOfNotNull(checkin, lateCheckin, lastCheckin)
+
     fun way(key: String): CupWay? = ways.firstOrNull { it.key == key }
 }

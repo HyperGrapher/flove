@@ -1,7 +1,7 @@
 package com.hypergrapher.flove.core.model.games
 
-import java.time.LocalDate
-import java.time.temporal.ChronoUnit
+import java.time.Duration
+import java.time.Instant
 
 /** Where this week's check-in stands, for its card and its screen. */
 enum class CheckInStage { Start, Continue, PartnerFirst, Waiting, Reveal, Done }
@@ -21,9 +21,21 @@ object CheckInRules {
             else -> CheckInStage.Start
         }
 
-    /** The check-in Explore talks about: last week's while its answers are still closed to me, else this week's. */
-    fun current(state: ExtrasState): CheckIn? =
-        state.lastCheckin?.takeIf { it.open && !it.revealed && state.checkin?.mineDone != true } ?: state.checkin
+    /**
+     * The check-in Explore talks about. Last week's comes first while I can still finish it, then one that opened and
+     * that I have not looked at. One that waits for the other stays too, until this week's has begun.
+     */
+    fun current(state: ExtrasState): CheckIn? {
+        val now = state.checkin
+        val late = state.lateCheckin
+        val begun = now != null && (now.mineDone || now.partnerDone)
+        return when {
+            late != null && !late.mineDone -> late
+            state.lastCheckin?.let { it.open && !it.revealed } == true && now?.mineDone != true -> state.lastCheckin
+            late != null && !begun -> late
+            else -> now
+        }
+    }
 
     /** Explore puts it on top when there is something for me to do or to open. */
     fun needsMe(stage: CheckInStage): Boolean =
@@ -40,16 +52,15 @@ object CheckInRules {
                 (if (key in draft) draft[key] else card.mine)?.let { key to it }
             }.toMap()
 
-    /** The first question without an answer; past the end when only the finish is left. */
-    fun resumeAt(
+    /** The first question that needs an answer and has none; null when all have one. */
+    fun firstMissing(
         checkIn: CheckIn,
         answers: Map<String, CheckInValue>,
-    ): Int {
-        val last = checkIn.cards.indexOfLast { it.question.key in answers }
-        val missing = checkIn.cards.indexOfFirst { !it.question.optional && it.question.key !in answers }
-        val next = last + 1
-        return if (missing in 0 until next) missing else next.coerceAtMost(checkIn.cards.lastIndex.coerceAtLeast(0))
-    }
+    ): String? =
+        checkIn.cards
+            .map { it.question }
+            .firstOrNull { !it.optional && it.key !in answers }
+            ?.key
 
     /** The headline over the reveal, from the first hearts question: how close we both felt. */
     fun closeness(checkIn: CheckIn): Closeness {
@@ -167,12 +178,28 @@ object BucketRules {
     ): String = "$promptKey:$option"
 }
 
-/** The week a check-in is about, as its days. */
-fun CheckIn.sunday(): LocalDate = monday.plusDays(DAYS_TO_SUNDAY)
+object MatchRules {
+    /** After a partner's long evening of swiping the newest few are a moment each; the rest are in the list. */
+    const val AT_ONCE = 3
 
-fun daysUntil(
-    from: LocalDate,
-    to: LocalDate,
-): Long = ChronoUnit.DAYS.between(from, to)
+    /** Matches I have not been shown, the newest first. */
+    fun unseen(
+        matches: List<DateIdea>,
+        seen: Set<String>,
+    ): List<DateIdea> = matches.filterNot { it.id in seen }.sortedByDescending { it.at }
 
-private const val DAYS_TO_SUNDAY = 6L
+    /** What counts as shown once [shown] was. */
+    fun seenAfter(
+        matches: List<DateIdea>,
+        seen: Set<String>,
+        shown: String,
+    ): Set<String> = seen + shown + unseen(matches, seen).drop(AT_ONCE).map { it.id }
+
+    /** On a phone that never opened Date ideas: what matched long ago is no news. */
+    fun firstSeen(
+        matches: List<DateIdea>,
+        now: Instant,
+    ): Set<String> = matches.filter { it.at?.isAfter(now.minus(NEWS)) != true }.map { it.id }.toSet()
+
+    private val NEWS = Duration.ofDays(1)
+}

@@ -13,12 +13,15 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -61,6 +64,7 @@ import com.hypergrapher.flove.core.ui.games.dayText
 import com.hypergrapher.flove.core.ui.games.faces
 import com.hypergrapher.flove.core.ui.games.partner
 import com.hypergrapher.flove.core.ui.games.promptAreaRes
+import com.hypergrapher.flove.core.ui.games.weekdayText
 import com.hypergrapher.flove.core.ui.games.wishText
 
 /** The taps of the check-in. */
@@ -69,6 +73,7 @@ internal class CheckInActions(
     val onRetry: () -> Unit = {},
     val onStart: () -> Unit = {},
     val onAnswer: (String, CheckInValue?) -> Unit = { _, _ -> },
+    val onWords: (String, String) -> Unit = { _, _ -> },
     val onFinish: () -> Unit = {},
     val onSee: () -> Unit = {},
     val onSeen: () -> Unit = {},
@@ -98,6 +103,7 @@ internal fun CheckInRoute(
                 viewModel::onRetry,
                 viewModel::onStart,
                 viewModel::onAnswer,
+                viewModel::onWords,
                 viewModel::onFinish,
                 viewModel::onSee,
                 viewModel::onSeen,
@@ -209,7 +215,8 @@ private fun IntroPage(
             ) {
                 AnsweredFaces(state.people.faces, mine = false, partner = true, description = "")
                 Text(
-                    stringResource(R.string.checkin_partner_first, partner),
+                    state.checkIn.lateUntil?.let { stringResource(R.string.checkin_late, partner, weekdayText(it)) }
+                        ?: stringResource(R.string.checkin_partner_first, partner),
                     style = FloveTheme.type.label,
                     color = FloveTheme.colors.mint,
                 )
@@ -228,7 +235,8 @@ private fun AnswerPage(
     actions: CheckInActions,
 ) {
     val cards = checkIn.cards
-    val done = cards.count { it.question.key in state.answers }
+    val answered = cards.map { it.question.key in state.answers }
+    val done = answered.count { it }
     GameFrame(
         stringResource(R.string.checkin_title),
         weekLine(checkIn),
@@ -255,16 +263,31 @@ private fun AnswerPage(
         },
         top = {
             SegmentProgress(
-                done - 1,
-                cards.size,
+                answered,
                 FloveTheme.colors.mint,
                 stringResource(R.string.checkin_cd_progress, done, cards.size),
                 Modifier.padding(horizontal = FloveTheme.spacing.screen),
             )
         },
     ) {
-        cards.forEachIndexed { i, card -> QuestionInput(card, checkIn, state, actions, Modifier.cardIn(i)) }
+        cards.forEachIndexed { i, card ->
+            QuestionInput(
+                card,
+                checkIn,
+                state,
+                actions,
+                Modifier.cardIn(i).shownWhen(state.missing == card.question.key),
+            )
+        }
     }
+}
+
+/** Scrolls to this question when it is the one that still needs an answer. */
+@Composable
+private fun Modifier.shownWhen(wanted: Boolean): Modifier {
+    val place = remember { BringIntoViewRequester() }
+    LaunchedEffect(wanted) { if (wanted) place.bringIntoView() }
+    return bringIntoViewRequester(place)
 }
 
 @Composable
@@ -300,7 +323,7 @@ private fun QuestionInput(
                 text,
                 {
                     text = it
-                    actions.onAnswer(q.key, it.trim().takeIf(String::isNotEmpty)?.let { t -> CheckInValue(text = t) })
+                    actions.onWords(q.key, it)
                 },
                 stringResource(R.string.checkin_words_label),
                 placeholder = q.hint.orEmpty().named(partner),
@@ -390,7 +413,9 @@ private fun WaitPage(
             ) { SceneArt(Scene.Calendar, size = FloveTheme.sizes.sceneCard) }
             Headline(
                 stringResource(if (opened) R.string.checkin_both_title else R.string.checkin_wait_title),
-                stringResource(if (opened) R.string.checkin_both_text else R.string.checkin_wait_text, partner),
+                checkIn.lateUntil?.takeIf { !opened }?.let {
+                    stringResource(R.string.checkin_wait_late, partner, weekdayText(it))
+                } ?: stringResource(if (opened) R.string.checkin_both_text else R.string.checkin_wait_text, partner),
             )
             if (!opened) {
                 KindNote(AnnotatedString(stringResource(R.string.checkin_wait_note)), FloveIcons.Bell)

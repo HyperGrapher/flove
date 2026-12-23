@@ -143,6 +143,9 @@ object ExtrasFixtures {
 
     val waiting = fresh.copy(mineDoneAt = now, cards = fresh.cards.zip(mine) { card, m -> card.copy(mine = m) })
 
+    /** A Wednesday. */
+    val lateUntil: Instant = Instant.parse("2026-12-23T12:00:00Z")
+
     /** Both done: everything side by side. */
     val open =
         waiting.copy(

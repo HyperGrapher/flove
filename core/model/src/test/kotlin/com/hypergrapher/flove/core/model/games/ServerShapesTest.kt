@@ -178,7 +178,11 @@ class ServerShapesTest {
     @Test
     fun theStateOfTheExtras() {
         val state = json.decodeFromJsonElement(ExtrasState.serializer(), file("extras"))
-        assertEquals(CheckInStage.Reveal, CheckInRules.stage(CheckInRules.current(state)))
+        assertEquals(CheckInStage.Reveal, CheckInRules.stage(state.checkin))
+        // last week's, finished by the other only (review M16 H1)
+        assertEquals(state.lateCheckin, CheckInRules.current(state))
+        assertEquals(CheckInStage.PartnerFirst, CheckInRules.stage(state.lateCheckin))
+        assertEquals(true, state.lateCheckin?.late)
         assertEquals(7, state.ways.size)
         assertEquals(5, state.steps.size)
         assertEquals(state.ways.take(3).map { it.key }, state.cup.mine?.top3)

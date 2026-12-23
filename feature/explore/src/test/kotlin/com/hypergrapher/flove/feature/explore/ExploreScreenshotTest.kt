@@ -84,6 +84,28 @@ class ExploreScreenshotTest(
             ExploreContent(playing.copy(extras = ExtrasFixtures.empty), ExploreRoutes(), ExploreActions())
         }
 
+    // review M16 H1
+    @Test fun checkInFromLastWeek() =
+        shoot("Explore_CheckInLate") {
+            val late = ExtrasFixtures.plain.copy(partnerDoneAt = GameFixtures.now, lateUntil = ExtrasFixtures.lateUntil)
+            ExploreContent(
+                playing.copy(explore = GameFixtures.newCouple, extras = ExtrasFixtures.empty.copy(lateCheckin = late)),
+                ExploreRoutes(),
+                ExploreActions(),
+            )
+        }
+
+    // review M16 H1
+    @Test fun checkInFromLastWeekWaits() =
+        shoot("Explore_CheckInLateWaiting", scrollToEnd = true) {
+            val late = ExtrasFixtures.waiting.copy(lateUntil = ExtrasFixtures.lateUntil)
+            ExploreContent(
+                playing.copy(extras = ExtrasFixtures.full.copy(checkin = null, lateCheckin = late)),
+                ExploreRoutes(),
+                ExploreActions(),
+            )
+        }
+
     @Test fun checkInIsMyMove() =
         shoot("Explore_CheckInMove") {
             ExploreContent(
@@ -201,6 +223,13 @@ class ExploreScreenshotTest(
     @Test fun learnedFree() = learned("Learned_Free", GrowFixtures.learnedFree)
 
     @Test fun learnedFreeEnd() = learned("Learned_Free", GrowFixtures.learnedFree, end = true)
+
+    // review M16 L2: one more week of something we tried
+    @Test fun learnedAgain() =
+        learned(
+            "Learned_Again",
+            GrowFixtures.learned.copy(experiment = GrowFixtures.learned.experiment?.copy(triedBefore = true)),
+        )
 
     @Test fun learnedNew() = learned("Learned_New", LearnedSummary())
 

@@ -28,13 +28,20 @@ class FakeExtrasDataSource : ExtrasDataSource {
     /** Every call fails with this until it is cleared. */
     var error: Throwable? = null
 
+    /** Only Finish fails with this. */
+    var finishError: Throwable? = null
+
     private fun record(call: String) {
         error?.let { throw it }
         calls += call
     }
 
+    /** How often the whole state was read. */
+    var stateReads = 0
+
     override suspend fun state(): ExtrasState {
         error?.let { throw it }
+        stateReads++
         return current
     }
 
@@ -44,8 +51,11 @@ class FakeExtrasDataSource : ExtrasDataSource {
         return checkIn
     }
 
+    var checkInReads = 0
+
     override suspend fun checkIn(id: String): CheckIn {
         error?.let { throw it }
+        checkInReads++
         return checkIn
     }
 
@@ -54,6 +64,7 @@ class FakeExtrasDataSource : ExtrasDataSource {
         answers: Map<String, CheckInValue?>,
         done: Boolean,
     ): CheckIn {
+        finishError?.let { throw it }
         record("answer ${answers.keys.sorted().joinToString(",")} $done")
         val both = done && checkIn.partnerDone
         checkIn =
@@ -81,7 +92,10 @@ class FakeExtrasDataSource : ExtrasDataSource {
             checkIn.copy(cards = checkIn.cards.map { if (it.id == cardId) it.copy(myReaction = reaction) else it })
     }
 
-    override suspend fun extendExperiment(id: String) = record("extend $id")
+    override suspend fun extendExperiment(
+        id: String,
+        checkInId: String,
+    ) = record("extend $id $checkInId")
 
     override suspend fun dateIdeas(tag: String?): DateIdeas {
         record("ideas $tag")
@@ -93,7 +107,18 @@ class FakeExtrasDataSource : ExtrasDataSource {
         vote: String,
     ): Boolean {
         record("vote $id $vote")
-        return vote == "yes" && id in partnerYes
+        val match = vote == "yes" && id in partnerYes
+        if (match) match(id)
+        return match
+    }
+
+    /** We both said yes to it, whoever was second. */
+    fun match(
+        id: String,
+        at: Instant = GameFixtures.now,
+    ) {
+        val idea = ideas.ideas.first { it.id == id }.copy(at = at)
+        current = current.copy(matches = listOf(idea) + current.matches.filterNot { it.id == id })
     }
 
     override suspend fun saveCup(scores: Map<String, Int>): CupState {

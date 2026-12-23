@@ -28,7 +28,7 @@ import com.hypergrapher.flove.core.ui.games.GameFrame
 import com.hypergrapher.flove.core.ui.R as UiR
 
 /** What went wrong, or right, with the last tap. */
-enum class ExtrasNotice { Offline, Failed, WeekOver, OnList }
+enum class ExtrasNotice { Offline, Failed, WeekOver, Questions, OnList }
 
 internal fun FloveError.notice(): ExtrasNotice =
     when (this) {
@@ -61,6 +61,7 @@ internal fun BoxScope.ExtrasToast(
             ExtrasNotice.Offline -> stringResource(R.string.extras_n_offline)
             ExtrasNotice.Failed -> stringResource(R.string.extras_n_failed)
             ExtrasNotice.WeekOver -> stringResource(R.string.extras_n_week_over)
+            ExtrasNotice.Questions -> stringResource(R.string.extras_n_questions)
             ExtrasNotice.OnList -> stringResource(R.string.extras_n_on_list)
             null -> ""
         }

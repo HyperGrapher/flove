@@ -1,10 +1,10 @@
 {
- "id": "fe9320c9-e14e-44f0-be16-295afecc7412",
+ "id": "2777b568-84b5-4c9f-8c4d-77978c8424b5",
  "open": true,
  "week": "2026-W52",
  "cards": [
   {
-   "id": "8c350ccd-c49b-448e-8bcb-206f40003161",
+   "id": "dfb62238-1d98-44ab-bca8-9f8ae3c409fe",
    "mine": {
     "n": 4
    },
@@ -25,7 +25,7 @@
    "partner_reaction": null
   },
   {
-   "id": "08727a81-7550-4be0-9884-a3fe920578be",
+   "id": "b92b25dd-9c60-40c0-9bb2-f9e2ffb646eb",
    "mine": {
     "text": "The call"
    },
@@ -43,7 +43,7 @@
    "partner_reaction": null
   },
   {
-   "id": "2a2e53c5-f017-40be-b829-ea5390157d7e",
+   "id": "847da03d-4f30-45bd-948b-19aa659e46e7",
    "mine": {
     "n": 5
    },
@@ -64,7 +64,7 @@
    "partner_reaction": null
   },
   {
-   "id": "1d2e0adf-c84a-4b8a-bab6-e77380013160",
+   "id": "0b978e29-e914-43dd-8d42-3598db422f00",
    "mine": null,
    "theirs": null,
    "messages": 0,
@@ -80,7 +80,7 @@
    "partner_reaction": null
   },
   {
-   "id": "9c22c4c3-d226-4021-8337-f87a8974449d",
+   "id": "8b32436c-9161-4c1d-bdb4-d4c66f50498a",
    "mine": {
     "n": 3
    },
@@ -101,7 +101,7 @@
    "partner_reaction": null
   },
   {
-   "id": "0671b8c7-149c-401c-94df-3ab1fef5f272",
+   "id": "846d8e3d-81f0-4166-a03f-568f03e2fae7",
    "mine": null,
    "theirs": null,
    "messages": 0,
@@ -120,6 +120,7 @@
  "monday": "2026-12-21",
  "revealed": false,
  "experiment": null,
- "mine_done_at": "2026-12-23T02:44:26.159452+00:00",
- "partner_done_at": "2026-12-23T02:44:26.159452+00:00"
+ "late_until": null,
+ "mine_done_at": "2026-12-23T04:23:22.439547+00:00",
+ "partner_done_at": "2026-12-23T04:23:22.439547+00:00"
 }

@@ -171,6 +171,7 @@
     <string name="game_exp_note">%1$s · %2$s</string>
     <string name="game_exp_ask">Haben wir es diese Woche probiert?</string>
     <string name="game_exp_ask_past">Die Woche ist um. Haben wir es probiert?</string>
+    <string name="game_exp_again">Ihr habt es schon probiert. Das ist noch eine Woche davon.</string>
     <string name="game_exp_tried">Ihr habt es probiert. Genau darum geht\'s.</string>
     <string name="game_exp_not_yet">Noch nicht, und es ist noch Zeit.</string>
     <string name="game_exp_yes">Ja, haben wir</string>

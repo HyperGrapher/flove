@@ -7,6 +7,7 @@
     <string name="extras_n_offline">You\'re offline. Try again when you\'re connected.</string>
     <string name="extras_n_failed">That didn\'t work. Try again.</string>
     <string name="extras_n_week_over">That week is over. This week\'s check-in is on Explore.</string>
+    <string name="extras_n_questions">The questions changed. One still needs your answer.</string>
     <string name="extras_n_on_list">On your bucket list</string>
     <string name="checkin_title">Weekly check-in</string>
     <string name="checkin_week">Week of %1$s</string>
@@ -14,6 +15,7 @@
     <string name="checkin_intro_title">How was our week?</string>
     <string name="checkin_intro_text">Six short questions. Your answers stay hidden until you\'ve both done it, then you see them side by side.</string>
     <string name="checkin_partner_first">%1$s has answered</string>
+    <string name="checkin_late">%1$s did this one. You have until %2$s.</string>
     <string name="checkin_intro_experiment">This week it also asks about your Grow Together experiment.</string>
     <string name="checkin_start">Start</string>
     <string name="checkin_finish">Finish</string>
@@ -27,6 +29,7 @@
     <string name="checkin_tried_change">Let\'s change it</string>
     <string name="checkin_wait_title">Yours is sealed</string>
     <string name="checkin_wait_text">Your answers open together as soon as %1$s has done it too.</string>
+    <string name="checkin_wait_late">%1$s can still do it until %2$s. Your answers open once you\'ve both done it.</string>
     <string name="checkin_wait_note">You\'ll get one push when it\'s time.</string>
     <string name="checkin_both_title">Both done this week</string>
     <string name="checkin_both_text">%1$s has done it too, so your answers open now.</string>

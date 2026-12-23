@@ -94,6 +94,17 @@ class ExtrasScreenshotTest(
 
     @Test fun waiting() = checkIn("Waiting", CheckInPage.Waiting, ExtrasFixtures.waiting)
 
+    // review M16 H1: last week's, on both phones
+    @Test fun introLate() =
+        checkIn(
+            "IntroLate",
+            CheckInPage.Intro,
+            ExtrasFixtures.plain.copy(partnerDoneAt = GameFixtures.now, lateUntil = ExtrasFixtures.lateUntil),
+        )
+
+    @Test fun waitingLate() =
+        checkIn("WaitingLate", CheckInPage.Waiting, ExtrasFixtures.waiting.copy(lateUntil = ExtrasFixtures.lateUntil))
+
     @Test fun bothDone() = checkIn("BothDone", CheckInPage.Opened, ExtrasFixtures.open)
 
     @Test fun reveal() = checkIn("Reveal", CheckInPage.Reveal, ExtrasFixtures.open)

@@ -18,6 +18,7 @@ import com.hypergrapher.flove.core.designsystem.games.AnsweredFaces
 import com.hypergrapher.flove.core.designsystem.games.BeyondLook
 import com.hypergrapher.flove.core.designsystem.games.BeyondTile
 import com.hypergrapher.flove.core.designsystem.games.CheckInCard
+import com.hypergrapher.flove.core.model.games.CheckIn
 import com.hypergrapher.flove.core.model.games.CheckInRules
 import com.hypergrapher.flove.core.model.games.CheckInStage
 import com.hypergrapher.flove.core.model.games.ExploreRules
@@ -25,6 +26,8 @@ import com.hypergrapher.flove.core.model.games.ExtrasState
 import com.hypergrapher.flove.core.model.games.YourMove
 import com.hypergrapher.flove.core.ui.games.faces
 import com.hypergrapher.flove.core.ui.games.partner
+import com.hypergrapher.flove.core.ui.games.weekdayText
+import java.time.Instant
 
 /** Where the check-in stands that Explore talks about; null while the extras were never fetched. */
 internal val ExploreUiState.checkInStage: CheckInStage?
@@ -48,7 +51,7 @@ internal fun BeyondSection(
     Column(modifier, verticalArrangement = Arrangement.spacedBy(FloveTheme.spacing.s3)) {
         SectionHeader(stringResource(R.string.beyond_title))
         if (!state.checkInFirst) CheckInTile(state, routes)
-        Pair(
+        TwoTiles(
             {
                 BeyondTile(
                     BeyondLook(
@@ -78,7 +81,7 @@ internal fun BeyondSection(
                 )
             },
         )
-        Pair(
+        TwoTiles(
             {
                 BeyondTile(
                     BeyondLook(
@@ -111,7 +114,7 @@ internal fun BeyondSection(
 
 /** Two tiles of the same height. */
 @Composable
-private fun Pair(
+private fun TwoTiles(
     first: @Composable (Modifier) -> Unit,
     second: @Composable (Modifier) -> Unit,
 ) = Row(
@@ -134,35 +137,11 @@ internal fun CheckInTile(
     val checkIn = state.extras?.let(CheckInRules::current)
     val answered = checkIn?.let { CheckInRules.answers(it, state.checkInDraft).size } ?: 0
     val (title, line) =
-        when (stage) {
-            CheckInStage.Start -> {
-                R.string.beyond_checkin_start to stringResource(R.string.beyond_checkin_start_line)
-            }
-
-            CheckInStage.Continue -> {
-                R.string.beyond_checkin_go_on to
-                    stringResource(R.string.beyond_checkin_go_on_line, answered, checkIn?.cards?.size ?: 0)
-            }
-
-            CheckInStage.PartnerFirst -> {
-                R.string.beyond_checkin_start to stringResource(R.string.beyond_checkin_partner, partner)
-            }
-
-            CheckInStage.Waiting -> {
-                R.string.beyond_checkin_waiting to stringResource(R.string.beyond_checkin_waiting_line, partner)
-            }
-
-            CheckInStage.Reveal -> {
-                R.string.beyond_checkin_reveal to stringResource(R.string.beyond_checkin_reveal_line)
-            }
-
-            CheckInStage.Done -> {
-                R.string.beyond_checkin_done to stringResource(R.string.beyond_checkin_done_line)
-            }
-        }
+        checkIn?.lateUntil?.let { lateLines(stage, partner, it) }
+            ?: lines(stage, partner, checkIn, answered)
     CheckInCard(
         stringResource(R.string.beyond_checkin),
-        stringResource(title),
+        title,
         line,
         routes.onCheckIn,
         modifier,
@@ -170,6 +149,56 @@ internal fun CheckInTile(
         AnsweredFaces(state.people.faces, checkIn?.mineDone == true, checkIn?.partnerDone == true, "")
     }
 }
+
+/** Last week's check-in, and until when it can still be done (review M16 H1). */
+@Composable
+private fun lateLines(
+    stage: CheckInStage,
+    partner: String,
+    until: Instant,
+): Pair<String, String> =
+    if (stage == CheckInStage.Waiting) {
+        stringResource(R.string.beyond_checkin_late_waiting) to
+            stringResource(R.string.beyond_checkin_late_waiting_line, partner, weekdayText(until))
+    } else {
+        stringResource(R.string.beyond_checkin_late) to
+            stringResource(R.string.beyond_checkin_late_line, partner, weekdayText(until))
+    }
+
+@Composable
+private fun lines(
+    stage: CheckInStage,
+    partner: String,
+    checkIn: CheckIn?,
+    answered: Int,
+): Pair<String, String> =
+    when (stage) {
+        CheckInStage.Start -> {
+            stringResource(R.string.beyond_checkin_start) to stringResource(R.string.beyond_checkin_start_line)
+        }
+
+        CheckInStage.Continue -> {
+            stringResource(R.string.beyond_checkin_go_on) to
+                stringResource(R.string.beyond_checkin_go_on_line, answered, checkIn?.cards?.size ?: 0)
+        }
+
+        CheckInStage.PartnerFirst -> {
+            stringResource(R.string.beyond_checkin_start) to stringResource(R.string.beyond_checkin_partner, partner)
+        }
+
+        CheckInStage.Waiting -> {
+            stringResource(R.string.beyond_checkin_waiting) to
+                stringResource(R.string.beyond_checkin_waiting_line, partner)
+        }
+
+        CheckInStage.Reveal -> {
+            stringResource(R.string.beyond_checkin_reveal) to stringResource(R.string.beyond_checkin_reveal_line)
+        }
+
+        CheckInStage.Done -> {
+            stringResource(R.string.beyond_checkin_done) to stringResource(R.string.beyond_checkin_done_line)
+        }
+    }
 
 /** "You: Time together". The partner's joins once I have filled in mine. */
 @Composable

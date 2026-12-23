@@ -163,7 +163,9 @@ class FeedRepository
         )
 
         private fun waitingCheckIns(state: ExtrasState?): Set<String> =
-            listOfNotNull(state?.checkin, state?.lastCheckin)
+            state
+                ?.checkIns
+                .orEmpty()
                 .filter { if (it.open) !it.revealed else it.partnerDone && !it.mineDone }
                 .map { it.id }
                 .toSet()

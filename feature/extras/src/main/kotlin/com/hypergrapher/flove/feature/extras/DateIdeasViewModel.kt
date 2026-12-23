@@ -34,7 +34,7 @@ data class DateIdeasUiState(
     /** What we both want, from the last state. */
     val matches: List<DateIdea> = emptyList(),
     val extras: ExtrasState? = null,
-    /** The match that just happened, over the whole screen. */
+    /** A match this phone has not shown yet, over the whole screen: mine, or one the other completed (review M16 M4). */
     val match: DateIdea? = null,
     val showMatches: Boolean = false,
     val notice: ExtrasNotice? = null,
@@ -64,12 +64,18 @@ class DateIdeasViewModel
         private val voted = mutableSetOf<String>()
 
         val state: StateFlow<DateIdeasUiState> =
-            combine(local, people.people, extras.state) { l, who, stored ->
-                l.copy(people = who, extras = stored, matches = stored?.matches.orEmpty())
+            combine(local, people.people, extras.state, extras.unseenMatches) { l, who, stored, unseen ->
+                l.copy(
+                    people = who,
+                    extras = stored,
+                    matches = stored?.matches.orEmpty(),
+                    match = l.match ?: unseen.firstOrNull(),
+                )
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), local.value)
 
         suspend fun whileOnScreen() {
-            extras.refresh()
+            // before the first fetch nothing is news yet
+            if (extras.refresh() is Outcome.Success) extras.prepareMatches()
             if (local.value.deck == null) load(local.value.tag)
         }
 
@@ -147,9 +153,15 @@ class DateIdeasViewModel
             }
         }
 
-        fun onShowMatches(show: Boolean) = local.update { it.copy(showMatches = show, match = null) }
+        fun onShowMatches(show: Boolean) = local.update { it.copy(showMatches = show) }
 
-        fun onMatchSeen() = local.update { it.copy(match = null) }
+        fun onMatchSeen() {
+            val match = state.value.match ?: return
+            viewModelScope.launch {
+                extras.markMatchSeen(match.id)
+                local.update { it.copy(match = null) }
+            }
+        }
 
         fun onNoticeShown() = local.update { it.copy(notice = null) }
 

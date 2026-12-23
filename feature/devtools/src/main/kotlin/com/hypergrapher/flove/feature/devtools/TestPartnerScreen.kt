@@ -188,6 +188,7 @@ private fun actionLabel(action: DevPartnerActions): Int =
         DevPartnerActions.PlayRound -> R.string.test_partner_action_play_round
         DevPartnerActions.StartRound -> R.string.test_partner_action_start_round
         DevPartnerActions.DoCheckIn -> R.string.test_partner_action_do_checkin
+        DevPartnerActions.LateCheckIn -> R.string.test_partner_action_late_checkin
         DevPartnerActions.SwipeDates -> R.string.test_partner_action_swipe_dates
         DevPartnerActions.FillCup -> R.string.test_partner_action_fill_cup
         DevPartnerActions.AddBucket -> R.string.test_partner_action_add_bucket

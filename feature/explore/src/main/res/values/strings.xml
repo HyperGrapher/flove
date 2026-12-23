@@ -216,8 +216,12 @@
     <string name="beyond_checkin_go_on">Finish your check-in</string>
     <string name="beyond_checkin_go_on_line">%1$d of %2$d answered</string>
     <string name="beyond_checkin_partner">%1$s has answered, now you</string>
+    <string name="beyond_checkin_late">How was last week?</string>
+    <string name="beyond_checkin_late_line">%1$s did last week\'s check-in. You have until %2$s.</string>
     <string name="beyond_checkin_waiting">Yours is sealed</string>
     <string name="beyond_checkin_waiting_line">Opens once %1$s is done too</string>
+    <string name="beyond_checkin_late_waiting">Last week\'s is sealed</string>
+    <string name="beyond_checkin_late_waiting_line">%1$s has until %2$s to do it too</string>
     <string name="beyond_checkin_reveal">Both done this week</string>
     <string name="beyond_checkin_reveal_line">See your answers side by side</string>
     <string name="beyond_checkin_done">This week, side by side</string>

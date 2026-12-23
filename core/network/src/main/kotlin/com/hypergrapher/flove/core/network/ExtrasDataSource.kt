@@ -43,7 +43,11 @@ interface ExtrasDataSource {
         reaction: String?,
     )
 
-    suspend fun extendExperiment(id: String)
+    /** One more week, asked for in the check-in [checkInId]. */
+    suspend fun extendExperiment(
+        id: String,
+        checkInId: String,
+    )
 
     suspend fun dateIdeas(tag: String?): DateIdeas
 
@@ -137,7 +141,13 @@ class SupabaseExtrasDataSource
             put("reaction", reaction.orNull())
         }
 
-        override suspend fun extendExperiment(id: String) = call("extend_experiment") { put("id", id) }
+        override suspend fun extendExperiment(
+            id: String,
+            checkInId: String,
+        ) = call("extend_experiment") {
+            put("id", id)
+            put("checkin_id", checkInId)
+        }
 
         override suspend fun dateIdeas(tag: String?): DateIdeas =
             read("next_date_ideas", DateIdeas.serializer()) {

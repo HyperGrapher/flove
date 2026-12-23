@@ -27,7 +27,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
@@ -57,7 +56,6 @@ import com.hypergrapher.flove.core.designsystem.StatusBarShade
 import com.hypergrapher.flove.core.designsystem.StreakWeek
 import com.hypergrapher.flove.core.designsystem.cardIn
 import com.hypergrapher.flove.core.designsystem.color
-import com.hypergrapher.flove.core.designsystem.icon
 import com.hypergrapher.flove.core.designsystem.rememberCountUp
 import com.hypergrapher.flove.core.designsystem.rememberFloveToastState
 import com.hypergrapher.flove.core.designsystem.toAvatarImage
@@ -66,7 +64,6 @@ import com.hypergrapher.flove.core.model.nav.UsKey
 import com.hypergrapher.flove.core.model.streak.CoupleStats
 import com.hypergrapher.flove.core.model.streak.StreakState
 import com.hypergrapher.flove.feature.rituals.AppreciationSheet
-import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.launch
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle

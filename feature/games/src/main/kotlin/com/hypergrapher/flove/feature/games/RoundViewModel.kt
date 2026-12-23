@@ -281,12 +281,18 @@ class RoundViewModel
                 onScreen = true
                 try {
                     launch { load() }
-                    launch { extras.refresh() }
+                    launch { refreshWishes() }
                     games.watching(roundId) { live.stay(roundId) }
                 } finally {
                     onScreen = false
                 }
             }
+
+        /** Only the results of these two say what became of a wish (review M16 M2). */
+        private suspend fun refreshWishes() {
+            round.first { it != null && it.card.complete && it.card.type in WISHES }
+            extras.refresh()
+        }
 
         private suspend fun load() {
             local.update { it.copy(failed = false, locked = false) }
@@ -727,6 +733,7 @@ class RoundViewModel
             const val KEY_DRAFTS = "drafts"
             const val KEY_MESSAGE = "message"
             const val KEY_PLACE = "place"
+            val WISHES = setOf(GameType.WishList, GameType.SamePage)
         }
     }
 
