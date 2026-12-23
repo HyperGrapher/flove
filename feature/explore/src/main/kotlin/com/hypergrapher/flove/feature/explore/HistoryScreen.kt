@@ -39,6 +39,8 @@ import com.hypergrapher.flove.core.designsystem.FloveChip
 import com.hypergrapher.flove.core.designsystem.FloveIcons
 import com.hypergrapher.flove.core.designsystem.FloveTheme
 import com.hypergrapher.flove.core.designsystem.FloveTopBar
+import com.hypergrapher.flove.core.designsystem.Scene
+import com.hypergrapher.flove.core.designsystem.SceneArt
 import com.hypergrapher.flove.core.designsystem.SkeletonBox
 import com.hypergrapher.flove.core.designsystem.games.KindNote
 import com.hypergrapher.flove.core.designsystem.games.NotedHeader
@@ -204,6 +206,7 @@ private fun LazyListScope.footer(
             EmptyState(
                 stringResource(R.string.explore_history_failed),
                 stringResource(R.string.explore_loading_failed_text),
+                image = { SceneArt(Scene.Cloud, size = FloveTheme.sizes.sceneEmpty) },
                 action = { FloveButton(stringResource(R.string.explore_retry), onRetry) },
             )
         }
@@ -213,6 +216,7 @@ private fun LazyListScope.footer(
             EmptyState(
                 stringResource(R.string.explore_history_empty),
                 stringResource(R.string.explore_history_empty_text),
+                image = { SceneArt(Scene.Questions, size = FloveTheme.sizes.sceneEmpty) },
             )
         }
     }

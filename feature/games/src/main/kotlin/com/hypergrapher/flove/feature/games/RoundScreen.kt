@@ -46,6 +46,8 @@ import com.hypergrapher.flove.core.designsystem.FloveIcons
 import com.hypergrapher.flove.core.designsystem.FloveMotion
 import com.hypergrapher.flove.core.designsystem.FloveTheme
 import com.hypergrapher.flove.core.designsystem.FloveToastHost
+import com.hypergrapher.flove.core.designsystem.Scene
+import com.hypergrapher.flove.core.designsystem.SceneArt
 import com.hypergrapher.flove.core.designsystem.SkeletonBox
 import com.hypergrapher.flove.core.designsystem.games.GameTopBar
 import com.hypergrapher.flove.core.designsystem.rememberFloveToastState
@@ -236,6 +238,7 @@ private fun WithoutRound(
                 EmptyState(
                     stringResource(R.string.round_failed),
                     stringResource(R.string.round_failed_text),
+                    image = { SceneArt(Scene.Cloud, size = FloveTheme.sizes.sceneEmpty) },
                     action = { FloveButton(stringResource(R.string.round_retry), actions.onRetry) },
                 )
             }
@@ -244,6 +247,7 @@ private fun WithoutRound(
                 EmptyState(
                     stringResource(if (page == RoundPage.Gone) R.string.round_gone else R.string.round_ended),
                     stringResource(R.string.round_ended_text),
+                    image = { SceneArt(Scene.Questions, size = FloveTheme.sizes.sceneEmpty) },
                     action = { FloveButton(stringResource(R.string.round_leave), actions.onLeave) },
                 )
             }
@@ -252,6 +256,7 @@ private fun WithoutRound(
                 EmptyState(
                     stringResource(R.string.round_locked),
                     stringResource(R.string.round_locked_text),
+                    image = { SceneArt(Scene.Crown, size = FloveTheme.sizes.sceneEmpty) },
                     action = {
                         Column(
                             horizontalAlignment = Alignment.CenterHorizontally,

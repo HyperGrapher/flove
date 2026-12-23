@@ -37,6 +37,8 @@ import com.hypergrapher.flove.core.designsystem.FloveIcons
 import com.hypergrapher.flove.core.designsystem.FloveTheme
 import com.hypergrapher.flove.core.designsystem.ListGroup
 import com.hypergrapher.flove.core.designsystem.ListRow
+import com.hypergrapher.flove.core.designsystem.Scene
+import com.hypergrapher.flove.core.designsystem.SceneArt
 import com.hypergrapher.flove.core.designsystem.SkeletonBox
 import com.hypergrapher.flove.core.designsystem.games.GameHero
 import com.hypergrapher.flove.core.designsystem.games.HeroPill
@@ -154,6 +156,7 @@ internal fun IntroContent(
                     EmptyState(
                         stringResource(R.string.round_failed),
                         stringResource(R.string.round_failed_text),
+                        image = { SceneArt(Scene.Cloud, size = FloveTheme.sizes.sceneEmpty) },
                         action = { FloveButton(stringResource(R.string.round_retry), actions.onRetry) },
                     )
                 } else {

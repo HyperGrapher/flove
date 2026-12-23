@@ -151,6 +151,7 @@ private fun Deck(
             EmptyState(
                 stringResource(R.string.extras_failed),
                 stringResource(R.string.extras_failed_text),
+                image = { SceneArt(Scene.Cloud, size = FloveTheme.sizes.sceneEmpty) },
                 action = { FloveButton(stringResource(UiR.string.game_retry), actions.onRetry) },
             )
         }

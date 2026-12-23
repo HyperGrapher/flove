@@ -3,7 +3,6 @@ package com.hypergrapher.flove.feature.premium
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -12,7 +11,6 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
@@ -31,7 +29,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import com.hypergrapher.flove.core.common.FloveError
-import com.hypergrapher.flove.core.designsystem.FloveBrushes
 import com.hypergrapher.flove.core.designsystem.FloveButton
 import com.hypergrapher.flove.core.designsystem.FloveButtonVariant
 import com.hypergrapher.flove.core.designsystem.FloveCard
@@ -42,6 +39,8 @@ import com.hypergrapher.flove.core.designsystem.FlovePillTone
 import com.hypergrapher.flove.core.designsystem.FloveTheme
 import com.hypergrapher.flove.core.designsystem.FloveTopBar
 import com.hypergrapher.flove.core.designsystem.IconTile
+import com.hypergrapher.flove.core.designsystem.Scene
+import com.hypergrapher.flove.core.designsystem.SceneArt
 import com.hypergrapher.flove.core.designsystem.isScrolledPastTopBarThreshold
 import com.hypergrapher.flove.core.model.PremiumSource
 import com.hypergrapher.flove.core.model.nav.PremiumKey
@@ -49,8 +48,6 @@ import com.hypergrapher.flove.core.premium.PremiumFeature
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
-
-private const val CROWN_SIZE = 84
 
 /** What the Premium screen can do; the route wires the view model, tests wire nothing. */
 class PremiumActions(
@@ -108,18 +105,7 @@ private fun Hero(state: PremiumUiState) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(spacing.s2),
     ) {
-        // Placeholder for the crown art (art/images-to-generate.md): a warm disc with the icon.
-        Box(
-            Modifier.size(CROWN_SIZE.dp).clip(CircleShape).background(FloveBrushes.warm),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                FloveIcons.Crown,
-                contentDescription = null,
-                tint = FloveTheme.colors.onAccent,
-                modifier = Modifier.size(FloveTheme.spacing.s10),
-            )
-        }
+        SceneArt(Scene.Crown, size = FloveTheme.sizes.sceneEmpty)
         Text(
             stringResource(R.string.premium_headline),
             style = FloveTheme.type.title,
