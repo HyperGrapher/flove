@@ -912,3 +912,30 @@ Why: "you flip them together" reads as if a "Not for me" or a low rating would b
 
 ### D-240: Smaller rules from the M15 review
 Wish List has no Pass button (L5). History shows one Know Me chart, without the small curve in the story card (L6). Both faces on a pause word only when both wrote the same one (L14).
+
+### D-241: One state call for the extras, one module for their screens (M16)
+Decision: `extras_state()` feeds Explore, Us, the five screens and the wish buttons of the games. The check-in uses the rounds' page frame, which moved to `core:ui` with the thread sheet.
+Why: one cache works offline and one refresh keeps every place in step.
+
+### D-242: A check-in keeps a copy of its questions (M16)
+Decision: `checkin_cards` copies the questions when the week's check-in starts. Threads and reactions belong to a card (subject type `checkin`, link `flove://open/checkin/{id}/{card}`).
+Why: a content update in the middle of a week can't change what was asked.
+
+### D-243: When the check-in asks about the experiment, and what the answers do (M16)
+Decision: the question is there only if the experiment ran before the first answer of that week. The status changes once both finished: one Yes makes it "tried", otherwise "not tried". "One more week" adds 7 days. After the week ends, a check-in can still be answered if the partner finished it less than 3 days ago.
+Why: nobody gets a new question after finishing, and a late answer isn't lost.
+
+### D-244: The partner's cup shows after mine (M16)
+Decision: until I filled in mine, I only see that the partner did. A way with 0 hearts is never in a top three; the earlier way wins a tie.
+Why: the same rule as the games: answer first, then see both.
+
+### D-245: One bucket item per shared wish (M16)
+Decision: an item from Wish List or date ideas takes its title from the server, which checks that both said yes. For a Same Page pick the server checks that the card is from one of our finished rounds. Adding the same one again returns the same item. A wish with a calendar event of the same title counts as planned.
+Why: both partners can tap the button without making two items, and nobody can use it to test for a hidden No.
+
+### D-246: Date ideas come in one order for both (M16)
+Decision: the order is fixed per couple, with ideas for apart earlier when the couple lives apart. 80 ideas are free, 40 are premium. Everything else in M16 is free.
+Why: both see the same ideas in the same week, so matches happen.
+
+### D-247: Read marks are sent one batch at a time (M16)
+Decision: a lock around `FeedRepository.flushUnsynced`. Two syncs at once sent the same marks twice (harmless on the server, and it failed `openingARowMarksItReadAndTheServerIsTold` now and then).
