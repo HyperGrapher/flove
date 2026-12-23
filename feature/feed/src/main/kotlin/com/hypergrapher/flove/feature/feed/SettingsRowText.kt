@@ -2,6 +2,7 @@ package com.hypergrapher.flove.feature.feed
 
 import android.content.Context
 import android.text.format.DateFormat
+import androidx.annotation.StringRes
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 
@@ -21,30 +22,30 @@ internal fun settingsText(
             "timezone" -> timezone?.substringAfterLast('/')?.replace('_', ' ')
             else -> minutes?.let { timeOfDay(context, it) }
         }
-    val text =
+    val text = settingsString(mine, what, value != null)
+    return when {
+        mine && value == null -> context.getString(text)
+        mine -> context.getString(text, value)
+        value == null -> context.getString(text, name)
+        else -> context.getString(text, name, value)
+    }
+}
+
+@StringRes
+private fun settingsString(
+    mine: Boolean,
+    what: String?,
+    named: Boolean,
+): Int {
+    val (own, theirs) =
         when {
-            what == "together_since" -> {
-                if (mine) R.string.feed_settings_since_mine else R.string.feed_settings_since
-            }
-
-            what == "timezone" && value != null -> {
-                if (mine) R.string.feed_settings_zone_to_mine else R.string.feed_settings_zone_to
-            }
-
-            what == "timezone" -> {
-                if (mine) R.string.feed_settings_zone_mine else R.string.feed_settings_zone
-            }
-
-            value != null -> {
-                if (mine) R.string.feed_settings_day_at_mine else R.string.feed_settings_day_at
-            }
-
-            else -> {
-                if (mine) R.string.feed_settings_day_mine else R.string.feed_settings_day
-            }
+            what == "together_since" -> R.string.feed_settings_since_mine to R.string.feed_settings_since
+            what == "timezone" && named -> R.string.feed_settings_zone_to_mine to R.string.feed_settings_zone_to
+            what == "timezone" -> R.string.feed_settings_zone_mine to R.string.feed_settings_zone
+            named -> R.string.feed_settings_day_at_mine to R.string.feed_settings_day_at
+            else -> R.string.feed_settings_day_mine to R.string.feed_settings_day
         }
-    val args = listOfNotNull(name.takeUnless { mine }, value).toTypedArray()
-    return context.getString(text, *args)
+    return if (mine) own else theirs
 }
 
 /** In the phone's 12 or 24 hour format. */
