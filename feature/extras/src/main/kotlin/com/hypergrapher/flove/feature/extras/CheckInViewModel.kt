@@ -218,8 +218,8 @@ class CheckInViewModel
         }
 
         /**
-         * Gets this week's questions onto the phone; from then on answering needs no internet. Last week's that can still be
-         * finished has its questions already.
+         * Gets this week's questions onto the phone; from then on answering needs no internet. Last week's that can
+         * still be finished has its questions already.
          */
         fun onStart() {
             val late = state.value.checkIn?.takeIf { it.late }
@@ -279,7 +279,7 @@ class CheckInViewModel
             local.update { it.copy(notice = notice, missing = missing) }
         }
 
-        /** Every key press comes here; Room hears of it once the typing pauses, or at Finish, or when the screen goes. */
+        /** Every key press comes here; Room hears of it once the typing pauses, at Finish, or when the screen goes. */
         fun onWords(
             question: String,
             text: String,

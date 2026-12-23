@@ -133,8 +133,8 @@ class ExtrasRepository
         }
 
         /**
-         * Sends what I said to the questions of this check-in and finishes my part. The draft goes once the server has it,
-         * or once it says that the week is over. When the questions are not the ones this phone has, they are fetched again.
+         * Sends what I said to the questions of this check-in and finishes my part. The draft goes once the server has
+         * it, or says that the week is over. Questions that are not the ones this phone has are fetched again.
          */
         suspend fun finishCheckIn(id: String): Outcome<Unit> =
             draftLock.withLock {

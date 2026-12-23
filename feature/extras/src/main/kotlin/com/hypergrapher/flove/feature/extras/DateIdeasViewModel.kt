@@ -34,7 +34,7 @@ data class DateIdeasUiState(
     /** What we both want, from the last state. */
     val matches: List<DateIdea> = emptyList(),
     val extras: ExtrasState? = null,
-    /** A match this phone has not shown yet, over the whole screen: mine, or one the other completed (review M16 M4). */
+    /** A match this phone has not shown yet, over the whole screen; either of us completed it (review M16 M4). */
     val match: DateIdea? = null,
     val showMatches: Boolean = false,
     val notice: ExtrasNotice? = null,
