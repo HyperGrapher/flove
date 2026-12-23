@@ -76,6 +76,7 @@ fun UsRoute(
     onOpenPremium: () -> Unit,
     onOpenSettings: () -> Unit,
     onOpenCalendar: () -> Unit = {},
+    onOpenCup: () -> Unit = {},
     modifier: Modifier = Modifier,
     viewModel: UsViewModel = hiltViewModel(),
 ) {
@@ -93,6 +94,7 @@ fun UsRoute(
             onOpenPremium = onOpenPremium,
             onOpenSettings = onOpenSettings,
             onOpenCalendar = onOpenCalendar,
+            onOpenCup = onOpenCup,
             onAppreciate = { appreciating = true },
         )
         if (appreciating) {
@@ -119,6 +121,7 @@ fun UsContent(
     onOpenPremium: () -> Unit = {},
     onOpenSettings: () -> Unit = {},
     onOpenCalendar: () -> Unit = {},
+    onOpenCup: () -> Unit = {},
     onAppreciate: () -> Unit = {},
 ) {
     val spacing = FloveTheme.spacing
@@ -157,6 +160,7 @@ fun UsContent(
                     variant = FloveButtonVariant.Soft,
                     leadingIcon = FloveIcons.Heart,
                 )
+                CupsCard(state, onOpenCup)
                 TogetherSection(state.stats)
             }
         }
@@ -399,6 +403,7 @@ fun EntryProviderScope<NavKey>.usEntry(
     onOpenPremium: () -> Unit = {},
     onOpenSettings: () -> Unit = {},
     onOpenCalendar: () -> Unit = {},
+    onOpenCup: () -> Unit = {},
 ) {
     entry<UsKey> {
         UsRoute(
@@ -407,6 +412,7 @@ fun EntryProviderScope<NavKey>.usEntry(
             onOpenPremium = onOpenPremium,
             onOpenSettings = onOpenSettings,
             onOpenCalendar = onOpenCalendar,
+            onOpenCup = onOpenCup,
         )
     }
 }

@@ -19,6 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
@@ -49,11 +50,20 @@ fun WaitingOrbit(
     faces: CoupleFaces,
     modifier: Modifier = Modifier,
     size: Dp = 220.dp,
+) = WaitingOrbit(type.color, faces, modifier, size) { TypeMark(type, size = size / 3) }
+
+/** The same orbit around anything: the weekly check-in has its own picture in the middle. */
+@Composable
+fun WaitingOrbit(
+    color: Color,
+    faces: CoupleFaces,
+    modifier: Modifier = Modifier,
+    size: Dp = 220.dp,
+    core: @Composable () -> Unit,
 ) {
     val c = FloveTheme.colors
     var visible by remember { mutableStateOf(false) }
     val phase = rememberLoop(GameMotion.ORBIT, visible && rememberAnimationsEnabled(), rest = ORBIT_REST)
-    val color = type.color
     Box(
         modifier.size(size).onVisible { visible = it }.clearAndSetSemantics {}.drawBehind {
             val p = phase.floatValue
@@ -91,7 +101,7 @@ fun WaitingOrbit(
         },
         contentAlignment = Alignment.Center,
     ) {
-        TypeMark(type, size = size / 3)
+        core()
         MyFace(faces, AvatarSize.Lg, Modifier.orbit(size) { phase.floatValue })
         PartnerFace(faces, AvatarSize.Lg, Modifier.orbit(size) { phase.floatValue + 0.5f })
     }

@@ -5,18 +5,23 @@ import androidx.lifecycle.viewModelScope
 import com.hypergrapher.flove.core.common.Clock
 import com.hypergrapher.flove.core.common.FloveError
 import com.hypergrapher.flove.core.common.Outcome
+import com.hypergrapher.flove.core.data.ExtrasRepository
 import com.hypergrapher.flove.core.data.GamePeopleSource
 import com.hypergrapher.flove.core.data.GamesLive
 import com.hypergrapher.flove.core.data.GamesRepository
 import com.hypergrapher.flove.core.data.PartnerPlace
 import com.hypergrapher.flove.core.datastore.UserPreferences
+import com.hypergrapher.flove.core.model.games.CheckInRules
+import com.hypergrapher.flove.core.model.games.CheckInValue
 import com.hypergrapher.flove.core.model.games.DeckPrompts
 import com.hypergrapher.flove.core.model.games.ExploreRules
 import com.hypergrapher.flove.core.model.games.ExploreState
+import com.hypergrapher.flove.core.model.games.ExtrasState
 import com.hypergrapher.flove.core.model.games.GameDeck
 import com.hypergrapher.flove.core.model.games.GamePeople
 import com.hypergrapher.flove.core.ui.games.partner
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -25,7 +30,10 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -55,6 +63,10 @@ enum class ExploreNotice { Offline, OfflineChange, DeckEmpty, Failed }
 data class ExploreUiState(
     /** Null until Explore was fetched once on this phone. */
     val explore: ExploreState? = null,
+    /** The check-in, the cup, the bucket list…; null until they were fetched once. */
+    val extras: ExtrasState? = null,
+    /** What I answered of this week's check-in on this phone. */
+    val checkInDraft: Map<String, CheckInValue> = emptyMap(),
     val people: GamePeople = GamePeople(),
     val partnerHere: PartnerPlace? = null,
     val now: Instant = Instant.EPOCH,
@@ -84,6 +96,7 @@ class ExploreViewModel
     @Inject
     constructor(
         private val games: GamesRepository,
+        private val extras: ExtrasRepository,
         private val live: GamesLive,
         people: GamePeopleSource,
         private val clock: Clock,
@@ -98,6 +111,13 @@ class ExploreViewModel
         )
 
         private val page = MutableStateFlow(Page())
+
+        @OptIn(ExperimentalCoroutinesApi::class)
+        private val beyond: Flow<Pair<ExtrasState?, Map<String, CheckInValue>>> =
+            extras.state.flatMapLatest { state ->
+                val id = state?.let(CheckInRules::current)?.id ?: return@flatMapLatest flowOf(state to emptyMap())
+                extras.draft(id).map { draft -> state to draft.mapNotNull { (k, v) -> v?.let { k to it } }.toMap() }
+            }
         private val navigation = Channel<ExploreNav>(Channel.BUFFERED)
         val nav: Flow<ExploreNav> = navigation.receiveAsFlow()
 
@@ -110,9 +130,17 @@ class ExploreViewModel
             }
 
         val state: StateFlow<ExploreUiState> =
-            combine(games.explore, people.people, live.partner, page, minutes) { explore, who, here, p, now ->
+            combine(
+                combine(games.explore, beyond, ::Pair),
+                people.people,
+                live.partner,
+                page,
+                minutes,
+            ) { (explore, more), who, here, p, now ->
                 ExploreUiState(
                     explore = explore,
+                    extras = more.first,
+                    checkInDraft = more.second,
                     people = who,
                     partnerHere = here,
                     now = now,
@@ -133,6 +161,7 @@ class ExploreViewModel
         fun onRetry() {
             viewModelScope.launch {
                 page.update { it.copy(failed = false) }
+                launch { extras.refresh() }
                 val result = games.refreshExplore()
                 // over a cached Explore a toast says that it is old (review M14 L8)
                 val stale = result is Outcome.Failure && games.explore.first() != null

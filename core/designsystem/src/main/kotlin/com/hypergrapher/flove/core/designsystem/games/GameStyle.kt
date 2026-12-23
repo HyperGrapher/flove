@@ -84,6 +84,13 @@ object GameMotion {
     const val RING = 1600
     const val BAR = FloveMotion.BAR
     const val ORBIT = 8000
+
+    /** One slow breath in and out of the repair guide's circle. */
+    const val BREATH = 8000
+
+    /** What fills your cup: the level rises once, its surface keeps moving. */
+    const val CUP = 1800
+    const val WAVE = 3200
     const val LIVE_PULSE = FloveMotion.PULSE
     const val CARD_STAGGER = FloveMotion.CARD_STAGGER
 

@@ -43,9 +43,10 @@ Streak rows: `streak_milestone` (payload `{days}`) opens Us; the row reads "Your
 | `game_experiment_set` | game | yes (names the area, never the wish) | no | no | Past round | M15 |
 | `game_changed` (silent, payload `round_id`) | game | no (refresh only; the app does not show it) | no | no | none | M14 |
 | `game_experiment_set` | game | yes ("You're trying: time just for us") | no | no | Learned | M15 |
-| `checkin_done` | ritual | yes | yes | yes, if I have not done this week's | CheckIn | M16 |
-| `date_idea_match` | game | yes | yes | no | DateIdeas | M16 |
+| `checkin_done` (payload `both`; never an answer) | ritual | yes | yes | yes, until I finished mine, and again until I opened both | CheckIn | M16 |
+| `date_idea_match` (payload `title`) | game | yes | yes | no | DateIdeas | M16 |
 | `bucket_item_added` / `bucket_item_done` | memory | yes | no | no | BucketList | M16 |
+| `extras_changed` (silent) | game | no (refresh only; the app does not show it) | no | no | none | M16 |
 | `couple_settings_changed` (day start, start date) | nudge | yes | no | no | Settings | M17 |
 | `location_consent_changed` | location | yes | yes | yes, if partner asked and I have not answered | Location | M20 |
 | `place_arrive` / `place_leave` | location | yes | yes | no | Map | M20 |

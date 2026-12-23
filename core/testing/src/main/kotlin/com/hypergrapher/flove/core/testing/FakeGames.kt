@@ -18,6 +18,7 @@ import com.hypergrapher.flove.core.network.GamePlace
 import com.hypergrapher.flove.core.network.GamesDataSource
 import com.hypergrapher.flove.core.network.GamesRoomDataSource
 import com.hypergrapher.flove.core.network.GamesRoomEvent
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.awaitCancellation
@@ -105,9 +106,17 @@ class FakeGamesDataSource : GamesDataSource {
         return startedRound
     }
 
+    /** While set, a fetched round is on its way: it is read at once and arrives when this completes. */
+    @Volatile var onItsWay: CompletableDeferred<Unit>? = null
+
+    @Volatile var roundReads = 0
+
     override suspend fun round(roundId: String): GameRound {
         read()
-        return rounds[roundId] ?: error("FLOVE:NOT_FOUND")
+        val copy = rounds[roundId] ?: error("FLOVE:NOT_FOUND")
+        roundReads++
+        onItsWay?.await()
+        return copy
     }
 
     override suspend fun answer(

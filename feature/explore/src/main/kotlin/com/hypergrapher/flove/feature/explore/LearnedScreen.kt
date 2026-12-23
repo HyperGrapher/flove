@@ -59,6 +59,9 @@ import com.hypergrapher.flove.core.designsystem.games.SharedWish
 import com.hypergrapher.flove.core.designsystem.games.color
 import com.hypergrapher.flove.core.designsystem.games.icon
 import com.hypergrapher.flove.core.designsystem.optionIcon
+import com.hypergrapher.flove.core.model.games.BucketItem
+import com.hypergrapher.flove.core.model.games.BucketRules
+import com.hypergrapher.flove.core.model.games.BucketWish
 import com.hypergrapher.flove.core.model.games.GamePeople
 import com.hypergrapher.flove.core.model.games.GameType
 import com.hypergrapher.flove.core.model.games.LearnedSummary
@@ -70,6 +73,7 @@ import com.hypergrapher.flove.core.model.games.Strength
 import com.hypergrapher.flove.core.model.withPartner
 import com.hypergrapher.flove.core.ui.games.ExperimentActions
 import com.hypergrapher.flove.core.ui.games.ExperimentPanel
+import com.hypergrapher.flove.core.ui.games.WishActions
 import com.hypergrapher.flove.core.ui.games.WishSheet
 import com.hypergrapher.flove.core.ui.games.faces
 import com.hypergrapher.flove.core.ui.games.partner
@@ -95,6 +99,7 @@ internal fun LearnedRoute(
             ExperimentActions(viewModel::onStatus, { viewModel.onChoose(true) }, state.busy),
             viewModel::onRetry,
             onBack,
+            onBucket = viewModel::onBucket,
         )
         val experiment = state.learned?.experiment
         if (state.choosing && experiment != null) {
@@ -115,6 +120,7 @@ internal fun LearnedContent(
     onRetry: () -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    onBucket: (BucketWish) -> Unit = {},
 ) {
     val scroll = rememberScrollState()
     val learned = state.learned
@@ -142,7 +148,7 @@ internal fun LearnedContent(
         ) {
             when {
                 learned != null -> {
-                    Loaded(learned, state.people, routes, experiment)
+                    Loaded(learned, state, routes, experiment, onBucket)
                 }
 
                 state.failed -> {
@@ -165,10 +171,12 @@ internal fun LearnedContent(
 @Composable
 private fun Loaded(
     learned: LearnedSummary,
-    people: GamePeople,
+    state: LearnedUiState,
     routes: ExploreRoutes,
     actions: ExperimentActions,
+    onBucket: (BucketWish) -> Unit,
 ) {
+    val people = state.people
     LoveMap(learned)
     learned.experiment?.let {
         Part(FloveIcons.FlaskConical, R.string.learned_experiment, GameType.GrowTogether.color, null) {
@@ -178,7 +186,7 @@ private fun Loaded(
     if (learned.premium) {
         Things(learned.learned.orEmpty(), learned.story.learned, people, routes)
         Strengths(learned.strengths.orEmpty())
-        Wishes(learned.wishes.orEmpty(), people, routes)
+        Wishes(learned.wishes.orEmpty(), state, routes, onBucket)
     } else {
         Kept(learned, routes)
     }
@@ -331,8 +339,9 @@ private fun Strengths(strengths: List<Strength>) {
 @Composable
 private fun Wishes(
     wishes: List<SharedWishItem>,
-    people: GamePeople,
+    state: LearnedUiState,
     routes: ExploreRoutes,
+    onBucket: (BucketWish) -> Unit,
 ) {
     if (wishes.isEmpty()) return
     val color = GameType.WishList.color
@@ -341,18 +350,16 @@ private fun Wishes(
             SharedWish(
                 wish.title,
                 optionIcon(wish.icon),
-                people.faces,
+                state.people.faces,
                 color,
                 index = i,
                 note = promptAreaRes(wish.area)?.let { stringResource(it) },
             ) {
-                FloveButton(
-                    stringResource(R.string.learned_plan),
+                val bucket = BucketWish(wish.title, BucketItem.WISH_LIST, wish.key)
+                WishActions(
+                    BucketRules.wishState(state.extras, bucket),
                     { routes.onPlan(wish.title) },
-                    modifier = Modifier.minimumInteractiveComponentSize(),
-                    variant = FloveButtonVariant.Soft,
-                    size = FloveButtonSize.Small,
-                    leadingIcon = FloveIcons.CalendarPlus,
+                    { onBucket(bucket) },
                 )
             }
         }

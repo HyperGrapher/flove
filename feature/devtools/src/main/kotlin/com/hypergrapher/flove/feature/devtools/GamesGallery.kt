@@ -124,6 +124,7 @@ private val saturday =
     )
 
 @Composable
+@Suppress("CyclomaticComplexMethod") // one line per section
 internal fun GamesSectionContent(section: GallerySection) {
     when (section) {
         GallerySection.GamesMarks -> GamesMarks()
@@ -140,6 +141,11 @@ internal fun GamesSectionContent(section: GallerySection) {
         GallerySection.GamesWishes -> GamesWishes()
         GallerySection.GamesGrow -> GamesGrow()
         GallerySection.GamesLearned -> GamesLearned()
+        GallerySection.ExtrasDoors -> ExtrasDoors()
+        GallerySection.ExtrasDates -> ExtrasDates()
+        GallerySection.ExtrasCup -> ExtrasCup()
+        GallerySection.ExtrasBucket -> ExtrasBucket()
+        GallerySection.ExtrasCalm -> ExtrasCalm()
         else -> Unit
     }
 }

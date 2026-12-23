@@ -39,12 +39,15 @@ import com.hypergrapher.flove.core.model.games.CardVerdict
 import com.hypergrapher.flove.core.model.games.GameRound
 import com.hypergrapher.flove.core.model.games.GameType
 import com.hypergrapher.flove.core.model.games.RoundPrompt
+import com.hypergrapher.flove.core.model.games.RoundPrompt.Companion.ROLE_SELF
 import com.hypergrapher.flove.core.model.games.RoundRules
 import com.hypergrapher.flove.core.model.withPartner
 import com.hypergrapher.flove.core.ui.games.faces
 import com.hypergrapher.flove.core.ui.games.partner
 import com.hypergrapher.flove.core.ui.games.promptAreaRes
+import com.hypergrapher.flove.core.ui.games.reactionLabel
 import com.hypergrapher.flove.core.ui.games.rungRes
+import com.hypergrapher.flove.core.ui.R as UiR
 
 /** The burst waits until the card faces us. */
 private const val BURST_DELAY = 520L
@@ -276,9 +279,9 @@ internal fun Reactions(
         { actions.onReact(prompt.id, it.key) },
         { reactionLabel(it) },
         if (prompt.messages > 0) {
-            pluralStringResource(R.plurals.round_tell_more_count, prompt.messages, prompt.messages)
+            pluralStringResource(UiR.plurals.game_tell_more_count, prompt.messages, prompt.messages)
         } else {
-            stringResource(R.string.round_tell_more)
+            stringResource(UiR.string.game_tell_more)
         },
         { actions.onThread(prompt.id) },
         state.people.faces,

@@ -11,6 +11,7 @@ import com.hypergrapher.flove.core.model.SessionState
 import com.hypergrapher.flove.core.testing.FakeAuthDataSource
 import com.hypergrapher.flove.core.testing.FakeCalendarDataSource
 import com.hypergrapher.flove.core.testing.FakeCoupleDataSource
+import com.hypergrapher.flove.core.testing.FakeExtrasDataSource
 import com.hypergrapher.flove.core.testing.FakeFeedDataSource
 import com.hypergrapher.flove.core.testing.FakeGamesDataSource
 import com.hypergrapher.flove.core.testing.FakeGamesRoomDataSource
@@ -114,8 +115,10 @@ class DataTestEnv(
     val uploads = MemoryUploads(context, uploadQueue, couples, memories)
     val gamesSource = FakeGamesDataSource()
     val gamesRoom = FakeGamesRoomDataSource()
+    val extrasSource = FakeExtrasDataSource()
     var gameRetries = 0
     val games = GamesRepository(gamesSource, db.gamesDao(), session, couples, clock) { gameRetries++ }
+    val extras = ExtrasRepository(extrasSource, db.gamesDao(), session, games, clock)
     val gamesLive = GamesLive(gamesRoom, games, session, couples, foreground, scope)
     val feed =
         FeedRepository(
@@ -128,6 +131,7 @@ class DataTestEnv(
             letters,
             calendar,
             games,
+            extras,
             session,
             couples,
             clock,

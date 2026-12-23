@@ -19,6 +19,7 @@ import com.hypergrapher.flove.core.testing.FloveDevice
 import com.hypergrapher.flove.core.testing.FloveLocale
 import com.hypergrapher.flove.core.testing.GameFixtures
 import com.hypergrapher.flove.core.testing.captureScreen
+import com.hypergrapher.flove.core.ui.games.ThreadActions
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith

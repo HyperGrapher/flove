@@ -149,4 +149,6 @@
     <string name="notif_settings_group_games">Spiele</string>
     <string name="notif_settings_group_couple">Ihr zwei</string>
     <string name="notif_settings_group_times">Zeiten</string>
+    <string name="notif_settings_type_checkin_done">Wenn dein Lieblingsmensch den Wochen-Check-in gemacht hat</string>
+    <string name="notif_settings_type_date_idea_match">Wenn euch beiden eine Date-Idee gefällt</string>
 </resources>

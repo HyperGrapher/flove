@@ -30,6 +30,10 @@ interface GamesDao {
         before: Long,
     )
 
+    /** Drops the check-in drafts that are not in [keep]: their week is over (review M16 L7). */
+    @Query("DELETE FROM game_documents WHERE `key` LIKE 'checkin-draft:%' AND `key` NOT IN (:keep)")
+    suspend fun pruneDrafts(keep: List<String>)
+
     @Query("DELETE FROM game_documents")
     suspend fun clearDocuments()
 

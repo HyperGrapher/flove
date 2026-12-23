@@ -49,6 +49,7 @@ graduation-cap
 guitar
 hammer
 hand-heart
+hand-helping
 handshake
 heart
 heart-handshake
@@ -97,6 +98,7 @@ repeat
 rocket
 sandwich
 shield
+ship
 shirt
 shopping-bag
 smartphone

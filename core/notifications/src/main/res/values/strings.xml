@@ -77,4 +77,9 @@
     <string name="notif_game_finished_body">You have both played. Flip the cards and see.</string>
     <string name="notif_game_nudge_title">%1$s is looking forward to %2$s</string>
     <string name="notif_game_nudge_body">Your turn, whenever it suits you.</string>
+    <string name="notif_checkin_done_title">%1$s did the weekly check-in</string>
+    <string name="notif_checkin_done_body">Do yours, then your answers open side by side.</string>
+    <string name="notif_checkin_open_body">You have both done it. Your answers are open.</string>
+    <string name="notif_date_match_title">It\'s a match: %2$s</string>
+    <string name="notif_date_match_body">You both want this. Pick a day for it?</string>
 </resources>

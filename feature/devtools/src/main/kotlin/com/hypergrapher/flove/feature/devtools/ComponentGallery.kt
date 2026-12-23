@@ -143,6 +143,11 @@ enum class GallerySection(
     GamesWishes("Games: Wish List"),
     GamesGrow("Games: Grow Together"),
     GamesLearned("Games: what we've learned and the history charts"),
+    ExtrasDoors("Extras: Beyond games"),
+    ExtrasDates("Extras: date ideas"),
+    ExtrasCup("Extras: cups"),
+    ExtrasBucket("Extras: bucket list"),
+    ExtrasCalm("Extras: check-in and repair guide"),
 }
 
 /** Every component in every state. Reachable from the "Flove Gallery" launcher icon in debug builds. */

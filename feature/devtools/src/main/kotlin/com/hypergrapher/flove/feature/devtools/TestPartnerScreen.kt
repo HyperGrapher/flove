@@ -169,6 +169,7 @@ private fun ActionRow(
     }
 }
 
+@Suppress("CyclomaticComplexMethod") // one line per button
 private fun actionLabel(action: DevPartnerActions): Int =
     when (action) {
         DevPartnerActions.Ping -> R.string.test_partner_action_ping
@@ -186,6 +187,11 @@ private fun actionLabel(action: DevPartnerActions): Int =
         DevPartnerActions.RespondEvents -> R.string.test_partner_action_respond_events
         DevPartnerActions.PlayRound -> R.string.test_partner_action_play_round
         DevPartnerActions.StartRound -> R.string.test_partner_action_start_round
+        DevPartnerActions.DoCheckIn -> R.string.test_partner_action_do_checkin
+        DevPartnerActions.LateCheckIn -> R.string.test_partner_action_late_checkin
+        DevPartnerActions.SwipeDates -> R.string.test_partner_action_swipe_dates
+        DevPartnerActions.FillCup -> R.string.test_partner_action_fill_cup
+        DevPartnerActions.AddBucket -> R.string.test_partner_action_add_bucket
     }
 
 @Composable

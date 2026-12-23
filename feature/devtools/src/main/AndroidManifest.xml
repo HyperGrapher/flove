@@ -12,5 +12,15 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <!-- Dev builds only: keeps the last crash and shows it at the next start, to copy or share. -->
+        <provider
+            android:name=".CrashCatcherProvider"
+            android:authorities="${applicationId}.devcrash"
+            android:exported="false"
+            android:initOrder="1000" />
+        <activity
+            android:name=".CrashReportActivity"
+            android:exported="false"
+            android:theme="@android:style/Theme.DeviceDefault.NoActionBar" />
     </application>
 </manifest>

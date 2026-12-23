@@ -55,4 +55,11 @@
   <string name="jar_nothing_to_show">Nothing to show yet</string>
   <string name="us_tile_calendar">Calendar</string>
   <string name="us_tile_calendar_hint">Dates and plans</string>
+    <string name="us_cups_title">What fills your cups</string>
+    <string name="us_cups_open">Open</string>
+    <string name="us_cups_fill">Fill in yours</string>
+    <string name="us_cups_partner">%1$s has filled in their cup. Do yours, then you see both.</string>
+    <string name="us_cups_empty">Seven ways of feeling loved, rated in 3 minutes. Find out what matters most to you two lately.</string>
+    <string name="us_cups_waiting">Not filled in yet</string>
+    <string name="us_cups_none">Nothing stands out</string>
 </resources>

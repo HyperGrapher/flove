@@ -26,6 +26,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -48,6 +49,7 @@ import com.hypergrapher.flove.core.designsystem.FloveToastHost
 import com.hypergrapher.flove.core.designsystem.SkeletonBox
 import com.hypergrapher.flove.core.designsystem.games.GameTopBar
 import com.hypergrapher.flove.core.designsystem.rememberFloveToastState
+import com.hypergrapher.flove.core.ui.games.GameFrame
 
 @Composable
 internal fun RoundRoute(
@@ -116,6 +118,8 @@ private fun actions(
     onHistory = { routes.onHistory(state.type) },
     onPlanCall = routes.onPlanCall,
     onPlanWish = routes.onPlan,
+    onBucket = viewModel::onBucket,
+    onRepairGuide = routes.onRepairGuide,
     onPremium = { viewModel.onSheet(RoundSheet.Premium(null)) },
     onPauseWord = viewModel::onPauseWord,
 )
@@ -285,57 +289,17 @@ internal fun RoundFrame(
     top: (@Composable ColumnScope.() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Column(
-        Modifier
-            .fillMaxSize()
-            .statusBarsPadding()
-            .navigationBarsPadding()
-            .imePadding(),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        GameTopBar(
-            title,
-            subtitle,
-            stringResource(R.string.round_cd_close),
-            actions.onClose,
-            comfortLabel = stringResource(R.string.round_cd_comfort),
-            onComfort = { actions.onSheet(RoundSheet.Comfort) },
-        )
-        top?.let { Column(Modifier.padding(vertical = FloveTheme.spacing.s2), content = it) }
-        BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
-            val room = maxHeight
-            Column(
-                Modifier
-                    .fillMaxWidth()
-                    .verticalScroll(rememberScrollState())
-                    .heightIn(min = room)
-                    .padding(horizontal = FloveTheme.spacing.screen)
-                    .padding(top = FloveTheme.spacing.s2, bottom = FloveTheme.spacing.s5),
-                verticalArrangement =
-                    Arrangement.spacedBy(
-                        FloveTheme.spacing.s3,
-                        if (centered) Alignment.CenterVertically else Alignment.Top,
-                    ),
-                content = content,
-            )
-            // what scrolls on goes under a short fade, not into a hard cut (review M14 L10)
-            Box(
-                Modifier
-                    .align(Alignment.BottomCenter)
-                    .fillMaxWidth()
-                    .height(FloveTheme.spacing.s5)
-                    .background(Brush.verticalGradient(listOf(Color.Transparent, FloveTheme.colors.bg))),
-            )
-        }
-        Column(
-            Modifier
-                .fillMaxWidth()
-                .padding(horizontal = FloveTheme.spacing.screen)
-                .padding(top = FloveTheme.spacing.s2, bottom = FloveTheme.spacing.s4),
-            verticalArrangement = Arrangement.spacedBy(FloveTheme.spacing.s2),
-            content = footer,
-        )
-    }
+    GameFrame(
+        title,
+        subtitle,
+        actions.onClose,
+        footer = footer,
+        centered = centered,
+        comfortLabel = stringResource(R.string.round_cd_comfort),
+        onComfort = { actions.onSheet(RoundSheet.Comfort) },
+        top = top,
+        content = content,
+    )
 }
 
 /** The close button that floats over a page with a hero; solid, so content can scroll under it. */

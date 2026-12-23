@@ -125,4 +125,24 @@ class GalleryScreenshotTest {
     @Test fun gamesLearned_modern_en() = capture(GallerySection.GamesLearned, FloveDevice.TallModern, FloveLocale.En)
 
     @Test fun gamesLearned_small_de() = capture(GallerySection.GamesLearned, FloveDevice.TallSmall, FloveLocale.De)
+
+    @Test fun extrasDoors_modern_en() = capture(GallerySection.ExtrasDoors, FloveDevice.TallModern, FloveLocale.En)
+
+    @Test fun extrasDoors_small_de() = capture(GallerySection.ExtrasDoors, FloveDevice.TallSmall, FloveLocale.De)
+
+    @Test fun extrasDates_modern_en() = capture(GallerySection.ExtrasDates, FloveDevice.TallModern, FloveLocale.En)
+
+    @Test fun extrasDates_small_de() = capture(GallerySection.ExtrasDates, FloveDevice.TallSmall, FloveLocale.De)
+
+    @Test fun extrasCup_modern_en() = capture(GallerySection.ExtrasCup, FloveDevice.TallModern, FloveLocale.En)
+
+    @Test fun extrasCup_small_de() = capture(GallerySection.ExtrasCup, FloveDevice.TallSmall, FloveLocale.De)
+
+    @Test fun extrasBucket_modern_en() = capture(GallerySection.ExtrasBucket, FloveDevice.TallModern, FloveLocale.En)
+
+    @Test fun extrasBucket_small_de() = capture(GallerySection.ExtrasBucket, FloveDevice.TallSmall, FloveLocale.De)
+
+    @Test fun extrasCalm_modern_en() = capture(GallerySection.ExtrasCalm, FloveDevice.TallModern, FloveLocale.En)
+
+    @Test fun extrasCalm_small_de() = capture(GallerySection.ExtrasCalm, FloveDevice.TallSmall, FloveLocale.De)
 }

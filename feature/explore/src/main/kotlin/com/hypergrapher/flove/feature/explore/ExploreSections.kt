@@ -63,6 +63,7 @@ import com.hypergrapher.flove.core.ui.games.labelRes
 import com.hypergrapher.flove.core.ui.games.lineRes
 import com.hypergrapher.flove.core.ui.games.nameRes
 import com.hypergrapher.flove.core.ui.games.partner
+import kotlinx.coroutines.flow.onStart
 import java.time.ZoneId
 import java.time.format.TextStyle
 import kotlin.math.ceil

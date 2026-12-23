@@ -4,6 +4,7 @@ import android.content.Context
 import com.hypergrapher.flove.core.data.CalendarRepository
 import com.hypergrapher.flove.core.data.CoupleRepository
 import com.hypergrapher.flove.core.data.DevPartnerRepository
+import com.hypergrapher.flove.core.data.ExtrasRepository
 import com.hypergrapher.flove.core.data.FeedRepository
 import com.hypergrapher.flove.core.data.GamePeopleSource
 import com.hypergrapher.flove.core.data.GamesLive
@@ -103,10 +104,12 @@ class FeatureEnv(
     val uploads = MemoryUploads(context, uploadQueue, couples, memories)
     val gamesSource = FakeGamesDataSource()
     val gamesRoom = FakeGamesRoomDataSource()
+    val extrasSource = FakeExtrasDataSource()
 
     /** How often the answer queue asked for another try once online. */
     var gameRetries = 0
     val games = GamesRepository(gamesSource, db.gamesDao(), session, couples, clock) { gameRetries++ }
+    val extras = ExtrasRepository(extrasSource, db.gamesDao(), session, games, clock)
     val gamePeople = GamePeopleSource(profiles, signedUrls, couples, clock)
     val foreground = FakeForeground()
     val gamesLive = GamesLive(gamesRoom, games, session, couples, foreground, scope)
@@ -121,6 +124,7 @@ class FeatureEnv(
             letters,
             calendar,
             games,
+            extras,
             session,
             couples,
             clock,

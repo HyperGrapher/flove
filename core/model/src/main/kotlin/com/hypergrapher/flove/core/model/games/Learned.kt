@@ -29,7 +29,10 @@ data class Experiment(
     @SerialName("ends_on") val endsOn: GameDay,
     val status: String = STATUS_ACTIVE,
     @SerialName("status_by") val statusBy: String? = null,
-    val today: GameDay = LocalDate.EPOCH,
+    /** This is one more week of something we already tried. */
+    @SerialName("tried_before") val triedBefore: Boolean = false,
+    /** Not `LocalDate.EPOCH` (Java 9): Android 8, the S7, has no such field (D-252). */
+    val today: GameDay = LocalDate.ofEpochDay(0),
     val wishes: List<ExperimentWish> = emptyList(),
 ) {
     val tried: Boolean get() = status == STATUS_TRIED
@@ -85,6 +88,8 @@ data class SharedWishItem(
     val icon: String? = null,
     val area: String = "",
     val at: GameTime = Instant.EPOCH,
+    /** The prompt behind it: the bucket item made from it has the same key (M16). */
+    val key: String? = null,
 )
 
 /** `learned_summary()`. A free couple has no lists, only the love map, the counts and the experiment. */

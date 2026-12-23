@@ -1,0 +1,18 @@
+# The weekly check-in: six questions, answered privately and opened together (docs/design/13-explore-games.md §9).
+# English only (D-G13). `kind`: hearts (1 to 5, needs an answer) or text (may stay empty). {partner} is the other's name.
+questions:
+  - { key: connected, kind: hearts, area: affection,
+      en: { self: "How connected did you feel this week?", reveal: "How connected you felt", low: "A bit far", high: "Very close" } }
+  - { key: moment, kind: text, area: fondness,
+      en: { self: "A moment with {partner} you'd like to keep", reveal: "A moment you'd like to keep", hint: "A sentence is enough" } }
+  - { key: heard, kind: hearts, area: communication,
+      en: { self: "How well did you feel listened to?", reveal: "How well you felt listened to", low: "Not so much", high: "Fully" } }
+  - { key: hard, kind: text, area: support,
+      en: { self: "Something that was hard this week", reveal: "Something that was hard", hint: "About life, not about blame" } }
+  - { key: fun, kind: hearts, area: fun_play,
+      en: { self: "How much did we laugh together?", reveal: "How much you laughed together", low: "Hardly", high: "A lot" } }
+  - { key: next_week, kind: text, area: everyday_life,
+      en: { self: "One small thing that would make next week good", reveal: "What would make next week good", hint: "Something {partner} could join in" } }
+# Asked as well in weeks with a Grow Together experiment. {experiment} is its wish.
+experiment:
+  en: { self: "Did we try it this week?", reveal: "Your experiment" }

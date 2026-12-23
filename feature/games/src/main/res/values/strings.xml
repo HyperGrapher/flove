@@ -118,16 +118,7 @@
     <string name="round_you_said">You said</string>
     <string name="round_deleted">Deleted</string>
     <string name="round_no_answer">No answer</string>
-    <string name="round_r_love">Love it</string>
-    <string name="round_r_laugh">Made me laugh</string>
-    <string name="round_r_wow">Wow</string>
-    <string name="round_r_proud">Proud of you</string>
     <string name="round_r_partner">%1$s picked this too</string>
-    <string name="round_tell_more">Tell me more</string>
-    <plurals name="round_tell_more_count">
-        <item quantity="one">Tell me more · %1$d message</item>
-        <item quantity="other">Tell me more · %1$d messages</item>
-    </plurals>
     <string name="round_eyebrow">%1$s · %2$s</string>
     <string name="round_res_know">In sync on %1$d of %2$d guesses</string>
     <string name="round_res_tot">Same pick on %1$d of %2$d</string>
@@ -207,12 +198,6 @@
     <string name="round_delete_title">Delete your answer?</string>
     <string name="round_delete_text">It shows as “Deleted” for both of you, and the result is counted again without it. You can\'t undo this.</string>
     <string name="round_delete_yes">Delete answer</string>
-    <string name="round_thread_empty">Ask, tease, or tell the story behind it.</string>
-    <string name="round_thread_field">Message</string>
-    <string name="round_thread_hint">Tell %1$s more…</string>
-    <string name="round_thread_send">Send</string>
-    <string name="round_thread_failed">The messages didn\'t load.</string>
-    <string name="round_thread_send_failed">That didn\'t send. Try again.</string>
     <string name="round_retry">Try again</string>
     <string name="round_gone">This round isn\'t here any more</string>
     <string name="round_ended">This round has ended</string>
@@ -253,7 +238,6 @@
     <string name="round_wish_none_text">Nothing matched this round, and both sides stay private. New wishes come next time.</string>
     <string name="round_sec_wishes">Make one real</string>
     <string name="round_sec_wishes_note">Pick a day for one of them.</string>
-    <string name="round_wish_plan">Plan it</string>
     <string name="round_line_wish">Start with the easiest one.</string>
     <string name="round_line_check">That\'s what you both see working.</string>
     <string name="round_line_check_none">Two small wishes are a good place to start.</string>
@@ -306,4 +290,7 @@
         <item quantity="one">You both feel strong in %1$d area</item>
         <item quantity="other">You both feel strong in %1$d areas</item>
     </plurals>
+    <string name="round_sec_picks">On both your lists</string>
+    <string name="round_sec_picks_note">You both picked these</string>
+    <string name="round_gentle_guide">Open the repair guide</string>
 </resources>

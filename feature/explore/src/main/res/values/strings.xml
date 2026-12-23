@@ -158,7 +158,6 @@
     <string name="learned_strengths_note">What you both see working</string>
     <string name="learned_wishes">Wishes you share</string>
     <string name="learned_wishes_note">You both said yes</string>
-    <string name="learned_plan">Plan it</string>
     <string name="learned_kept">All of it is kept for you. Premium opens the lists, for both of you.</string>
     <string name="learned_later">Gentle insights from your answers</string>
     <string name="learned_later_text">Turns on only when you both say yes. Wish List answers and anything you keep private are never read.</string>
@@ -192,4 +191,39 @@
         <item quantity="other">%1$d shared wishes</item>
     </plurals>
     <string name="learned_petal_detail">%1$s: %2$s</string>
+    <string name="beyond_title">Beyond games</string>
+    <string name="beyond_cup">What fills your cup</string>
+    <string name="beyond_cup_line">A 3-minute snapshot for two</string>
+    <string name="beyond_cup_top">You: %1$s</string>
+    <string name="beyond_cup_partner">%1$s has filled theirs</string>
+    <string name="beyond_dates">Date ideas</string>
+    <string name="beyond_dates_line">Swipe, only matches show</string>
+    <plurals name="beyond_matches">
+        <item quantity="one">%1$d match</item>
+        <item quantity="other">%1$d matches</item>
+    </plurals>
+    <string name="beyond_bucket">Bucket list</string>
+    <string name="beyond_bucket_line">Dream up the first one</string>
+    <plurals name="beyond_bucket_count">
+        <item quantity="one">%1$d idea, %2$d done</item>
+        <item quantity="other">%1$d ideas, %2$d done</item>
+    </plurals>
+    <string name="beyond_repair">Repair guide</string>
+    <string name="beyond_repair_line">After a rough moment</string>
+    <string name="beyond_checkin">Weekly check-in</string>
+    <string name="beyond_checkin_start">How was our week?</string>
+    <string name="beyond_checkin_start_line">Six short questions, opened together</string>
+    <string name="beyond_checkin_go_on">Finish your check-in</string>
+    <string name="beyond_checkin_go_on_line">%1$d of %2$d answered</string>
+    <string name="beyond_checkin_partner">%1$s has answered, now you</string>
+    <string name="beyond_checkin_late">How was last week?</string>
+    <string name="beyond_checkin_late_line">%1$s did last week\'s check-in. You have until %2$s.</string>
+    <string name="beyond_checkin_waiting">Yours is sealed</string>
+    <string name="beyond_checkin_waiting_line">Opens once %1$s is done too</string>
+    <string name="beyond_checkin_late_waiting">Last week\'s is sealed</string>
+    <string name="beyond_checkin_late_waiting_line">%1$s has until %2$s to do it too</string>
+    <string name="beyond_checkin_reveal">Both done this week</string>
+    <string name="beyond_checkin_reveal_line">See your answers side by side</string>
+    <string name="beyond_checkin_done">This week, side by side</string>
+    <string name="beyond_checkin_done_line">The next one is ready on Monday</string>
 </resources>

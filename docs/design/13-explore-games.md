@@ -164,6 +164,16 @@ Mockup: `explore.html`. Top to bottom:
 
 **Small screens (360 dp):** the type rail scrolls horizontally with snap; deck grid stays two columns with titles allowed to wrap to two lines; check `small_de`.
 
+### 5.1 The extras (M16)
+
+Mockups: `m16-*.html`. Module `feature:extras`; the page frame, the thread sheet and the wish buttons are shared with the rounds (`core:ui/games`).
+
+- **Weekly check-in:** once a week, Monday to Sunday in the couple's time zone. Intro → six questions on one page (plus the experiment) → waiting → both answers side by side, with a reaction and Tell me more on each. It takes the place of "Pick for tonight" in Your move whenever it needs me, and is a wide card in Beyond games otherwise. Last week's stays until it was opened, and for 3 days after one of us finished it if the other has not (D-249).
+- **Date ideas:** a swipe deck with the same three buttons as Wish List, filter chips, "It's a match" once on each phone (D-250), and the matches with **Plan it** and **Add to bucket list**.
+- **What fills your cup:** seven ways, 0 to 5 hearts each; two cups that fill, each top three, small ideas for the partner. On Us for both.
+- **Bucket list:** ring, filters, tick with hearts, own items can be deleted. Shared wishes, Same Page picks and date matches show where they stand: open, on the list, planned or done.
+- **Repair guide:** a breathing circle and five steps with words to say, and our pause word. Nothing is stored.
+
 ## 6. Game type page and deck sheet (M14)
 
 Mockup: `type.html`. One page per type: background image header with the mark, area, name, line, meta pills (minutes, prompts per round, async or live), depth bar; a switcher row to jump between types; **How a round goes** (the type's 3–4 steps with icons, text from §4); **Decks** (big deck cards: Free or crown, New, title, description, depth, "N seen · M fresh", See prompts, Start a round or Unlock); **Your rounds** of this type (result line and match strip, tap → past round).

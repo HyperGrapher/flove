@@ -247,7 +247,7 @@ internal fun GrowthPage(
             }
         },
     ) {
-        GentleNote(round)
+        GentleNote(round, actions.onRepairGuide)
         if (strengths.isNotEmpty()) StrengthsHero(strengths.size)
         Box {
             Column(verticalArrangement = Arrangement.spacedBy(FloveTheme.spacing.s3)) {
@@ -281,15 +281,23 @@ private fun StrengthsHero(count: Int) {
 @Composable
 internal fun GentleNote(
     round: GameRound,
+    onRepairGuide: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     if (round.card.summary?.gentle != true) return
-    KindNote(
-        AnnotatedString(stringResource(R.string.round_gentle)),
-        FloveIcons.HandHeart,
-        modifier,
-        GameType.GrowTogether.color,
-    )
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(FloveTheme.spacing.s2)) {
+        KindNote(
+            AnnotatedString(stringResource(R.string.round_gentle)),
+            FloveIcons.HandHeart,
+            tint = GameType.GrowTogether.color,
+        )
+        FloveButton(
+            stringResource(R.string.round_gentle_guide),
+            onRepairGuide,
+            variant = FloveButtonVariant.Ghost,
+            leadingIcon = FloveIcons.LifeBuoy,
+        )
+    }
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -367,7 +375,7 @@ internal fun GrowthSections(
     actions: RoundActions,
     modifier: Modifier,
 ) {
-    GentleNote(round, modifier)
+    GentleNote(round, actions.onRepairGuide, modifier)
     val experiment = round.body.experiment
     if (experiment != null) {
         ExperimentPanel(

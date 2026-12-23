@@ -52,7 +52,17 @@ class RoundViewModelTest {
         handle: SavedStateHandle = SavedStateHandle(),
         onScreen: Boolean = true,
     ): RoundViewModel {
-        val vm = RoundViewModel(round.card.id, prompt, handle, env.games, env.gamesLive, env.feed, env.gamePeople)
+        val vm =
+            RoundViewModel(
+                round.card.id,
+                prompt,
+                handle,
+                env.games,
+                env.gamesLive,
+                env.feed,
+                env.extras,
+                env.gamePeople,
+            )
         backgroundScope.launch { vm.state.collect {} }
         if (onScreen) backgroundScope.launch { vm.whileOnScreen() }
         return vm
@@ -231,7 +241,7 @@ class RoundViewModelTest {
             env.gamesSource.threads["k2"] = listOf(ThreadMessage("m1", "k2", "partner", "Tell me more", Instant.EPOCH))
             val prompts = round.prompts.map { if (it.id == "k2") it.copy(messages = 1) else it }
             env.gamesSource.rounds[round.card.id] = round.copy(body = round.body.copy(prompts = prompts))
-            ThreadSyncAction(env.questions, env.games).refresh("couple1")
+            ThreadSyncAction(env.questions, env.games, env.extras).refresh("couple1")
             // the sheet has the new message, and the card counts it
             vm.state.first {
                 (it.sheet as? RoundSheet.Thread)?.messages?.size == 1 && it.round?.prompt("k2")?.messages == 1
@@ -265,9 +275,12 @@ class RoundViewModelTest {
             vm.onAnswer(GameValue(option = option), goOn = true)
             vm.on(RoundPage.Play(0, "guess"))
             vm.onPass()
-            val state = vm.on(RoundPage.Play(1, "self"))
+            vm.on(RoundPage.Play(1, "self"))
             env.gamesSource.awaitCall("pass k1 guess")
-            val mine = state.round!!.prompts[0].mine
+
+            // the page can turn before the pass has come back through Room
+            fun RoundUiState.mine() = this.round!!.prompts[0].mine
+            val mine = vm.state.first { it.mine()["guess"]?.passed == true }.mine()
             assertEquals(option, mine["self"]!!.value!!.option)
             assertTrue(mine["guess"]!!.passed)
             env.close()
@@ -333,8 +346,13 @@ class RoundViewModelTest {
             vm.onSend()
             assertEquals("Coffee?", vm.state.first { (it.sheet as? RoundSheet.Thread)?.sendFailed == true }.message)
             vm.onSend()
-            val sent = vm.state.first { (it.sheet as? RoundSheet.Thread)?.messages?.size == 1 }
-            assertEquals("", sent.message)
+            // the round's refresh can bring the message into the thread before the field is cleared, or after
+            val sent =
+                vm.state.first {
+                    it.message.isEmpty() &&
+                        !(it.sheet as RoundSheet.Thread).messages.isNullOrEmpty()
+                }
+            assertEquals(1, (sent.sheet as RoundSheet.Thread).messages?.size)
             env.close()
         }
 

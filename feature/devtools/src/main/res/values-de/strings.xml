@@ -82,4 +82,14 @@
   <string name="test_partner_action_start_round">Eine „Kennst du mich?“-Runde starten</string>
   <string name="test_partner_action_set_birthday">Ihr einen Geburtstag geben</string>
   <string name="test_partner_action_respond_events">Zu ihren Plänen Ja sagen</string>
+    <string name="test_partner_action_do_checkin">Wochen-Check-in machen</string>
+    <string name="test_partner_action_late_checkin">Check-in der letzten Woche machen</string>
+    <string name="test_partner_action_swipe_dates">Date-Ideen wischen</string>
+    <string name="test_partner_action_fill_cup">Tasse füllen</string>
+    <string name="test_partner_action_add_bucket">Etwas auf die Bucket List setzen</string>
+    <string name="crash_title">Letzter Absturz</string>
+    <string name="crash_intro">Flove wurde wegen eines Fehlers geschlossen. Kopiere oder teile diesen Bericht, damit er behoben werden kann. Wenn du diese Seite schließt, wird er vom Handy gelöscht.</string>
+    <string name="crash_copy">Kopieren</string>
+    <string name="crash_share">Teilen</string>
+    <string name="crash_copied">Kopiert</string>
 </resources>

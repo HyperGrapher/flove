@@ -28,6 +28,8 @@ object PushTypes {
     const val GAME_TURN = "game_turn"
     const val GAME_FINISHED = "game_finished"
     const val GAME_NUDGE = "game_nudge"
+    const val CHECKIN_DONE = "checkin_done"
+    const val DATE_IDEA_MATCH = "date_idea_match"
 
     /** Sent by the server's ritual reminder job (not a feed type, so no switch: its time is the setting). */
     const val RITUAL_REMINDER = "ritual_reminder"
@@ -55,6 +57,8 @@ object PushTypes {
             GAME_TURN,
             GAME_FINISHED,
             GAME_NUDGE,
+            CHECKIN_DONE,
+            DATE_IDEA_MATCH,
         )
 }
 
@@ -131,6 +135,17 @@ sealed interface OpenTarget {
         val promptId: String? = null,
     ) : OpenTarget
 
+    /** A weekly check-in (M16), this week's without an id. [cardId] is the answer whose thread is meant. */
+    data class CheckIn(
+        val checkInId: String? = null,
+        val cardId: String? = null,
+    ) : OpenTarget
+
+    /** The date ideas and what we both want (M16). */
+    data object DateIdeas : OpenTarget
+
+    data object BucketList : OpenTarget
+
     /** The Explore tab (M14). */
     data object Explore : OpenTarget
 }
@@ -158,6 +173,9 @@ object OpenLinks {
             "calendar" -> OpenTarget.Calendar
             "event" -> event(parts)
             "explore" -> OpenTarget.Explore
+            "checkin" -> OpenTarget.CheckIn(parts.getOrNull(1), parts.getOrNull(2))
+            "dates" -> OpenTarget.DateIdeas
+            "bucket" -> OpenTarget.BucketList
             "round" -> parts.getOrNull(1)?.let { OpenTarget.Round(it, parts.getOrNull(2)) } ?: OpenTarget.Explore
             else -> null
         }

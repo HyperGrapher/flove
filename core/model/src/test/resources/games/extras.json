@@ -1,0 +1,360 @@
+{
+ "cup": {
+  "mine": {
+   "at": "2026-12-23T04:23:22.469461+00:00",
+   "top3": [
+    "time_together",
+    "kind_words",
+    "touch_or_voice"
+   ],
+   "scores": {
+    "kind_words": 3,
+    "time_together": 3,
+    "touch_or_voice": 3,
+    "help_with_things": 3,
+    "little_surprises": 3,
+    "play_and_laughter": 3,
+    "support_for_goals": 3
+   }
+  },
+  "earlier": [],
+  "partner": {
+   "at": "2026-12-23T04:23:22.487785+00:00",
+   "top3": [
+    "time_together",
+    "kind_words",
+    "touch_or_voice"
+   ],
+   "scores": {
+    "kind_words": 2,
+    "time_together": 2,
+    "touch_or_voice": 2,
+    "help_with_things": 2,
+    "little_surprises": 2,
+    "play_and_laughter": 2,
+    "support_for_goals": 2
+   }
+  },
+  "partner_done": true
+ },
+ "ways": [
+  {
+   "key": "time_together",
+   "icon": "clock",
+   "text": "Undivided attention, near or far",
+   "ideas": [
+    "Keep one evening free for {partner}, without a plan",
+    "Put your phone away for the first ten minutes together",
+    "Do something boring together on a call"
+   ],
+   "title": "Time together",
+   "from_afar": "From a distance, an evening call with no plans counts."
+  },
+  {
+   "key": "kind_words",
+   "icon": "message-circle-heart",
+   "text": "Being told, out loud or written",
+   "ideas": [
+    "Tell {partner} one thing you admired this week",
+    "Leave a note in the appreciation jar",
+    "Say thank you for something nobody noticed"
+   ],
+   "title": "Kind words",
+   "from_afar": "Words travel well: a voice note reaches as far as you need."
+  },
+  {
+   "key": "touch_or_voice",
+   "icon": "hand-heart",
+   "text": "Hugs, or a voice on the line",
+   "ideas": [
+    "Record a goodnight voice note for {partner}",
+    "Hug for twenty seconds, or call just to say hello",
+    "Fall asleep on the same call"
+   ],
+   "title": "Touch, or a voice close by",
+   "from_afar": "When you can't hug, a voice close by helps more than you think."
+  },
+  {
+   "key": "little_surprises",
+   "icon": "gift",
+   "text": "Small things that say “I thought of you”",
+   "ideas": [
+    "Send {partner} a song that made you think of them",
+    "Seal a letter in Flove for a day that needs one",
+    "Bring or send a favourite snack"
+   ],
+   "title": "Little surprises",
+   "from_afar": "A photo from your walk is a surprise too."
+  },
+  {
+   "key": "help_with_things",
+   "icon": "hand-helping",
+   "text": "Taking something off my plate",
+   "ideas": [
+    "Ask {partner}: “What can I take off your plate?”",
+    "Do one errand before being asked",
+    "Sit with {partner} while they do the annoying thing"
+   ],
+   "title": "Help with things",
+   "from_afar": "You can take over a booking or a search from anywhere."
+  },
+  {
+   "key": "support_for_goals",
+   "icon": "target",
+   "text": "Cheering on what I'm building",
+   "ideas": [
+    "Ask {partner} how the thing they're building is going",
+    "Write down their next big day and send luck that morning",
+    "Celebrate one small step this week"
+   ],
+   "title": "Support for my goals",
+   "from_afar": "A message right before the big moment works from any country."
+  },
+  {
+   "key": "play_and_laughter",
+   "icon": "laugh",
+   "text": "Being silly together",
+   "ideas": [
+    "Send {partner} the clip that made you laugh",
+    "Play a round of This or That tonight",
+    "Be silly on purpose for five minutes"
+   ],
+   "title": "Play and laughter",
+   "from_afar": "Play a quick round in Flove, or send the worst joke you know."
+  }
+ ],
+ "week": "2026-W52",
+ "plans": [],
+ "steps": [
+  {
+   "key": "pause",
+   "icon": "hourglass",
+   "name": "Pause",
+   "text": "A racing heart makes it hard to hear each other. Step away kindly, and say when you'll be back.",
+   "title": "Take 20 minutes apart",
+   "words": "“I want to get this right. Can we pause and talk in twenty minutes?”"
+  },
+  {
+   "key": "calm",
+   "icon": "wind",
+   "name": "Calm",
+   "text": "A walk, a shower, music. Try not to replay the argument in your head.",
+   "title": "Do something soothing",
+   "words": "“I'm not leaving this. I'm just getting calm.”"
+  },
+  {
+   "key": "listen",
+   "icon": "ear",
+   "name": "Listen",
+   "text": "Before your side, say back what you heard. You don't have to agree yet.",
+   "title": "Start with what they felt",
+   "words": "“It sounds like you felt left out when I didn't call.”"
+  },
+  {
+   "key": "own",
+   "icon": "hand-heart",
+   "name": "Own",
+   "text": "Name one thing you'd do differently. Keep it short and specific.",
+   "title": "Take your part",
+   "words": "“I got defensive, and I'm sorry. Next time I'll tell you when I'm stressed.”"
+  },
+  {
+   "key": "reconnect",
+   "icon": "heart-handshake",
+   "name": "Reconnect",
+   "text": "End with something warm: a hug, a call, a plan for tomorrow.",
+   "title": "Close the loop",
+   "words": "“Thank you for talking it through. A film on Friday?”"
+  }
+ ],
+ "today": "2026-12-23",
+ "bucket": [
+  {
+   "id": "76befa5b-8b05-4e77-93aa-020c4348fd96",
+   "title": "Northern lights",
+   "source": "manual",
+   "done_at": null,
+   "done_by": null,
+   "created_at": "2026-12-23T04:23:22.439547+00:00",
+   "created_by": "5855a7e4-538d-4e90-a98b-d5a760c1cbce",
+   "source_key": null
+  }
+ ],
+ "monday": "2026-12-21",
+ "checkin": {
+  "id": "2777b568-84b5-4c9f-8c4d-77978c8424b5",
+  "open": true,
+  "week": "2026-W52",
+  "cards": [
+   {
+    "id": "dfb62238-1d98-44ab-bca8-9f8ae3c409fe",
+    "mine": {
+     "n": 4
+    },
+    "theirs": {
+     "n": 5
+    },
+    "messages": 0,
+    "question": {
+     "key": "connected",
+     "low": "A bit far",
+     "area": "affection",
+     "high": "Very close",
+     "kind": "hearts",
+     "self": "How connected did you feel this week?",
+     "reveal": "How connected you felt"
+    },
+    "my_reaction": null,
+    "partner_reaction": null
+   },
+   {
+    "id": "b92b25dd-9c60-40c0-9bb2-f9e2ffb646eb",
+    "mine": {
+     "text": "The call"
+    },
+    "theirs": null,
+    "messages": 0,
+    "question": {
+     "key": "moment",
+     "area": "fondness",
+     "hint": "A sentence is enough",
+     "kind": "text",
+     "self": "A moment with {partner} you'd like to keep",
+     "reveal": "A moment you'd like to keep"
+    },
+    "my_reaction": null,
+    "partner_reaction": null
+   },
+   {
+    "id": "847da03d-4f30-45bd-948b-19aa659e46e7",
+    "mine": {
+     "n": 5
+    },
+    "theirs": {
+     "n": 4
+    },
+    "messages": 0,
+    "question": {
+     "key": "heard",
+     "low": "Not so much",
+     "area": "communication",
+     "high": "Fully",
+     "kind": "hearts",
+     "self": "How well did you feel listened to?",
+     "reveal": "How well you felt listened to"
+    },
+    "my_reaction": null,
+    "partner_reaction": null
+   },
+   {
+    "id": "0b978e29-e914-43dd-8d42-3598db422f00",
+    "mine": null,
+    "theirs": null,
+    "messages": 0,
+    "question": {
+     "key": "hard",
+     "area": "support",
+     "hint": "About life, not about blame",
+     "kind": "text",
+     "self": "Something that was hard this week",
+     "reveal": "Something that was hard"
+    },
+    "my_reaction": null,
+    "partner_reaction": null
+   },
+   {
+    "id": "8b32436c-9161-4c1d-bdb4-d4c66f50498a",
+    "mine": {
+     "n": 3
+    },
+    "theirs": {
+     "n": 5
+    },
+    "messages": 0,
+    "question": {
+     "key": "fun",
+     "low": "Hardly",
+     "area": "fun_play",
+     "high": "A lot",
+     "kind": "hearts",
+     "self": "How much did we laugh together?",
+     "reveal": "How much you laughed together"
+    },
+    "my_reaction": null,
+    "partner_reaction": null
+   },
+   {
+    "id": "846d8e3d-81f0-4166-a03f-568f03e2fae7",
+    "mine": null,
+    "theirs": null,
+    "messages": 0,
+    "question": {
+     "key": "next_week",
+     "area": "everyday_life",
+     "hint": "Something {partner} could join in",
+     "kind": "text",
+     "self": "One small thing that would make next week good",
+     "reveal": "What would make next week good"
+    },
+    "my_reaction": null,
+    "partner_reaction": null
+   }
+  ],
+  "monday": "2026-12-21",
+  "revealed": false,
+  "experiment": null,
+  "late_until": null,
+  "mine_done_at": "2026-12-23T04:23:22.439547+00:00",
+  "partner_done_at": "2026-12-23T04:23:22.439547+00:00"
+ },
+ "matches": [
+  {
+   "at": "2026-12-23T04:23:22.439547+00:00",
+   "id": "41e59e2c-fe91-4e90-9871-8d907fe94ed8",
+   "key": "geocache",
+   "icon": "compass",
+   "sort": 86,
+   "tags": [
+    "together",
+    "outside",
+    "free"
+   ],
+   "text": "Follow a geocache or hide clues for each other.",
+   "title": "Go on a treasure hunt",
+   "premium": false,
+   "duration": "2 h"
+  }
+ ],
+ "ideas_left": 79,
+ "pause_word": null,
+ "last_checkin": null,
+ "late_checkin": {
+  "id": "3f166c8f-4b9e-4bcc-ae9b-62e26e5075b4",
+  "open": false,
+  "week": "2026-W51",
+  "cards": [
+   {
+    "id": "6eeda68d-770d-436f-a4d2-672e8ee489b4",
+    "mine": null,
+    "theirs": null,
+    "messages": 0,
+    "question": {
+     "key": "connected",
+     "area": "fun",
+     "kind": "hearts",
+     "self": "How connected did you feel this week?",
+     "reveal": "How connected you felt"
+    },
+    "my_reaction": null,
+    "partner_reaction": null
+   }
+  ],
+  "monday": "2026-12-14",
+  "revealed": false,
+  "experiment": null,
+  "late_until": "2026-12-25T04:23:22.439547+00:00",
+  "mine_done_at": null,
+  "partner_done_at": "2026-12-22T04:23:22.439547+00:00"
+ },
+ "experiment_week": false
+}

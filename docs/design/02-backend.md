@@ -324,21 +324,27 @@ game_couple_prefs     couple_id pk, pause_word text null (1..30), pause_word_set
 - `wish_list`: **only** the keys both said `yes` to. Nothing else about consent answers is stored in the summary.
 - `grow_together`: check-up: strength areas (both rated 1 or 2), both focus areas and wishes, whether the focus areas match, a `gentle` flag when both rated most areas 3 or 4. Ratings themselves are not in the summary. Talk decks: like `same_page`.
 
-**Explore extras (M16):**
+**Explore extras (M16):** migrations `…170000_explore_extras.sql`, `…170100_dev_extras.sql`, `…170200_content_v4.sql`, and the review's `…180000_explore_extras_review_m16.sql` and `…180100_dev_extras_review_m16.sql`.
 
 ```
+explore_content       the check-in questions, the seven ways and the repair steps of the content pipeline, English (D-G13)
 checkins              id, couple_id, week text (ISO week), started_by, created_at   -- unique (couple_id, week)
+checkin_players       checkin_id, user_id, done_at, seen_at
+checkin_cards         id, checkin_id, question copied at the start   -- the subject of threads and reactions (D-242)
 checkin_answers       checkin_id, user_id, question_key, value jsonb
-date_ideas            id, key, premium, tags, title, description   -- English (D-G13)
+checkin_reactions     one reaction per person and card
+date_ideas            id, key, premium, tags, title, description, ...
 date_idea_votes       couple_id, idea_id, user_id, vote ('yes','no','maybe')
 bucket_items          id, couple_id, created_by, title, source ('manual','wish_list','same_page','date_idea'), source_key null,
                       done_at null, done_by null
-cup_results           id, user_id, scores jsonb (seven ways, 0..5 each), top3 text[], created_at   -- history of snapshots
+cup_results           id, couple_id, user_id, scores jsonb (seven ways, 0..5 each), top3 text[], created_at   -- history of snapshots
 ```
 
-- Check-in reveal after both answered; when an experiment is active, the check-in adds "Did we try our experiment?" and its answer sets the experiment's status.
-- Date ideas: `matches` view returns ideas where both voted `yes`.
-- What fills your cup replaces the love languages quiz (D-G05): results are snapshots, the latest of each partner is shown to both; `profiles.love_language` stays unused (null).
+- `extras_state()` returns everything the five screens and Explore need except the idea deck: this week's and last week's check-in, `late_checkin` (last week's that one of us can still finish, with `late_until`), cups, ways, steps, bucket, matches, planned things, pause word. It is separate from `explore_state()`.
+- Check-in: `start_or_get_checkin()`, `answer_checkin(id, answers, finish)`, `get_checkin(id)`. Answers open once both finished. With an experiment that runs when it is made, it adds "Did we try our experiment?"; the status changes once both finished (D-243). `extend_experiment(id, checkin_id)` only from the newest check-in that asked.
+- Date ideas: `next_date_ideas(filter, limit)`, `vote_date_idea(id, vote)`, `date_idea_matches()`. Only ideas both voted `yes` on ever reach the partner.
+- What fills your cup replaces the love languages quiz (D-G05): `save_cup_result(scores)`, `cup_latest()`. Only results of the current couple count. The partner sees the latest result only, and only after taking their own (D-244); `profiles.love_language` stays unused (null).
+- Bucket list: `add_bucket_item(title, source, source_key)`, `toggle_bucket_item`, `delete_bucket_item` (own only). The title of a shared wish or idea is taken from the server, and the same one added twice is one item (D-245).
 
 ### 4.11 Location (M20)
 

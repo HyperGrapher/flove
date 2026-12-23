@@ -38,7 +38,9 @@ import com.hypergrapher.flove.core.model.games.ExperimentWish
 import com.hypergrapher.flove.core.model.games.GamePeople
 import com.hypergrapher.flove.core.model.games.GameType
 import com.hypergrapher.flove.core.ui.R
+import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
 
@@ -53,6 +55,14 @@ fun dayText(
         DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, skeleton), locale).format(day)
     }
 }
+
+/** "Wednesday" in the app's language, on this phone's clock. */
+@Composable
+fun weekdayText(at: Instant): String =
+    at
+        .atZone(ZoneId.systemDefault())
+        .dayOfWeek
+        .getDisplayName(TextStyle.FULL_STANDALONE, LocalConfiguration.current.locales[0])
 
 /** A wish goes on from "I'd love it if we…", so away from the field it keeps the dots. */
 fun wishText(wish: String): String = if (wish.firstOrNull()?.isLowerCase() == true) "…$wish" else wish
@@ -110,6 +120,13 @@ fun ExperimentPanel(
         GameType.GrowTogether.color,
         modifier,
     ) {
+        if (experiment.triedBefore && !experiment.tried) {
+            Text(
+                stringResource(R.string.game_exp_again),
+                style = FloveTheme.type.small,
+                color = FloveTheme.colors.mint,
+            )
+        }
         if (ask) {
             Text(
                 stringResource(

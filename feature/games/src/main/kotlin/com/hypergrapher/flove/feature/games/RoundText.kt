@@ -16,6 +16,8 @@ import com.hypergrapher.flove.core.model.games.GameValue
 import com.hypergrapher.flove.core.model.games.GuessResult
 import com.hypergrapher.flove.core.model.games.PromptBody
 import com.hypergrapher.flove.core.model.games.RoundPrompt
+import com.hypergrapher.flove.core.model.games.RoundPrompt.Companion.ROLE_GUESS
+import com.hypergrapher.flove.core.model.games.RoundPrompt.Companion.ROLE_SELF
 import com.hypergrapher.flove.core.model.games.RoundRules
 import com.hypergrapher.flove.core.model.withPartner
 
@@ -242,15 +244,3 @@ internal val CardVerdict.tone: VerdictTone
             CardVerdict.BothSaidMe, CardVerdict.Differ -> VerdictTone.Fun
             else -> VerdictTone.Match
         }
-
-@Composable
-@ReadOnlyComposable
-internal fun reactionLabel(reaction: GameReaction): String =
-    stringResource(
-        when (reaction) {
-            GameReaction.Love -> R.string.round_r_love
-            GameReaction.Laugh -> R.string.round_r_laugh
-            GameReaction.Wow -> R.string.round_r_wow
-            GameReaction.Proud -> R.string.round_r_proud
-        },
-    )

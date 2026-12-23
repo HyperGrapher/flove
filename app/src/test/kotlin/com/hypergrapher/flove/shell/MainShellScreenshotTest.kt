@@ -47,7 +47,8 @@ class MainShellScreenshotTest {
             "us" to { UsContent(UsUiState(myId = "me", myName = "Ada", partnerName = "Deniz", daysTogether = 412)) },
         )
 
-    private val exploreSample = ExploreUiState(GameFixtures.newCouple, GameFixtures.people, now = GameFixtures.now)
+    private val exploreSample =
+        ExploreUiState(GameFixtures.newCouple, people = GameFixtures.people, now = GameFixtures.now)
 
     private val homeSample =
         HomeUiState(

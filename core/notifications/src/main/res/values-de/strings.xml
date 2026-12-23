@@ -76,4 +76,9 @@
     <string name="notif_game_finished_body">Ihr habt beide gespielt. Dreht die Karten um.</string>
     <string name="notif_game_nudge_title">%1$s freut sich auf %2$s</string>
     <string name="notif_game_nudge_body">Du bist dran, wann immer es dir passt.</string>
+    <string name="notif_checkin_done_title">%1$s hat den Wochen-Check-in gemacht</string>
+    <string name="notif_checkin_done_body">Mach deinen, dann öffnen sich eure Antworten nebeneinander.</string>
+    <string name="notif_checkin_open_body">Ihr habt ihn beide gemacht. Eure Antworten sind offen.</string>
+    <string name="notif_date_match_title">Ein Match: %2$s</string>
+    <string name="notif_date_match_body">Das wollt ihr beide. Sucht ihr einen Tag aus?</string>
 </resources>

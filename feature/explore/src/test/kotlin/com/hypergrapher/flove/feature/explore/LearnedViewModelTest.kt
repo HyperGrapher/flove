@@ -36,7 +36,7 @@ class LearnedViewModelTest {
         env.couples.refresh()
         env.gamesSource.learned = GrowFixtures.learned
         prepare(env)
-        val vm = LearnedViewModel(env.games, env.gamePeople)
+        val vm = LearnedViewModel(env.games, env.extras, env.gamePeople)
         backgroundScope.launch { vm.state.collect {} }
         backgroundScope.launch { vm.whileOnScreen() }
         body(vm, env)

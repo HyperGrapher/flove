@@ -98,15 +98,24 @@ fun SegmentProgress(
     color: Color,
     description: String,
     modifier: Modifier = Modifier,
+) = SegmentProgress(List(total) { it <= current }, color, description, modifier)
+
+/** One segment per question that can be answered in any order: each fills in its own place. */
+@Composable
+fun SegmentProgress(
+    filled: List<Boolean>,
+    color: Color,
+    description: String,
+    modifier: Modifier = Modifier,
 ) {
     val animate = rememberAnimationsEnabled()
     Row(
         modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = description },
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        repeat(total) { i ->
+        filled.forEach { full ->
             val fill by animateFloatAsState(
-                if (i <= current) 1f else 0f,
+                if (full) 1f else 0f,
                 tween(if (animate) SEGMENT_IN else 0, easing = Standard),
                 label = "segment",
             )

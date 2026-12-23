@@ -47,6 +47,7 @@ class GrowViewModelTest {
                 env.games,
                 env.gamesLive,
                 env.feed,
+                env.extras,
                 env.gamePeople,
             )
         backgroundScope.launch { vm.state.collect {} }

@@ -197,6 +197,7 @@ private fun RowBody(
                             eventRow -> R.string.feed_action_respond
                             item.event.type == FeedTypes.GAME_TURN -> R.string.feed_action_your_turn
                             item.event.type == FeedTypes.GAME_FINISHED -> R.string.feed_action_reveal
+                            item.event.type == FeedTypes.CHECKIN_DONE -> R.string.feed_action_checkin
                             else -> R.string.feed_action_open
                         },
                     ),
@@ -394,6 +395,10 @@ private fun singleText(
 
         in FeedTypes.GAME_EVENTS -> {
             gameText(context, mine, name, quoted, item)
+        }
+
+        FeedTypes.CHECKIN_DONE, FeedTypes.DATE_IDEA_MATCH, in FeedTypes.BUCKET_EVENTS -> {
+            extrasText(context, mine, name, quoted, item)
         }
 
         FeedTypes.THREAD_MESSAGE -> {

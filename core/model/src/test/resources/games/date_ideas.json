@@ -1,0 +1,52 @@
+{
+ "apart": false,
+ "ideas": [
+  {
+   "id": "587e6d38-87aa-44c5-b3b9-4682e4a34ddc",
+   "key": "home_cinema",
+   "icon": "clapperboard",
+   "sort": 85,
+   "tags": [
+    "together",
+    "at_home"
+   ],
+   "text": "Tickets, popcorn, no talking until the credits.",
+   "title": "Build a home cinema",
+   "premium": false,
+   "duration": "3 h"
+  },
+  {
+   "id": "c08cf198-d593-416b-8c88-979c6823a711",
+   "key": "letter_hour",
+   "icon": "mail-open",
+   "sort": 16,
+   "tags": [
+    "apart",
+    "at_home",
+    "free"
+   ],
+   "text": "Stay on the call, say nothing, and write to each other by hand.",
+   "title": "Write letters for an hour",
+   "premium": false,
+   "duration": "1 h"
+  },
+  {
+   "id": "78296603-4187-42c3-bd62-e136e6de679c",
+   "key": "quiet_hour",
+   "icon": "book-open",
+   "sort": 116,
+   "tags": [
+    "apart",
+    "together",
+    "at_home",
+    "free"
+   ],
+   "text": "Same room or same call. Books, tea, nothing to say.",
+   "title": "A quiet hour",
+   "premium": false,
+   "duration": "1 h"
+  }
+ ],
+ "locked": 40,
+ "premium": false
+}

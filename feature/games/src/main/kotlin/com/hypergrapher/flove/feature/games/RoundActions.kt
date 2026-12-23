@@ -1,5 +1,6 @@
 package com.hypergrapher.flove.feature.games
 
+import com.hypergrapher.flove.core.model.games.BucketWish
 import com.hypergrapher.flove.core.model.games.GameType
 import com.hypergrapher.flove.core.model.games.GameValue
 import com.hypergrapher.flove.core.model.games.RoundPrompt
@@ -15,6 +16,8 @@ data class RoundRoutes(
     val onPlanCall: (title: String) -> Unit = {},
     /** Plans something of ours, a shared wish for example. */
     val onPlan: (title: String) -> Unit = {},
+    /** The calm guide, from the kind note of a hard check-up. */
+    val onRepairGuide: () -> Unit = {},
 )
 
 /** The taps inside a round. */
@@ -46,6 +49,8 @@ data class RoundActions(
     val onHistory: () -> Unit = {},
     val onPlanCall: (String) -> Unit = {},
     val onPlanWish: (String) -> Unit = {},
+    val onBucket: (BucketWish) -> Unit = {},
+    val onRepairGuide: () -> Unit = {},
     val onPremium: () -> Unit = {},
     val onPauseWord: (String) -> Unit = {},
 )

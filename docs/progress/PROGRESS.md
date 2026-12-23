@@ -14,7 +14,7 @@ Status values: `not started`, `in progress`, `in review` (PR ready, waiting for 
 | M04A | Solo testing (Flove B, test partner bot) | done | [#7](https://github.com/HyperGrapher/flove/pull/7) | Merged |
 | M05 | Daily questions | done | [#8](https://github.com/HyperGrapher/flove/pull/8) | Branch `m05-daily-questions` |
 | M06 | Question bank and premium foundation | done | [#9](https://github.com/HyperGrapher/flove/pull/9) | Branch `m06-content-premium`. 625 questions (414 free, 211 premium) in YAML, `build_content.py` and tests, `set_test_premium`, `question_history`, premium UI, DevTools. Decisions D-57 to D-64. |
-| M07 | Push notifications | in review | [#12](https://github.com/HyperGrapher/flove/pull/12) | Branch `m07-push`. Backend (outbox, `send-push`, cron, pgTAP and Deno tests), data layer, `core:notifications` (FCM service, token registrar, channels, deep links), Home pre-prompt, notification settings, DevTools push rows. Decisions D-77 to D-79. Sandbox Maven Central mirror: see D-79 and the note under M07. |
+| M07 | Push notifications | done | [#12](https://github.com/HyperGrapher/flove/pull/12) | Branch `m07-push`. Backend (outbox, `send-push`, cron, pgTAP and Deno tests), data layer, `core:notifications` (FCM service, token registrar, channels, deep links), Home pre-prompt, notification settings, DevTools push rows. Decisions D-77 to D-79. Sandbox Maven Central mirror: see D-79 and the note under M07. |
 | M08 | Partner feed | in review | [#15](https://github.com/HyperGrapher/flove/pull/15) | Branch `m08-feed`. Feed screen with chips, Needs-you rules, filter sheet with saved filters, date pill, New activity pill, tab badge, row navigation, read marks (Room + `mark_feed_read` RPCs), Test partner `respond_pending`. Decisions D-83 to D-85. Paging with RemoteMediator and server read sync are in the follow-up PR (D-85). |
 | M09 | Tonight ritual, appreciations, nudges | done | [#17](https://github.com/HyperGrapher/flove/pull/17) | Merged 2026-12-20. |
 | M10 | Streak and Us tab | done | [#20](https://github.com/HyperGrapher/flove/pull/20) | Merged 2026-12-20. | Branch `m10-streak-us`. Shared streak with weekly freezes and milestones (migration `20261229100000_streak_us.sql`, 15-minute close job, `streak_state()`, `couple_stats()`), Us tab with streak card, week strip and space tiles, Jar of appreciations, Home streak pill and heart burst, feed rows and the `streak_milestone` push. Decisions D-109 to D-120. pgTAP runs in CI (Docker isn't available locally, D-120). |
@@ -23,8 +23,8 @@ Status values: `not started`, `in progress`, `in review` (PR ready, waiting for 
 | M13 | Shared calendar | in progress | [#27](https://github.com/HyperGrapher/flove/pull/27) | Branch `m13-calendar`. #27 replaces [#26](https://github.com/HyperGrapher/flove/pull/26), which was closed when its head branch was renamed; same commits. Migrations `20261231120000_calendar.sql` and `20261231120100_dev_calendar.sql`, pgTAP `100_calendar` and `101_calendar_review` (905 tests in the full suite on the local stand-in). The calendar module (month, day list, birthday prompt, editor, detail), the Home countdown card, the Us tile, Reveal "Make it a date", the feed rows, the pushes and the Test partner actions. Decisions D-178 to D-205. The review fixes are in (see Review M13 2026-12-22). The phone test is not run yet. |
 | M14 | Explore and games, part 1 | done (merged 2026-12-22) | [#32](https://github.com/HyperGrapher/flove/pull/32) | Branch `m14-explore-games`. Explore tab, game type pages, Know Me, This or That, Who's More Likely and Deep Talk Ladder from intro to results, live play, comfort level, our games, feed rows and pushes, Test partner actions. Decisions D-211 to D-220. |
 | M15 | Explore and games, part 2 | done (merged 2026-12-22) | [#33](https://github.com/HyperGrapher/flove/pull/33) | Branch `m15-explore-games-2`. Same Page, Wish List and Grow Together from intro to results, the one-week experiment, What we've learned, history charts, the monthly free check-up, Test partner answers. Decisions D-221 to D-230. |
-| – | Design polish outside Explore | in review | [#34](https://github.com/HyperGrapher/flove/pull/34) | Branch `design-polish`. Home hero with live presence, lit cards, drawn scenes, Memories timeline, Us, Jar, Letters, grouped notification settings; old card images removed. Plan: `docs/plan/design-polish.md`. Decisions D-231, D-232. |
-| M16 | Explore extras | not started | | |
+| – | Design polish outside Explore | done (merged 2026-12-22) | [#34](https://github.com/HyperGrapher/flove/pull/34) | Branch `design-polish`. Home hero with live presence, lit cards, drawn scenes, Memories timeline, Us, Jar, Letters, grouped notification settings; old card images removed. Plan: `docs/plan/design-polish.md`. Decisions D-231, D-232. |
+| M16 | Explore extras | in review | [#39](https://github.com/HyperGrapher/flove/pull/39) | Branch `m16-explore-extras`. Weekly check-in, date ideas, What fills your cup, bucket list, repair guide, Beyond games on Explore, cups on Us, Test partner. Decisions D-241 to D-251. The fixes of the review of 2026-12-23 are in (see Review M16 2026-12-23). |
 | M17 | Settings and account | not started | | |
 | M18 | Widgets | not started | | |
 | M19 | Art and motion | not started | | |
@@ -180,6 +180,16 @@ Share your feeling (`docs/reviews/review-M09-2026-12-19.md`, H1 to H3; decisions
 - **Android:** new inputs, reveal parts and charts in `core/designsystem/games` (all in the gallery), the three games in `feature/games`, What we've learned and the history charts in `feature/explore`, the experiment card and the wish sheet in `core/ui`, feed row `game_experiment_set`.
 - **Left for M16:** bucket list, repair guide link and the check-in question about the experiment.
 - Decisions D-221 to D-230.
+
+### M16
+- **Backend:** migrations `20261231170000_explore_extras.sql`, `20261231170100_dev_extras.sql` (Test partner) and `20261231170200_content_v4.sql` (6 questions, 120 ideas, 7 ways, 5 steps). pgTAP `120_explore_extras` and `121_dev_extras`.
+- **Android:** new module `feature:extras`, `ExtrasRepository`, components in `core/designsystem/games` (all in the gallery), `core:ui/games` with the page frame, thread sheet and wish buttons shared with the rounds.
+- **Not verified:** a phone.
+- Decisions D-241 to D-248.
+
+### Review M16 2026-12-23
+Fixed in PR #39: H1, M1 to M4, L2 to L9. L1 is documented in D-243 ("Let's change it" counts as not tried). Also fixed: Start on last week's check-in opened this week's instead.
+- **L10 (no change):** a round's refresh holds the lock of the answer queue. Compare versions instead if answers feel slow in the phone test.
 
 ### Review M14 2026-12-22
 `docs/reviews/review-M14-2026-12-22.md` (H1, H2, M1 to M5, L1 to L10; decisions D-233 to D-238, D-213 changed). Migration `20261231150000_games_review_m14.sql`, pgTAP `115_games_review_m14`, Room 11 to 12.

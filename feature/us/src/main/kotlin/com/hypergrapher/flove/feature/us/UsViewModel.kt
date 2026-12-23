@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.hypergrapher.flove.core.common.Clock
 import com.hypergrapher.flove.core.data.CoupleRepository
+import com.hypergrapher.flove.core.data.ExtrasRepository
 import com.hypergrapher.flove.core.data.LettersRepository
 import com.hypergrapher.flove.core.data.PremiumRepository
 import com.hypergrapher.flove.core.data.ProfileRepository
@@ -12,6 +13,7 @@ import com.hypergrapher.flove.core.data.SignedUrls
 import com.hypergrapher.flove.core.data.StreakRepository
 import com.hypergrapher.flove.core.data.coupleToday
 import com.hypergrapher.flove.core.model.AvatarLink
+import com.hypergrapher.flove.core.model.games.ExtrasState
 import com.hypergrapher.flove.core.model.rituals.Appreciation
 import com.hypergrapher.flove.core.model.streak.CoupleStats
 import com.hypergrapher.flove.core.model.streak.StreakState
@@ -46,6 +48,8 @@ data class UsUiState(
     val stats: CoupleStats? = null,
     /** The newest note the partner wrote me: the card on the Us tab. */
     val latestNote: Appreciation? = null,
+    /** What fills our cups, and the ways by their names; null until fetched once. */
+    val extras: ExtrasState? = null,
     val premium: Boolean = false,
     /** Letters to me that are due and not opened yet (the Letters tile). */
     val lettersReady: Int = 0,
@@ -64,6 +68,7 @@ class UsViewModel
         private val streak: StreakRepository,
         private val rituals: RitualsRepository,
         private val letters: LettersRepository,
+        private val extras: ExtrasRepository,
         premium: PremiumRepository,
         private val clock: Clock,
     ) : ViewModel() {
@@ -126,13 +131,14 @@ class UsViewModel
                 streak.streak,
                 streak.stats,
                 rituals.jar,
-                premium.state,
-            ) { base, streakState, stats, jar, prem ->
+                combine(premium.state, extras.state, ::Pair),
+            ) { base, streakState, stats, jar, (prem, more) ->
                 base.copy(
                     streak = streakState,
                     stats = stats,
                     latestNote = jar?.firstOrNull { it.toUser == base.myId },
                     premium = prem.isPremium,
+                    extras = more,
                 )
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), UsUiState())
 
@@ -142,6 +148,7 @@ class UsViewModel
                 streak.refresh()
                 rituals.refreshJar()
                 letters.refresh()
+                extras.refresh()
             }
         }
 

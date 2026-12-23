@@ -49,6 +49,14 @@ object FeedTypes {
     const val GAME_REACTION = "game_reaction"
     const val GAME_EXPERIMENT_SET = "game_experiment_set"
 
+    const val CHECKIN_DONE = "checkin_done"
+    const val DATE_IDEA_MATCH = "date_idea_match"
+    const val BUCKET_ITEM_ADDED = "bucket_item_added"
+    const val BUCKET_ITEM_DONE = "bucket_item_done"
+
+    /** Rows of the bucket list (M16); `extras_changed` is silent. */
+    val BUCKET_EVENTS = setOf(BUCKET_ITEM_ADDED, BUCKET_ITEM_DONE)
+
     /** Every game row; their subject is the round (docs/design/05-feed.md, M14). `game_changed` is silent. */
     val GAME_EVENTS = setOf(GAME_TURN, GAME_FINISHED, GAME_NUDGE, GAME_REACTION, GAME_EXPERIMENT_SET)
 
@@ -76,20 +84,21 @@ object FeedActivity {
             FeedTypes.QUESTION_ANSWERED, FeedTypes.QUESTIONS_COMPLETED, FeedTypes.NEW_DAY -> ActivityType.Question
             FeedTypes.THREAD_MESSAGE -> bySubject(subjectType)
             FeedTypes.MOOD_SET, FeedTypes.FEELING_ASKED -> ActivityType.Mood
-            FeedTypes.DAY_RATED, FeedTypes.RITUAL_COMPLETED -> ActivityType.Ritual
+            FeedTypes.DAY_RATED, FeedTypes.RITUAL_COMPLETED, FeedTypes.CHECKIN_DONE -> ActivityType.Ritual
             FeedTypes.APPRECIATION_SENT, FeedTypes.APPRECIATION_HEARTED -> ActivityType.Appreciation
             FeedTypes.STREAK_MILESTONE, FeedTypes.STREAK_FREEZE_USED -> ActivityType.Streak
             in FeedTypes.MEMORY_EVENTS -> ActivityType.Memory
             in FeedTypes.LETTER_EVENTS -> ActivityType.Letter
             in FeedTypes.EVENT_EVENTS -> ActivityType.Calendar
-            in FeedTypes.GAME_EVENTS -> ActivityType.Game
+            in FeedTypes.GAME_EVENTS, FeedTypes.DATE_IDEA_MATCH -> ActivityType.Game
+            in FeedTypes.BUCKET_EVENTS -> ActivityType.Memory
             else -> ActivityType.Nudge
         }
 
     private fun bySubject(subjectType: String?): ActivityType =
         when (subjectType) {
             "question" -> ActivityType.Question
-            "ritual" -> ActivityType.Ritual
+            "ritual", "checkin" -> ActivityType.Ritual
             "memory" -> ActivityType.Memory
             "letter" -> ActivityType.Letter
             "game" -> ActivityType.Game
@@ -156,6 +165,8 @@ data class FeedContext(
     val gameTurnIds: Set<String> = emptySet(),
     /** Finished rounds whose reveal I have not opened; the same for `game_finished`. */
     val gameRevealIds: Set<String> = emptySet(),
+    /** Check-ins that wait for me: the partner is done and I am not, or both are and I have not looked (M16). */
+    val checkInIds: Set<String> = emptySet(),
 )
 
 /** A feed event with its computed state. Needs you and unread are never stored (they can never go stale). */
@@ -253,12 +264,36 @@ object FeedTargets {
         }
     }
 
+    /** The extras' rows (M16); a message under a check-in answer opens the check-in at it. */
+    private fun extrasTarget(event: FeedEvent): OpenTarget? =
+        when {
+            event.type == FeedTypes.CHECKIN_DONE -> {
+                OpenTarget.CheckIn(event.subjectId)
+            }
+
+            event.type == FeedTypes.DATE_IDEA_MATCH -> {
+                OpenTarget.DateIdeas
+            }
+
+            event.type in FeedTypes.BUCKET_EVENTS -> {
+                OpenTarget.BucketList
+            }
+
+            event.type == FeedTypes.THREAD_MESSAGE && event.subjectType == "checkin" -> {
+                OpenTarget.CheckIn(NeedsYouRules.payloadField(event, "checkin_id"), event.subjectId)
+            }
+
+            else -> {
+                null
+            }
+        }
+
     fun of(event: FeedEvent): OpenTarget {
         val subject = event.subjectId
         val aboutQuestion =
             event.type == FeedTypes.QUESTION_ANSWERED ||
                 (event.type == FeedTypes.THREAD_MESSAGE && event.subjectType == "question")
-        return letterTarget(event) ?: gameTarget(event) ?: when {
+        return letterTarget(event) ?: gameTarget(event) ?: extrasTarget(event) ?: when {
             aboutQuestion && subject != null -> {
                 OpenTarget.Question(subject)
             }
@@ -417,6 +452,10 @@ object NeedsYouRules {
                 item.subjectId in context.gameRevealIds
             }
 
+            FeedTypes.CHECKIN_DONE -> {
+                item.subjectId in context.checkInIds
+            }
+
             else -> {
                 false
             }
@@ -527,14 +566,7 @@ object FeedBuilder {
                             ),
                     title =
                         event.subjectId?.let { ctx.titles[it] }
-                            ?: if (event.type in FeedTypes.EVENT_EVENTS ||
-                                event.type in FeedTypes.GAME_EVENTS ||
-                                event.subjectType == "game"
-                            ) {
-                                NeedsYouRules.payloadField(event, "title")
-                            } else {
-                                null
-                            },
+                            ?: event.takeIf(::carriesTitle)?.let { NeedsYouRules.payloadField(it, "title") },
                     body = if (event.type == FeedTypes.APPRECIATION_SENT) NeedsYouRules.bodyOf(event) else null,
                     hearted = event.type == FeedTypes.APPRECIATION_SENT && event.subjectId in hearted,
                     mood = if (event.type == FeedTypes.MOOD_SET) NeedsYouRules.moodOf(event) else null,
@@ -662,3 +694,10 @@ object FeedBuilder {
 
     fun unreadCount(items: List<FeedItem>): Int = items.count { it.unread }
 }
+
+/** Rows whose title came with them; every other row looks its title up. */
+private fun carriesTitle(event: FeedEvent): Boolean =
+    event.type in TITLED || event.subjectType == "game" || event.subjectType == "checkin"
+
+private val TITLED =
+    FeedTypes.EVENT_EVENTS + FeedTypes.GAME_EVENTS + FeedTypes.BUCKET_EVENTS + FeedTypes.DATE_IDEA_MATCH

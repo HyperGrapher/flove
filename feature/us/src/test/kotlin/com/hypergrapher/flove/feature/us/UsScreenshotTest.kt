@@ -12,6 +12,7 @@ import com.hypergrapher.flove.core.model.streak.StreakDay
 import com.hypergrapher.flove.core.model.streak.StreakDayStatus
 import com.hypergrapher.flove.core.model.streak.StreakState
 import com.hypergrapher.flove.core.model.streak.StreakToday
+import com.hypergrapher.flove.core.testing.ExtrasFixtures
 import com.hypergrapher.flove.core.testing.FloveDevice
 import com.hypergrapher.flove.core.testing.FloveLocale
 import com.hypergrapher.flove.core.testing.captureScreen
@@ -93,7 +94,8 @@ class UsScreenshotTest {
         device: FloveDevice,
         locale: FloveLocale,
         state: UsUiState,
-    ) = rule.captureScreen(name, device, locale) {
+        end: Boolean = false,
+    ) = rule.captureScreen(name, device, locale, scrollToEnd = end) {
         Box(Modifier.fillMaxSize().background(FloveTheme.colors.bg)) { UsContent(state) }
     }
 
@@ -158,4 +160,15 @@ class UsScreenshotTest {
     @Test fun premium_modern_en() = shoot("Us_Premium", FloveDevice.Modern, FloveLocale.En, premium)
 
     @Test fun premium_small_de() = shoot("Us_Premium", FloveDevice.Small, FloveLocale.De, premium)
+
+    private val cups = active.copy(extras = ExtrasFixtures.full)
+    private val noCups = active.copy(extras = ExtrasFixtures.empty)
+
+    @Test fun cups_modern_en() = shoot("Us_Cups", FloveDevice.Modern, FloveLocale.En, cups, end = true)
+
+    @Test fun cups_small_de() = shoot("Us_Cups", FloveDevice.Small, FloveLocale.De, cups, end = true)
+
+    @Test fun noCups_modern_en() = shoot("Us_NoCups", FloveDevice.Modern, FloveLocale.En, noCups, end = true)
+
+    @Test fun noCups_small_de() = shoot("Us_NoCups", FloveDevice.Small, FloveLocale.De, noCups, end = true)
 }
