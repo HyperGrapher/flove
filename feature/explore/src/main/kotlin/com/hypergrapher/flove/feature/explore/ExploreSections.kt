@@ -119,7 +119,9 @@ internal fun YourMoveCard(
                     move.round.title,
                 ),
                 stringResource(if (shared) R.string.explore_move_shared_text else R.string.explore_move_reveal_text),
-                stringResource(if (shared) R.string.explore_move_shared_button else R.string.explore_move_reveal_button),
+                stringResource(
+                    if (shared) R.string.explore_move_shared_button else R.string.explore_move_reveal_button,
+                ),
                 state.people.faces,
                 { routes.onRound(move.round.id) },
                 modifier,
@@ -415,9 +417,10 @@ internal fun StoryChartCard(
     onClick: (() -> Unit)?,
     modifier: Modifier = Modifier,
     wishes: Boolean = false,
+    sparkline: Boolean = true,
 ) {
     val locale = LocalConfiguration.current.locales[0]
-    val trend = story.trend.filter { it.total > 0 }
+    val trend = if (sparkline) story.trend.filter { it.total > 0 } else emptyList()
     val first = trend.firstOrNull()
     val last = trend.lastOrNull()
     StoryCard(

@@ -1,15 +1,20 @@
 package com.hypergrapher.flove.feature.games
 
+import androidx.compose.animation.core.animateIntAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -35,6 +40,7 @@ import com.hypergrapher.flove.core.designsystem.games.TypeMark
 import com.hypergrapher.flove.core.designsystem.games.color
 import com.hypergrapher.flove.core.designsystem.games.icon
 import com.hypergrapher.flove.core.designsystem.optionIcon
+import com.hypergrapher.flove.core.designsystem.rememberAnimationsEnabled
 import com.hypergrapher.flove.core.model.games.GameRound
 import com.hypergrapher.flove.core.model.games.GameType
 import com.hypergrapher.flove.core.model.games.GameValue
@@ -81,6 +87,7 @@ internal fun SharedWishesPage(
     actions: RoundActions,
 ) {
     val shared = RoundRules.named(round)
+    val animate = rememberAnimationsEnabled()
     RoundFrame(
         round.card.title,
         stringResource(R.string.round_sub_shared),
@@ -96,24 +103,49 @@ internal fun SharedWishesPage(
             Centered(stringResource(R.string.round_wish_none_text), FloveTheme.type.body, FloveTheme.colors.text2)
             return@RoundFrame
         }
+        // the number counts up while the wishes fly in, once: not again after a rotation (L7, L8)
+        var celebrated by rememberSaveable { mutableStateOf(false) }
+        val first = remember { !celebrated }
+        var counting by remember { mutableStateOf(!first || !animate) }
+        val counted by animateIntAsState(
+            if (counting) shared.size else 0,
+            tween(if (first && animate) shared.size * WISH_APART else 0),
+            label = "shared",
+        )
+        LaunchedEffect(Unit) {
+            counting = true
+            celebrated = true
+        }
         Centered(
-            pluralStringResource(R.plurals.round_wish_title, shared.size, shared.size),
+            pluralStringResource(R.plurals.round_wish_title, shared.size, counted),
             FloveTheme.type.gameTitle,
             FloveTheme.colors.text,
         )
-        var burst by remember { mutableIntStateOf(0) }
-        LaunchedEffect(Unit) { burst = 1 }
-        Box {
-            Column(verticalArrangement = Arrangement.spacedBy(FloveTheme.spacing.s3)) {
-                shared.forEachIndexed { i, wish -> WishRow(wish, state, i) }
+        Column(verticalArrangement = Arrangement.spacedBy(FloveTheme.spacing.s3)) {
+            shared.forEachIndexed { i, wish ->
+                // one burst per shared yes, each as its card lands
+                var burst by remember { mutableIntStateOf(0) }
+                LaunchedEffect(Unit) { if (first) burst = 1 }
+                Box {
+                    WishRow(wish, state, i * WISH_STEPS)
+                    ParticleBurst(
+                        ParticleKind.Hearts,
+                        burst,
+                        Modifier.matchParentSize(),
+                        startDelayMillis = WISHES_LANDED + i * WISH_APART,
+                    )
+                }
             }
-            ParticleBurst(ParticleKind.Hearts, burst, Modifier.matchParentSize(), startDelayMillis = WISHES_LANDED)
         }
         OnlyShared()
     }
 }
 
 private const val WISHES_LANDED = 500L
+
+/** Shared wishes arrive 250 ms apart: four of the card stagger. */
+private const val WISH_APART = 250
+private const val WISH_STEPS = 4
 
 @Composable
 internal fun Centered(
@@ -161,6 +193,7 @@ internal fun WishSections(
                 FloveButton(
                     stringResource(R.string.round_wish_plan),
                     { actions.onPlanWish(wish.body.self) },
+                    modifier = Modifier.minimumInteractiveComponentSize(),
                     variant = FloveButtonVariant.Soft,
                     size = FloveButtonSize.Small,
                     leadingIcon = FloveIcons.CalendarPlus,

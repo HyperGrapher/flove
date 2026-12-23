@@ -290,6 +290,8 @@
     <string name="round_gentle">Gerade fühlt sich vieles schwer an, und ihr habt es beide gemerkt. Seid sanft miteinander; ein kleiner Schritt reicht. Wenn es so bleibt, kann eine Beratung wirklich helfen.</string>
     <string name="round_sec_strengths">Was für euch beide gut läuft</string>
     <string name="round_sec_strengths_note">Ihr habt beide „Blüht auf“ oder „Gut“ gewählt.</string>
+    <string name="round_growth_private">Deine Bewertungen bleiben privat. Hier erscheinen nur gemeinsame Stärken und die geschriebenen Wünsche.</string>
+    <string name="round_growth_eyebrow">Zuerst eure Stärken</string>
     <string name="round_sec_growth">Was ihr euch wünscht</string>
     <string name="round_growth_match">Ihr habt beide denselben Bereich gewählt.</string>
     <plurals name="round_wish_title">
@@ -299,5 +301,9 @@
     <plurals name="round_res_check">
         <item quantity="one">%1$d gemeinsame Stärke</item>
         <item quantity="other">%1$d gemeinsame Stärken</item>
+    </plurals>
+    <plurals name="round_growth_hero">
+        <item quantity="one">In %1$d Bereich fühlt ihr euch beide stark</item>
+        <item quantity="other">In %1$d Bereichen fühlt ihr euch beide stark</item>
     </plurals>
 </resources>

@@ -63,6 +63,12 @@ object GameColors {
     val peachText = shared.peachText
     val totLight = Color(0xFFFFF2C7)
     val ink = Color(0xFF0B0A10)
+
+    /** The white of a slider's knob and of a dot's heart. */
+    val knob = Color.White
+
+    /** The faint rings, rules and tracks a chart is drawn on. */
+    val grid = Color.White.copy(alpha = 0.06f)
 }
 
 /** Durations and curves of the game moments (docs/design/13-explore-games.md §11). */

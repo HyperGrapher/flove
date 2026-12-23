@@ -1,29 +1,29 @@
 package com.hypergrapher.flove.feature.games
 
-import com.hypergrapher.flove.core.designsystem.rememberAnimationsEnabled
-import com.hypergrapher.flove.core.designsystem.FloveMotion
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.getValue
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import com.hypergrapher.flove.core.designsystem.AvatarSize
 import com.hypergrapher.flove.core.designsystem.FloveButton
 import com.hypergrapher.flove.core.designsystem.FloveButtonSize
 import com.hypergrapher.flove.core.designsystem.FloveButtonVariant
 import com.hypergrapher.flove.core.designsystem.FloveIcons
+import com.hypergrapher.flove.core.designsystem.FloveMotion
 import com.hypergrapher.flove.core.designsystem.FloveTheme
 import com.hypergrapher.flove.core.designsystem.games.DotLine
 import com.hypergrapher.flove.core.designsystem.games.GameOption
@@ -43,6 +43,7 @@ import com.hypergrapher.flove.core.designsystem.games.TOP_PICKS
 import com.hypergrapher.flove.core.designsystem.games.VerdictPill
 import com.hypergrapher.flove.core.designsystem.games.color
 import com.hypergrapher.flove.core.designsystem.games.icon
+import com.hypergrapher.flove.core.designsystem.rememberAnimationsEnabled
 import com.hypergrapher.flove.core.model.games.CardVerdict
 import com.hypergrapher.flove.core.model.games.GameRound
 import com.hypergrapher.flove.core.model.games.GameType
@@ -330,8 +331,11 @@ private fun PauseWord(
                     ?.text
                     ?.trim()
                     ?.let { mine to it }
-            }.distinctBy { it.second.lowercase() }
-    if (words.isEmpty()) return
+            }
+    // both faces only when both of us wrote this word; one word alone is whose it is (L14)
+    val same = words.size == 2 && words[0].second.equals(words[1].second, ignoreCase = true)
+    val offered = words.distinctBy { it.second.lowercase() }
+    if (offered.isEmpty()) return
     val chosen = round.body.pauseWord
     Section(modifier) {
         ResultHeading(
@@ -340,7 +344,7 @@ private fun PauseWord(
             GameType.GrowTogether.color,
             note = stringResource(R.string.round_sec_pause_note),
         )
-        words.forEachIndexed { i, (mine, word) ->
+        offered.forEachIndexed { i, (mine, word) ->
             val ours = word.equals(chosen, ignoreCase = true)
             SharedWish(
                 word,
@@ -349,7 +353,7 @@ private fun PauseWord(
                 GameType.GrowTogether.color,
                 index = i,
                 note = stringResource(R.string.round_pause_ours).takeIf { ours },
-                face = if (ours || words.size == 1) null else pauseFace(mine, state),
+                face = if (same) null else pauseFace(mine, state),
                 actions =
                     if (ours) {
                         null
@@ -358,6 +362,7 @@ private fun PauseWord(
                             FloveButton(
                                 stringResource(R.string.round_pause_use),
                                 { actions.onPauseWord(word) },
+                                modifier = Modifier.minimumInteractiveComponentSize(),
                                 variant = FloveButtonVariant.Soft,
                                 size = FloveButtonSize.Small,
                             )

@@ -1,7 +1,7 @@
 -- Review of M15: reactions and threads only on shared cards (M1), the check-up's calendar month (M5), and the gentle
 -- note over rated areas (L3).
 begin;
-select plan(15);
+select plan(17);
 
 select tests.create_user('m15-a@example.test', 'Ada') as a \gset
 select tests.create_user('m15-b@example.test', 'Ben') as b \gset
@@ -68,5 +68,16 @@ update public.game_rounds set created_at = '2027-02-01 01:00+01' where id = :'g'
 select is(tests.free_at(:'cpl', '2027-02-01 12:00+01'), '2027-03-01'::date, 'M5: one started at 01:00 counts for February');
 select is(tests.free_at(:'cpl', '2027-01-31 12:00+01'), null, 'M5: and not for January');
 select is((select count(*)::int from public.game_reactions), 1, 'M1: only the reaction of the shared wish was ever stored');
+-- L4: a later check-up's experiment ---------------------------------------------------------------------------------------
+reset role;
+update public.game_rounds set created_at = now() - interval '40 days', completed_at = now() - interval '40 days' where id = :'g';
+select tests.authenticate_as(:'a');
+select is((public.get_round(:'w') ->> 'newer_experiment')::boolean, false, 'L4: no experiment, nothing newer');
+reset role;
+insert into public.game_experiments (couple_id, round_id, area, from_user_id, title, starts_on, ends_on)
+select :'cpl', :'w', 'support', :'a', 'a walk', private.couple_day_at(:'cpl', now()), private.couple_day_at(:'cpl', now()) + 6;
+update public.game_rounds set status = 'complete', completed_at = now() - interval '40 days' where id = :'g';
+select tests.authenticate_as(:'a');
+select is((public.get_round(:'g') ->> 'newer_experiment')::boolean, true, 'L4: the old check-up knows of the newer week');
 select * from finish();
 rollback;

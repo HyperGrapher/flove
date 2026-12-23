@@ -1,16 +1,12 @@
 package com.hypergrapher.flove.core.designsystem.games
 
-import androidx.compose.ui.unit.Density
-import androidx.compose.ui.graphics.drawscope.scale
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.draw.drawWithCache
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -29,17 +25,22 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -47,6 +48,7 @@ import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.hypergrapher.flove.core.designsystem.FloveColors
@@ -122,8 +124,17 @@ fun LoveMapChart(
             Modifier
                 .fillMaxWidth()
                 .height(if (LocalWindowClass.current.compact) 236.dp else 250.dp)
-                .semantics { contentDescription = description }
-                .pointerInput(petals.size) {
+                .semantics {
+                    contentDescription = description
+                    // the petals can be reached without pointing at them (L10)
+                    customActions =
+                        petals.mapIndexed { i, petal ->
+                            CustomAccessibilityAction(petal.label) {
+                                picked = i
+                                true
+                            }
+                        }
+                }.pointerInput(petals.size) {
                     detectTapGestures {
                         val hit = petalAt(it.x - size.width / 2f, it.y - size.height / 2f, petals.size)
                         picked = if (picked == hit) null else hit
@@ -142,7 +153,7 @@ fun LoveMapChart(
                     val flower = petals.mapIndexed { i, petal -> petalShape(petal, i, petals.size, center, radius, c) }
                     onDrawBehind {
                         listOf(0.5f, 1f).forEach {
-                            drawCircle(Color.White.copy(alpha = 0.06f), radius * it, center, style = Stroke(1.dp.toPx()))
+                            drawCircle(GameColors.grid, radius * it, center, style = Stroke(1.dp.toPx()))
                         }
                         flower.forEachIndexed { i, shape ->
                             val local =
@@ -245,7 +256,7 @@ private fun DrawScope.petal(
     alpha: Float,
     c: FloveColors,
 ) {
-    drawPath(shape.track, Color.White.copy(alpha = 0.045f))
+    drawPath(shape.track, GameColors.grid)
     shape.explored?.let {
         val k = it.scaleAt(progress)
         scale(k, center) {

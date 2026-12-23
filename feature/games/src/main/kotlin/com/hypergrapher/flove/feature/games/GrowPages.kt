@@ -13,10 +13,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -216,7 +219,11 @@ internal fun GrowthPage(
 ) {
     var burst by remember { mutableIntStateOf(0) }
     val strengths = RoundRules.named(round)
-    LaunchedEffect(Unit) { if (strengths.isNotEmpty()) burst = 1 }
+    var celebrated by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        if (!celebrated && strengths.isNotEmpty()) burst = 1
+        celebrated = true
+    }
     RoundFrame(
         round.card.title,
         stringResource(R.string.round_sub_growth),
@@ -241,6 +248,7 @@ internal fun GrowthPage(
         },
     ) {
         GentleNote(round)
+        if (strengths.isNotEmpty()) StrengthsHero(strengths.size)
         Box {
             Column(verticalArrangement = Arrangement.spacedBy(FloveTheme.spacing.s3)) {
                 Strengths(round, state)
@@ -248,6 +256,24 @@ internal fun GrowthPage(
             ParticleBurst(ParticleKind.Hearts, burst, Modifier.matchParentSize())
         }
         Section(Modifier.padding(top = FloveTheme.spacing.s4)) { Wishes(round, state) }
+        KindNote(AnnotatedString(stringResource(R.string.round_growth_private)), FloveIcons.EyeOff)
+    }
+}
+
+/** "Strengths first": how many areas we both feel strong in (mockup `.rhero`). */
+@Composable
+private fun StrengthsHero(count: Int) {
+    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(
+            stringResource(R.string.round_growth_eyebrow).uppercase(),
+            style = FloveTheme.type.eyebrow,
+            color = FloveTheme.colors.mint,
+        )
+        Centered(
+            pluralStringResource(R.plurals.round_growth_hero, count, count),
+            FloveTheme.type.gameTitle,
+            FloveTheme.colors.text,
+        )
     }
 }
 

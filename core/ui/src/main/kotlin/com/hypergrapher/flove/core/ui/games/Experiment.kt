@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -71,12 +72,14 @@ class ExperimentActions(
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ExperimentPanel(
-    experiment: Experiment,
+    stored: Experiment,
     people: GamePeople,
     actions: ExperimentActions,
     modifier: Modifier = Modifier,
     ask: Boolean = true,
 ) {
+    // the server's day is as old as the last fetch; the phone's is not (L1)
+    val experiment = people.today?.let { stored.copy(today = it) } ?: stored
     val locale = LocalConfiguration.current.locales[0]
     val end = dayText(experiment.endsOn)
     val whose =
@@ -91,7 +94,7 @@ fun ExperimentPanel(
         experiment.areaTitle.orEmpty(),
         optionIcon(experiment.icon),
         wishText(experiment.title),
-        "$whose · $until",
+        stringResource(R.string.game_exp_note, whose, until),
         experiment.days.mapIndexed { i, day ->
             WeekDot(
                 day.dayOfWeek.getDisplayName(TextStyle.NARROW_STANDALONE, locale),
@@ -125,18 +128,21 @@ fun ExperimentPanel(
             horizontalArrangement = Arrangement.spacedBy(FloveTheme.spacing.s2),
             verticalArrangement = Arrangement.spacedBy(FloveTheme.spacing.s2),
         ) {
+            // once the week is over it was tried or it was not: "Not yet" no longer fits (L15)
             if (ask && !experiment.tried) {
                 FloveButton(
                     stringResource(R.string.game_exp_yes),
                     { actions.onStatus(Experiment.STATUS_TRIED) },
                     variant = FloveButtonVariant.Soft,
+                    modifier = Modifier.minimumInteractiveComponentSize(),
                     size = FloveButtonSize.Small,
                     enabled = !actions.busy,
                 )
                 if (!experiment.notYet) {
                     FloveButton(
-                        stringResource(R.string.game_exp_no),
+                        stringResource(if (experiment.over) R.string.game_exp_no_past else R.string.game_exp_no),
                         { actions.onStatus(Experiment.STATUS_NOT_TRIED) },
+                        modifier = Modifier.minimumInteractiveComponentSize(),
                         variant = FloveButtonVariant.Tonal,
                         size = FloveButtonSize.Small,
                         enabled = !actions.busy,
@@ -146,6 +152,7 @@ fun ExperimentPanel(
             FloveButton(
                 stringResource(R.string.game_exp_change),
                 actions.onChange,
+                modifier = Modifier.minimumInteractiveComponentSize(),
                 variant = if (ask) FloveButtonVariant.Ghost else FloveButtonVariant.Tonal,
                 size = FloveButtonSize.Small,
                 enabled = !actions.busy,
@@ -190,7 +197,7 @@ fun ColumnScope.WishSheet(
                 people.faces,
                 GameType.GrowTogether.color,
                 index = i,
-                note = listOfNotNull(wish.areaTitle, whose).joinToString(" · "),
+                note = wish.areaTitle?.let { stringResource(R.string.game_exp_note, it, whose) } ?: whose,
                 face = {
                     if (wish.user == people.myId) {
                         MyFace(people.faces, AvatarSize.Sm)
@@ -202,7 +209,7 @@ fun ColumnScope.WishSheet(
                 FloveButton(
                     stringResource(R.string.game_exp_start),
                     { onPick(wish) },
-                    Modifier.fillMaxWidth(),
+                    Modifier.fillMaxWidth().minimumInteractiveComponentSize(),
                     size = FloveButtonSize.Small,
                     leadingIcon = FloveIcons.FlaskConical,
                     enabled = !busy,

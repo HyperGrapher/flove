@@ -316,6 +316,8 @@ data class RoundBody(
     @SerialName("area_sync") val areaSync: Map<String, SyncCount>? = null,
     val growth: Growth? = null,
     val experiment: Experiment? = null,
+    /** Another check-up's experiment, started after this round, is running. */
+    @SerialName("newer_experiment") val newerExperiment: Boolean = false,
     /** The couple's pause word, once one was chosen. */
     @SerialName("pause_word") val pauseWord: String? = null,
 )

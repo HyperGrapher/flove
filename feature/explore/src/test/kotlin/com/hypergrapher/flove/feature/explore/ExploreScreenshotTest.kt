@@ -102,7 +102,8 @@ class ExploreScreenshotTest(
         type: GameType,
         end: Boolean = false,
         explore: ExploreState = GameFixtures.playing,
-    ) = shoot("GameType_$type", scrollToEnd = end) {
+        name: String = type.name,
+    ) = shoot("GameType_$name", scrollToEnd = end) {
         GameTypeContent(
             type,
             playing.copy(explore = explore),
@@ -132,14 +133,14 @@ class ExploreScreenshotTest(
             DeckSheet(ExploreSheet.Deck(deck, DeckPrompts(deck)), playing, {}, {}, {}, {})
         }
 
+    // review M15 L18: the deck card that says when the next check-up is
     @Test fun limitedDecks() =
-        shoot("Explore_CheckUpUsed", scrollToEnd = true) {
-            ExploreContent(
-                playing.copy(explore = GrowFixtures.limited.copy(recent = emptyList())),
-                ExploreRoutes(),
-                ExploreActions(),
-            )
-        }
+        type(
+            GameType.GrowTogether,
+            end = true,
+            explore = GrowFixtures.limited,
+            name = "CheckUpUsed",
+        )
 
     private fun learned(
         name: String,
@@ -166,6 +167,20 @@ class ExploreScreenshotTest(
     @Test fun history() = history("History", false)
 
     @Test fun historyEnd() = history("History", true)
+
+    // review M15 L18: the whole Know Me chart
+    @Test fun historyCharts() =
+        shoot("History_Charts", scrollToEnd = true) {
+            HistoryContent(
+                HistoryUiState(people = GameFixtures.people, timeline = GrowFixtures.timeline, loading = false),
+                GameFixtures.now,
+                ExploreRoutes(),
+                {},
+                {},
+                {},
+                {},
+            )
+        }
 
     private fun history(
         name: String,

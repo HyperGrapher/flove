@@ -55,6 +55,8 @@
     <string name="cd_online">Online</string>
     <string name="cd_sheet_handle">Ziehgriff</string>
     <string name="char_counter">%1$d / %2$d</string>
+    <string name="rank_shared">Habt ihr beide gewählt</string>
+    <string name="rate_chip">%1$s: %2$s</string>
     <string name="code_box">Code-Zeichen %1$d von %2$d</string>
     <string name="otp_box">Code-Ziffer %1$d von %2$d</string>
 </resources>

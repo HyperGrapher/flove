@@ -14,6 +14,7 @@ import com.hypergrapher.flove.core.model.games.GamePeople
 import com.hypergrapher.flove.core.model.games.GameType
 import com.hypergrapher.flove.core.model.games.RoundCard
 import com.hypergrapher.flove.core.model.games.RoundRules
+import com.hypergrapher.flove.core.ui.games.dayText
 import com.hypergrapher.flove.core.ui.games.depthRangeRes
 import com.hypergrapher.flove.core.ui.games.depthRes
 import com.hypergrapher.flove.core.ui.games.nameRes
@@ -79,22 +80,15 @@ internal fun monthText(
     return DateTimeFormatter.ofPattern("LLLL yyyy", locale).format(at.atZone(zone))
 }
 
-/** "1 January" in the phone's language. */
-private fun uiDay(day: LocalDate): String {
-    val locale = Locale.getDefault()
-    return DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "MMMMd"), locale).format(day)
-}
-
 /** What is left in a deck, in words. */
 @Composable
-@ReadOnlyComposable
 internal fun seenLine(
     deck: GameDeck,
     long: Boolean = false,
 ): String =
     when {
         deck.freeFrom != null -> {
-            stringResource(R.string.explore_deck_next, uiDay(checkNotNull(deck.freeFrom)))
+            stringResource(R.string.explore_deck_next, dayText(checkNotNull(deck.freeFrom)))
         }
 
         !deck.playable -> {
@@ -125,7 +119,6 @@ internal fun seenLine(
     }
 
 @Composable
-@ReadOnlyComposable
 internal fun deckLook(
     deck: GameDeck,
     type: GameType,

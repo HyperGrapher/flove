@@ -397,12 +397,15 @@ private fun PlayFooter(
         val oneTap = type in OneTap
         // an answered one-tap card (after going back) needs a way on without a new tap
         val showNext = !oneTap || mine != null
-        FloveButton(
-            stringResource(R.string.round_pass),
-            actions.onPass,
-            if (showNext) Modifier else Modifier.weight(1f),
-            variant = FloveButtonVariant.Ghost,
-        )
+        // on a wish the three choices are the answer; there is nothing else to pass to (L5)
+        if (prompt.kind != RoundRules.KIND_CONSENT) {
+            FloveButton(
+                stringResource(R.string.round_pass),
+                actions.onPass,
+                if (showNext) Modifier else Modifier.weight(1f),
+                variant = FloveButtonVariant.Ghost,
+            )
+        }
         if (showNext) {
             NextButton(page, prompt, type, state, actions, Modifier.weight(1f))
         }

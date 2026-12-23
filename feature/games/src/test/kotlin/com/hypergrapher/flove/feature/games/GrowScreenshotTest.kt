@@ -108,13 +108,25 @@ class GrowScreenshotTest(
 
     // review M15 H1: neither of these two ever promises a flip
     @Test fun waitingWishList() =
-        round("Waiting_WishList", GameFixtures.inPlay(GrowFixtures.wishList, GrowFixtures.wishList.card.size, 1), RoundPage.Waiting)
+        round(
+            "Waiting_WishList",
+            GameFixtures.inPlay(GrowFixtures.wishList, GrowFixtures.wishList.card.size, 1),
+            RoundPage.Waiting,
+        )
 
     @Test fun waitingCheckUp() =
-        round("Waiting_CheckUp", GameFixtures.inPlay(GrowFixtures.checkUp, GrowFixtures.checkUp.card.size, 3), RoundPage.Waiting)
+        round(
+            "Waiting_CheckUp",
+            GameFixtures.inPlay(GrowFixtures.checkUp, GrowFixtures.checkUp.card.size, 3),
+            RoundPage.Waiting,
+        )
 
     @Test fun readyWishList() =
-        round("Ready_WishList", GameFixtures.inPlay(GrowFixtures.wishList, GrowFixtures.wishList.card.size), RoundPage.Ready)
+        round(
+            "Ready_WishList",
+            GameFixtures.inPlay(GrowFixtures.wishList, GrowFixtures.wishList.card.size),
+            RoundPage.Ready,
+        )
 
     @Test fun sharedWishes() = round("Reveal_WishList", GrowFixtures.wishList, RoundPage.Together)
 

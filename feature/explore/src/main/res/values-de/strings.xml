@@ -191,4 +191,5 @@
         <item quantity="one">%1$d gemeinsamer Wunsch</item>
         <item quantity="other">%1$d gemeinsame Wünsche</item>
     </plurals>
+    <string name="learned_petal_detail">%1$s: %2$s</string>
 </resources>

@@ -1,11 +1,9 @@
 package com.hypergrapher.flove.core.designsystem.games
 
-import kotlinx.coroutines.Job
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.animation.core.AnimationSpec
+import androidx.compose.animation.core.VectorConverter
 import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.VectorConverter
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -29,7 +27,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -64,6 +64,7 @@ import com.hypergrapher.flove.core.designsystem.over
 import com.hypergrapher.flove.core.designsystem.pressScale
 import com.hypergrapher.flove.core.designsystem.rememberAnimationsEnabled
 import com.hypergrapher.flove.core.designsystem.style
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 import kotlin.math.min
@@ -138,6 +139,7 @@ fun ConsentSwiper(
     var moving by remember(enterKey) { mutableStateOf<Job?>(null) }
     var leaving by remember(enterKey) { mutableStateOf<Consent?>(null) }
     val choose by rememberUpdatedState(onSelect)
+    var yeses by remember { mutableIntStateOf(0) }
 
     suspend fun glideTo(
         target: Offset,
@@ -152,17 +154,19 @@ fun ConsentSwiper(
         if (leaving != null) return
         leaving = consent
         haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+        if (consent == Consent.Yes) yeses++
         moving?.cancel()
-        moving = scope.launch {
-            val out =
-                when (consent) {
-                    Consent.No -> Offset(-far * 5, far)
-                    Consent.Maybe -> Offset(0f, -far * 5)
-                    Consent.Yes -> Offset(far * 5, far)
-                }
-            if (animate) glideTo(out, tween(FLY_MILLIS))
-            choose(consent)
-        }
+        moving =
+            scope.launch {
+                val out =
+                    when (consent) {
+                        Consent.No -> Offset(-far * 5, far)
+                        Consent.Maybe -> Offset(0f, -far * 5)
+                        Consent.Yes -> Offset(far * 5, far)
+                    }
+                if (animate) glideTo(out, tween(FLY_MILLIS))
+                choose(consent)
+            }
     }
     // recomposes only when the stamp changes, not on every frame of a drag
     val pulled by remember(enterKey, far) {
@@ -199,6 +203,7 @@ fun ConsentSwiper(
                     },
                 stamp = pulled?.let { { Stamp(label(it), it.color) } },
             )
+            ParticleBurst(ParticleKind.Hearts, yeses, Modifier.matchParentSize())
         }
         Row(Modifier.fillMaxWidth().height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Consent.entries.forEach {

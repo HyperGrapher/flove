@@ -117,7 +117,7 @@ internal fun HistoryContent(
             ),
             verticalArrangement = Arrangement.spacedBy(FloveTheme.spacing.s3),
         ) {
-            if (state.story.rounds > 0) item("story") { StoryChartCard(state.story, null) }
+            if (state.story.rounds > 0) item("story") { StoryChartCard(state.story, null, sparkline = false) }
             state.timeline?.let { item("charts") { HistoryCharts(it, now) } }
             openRounds(state, now, routes)
             item("filters") { Filters(state.filter, onFilter) }

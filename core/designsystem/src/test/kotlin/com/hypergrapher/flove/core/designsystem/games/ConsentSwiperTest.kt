@@ -40,10 +40,24 @@ class ConsentSwiperTest {
         val said = mutableListOf<Consent>()
         rule.setContent {
             FloveTheme {
-                ConsentSwiper(WISH, "Area", FloveIcons.Heart, null, { said += it }, { it.name }, Consent.Yes.color, enterKey = card)
+                ConsentSwiper(
+                    WISH,
+                    "Area",
+                    FloveIcons.Heart,
+                    null,
+                    { said += it },
+                    { it.name },
+                    Consent.Yes.color,
+                    enterKey = card,
+                )
             }
         }
-        val swipes = mapOf(Consent.Yes to Offset(600f, 0f), Consent.No to Offset(-600f, 0f), Consent.Maybe to Offset(0f, -600f))
+        val swipes =
+            mapOf(
+                Consent.Yes to Offset(600f, 0f),
+                Consent.No to Offset(-600f, 0f),
+                Consent.Maybe to Offset(0f, -600f),
+            )
         swipes.forEach { (consent, by) ->
             said.clear()
             card++

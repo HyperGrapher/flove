@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -224,7 +225,8 @@ private fun petalWords(
     val known = petal.known
     val explored = pluralStringResource(R.plurals.learned_petal, known.explored, known.explored)
     val sync = if (known.total > 0) stringResource(R.string.learned_petal_sync, known.same, known.total) else null
-    return "$name: " + listOfNotNull(explored, sync).joinToString(" · ")
+    val numbers = listOfNotNull(explored, sync).joinToString(" · ")
+    return stringResource(R.string.learned_petal_detail, name, numbers)
 }
 
 @Composable
@@ -347,6 +349,7 @@ private fun Wishes(
                 FloveButton(
                     stringResource(R.string.learned_plan),
                     { routes.onPlan(wish.title) },
+                    modifier = Modifier.minimumInteractiveComponentSize(),
                     variant = FloveButtonVariant.Soft,
                     size = FloveButtonSize.Small,
                     leadingIcon = FloveIcons.CalendarPlus,

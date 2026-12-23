@@ -62,10 +62,14 @@ internal fun ReadyPage(
             stringResource(
                 when {
                     type == GameType.DeepTalk -> R.string.round_ready_text_deep
+
                     // nothing is flipped in Wish List and the check-up (H1)
                     round.card.sharedOnly && round.card.partnerFinishedAt != null -> R.string.round_ready_text_shared
+
                     round.card.sharedOnly -> R.string.round_ready_text_open_shared
+
                     round.card.partnerFinishedAt != null -> R.string.round_ready_text_reveal
+
                     else -> R.string.round_ready_text_open
                 },
                 partner,

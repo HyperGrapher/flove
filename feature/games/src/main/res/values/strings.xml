@@ -290,6 +290,8 @@
     <string name="round_gentle">A lot feels heavy right now, and you both noticed. Be gentle with each other; one small step is plenty. If it stays this way, talking to a counsellor can really help.</string>
     <string name="round_sec_strengths">What you both see working</string>
     <string name="round_sec_strengths_note">You both rated these Thriving or Good.</string>
+    <string name="round_growth_private">Your four-step ratings stay private. Only shared strengths and written wishes appear here.</string>
+    <string name="round_growth_eyebrow">Strengths first</string>
     <string name="round_sec_growth">What you\'d each love</string>
     <string name="round_growth_match">You both chose the same area.</string>
     <plurals name="round_wish_title">
@@ -299,5 +301,9 @@
     <plurals name="round_res_check">
         <item quantity="one">%1$d shared strength</item>
         <item quantity="other">%1$d shared strengths</item>
+    </plurals>
+    <plurals name="round_growth_hero">
+        <item quantity="one">You both feel strong in %1$d area</item>
+        <item quantity="other">You both feel strong in %1$d areas</item>
     </plurals>
 </resources>

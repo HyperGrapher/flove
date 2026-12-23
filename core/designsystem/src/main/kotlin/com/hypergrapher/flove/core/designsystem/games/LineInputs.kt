@@ -1,8 +1,5 @@
 package com.hypergrapher.flove.core.designsystem.games
 
-import kotlinx.coroutines.flow.first
-import androidx.compose.runtime.snapshotFlow
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -32,6 +29,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
@@ -39,6 +37,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -52,6 +51,7 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -64,8 +64,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.hypergrapher.flove.core.designsystem.AvatarSize
 import com.hypergrapher.flove.core.designsystem.FloveColors
+import com.hypergrapher.flove.core.designsystem.FloveIcons
 import com.hypergrapher.flove.core.designsystem.FloveMotion
 import com.hypergrapher.flove.core.designsystem.FloveTheme
+import com.hypergrapher.flove.core.designsystem.R
 import com.hypergrapher.flove.core.designsystem.cardIn
 import com.hypergrapher.flove.core.designsystem.floveGlow
 import com.hypergrapher.flove.core.designsystem.icon
@@ -75,6 +77,7 @@ import com.hypergrapher.flove.core.designsystem.pressScale
 import com.hypergrapher.flove.core.designsystem.rememberAnimationsEnabled
 import com.hypergrapher.flove.core.designsystem.tintedCard
 import com.hypergrapher.flove.core.model.games.GameType
+import kotlinx.coroutines.flow.first
 import kotlin.math.abs
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -208,7 +211,7 @@ private fun DrawScope.knob(
 ) {
     val r = (if (held) 14.dp else 12.dp).toPx()
     if (filled) drawCircle(color.copy(alpha = if (held) 0.4f else 0.25f), r * 1.7f, at)
-    drawCircle(Color.White, r, at)
+    drawCircle(GameColors.knob, r, at)
     drawCircle(if (filled) color else GameColors.ink, r - 4.dp.toPx(), at)
 }
 
@@ -367,7 +370,7 @@ private fun DrawScope.dot(
 ) {
     drawCircle(surface, r + 2.dp.toPx(), at)
     drawCircle(color, r, at)
-    drawCircle(Color.White.copy(alpha = 0.85f), r * 0.32f, at)
+    drawCircle(GameColors.knob.copy(alpha = 0.85f), r * 0.32f, at)
 }
 
 /** Every slider of a round on one card (mockup `.dotmap`): the picture of a Same Page result. */
@@ -513,6 +516,7 @@ private fun RankColumn(
         options.forEachIndexed { i, option ->
             val hit = option.key in shared
             val color = if (hit) c.mint else c.text3
+            val sharedSays = stringResource(R.string.rank_shared)
             val shape = RoundedCornerShape(14.dp)
             Row(
                 Modifier
@@ -523,12 +527,15 @@ private fun RankColumn(
                     .background(if (hit) c.mint.copy(alpha = 0.16f).over(c.card) else c.surface)
                     .border(1.dp, if (hit) c.mint.copy(alpha = 0.5f) else c.line, shape)
                     .heightIn(min = 48.dp)
+                    .semantics(mergeDescendants = true) { if (hit) stateDescription = sharedSays }
                     .padding(horizontal = 10.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Text((i + 1).toString(), style = FloveTheme.type.cardName, color = color)
                 Text(option.text, Modifier.weight(1f), style = FloveTheme.type.pill, color = c.text)
+                // not by colour alone (L13)
+                if (hit) Icon(FloveIcons.Check, null, Modifier.size(14.dp), tint = c.mint)
             }
         }
     }
