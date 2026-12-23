@@ -48,4 +48,9 @@ enum class DevPartnerActions(
     SwipeDates("swipe_dates", "M16", true),
     FillCup("fill_cup", "M16", true),
     AddBucket("add_bucket", "M16", true),
+    ShareLocation("share_location", "M20", true),
+    PauseLocation("pause_location", "M20", true),
+    StopLocation("stop_location", "M20", true),
+    OnMyWay("on_my_way", "M20", true),
+    PlaceEvent("place_event", "M20", true),
 }

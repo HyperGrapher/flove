@@ -193,6 +193,11 @@ private fun actionLabel(action: DevPartnerActions): Int =
         DevPartnerActions.SwipeDates -> R.string.test_partner_action_swipe_dates
         DevPartnerActions.FillCup -> R.string.test_partner_action_fill_cup
         DevPartnerActions.AddBucket -> R.string.test_partner_action_add_bucket
+        DevPartnerActions.ShareLocation -> R.string.test_partner_action_share_location
+        DevPartnerActions.PauseLocation -> R.string.test_partner_action_pause_location
+        DevPartnerActions.StopLocation -> R.string.test_partner_action_stop_location
+        DevPartnerActions.OnMyWay -> R.string.test_partner_action_on_my_way
+        DevPartnerActions.PlaceEvent -> R.string.test_partner_action_place_event
     }
 
 @Composable

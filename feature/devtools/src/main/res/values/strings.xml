@@ -93,4 +93,9 @@
     <string name="crash_copy">Copy</string>
     <string name="crash_share">Share</string>
     <string name="crash_copied">Copied</string>
+    <string name="test_partner_action_share_location">Share the location</string>
+    <string name="test_partner_action_pause_location">Pause the location</string>
+    <string name="test_partner_action_stop_location">Stop sharing the location</string>
+    <string name="test_partner_action_on_my_way">Come over (on my way)</string>
+    <string name="test_partner_action_place_event">Arrive at or leave a place</string>
 </resources>
