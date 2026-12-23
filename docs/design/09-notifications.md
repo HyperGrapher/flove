@@ -66,7 +66,7 @@ A new "Just me" event also pushes the partner, with `notif_event_added_title` ("
 | `reminders_quiet` | Quiet reminders | Low, no sound or vibration | `event_reminder` in quiet hours |
 | `places` | Places | Default | `place_arrive`, `place_leave` |
 | `trip` | Trip sharing | Low (ongoing) | On-my-way foreground service |
-| `system` | Account | Default | pairing, premium, couple settings |
+| `system` | Account | Default | pairing, `unpaired`, premium, couple settings |
 
 Users can mute channels in system settings; in-app per-type switches are separate (server-side, stop pushes at the source).
 

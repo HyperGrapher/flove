@@ -961,3 +961,34 @@ Why: Android lint's NewApi check, which catches such calls in the Android module
 ### D-253: Dev builds keep the last crash on the phone
 Decision: `feature:devtools` (debug builds and the dev APKs, never the Play build) installs a crash handler that writes the stack trace, app version and phone model to the app's files, and opens it at the next start with Copy and Share. Closing it deletes it.
 Why: Burak tests on his phone without a cable or Android tools, so logcat isn't available to him.
+
+### D-254: A new day start counts from the next day (M17)
+Decision: a changed day start or time zone waits in `couples.pending_*` until the running day would end under the old or the new rule. The app and the server use the same rule (`CoupleDay.today`, `private.couple_day_at`).
+Why: changed at once, a day could come twice or be skipped, and the streak with it.
+
+### D-255: Exports have their own private bucket (M17)
+Decision: `exports/{user_id}/…` instead of the couple's folder in the design. No client can list or read it; the file comes through a signed link of 7 days, and a nightly job deletes files older than that.
+Why: in the couple's folder the partner could read my export, with my own unshared answers in it.
+
+### D-256: The server checks the second sign-in (M17)
+Decision: `delete-account` reads the time of the last sign-in from the token (`amr`) and refuses after 10 minutes. With Google, the app compares the account of the ID token with its own before it signs in.
+Why: a check only in the app protects nobody from a stolen session, and another Google account would switch the phone to that account.
+
+### D-257: What deletion removes (M17)
+Decision: my account, my files and what only I own go at once. The couple with its folder goes when nobody belongs to it any more, at the latest in the nightly purge.
+Open: how long an ended couple is kept while one account still exists. Asked in the M17 PR.
+
+### D-258: The Test partner's "Unpair" is not part of "Do everything" (M17)
+Why: it ends the couple, which nobody expects from that button.
+
+### D-259: The licence list is made by our own Gradle task (M17)
+Decision: `./gradlew :app:updateLicences` writes `licences.json` from the POMs of the release build; it is committed. `licencesCheck` runs with lint and fails when a library group is missing. Libraries are listed by group, not by artifact.
+Why: no new dependency, and no Maven requests for POMs in every CI build.
+
+### D-260: Settings open from Pairing too (M17)
+Decision: the gear on the Pairing screen opens Settings without the couple's parts.
+Why: after unpairing there are no tabs, and Google Play asks that an account can always be deleted in the app.
+
+### D-261: The goodbye page belongs to the app, not to a screen (M17)
+Decision: `Farewell` marks the deletion, and the page lies over everything until it is closed.
+Why: the session ends with the account, which removes the screen that deleted it.
