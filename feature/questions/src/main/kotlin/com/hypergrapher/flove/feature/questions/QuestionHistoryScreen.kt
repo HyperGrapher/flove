@@ -6,9 +6,12 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -18,6 +21,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.hypergrapher.flove.core.designsystem.DateDivider
@@ -31,6 +36,7 @@ import com.hypergrapher.flove.core.designsystem.FloveTheme
 import com.hypergrapher.flove.core.designsystem.FloveTopBar
 import com.hypergrapher.flove.core.designsystem.Scene
 import com.hypergrapher.flove.core.designsystem.SceneArt
+import com.hypergrapher.flove.core.designsystem.SkeletonBox
 import com.hypergrapher.flove.core.designsystem.TonePill
 import com.hypergrapher.flove.core.designsystem.color
 import com.hypergrapher.flove.core.designsystem.icon
@@ -97,13 +103,13 @@ private fun HistoryBody(
     val dateFormat = remember { DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL) }
     when {
         state.loading -> {
-            Loading(stringResource(R.string.history_loading))
+            HistoryLoading(stringResource(R.string.history_loading))
         }
 
         state.error != null && state.days.isEmpty() -> {
             EmptyState(
                 title = stringResource(R.string.history_load_failed),
-                body = stringResource(DesignR.string.error_network),
+                body = stringResource(loadErrorText(state.error)),
                 image = { SceneArt(Scene.Cloud, size = FloveTheme.sizes.sceneEmpty) },
                 action = {
                     FloveButton(
@@ -140,6 +146,26 @@ private fun HistoryBody(
         }
     }
 }
+
+/** The shape of this page while it loads: a date line and two short cards (review M19 L8). */
+@Composable
+private fun HistoryLoading(label: String) {
+    val spacing = FloveTheme.spacing
+    Column(
+        Modifier.padding(top = spacing.s3).semantics(mergeDescendants = true) { contentDescription = label },
+        verticalArrangement = Arrangement.spacedBy(spacing.s3),
+    ) {
+        SkeletonBox(
+            Modifier.width(spacing.s10 * DATE_LINE_WIDE).height(spacing.s5),
+            RoundedCornerShape(FloveTheme.radii.md),
+        )
+        val shape = RoundedCornerShape(FloveTheme.radii.xl)
+        repeat(2) { SkeletonBox(Modifier.fillMaxWidth().height(FloveTheme.sizes.deckCard), shape) }
+    }
+}
+
+/** The loading date line is this many of the widest space. */
+private const val DATE_LINE_WIDE = 3
 
 @Composable
 private fun HistoryCard(

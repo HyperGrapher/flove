@@ -100,6 +100,15 @@ class QuestionHistoryScreenshotTest {
     @Test fun gated_small_de() =
         shoot("QuestionHistory_Gated", FloveDevice.Small, FloveLocale.De, QuestionHistoryUiState(loading = false))
 
+    // review M19 L8: the history's own loading shape
+    @Test fun loading_small_de() =
+        shoot(
+            "QuestionHistory_Loading",
+            FloveDevice.Small,
+            FloveLocale.De,
+            QuestionHistoryUiState(premium, "Deniz", loading = true),
+        )
+
     @Test fun empty_small_de() =
         shoot(
             "QuestionHistory_Empty",
