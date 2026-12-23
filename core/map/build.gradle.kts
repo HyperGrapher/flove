@@ -11,6 +11,7 @@ dependencies {
     api(project(":core:model"))
     implementation(project(":core:designsystem"))
     implementation(libs.maplibre)
+    implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.coil.compose)
