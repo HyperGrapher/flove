@@ -42,6 +42,11 @@ interface UserPreferences {
 
     suspend fun markRevealCelebrated(itemId: String)
 
+    /** The daily set whose answers I opened last, so Home stops sending me there (per user). */
+    val openedAnswersSet: Flow<String?>
+
+    suspend fun setOpenedAnswersSet(setId: String)
+
     /** The streak milestone feed event whose heart burst already played on this phone (M10; cleared on sign-out). */
     val celebratedStreakEvent: Flow<String?>
 
@@ -94,6 +99,7 @@ internal object PreferenceKeys {
         androidx.datastore.preferences.core
             .stringSetPreferencesKey("seen_game_intros")
     val celebratedStreakEvent = stringPreferencesKey("celebrated_streak_event")
+    val openedAnswersSet = stringPreferencesKey("opened_answers_set")
     val celebratedReveals =
         androidx.datastore.preferences.core
             .stringSetPreferencesKey("celebrated_reveals")
@@ -141,6 +147,12 @@ class DataStoreUserPreferences(
         store.edit { it[PreferenceKeys.celebratedReveals] = it[PreferenceKeys.celebratedReveals].orEmpty() + itemId }
     }
 
+    override val openedAnswersSet: Flow<String?> = data.map { it[PreferenceKeys.openedAnswersSet] }
+
+    override suspend fun setOpenedAnswersSet(setId: String) {
+        store.edit { it[PreferenceKeys.openedAnswersSet] = setId }
+    }
+
     override val celebratedStreakEvent: Flow<String?> = data.map { it[PreferenceKeys.celebratedStreakEvent] }
 
     override suspend fun setCelebratedStreakEvent(eventId: String) {
@@ -183,6 +195,7 @@ class DataStoreUserPreferences(
             it.remove(PreferenceKeys.feedFilters)
             it.remove(PreferenceKeys.celebratedReveals)
             it.remove(PreferenceKeys.celebratedStreakEvent)
+            it.remove(PreferenceKeys.openedAnswersSet)
             it.remove(PreferenceKeys.seenGameIntros)
             it.remove(PreferenceKeys.lastSeenVersionCode)
             it.remove(PreferenceKeys.pendingInviteCode)
