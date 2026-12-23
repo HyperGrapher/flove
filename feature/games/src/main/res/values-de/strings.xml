@@ -30,6 +30,7 @@
     <string name="round_cd_progress">Karte %1$d von %2$d</string>
     <string name="round_pill_finished">%1$s hat alle %2$d beantwortet</string>
     <string name="round_pill_sealed">" · versiegelt, bis du fertig bist"</string>
+    <string name="round_pill_shared">" · nichts erscheint, bevor ihr beide fertig seid"</string>
     <string name="round_pill_on">%1$s hat %2$d von %3$d beantwortet</string>
     <string name="round_pill_open_each">" · öffnet sich, wenn du auch geschrieben hast"</string>
     <string name="round_pill_not_started">%1$s hat noch nicht angefangen</string>
@@ -69,12 +70,15 @@
     <string name="round_cd_timer">Fünf Sekunden zum Aussuchen</string>
     <string name="round_ready_title">Das waren alle</string>
     <string name="round_ready_text_open">Schau gern noch mal zurück. Danach bleiben deine Antworten versiegelt, bis %1$s gespielt hat.</string>
+    <string name="round_ready_text_open_shared">Schau gern noch mal zurück. Wenn auch %1$s gespielt hat, erscheint nur, was ihr teilt.</string>
     <string name="round_ready_text_reveal">%1$s hat schon gespielt. Schließ ab, dann könnt ihr die Karten umdrehen.</string>
+    <string name="round_ready_text_shared">%1$s ist fertig. Mach du auch fertig, dann seht ihr, was ihr teilt.</string>
     <string name="round_ready_text_deep">Was %1$s noch nicht beantwortet hat, kannst du noch ändern. Schließ ab, wenn es sich gut anfühlt.</string>
     <string name="round_finish">Zug beenden</string>
     <string name="round_look_back">Zurückschauen</string>
     <string name="round_wait_title">Du bist fertig!</string>
     <string name="round_wait_text">%1$s hat noch %2$d. Bis dahin bleiben deine Antworten versiegelt, dann deckt ihr sie gemeinsam auf.</string>
+    <string name="round_wait_text_shared">%1$s ist noch dabei. Es erscheint nur, was ihr teilt, sonst nichts.</string>
     <string name="round_wait_text_deep">Jede Karte öffnet sich, sobald auch %1$s geschrieben hat, heute oder nächste Woche.</string>
     <string name="round_wait_opening">Eure Karten werden geöffnet…</string>
     <string name="round_wait_opening_text">Das klappt, sobald du online bist.</string>
@@ -286,6 +290,8 @@
     <string name="round_gentle">Gerade fühlt sich vieles schwer an, und ihr habt es beide gemerkt. Seid sanft miteinander; ein kleiner Schritt reicht. Wenn es so bleibt, kann eine Beratung wirklich helfen.</string>
     <string name="round_sec_strengths">Was für euch beide gut läuft</string>
     <string name="round_sec_strengths_note">Ihr habt beide „Blüht auf“ oder „Gut“ gewählt.</string>
+    <string name="round_growth_private">Deine Bewertungen bleiben privat. Hier erscheinen nur gemeinsame Stärken und die geschriebenen Wünsche.</string>
+    <string name="round_growth_eyebrow">Zuerst eure Stärken</string>
     <string name="round_sec_growth">Was ihr euch wünscht</string>
     <string name="round_growth_match">Ihr habt beide denselben Bereich gewählt.</string>
     <plurals name="round_wish_title">
@@ -295,5 +301,9 @@
     <plurals name="round_res_check">
         <item quantity="one">%1$d gemeinsame Stärke</item>
         <item quantity="other">%1$d gemeinsame Stärken</item>
+    </plurals>
+    <plurals name="round_growth_hero">
+        <item quantity="one">In %1$d Bereich fühlt ihr euch beide stark</item>
+        <item quantity="other">In %1$d Bereichen fühlt ihr euch beide stark</item>
     </plurals>
 </resources>

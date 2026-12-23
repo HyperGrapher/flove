@@ -854,13 +854,13 @@ Decision: `focus_area` holds the prompt's key; the server adds its title. The wi
 Why: the key stays the same when a text is edited, and one place for the wishes means one privacy rule.
 
 ### D-223: The free check-up of the month (M15)
-Decision: it counts from the day the round was started, by calendar month in the couple's time zone. A check-up that was ended before both finished gives the month back. The deck card shows "Next check-up from …" and leads to the premium sheet.
+Decision: it counts from the day the round was started, by calendar month in the couple's time zone. A check-up that was ended before both finished gives the month back. The month turns at midnight in the couple's zone: the day start (03:00) does not move it (review M15 M5). The deck card shows "Next check-up from …" and leads to the premium sheet.
 
 ### D-224: The one-week experiment (M15)
-Decision: seven days with the first day counted. "Not yet" keeps it going and can still become a yes. It stays on What we've learned for 14 days after its end. "Change it" offers both wishes again; the old experiment becomes `changed`. Either of us answers for both.
+Decision: seven days with the first day counted. "Not yet" keeps it going and can still become a yes; once the week is over the choice is "Yes, we did" or "No" (review M15 L15). The phone counts today itself, so the week moves on offline and past the day start (L1). An older check-up offers no new experiment while a later one's is running (L4). It stays on What we've learned for 14 days after its end. "Change it" offers both wishes again; the old experiment becomes `changed`. Either of us answers for both.
 
 ### D-225: Wishes and ratings are never shown card by card (M15)
-Decision: Wish List and the check-up have one shared page instead of a card-by-card reveal, and the results list only shared wishes or strengths, plus my own answers under "Only you see these". Nothing says how many were not shared, and there are no reactions or threads on cards that are not shared.
+Decision: Wish List and the check-up have one shared page instead of a card-by-card reveal, and the results list only shared wishes or strengths, plus my own answers under "Only you see these". Nothing says how many were not shared, and there are no reactions or threads on cards that are not shared. The server refuses both too (`FLOVE:NOT_FOUND`): always on rating cards, on wish cards unless both said yes (review M15 M1). Taking my own reaction back stays possible.
 Why: a skipped or empty card would tell what the partner said.
 
 ### D-226: Same Page and the talk decks lie open (M15)
@@ -905,3 +905,10 @@ The two rails stay; the count badges next to their headings are gone, because si
 
 ### D-238: Smaller rules from the M14 review
 The type intro is remembered per user on the phone (L4), so couples who already played see each intro once more. A nudge needs my own turn handed over (L5). Cached rounds that are not open, waiting or recent and were not written for 30 days are dropped; another couple's cache and queue are cleared (L7, Room 12). Older rounds on a free couple show a locked page (M1).
+
+### D-239: Wish List and the check-up have their own waiting texts (review M15 H1)
+Nothing is flipped in these two games, so their waiting page, ready page, partner pill and Explore card say that only what we share will show. They have no stack of sealed cards.
+Why: "you flip them together" reads as if a "Not for me" or a low rating would be opened later.
+
+### D-240: Smaller rules from the M15 review
+Wish List has no Pass button (L5). History shows one Know Me chart, without the small curve in the story card (L6). Both faces on a pause word only when both wrote the same one (L14).

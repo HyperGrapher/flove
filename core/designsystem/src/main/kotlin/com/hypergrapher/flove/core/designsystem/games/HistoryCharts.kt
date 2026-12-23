@@ -37,8 +37,10 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -115,7 +117,7 @@ fun TypeBars(
                 Text(item.label, Modifier.weight(LABEL_SHARE), style = FloveTheme.type.chip, color = c.text)
                 Canvas(Modifier.weight(1f).height(10.dp)) {
                     val round = CornerRadius(4.dp.toPx())
-                    drawRoundRect(Color.White.copy(alpha = 0.05f), cornerRadius = round)
+                    drawRoundRect(GameColors.grid, cornerRadius = round)
                     val width = size.width * item.count / most * draw()
                     if (width >
                         0f
@@ -171,7 +173,14 @@ fun TrendChart(
         modifier.fillMaxWidth().onVisible { visible = it },
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Text(points[picked].detail, style = FloveTheme.type.label, color = c.text)
+        // two lines from the start, so the chart does not move under the finger (L9)
+        Text(
+            points[picked].detail,
+            Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+            style = FloveTheme.type.label,
+            color = c.text,
+            minLines = 2,
+        )
         Row(Modifier.fillMaxWidth().height(140.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Column(Modifier.fillMaxHeight(), verticalArrangement = Arrangement.SpaceBetween) {
                 listOf(top, middle, bottom).forEach { Text(it, style = FloveTheme.type.mood, color = c.text2) }
@@ -220,7 +229,7 @@ private fun DrawScope.trend(
         }
     listOf(0f, HALF, 1f).forEach {
         val y = inset + h * it
-        drawLine(Color.White.copy(alpha = 0.07f), Offset(0f, y), Offset(size.width, y), 1.dp.toPx())
+        drawLine(GameColors.grid, Offset(0f, y), Offset(size.width, y), 1.dp.toPx())
     }
     // straight lines: between two rounds nothing was measured, so no curve pretends to know
     val line =

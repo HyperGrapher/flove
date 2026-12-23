@@ -27,7 +27,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -37,18 +39,22 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.hypergrapher.flove.core.designsystem.FloveIcons
 import com.hypergrapher.flove.core.designsystem.FloveTheme
 import com.hypergrapher.flove.core.designsystem.Glow
+import com.hypergrapher.flove.core.designsystem.R
 import com.hypergrapher.flove.core.designsystem.cardIn
 import com.hypergrapher.flove.core.designsystem.color
 import com.hypergrapher.flove.core.designsystem.floveGlow
@@ -100,6 +106,7 @@ fun AreaRater(
         ) {
             labels.forEachIndexed { i, label ->
                 val on = value == i + 1
+                val spoken = stringResource(R.string.rate_chip, title, label)
                 RateChip(
                     label,
                     on,
@@ -108,7 +115,8 @@ fun AreaRater(
                         onRate(i + 1)
                     },
                     color,
-                    Modifier.weight(1f).fillMaxHeight(),
+                    // TalkBack says which area the step belongs to (L13)
+                    Modifier.weight(1f).fillMaxHeight().semantics { contentDescription = spoken },
                 )
             }
         }
@@ -206,6 +214,11 @@ fun WishField(
     max: Int,
     modifier: Modifier = Modifier,
 ) {
+    // The field keeps its own text and cursor: the value comes back through a flow, late (L11). It is taken over only
+    // while nothing was typed, for a wish that arrives after the field did.
+    var entry by remember { mutableStateOf(TextFieldValue(value, TextRange(value.length))) }
+    var typed by remember { mutableStateOf(false) }
+    if (!typed && value != entry.text) entry = TextFieldValue(value, TextRange(value.length))
     val c = FloveTheme.colors
     val shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp, bottomStart = 24.dp, bottomEnd = 8.dp)
     Column(
@@ -219,24 +232,33 @@ fun WishField(
     ) {
         Text(prefix, style = FloveTheme.type.cardTitle, color = c.violetText)
         BasicTextField(
-            value,
-            { if (it.length <= max) onChange(it) },
+            entry,
+            { new ->
+                // a long paste is cut, not thrown away
+                val text = new.text.take(max)
+                val changed = text != entry.text
+                entry = if (text == new.text) new else TextFieldValue(text, TextRange(text.length))
+                if (changed) {
+                    typed = true
+                    onChange(text)
+                }
+            },
             Modifier.fillMaxWidth().semantics { contentDescription = prefix },
             textStyle = FloveTheme.type.cardTitle.copy(color = c.text),
             cursorBrush = SolidColor(c.violet2),
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.None),
             decorationBox = { field ->
                 Box(Modifier.fillMaxWidth().heightIn(min = 72.dp)) {
-                    if (value.isEmpty()) Text(placeholder, style = FloveTheme.type.body, color = c.text2)
+                    if (entry.text.isEmpty()) Text(placeholder, style = FloveTheme.type.body, color = c.text2)
                     field()
                 }
             },
         )
         Text(
-            "${value.length} / $max",
+            stringResource(R.string.char_counter, entry.text.length, max),
             Modifier.align(Alignment.End).clearAndSetSemantics {},
             style = FloveTheme.type.caption,
-            color = if (value.length >= max) c.amber else c.text2,
+            color = if (entry.text.length >= max) c.amber else c.text2,
         )
     }
 }

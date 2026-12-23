@@ -168,12 +168,14 @@
     <string name="game_exp_until">bis %1$s</string>
     <string name="game_exp_ended">bis %1$s, jetzt vorbei</string>
     <string name="game_exp_day">Tag %1$d von %2$d</string>
+    <string name="game_exp_note">%1$s · %2$s</string>
     <string name="game_exp_ask">Haben wir es diese Woche probiert?</string>
     <string name="game_exp_ask_past">Die Woche ist um. Haben wir es probiert?</string>
     <string name="game_exp_tried">Ihr habt es probiert. Genau darum geht\'s.</string>
     <string name="game_exp_not_yet">Noch nicht, und es ist noch Zeit.</string>
     <string name="game_exp_yes">Ja, haben wir</string>
     <string name="game_exp_no">Noch nicht</string>
+    <string name="game_exp_no_past">Nein</string>
     <string name="game_exp_change">Ändern</string>
     <string name="game_exp_pick">Welchen Wunsch wollt ihr probieren?</string>
     <plurals name="game_exp_pick_text">

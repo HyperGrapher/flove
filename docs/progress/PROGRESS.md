@@ -188,3 +188,10 @@ Share your feeling (`docs/reviews/review-M09-2026-12-19.md`, H1 to H3; decisions
 - **Decision only:** L6 (one reaction row per round and person, D-213).
 - **L9:** the write case was already in `110_games`; `115` adds the read case.
 - **Not verified:** a phone.
+
+### Review M15 2026-12-22
+`docs/reviews/review-M15-2026-12-22.md` (PR #36). Decisions D-239, D-240; D-223 to D-225 changed. Migration `20261231160000_games_part2_review_m15.sql`, pgTAP `116_games_part2_review_m15`.
+
+- **Fixed:** H1, M1 to M5, L1, L3 to L18.
+- **Already held, test added:** L2 (Next is off until three are picked again), L19 (the wish stays in the field after a refused finish).
+- **Not verified:** a phone (M3 and M4 need the S7).

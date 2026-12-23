@@ -152,6 +152,27 @@ class GrowViewModelTest {
         }
     }
 
+    // review M15 L19: a refused check-up finish says so and keeps the wish in the field
+    @Test
+    fun aRefusedCheckUpFinishKeepsTheWish() {
+        val round = GameFixtures.inPlay(GrowFixtures.checkUp, 8).let { it.copy(body = it.body.copy(growth = null)) }
+        play(round) { vm, env ->
+            env.gamesSource.refuse = "growth"
+            env.gamesSource.refusal = IllegalStateException("FLOVE:INVALID:round")
+            vm.until { it.page == RoundPage.CheckUp(CheckUpStage.Pick) }
+            vm.onDraft(RoundUiState.FOCUS, "time")
+            vm.until { it.focus == "time" }
+            vm.onStage()
+            vm.until { it.page == RoundPage.CheckUp(CheckUpStage.Wish) }
+            vm.onDraft(RoundUiState.WISH, "kept Thursdays free")
+            vm.until { it.wish.isNotBlank() }
+            vm.onStage()
+            val after = vm.until { it.notice != null && it.page == RoundPage.CheckUp(CheckUpStage.Wish) }
+            assertEquals("kept Thursdays free", after.wish)
+            assertEquals("time", after.focus)
+        }
+    }
+
     @Test
     fun oneOfTheTwoWishesBecomesTheExperiment() =
         play(GrowFixtures.checkUp) { vm, env ->

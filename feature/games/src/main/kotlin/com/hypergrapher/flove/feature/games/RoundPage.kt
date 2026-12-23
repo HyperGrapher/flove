@@ -109,7 +109,7 @@ object RoundPages {
     }
 
     /** Wishes and ratings are never shown card by card: that would tell which ones are not shared. */
-    fun together(round: GameRound): Boolean = round.card.checkUp || round.card.typeKey == GameType.WishList.key
+    fun together(round: GameRound): Boolean = round.card.sharedOnly
 
     /** Where a round opens: past the reveal, at its first card, or at the first card without my answer. */
     fun start(round: GameRound): RoundPlace {

@@ -110,11 +110,18 @@ internal fun YourMoveCard(
     val partner = state.people.partner
     when (val move = ExploreRules.yourMove(explore)) {
         is YourMove.Reveal -> {
+            // Wish List and the check-up never flip or open anything (H1)
+            val shared = move.round.sharedOnly
             MoveHero(
-                stringResource(R.string.explore_move_reveal),
-                stringResource(R.string.explore_move_reveal_title, move.round.title),
-                stringResource(R.string.explore_move_reveal_text),
-                stringResource(R.string.explore_move_reveal_button),
+                stringResource(if (shared) R.string.explore_move_shared else R.string.explore_move_reveal),
+                stringResource(
+                    if (shared) R.string.explore_move_shared_title else R.string.explore_move_reveal_title,
+                    move.round.title,
+                ),
+                stringResource(if (shared) R.string.explore_move_shared_text else R.string.explore_move_reveal_text),
+                stringResource(
+                    if (shared) R.string.explore_move_shared_button else R.string.explore_move_reveal_button,
+                ),
                 state.people.faces,
                 { routes.onRound(move.round.id) },
                 modifier,
@@ -133,7 +140,13 @@ internal fun YourMoveCard(
                     stringResource(R.string.explore_move_turn_open, round.title)
                 },
                 if (waiting) {
-                    stringResource(R.string.explore_move_turn_waiting_text)
+                    stringResource(
+                        if (round.sharedOnly) {
+                            R.string.explore_move_turn_shared_text
+                        } else {
+                            R.string.explore_move_turn_waiting_text
+                        },
+                    )
                 } else {
                     stringResource(R.string.explore_move_turn_open_text, round.myDone, round.size)
                 },
@@ -404,9 +417,10 @@ internal fun StoryChartCard(
     onClick: (() -> Unit)?,
     modifier: Modifier = Modifier,
     wishes: Boolean = false,
+    sparkline: Boolean = true,
 ) {
     val locale = LocalConfiguration.current.locales[0]
-    val trend = story.trend.filter { it.total > 0 }
+    val trend = if (sparkline) story.trend.filter { it.total > 0 } else emptyList()
     val first = trend.firstOrNull()
     val last = trend.lastOrNull()
     StoryCard(

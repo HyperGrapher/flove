@@ -107,7 +107,7 @@ class FeatureEnv(
     /** How often the answer queue asked for another try once online. */
     var gameRetries = 0
     val games = GamesRepository(gamesSource, db.gamesDao(), session, couples, clock) { gameRetries++ }
-    val gamePeople = GamePeopleSource(profiles, signedUrls)
+    val gamePeople = GamePeopleSource(profiles, signedUrls, couples, clock)
     val foreground = FakeForeground()
     val gamesLive = GamesLive(gamesRoom, games, session, couples, foreground, scope)
     val feed =

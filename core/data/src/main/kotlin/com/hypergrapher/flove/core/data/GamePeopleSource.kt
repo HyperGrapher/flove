@@ -1,5 +1,6 @@
 package com.hypergrapher.flove.core.data
 
+import com.hypergrapher.flove.core.common.Clock
 import com.hypergrapher.flove.core.model.games.GamePeople
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -8,6 +9,8 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
+import java.time.LocalDate
 import java.time.ZoneId
 import javax.inject.Inject
 
@@ -17,6 +20,8 @@ class GamePeopleSource
     constructor(
         profiles: ProfileRepository,
         private val signedUrls: SignedUrls,
+        couples: CoupleRepository,
+        clock: Clock,
     ) {
         /** The names first, the photos once their links are there. */
         @OptIn(ExperimentalCoroutinesApi::class)
@@ -28,7 +33,7 @@ class GamePeopleSource
                 }
             }
 
-        val people: Flow<GamePeople> =
+        private val faces: Flow<GamePeople> =
             combine(
                 profiles.observeMe(),
                 profiles.observePartner(),
@@ -44,5 +49,14 @@ class GamePeopleSource
                     partnerAvatar = theirs,
                     partnerZone = partner?.timezone?.let { runCatching { ZoneId.of(it) }.getOrNull() },
                 )
+            }
+
+        /** With today counted here, so an experiment's week moves on offline and past the day start (review M15 L1). */
+        val people: Flow<GamePeople> =
+            combine(
+                faces,
+                couples.coupleToday(clock).map<LocalDate, LocalDate?> { it }.onStart { emit(null) },
+            ) { p, day ->
+                p.copy(today = day)
             }
     }

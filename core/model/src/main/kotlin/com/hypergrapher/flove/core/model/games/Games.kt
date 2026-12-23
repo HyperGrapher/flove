@@ -142,6 +142,9 @@ data class RoundCard(
     /** Grow Together's check-up: rate every area, pick one, write a wish. */
     val checkUp: Boolean get() = flow == GameDeck.FLOW_CHECKUP
 
+    /** Wishes and ratings: only what both share is ever shown, never the partner's answers card by card. */
+    val sharedOnly: Boolean get() = checkUp || typeKey == GameType.WishList.key
+
     companion object {
         const val MODE_ASYNC = "async"
         const val MODE_LIVE = "live"
@@ -313,6 +316,8 @@ data class RoundBody(
     @SerialName("area_sync") val areaSync: Map<String, SyncCount>? = null,
     val growth: Growth? = null,
     val experiment: Experiment? = null,
+    /** Another check-up's experiment, started after this round, is running. */
+    @SerialName("newer_experiment") val newerExperiment: Boolean = false,
     /** The couple's pause word, once one was chosen. */
     @SerialName("pause_word") val pauseWord: String? = null,
 )
