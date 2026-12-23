@@ -87,4 +87,9 @@
     <string name="test_partner_action_swipe_dates">Swipe date ideas</string>
     <string name="test_partner_action_fill_cup">Fill the cup</string>
     <string name="test_partner_action_add_bucket">Add to the bucket list</string>
+    <string name="crash_title">Last crash</string>
+    <string name="crash_intro">Flove closed because of an error. Copy or share this report so it can be fixed. Closing this screen deletes it from the phone.</string>
+    <string name="crash_copy">Copy</string>
+    <string name="crash_share">Share</string>
+    <string name="crash_copied">Copied</string>
 </resources>
