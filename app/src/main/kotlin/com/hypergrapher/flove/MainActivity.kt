@@ -20,6 +20,7 @@ import com.hypergrapher.flove.core.notifications.VisibleScreens
 import com.hypergrapher.flove.core.ui.DevToolsEntry
 import com.hypergrapher.flove.start.AppStartState
 import com.hypergrapher.flove.start.AppStartViewModel
+import com.hypergrapher.flove.widget.WidgetRefresher
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
@@ -39,10 +40,13 @@ class MainActivity : AppCompatActivity() {
 
     @Inject lateinit var pushRegistrar: dagger.Lazy<PushTokenRegistrar>
 
+    @Inject lateinit var widgets: dagger.Lazy<WidgetRefresher>
+
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen().setKeepOnScreenCondition { startViewModel.state.value is AppStartState.Loading }
         super.onCreate(savedInstanceState)
         pushRegistrar.get().start()
+        widgets.get().start()
         // the names of the channels follow the language setting, which creates this activity again
         NotificationChannels.create(this)
         // Dark app: transparent bars with light icons on every API level.

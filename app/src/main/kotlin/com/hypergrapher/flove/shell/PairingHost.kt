@@ -10,6 +10,7 @@ import androidx.navigation3.ui.NavDisplay
 import com.hypergrapher.flove.core.model.nav.SettingsKey
 import com.hypergrapher.flove.feature.pairing.PairingRoute
 import com.hypergrapher.flove.feature.settings.settingsEntries
+import com.hypergrapher.flove.widget.widgetsEntry
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -35,6 +36,7 @@ fun PairingHost() {
             entryProvider {
                 entry<PairingHomeKey> { PairingRoute(onOpenSettings = { stack.add(SettingsKey) }) }
                 settingsEntries(onBack = ::back, onOpen = { stack.add(it) })
+                widgetsEntry(onBack = ::back)
             },
     )
 }

@@ -25,6 +25,7 @@ import com.hypergrapher.flove.core.data.QuestionsRepository
 import com.hypergrapher.flove.core.data.RitualsRepository
 import com.hypergrapher.flove.core.data.SessionRepository
 import com.hypergrapher.flove.core.data.SignedUrls
+import com.hypergrapher.flove.core.data.WidgetDataRepository
 import com.hypergrapher.flove.core.model.Couple
 import com.hypergrapher.flove.core.model.CoupleSnapshot
 import com.hypergrapher.flove.core.model.PremiumSource
@@ -146,6 +147,20 @@ class FeatureEnv(
             db.feedEventDao(),
             preferences,
             scope,
+        )
+
+    val widgetData =
+        WidgetDataRepository(
+            db.profileDao(),
+            db.coupleDao(),
+            db.questionsDao(),
+            db.widgetDao(),
+            preferences,
+            session,
+            couples,
+            questions,
+            rituals,
+            calendar,
         )
 
     fun close() {

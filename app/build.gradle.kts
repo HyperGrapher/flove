@@ -157,6 +157,7 @@ dependencies {
     implementation(project(":feature:calendar"))
     implementation(project(":feature:us"))
     implementation(project(":feature:settings"))
+    implementation(project(":widget"))
     // Debug builds get a second launcher icon with the component gallery. CI dev APKs are release builds,
     // so they get it too when FLOVE_DEV_TOOLS=true (set in android.yml until the Play build in M22).
     debugImplementation(project(":feature:devtools"))

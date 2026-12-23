@@ -167,6 +167,7 @@ class CalendarRepository
                 dao.replaceAllIf(
                     stillCurrent = { me() == user },
                     rows = fetched.states.map { it.toEntity() },
+                    next = fetched.next?.toEntity(user),
                 )
             if (!written) return Outcome.Failure(FloveError.Unauthorized)
             nextState.value = fetched.next

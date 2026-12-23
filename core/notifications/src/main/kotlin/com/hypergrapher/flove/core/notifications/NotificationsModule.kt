@@ -1,6 +1,7 @@
 package com.hypergrapher.flove.core.notifications
 
 import com.hypergrapher.flove.core.data.SignOutHook
+import com.hypergrapher.flove.core.data.WidgetPlacementListener
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -19,4 +20,8 @@ abstract class NotificationsModule {
 
     @Binds
     abstract fun bindTokenRetry(retry: WorkManagerPushTokenRetry): PushTokenRetry
+
+    @Binds
+    @IntoSet
+    abstract fun bindWidgetsChanged(listener: PushTokenWidgetsChanged): WidgetPlacementListener
 }

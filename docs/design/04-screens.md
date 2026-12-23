@@ -184,11 +184,11 @@ Full spec in `06-location.md`.
 
 `feature/settings`. The page starts with a card about me (edit: photo, name, birthday, email shown) and the Premium row, then:
 - **Us**: together since, our day starts (with time zone), hidden calendar events. The first two open "The two of us": a 24-hour dial with a heart at the day start, "Counts from …" while a change waits, and "Use <city>" when this phone is in another time zone.
-- **App**: notifications (per-type switches with type colours, quiet hours, ritual reminder time) and the language (Phone / English / Deutsch, applied at once).
+- **App**: notifications (per-type switches with type colours, quiet hours, ritual reminder time), widgets (each widget on a wallpaper, "Add to home screen", and the style of every placed one, D-310) and the language (Phone / English / Deutsch, applied at once).
 - **Your data and account**: export (prepare, then save or share), sign out (asks first), unpair (type the partner's name, offers the export first), delete account (what goes, sign in again, last question; then a goodbye page).
 - **About**: privacy policy and terms (placeholder until M23), open-source licences, version. **Developer** (testers, in builds with the dev tools) opens DevTools.
 
-Without a partner, Settings opens from the gear on the Pairing screen, without the Us group, Premium and unpair. Location sharing joins with M20, widgets with M18.
+Without a partner, Settings opens from the gear on the Pairing screen, without the Us group, Premium and unpair. Location sharing joins with M20.
 
 ### DevTools — M06 (premium switch), grows over time
 
@@ -196,7 +196,22 @@ Testers only; the entry does not exist for other users. Contents: test premium o
 
 ## 6. Widgets — `20-widgets.html` — M18
 
-Four Glance widgets: Days together (2 × 2), Countdown to next together (2 × 2), Partner mood with a tap-to-nudge heart (4 × 1), Today's questions status (4 × 1). Free style is the `love` gradient; premium adds the glass style and the warm style. Refresh rules in `09-notifications.md`. Widget data comes from a small Room query; tapping opens the matching screen.
+Module `widget`. Four Glance widgets, each resizable; the face is drawn by `WidgetInk` (D-305) in the exact size the launcher gives.
+
+| Widget | Size | Shows | Tap |
+|---|---|---|---|
+| Days together | 2 × 2 | The number of days, since when, both faces | Us |
+| Next time together | 2 × 2 | Days left, "Tomorrow" or "Today" with the time (D-307), the date cards | The event, or the calendar when nothing is planned |
+| Partner's feeling | 4 × 1 | The feeling and since when; a heart that arrived later comes first | Home; the heart sends a nudge |
+| Today's questions | 4 × 1 | "Deniz is waiting for you" (D-309), questions left, or all open, with the hand of cards | Questions |
+
+- **The heart:** On its way, then for four seconds "Deniz will feel this", or why not (too soon, 20 a day, no connection).
+- **Styles:** love gradient (free), glass (surface at 60 % with a border; launchers can't blur) and warm (premium). Chosen per widget on the style page with a live preview (D-311).
+- **Signed out / no partner:** every widget invites to open the app.
+- **Corners:** the launcher's own on Android 12 and later, 26 dp drawn before that.
+- **Motion:** once per look, no loops (D-306).
+
+Widget data comes from Room (`WidgetDataRepository`); refresh rules in `09-notifications.md` §7.
 
 ## 7. Small-screen checklist (every screen)
 

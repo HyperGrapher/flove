@@ -31,6 +31,7 @@
                 "androidx.emoji2",
                 "androidx.exifinterface",
                 "androidx.fragment",
+                "androidx.glance",
                 "androidx.graphics",
                 "androidx.hilt",
                 "androidx.interpolator",
@@ -106,7 +107,8 @@
             "text": "licence_protobuf",
             "url": "",
             "libraries": [
-                "androidx.datastore"
+                "androidx.datastore",
+                "androidx.glance"
             ]
         },
         {

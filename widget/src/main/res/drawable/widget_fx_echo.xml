@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A heart that beats twice and sends its outline out.
+     Plays once each time the home screen comes into view, and leaves nothing behind. -->
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt">
+    <aapt:attr name="android:drawable">
+        <vector
+            android:width="56dp"
+            android:height="56dp"
+            android:viewportWidth="56"
+            android:viewportHeight="56">
+            <group
+                android:name="echo0"
+                android:translateX="28"
+                android:translateY="28"
+                android:scaleX="0"
+                android:scaleY="0">
+                <path
+                    android:name="echo0_ink"
+                    android:pathData="M0,7C-6,2 -8,-1 -8,-3C-8,-6 -6,-7 -4,-7C-2,-7 -1,-6 0,-4.5C1,-6 2,-7 4,-7C6,-7 8,-6 8,-3C8,-1 6,2 0,7Z"
+                    android:strokeAlpha="0"
+                    android:strokeColor="@color/widget_fx_light"
+                    android:strokeWidth="1.6" />
+            </group>
+            <group
+                android:name="echo1"
+                android:translateX="28"
+                android:translateY="28"
+                android:scaleX="0"
+                android:scaleY="0">
+                <path
+                    android:name="echo1_ink"
+                    android:pathData="M0,7C-6,2 -8,-1 -8,-3C-8,-6 -6,-7 -4,-7C-2,-7 -1,-6 0,-4.5C1,-6 2,-7 4,-7C6,-7 8,-6 8,-3C8,-1 6,2 0,7Z"
+                    android:strokeAlpha="0"
+                    android:strokeColor="@color/widget_fx_light"
+                    android:strokeWidth="1.6" />
+            </group>
+        </vector>
+    </aapt:attr>
+    <target android:name="echo0">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator
+                    android:propertyName="scaleX"
+                    android:duration="800"
+                    android:startOffset="250"
+                    android:valueFrom="0"
+                    android:valueTo="2.9"
+                    android:valueType="floatType"
+                    android:interpolator="@android:interpolator/decelerate_quad" />
+                <objectAnimator
+                    android:propertyName="scaleY"
+                    android:duration="800"
+                    android:startOffset="250"
+                    android:valueFrom="0"
+                    android:valueTo="2.9"
+                    android:valueType="floatType"
+                    android:interpolator="@android:interpolator/decelerate_quad" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="echo0_ink">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator
+                    android:propertyName="strokeAlpha"
+                    android:duration="800"
+                    android:startOffset="250"
+                    android:valueFrom="0.9"
+                    android:valueTo="0"
+                    android:valueType="floatType"
+                    android:interpolator="@android:interpolator/accelerate_quad" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="echo1">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator
+                    android:propertyName="scaleX"
+                    android:duration="800"
+                    android:startOffset="900"
+                    android:valueFrom="0"
+                    android:valueTo="2.9"
+                    android:valueType="floatType"
+                    android:interpolator="@android:interpolator/decelerate_quad" />
+                <objectAnimator
+                    android:propertyName="scaleY"
+                    android:duration="800"
+                    android:startOffset="900"
+                    android:valueFrom="0"
+                    android:valueTo="2.9"
+                    android:valueType="floatType"
+                    android:interpolator="@android:interpolator/decelerate_quad" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="echo1_ink">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator
+                    android:propertyName="strokeAlpha"
+                    android:duration="800"
+                    android:startOffset="900"
+                    android:valueFrom="0.9"
+                    android:valueTo="0"
+                    android:valueType="floatType"
+                    android:interpolator="@android:interpolator/accelerate_quad" />
+            </set>
+        </aapt:attr>
+    </target>
+</animated-vector>

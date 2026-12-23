@@ -26,7 +26,7 @@ Status values: `not started`, `in progress`, `in review` (PR ready, waiting for 
 | – | Design polish outside Explore | done (merged 2026-12-22) | [#34](https://github.com/HyperGrapher/flove/pull/34) | Branch `design-polish`. Home hero with live presence, lit cards, drawn scenes, Memories timeline, Us, Jar, Letters, grouped notification settings; old card images removed. Plan: `docs/plan/design-polish.md`. Decisions D-231, D-232. |
 | M16 | Explore extras | done (merged 2026-12-23) | [#39](https://github.com/HyperGrapher/flove/pull/39) | Branch `m16-explore-extras`. Weekly check-in, date ideas, What fills your cup, bucket list, repair guide, Beyond games on Explore, cups on Us, Test partner. Decisions D-241 to D-251. The fixes of the review of 2026-12-23 are in (see Review M16 2026-12-23). |
 | M17 | Settings and account | done | [#44](https://github.com/HyperGrapher/flove/pull/44) | Branch `m17-settings`. `feature:settings` with profile, couple settings, language, export, unpair, account deletion, hidden events and licences; three Edge Functions; Settings from Pairing. Decisions D-254 to D-261. Phone test 2026-12-23: the day dial crashed for a day start after noon; fixed, with `DayDialTest`. |
-| M18 | Widgets | not started | | After M19, as Burak asked. |
+| M18 | Widgets | in review | [#47](https://github.com/HyperGrapher/flove/pull/47) | Branch `m18-widgets`. Four Glance widgets with three styles, a style page, a Widgets page in Settings, silent refresh pushes. Decisions D-305 to D-314. |
 | M19 | Art and motion | in review | [#45](https://github.com/HyperGrapher/flove/pull/45) | Branch `m19-art-motion`. New Today card, questions and reveal pages; all art drawn in code; adaptive and themed icon; loops rest off screen and with animations off. Decisions D-262 to D-267; review fixes D-278 to D-281. |
 | M20 | Live location and places | not started | | |
 | M21 | Soundtrack (optional) | not started | | |
@@ -192,6 +192,17 @@ Share your feeling (`docs/reviews/review-M09-2026-12-19.md`, H1 to H3; decisions
 - **Android:** new module `feature:settings`; the notification settings moved there from `feature:home`, and Home lost its temporary menu. Room 12 to 13 (the waiting day rule). `DayDial` and the scenes Chest, Parting and Balloon in the design system.
 - **Not verified:** a phone, and signing in again with Google.
 - Decisions D-254 to D-261.
+
+### M18
+- **Backend:** migration `20261231200000_widget_refresh.sql`, pgTAP `140_widget_refresh` (run against the local stack).
+- **Android:** new module `widget` on Glance 1.2.0; the faces are drawn in `core/designsystem/widgets`. `WidgetDataRepository`, Room 13 to 14.
+- **Not verified:** a phone. A launcher's own behaviour (adding, resizing, replaying the animations) can't be tested here.
+- Decisions D-305 to D-314.
+- M18 and M20 both used Room version 14 while they were built. Clear Flove's storage (or uninstall) before installing this APK over a `dev-pr-50` build, and the other way round. M20 moves to version 15 after PR #47 is merged (prompt in `docs/reviews/review-M18-2026-12-23.md` §6).
+
+### Review M18 2026-12-23
+Fixed in PR #47: H1 (Room stays at 14, see M18 above), M1 to M5 and L1 to L7 of `docs/reviews/review-M18-2026-12-23.md` (decisions D-315 to D-317; D-305 and D-308 updated; M4 is the renumbering). L8 needed no change. Migration `20261231220000_widget_review_m18.sql`, pgTAP `142_widget_review`. Nothing is left for a later milestone.
+- **Not verified:** a phone (picture budget on the S7 launcher, language switch, German date).
 
 ### Review M16 2026-12-23
 Fixed in PR #39: H1, M1 to M4, L2 to L9. L1 is documented in D-243 ("Let's change it" counts as not tried). Also fixed: Start on last week's check-in opened this week's instead.

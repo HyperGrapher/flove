@@ -141,11 +141,12 @@ notification_outbox id, user_id, feed_event_id null, kind text, title_key text, 
 private.push_types  type pk, title_key, body_key, open_target ('home','questions','question','premium'), with_subject
 ```
 
-- `silent` on `feed_events` only means "not listed in the feed". A trigger on `feed_events` insert creates one outbox row for each partner who is not the actor when the type pushes (the Push column in `05-feed.md`, kept as the `private.push_types` table), unless the type is turned off in their prefs (then the row is `skipped`). Prefs are a `jsonb` map of push type to boolean; a missing key means on. The app writes only through `register_push_token`, `unregister_push_token`, `set_notification_prefs`, `get_notification_prefs` and `send_test_push`.
+- `silent` on `feed_events` only means "not listed in the feed". A trigger on `feed_events` insert creates one outbox row for each partner who is not the actor when the type pushes (the Push column in `05-feed.md`, kept as the `private.push_types` table), unless the type is turned off in their prefs (then the row is `skipped`). Prefs are a `jsonb` map of push type to boolean; a missing key means on. The app writes only through `register_push_token`, `unregister_push_token`, `set_notification_prefs`, `get_notification_prefs`, `send_test_push` and `set_push_token_widgets`.
 - M07 push types (`private.push_types`): `paired`, `question_answered`, `questions_completed`, `thread_message`, `new_day`, `premium_changed`. Each row names its title and body keys and the open link `flove://open/{target}` (plus `/{subject id}` where the type has a subject).
 - Payloads carry **keys and arguments**, not finished text, because the receiving phone renders the notification in its own language (`title_key = "notif_question_answered"`, `body_args = {"name": "Deniz"}`).
 - Delivery: the outbox trigger calls the `send-push` Edge Function through `pg_net` (`net.http_post`) right away; a `pg_cron` job every minute retries `pending`/`failed` rows with backoff (1, 2, 5, 15, 60 minutes, then give up) and resets `sending` rows older than 5 minutes.
 - The project URL and a shared hook secret come from Supabase Vault (`vault.decrypted_secrets` names `project_url`, `push_hook_secret`). Burak adds them once (setup doc); migrations never contain them.
+- Widgets (M18): a second trigger on `feed_events` enqueues one silent row of kind `refresh` when an event changes a widget and no push of its own goes out (D-308), and only to a partner with a token whose `widgets` flag is on (D-315, `push_tokens.widgets`).
 - `feed_events` rows older than 400 days and outbox rows older than 30 days are deleted by a nightly job.
 
 ### 4.5 Rituals (M09)

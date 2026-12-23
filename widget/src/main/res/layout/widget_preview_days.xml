@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What the widget picker of Android 12 to 14 shows: the drawn face, not cut to another shape. -->
+<ImageView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:contentDescription="@string/widget_kind_days"
+    android:scaleType="fitCenter"
+    android:src="@drawable/widget_preview_days" />

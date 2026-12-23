@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The tokens onAccent, blush and rose, for the drawables a launcher plays. -->
+    <color name="widget_fx_light">#FFFFFFFF</color>
+    <color name="widget_fx_blush">#FFFFD0E6</color>
+    <color name="widget_fx_rose">#FFE8457A</color>
+
+    <color name="widget_config_background">#FF0B0A10</color>
+
+    <style name="WidgetEffect" parent="">
+        <item name="android:indeterminate">true</item>
+        <item name="android:indeterminateOnly">true</item>
+        <item name="android:minWidth">24dp</item>
+        <item name="android:minHeight">24dp</item>
+        <item name="android:maxWidth">400dp</item>
+        <item name="android:maxHeight">400dp</item>
+        <item name="android:importantForAccessibility">no</item>
+        <item name="android:clickable">false</item>
+        <item name="android:focusable">false</item>
+    </style>
+
+    <!-- AppCompat, so the app's own language works below Android 13. The bg token until the page is drawn. -->
+    <style name="Theme.FloveWidget.Config" parent="Theme.AppCompat.NoActionBar">
+        <item name="android:windowBackground">@color/widget_config_background</item>
+        <item name="android:colorBackground">@color/widget_config_background</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+</resources>

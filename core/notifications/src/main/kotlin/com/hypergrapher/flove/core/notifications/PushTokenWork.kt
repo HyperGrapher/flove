@@ -11,6 +11,7 @@ import androidx.work.WorkManager
 import androidx.work.WorkerFactory
 import androidx.work.WorkerParameters
 import com.hypergrapher.flove.core.common.FloveLog
+import com.hypergrapher.flove.core.data.WidgetPlacementListener
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CancellationException
 import java.util.concurrent.TimeUnit
@@ -41,6 +42,31 @@ class WorkManagerPushTokenRetry
         private companion object {
             const val WORK_NAME = "push-token-register"
             const val BACKOFF_SECONDS = 30L
+        }
+    }
+
+/**
+ * A widget was placed or the last one removed: the token is registered again, which carries the flag (review M18 M1).
+ * As a job of its own, because the change usually happens in a process without the app, possibly offline. Appended,
+ * so a change during a running registration is not lost.
+ */
+class PushTokenWidgetsChanged
+    @Inject
+    constructor(
+        @ApplicationContext private val context: Context,
+    ) : WidgetPlacementListener {
+        override fun onPlacementChanged() {
+            val request =
+                OneTimeWorkRequestBuilder<PushTokenWorker>()
+                    .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
+                    .build()
+            WorkManager
+                .getInstance(context)
+                .enqueueUniqueWork(WORK_NAME, ExistingWorkPolicy.APPEND_OR_REPLACE, request)
+        }
+
+        internal companion object {
+            const val WORK_NAME = "push-token-widgets"
         }
     }
 

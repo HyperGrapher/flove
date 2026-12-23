@@ -1030,3 +1030,53 @@ Why: with a conversation, the verdict and answers were scrolled away on a small 
 ### D-281: Still pictures when nothing moves (review M19 M1, L14)
 Decision: the standing card of the deck breathes in a layer of its own, the lake's alpha is applied without an offscreen buffer (`ModulateAlpha`), and with animations off the lake and the Home hero don't follow the scroll.
 Why: steady redrawing and buffers cost frames on the S7. The lake's screenshots were recorded again: the alpha rounds differently, nearly always by one or two colour levels.
+
+### D-305: A widget's face is a drawing (M18)
+Decision: `WidgetInk` in the design system draws the surface and the words of every widget with our tokens, font and art. The widget gets them as pictures; the heart, the badge and the animations are views on top. TalkBack reads the picture's description. The app's own previews use the same drawing. Sizes are exact (`SizeMode.Exact`), so nothing is stretched.
+Why: a launcher has neither our font nor gradients or glows. Glance's own text would look like any other widget.
+Picture budget (review M18 M3): one update, all sizes it carries, stays under 3 MB. The surface is drawn at 1.25 px per dp at most (soft gradients, stretched anyway; its hairline edge is drawn with the words, so it stays sharp), the words and art at up to 3 px per dp, within what the surface leaves of 1.45 MB per size, which only large widgets fill. Launchers limit the picture memory of a widget and show "Problem loading widget" beyond it.
+
+### D-306: Widgets move once, never in a loop (M18)
+Decision: an echo around the heart, sparkles over the date cards, a pulse while a heart is on its way and a burst when it arrived. Each plays once when the widget comes into view or changes. They start and end invisible, so with animations off nothing is missing.
+Why: a loop on the home screen costs battery all day (D-264).
+
+### D-307: The countdown widget counts days (M18)
+Decision: "3 days", then "Tomorrow", then "Today" with the time. No hours or minutes.
+Why: a widget is not drawn every minute; a number of hours would soon be wrong.
+
+### D-308: Silent `refresh` pushes for what pushes nothing (M18)
+Decision: a feeling that ends, a second answer of a day, a changed date or a type the partner switched off sends one silent message per event, which shows nothing. The sync job of a closed app waits for the session before it fetches.
+Why: without it the widget would say something old until the six-hour refresh. Android can delay silent messages (they are not urgent), so these take longer than a visible push.
+Since D-315 only a phone with a widget on it is woken.
+
+### D-309: "Deniz is waiting for you" follows the cards (M18)
+Decision: it shows whenever the partner answered a question I have not. The number under it counts all my open ones.
+
+### D-310: Widgets have a page in Settings (M18)
+Decision: Settings, App, Widgets shows all four, adds them to the home screen and changes the style of each placed one.
+Why: Android 8 to 11 opens the style page only while a widget is added, so the style could never be changed later on the S7.
+
+### D-311: Style per widget, kept when Premium ends (M18)
+Decision: each placed widget keeps its own style on this phone. Without Premium a glass or warm widget shows the love style and gets its own back when Premium returns. The locked styles can be looked at, not used.
+
+### D-312: Darker widgets (M18)
+Decision: the love and warm gradients lie under a layer of night, and the glows on glass are fainter (Burak, 2026-12-23: a bit darker tones).
+
+### D-313: The preview pictures are test goldens (M18)
+Decision: `WidgetPreviewImagesTest` draws the pictures of the widget picker (Android 8 to 14) into `widget/src/main/res`, in both languages. Android 15 and later get live previews with the couple's own data.
+Why: a preview can't drift from the widget.
+
+### D-314: New dependencies: Glance, `work-testing` (M18)
+Decision: `androidx.glance:glance-appwidget` 1.2.0 with its test library (named in the design), and `androidx.work:work-testing` for tests only (the sync and widget jobs).
+
+### D-315: Silent pushes only to phones with a widget (review M18 M1)
+Decision: `UserPreferences.widgetsPlaced` follows the receivers and every redraw. It goes to the server with the push token (`push_tokens.widgets`, `set_push_token_widgets`) at each registration and, as a job of its own, when it changes. `enqueue_widget_refresh` requires it, and the phone ignores a `refresh` while it is off. This updates D-308.
+Why: every partner phone was woken for a full sync, widget or not.
+
+### D-316: A session that is still unknown is tried again (review M18 M2)
+Decision: `SessionRepository.awaitSession` answers `Unknown` when the stored session isn't read within the limit. `SyncWorker` then returns retry, `WidgetDataRepository.refresh` reports a failed run and the token registration tries again; signed out still ends the job.
+Why: a slow cold start under Doze read as signed out, and the push was dropped.
+
+### D-317: A widget's moment carries how the phone writes things (review M18 M5, L1)
+Decision: `WidgetMoment` has the language, the time zone and the 12/24-hour setting, read at every tick; the running composition builds its words from them, and `WidgetRefresher.start()` ticks. Times use the calendar's rule (`EventTimes.clock`). A phone without a pattern for the countdown's date uses the medium date.
+Why: a session that was still running kept the old language and zone, and the widget ignored the 24-hour switch.

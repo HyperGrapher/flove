@@ -5,6 +5,7 @@ import com.hypergrapher.flove.core.common.FloveError
 import com.hypergrapher.flove.core.common.Outcome
 import com.hypergrapher.flove.core.database.MyDayRatingEntity
 import com.hypergrapher.flove.core.database.RitualsDao
+import com.hypergrapher.flove.core.database.toEntity
 import com.hypergrapher.flove.core.model.SessionState
 import com.hypergrapher.flove.core.model.millisUntil
 import com.hypergrapher.flove.core.model.rituals.Appreciation
@@ -144,9 +145,14 @@ class RitualsRepository
 
         /** Fetches what each of us shares (`feelings_state`). */
         suspend fun refreshFeelings(): Outcome<FeelingsState> {
-            me() ?: return Outcome.Failure(FloveError.Unauthorized)
+            val user = me() ?: return Outcome.Failure(FloveError.Unauthorized)
             val result = runCatchingFlove { source.feelings() }
-            if (result is Outcome.Success) feelingsState.value = result.value
+            if (result is Outcome.Success) {
+                // for the home-screen widget, which reads the phone's storage (M18). Before the state: whoever sees the
+                // new feeling can act on it at once, and a share that still writes would swallow a stop.
+                runCatchingFlove { dao.keepFeelingIf({ me() == user }, user, result.value.partner?.toEntity(user)) }
+                feelingsState.value = result.value
+            }
             return result
         }
 

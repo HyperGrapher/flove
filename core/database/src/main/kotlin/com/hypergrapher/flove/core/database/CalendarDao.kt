@@ -19,6 +19,12 @@ interface CalendarDao {
     @Query("DELETE FROM calendar_events")
     suspend fun deleteAll()
 
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertNext(row: NextTogetherEntity)
+
+    @Query("DELETE FROM next_together")
+    suspend fun deleteNext()
+
     /** Replaces every cached event with the server's list. */
     @Transaction
     suspend fun replaceAll(rows: List<CalendarEventEntity>) {
@@ -28,15 +34,19 @@ interface CalendarDao {
 
     /**
      * Like [replaceAll], but only while [stillCurrent] is true inside the transaction: a refresh that was running at
-     * sign-out must not write the previous couple's events back. Returns whether it wrote.
+     * sign-out must not write the previous couple's events back. [next] is the next time together, for the widget.
+     * Returns whether it wrote.
      */
     @Transaction
     suspend fun replaceAllIf(
         stillCurrent: () -> Boolean,
         rows: List<CalendarEventEntity>,
+        next: NextTogetherEntity? = null,
     ): Boolean {
         if (!stillCurrent()) return false
         replaceAll(rows)
+        deleteNext()
+        if (next != null) insertNext(next)
         return true
     }
 }

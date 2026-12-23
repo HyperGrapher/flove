@@ -15,8 +15,12 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
+import java.time.Duration
 import javax.inject.Inject
 import javax.inject.Singleton
+
+private val KNOWN_LIMIT: Duration = Duration.ofSeconds(15)
 
 /** Something that holds data of the signed-in user outside Room (queued uploads, cached URLs); cleaned on sign-out. */
 interface SignOutHook {
@@ -48,6 +52,21 @@ class SessionRepository
         private val known: Flow<SessionState> = auth.sessionState.keepingKnownSession()
 
         val state: StateFlow<SessionState> = known.stateIn(scope, SharingStarted.Eagerly, SessionState.Unknown)
+
+        /**
+         * Waits until the stored session has been read: a push, a widget or a background job can start the process, and
+         * until then nobody is signed in as far as the repositories know (M18). `Unknown` when it is still being read
+         * after [limit], which is not the same as signed out: try again later (review M18 M2).
+         */
+        suspend fun awaitSession(limit: Duration = KNOWN_LIMIT): SessionState =
+            // no timer when the answer is there already
+            state.value.takeIf { it !is SessionState.Unknown }
+                ?: withTimeoutOrNull(limit.toMillis()) { state.first { it !is SessionState.Unknown } }
+                ?: SessionState.Unknown
+
+        /** [awaitSession] for callers to which signed out and unknown are the same: null for both. */
+        suspend fun awaitSignedIn(limit: Duration = KNOWN_LIMIT): SessionState.SignedIn? =
+            awaitSession(limit) as? SessionState.SignedIn
 
         private val signingOutFlag = MutableStateFlow(false)
 
