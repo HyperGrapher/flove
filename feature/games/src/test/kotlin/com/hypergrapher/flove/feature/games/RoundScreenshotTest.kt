@@ -80,6 +80,14 @@ class RoundScreenshotTest(
     // review M14 M1
     @Test fun locked() = shoot("Locked") { RoundContent(RoundUiState(page = RoundPage.Locked), RoundActions()) }
 
+    // review M19 L13
+    @Test fun introFailed() = shoot("Intro_Failed") { IntroContent(IntroUiState(failed = true), IntroActions()) }
+
+    @Test fun roundFailed() =
+        shoot(
+            "Round_Failed",
+        ) { RoundContent(RoundUiState(page = RoundPage.Failed), RoundActions()) }
+
     // --- Intro
 
     private fun intro(

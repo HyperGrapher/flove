@@ -12,6 +12,7 @@ import com.hypergrapher.flove.core.testing.FeatureEnv
 import com.hypergrapher.flove.core.testing.GameFixtures
 import com.hypergrapher.flove.core.testing.MainDispatcherRule
 import com.hypergrapher.flove.core.testing.TEST_COUPLE
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
@@ -156,6 +157,33 @@ class ExtrasViewModelsTest {
                     .scores
                     .isEmpty(),
             )
+        }
+
+    // review M19 L11 (D-267)
+    @Test
+    fun theSheetStaysWhileTheSaveRunsAndARetakeStaysOpen() =
+        test { env ->
+            val vm = CupViewModel(SavedStateHandle(), env.extras, env.gamePeople)
+            backgroundScope.launch { vm.state.collect {} }
+            vm.whileOnScreen()
+            val ways = vm.state.first { it.ways != null }.ways!!
+            ways.forEach { vm.onRate(it.key, 3) }
+            vm.state.first { it.complete }
+            val held = CompletableDeferred<Unit>()
+            env.extrasSource.holdCup = held
+            vm.onSave()
+            // the saved cup is there already (another read brought it) while the save is still running
+            vm.onRetry()
+            val running = vm.state.first { it.cup.mine != null }
+            assertTrue(running.busy)
+            assertTrue(running.rating)
+
+            held.complete(Unit)
+            vm.state.first { !it.busy && !it.rating }
+            vm.onRetake()
+            val again = vm.state.first { it.rating }
+            assertTrue(again.scores.isEmpty())
+            assertFalse(again.busy)
         }
 
     @Test
