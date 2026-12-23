@@ -31,9 +31,13 @@ import com.hypergrapher.flove.core.designsystem.games.color
 import com.hypergrapher.flove.core.model.games.RoundPrompt
 import com.hypergrapher.flove.core.ui.games.ComfortSheet
 import com.hypergrapher.flove.core.ui.games.GamePremiumSheet
+import com.hypergrapher.flove.core.ui.games.ThreadActions
+import com.hypergrapher.flove.core.ui.games.ThreadBody
+import com.hypergrapher.flove.core.ui.games.ThreadUi
 import com.hypergrapher.flove.core.ui.games.WishSheet
 import com.hypergrapher.flove.core.ui.games.gameSteps
 import com.hypergrapher.flove.core.ui.games.partner
+import com.hypergrapher.flove.core.ui.R as UiR
 
 @Composable
 internal fun RoundSheets(
@@ -217,12 +221,6 @@ private fun ColumnScope.OpenedSheet(
     }
 }
 
-internal class ThreadActions(
-    val onMessage: (String) -> Unit = {},
-    val onSend: () -> Unit = {},
-    val onRetry: () -> Unit = {},
-)
-
 /** "Tell me more": the card quoted, then our messages about it. */
 @Composable
 internal fun ColumnScope.ThreadSheet(
@@ -234,10 +232,8 @@ internal fun ColumnScope.ThreadSheet(
     val c = FloveTheme.colors
     val type = state.type ?: return
     val partner = state.people.partner
-    val scroll = rememberScrollState()
-    LaunchedEffect(sheet.messages?.size) { scroll.animateScrollTo(scroll.maxValue) }
     Text(
-        stringResource(R.string.round_tell_more).uppercase(),
+        stringResource(UiR.string.game_tell_more).uppercase(),
         Modifier.fillMaxWidth(),
         style = FloveTheme.type.eyebrow,
         color = c.violetText,
@@ -257,58 +253,10 @@ internal fun ColumnScope.ThreadSheet(
             maxLines = 2,
         )
     }
-    Column(
-        Modifier
-            .weight(1f, fill = false)
-            .fillMaxWidth()
-            .verticalScroll(scroll)
-            .padding(vertical = FloveTheme.spacing.s4),
-        verticalArrangement = Arrangement.spacedBy(FloveTheme.spacing.s2),
-    ) {
-        val messages = sheet.messages
-        when {
-            messages == null && sheet.failed -> {
-                Text(stringResource(R.string.round_thread_failed), style = FloveTheme.type.small, color = c.text2)
-                FloveButton(
-                    stringResource(R.string.round_retry),
-                    actions.onRetry,
-                    variant = FloveButtonVariant.Tonal,
-                )
-            }
-
-            messages == null -> {
-                SkeletonBox(Modifier.fillMaxWidth().height(FloveTheme.spacing.s10))
-            }
-
-            messages.isEmpty() -> {
-                Text(stringResource(R.string.round_thread_empty), style = FloveTheme.type.small, color = c.text2)
-            }
-
-            else -> {
-                messages.forEach { ThreadBubble(it.body, mine = it.authorId == state.people.myId) }
-            }
-        }
-    }
-    if (sheet.sendFailed) {
-        Text(stringResource(R.string.round_thread_send_failed), style = FloveTheme.type.small, color = c.error)
-    }
-    Row(
-        verticalAlignment = Alignment.Bottom,
-        horizontalArrangement = Arrangement.spacedBy(FloveTheme.spacing.s2),
-    ) {
-        FloveTextField(
-            state.message,
-            actions.onMessage,
-            stringResource(R.string.round_thread_field),
-            Modifier.weight(1f),
-            placeholder = stringResource(R.string.round_thread_hint, partner),
-        )
-        FloveIconButton(
-            FloveIcons.Send,
-            stringResource(R.string.round_thread_send),
-            actions.onSend,
-            filled = true,
-            enabled = state.message.isNotBlank() && !sheet.sending,
-        )
-    }
+    ThreadBody(
+        ThreadUi(sheet.messages, sheet.failed, sheet.sending, sheet.sendFailed, state.message),
+        partner,
+        state.people.myId,
+        actions,
+    )
 }

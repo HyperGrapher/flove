@@ -143,6 +143,30 @@ data class GameHistoryKey(
     val type: String? = null,
 ) : NavKey
 
+/** A weekly check-in (M16): this week's without an id. [cardId] opens the thread under that answer. */
+@Serializable
+data class CheckInKey(
+    val checkInId: String? = null,
+    val cardId: String? = null,
+) : NavKey
+
+/** Date ideas to swipe (M16); with [matches] at what we both want. */
+@Serializable
+data class DateIdeasKey(
+    val matches: Boolean = false,
+) : NavKey
+
+/** What fills your cup (M16): the seven ways, or both cups once I have taken it. */
+@Serializable
+data object CupKey : NavKey
+
+@Serializable
+data object BucketListKey : NavKey
+
+/** The repair guide (M16); nothing on it is stored. */
+@Serializable
+data object RepairGuideKey : NavKey
+
 /** What we've learned (M15): the love map, shared strengths, the experiment and the wishes we share. */
 @Serializable
 data object GameLearnedKey : NavKey

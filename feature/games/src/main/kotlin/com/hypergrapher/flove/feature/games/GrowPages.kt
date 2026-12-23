@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -54,6 +55,7 @@ import com.hypergrapher.flove.core.ui.games.RatingLabels
 import com.hypergrapher.flove.core.ui.games.dayText
 import com.hypergrapher.flove.core.ui.games.partner
 import com.hypergrapher.flove.core.ui.games.wishText
+import kotlin.collections.List
 
 /** Lower-rated areas come first when I pick one to grow: 4 is "Wish we had more". */
 private fun byNeed(round: GameRound): List<RoundPrompt> =
@@ -247,7 +249,7 @@ internal fun GrowthPage(
             }
         },
     ) {
-        GentleNote(round)
+        GentleNote(round, actions.onRepairGuide)
         if (strengths.isNotEmpty()) StrengthsHero(strengths.size)
         Box {
             Column(verticalArrangement = Arrangement.spacedBy(FloveTheme.spacing.s3)) {
@@ -281,15 +283,23 @@ private fun StrengthsHero(count: Int) {
 @Composable
 internal fun GentleNote(
     round: GameRound,
+    onRepairGuide: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     if (round.card.summary?.gentle != true) return
-    KindNote(
-        AnnotatedString(stringResource(R.string.round_gentle)),
-        FloveIcons.HandHeart,
-        modifier,
-        GameType.GrowTogether.color,
-    )
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(FloveTheme.spacing.s2)) {
+        KindNote(
+            AnnotatedString(stringResource(R.string.round_gentle)),
+            FloveIcons.HandHeart,
+            tint = GameType.GrowTogether.color,
+        )
+        FloveButton(
+            stringResource(R.string.round_gentle_guide),
+            onRepairGuide,
+            variant = FloveButtonVariant.Ghost,
+            leadingIcon = FloveIcons.LifeBuoy,
+        )
+    }
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -367,7 +377,7 @@ internal fun GrowthSections(
     actions: RoundActions,
     modifier: Modifier,
 ) {
-    GentleNote(round, modifier)
+    GentleNote(round, actions.onRepairGuide, modifier)
     val experiment = round.body.experiment
     if (experiment != null) {
         ExperimentPanel(

@@ -298,7 +298,7 @@ object GrowFixtures {
             strengthCount = 4,
             wishes =
                 wishList.prompts.filter { it.theirs.isNotEmpty() }.map {
-                    SharedWishItem(it.id, "w1", it.body.self, it.body.icon, it.area, GameFixtures.now)
+                    SharedWishItem(it.id, "w1", it.body.self, it.body.icon, it.area, GameFixtures.now, it.id)
                 },
             experiment = experiment,
         )

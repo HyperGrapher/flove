@@ -53,6 +53,11 @@ data class ExploreRoutes(
     val onLearned: () -> Unit = {},
     /** Plans a wish we share. */
     val onPlan: (title: String) -> Unit = {},
+    val onCheckIn: () -> Unit = {},
+    val onCup: () -> Unit = {},
+    val onDates: () -> Unit = {},
+    val onBucketList: () -> Unit = {},
+    val onRepair: () -> Unit = {},
 )
 
 /** The taps on Explore and the type page. */
@@ -218,12 +223,22 @@ private fun Loaded(
 ) {
     val screen = Modifier.padding(horizontal = FloveTheme.spacing.screen)
     state.partnerHere?.let { PartnerHere(it, explore, state, actions.onPlayLive, screen) }
-    YourMoveCard(explore, state, routes, actions, screen)
+    // a round that waits goes first, then the check-in, then something new (docs/design/13-explore-games.md §5)
+    if (state.checkInFirst) {
+        CheckInTile(
+            state,
+            routes,
+            screen,
+        )
+    } else {
+        YourMoveCard(explore, state, routes, actions, screen)
+    }
     InPlayRail(explore, state.people, routes)
     TypesSection(explore, routes)
     DecksSection(explore, actions, screen)
     StorySection(explore, routes, screen)
     LatelySection(explore, state, routes, screen)
+    BeyondSection(state, routes, screen)
 }
 
 @Composable

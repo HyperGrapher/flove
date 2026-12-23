@@ -85,6 +85,8 @@ data class SharedWishItem(
     val icon: String? = null,
     val area: String = "",
     val at: GameTime = Instant.EPOCH,
+    /** The prompt behind it: the bucket item made from it has the same key (M16). */
+    val key: String? = null,
 )
 
 /** `learned_summary()`. A free couple has no lists, only the love map, the counts and the experiment. */

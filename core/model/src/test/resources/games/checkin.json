@@ -1,0 +1,125 @@
+{
+ "id": "fe9320c9-e14e-44f0-be16-295afecc7412",
+ "open": true,
+ "week": "2026-W52",
+ "cards": [
+  {
+   "id": "8c350ccd-c49b-448e-8bcb-206f40003161",
+   "mine": {
+    "n": 4
+   },
+   "theirs": {
+    "n": 5
+   },
+   "messages": 0,
+   "question": {
+    "key": "connected",
+    "low": "A bit far",
+    "area": "affection",
+    "high": "Very close",
+    "kind": "hearts",
+    "self": "How connected did you feel this week?",
+    "reveal": "How connected you felt"
+   },
+   "my_reaction": null,
+   "partner_reaction": null
+  },
+  {
+   "id": "08727a81-7550-4be0-9884-a3fe920578be",
+   "mine": {
+    "text": "The call"
+   },
+   "theirs": null,
+   "messages": 0,
+   "question": {
+    "key": "moment",
+    "area": "fondness",
+    "hint": "A sentence is enough",
+    "kind": "text",
+    "self": "A moment with {partner} you'd like to keep",
+    "reveal": "A moment you'd like to keep"
+   },
+   "my_reaction": null,
+   "partner_reaction": null
+  },
+  {
+   "id": "2a2e53c5-f017-40be-b829-ea5390157d7e",
+   "mine": {
+    "n": 5
+   },
+   "theirs": {
+    "n": 4
+   },
+   "messages": 0,
+   "question": {
+    "key": "heard",
+    "low": "Not so much",
+    "area": "communication",
+    "high": "Fully",
+    "kind": "hearts",
+    "self": "How well did you feel listened to?",
+    "reveal": "How well you felt listened to"
+   },
+   "my_reaction": null,
+   "partner_reaction": null
+  },
+  {
+   "id": "1d2e0adf-c84a-4b8a-bab6-e77380013160",
+   "mine": null,
+   "theirs": null,
+   "messages": 0,
+   "question": {
+    "key": "hard",
+    "area": "support",
+    "hint": "About life, not about blame",
+    "kind": "text",
+    "self": "Something that was hard this week",
+    "reveal": "Something that was hard"
+   },
+   "my_reaction": null,
+   "partner_reaction": null
+  },
+  {
+   "id": "9c22c4c3-d226-4021-8337-f87a8974449d",
+   "mine": {
+    "n": 3
+   },
+   "theirs": {
+    "n": 5
+   },
+   "messages": 0,
+   "question": {
+    "key": "fun",
+    "low": "Hardly",
+    "area": "fun_play",
+    "high": "A lot",
+    "kind": "hearts",
+    "self": "How much did we laugh together?",
+    "reveal": "How much you laughed together"
+   },
+   "my_reaction": null,
+   "partner_reaction": null
+  },
+  {
+   "id": "0671b8c7-149c-401c-94df-3ab1fef5f272",
+   "mine": null,
+   "theirs": null,
+   "messages": 0,
+   "question": {
+    "key": "next_week",
+    "area": "everyday_life",
+    "hint": "Something {partner} could join in",
+    "kind": "text",
+    "self": "One small thing that would make next week good",
+    "reveal": "What would make next week good"
+   },
+   "my_reaction": null,
+   "partner_reaction": null
+  }
+ ],
+ "monday": "2026-12-21",
+ "revealed": false,
+ "experiment": null,
+ "mine_done_at": "2026-12-23T02:44:26.159452+00:00",
+ "partner_done_at": "2026-12-23T02:44:26.159452+00:00"
+}

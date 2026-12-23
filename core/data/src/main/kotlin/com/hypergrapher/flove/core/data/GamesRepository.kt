@@ -108,7 +108,7 @@ class GamesRepository
         }
 
         /** After re-pairing nothing of the couple before stays, neither cached nor waiting to be sent (L7). */
-        private suspend fun dropOtherCouplesCache() {
+        internal suspend fun dropOtherCouplesCache() {
             val couple = couples.coupleId.first() ?: return
             val stored = dao.document(COUPLE)
             if (stored == couple) return

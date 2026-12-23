@@ -18,6 +18,7 @@ import com.hypergrapher.flove.core.model.feed.FeedBuilder
 import com.hypergrapher.flove.core.model.feed.FeedContext
 import com.hypergrapher.flove.core.model.feed.FeedItem
 import com.hypergrapher.flove.core.model.games.ExploreState
+import com.hypergrapher.flove.core.model.games.ExtrasState
 import com.hypergrapher.flove.core.network.FeedDataSource
 import com.hypergrapher.flove.core.network.runCatchingFlove
 import kotlinx.coroutines.CoroutineScope
@@ -34,6 +35,8 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -73,11 +76,14 @@ class FeedRepository
         private val letters: LettersRepository,
         private val calendar: CalendarRepository,
         private val games: GamesRepository,
+        private val extras: ExtrasRepository,
         private val session: SessionRepository,
         private val couples: CoupleRepository,
         private val clock: Clock,
         @ApplicationScope scope: CoroutineScope,
     ) {
+        private val flushLock = Mutex()
+
         /** Null until the first snapshot (or while signed out / unpaired). */
         @OptIn(ExperimentalCoroutinesApi::class)
         val feed: StateFlow<FeedSnapshot?> =
@@ -104,9 +110,9 @@ class FeedRepository
                     memories.observeFeedInfo(key.me),
                     letters.observeDeliveredToIds(key.me),
                     calendar.observeAnswerStates(),
-                    games.explore,
-                ) { days, info, opened, eventStates, explore ->
-                    FeedSide(days, info, opened, eventStates, explore)
+                    combine(games.explore, extras.state) { explore, state -> explore to state },
+                ) { days, info, opened, eventStates, (explore, state) ->
+                    FeedSide(days, info, opened, eventStates, explore, state)
                 },
             ) { events, reads, infos, today, side ->
                 FeedSnapshot(
@@ -132,7 +138,7 @@ class FeedRepository
                                             clock.now(),
                                         ),
                                     explore = side.explore,
-                                ),
+                                ).copy(checkInIds = waitingCheckIns(side.extras)),
                         ),
                 )
             }
@@ -153,7 +159,14 @@ class FeedRepository
             val deliveredLetters: Set<String>,
             val eventStates: List<EventAnswerState>,
             val explore: ExploreState?,
+            val extras: ExtrasState?,
         )
+
+        private fun waitingCheckIns(state: ExtrasState?): Set<String> =
+            listOfNotNull(state?.checkin, state?.lastCheckin)
+                .filter { if (it.open) !it.revealed else it.partnerDone && !it.mineDone }
+                .map { it.id }
+                .toSet()
 
         private fun context(
             me: String,
@@ -233,8 +246,13 @@ class FeedRepository
             return result
         }
 
-        /** Sends every unsent mark to the server in batches of [MAX_IDS_PER_CALL]; stops at the first failure. */
-        suspend fun flushUnsynced(): Outcome<Unit> {
+        /**
+         * Sends every unsent mark to the server in batches of [MAX_IDS_PER_CALL]; stops at the first failure. One at a
+         * time: two at once would both send the same rows.
+         */
+        suspend fun flushUnsynced(): Outcome<Unit> = flushLock.withLock { flush() }
+
+        private suspend fun flush(): Outcome<Unit> {
             while (true) {
                 val batch = state.unsynced(MAX_IDS_PER_CALL)
                 if (batch.isEmpty()) return Outcome.Success(Unit)

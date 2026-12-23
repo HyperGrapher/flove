@@ -155,4 +155,13 @@
   <string name="feed_game_experiment_mine">You started an experiment: %1$s</string>
   <string name="feed_game_reaction">%1$s reacted to your cards in %2$s</string>
   <string name="feed_game_reaction_mine">You reacted to cards in %1$s</string>
+    <string name="feed_action_checkin">Open check-in</string>
+    <string name="feed_checkin_done">%1$s did the weekly check-in</string>
+    <string name="feed_checkin_done_mine">You did the weekly check-in</string>
+    <string name="feed_checkin_open">Your weekly check-in is open</string>
+    <string name="feed_date_match">You both want: %1$s</string>
+    <string name="feed_bucket_added">%1$s added “%2$s” to your bucket list</string>
+    <string name="feed_bucket_added_mine">You added “%1$s” to your bucket list</string>
+    <string name="feed_bucket_done">%1$s ticked off “%2$s”</string>
+    <string name="feed_bucket_done_mine">You ticked off “%1$s”</string>
 </resources>

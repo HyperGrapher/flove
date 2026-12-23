@@ -5,6 +5,7 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -25,7 +26,11 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import com.hypergrapher.flove.core.model.OpenTarget
+import com.hypergrapher.flove.core.model.nav.BucketListKey
 import com.hypergrapher.flove.core.model.nav.CalendarKey
+import com.hypergrapher.flove.core.model.nav.CheckInKey
+import com.hypergrapher.flove.core.model.nav.CupKey
+import com.hypergrapher.flove.core.model.nav.DateIdeasKey
 import com.hypergrapher.flove.core.model.nav.EventEditorKey
 import com.hypergrapher.flove.core.model.nav.EventKey
 import com.hypergrapher.flove.core.model.nav.ExploreKey
@@ -45,6 +50,7 @@ import com.hypergrapher.flove.core.model.nav.NotificationSettingsKey
 import com.hypergrapher.flove.core.model.nav.PremiumKey
 import com.hypergrapher.flove.core.model.nav.QuestionHistoryKey
 import com.hypergrapher.flove.core.model.nav.QuestionsKey
+import com.hypergrapher.flove.core.model.nav.RepairGuideKey
 import com.hypergrapher.flove.core.model.nav.RevealKey
 import com.hypergrapher.flove.core.model.nav.RoundIntroKey
 import com.hypergrapher.flove.core.model.nav.RoundKey
@@ -58,6 +64,8 @@ import com.hypergrapher.flove.feature.auth.AuthFlow
 import com.hypergrapher.flove.feature.calendar.calendarEntries
 import com.hypergrapher.flove.feature.explore.ExploreRoutes
 import com.hypergrapher.flove.feature.explore.exploreEntries
+import com.hypergrapher.flove.feature.extras.ExtrasRoutes
+import com.hypergrapher.flove.feature.extras.extrasEntries
 import com.hypergrapher.flove.feature.feed.FeedBadgeViewModel
 import com.hypergrapher.flove.feature.feed.feedEntry
 import com.hypergrapher.flove.feature.games.RoundRoutes
@@ -81,6 +89,9 @@ import com.hypergrapher.flove.start.AppStartState
 import com.hypergrapher.flove.start.AppStartViewModel
 import com.hypergrapher.flove.start.BackendNotConfiguredScreen
 import com.hypergrapher.flove.start.LoadFailedScreen
+import kotlin.collections.List
+import kotlin.collections.MutableList
+import kotlin.collections.Set
 
 /** Root of the app UI: sign-in, set-up and pairing, then the five tabs. */
 @Composable
@@ -218,8 +229,7 @@ internal fun MainTabs(
                         onMakeDate = { question -> navigator.push(makeDateKey(question)) },
                     )
                     premiumEntry(onBack = { navigator.back() })
-                    exploreEntries(navigator.exploreRoutes(), onBack = { navigator.back() })
-                    gamesEntries(navigator.roundRoutes())
+                    exploreTabScreens(navigator)
                     feedEntry(onOpenTarget = { target -> navigator.openTarget(target, pendingOpen) })
                     memoriesEntry(
                         onOpenMemory = { navigator.push(MemoryKey(it)) },
@@ -242,6 +252,13 @@ internal fun MainTabs(
     }
 }
 
+/** The Explore tab, the rounds and what goes beyond games. */
+private fun EntryProviderScope<NavKey>.exploreTabScreens(navigator: TabNavigator) {
+    exploreEntries(navigator.exploreRoutes(), onBack = { navigator.back() })
+    gamesEntries(navigator.roundRoutes())
+    extrasEntries(navigator.extrasRoutes())
+}
+
 /** Where Explore, the type pages and history lead. */
 private fun TabNavigator.exploreRoutes() =
     ExploreRoutes(
@@ -252,6 +269,22 @@ private fun TabNavigator.exploreRoutes() =
         onPremium = { push(PremiumKey()) },
         onLearned = { push(GameLearnedKey) },
         onPlan = { push(EventEditorKey(presetKind = "plan", presetTitle = it)) },
+        onCheckIn = { push(CheckInKey()) },
+        onCup = { push(CupKey) },
+        onDates = { push(DateIdeasKey()) },
+        onBucketList = { push(BucketListKey) },
+        onRepair = { push(RepairGuideKey) },
+    )
+
+/** The check-in, date ideas, cups, bucket list and repair guide (M16). */
+private fun TabNavigator.extrasRoutes() =
+    ExtrasRoutes(
+        onBack = { back() },
+        onPlan = { title, notes ->
+            push(EventEditorKey(presetKind = "date", presetTitle = title, presetTogether = true, presetNotes = notes))
+        },
+        onLearned = { push(GameLearnedKey) },
+        onPremium = { push(PremiumKey()) },
     )
 
 private fun TabNavigator.roundRoutes() =
@@ -262,6 +295,7 @@ private fun TabNavigator.roundRoutes() =
         onPremium = { push(PremiumKey()) },
         onPlanCall = { push(EventEditorKey(presetKind = "plan", presetTitle = it)) },
         onPlan = { push(EventEditorKey(presetKind = "plan", presetTitle = it)) },
+        onRepairGuide = { push(RepairGuideKey) },
     )
 
 /** Where Home's "Coming up" leads: the calendar, one day of an event, or the editor. */
@@ -280,6 +314,7 @@ private fun EntryProviderScope<NavKey>.usTabScreens(navigator: TabNavigator) {
         onOpenPremium = { navigator.push(PremiumKey()) },
         onOpenSettings = { navigator.push(NotificationSettingsKey) },
         onOpenCalendar = { navigator.push(CalendarKey) },
+        onOpenCup = { navigator.push(CupKey) },
     )
     jarEntry(
         onBack = { navigator.back() },
@@ -358,6 +393,21 @@ private fun TabNavigator.openTarget(
             push(RoundKey(target.roundId, target.promptId))
         }
 
+        is OpenTarget.CheckIn -> {
+            select(TopLevelKeys.indexOf(ExploreKey))
+            push(CheckInKey(target.checkInId, target.cardId))
+        }
+
+        OpenTarget.DateIdeas -> {
+            select(TopLevelKeys.indexOf(ExploreKey))
+            push(DateIdeasKey(matches = true))
+        }
+
+        OpenTarget.BucketList -> {
+            select(TopLevelKeys.indexOf(ExploreKey))
+            push(BucketListKey)
+        }
+
         is OpenTarget.Event -> {
             select(TopLevelKeys.indexOf(HomeKey))
             push(CalendarKey)
@@ -380,6 +430,9 @@ private fun NavKey?.toOpenTarget(): OpenTarget? =
         CalendarKey -> OpenTarget.Calendar
         ExploreKey -> OpenTarget.Explore
         is RoundKey -> OpenTarget.Round(roundId, promptId)
+        is CheckInKey -> OpenTarget.CheckIn(checkInId, cardId)
+        is DateIdeasKey -> OpenTarget.DateIdeas
+        BucketListKey -> OpenTarget.BucketList
         is EventKey -> OpenTarget.Event(eventId, occurrence)
         else -> null
     }

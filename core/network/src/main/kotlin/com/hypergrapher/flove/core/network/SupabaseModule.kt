@@ -94,6 +94,9 @@ abstract class DataSourceBindingsModule {
     abstract fun games(impl: SupabaseGamesDataSource): GamesDataSource
 
     @dagger.Binds
+    abstract fun extras(impl: SupabaseExtrasDataSource): ExtrasDataSource
+
+    @dagger.Binds
     abstract fun gamesRoom(impl: SupabaseGamesRoomDataSource): GamesRoomDataSource
 
     @dagger.Binds

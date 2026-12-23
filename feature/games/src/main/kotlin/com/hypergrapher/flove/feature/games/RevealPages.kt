@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -17,6 +18,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import com.hypergrapher.flove.core.common.getOrNull
 import com.hypergrapher.flove.core.designsystem.FloveButton
 import com.hypergrapher.flove.core.designsystem.FloveButtonVariant
 import com.hypergrapher.flove.core.designsystem.FloveTheme
@@ -39,12 +41,15 @@ import com.hypergrapher.flove.core.model.games.CardVerdict
 import com.hypergrapher.flove.core.model.games.GameRound
 import com.hypergrapher.flove.core.model.games.GameType
 import com.hypergrapher.flove.core.model.games.RoundPrompt
+import com.hypergrapher.flove.core.model.games.RoundPrompt.Companion.ROLE_SELF
 import com.hypergrapher.flove.core.model.games.RoundRules
 import com.hypergrapher.flove.core.model.withPartner
 import com.hypergrapher.flove.core.ui.games.faces
 import com.hypergrapher.flove.core.ui.games.partner
 import com.hypergrapher.flove.core.ui.games.promptAreaRes
+import com.hypergrapher.flove.core.ui.games.reactionLabel
 import com.hypergrapher.flove.core.ui.games.rungRes
+import com.hypergrapher.flove.core.ui.R as UiR
 
 /** The burst waits until the card faces us. */
 private const val BURST_DELAY = 520L
@@ -276,9 +281,9 @@ internal fun Reactions(
         { actions.onReact(prompt.id, it.key) },
         { reactionLabel(it) },
         if (prompt.messages > 0) {
-            pluralStringResource(R.plurals.round_tell_more_count, prompt.messages, prompt.messages)
+            pluralStringResource(UiR.plurals.game_tell_more_count, prompt.messages, prompt.messages)
         } else {
-            stringResource(R.string.round_tell_more)
+            stringResource(UiR.string.game_tell_more)
         },
         { actions.onThread(prompt.id) },
         state.people.faces,

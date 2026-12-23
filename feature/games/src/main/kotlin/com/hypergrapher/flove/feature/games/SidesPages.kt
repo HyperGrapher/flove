@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -18,6 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import com.hypergrapher.flove.core.common.flatMap
 import com.hypergrapher.flove.core.designsystem.AvatarSize
 import com.hypergrapher.flove.core.designsystem.FloveButton
 import com.hypergrapher.flove.core.designsystem.FloveButtonSize
@@ -43,7 +45,11 @@ import com.hypergrapher.flove.core.designsystem.games.TOP_PICKS
 import com.hypergrapher.flove.core.designsystem.games.VerdictPill
 import com.hypergrapher.flove.core.designsystem.games.color
 import com.hypergrapher.flove.core.designsystem.games.icon
+import com.hypergrapher.flove.core.designsystem.optionIcon
 import com.hypergrapher.flove.core.designsystem.rememberAnimationsEnabled
+import com.hypergrapher.flove.core.model.games.BucketItem
+import com.hypergrapher.flove.core.model.games.BucketRules
+import com.hypergrapher.flove.core.model.games.BucketWish
 import com.hypergrapher.flove.core.model.games.CardVerdict
 import com.hypergrapher.flove.core.model.games.GameRound
 import com.hypergrapher.flove.core.model.games.GameType
@@ -54,6 +60,8 @@ import com.hypergrapher.flove.core.model.games.RoundRules
 import com.hypergrapher.flove.core.model.withPartner
 import com.hypergrapher.flove.core.ui.games.faces
 import com.hypergrapher.flove.core.ui.games.partner
+import kotlin.collections.List
+import kotlin.collections.mutableListOf
 
 /** Two answers a step apart still count as the same place. */
 private const val NEAR_LOW = 2.75f
@@ -274,6 +282,7 @@ internal fun SidesSections(
             }
         }
     }
+    if (type == GameType.SamePage) SharedPicks(round, state, actions, modifier)
     PauseWord(round, state, actions, modifier)
     RoundRules.gap(round)?.let { gap ->
         Section(modifier) {
@@ -308,6 +317,50 @@ internal fun SidesSections(
                         leadingIcon = FloveIcons.CalendarPlus,
                     )
                 }
+            }
+        }
+    }
+}
+
+/** What is in both our top threes is something to do, so it can go on the bucket list. */
+@Composable
+private fun SharedPicks(
+    round: GameRound,
+    state: RoundUiState,
+    actions: RoundActions,
+    modifier: Modifier,
+) {
+    val self = RoundPrompt.ROLE_SELF
+    val picks =
+        round.prompts.filter { it.kind == RoundRules.KIND_RANK }.flatMap { prompt ->
+            RoundRules
+                .sharedPicks(prompt.mine[self]?.value, prompt.theirs[self]?.value)
+                .mapNotNull { key -> prompt.body.options.firstOrNull { it.key == key } }
+                .map { prompt to it }
+        }
+    if (picks.isEmpty()) return
+    Section(modifier) {
+        ResultHeading(
+            FloveIcons.ListChecks,
+            stringResource(R.string.round_sec_picks),
+            FloveTheme.colors.mint,
+            note = stringResource(R.string.round_sec_picks_note),
+            count = picks.size,
+        )
+        picks.forEachIndexed { i, (prompt, option) ->
+            SharedWish(
+                option.label,
+                optionIcon(option.icon),
+                state.people.faces,
+                FloveTheme.colors.mint,
+                index = i,
+                note = prompt.question(state.people.partner),
+            ) {
+                WantActions(
+                    BucketWish(option.label, BucketItem.SAME_PAGE, BucketRules.pickKey(prompt.key, option.key)),
+                    state,
+                    actions,
+                )
             }
         }
     }

@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
@@ -41,11 +42,15 @@ import com.hypergrapher.flove.core.designsystem.games.color
 import com.hypergrapher.flove.core.designsystem.games.icon
 import com.hypergrapher.flove.core.designsystem.optionIcon
 import com.hypergrapher.flove.core.designsystem.rememberAnimationsEnabled
+import com.hypergrapher.flove.core.model.games.BucketItem
+import com.hypergrapher.flove.core.model.games.BucketRules
+import com.hypergrapher.flove.core.model.games.BucketWish
 import com.hypergrapher.flove.core.model.games.GameRound
 import com.hypergrapher.flove.core.model.games.GameType
 import com.hypergrapher.flove.core.model.games.GameValue
 import com.hypergrapher.flove.core.model.games.RoundPrompt
 import com.hypergrapher.flove.core.model.games.RoundRules
+import com.hypergrapher.flove.core.ui.games.WishActions
 import com.hypergrapher.flove.core.ui.games.faces
 import com.hypergrapher.flove.core.ui.games.labelRes
 import com.hypergrapher.flove.core.ui.games.partner
@@ -190,15 +195,20 @@ internal fun WishSections(
         )
         shared.forEachIndexed { i, wish ->
             WishRow(wish, state, i) {
-                FloveButton(
-                    stringResource(R.string.round_wish_plan),
-                    { actions.onPlanWish(wish.body.self) },
-                    modifier = Modifier.minimumInteractiveComponentSize(),
-                    variant = FloveButtonVariant.Soft,
-                    size = FloveButtonSize.Small,
-                    leadingIcon = FloveIcons.CalendarPlus,
-                )
+                WantActions(BucketWish(wish.body.self, BucketItem.WISH_LIST, wish.key), state, actions)
             }
         }
     }
 }
+
+/** "Plan it" and the bucket list for something we both want. */
+@Composable
+internal fun WantActions(
+    wish: BucketWish,
+    state: RoundUiState,
+    actions: RoundActions,
+) = WishActions(
+    BucketRules.wishState(state.extras, wish),
+    { actions.onPlanWish(wish.title) },
+    { actions.onBucket(wish) },
+)

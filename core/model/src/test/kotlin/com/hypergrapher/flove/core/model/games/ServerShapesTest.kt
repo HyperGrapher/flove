@@ -158,4 +158,41 @@ class ServerShapesTest {
                 .let { it.count / it.total },
         )
     }
+
+    @Test
+    fun aCheckInWeBothFinished() {
+        val checkIn = json.decodeFromJsonElement(CheckIn.serializer(), file("checkin"))
+        assertTrue(checkIn.open && checkIn.mineDone && checkIn.partnerDone && !checkIn.revealed)
+        assertEquals(6, checkIn.cards.size)
+        assertEquals(CheckInRules.Closeness.BothClose, CheckInRules.closeness(checkIn))
+        assertEquals(
+            "The call",
+            checkIn.cards
+                .first { it.question.key == "moment" }
+                .mine
+                ?.text,
+        )
+        assertTrue(checkIn.cards.all { it.question.self.isNotBlank() && it.question.reveal.isNotBlank() })
+    }
+
+    @Test
+    fun theStateOfTheExtras() {
+        val state = json.decodeFromJsonElement(ExtrasState.serializer(), file("extras"))
+        assertEquals(CheckInStage.Reveal, CheckInRules.stage(CheckInRules.current(state)))
+        assertEquals(7, state.ways.size)
+        assertEquals(5, state.steps.size)
+        assertEquals(state.ways.take(3).map { it.key }, state.cup.mine?.top3)
+        assertEquals(CupRules.top3(state.ways, state.cup.mine!!.scores), state.cup.mine?.top3)
+        assertNotNull(state.cup.partner)
+        assertEquals(1, state.matches.size)
+        assertEquals("Northern lights", state.bucket.single().title)
+    }
+
+    @Test
+    fun theNextDateIdeas() {
+        val ideas = json.decodeFromJsonElement(DateIdeas.serializer(), file("date_ideas"))
+        assertEquals(3, ideas.ideas.size)
+        assertTrue(ideas.ideas.all { it.title.isNotBlank() && it.text.isNotBlank() && it.tags.isNotEmpty() })
+        assertEquals(40, ideas.locked)
+    }
 }

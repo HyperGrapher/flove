@@ -11,10 +11,14 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import com.hypergrapher.flove.core.data.PartnerPlace
 import com.hypergrapher.flove.core.designsystem.FloveSheetSurface
 import com.hypergrapher.flove.core.designsystem.FloveTheme
+import com.hypergrapher.flove.core.model.games.BucketItem
 import com.hypergrapher.flove.core.model.games.DeckPrompts
 import com.hypergrapher.flove.core.model.games.ExploreState
+import com.hypergrapher.flove.core.model.games.ExtrasState
 import com.hypergrapher.flove.core.model.games.GameType
 import com.hypergrapher.flove.core.model.games.LearnedSummary
+import com.hypergrapher.flove.core.model.games.PlannedThing
+import com.hypergrapher.flove.core.testing.ExtrasFixtures
 import com.hypergrapher.flove.core.testing.FloveDevice
 import com.hypergrapher.flove.core.testing.FloveLocale
 import com.hypergrapher.flove.core.testing.GameFixtures
@@ -68,6 +72,31 @@ class ExploreScreenshotTest(
     @Test fun playing() =
         shoot("Explore_Playing") {
             ExploreContent(playing.copy(partnerHere = PartnerPlace(null)), ExploreRoutes(), ExploreActions())
+        }
+
+    @Test fun beyondGames() =
+        shoot("Explore_Beyond", scrollToEnd = true) {
+            ExploreContent(playing.copy(extras = ExtrasFixtures.full), ExploreRoutes(), ExploreActions())
+        }
+
+    @Test fun beyondGamesNew() =
+        shoot("Explore_BeyondNew", scrollToEnd = true) {
+            ExploreContent(playing.copy(extras = ExtrasFixtures.empty), ExploreRoutes(), ExploreActions())
+        }
+
+    @Test fun checkInIsMyMove() =
+        shoot("Explore_CheckInMove") {
+            ExploreContent(
+                playing.copy(
+                    explore = GameFixtures.newCouple,
+                    extras =
+                        ExtrasFixtures.empty.copy(
+                            checkin = ExtrasFixtures.fresh.copy(partnerDoneAt = GameFixtures.now),
+                        ),
+                ),
+                ExploreRoutes(),
+                ExploreActions(),
+            )
         }
 
     @Test fun playingEnd() =
@@ -142,12 +171,27 @@ class ExploreScreenshotTest(
             name = "CheckUpUsed",
         )
 
+    /** The first wish is on the bucket list, the second in the calendar. */
+    private fun wanted(learned: LearnedSummary): ExtrasState {
+        val wishes = learned.wishes.orEmpty()
+        return ExtrasFixtures.empty.copy(
+            bucket = wishes.take(1).map { BucketItem("b1", it.title, BucketItem.WISH_LIST, it.key) },
+            plans = wishes.drop(1).take(1).map { PlannedThing(it.title, GameFixtures.now) },
+        )
+    }
+
     private fun learned(
         name: String,
         learned: LearnedSummary,
         end: Boolean = false,
     ) = shoot(name, scrollToEnd = end) {
-        LearnedContent(LearnedUiState(GameFixtures.people, learned), ExploreRoutes(), ExperimentActions(), {}, {})
+        LearnedContent(
+            LearnedUiState(GameFixtures.people, learned, wanted(learned)),
+            ExploreRoutes(),
+            ExperimentActions(),
+            {},
+            {},
+        )
     }
 
     @Test fun learnedPremium() = learned("Learned", GrowFixtures.learned)

@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -27,6 +28,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
@@ -56,6 +58,7 @@ import com.hypergrapher.flove.core.designsystem.StatusBarShade
 import com.hypergrapher.flove.core.designsystem.StreakWeek
 import com.hypergrapher.flove.core.designsystem.cardIn
 import com.hypergrapher.flove.core.designsystem.color
+import com.hypergrapher.flove.core.designsystem.icon
 import com.hypergrapher.flove.core.designsystem.rememberCountUp
 import com.hypergrapher.flove.core.designsystem.rememberFloveToastState
 import com.hypergrapher.flove.core.designsystem.toAvatarImage
@@ -64,6 +67,7 @@ import com.hypergrapher.flove.core.model.nav.UsKey
 import com.hypergrapher.flove.core.model.streak.CoupleStats
 import com.hypergrapher.flove.core.model.streak.StreakState
 import com.hypergrapher.flove.feature.rituals.AppreciationSheet
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.launch
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
@@ -76,6 +80,7 @@ fun UsRoute(
     onOpenPremium: () -> Unit,
     onOpenSettings: () -> Unit,
     onOpenCalendar: () -> Unit = {},
+    onOpenCup: () -> Unit = {},
     modifier: Modifier = Modifier,
     viewModel: UsViewModel = hiltViewModel(),
 ) {
@@ -93,6 +98,7 @@ fun UsRoute(
             onOpenPremium = onOpenPremium,
             onOpenSettings = onOpenSettings,
             onOpenCalendar = onOpenCalendar,
+            onOpenCup = onOpenCup,
             onAppreciate = { appreciating = true },
         )
         if (appreciating) {
@@ -119,6 +125,7 @@ fun UsContent(
     onOpenPremium: () -> Unit = {},
     onOpenSettings: () -> Unit = {},
     onOpenCalendar: () -> Unit = {},
+    onOpenCup: () -> Unit = {},
     onAppreciate: () -> Unit = {},
 ) {
     val spacing = FloveTheme.spacing
@@ -157,6 +164,7 @@ fun UsContent(
                     variant = FloveButtonVariant.Soft,
                     leadingIcon = FloveIcons.Heart,
                 )
+                CupsCard(state, onOpenCup)
                 TogetherSection(state.stats)
             }
         }
@@ -399,6 +407,7 @@ fun EntryProviderScope<NavKey>.usEntry(
     onOpenPremium: () -> Unit = {},
     onOpenSettings: () -> Unit = {},
     onOpenCalendar: () -> Unit = {},
+    onOpenCup: () -> Unit = {},
 ) {
     entry<UsKey> {
         UsRoute(
@@ -407,6 +416,7 @@ fun EntryProviderScope<NavKey>.usEntry(
             onOpenPremium = onOpenPremium,
             onOpenSettings = onOpenSettings,
             onOpenCalendar = onOpenCalendar,
+            onOpenCup = onOpenCup,
         )
     }
 }

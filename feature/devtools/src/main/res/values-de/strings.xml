@@ -82,4 +82,8 @@
   <string name="test_partner_action_start_round">Eine „Kennst du mich?“-Runde starten</string>
   <string name="test_partner_action_set_birthday">Ihr einen Geburtstag geben</string>
   <string name="test_partner_action_respond_events">Zu ihren Plänen Ja sagen</string>
+    <string name="test_partner_action_do_checkin">Wochen-Check-in machen</string>
+    <string name="test_partner_action_swipe_dates">Date-Ideen wischen</string>
+    <string name="test_partner_action_fill_cup">Tasse füllen</string>
+    <string name="test_partner_action_add_bucket">Etwas auf die Bucket List setzen</string>
 </resources>

@@ -10,8 +10,8 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * A thread message can belong to a daily question, a letter or a game card, and the signal does not say which
- * (review M14 H2). Questions and letters refetch as before; games refetches only what is on a screen.
+ * A thread message can belong to a daily question, a letter, a game card or a check-in answer, and the signal does not
+ * say which (review M14 H2). Questions and letters refetch as before; games refetches only what is on a screen.
  */
 @Singleton
 class ThreadSyncAction
@@ -19,10 +19,12 @@ class ThreadSyncAction
     constructor(
         private val questions: QuestionsRepository,
         private val games: GamesRepository,
+        private val extras: ExtrasRepository,
     ) : SyncAction {
         override suspend fun refresh(coupleId: String) {
             questions.onSync()
             games.refresh()
+            extras.onSync()
         }
 
         /** After (re)joining, the question and game actions run anyway (review M10 M3). */

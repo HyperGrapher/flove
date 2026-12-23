@@ -118,16 +118,7 @@
     <string name="round_you_said">Du sagst</string>
     <string name="round_deleted">Gelöscht</string>
     <string name="round_no_answer">Keine Antwort</string>
-    <string name="round_r_love">Liebe ich</string>
-    <string name="round_r_laugh">Zum Lachen</string>
-    <string name="round_r_wow">Wow</string>
-    <string name="round_r_proud">Stolz auf dich</string>
     <string name="round_r_partner">%1$s hat das gewählt</string>
-    <string name="round_tell_more">Erzähl mir mehr</string>
-    <plurals name="round_tell_more_count">
-        <item quantity="one">Erzähl mir mehr · %1$d Nachricht</item>
-        <item quantity="other">Erzähl mir mehr · %1$d Nachrichten</item>
-    </plurals>
     <string name="round_eyebrow">%1$s · %2$s</string>
     <string name="round_res_know">Im Einklang bei %1$d von %2$d</string>
     <string name="round_res_tot">Gleiche Wahl bei %1$d von %2$d</string>
@@ -207,12 +198,6 @@
     <string name="round_delete_title">Deine Antwort löschen?</string>
     <string name="round_delete_text">Sie erscheint für euch beide als „Gelöscht“, und das Ergebnis wird ohne sie neu gezählt. Das lässt sich nicht rückgängig machen.</string>
     <string name="round_delete_yes">Antwort löschen</string>
-    <string name="round_thread_empty">Frag nach, neck ein bisschen oder erzähl die Geschichte dahinter.</string>
-    <string name="round_thread_field">Nachricht</string>
-    <string name="round_thread_hint">Erzähl %1$s mehr…</string>
-    <string name="round_thread_send">Senden</string>
-    <string name="round_thread_failed">Die Nachrichten wurden nicht geladen.</string>
-    <string name="round_thread_send_failed">Das wurde nicht gesendet. Versuch es noch einmal.</string>
     <string name="round_retry">Noch einmal</string>
     <string name="round_gone">Diese Runde gibt es nicht mehr</string>
     <string name="round_ended">Diese Runde ist beendet</string>
@@ -253,7 +238,6 @@
     <string name="round_wish_none_text">Diese Runde passte nichts zusammen, und beide Seiten bleiben privat. Nächstes Mal kommen neue Wünsche.</string>
     <string name="round_sec_wishes">Macht einen wahr</string>
     <string name="round_sec_wishes_note">Sucht euch für einen davon einen Tag aus.</string>
-    <string name="round_wish_plan">Einplanen</string>
     <string name="round_line_wish">Fangt mit dem leichtesten an.</string>
     <string name="round_line_check">Das läuft für euch beide gut.</string>
     <string name="round_line_check_none">Zwei kleine Wünsche sind ein guter Anfang.</string>
@@ -306,4 +290,7 @@
         <item quantity="one">In %1$d Bereich fühlt ihr euch beide stark</item>
         <item quantity="other">In %1$d Bereichen fühlt ihr euch beide stark</item>
     </plurals>
+    <string name="round_sec_picks">Auf euren beiden Listen</string>
+    <string name="round_sec_picks_note">Das habt ihr beide gewählt</string>
+    <string name="round_gentle_guide">Leitfaden für schwierige Momente</string>
 </resources>

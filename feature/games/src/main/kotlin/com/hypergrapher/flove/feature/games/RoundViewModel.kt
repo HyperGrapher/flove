@@ -1,17 +1,22 @@
 package com.hypergrapher.flove.feature.games
 
+import androidx.compose.foundation.layout.size
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.hypergrapher.flove.core.common.FloveError
 import com.hypergrapher.flove.core.common.Outcome
+import com.hypergrapher.flove.core.common.getOrNull
+import com.hypergrapher.flove.core.data.ExtrasRepository
 import com.hypergrapher.flove.core.data.FeedRepository
 import com.hypergrapher.flove.core.data.GamePeopleSource
 import com.hypergrapher.flove.core.data.GamesLive
 import com.hypergrapher.flove.core.data.GamesRepository
 import com.hypergrapher.flove.core.data.RefusedTurn
 import com.hypergrapher.flove.core.model.ThreadMessage
+import com.hypergrapher.flove.core.model.games.BucketWish
 import com.hypergrapher.flove.core.model.games.ExploreState
+import com.hypergrapher.flove.core.model.games.ExtrasState
 import com.hypergrapher.flove.core.model.games.GamePeople
 import com.hypergrapher.flove.core.model.games.GameRound
 import com.hypergrapher.flove.core.model.games.GameType
@@ -19,6 +24,7 @@ import com.hypergrapher.flove.core.model.games.GameValue
 import com.hypergrapher.flove.core.model.games.GrowthWish
 import com.hypergrapher.flove.core.model.games.PendingTurn
 import com.hypergrapher.flove.core.model.games.RoundPrompt
+import com.hypergrapher.flove.core.ui.games.partner
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
@@ -31,6 +37,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
@@ -40,6 +47,9 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlin.collections.List
+import kotlin.collections.Map
+import kotlin.collections.Set
 
 sealed interface RoundSheet {
     /** "Saved. Pick it up any time." [confirmEnd] once End round was tapped. */
@@ -81,6 +91,8 @@ data class RoundUiState(
     val page: RoundPage = RoundPage.Loading,
     val people: GamePeople = GamePeople(),
     val explore: ExploreState? = null,
+    /** Knows which wishes are planned, on the bucket list or done. */
+    val extras: ExtrasState? = null,
     /** The partner has this round open right now. */
     val partnerInRound: Boolean = false,
     val sheet: RoundSheet? = null,
@@ -144,6 +156,7 @@ class RoundViewModel
         private val games: GamesRepository,
         private val live: GamesLive,
         private val feed: FeedRepository,
+        private val extras: ExtrasRepository,
         people: GamePeopleSource,
     ) : ViewModel() {
         @AssistedFactory
@@ -180,14 +193,15 @@ class RoundViewModel
             combine(
                 round,
                 people.people,
-                combine(inRound, games.explore, ::Pair),
+                combine(inRound, games.explore, extras.state, ::Triple),
                 local,
-            ) { r, who, (here, explore), l ->
+            ) { r, who, (here, explore, more), l ->
                 RoundUiState(
                     round = r,
                     page = pageOf(r, l),
                     people = who,
                     explore = explore,
+                    extras = more,
                     partnerInRound = here,
                     sheet = l.sheet,
                     notice = l.notice,
@@ -273,6 +287,7 @@ class RoundViewModel
                 onScreen = true
                 try {
                     launch { load() }
+                    launch { extras.refresh() }
                     games.watching(roundId) { live.stay(roundId) }
                 } finally {
                     onScreen = false
@@ -301,6 +316,17 @@ class RoundViewModel
 
         fun onRetry() {
             viewModelScope.launch { load() }
+        }
+
+        /** Something we both want goes on our bucket list; the card then says so. */
+        fun onBucket(wish: BucketWish) {
+            viewModelScope.launch {
+                val result = extras.addToBucket(wish.title, wish.source, wish.key)
+                if (result is Outcome.Failure) {
+                    val offline = result.error == FloveError.Network
+                    local.update { it.copy(notice = if (offline) RoundNotice.Offline else RoundNotice.Failed) }
+                }
+            }
         }
 
         /** A card I am looking at opened: it turns over on both phones. A finished round is marked as revealed. */

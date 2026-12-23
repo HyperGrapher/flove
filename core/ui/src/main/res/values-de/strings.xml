@@ -185,4 +185,26 @@
     <string name="game_exp_start">Den probieren wir</string>
     <string name="game_premium_check_up">Check-up, wann ihr wollt</string>
     <string name="game_premium_check_up_text">Nicht nur einmal im Monat, dazu das Deck „Repair Kit“</string>
+    <string name="game_thread_empty">Frag nach, neck ein bisschen oder erzähl die Geschichte dahinter.</string>
+    <string name="game_thread_field">Nachricht</string>
+    <string name="game_thread_hint">Erzähl %1$s mehr…</string>
+    <string name="game_thread_send">Senden</string>
+    <string name="game_thread_failed">Die Nachrichten wurden nicht geladen.</string>
+    <string name="game_thread_send_failed">Das wurde nicht gesendet. Versuch es noch einmal.</string>
+    <string name="game_r_love">Liebe ich</string>
+    <string name="game_r_laugh">Zum Lachen</string>
+    <string name="game_r_wow">Wow</string>
+    <string name="game_r_proud">Stolz auf dich</string>
+    <plurals name="game_tell_more_count">
+        <item quantity="one">Erzähl mir mehr · %1$d Nachricht</item>
+        <item quantity="other">Erzähl mir mehr · %1$d Nachrichten</item>
+    </plurals>
+    <string name="game_tell_more">Erzähl mir mehr</string>
+    <string name="game_retry">Noch einmal</string>
+    <string name="game_cd_close">Schließen</string>
+    <string name="wish_plan">Planen</string>
+    <string name="wish_add">Auf die Bucket List</string>
+    <string name="wish_on_list">Auf eurer Bucket List</string>
+    <string name="wish_planned">Geplant</string>
+    <string name="wish_done">Geschafft</string>
 </resources>

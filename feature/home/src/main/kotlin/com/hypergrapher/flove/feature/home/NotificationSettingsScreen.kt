@@ -314,6 +314,8 @@ private fun typeLabel(type: String): Int =
         PushTypes.GAME_TURN -> R.string.notif_settings_type_game_turn
         PushTypes.GAME_FINISHED -> R.string.notif_settings_type_game_finished
         PushTypes.GAME_NUDGE -> R.string.notif_settings_type_game_nudge
+        PushTypes.CHECKIN_DONE -> R.string.notif_settings_type_checkin_done
+        PushTypes.DATE_IDEA_MATCH -> R.string.notif_settings_type_date_idea_match
         else -> R.string.notif_settings_type_premium_changed
     }
 
