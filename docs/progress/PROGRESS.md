@@ -233,3 +233,8 @@ Fixed in PR #45: M1 to M4 and L1 to L14 of `docs/reviews/review-M19-2026-12-23.m
 ### Review M17 2026-12-23
 Fixed in the branch `fix-review-M17-2026-12-23`: H1, M1 to M3 and L1 to L11 of `docs/reviews/review-M17-2026-12-23.md` (decisions D-285 to D-289). Nothing is left for a later milestone. Migrations `20261231230000_settings_review_m17.sql` and `20261231230100_export_membership_stamp.sql`, pgTAP `131_settings_review`.
 - **Not verified:** a phone, the deployed Edge Functions (Deno tests run against fakes).
+
+### Phone test 2026-12-23
+- A picked profile photo was always rejected ("This photo can't be read"): the size-only decode returns no bitmap on a phone and was read as a failure. Fixed, with a test that decodes as a phone does.
+- The floating "Dev" button is removed; testers use Settings → Developer (D-320).
+- Still to do after M20 (#50) is merged: the couple's day starts at 04:00 by default, for new and existing couples.

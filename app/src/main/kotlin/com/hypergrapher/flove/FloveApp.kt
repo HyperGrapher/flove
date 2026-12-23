@@ -107,7 +107,7 @@ fun FloveApp(
     SessionScope(sessionKey, activity) {
         Box(Modifier.fillMaxSize()) {
             FarewellOverlay { AppRoute(start, startViewModel, pendingOpen, visibleScreens) }
-            // Dev builds only: the Dev button and the Test partner screen (docs/plan/M04a-solo-testing.md).
+            // Dev builds only: DevTools and Test partner, opened from Settings (docs/plan/M04a-solo-testing.md).
             if (start !is AppStartState.Loading) devTools.forEach { it.Overlay() }
         }
     }

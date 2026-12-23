@@ -1118,3 +1118,7 @@ Why: the hero sent people to answers they had read.
 ### D-299: Small choices of the design polish review (L4, L6, L8)
 Decision: without a start date the streak number on the hero opens Us (no second pill). The month on a date leaf uses the light tint of the event's colour. `FloveCard` keeps its press scale of 0.985 and the design system says so; `cardClick` tiles stay at 0.97. `GameColors` mirrors the default theme colours and says so.
 Why: 0.985 is what Burak has on his phone; a second theme does not exist.
+
+### D-320: DevTools opens from Settings only (phone test 2026-12-23, replaces the button of D-49 and D-60)
+Decision: the floating "Dev" button is gone. A tester opens DevTools from Settings → Developer. An unpaired tester reaches Settings from the gear on the Pairing screen, so the Test partner can still be created.
+Why: Burak asked for it. D-49's reason for a global button (an unpaired tester never sees Home) no longer holds since Settings exists.

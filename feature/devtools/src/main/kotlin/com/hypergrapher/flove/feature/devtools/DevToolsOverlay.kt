@@ -8,13 +8,8 @@ import android.content.pm.ApplicationInfo
 import android.os.Build
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -23,14 +18,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -48,9 +37,7 @@ import kotlinx.coroutines.flow.update
 import javax.inject.Inject
 import javax.inject.Singleton
 
-private const val BUTTON_ALPHA = 0.7f
-
-/** The dev-only "Dev" button (testers only) over every screen, and the Test partner screen it opens. */
+/** DevTools for testers in dev builds, opened from Settings and shown over whatever screen is up. */
 @Singleton
 class DevToolsOverlayEntry
     @Inject
@@ -75,34 +62,12 @@ class DevToolsOverlayEntry
                 seen = asked
             }
             if (!state.isTester) return
-            val c = FloveTheme.colors
-            val label = stringResource(R.string.dev_button_cd)
-            Box(Modifier.fillMaxSize()) {
-                Text(
-                    stringResource(R.string.dev_button),
-                    style = FloveTheme.type.small,
-                    color = c.onAccent,
-                    modifier =
-                        Modifier
-                            .align(Alignment.TopStart)
-                            .statusBarsPadding()
-                            .padding(start = FloveTheme.spacing.s2, top = FloveTheme.spacing.s1)
-                            .alpha(BUTTON_ALPHA)
-                            .clip(CircleShape)
-                            .background(c.violet2)
-                            .semantics { contentDescription = label }
-                            .clickable {
-                                viewModel.refresh()
-                                open = true
-                            }.padding(horizontal = FloveTheme.spacing.s3, vertical = FloveTheme.spacing.s1),
-                )
-            }
             if (open) {
                 Dialog(
                     onDismissRequest = { open = false },
                     properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
                 ) {
-                    Box(Modifier.fillMaxSize().background(c.bg)) {
+                    Box(Modifier.fillMaxSize().background(FloveTheme.colors.bg)) {
                         DevToolsHost(
                             testPartner = state,
                             testPartnerViewModel = viewModel,

@@ -186,7 +186,7 @@ Full spec in `06-location.md`.
 - **Us**: together since, our day starts (with time zone), hidden calendar events. The first two open "The two of us": a 24-hour dial with a heart at the day start, a time from noon on is refused with a line saying why (D-285), "Counts from …" while a change waits, and "Use <city>" when this phone is in another time zone.
 - **App**: notifications (per-type switches with type colours, quiet hours, ritual reminder time), widgets (each widget on a wallpaper, "Add to home screen", and the style of every placed one, D-310) and the language (Phone / English / Deutsch, applied at once).
 - **Your data and account**: export (prepare, then save or share), sign out (asks first), unpair (type the partner's name, offers the export first), delete account (what goes, sign in again, last question; then a goodbye page).
-- **About**: privacy policy and terms (placeholder until M23), open-source licences, version. **Developer** (testers, in builds with the dev tools) opens DevTools.
+- **About**: privacy policy and terms (placeholder until M23), open-source licences, version. **Developer** (testers, in builds with the dev tools) opens DevTools; it is the only way in (D-320).
 
 Without a partner, Settings opens from the gear on the Pairing screen, without the Us group, Premium and unpair. Location sharing joins with M20.
 
