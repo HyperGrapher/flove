@@ -58,6 +58,7 @@ fun HomeHero(
 ) {
     val c = FloveTheme.colors
     val spacing = FloveTheme.spacing
+    val animate = rememberAnimationsEnabled()
     Box(modifier.fillMaxWidth().clipToBounds()) {
         HeroArt(scroll, Modifier.matchParentSize())
         Column(
@@ -83,7 +84,7 @@ fun HomeHero(
             Box(
                 Modifier
                     .padding(top = spacing.s3)
-                    .graphicsLayer { translationY = scroll() * FACES_DEPTH }
+                    .graphicsLayer { translationY = if (animate) scroll() * FACES_DEPTH else 0f }
                     .heroIn(1),
             ) { faces() }
             HeroNumber(number, numberLabel, Modifier.padding(top = spacing.s3).heroIn(2))
@@ -158,7 +159,8 @@ private fun HeroArt(
                     val zoom = 1f + ART_ZOOM * (1f - settle.value)
                     scaleX = zoom
                     scaleY = zoom
-                    translationY = scroll() * ART_DEPTH
+                    // review M19 L14: with animations off the art scrolls with the page
+                    translationY = if (animate) scroll() * ART_DEPTH else 0f
                 },
         )
         Box(

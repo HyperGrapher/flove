@@ -5,8 +5,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.v2.createComposeRule
-import com.hypergrapher.flove.core.designsystem.DeckCard
 import com.hypergrapher.flove.core.designsystem.FloveTheme
+import com.hypergrapher.flove.core.model.HandCard
 import com.hypergrapher.flove.core.model.QuestionKind
 import com.hypergrapher.flove.core.model.TodayCardState
 import com.hypergrapher.flove.core.testing.FloveDevice
@@ -32,7 +32,7 @@ class NotificationScreenshotTest {
                     HomeUiState(
                         myName = "Ada",
                         partnerName = "Deniz",
-                        today = TodayCardUi(TodayCardState.Start, 0, 0, 4, QuestionKind.entries.map { DeckCard(it) }),
+                        today = TodayCardUi(TodayCardState.Start, 0, 0, 4, QuestionKind.entries.map { HandCard(it) }),
                     ),
                     showNotificationPrompt = true,
                     animate = false,
@@ -47,7 +47,7 @@ class NotificationScreenshotTest {
                     HomeUiState(
                         myName = "Ada",
                         partnerName = "Deniz",
-                        today = TodayCardUi(TodayCardState.Start, 0, 0, 4, QuestionKind.entries.map { DeckCard(it) }),
+                        today = TodayCardUi(TodayCardState.Start, 0, 0, 4, QuestionKind.entries.map { HandCard(it) }),
                     ),
                     showNotificationPrompt = true,
                     animate = false,

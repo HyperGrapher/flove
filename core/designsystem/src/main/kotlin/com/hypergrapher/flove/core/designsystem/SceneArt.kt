@@ -87,6 +87,9 @@ enum class Scene {
 
     /** A crown with a heart for a gem. Premium. */
     Crown,
+
+    /** Two map pins leaning together, joined by a dotted heart. Location and places (M20). */
+    Pins,
 }
 
 /** The scene of a daily question's kind. */

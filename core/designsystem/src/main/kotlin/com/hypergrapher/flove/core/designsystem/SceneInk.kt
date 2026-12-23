@@ -36,6 +36,9 @@ internal fun breath(
 internal class SceneInk(
     val c: FloveColors,
 ) {
+    val questionInk by lazy { QuestionSceneInk(this) }
+    val pinInk by lazy { PinSceneInk(this) }
+
     /** 16 x 14 heart. */
     private val heart: Path =
         PathParser()
@@ -119,11 +122,20 @@ internal class SceneInk(
         center: Offset,
         radius: Float,
         alpha: Float = 0.34f,
-    ) = drawCircle(
-        Brush.radialGradient(listOf(color.copy(alpha = alpha), Color.Transparent), center, radius),
-        radius,
-        center,
-    )
+    ) = halo(haloBrush(color, center, radius, alpha), center, radius)
+
+    fun DrawScope.halo(
+        brush: Brush,
+        center: Offset,
+        radius: Float,
+    ) = drawCircle(brush, radius, center)
+
+    fun haloBrush(
+        color: Color,
+        center: Offset,
+        radius: Float,
+        alpha: Float,
+    ): Brush = Brush.radialGradient(listOf(color.copy(alpha = alpha), Color.Transparent), center, radius)
 
     fun DrawScope.heart(
         center: Offset,
@@ -150,15 +162,24 @@ internal class SceneInk(
         paper: Color,
         line: Color,
         corner: Float = 9f,
+    ) = sheet(topLeft, size, paperBrush(topLeft, size, paper), line, corner)
+
+    fun DrawScope.sheet(
+        topLeft: Offset,
+        size: Size,
+        paper: Brush,
+        line: Color,
+        corner: Float = 9f,
     ) {
-        drawRoundRect(
-            Brush.verticalGradient(listOf(paper, c.card), topLeft.y, topLeft.y + size.height),
-            topLeft,
-            size,
-            CornerRadius(corner),
-        )
+        drawRoundRect(paper, topLeft, size, CornerRadius(corner))
         drawRoundRect(line, topLeft, size, CornerRadius(corner), style = Stroke(OUTLINE))
     }
+
+    fun paperBrush(
+        topLeft: Offset,
+        size: Size,
+        paper: Color,
+    ): Brush = Brush.verticalGradient(listOf(paper, c.card), topLeft.y, topLeft.y + size.height)
 
     fun DrawScope.stroke(
         color: Color,
@@ -326,6 +347,7 @@ internal class SceneInk(
             Scene.Balloon -> balloon(p)
             Scene.Guess, Scene.PickOne, Scene.YesNo, Scene.Write -> questionScene(this@SceneInk, scene, p)
             Scene.Crown -> crown(this@SceneInk, p)
+            Scene.Pins -> pins(this@SceneInk, p)
             else -> cloud(p)
         }
     }
