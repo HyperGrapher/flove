@@ -1,0 +1,713 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The heart was sent: small hearts fly out of the button.
+     Plays once each time the home screen comes into view, and leaves nothing behind. -->
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt">
+    <aapt:attr name="android:drawable">
+        <vector
+            android:width="96dp"
+            android:height="96dp"
+            android:viewportWidth="96"
+            android:viewportHeight="96">
+            <group
+                android:name="ring"
+                android:translateX="48"
+                android:translateY="48"
+                android:scaleX="0"
+                android:scaleY="0">
+                <path
+                    android:name="ring_ink"
+                    android:pathData="M-22,0A22,22 0 1,1 22,0A22,22 0 1,1 -22,0Z"
+                    android:strokeAlpha="0"
+                    android:strokeColor="@color/widget_fx_light"
+                    android:strokeWidth="2" />
+            </group>
+            <group
+                android:name="bit0"
+                android:translateX="48"
+                android:translateY="48"
+                android:scaleX="0"
+                android:scaleY="0"
+                android:rotation="2">
+                <path
+                    android:name="bit0_ink"
+                    android:pathData="M0,7C-6,2 -8,-1 -8,-3C-8,-6 -6,-7 -4,-7C-2,-7 -1,-6 0,-4.5C1,-6 2,-7 4,-7C6,-7 8,-6 8,-3C8,-1 6,2 0,7Z"
+                    android:fillAlpha="0"
+                    android:fillColor="@color/widget_fx_light" />
+            </group>
+            <group
+                android:name="bit1"
+                android:translateX="48"
+                android:translateY="48"
+                android:scaleX="0"
+                android:scaleY="0"
+                android:rotation="7">
+                <path
+                    android:name="bit1_ink"
+                    android:pathData="M0,7C-6,2 -8,-1 -8,-3C-8,-6 -6,-7 -4,-7C-2,-7 -1,-6 0,-4.5C1,-6 2,-7 4,-7C6,-7 8,-6 8,-3C8,-1 6,2 0,7Z"
+                    android:fillAlpha="0"
+                    android:fillColor="@color/widget_fx_blush" />
+            </group>
+            <group
+                android:name="bit2"
+                android:translateX="48"
+                android:translateY="48"
+                android:scaleX="0"
+                android:scaleY="0"
+                android:rotation="11">
+                <path
+                    android:name="bit2_ink"
+                    android:pathData="M0,7C-6,2 -8,-1 -8,-3C-8,-6 -6,-7 -4,-7C-2,-7 -1,-6 0,-4.5C1,-6 2,-7 4,-7C6,-7 8,-6 8,-3C8,-1 6,2 0,7Z"
+                    android:fillAlpha="0"
+                    android:fillColor="@color/widget_fx_rose" />
+            </group>
+            <group
+                android:name="bit3"
+                android:translateX="48"
+                android:translateY="48"
+                android:scaleX="0"
+                android:scaleY="0"
+                android:rotation="16">
+                <path
+                    android:name="bit3_ink"
+                    android:pathData="M0,7C-6,2 -8,-1 -8,-3C-8,-6 -6,-7 -4,-7C-2,-7 -1,-6 0,-4.5C1,-6 2,-7 4,-7C6,-7 8,-6 8,-3C8,-1 6,2 0,7Z"
+                    android:fillAlpha="0"
+                    android:fillColor="@color/widget_fx_light" />
+            </group>
+            <group
+                android:name="bit4"
+                android:translateX="48"
+                android:translateY="48"
+                android:scaleX="0"
+                android:scaleY="0"
+                android:rotation="20">
+                <path
+                    android:name="bit4_ink"
+                    android:pathData="M0,7C-6,2 -8,-1 -8,-3C-8,-6 -6,-7 -4,-7C-2,-7 -1,-6 0,-4.5C1,-6 2,-7 4,-7C6,-7 8,-6 8,-3C8,-1 6,2 0,7Z"
+                    android:fillAlpha="0"
+                    android:fillColor="@color/widget_fx_blush" />
+            </group>
+            <group
+                android:name="bit5"
+                android:translateX="48"
+                android:translateY="48"
+                android:scaleX="0"
+                android:scaleY="0"
+                android:rotation="25">
+                <path
+                    android:name="bit5_ink"
+                    android:pathData="M0,7C-6,2 -8,-1 -8,-3C-8,-6 -6,-7 -4,-7C-2,-7 -1,-6 0,-4.5C1,-6 2,-7 4,-7C6,-7 8,-6 8,-3C8,-1 6,2 0,7Z"
+                    android:fillAlpha="0"
+                    android:fillColor="@color/widget_fx_rose" />
+            </group>
+            <group
+                android:name="bit6"
+                android:translateX="48"
+                android:translateY="48"
+                android:scaleX="0"
+                android:scaleY="0"
+                android:rotation="29">
+                <path
+                    android:name="bit6_ink"
+                    android:pathData="M0,7C-6,2 -8,-1 -8,-3C-8,-6 -6,-7 -4,-7C-2,-7 -1,-6 0,-4.5C1,-6 2,-7 4,-7C6,-7 8,-6 8,-3C8,-1 6,2 0,7Z"
+                    android:fillAlpha="0"
+                    android:fillColor="@color/widget_fx_light" />
+            </group>
+            <group
+                android:name="bit7"
+                android:translateX="48"
+                android:translateY="48"
+                android:scaleX="0"
+                android:scaleY="0"
+                android:rotation="34">
+                <path
+                    android:name="bit7_ink"
+                    android:pathData="M0,7C-6,2 -8,-1 -8,-3C-8,-6 -6,-7 -4,-7C-2,-7 -1,-6 0,-4.5C1,-6 2,-7 4,-7C6,-7 8,-6 8,-3C8,-1 6,2 0,7Z"
+                    android:fillAlpha="0"
+                    android:fillColor="@color/widget_fx_blush" />
+            </group>
+            <group
+                android:name="bit8"
+                android:translateX="48"
+                android:translateY="48"
+                android:scaleX="0"
+                android:scaleY="0"
+                android:rotation="38">
+                <path
+                    android:name="bit8_ink"
+                    android:pathData="M0,7C-6,2 -8,-1 -8,-3C-8,-6 -6,-7 -4,-7C-2,-7 -1,-6 0,-4.5C1,-6 2,-7 4,-7C6,-7 8,-6 8,-3C8,-1 6,2 0,7Z"
+                    android:fillAlpha="0"
+                    android:fillColor="@color/widget_fx_rose" />
+            </group>
+            <group
+                android:name="bit9"
+                android:translateX="48"
+                android:translateY="48"
+                android:scaleX="0"
+                android:scaleY="0"
+                android:rotation="43">
+                <path
+                    android:name="bit9_ink"
+                    android:pathData="M0,7C-6,2 -8,-1 -8,-3C-8,-6 -6,-7 -4,-7C-2,-7 -1,-6 0,-4.5C1,-6 2,-7 4,-7C6,-7 8,-6 8,-3C8,-1 6,2 0,7Z"
+                    android:fillAlpha="0"
+                    android:fillColor="@color/widget_fx_light" />
+            </group>
+        </vector>
+    </aapt:attr>
+    <target android:name="ring">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator
+                    android:propertyName="scaleX"
+                    android:duration="700"
+                    android:startOffset="0"
+                    android:valueFrom="0"
+                    android:valueTo="2"
+                    android:valueType="floatType"
+                    android:interpolator="@android:interpolator/decelerate_quad" />
+                <objectAnimator
+                    android:propertyName="scaleY"
+                    android:duration="700"
+                    android:startOffset="0"
+                    android:valueFrom="0"
+                    android:valueTo="2"
+                    android:valueType="floatType"
+                    android:interpolator="@android:interpolator/decelerate_quad" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="ring_ink">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator
+                    android:propertyName="strokeAlpha"
+                    android:duration="700"
+                    android:startOffset="0"
+                    android:valueFrom="0.9"
+                    android:valueTo="0"
+                    android:valueType="floatType"
+                    android:interpolator="@android:interpolator/accelerate_quad" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="bit0">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator
+                    android:propertyName="translateX"
+                    android:duration="900"
+                    android:startOffset="60"
+                    android:valueFrom="48"
+                    android:valueTo="80.5"
+                    android:valueType="floatType"
+                    android:interpolator="@android:interpolator/decelerate_quad" />
+                <objectAnimator
+                    android:propertyName="translateY"
+                    android:duration="900"
+                    android:startOffset="60"
+                    android:valueFrom="48"
+                    android:valueTo="52.0"
+                    android:valueType="floatType"
+                    android:interpolator="@android:interpolator/decelerate_quad" />
+                <objectAnimator
+                    android:propertyName="scaleX"
+                    android:duration="400"
+                    android:startOffset="60"
+                    android:valueFrom="0"
+                    android:valueTo="0.55"
+                    android:valueType="floatType"
+                    android:interpolator="@android:interpolator/overshoot" />
+                <objectAnimator
+                    android:propertyName="scaleY"
+                    android:duration="400"
+                    android:startOffset="60"
+                    android:valueFrom="0"
+                    android:valueTo="0.55"
+                    android:valueType="floatType"
+                    android:interpolator="@android:interpolator/overshoot" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="bit0_ink">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator
+                    android:propertyName="fillAlpha"
+                    android:duration="900"
+                    android:startOffset="60"
+                    android:valueFrom="1"
+                    android:valueTo="0"
+                    android:valueType="floatType"
+                    android:interpolator="@android:interpolator/accelerate_quad" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="bit1">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator
+                    android:propertyName="translateX"
+                    android:duration="900"
+                    android:startOffset="130"
+                    android:valueFrom="48"
+                    android:valueTo="71.4"
+                    android:valueType="floatType"
+                    android:interpolator="@android:interpolator/decelerate_quad" />
+                <objectAnimator
+                    android:propertyName="translateY"
+                    android:duration="900"
+                    android:startOffset="130"
+                    android:valueFrom="48"
+                    android:valueTo="73.2"
+                    android:valueType="floatType"
+                    android:interpolator="@android:interpolator/decelerate_quad" />
+                <objectAnimator
+                    android:propertyName="scaleX"
+                    android:duration="400"
+                    android:startOffset="130"
+                    android:valueFrom="0"
+                    android:valueTo="0.77"
+                    android:valueType="floatType"
+                    android:interpolator="@android:interpolator/overshoot" />
+                <objectAnimator
+                    android:propertyName="scaleY"
+                    android:duration="400"
+                    android:startOffset="130"
+                    android:valueFrom="0"
+                    android:valueTo="0.77"
+                    android:valueType="floatType"
+                    android:interpolator="@android:interpolator/overshoot" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="bit1_ink">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator
+                    android:propertyName="fillAlpha"
+                    android:duration="900"
+                    android:startOffset="130"
+                    android:valueFrom="1"
+                    android:valueTo="0"
+                    android:valueType="floatType"
+                    android:interpolator="@android:interpolator/accelerate_quad" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="bit2">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator
+                    android:propertyName="translateX"
+                    android:duration="900"
+                    android:startOffset="60"
+                    android:valueFrom="48"
+                    android:valueTo="48.6"
+                    android:valueType="floatType"
+                    android:interpolator="@android:interpolator/decelerate_quad" />
+                <objectAnimator
+                    android:propertyName="translateY"
+                    android:duration="900"
+                    android:startOffset="60"
+                    android:valueFrom="48"
+                    android:valueTo="86.0"
+                    android:valueType="floatType"
+                    android:interpolator="@android:interpolator/decelerate_quad" />
+                <objectAnimator
+                    android:propertyName="scaleX"
+                    android:duration="400"
+                    android:startOffset="60"
+                    android:valueFrom="0"
+                    android:valueTo="0.99"
+                    android:valueType="floatType"
+                    android:interpolator="@android:interpolator/overshoot" />
+                <objectAnimator
+                    android:propertyName="scaleY"
+                    android:duration="400"
+                    android:startOffset="60"
+                    android:valueFrom="0"
+                    android:valueTo="0.99"
+                    android:valueType="floatType"
+                    android:interpolator="@android:interpolator/overshoot" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="bit2_ink">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator
+                    android:propertyName="fillAlpha"
+                    android:duration="900"
+                    android:startOffset="60"
+                    android:valueFrom="1"
+                    android:valueTo="0"
+                    android:valueType="floatType"
+                    android:interpolator="@android:interpolator/accelerate_quad" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="bit3">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator
+                    android:propertyName="translateX"
+                    android:duration="900"
+                    android:startOffset="130"
+                    android:valueFrom="48"
+                    android:valueTo="28.4"
+                    android:valueType="floatType"
+                    android:interpolator="@android:interpolator/decelerate_quad" />
+                <objectAnimator
+                    android:propertyName="translateY"
+                    android:duration="900"
+                    android:startOffset="130"
+                    android:valueFrom="48"
+                    android:valueTo="69.8"
+                    android:valueType="floatType"
+                    android:interpolator="@android:interpolator/decelerate_quad" />
+                <objectAnimator
+                    android:propertyName="scaleX"
+                    android:duration="400"
+                    android:startOffset="130"
+                    android:valueFrom="0"
+                    android:valueTo="0.55"
+                    android:valueType="floatType"
+                    android:interpolator="@android:interpolator/overshoot" />
+                <objectAnimator
+                    android:propertyName="scaleY"
+                    android:duration="400"
+                    android:startOffset="130"
+                    android:valueFrom="0"
+                    android:valueTo="0.55"
+                    android:valueType="floatType"
+                    android:interpolator="@android:interpolator/overshoot" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="bit3_ink">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator
+                    android:propertyName="fillAlpha"
+                    android:duration="900"
+                    android:startOffset="130"
+                    android:valueFrom="1"
+                    android:valueTo="0"
+                    android:valueType="floatType"
+                    android:interpolator="@android:interpolator/accelerate_quad" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="bit4">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator
+                    android:propertyName="translateX"
+                    android:duration="900"
+                    android:startOffset="60"
+                    android:valueFrom="48"
+                    android:valueTo="11.1"
+                    android:valueType="floatType"
+                    android:interpolator="@android:interpolator/decelerate_quad" />
+                <objectAnimator
+                    android:propertyName="translateY"
+                    android:duration="900"
+                    android:startOffset="60"
+                    android:valueFrom="48"
+                    android:valueTo="54.6"
+                    android:valueType="floatType"
+                    android:interpolator="@android:interpolator/decelerate_quad" />
+                <objectAnimator
+                    android:propertyName="scaleX"
+                    android:duration="400"
+                    android:startOffset="60"
+                    android:valueFrom="0"
+                    android:valueTo="0.77"
+                    android:valueType="floatType"
+                    android:interpolator="@android:interpolator/overshoot" />
+                <objectAnimator
+                    android:propertyName="scaleY"
+                    android:duration="400"
+                    android:startOffset="60"
+                    android:valueFrom="0"
+                    android:valueTo="0.77"
+                    android:valueType="floatType"
+                    android:interpolator="@android:interpolator/overshoot" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="bit4_ink">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator
+                    android:propertyName="fillAlpha"
+                    android:duration="900"
+                    android:startOffset="60"
+                    android:valueFrom="1"
+                    android:valueTo="0"
+                    android:valueType="floatType"
+                    android:interpolator="@android:interpolator/accelerate_quad" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="bit5">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator
+                    android:propertyName="translateX"
+                    android:duration="900"
+                    android:startOffset="130"
+                    android:valueFrom="48"
+                    android:valueTo="6.0"
+                    android:valueType="floatType"
+                    android:interpolator="@android:interpolator/decelerate_quad" />
+                <objectAnimator
+                    android:propertyName="translateY"
+                    android:duration="900"
+                    android:startOffset="130"
+                    android:valueFrom="48"
+                    android:valueTo="29.0"
+                    android:valueType="floatType"
+                    android:interpolator="@android:interpolator/decelerate_quad" />
+                <objectAnimator
+                    android:propertyName="scaleX"
+                    android:duration="400"
+                    android:startOffset="130"
+                    android:valueFrom="0"
+                    android:valueTo="0.99"
+                    android:valueType="floatType"
+                    android:interpolator="@android:interpolator/overshoot" />
+                <objectAnimator
+                    android:propertyName="scaleY"
+                    android:duration="400"
+                    android:startOffset="130"
+                    android:valueFrom="0"
+                    android:valueTo="0.99"
+                    android:valueType="floatType"
+                    android:interpolator="@android:interpolator/overshoot" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="bit5_ink">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator
+                    android:propertyName="fillAlpha"
+                    android:duration="900"
+                    android:startOffset="130"
+                    android:valueFrom="1"
+                    android:valueTo="0"
+                    android:valueType="floatType"
+                    android:interpolator="@android:interpolator/accelerate_quad" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="bit6">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator
+                    android:propertyName="translateX"
+                    android:duration="900"
+                    android:startOffset="60"
+                    android:valueFrom="48"
+                    android:valueTo="27.6"
+                    android:valueType="floatType"
+                    android:interpolator="@android:interpolator/decelerate_quad" />
+                <objectAnimator
+                    android:propertyName="translateY"
+                    android:duration="900"
+                    android:startOffset="60"
+                    android:valueFrom="48"
+                    android:valueTo="14.8"
+                    android:valueType="floatType"
+                    android:interpolator="@android:interpolator/decelerate_quad" />
+                <objectAnimator
+                    android:propertyName="scaleX"
+                    android:duration="400"
+                    android:startOffset="60"
+                    android:valueFrom="0"
+                    android:valueTo="0.55"
+                    android:valueType="floatType"
+                    android:interpolator="@android:interpolator/overshoot" />
+                <objectAnimator
+                    android:propertyName="scaleY"
+                    android:duration="400"
+                    android:startOffset="60"
+                    android:valueFrom="0"
+                    android:valueTo="0.55"
+                    android:valueType="floatType"
+                    android:interpolator="@android:interpolator/overshoot" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="bit6_ink">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator
+                    android:propertyName="fillAlpha"
+                    android:duration="900"
+                    android:startOffset="60"
+                    android:valueFrom="1"
+                    android:valueTo="0"
+                    android:valueType="floatType"
+                    android:interpolator="@android:interpolator/accelerate_quad" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="bit7">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator
+                    android:propertyName="translateX"
+                    android:duration="900"
+                    android:startOffset="130"
+                    android:valueFrom="48"
+                    android:valueTo="47.4"
+                    android:valueType="floatType"
+                    android:interpolator="@android:interpolator/decelerate_quad" />
+                <objectAnimator
+                    android:propertyName="translateY"
+                    android:duration="900"
+                    android:startOffset="130"
+                    android:valueFrom="48"
+                    android:valueTo="3.0"
+                    android:valueType="floatType"
+                    android:interpolator="@android:interpolator/decelerate_quad" />
+                <objectAnimator
+                    android:propertyName="scaleX"
+                    android:duration="400"
+                    android:startOffset="130"
+                    android:valueFrom="0"
+                    android:valueTo="0.77"
+                    android:valueType="floatType"
+                    android:interpolator="@android:interpolator/overshoot" />
+                <objectAnimator
+                    android:propertyName="scaleY"
+                    android:duration="400"
+                    android:startOffset="130"
+                    android:valueFrom="0"
+                    android:valueTo="0.77"
+                    android:valueType="floatType"
+                    android:interpolator="@android:interpolator/overshoot" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="bit7_ink">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator
+                    android:propertyName="fillAlpha"
+                    android:duration="900"
+                    android:startOffset="130"
+                    android:valueFrom="1"
+                    android:valueTo="0"
+                    android:valueType="floatType"
+                    android:interpolator="@android:interpolator/accelerate_quad" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="bit8">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator
+                    android:propertyName="translateX"
+                    android:duration="900"
+                    android:startOffset="60"
+                    android:valueFrom="48"
+                    android:valueTo="73.4"
+                    android:valueType="floatType"
+                    android:interpolator="@android:interpolator/decelerate_quad" />
+                <objectAnimator
+                    android:propertyName="translateY"
+                    android:duration="900"
+                    android:startOffset="60"
+                    android:valueFrom="48"
+                    android:valueTo="6.0"
+                    android:valueType="floatType"
+                    android:interpolator="@android:interpolator/decelerate_quad" />
+                <objectAnimator
+                    android:propertyName="scaleX"
+                    android:duration="400"
+                    android:startOffset="60"
+                    android:valueFrom="0"
+                    android:valueTo="0.99"
+                    android:valueType="floatType"
+                    android:interpolator="@android:interpolator/overshoot" />
+                <objectAnimator
+                    android:propertyName="scaleY"
+                    android:duration="400"
+                    android:startOffset="60"
+                    android:valueFrom="0"
+                    android:valueTo="0.99"
+                    android:valueType="floatType"
+                    android:interpolator="@android:interpolator/overshoot" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="bit8_ink">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator
+                    android:propertyName="fillAlpha"
+                    android:duration="900"
+                    android:startOffset="60"
+                    android:valueFrom="1"
+                    android:valueTo="0"
+                    android:valueType="floatType"
+                    android:interpolator="@android:interpolator/accelerate_quad" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="bit9">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator
+                    android:propertyName="translateX"
+                    android:duration="900"
+                    android:startOffset="130"
+                    android:valueFrom="48"
+                    android:valueTo="80.2"
+                    android:valueType="floatType"
+                    android:interpolator="@android:interpolator/decelerate_quad" />
+                <objectAnimator
+                    android:propertyName="translateY"
+                    android:duration="900"
+                    android:startOffset="130"
+                    android:valueFrom="48"
+                    android:valueTo="31.0"
+                    android:valueType="floatType"
+                    android:interpolator="@android:interpolator/decelerate_quad" />
+                <objectAnimator
+                    android:propertyName="scaleX"
+                    android:duration="400"
+                    android:startOffset="130"
+                    android:valueFrom="0"
+                    android:valueTo="0.55"
+                    android:valueType="floatType"
+                    android:interpolator="@android:interpolator/overshoot" />
+                <objectAnimator
+                    android:propertyName="scaleY"
+                    android:duration="400"
+                    android:startOffset="130"
+                    android:valueFrom="0"
+                    android:valueTo="0.55"
+                    android:valueType="floatType"
+                    android:interpolator="@android:interpolator/overshoot" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="bit9_ink">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator
+                    android:propertyName="fillAlpha"
+                    android:duration="900"
+                    android:startOffset="130"
+                    android:valueFrom="1"
+                    android:valueTo="0"
+                    android:valueType="floatType"
+                    android:interpolator="@android:interpolator/accelerate_quad" />
+            </set>
+        </aapt:attr>
+    </target>
+</animated-vector>

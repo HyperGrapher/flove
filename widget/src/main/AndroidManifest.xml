@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <application>
+        <!-- Exported because the launcher opens it. It only accepts the id of one of our own widgets. -->
+        <activity
+            android:name=".WidgetConfigActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:label="@string/widget_style_title"
+            android:taskAffinity=""
+            android:theme="@style/Theme.FloveWidget.Config">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+
+        <receiver
+            android:name=".DaysWidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_kind_days">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_days" />
+        </receiver>
+
+        <receiver
+            android:name=".CountdownWidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_kind_countdown">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_countdown" />
+        </receiver>
+
+        <receiver
+            android:name=".FeelingWidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_kind_feeling">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_feeling" />
+        </receiver>
+
+        <receiver
+            android:name=".QuestionsWidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_kind_questions">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_questions" />
+        </receiver>
+    </application>
+</manifest>

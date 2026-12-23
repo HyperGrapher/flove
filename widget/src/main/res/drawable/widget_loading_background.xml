@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The love gradient with our own corner, as WidgetInk draws it. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <gradient
+        android:angle="315"
+        android:centerColor="#FF843985"
+        android:endColor="#FF4F3A86"
+        android:startColor="#FF973E70" />
+    <corners android:radius="26dp" />
+</shape>

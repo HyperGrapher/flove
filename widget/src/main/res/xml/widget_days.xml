@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The preview is drawn by WidgetPreviewsTest. updatePeriodMillis is 0: WidgetWorker refreshes. -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:configure="com.hypergrapher.flove.widget.WidgetConfigActivity"
+    android:description="@string/widget_kind_days_text"
+    android:initialLayout="@layout/widget_loading"
+    android:minHeight="110dp"
+    android:minResizeHeight="90dp"
+    android:minResizeWidth="90dp"
+    android:minWidth="110dp"
+    android:previewImage="@drawable/widget_preview_days"
+    android:previewLayout="@layout/widget_preview_days"
+    android:resizeMode="horizontal|vertical"
+    android:targetCellHeight="2"
+    android:targetCellWidth="2"
+    android:updatePeriodMillis="0"
+    android:widgetCategory="home_screen"
+    android:widgetFeatures="reconfigurable|configuration_optional" />

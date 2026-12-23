@@ -1,0 +1,308 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The heart is on its way: rings leave the button.
+     Plays once each time the home screen comes into view, and leaves nothing behind. -->
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt">
+    <aapt:attr name="android:drawable">
+        <vector
+            android:width="96dp"
+            android:height="96dp"
+            android:viewportWidth="96"
+            android:viewportHeight="96">
+            <group
+                android:name="ring0"
+                android:translateX="48"
+                android:translateY="48"
+                android:scaleX="0"
+                android:scaleY="0">
+                <path
+                    android:name="ring0_ink"
+                    android:pathData="M-22,0A22,22 0 1,1 22,0A22,22 0 1,1 -22,0Z"
+                    android:strokeAlpha="0"
+                    android:strokeColor="@color/widget_fx_light"
+                    android:strokeWidth="2" />
+            </group>
+            <group
+                android:name="ring1"
+                android:translateX="48"
+                android:translateY="48"
+                android:scaleX="0"
+                android:scaleY="0">
+                <path
+                    android:name="ring1_ink"
+                    android:pathData="M-22,0A22,22 0 1,1 22,0A22,22 0 1,1 -22,0Z"
+                    android:strokeAlpha="0"
+                    android:strokeColor="@color/widget_fx_light"
+                    android:strokeWidth="2" />
+            </group>
+            <group
+                android:name="ring2"
+                android:translateX="48"
+                android:translateY="48"
+                android:scaleX="0"
+                android:scaleY="0">
+                <path
+                    android:name="ring2_ink"
+                    android:pathData="M-22,0A22,22 0 1,1 22,0A22,22 0 1,1 -22,0Z"
+                    android:strokeAlpha="0"
+                    android:strokeColor="@color/widget_fx_light"
+                    android:strokeWidth="2" />
+            </group>
+            <group
+                android:name="ring3"
+                android:translateX="48"
+                android:translateY="48"
+                android:scaleX="0"
+                android:scaleY="0">
+                <path
+                    android:name="ring3_ink"
+                    android:pathData="M-22,0A22,22 0 1,1 22,0A22,22 0 1,1 -22,0Z"
+                    android:strokeAlpha="0"
+                    android:strokeColor="@color/widget_fx_light"
+                    android:strokeWidth="2" />
+            </group>
+            <group
+                android:name="ring4"
+                android:translateX="48"
+                android:translateY="48"
+                android:scaleX="0"
+                android:scaleY="0">
+                <path
+                    android:name="ring4_ink"
+                    android:pathData="M-22,0A22,22 0 1,1 22,0A22,22 0 1,1 -22,0Z"
+                    android:strokeAlpha="0"
+                    android:strokeColor="@color/widget_fx_light"
+                    android:strokeWidth="2" />
+            </group>
+            <group
+                android:name="ring5"
+                android:translateX="48"
+                android:translateY="48"
+                android:scaleX="0"
+                android:scaleY="0">
+                <path
+                    android:name="ring5_ink"
+                    android:pathData="M-22,0A22,22 0 1,1 22,0A22,22 0 1,1 -22,0Z"
+                    android:strokeAlpha="0"
+                    android:strokeColor="@color/widget_fx_light"
+                    android:strokeWidth="2" />
+            </group>
+        </vector>
+    </aapt:attr>
+    <target android:name="ring0">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator
+                    android:propertyName="scaleX"
+                    android:duration="900"
+                    android:startOffset="0"
+                    android:valueFrom="0"
+                    android:valueTo="1.6"
+                    android:valueType="floatType"
+                    android:interpolator="@android:interpolator/decelerate_quad" />
+                <objectAnimator
+                    android:propertyName="scaleY"
+                    android:duration="900"
+                    android:startOffset="0"
+                    android:valueFrom="0"
+                    android:valueTo="1.6"
+                    android:valueType="floatType"
+                    android:interpolator="@android:interpolator/decelerate_quad" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="ring0_ink">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator
+                    android:propertyName="strokeAlpha"
+                    android:duration="900"
+                    android:startOffset="0"
+                    android:valueFrom="0.8"
+                    android:valueTo="0"
+                    android:valueType="floatType"
+                    android:interpolator="@android:interpolator/accelerate_quad" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="ring1">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator
+                    android:propertyName="scaleX"
+                    android:duration="900"
+                    android:startOffset="450"
+                    android:valueFrom="0"
+                    android:valueTo="1.6"
+                    android:valueType="floatType"
+                    android:interpolator="@android:interpolator/decelerate_quad" />
+                <objectAnimator
+                    android:propertyName="scaleY"
+                    android:duration="900"
+                    android:startOffset="450"
+                    android:valueFrom="0"
+                    android:valueTo="1.6"
+                    android:valueType="floatType"
+                    android:interpolator="@android:interpolator/decelerate_quad" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="ring1_ink">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator
+                    android:propertyName="strokeAlpha"
+                    android:duration="900"
+                    android:startOffset="450"
+                    android:valueFrom="0.8"
+                    android:valueTo="0"
+                    android:valueType="floatType"
+                    android:interpolator="@android:interpolator/accelerate_quad" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="ring2">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator
+                    android:propertyName="scaleX"
+                    android:duration="900"
+                    android:startOffset="900"
+                    android:valueFrom="0"
+                    android:valueTo="1.6"
+                    android:valueType="floatType"
+                    android:interpolator="@android:interpolator/decelerate_quad" />
+                <objectAnimator
+                    android:propertyName="scaleY"
+                    android:duration="900"
+                    android:startOffset="900"
+                    android:valueFrom="0"
+                    android:valueTo="1.6"
+                    android:valueType="floatType"
+                    android:interpolator="@android:interpolator/decelerate_quad" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="ring2_ink">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator
+                    android:propertyName="strokeAlpha"
+                    android:duration="900"
+                    android:startOffset="900"
+                    android:valueFrom="0.8"
+                    android:valueTo="0"
+                    android:valueType="floatType"
+                    android:interpolator="@android:interpolator/accelerate_quad" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="ring3">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator
+                    android:propertyName="scaleX"
+                    android:duration="900"
+                    android:startOffset="1350"
+                    android:valueFrom="0"
+                    android:valueTo="1.6"
+                    android:valueType="floatType"
+                    android:interpolator="@android:interpolator/decelerate_quad" />
+                <objectAnimator
+                    android:propertyName="scaleY"
+                    android:duration="900"
+                    android:startOffset="1350"
+                    android:valueFrom="0"
+                    android:valueTo="1.6"
+                    android:valueType="floatType"
+                    android:interpolator="@android:interpolator/decelerate_quad" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="ring3_ink">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator
+                    android:propertyName="strokeAlpha"
+                    android:duration="900"
+                    android:startOffset="1350"
+                    android:valueFrom="0.8"
+                    android:valueTo="0"
+                    android:valueType="floatType"
+                    android:interpolator="@android:interpolator/accelerate_quad" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="ring4">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator
+                    android:propertyName="scaleX"
+                    android:duration="900"
+                    android:startOffset="1800"
+                    android:valueFrom="0"
+                    android:valueTo="1.6"
+                    android:valueType="floatType"
+                    android:interpolator="@android:interpolator/decelerate_quad" />
+                <objectAnimator
+                    android:propertyName="scaleY"
+                    android:duration="900"
+                    android:startOffset="1800"
+                    android:valueFrom="0"
+                    android:valueTo="1.6"
+                    android:valueType="floatType"
+                    android:interpolator="@android:interpolator/decelerate_quad" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="ring4_ink">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator
+                    android:propertyName="strokeAlpha"
+                    android:duration="900"
+                    android:startOffset="1800"
+                    android:valueFrom="0.8"
+                    android:valueTo="0"
+                    android:valueType="floatType"
+                    android:interpolator="@android:interpolator/accelerate_quad" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="ring5">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator
+                    android:propertyName="scaleX"
+                    android:duration="900"
+                    android:startOffset="2250"
+                    android:valueFrom="0"
+                    android:valueTo="1.6"
+                    android:valueType="floatType"
+                    android:interpolator="@android:interpolator/decelerate_quad" />
+                <objectAnimator
+                    android:propertyName="scaleY"
+                    android:duration="900"
+                    android:startOffset="2250"
+                    android:valueFrom="0"
+                    android:valueTo="1.6"
+                    android:valueType="floatType"
+                    android:interpolator="@android:interpolator/decelerate_quad" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="ring5_ink">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator
+                    android:propertyName="strokeAlpha"
+                    android:duration="900"
+                    android:startOffset="2250"
+                    android:valueFrom="0.8"
+                    android:valueTo="0"
+                    android:valueType="floatType"
+                    android:interpolator="@android:interpolator/accelerate_quad" />
+            </set>
+        </aapt:attr>
+    </target>
+</animated-vector>

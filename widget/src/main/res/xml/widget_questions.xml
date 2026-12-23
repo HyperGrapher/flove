@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The preview is drawn by WidgetPreviewsTest. updatePeriodMillis is 0: WidgetWorker refreshes. -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:configure="com.hypergrapher.flove.widget.WidgetConfigActivity"
+    android:description="@string/widget_kind_questions_text"
+    android:initialLayout="@layout/widget_loading"
+    android:minHeight="40dp"
+    android:minResizeHeight="40dp"
+    android:minResizeWidth="180dp"
+    android:minWidth="250dp"
+    android:previewImage="@drawable/widget_preview_questions"
+    android:previewLayout="@layout/widget_preview_questions"
+    android:resizeMode="horizontal|vertical"
+    android:targetCellHeight="1"
+    android:targetCellWidth="4"
+    android:updatePeriodMillis="0"
+    android:widgetCategory="home_screen"
+    android:widgetFeatures="reconfigurable|configuration_optional" />

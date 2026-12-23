@@ -1,0 +1,238 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sparkles over the cards.
+     Plays once each time the home screen comes into view, and leaves nothing behind. -->
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt">
+    <aapt:attr name="android:drawable">
+        <vector
+            android:width="56dp"
+            android:height="56dp"
+            android:viewportWidth="56"
+            android:viewportHeight="56">
+            <group
+                android:name="star0"
+                android:translateX="14"
+                android:translateY="14"
+                android:scaleX="0"
+                android:scaleY="0">
+                <path
+                    android:name="star0_ink"
+                    android:pathData="M0,-5C0.6,-1.8 1.8,-0.6 5,0C1.8,0.6 0.6,1.8 0,5C-0.6,1.8 -1.8,0.6 -5,0C-1.8,-0.6 -0.6,-1.8 0,-5Z"
+                    android:fillAlpha="0"
+                    android:fillColor="@color/widget_fx_light" />
+            </group>
+            <group
+                android:name="star1"
+                android:translateX="46"
+                android:translateY="22"
+                android:scaleX="0"
+                android:scaleY="0">
+                <path
+                    android:name="star1_ink"
+                    android:pathData="M0,-5C0.6,-1.8 1.8,-0.6 5,0C1.8,0.6 0.6,1.8 0,5C-0.6,1.8 -1.8,0.6 -5,0C-1.8,-0.6 -0.6,-1.8 0,-5Z"
+                    android:fillAlpha="0"
+                    android:fillColor="@color/widget_fx_blush" />
+            </group>
+            <group
+                android:name="star2"
+                android:translateX="30"
+                android:translateY="40"
+                android:scaleX="0"
+                android:scaleY="0">
+                <path
+                    android:name="star2_ink"
+                    android:pathData="M0,-5C0.6,-1.8 1.8,-0.6 5,0C1.8,0.6 0.6,1.8 0,5C-0.6,1.8 -1.8,0.6 -5,0C-1.8,-0.6 -0.6,-1.8 0,-5Z"
+                    android:fillAlpha="0"
+                    android:fillColor="@color/widget_fx_light" />
+            </group>
+            <group
+                android:name="star3"
+                android:translateX="8"
+                android:translateY="44"
+                android:scaleX="0"
+                android:scaleY="0">
+                <path
+                    android:name="star3_ink"
+                    android:pathData="M0,-5C0.6,-1.8 1.8,-0.6 5,0C1.8,0.6 0.6,1.8 0,5C-0.6,1.8 -1.8,0.6 -5,0C-1.8,-0.6 -0.6,-1.8 0,-5Z"
+                    android:fillAlpha="0"
+                    android:fillColor="@color/widget_fx_blush" />
+            </group>
+        </vector>
+    </aapt:attr>
+    <target android:name="star0">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator
+                    android:propertyName="scaleX"
+                    android:duration="700"
+                    android:startOffset="300"
+                    android:valueFrom="0"
+                    android:valueTo="1.5"
+                    android:valueType="floatType"
+                    android:interpolator="@android:interpolator/decelerate_quad" />
+                <objectAnimator
+                    android:propertyName="scaleY"
+                    android:duration="700"
+                    android:startOffset="300"
+                    android:valueFrom="0"
+                    android:valueTo="1.5"
+                    android:valueType="floatType"
+                    android:interpolator="@android:interpolator/decelerate_quad" />
+                <objectAnimator
+                    android:propertyName="rotation"
+                    android:duration="1000"
+                    android:startOffset="300"
+                    android:valueFrom="0"
+                    android:valueTo="45"
+                    android:valueType="floatType"
+                    android:interpolator="@android:interpolator/decelerate_quad" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="star0_ink">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator
+                    android:propertyName="fillAlpha"
+                    android:duration="1000"
+                    android:startOffset="300"
+                    android:valueFrom="1"
+                    android:valueTo="0"
+                    android:valueType="floatType"
+                    android:interpolator="@android:interpolator/accelerate_quad" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="star1">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator
+                    android:propertyName="scaleX"
+                    android:duration="700"
+                    android:startOffset="650"
+                    android:valueFrom="0"
+                    android:valueTo="1"
+                    android:valueType="floatType"
+                    android:interpolator="@android:interpolator/decelerate_quad" />
+                <objectAnimator
+                    android:propertyName="scaleY"
+                    android:duration="700"
+                    android:startOffset="650"
+                    android:valueFrom="0"
+                    android:valueTo="1"
+                    android:valueType="floatType"
+                    android:interpolator="@android:interpolator/decelerate_quad" />
+                <objectAnimator
+                    android:propertyName="rotation"
+                    android:duration="1000"
+                    android:startOffset="650"
+                    android:valueFrom="0"
+                    android:valueTo="45"
+                    android:valueType="floatType"
+                    android:interpolator="@android:interpolator/decelerate_quad" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="star1_ink">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator
+                    android:propertyName="fillAlpha"
+                    android:duration="1000"
+                    android:startOffset="650"
+                    android:valueFrom="1"
+                    android:valueTo="0"
+                    android:valueType="floatType"
+                    android:interpolator="@android:interpolator/accelerate_quad" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="star2">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator
+                    android:propertyName="scaleX"
+                    android:duration="700"
+                    android:startOffset="1000"
+                    android:valueFrom="0"
+                    android:valueTo="1.2"
+                    android:valueType="floatType"
+                    android:interpolator="@android:interpolator/decelerate_quad" />
+                <objectAnimator
+                    android:propertyName="scaleY"
+                    android:duration="700"
+                    android:startOffset="1000"
+                    android:valueFrom="0"
+                    android:valueTo="1.2"
+                    android:valueType="floatType"
+                    android:interpolator="@android:interpolator/decelerate_quad" />
+                <objectAnimator
+                    android:propertyName="rotation"
+                    android:duration="1000"
+                    android:startOffset="1000"
+                    android:valueFrom="0"
+                    android:valueTo="45"
+                    android:valueType="floatType"
+                    android:interpolator="@android:interpolator/decelerate_quad" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="star2_ink">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator
+                    android:propertyName="fillAlpha"
+                    android:duration="1000"
+                    android:startOffset="1000"
+                    android:valueFrom="1"
+                    android:valueTo="0"
+                    android:valueType="floatType"
+                    android:interpolator="@android:interpolator/accelerate_quad" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="star3">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator
+                    android:propertyName="scaleX"
+                    android:duration="700"
+                    android:startOffset="1250"
+                    android:valueFrom="0"
+                    android:valueTo="0.8"
+                    android:valueType="floatType"
+                    android:interpolator="@android:interpolator/decelerate_quad" />
+                <objectAnimator
+                    android:propertyName="scaleY"
+                    android:duration="700"
+                    android:startOffset="1250"
+                    android:valueFrom="0"
+                    android:valueTo="0.8"
+                    android:valueType="floatType"
+                    android:interpolator="@android:interpolator/decelerate_quad" />
+                <objectAnimator
+                    android:propertyName="rotation"
+                    android:duration="1000"
+                    android:startOffset="1250"
+                    android:valueFrom="0"
+                    android:valueTo="45"
+                    android:valueType="floatType"
+                    android:interpolator="@android:interpolator/decelerate_quad" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="star3_ink">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator
+                    android:propertyName="fillAlpha"
+                    android:duration="1000"
+                    android:startOffset="1250"
+                    android:valueFrom="1"
+                    android:valueTo="0"
+                    android:valueType="floatType"
+                    android:interpolator="@android:interpolator/accelerate_quad" />
+            </set>
+        </aapt:attr>
+    </target>
+</animated-vector>

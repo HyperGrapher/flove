@@ -89,6 +89,7 @@ import com.hypergrapher.flove.start.AppStartState
 import com.hypergrapher.flove.start.AppStartViewModel
 import com.hypergrapher.flove.start.BackendNotConfiguredScreen
 import com.hypergrapher.flove.start.LoadFailedScreen
+import com.hypergrapher.flove.widget.widgetsEntry
 
 /** Root of the app UI: sign-in, set-up and pairing, then the five tabs. */
 @Composable
@@ -217,6 +218,7 @@ internal fun MainTabs(
                     )
                     tonightEntry(onBack = { navigator.back() })
                     settingsEntries(onBack = { navigator.back() }, onOpen = { navigator.push(it) })
+                    widgetsEntry(onBack = { navigator.back() })
                     questionsEntries(
                         onBack = { navigator.back() },
                         onOpenReveal = { itemId -> navigator.push(RevealKey(itemId)) },

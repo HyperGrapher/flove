@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A progress bar is the only view of a widget that plays an animated drawable by itself. -->
+<ProgressBar xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/WidgetEffect"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:indeterminateDrawable="@drawable/widget_fx_send" />

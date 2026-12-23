@@ -1,0 +1,155 @@
+package com.hypergrapher.flove.widget
+
+import android.appwidget.AppWidgetManager
+import android.appwidget.AppWidgetProviderInfo
+import android.content.ComponentName
+import android.content.Context
+import androidx.datastore.preferences.core.mutablePreferencesOf
+import androidx.test.core.app.ApplicationProvider
+import androidx.work.Configuration
+import androidx.work.ListenableWorker
+import androidx.work.NetworkType
+import androidx.work.WorkInfo
+import androidx.work.WorkManager
+import androidx.work.WorkerFactory
+import androidx.work.WorkerParameters
+import androidx.work.testing.TestListenableWorkerBuilder
+import androidx.work.testing.WorkManagerTestInitHelper
+import androidx.work.workDataOf
+import com.hypergrapher.flove.core.model.widget.WidgetStyle
+import com.hypergrapher.flove.core.testing.FeatureEnv
+import com.hypergrapher.flove.core.testing.TEST_COUPLE
+import com.hypergrapher.flove.widget.WidgetState.Companion.choose
+import com.hypergrapher.flove.widget.WidgetState.Companion.show
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+import java.io.IOException
+import java.time.Duration
+
+/** What happens around the widgets: the tapped heart, the kept style, the work that keeps them fresh. */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35])
+@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+class WidgetWorkTest {
+    private val context: Context = ApplicationProvider.getApplicationContext()
+
+    @Before
+    fun work() = WorkManagerTestInitHelper.initializeTestWorkManager(context, Configuration.Builder().build())
+
+    private fun env(
+        signedIn: Boolean = true,
+        body: suspend TestScope.(FeatureEnv) -> Unit,
+    ) = runTest(UnconfinedTestDispatcher()) {
+        val env = FeatureEnv(context, backgroundScope, signedIn = signedIn)
+        env.coupleSource.snapshot = TEST_COUPLE
+        body(env)
+    }
+
+    private fun sender(env: FeatureEnv) = HeartSender(env.session, env.rituals, env.clock)
+
+    @Test
+    fun `a heart is sent once`() =
+        env { env ->
+            assertEquals(NudgeNote.Sent, sender(env).send())
+            assertEquals(1, env.ritualsSource.nudges)
+        }
+
+    @Test
+    fun `a refused heart says why`() =
+        env { env ->
+            val says =
+                mapOf(
+                    IllegalStateException("FLOVE:LIMIT_REACHED:nudge_pace") to NudgeNote.TooSoon,
+                    IllegalStateException("FLOVE:LIMIT_REACHED:nudges") to NudgeNote.DailyLimit,
+                    IOException() to NudgeNote.Failed,
+                )
+            says.forEach { (error, note) ->
+                env.ritualsSource.failWith = error
+                assertEquals(note, sender(env).send())
+            }
+        }
+
+    @Test
+    fun `signed out no heart is sent`() =
+        env(signedIn = false) { env ->
+            assertEquals(NudgeNote.Failed, sender(env).send())
+            assertEquals(0, env.ritualsSource.nudges)
+        }
+
+    @Test
+    fun `a note goes by itself and the style stays`() {
+        val prefs = mutablePreferencesOf()
+        assertEquals(WidgetStyle.Love, WidgetState.of(prefs).style)
+        prefs.choose(WidgetStyle.Warm)
+        prefs.show(NudgeNote.Sent, Boards.now)
+        val state = WidgetState.of(prefs)
+        assertEquals(NudgeNote.Sent, state.noteAt(Boards.now.plusSeconds(3)))
+        assertNull(state.noteAt(Boards.now.plusSeconds(5)))
+        assertEquals(WidgetStyle.Warm, state.style)
+    }
+
+    private fun worker(
+        env: FeatureEnv,
+        scope: TestScope,
+    ): WidgetWorker {
+        val source = WidgetSource(env.widgetData, env.clock)
+        val refresher = WidgetRefresher(context, source, env.widgetData, scope.backgroundScope)
+        val factory =
+            object : WorkerFactory() {
+                override fun createWorker(
+                    appContext: Context,
+                    workerClassName: String,
+                    workerParameters: WorkerParameters,
+                ): ListenableWorker = WidgetWorker(appContext, workerParameters, env.widgetData, refresher)
+            }
+        return TestListenableWorkerBuilder<WidgetWorker>(context, workDataOf("fetch" to true))
+            .setWorkerFactory(factory)
+            .build()
+    }
+
+    private fun scheduled(name: String): List<WorkInfo> =
+        WorkManager.getInstance(context).getWorkInfosForUniqueWork(name).get()
+
+    @Test
+    fun `every six hours with a network`() {
+        WidgetWorker.keepFresh(context)
+        val info = scheduled(WidgetWorker.PERIODIC).single()
+        assertEquals(WorkInfo.State.ENQUEUED, info.state)
+        assertEquals(Duration.ofHours(6).toMillis(), info.periodicityInfo?.repeatIntervalMillis)
+        assertEquals(NetworkType.CONNECTED, info.constraints.requiredNetworkType)
+    }
+
+    @Test
+    fun `the last widget gone ends the work`() =
+        env { env ->
+            WidgetWorker.keepFresh(context)
+            WidgetWorker.at(context, Boards.now.plusSeconds(60), Boards.now)
+            assertEquals(ListenableWorker.Result.success(), worker(env, this).doWork())
+            val states = (scheduled(WidgetWorker.PERIODIC) + scheduled(WidgetWorker.TURN)).map { it.state }
+            assertEquals(listOf(WorkInfo.State.CANCELLED, WorkInfo.State.CANCELLED), states)
+        }
+
+    @Test
+    fun `the style page only accepts our own widgets`() {
+        val widgets = shadowOf(AppWidgetManager.getInstance(context))
+
+        fun place(
+            id: Int,
+            provider: ComponentName,
+        ) = widgets.addBoundWidget(id, AppWidgetProviderInfo().apply { this.provider = provider })
+        place(1, ComponentName(context, FeelingWidgetReceiver::class.java))
+        place(2, ComponentName("com.example", FeelingWidgetReceiver::class.java.name))
+        assertEquals(WidgetKind.Feeling, WidgetConfigActivity.kindOf(context, 1))
+        assertNull(WidgetConfigActivity.kindOf(context, 2))
+        assertNull(WidgetConfigActivity.kindOf(context, 3))
+    }
+}

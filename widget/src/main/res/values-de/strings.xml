@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_kind_days">Tage zusammen</string>
+    <string name="widget_kind_days_text">Wie lange ihr schon ein Paar seid</string>
+    <string name="widget_kind_countdown">Das nächste Mal zusammen</string>
+    <string name="widget_kind_countdown_text">Zählt runter bis zu eurem nächsten Plan zu zweit</string>
+    <string name="widget_kind_feeling">Gefühl deines Gegenübers</string>
+    <string name="widget_kind_feeling_text">Wie es deinem Gegenüber geht, und ein Herz zum Senden</string>
+    <string name="widget_kind_questions">Fragen von heute</string>
+    <string name="widget_kind_questions_text">Zeigt, wenn dein Gegenüber auf dich wartet</string>
+    <string name="widget_sample_plan">Abendessen</string>
+    <string name="widget_partner_fallback">Dein Gegenüber</string>
+    <string name="widget_days_cap">Flove</string>
+    <string name="widget_days_since">seit %1$s</string>
+    <string name="widget_days_spoken">%1$s, seit %2$s</string>
+    <string name="widget_days_none_title">Wann fing es an?</string>
+    <string name="widget_days_none_line">Trag euren Starttag in Flove ein.</string>
+    <string name="widget_next_cap">Wieder zusammen</string>
+    <string name="widget_next_today">Heute</string>
+    <string name="widget_next_tomorrow">Morgen</string>
+    <string name="widget_next_time_title">%1$s · %2$s</string>
+    <string name="widget_next_day_time">%1$s, %2$s</string>
+    <string name="widget_next_spoken">Wieder zusammen: %1$s, %2$s</string>
+    <string name="widget_next_none_title">Noch nichts geplant</string>
+    <string name="widget_next_none_line">Plant euer nächstes Mal zusammen.</string>
+    <string name="widget_feeling_cap">%1$s gerade</string>
+    <string name="widget_feeling_since">seit %1$s</string>
+    <string name="widget_feeling_none_title">Denkst du an %1$s?</string>
+    <string name="widget_feeling_none_line">Tipp aufs Herz und zeig es.</string>
+    <string name="widget_heart_cap">Ein Herz für dich</string>
+    <string name="widget_heart_title">%1$s denkt an dich</string>
+    <string name="widget_heart_at">um %1$s</string>
+    <string name="widget_nudge_action">%1$s ein Herz senden</string>
+    <string name="widget_nudge_cap">An %1$s</string>
+    <string name="widget_nudge_sending">Unterwegs…</string>
+    <string name="widget_nudge_sent">%1$s wird das spüren</string>
+    <string name="widget_nudge_too_soon">Einen Moment noch</string>
+    <string name="widget_nudge_limit">Die 20 für heute sind raus</string>
+    <string name="widget_nudge_failed">Das kam nicht an</string>
+    <string name="widget_nudge_failed_line">Tipp nochmal aufs Herz.</string>
+    <string name="widget_questions_cap">Fragen von heute</string>
+    <string name="widget_questions_new">Neue Fragen für euch</string>
+    <string name="widget_questions_new_line">Antworte, wann du magst.</string>
+    <string name="widget_questions_waiting">%1$s wartet auf dich</string>
+    <string name="widget_questions_done">Du bist fertig für heute</string>
+    <string name="widget_questions_open">Alle Antworten sind offen</string>
+    <string name="widget_questions_open_line">Lest sie zusammen.</string>
+    <string name="widget_signed_out_title">Ihr zwei, genau hier</string>
+    <string name="widget_signed_out_line">Melde dich in Flove an.</string>
+    <string name="widget_not_paired_title">Noch bist du allein hier</string>
+    <string name="widget_not_paired_line">Lade dein Gegenüber ein.</string>
+    <string name="widget_style_title">Wähl einen Stil</string>
+    <string name="widget_style_love">Liebe</string>
+    <string name="widget_style_glass">Glas</string>
+    <string name="widget_style_warm">Warm</string>
+    <string name="widget_style_love_text">Der Flove-Verlauf</string>
+    <string name="widget_style_glass_text">Dein Hintergrund scheint durch</string>
+    <string name="widget_style_warm_text">Wie das letzte Licht des Tages</string>
+    <string name="widget_style_locked">Teil von Flove Premium</string>
+    <string name="widget_style_locked_body">Glas und Warm gehören zu Flove Premium, für euch beide.</string>
+    <string name="widget_style_kept">Dein Widget zeigt Liebe, bis Premium wieder aktiv ist.</string>
+    <string name="widget_style_save">Diesen Stil nehmen</string>
+    <string name="widget_style_premium">Flove Premium ansehen</string>
+    <string name="widget_page_title">Widgets</string>
+    <string name="widget_page_intro">Ein bisschen von euch auf deinem Startbildschirm. Immer aktuell, auch wenn Flove zu ist.</string>
+    <string name="widget_page_add">Zum Startbildschirm hinzufügen</string>
+    <string name="widget_page_add_hint">Halte deinen Startbildschirm gedrückt, dann wähle Widgets und Flove.</string>
+    <string name="widget_page_change">Stil ändern</string>
+    <plurals name="widget_days_unit">
+        <item quantity="one">Tag zusammen</item>
+        <item quantity="other">Tage zusammen</item>
+    </plurals>
+    <plurals name="widget_days_count">
+        <item quantity="one">%1$s Tag zusammen</item>
+        <item quantity="other">%1$s Tage zusammen</item>
+    </plurals>
+    <plurals name="widget_next_unit">
+        <item quantity="one">Tag · %1$s</item>
+        <item quantity="other">Tage · %1$s</item>
+    </plurals>
+    <plurals name="widget_next_in">
+        <item quantity="one">in %1$s Tag</item>
+        <item quantity="other">in %1$s Tagen</item>
+    </plurals>
+    <plurals name="widget_questions_left">
+        <item quantity="one">Noch %1$d Frage</item>
+        <item quantity="other">Noch %1$d Fragen</item>
+    </plurals>
+    <plurals name="widget_questions_theirs">
+        <item quantity="one">%2$s hat noch %1$d</item>
+        <item quantity="other">%2$s hat noch %1$d</item>
+    </plurals>
+</resources>
