@@ -16,6 +16,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Recomposer
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -164,7 +165,67 @@ class MotionTest {
         assertEquals("it rested off screen", left, width(), CLOSE)
     }
 
+    // review design polish M1
+    @Test fun visibilityIsReportedOnlyWhenItChanges() {
+        val scroll = ScrollState(0)
+        val told = mutableListOf<Boolean>()
+        rule.setContent {
+            Column(Modifier.height(200.dp).verticalScroll(scroll)) {
+                Box(Modifier.size(40.dp).onVisible { told += it })
+                Spacer(Modifier.height(600.dp))
+            }
+        }
+        rule.waitForIdle()
+        listOf(5f, 5f, 10_000f, -5f, -10_000f).forEach {
+            rule.runOnIdle { scroll.dispatchRawDelta(it) }
+            rule.waitForIdle()
+        }
+        assertEquals(listOf(true, false, true), told)
+    }
+
+    // review design polish M2
+    @Test fun theEntrancePlaysOnceAndAReturnShowsTheEndState() {
+        animationScale(1f)
+        HeroPicture.load(ApplicationProvider.getApplicationContext<android.content.Context>().resources)
+        var home by mutableStateOf(true)
+        rule.mainClock.autoAdvance = false
+        rule.setContent {
+            FloveTheme {
+                val saved = rememberSaveableStateHolder()
+                Box(
+                    Modifier
+                        .width(320.dp)
+                        .height(500.dp)
+                        .testTag(PICTURE)
+                        .background(FloveTheme.colors.bg),
+                ) {
+                    saved.SaveableStateProvider(home) {
+                        if (home) {
+                            Column {
+                                HomeHero("Hello", 412, "days", faces = { Box(Modifier.size(40.dp)) })
+                                Box(Modifier.cardIn(2).size(80.dp).background(FloveTheme.colors.rose))
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        run(FRAME)
+        val entering = picture()
+        run(ENTRANCE)
+        val settled = picture()
+        assertFalse("the first visit plays the entrance", entering.sameAs(settled))
+
+        home = false
+        run(SETTLE)
+        home = true
+        rule.mainClock.advanceTimeByFrame()
+        rule.waitForIdle()
+        assertTrue("coming back shows the end state at once", picture().sameAs(settled))
+    }
+
     private companion object {
+        const val ENTRANCE = 3_000L
         const val PICTURE = "picture"
         const val SETTLE = 700L
         const val FRAME = 16L

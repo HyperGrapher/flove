@@ -11,6 +11,7 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.hypergrapher.flove.core.designsystem.FloveTheme
+import com.hypergrapher.flove.core.designsystem.HeroPicture
 import org.robolectric.RuntimeEnvironment
 
 /**
@@ -33,6 +34,8 @@ fun ComposeContentTestRule.captureScreen(
     RuntimeEnvironment.setQualifiers("+${locale.id}-${device.qualifiers}")
     RuntimeEnvironment.setFontScale(fontScale)
     if (systemBars) fitWindowToContent()
+    // the hero picture is decoded in the background in the app; a screenshot must not depend on when that ends
+    HeroPicture.load(RuntimeEnvironment.getApplication().resources)
     setContent { FloveTheme { content() } }
     if (systemBars) dispatchSystemBars()
     repeat((settleMillis / SETTLE_STEP_MS).toInt()) {

@@ -16,12 +16,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
-import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
@@ -94,7 +94,7 @@ fun BigLoveButton(
         modifier
             .size(56.dp)
             .heartbeat(pulse)
-            .drawBehind { roundGlow(rose) }
+            .roundGlow(rose)
             .background(FloveBrushes.love, shape)
             .semantics { this.contentDescription = contentDescription }
             .clickable(role = Role.Button, onClick = onClick),
@@ -104,13 +104,14 @@ fun BigLoveButton(
     }
 }
 
-/** Rose light under a round button. Drawn, because a coloured shadow leaves a dark notch on some phones. */
-private fun DrawScope.roundGlow(color: Color) {
-    val at = center.copy(y = center.y + size.height * 0.12f)
-    val radius = size.minDimension * 0.85f
-    drawCircle(
-        Brush.radialGradient(listOf(color.copy(alpha = 0.55f), Color.Transparent), at, radius),
-        radius,
-        at,
-    )
-}
+/**
+ * Rose light under a round button. Drawn, because a coloured shadow leaves a dark notch on some phones. The gradient is
+ * made once per size and colour (review design polish L1).
+ */
+private fun Modifier.roundGlow(color: Color): Modifier =
+    drawWithCache {
+        val at = Offset(size.width / 2, size.height / 2 + size.height * 0.12f)
+        val radius = size.minDimension * 0.85f
+        val light = Brush.radialGradient(listOf(color.copy(alpha = 0.55f), Color.Transparent), at, radius)
+        onDrawBehind { drawCircle(light, radius, at) }
+    }

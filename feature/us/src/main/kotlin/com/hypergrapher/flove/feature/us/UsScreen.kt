@@ -27,6 +27,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
@@ -314,13 +316,15 @@ private fun StreakCard(
     val week = UsLogic.week(streak)
     val scene = if (LocalWindowClass.current.compact) FloveTheme.sizes.sceneSmall else FloveTheme.sizes.sceneCard
     val shown = rememberCountUp(streak.current)
-    FloveCard(modifier.fillMaxWidth(), variant = FloveCardVariant.Warm, art = "us-streak") {
+    FloveCard(modifier.fillMaxWidth(), variant = FloveCardVariant.Warm) {
         Column(verticalArrangement = Arrangement.spacedBy(FloveTheme.spacing.s4)) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(FloveTheme.spacing.s3),
             ) {
-                SceneArt(Scene.Flame, size = scene)
+                // review design polish L5: the picture says that this is the shared streak
+                val shared = stringResource(R.string.us_streak_card_cd)
+                SceneArt(Scene.Flame, Modifier.semantics { contentDescription = shared }, size = scene)
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(FloveTheme.spacing.s1)) {
                     Text(
                         if (streak.current > 0) {
@@ -349,7 +353,7 @@ private fun StreakCard(
 @Composable
 private fun LatestNote(state: UsUiState) {
     val note = state.latestNote
-    FloveCard(Modifier.fillMaxWidth(), variant = FloveCardVariant.Rose, art = "us-jar") {
+    FloveCard(Modifier.fillMaxWidth(), variant = FloveCardVariant.Rose) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(FloveTheme.spacing.s4),

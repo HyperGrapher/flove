@@ -3,11 +3,12 @@ package com.hypergrapher.flove.core.designsystem
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -45,64 +46,63 @@ fun LetterEnvelope(
             },
         label = "letter envelope",
     )
-    Canvas(modifier.size(width, width * ENVELOPE_RATIO)) {
-        val w = size.width
-        val h = size.height
-        val bodyTop = h * BODY_TOP
-        val flapDepth = h * FLAP_DEPTH
-        val flapApexY = bodyTop + flapDepth * cos(progress.toDouble() * PI).toFloat()
-        val flap =
-            Path().apply {
-                moveTo(0f, bodyTop)
-                lineTo(w, bodyTop)
-                lineTo(w / 2f, flapApexY)
-                close()
+    // review design polish L1: the gradients are made once per size; a frame of the opening only sets their alpha
+    val drawing =
+        Modifier.drawWithCache {
+            val w = size.width
+            val h = size.height
+            val bodyTop = h * BODY_TOP
+            val flapDepth = h * FLAP_DEPTH
+            val middle = Offset(w / 2f, h / 2f)
+            val reach = w * GLOW_REACH
+            val glow = Brush.radialGradient(listOf(colors.peach, Color.Transparent), middle, reach)
+            val back = Brush.verticalGradient(listOf(colors.rosePress, colors.rose), bodyTop, h)
+            val front =
+                Brush.linearGradient(
+                    listOf(colors.rose, colors.violet),
+                    Offset(0f, bodyTop),
+                    Offset(w, h * FRONT_END),
+                )
+            val flapFill =
+                Brush.verticalGradient(
+                    listOf(colors.peach, colors.roseIcon),
+                    bodyTop - flapDepth,
+                    bodyTop + flapDepth,
+                )
+            onDrawBehind {
+                val flapApexY = bodyTop + flapDepth * cos(progress.toDouble() * PI).toFloat()
+                val flap =
+                    Path().apply {
+                        moveTo(0f, bodyTop)
+                        lineTo(w, bodyTop)
+                        lineTo(w / 2f, flapApexY)
+                        close()
+                    }
+                val flapFirst = progress >= HALF
+                // light behind it, warmer while it opens
+                drawCircle(glow, reach, middle, alpha = lerp(GLOW_CLOSED, GLOW_OPEN, progress))
+                drawRoundRect(
+                    brush = back,
+                    topLeft = Offset(0f, bodyTop),
+                    size = Size(w, h - bodyTop),
+                    cornerRadius = CornerRadius(h * CORNER),
+                )
+                if (flapFirst) drawPath(flap, flapFill)
+                val paperTop = lerp(h * PAPER_CLOSED_TOP, h * PAPER_OPEN_TOP, progress)
+                drawRoundRect(
+                    color = colors.text,
+                    topLeft = Offset(w * PAPER_INSET, paperTop),
+                    size = Size(w * (1f - 2f * PAPER_INSET), h * PAPER_BOTTOM - paperTop),
+                    cornerRadius = CornerRadius(h * CORNER / 2f),
+                )
+                val pocket = pocket(w, h, bodyTop, h * CORNER)
+                // The pocket is rose into violet, so the peach flap is the one shape that reads against it.
+                drawPath(pocket, front)
+                if (!flapFirst) drawPath(flap, flapFill)
+                waxSeal(1f - progress * SEAL_FADE, Offset(w / 2f, bodyTop + flapDepth * SEAL_AT), colors)
             }
-        val flapFirst = progress >= HALF
-        // light behind it, warmer while it opens
-        val reach = w * GLOW_REACH
-        val lit = lerp(GLOW_CLOSED, GLOW_OPEN, progress)
-        drawCircle(
-            Brush.radialGradient(listOf(colors.peach.copy(alpha = lit), Color.Transparent), center, reach),
-            reach,
-        )
-        val back = Brush.verticalGradient(listOf(colors.rosePress, colors.rose), bodyTop, h)
-        val front =
-            Brush.linearGradient(
-                listOf(colors.rose, colors.violet),
-                Offset(0f, bodyTop),
-                Offset(
-                    w,
-                    h * FRONT_END,
-                ),
-            )
-        val flapFill =
-            Brush.verticalGradient(
-                listOf(colors.peach, colors.roseIcon),
-                bodyTop - flapDepth,
-                bodyTop + flapDepth,
-            )
-        drawRoundRect(
-            brush = back,
-            topLeft = Offset(0f, bodyTop),
-            size = Size(w, h - bodyTop),
-            cornerRadius = CornerRadius(h * CORNER),
-        )
-        if (flapFirst) drawPath(flap, flapFill)
-        val paperTop = lerp(h * PAPER_CLOSED_TOP, h * PAPER_OPEN_TOP, progress)
-        drawRoundRect(
-            color = colors.text,
-            topLeft = Offset(w * PAPER_INSET, paperTop),
-            size = Size(w * (1f - 2f * PAPER_INSET), h * PAPER_BOTTOM - paperTop),
-            cornerRadius = CornerRadius(h * CORNER / 2f),
-        )
-        val corner = h * CORNER
-        val pocket = pocket(w, h, bodyTop, corner)
-        // The pocket is rose into violet, so the peach flap is the one shape that reads against it.
-        drawPath(pocket, front)
-        if (!flapFirst) drawPath(flap, flapFill)
-        waxSeal(1f - progress * SEAL_FADE, Offset(w / 2f, bodyTop + flapDepth * SEAL_AT), colors)
-    }
+        }
+    Spacer(modifier.size(width, width * ENVELOPE_RATIO).then(drawing))
 }
 
 /** The front of the envelope: a V at the top, round corners at the bottom. */

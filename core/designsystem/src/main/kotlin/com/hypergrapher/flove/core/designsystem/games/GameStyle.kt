@@ -50,7 +50,11 @@ val GameType.depthRange: ClosedFloatingPointRange<Float>
             GameType.GrowTogether -> 0.48f..0.96f
         }
 
-/** Colours only the games use. Feature code reads them through these names, never as raw values. */
+/**
+ * Colours only the games use. Feature code reads them through these names, never as raw values. The shared ones mirror
+ * the defaults of [FloveColors]: they do not follow a theme that changes them (review design polish L8). Flove has one
+ * theme, so this is enough.
+ */
 @Immutable
 object GameColors {
     private val shared = FloveColors()

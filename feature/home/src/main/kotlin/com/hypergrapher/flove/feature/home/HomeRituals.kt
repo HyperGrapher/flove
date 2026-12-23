@@ -83,7 +83,6 @@ private fun PartnerFeelingCard(
         modifier = modifier,
         accent = if (picked != null) c.amber else c.violet2,
         edge = picked != null,
-        art = "home-feeling",
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(spacing.s3)) {
             Row(
@@ -159,7 +158,6 @@ private fun TonightCard(
         variant = FloveCardVariant.Indigo,
         onClick = onOpen,
         stars = true,
-        art = "home-tonight",
         scene = { SceneArt(Scene.Moon, size = scene) },
     ) {
         Column(
@@ -206,7 +204,7 @@ private fun ThinkingOfYouCard(
 ) {
     val spacing = FloveTheme.spacing
     val c = FloveTheme.colors
-    FloveCard(modifier = Modifier.fillMaxWidth(), variant = FloveCardVariant.Rose, art = "home-thinking") {
+    FloveCard(modifier = Modifier.fillMaxWidth(), variant = FloveCardVariant.Rose) {
         Column(verticalArrangement = Arrangement.spacedBy(spacing.s4)) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,

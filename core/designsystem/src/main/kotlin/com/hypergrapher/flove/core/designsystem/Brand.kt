@@ -69,14 +69,17 @@ fun HeroBackground(
     content: @Composable BoxScope.() -> Unit,
 ) {
     val bg = FloveTheme.colors.bg
+    val picture = rememberHeroPicture()
     Box(modifier.background(bg)) {
-        Image(
-            painter = painterResource(R.drawable.home_hero_bg),
-            contentDescription = null,
-            contentScale = ContentScale.Crop,
-            alignment = BiasAlignment(HERO_FOCUS_BIAS, 0f),
-            modifier = Modifier.matchParentSize(),
-        )
+        if (picture != null) {
+            Image(
+                bitmap = picture,
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                alignment = BiasAlignment(HERO_FOCUS_BIAS, 0f),
+                modifier = Modifier.matchParentSize(),
+            )
+        }
         Box(
             Modifier
                 .matchParentSize()

@@ -196,6 +196,7 @@ class RevealViewModel
             compose.update { it.copy(unavailable = false, loadFailed = false) }
             val item = questions.observeItem(itemId).filterNotNull().first()
             questions.refreshAnswers(item.setId, item.questionId)
+            questions.markAnswersOpened(item.setId)
             if (questions.refreshThread(itemId) is Outcome.Success) rememberOpening()
             questions.markRead(itemId)
             // review M08 M1: the feed rows about this question are read too

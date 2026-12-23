@@ -1,5 +1,6 @@
 package com.hypergrapher.flove.feature.home
 
+import com.hypergrapher.flove.core.common.Clock
 import com.hypergrapher.flove.core.testing.FeatureEnv
 import com.hypergrapher.flove.core.testing.MainDispatcherRule
 import com.hypergrapher.flove.core.testing.TEST_COUPLE
@@ -9,6 +10,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -159,21 +161,60 @@ class HomeViewModelTest {
             assertEquals(before + 1, env.ritualsSource.tonightCalls)
         }
 
-    private fun homeVm(env: FeatureEnv) =
-        HomeViewModel(
-            env.profiles,
-            env.couples,
-            env.celebration,
-            env.signedUrls,
-            env.questions,
-            env.clock,
-            env.rituals,
-            com.hypergrapher.flove.core.notifications
-                .PendingOpen(),
-            env.streak,
-            env.memories,
-            env.gamesLive,
-        )
+    // review design polish L2: nothing but the time changes
+    @Test
+    fun theHourMovesOnWhileHomeStaysOpen() =
+        runTest(main.dispatcher) {
+            val env = FeatureEnv(context, backgroundScope)
+            env.coupleSource.snapshot = TEST_COUPLE
+            env.profiles.refreshMe()
+            env.couples.refresh()
+            val start =
+                java.time.LocalDate
+                    .of(2026, 12, 16)
+                    .atTime(17, 59)
+                    .atZone(java.time.ZoneId.systemDefault())
+                    .toInstant()
+            // a clock that runs with the test's time, so the view model's waits end when they should
+            val vm = homeVm(env, Clock { start.plusMillis(testScheduler.currentTime) })
+            backgroundScope.launch { vm.state.collect {} }
+            vm.state.first { it.hour == 17 }
+            vm.state.first { it.hour == 18 }
+        }
+
+    // review design polish L3
+    @Test
+    fun openedAnswersReachTheHero() =
+        runTest(main.dispatcher) {
+            val env = FeatureEnv(context, backgroundScope)
+            env.coupleSource.snapshot = TEST_COUPLE
+            env.profiles.refreshMe()
+            env.couples.refresh()
+            val vm = homeVm(env)
+            backgroundScope.launch { vm.state.collect {} }
+            val before = vm.state.first { it.today != null }.today!!
+            assertFalse(before.answersSeen)
+            env.preferences.setOpenedAnswersSet("set1")
+            vm.state.first { it.today?.answersSeen == true }
+        }
+
+    private fun homeVm(
+        env: FeatureEnv,
+        clock: Clock = env.clock,
+    ) = HomeViewModel(
+        env.profiles,
+        env.couples,
+        env.celebration,
+        env.signedUrls,
+        env.questions,
+        clock,
+        env.rituals,
+        com.hypergrapher.flove.core.notifications
+            .PendingOpen(),
+        env.streak,
+        env.memories,
+        env.gamesLive,
+    )
 
     // review 2026-12-19: Ask how they are is its own question, not the nudge
     @Test

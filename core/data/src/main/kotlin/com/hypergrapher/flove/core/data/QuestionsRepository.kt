@@ -12,7 +12,9 @@ import com.hypergrapher.flove.core.model.DailyItem
 import com.hypergrapher.flove.core.model.DailySet
 import com.hypergrapher.flove.core.model.SessionState
 import com.hypergrapher.flove.core.model.ThreadMessage
+import com.hypergrapher.flove.core.model.TodayCardState
 import com.hypergrapher.flove.core.model.millisUntil
+import com.hypergrapher.flove.core.model.todayCardState
 import com.hypergrapher.flove.core.network.QuestionsDataSource
 import com.hypergrapher.flove.core.network.runCatchingFlove
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -140,6 +142,20 @@ class QuestionsRepository
                     ?: return Outcome.Failure(FloveError.Unauthorized)
             return runCatchingFlove {
                 dao.upsertMessages(listOf(source.postMessage(itemId, userId, body).toEntity()))
+            }
+        }
+
+        /** The set whose answers I opened last (review design polish L3). */
+        val openedAnswers: Flow<String?> = preferences.openedAnswersSet
+
+        /**
+         * A reveal of a question of [setId] is on screen. It counts once both answered all of today's set: a reveal
+         * opened before that leaves answers that are still to come.
+         */
+        suspend fun markAnswersOpened(setId: String) {
+            val today = observeToday().first() ?: return
+            if (today.id == setId && today.todayCardState() == TodayCardState.SeeAnswers) {
+                preferences.setOpenedAnswersSet(setId)
             }
         }
 

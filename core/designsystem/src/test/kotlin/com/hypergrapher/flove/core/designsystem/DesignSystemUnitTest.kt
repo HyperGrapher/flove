@@ -1,5 +1,8 @@
 package com.hypergrapher.flove.core.designsystem
 
+import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.luminance
+import com.hypergrapher.flove.core.model.ActivityType
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -39,6 +42,16 @@ class DesignSystemUnitTest {
         assertTrue(compact.hero.fontSize < normal.hero.fontSize)
         assertTrue(compact.title.fontSize < normal.title.fontSize)
         assertEquals(normal.body.fontSize, compact.body.fontSize)
+    }
+
+    // review design polish L6: small text on a leaf, over the card and the strongest part of its glow
+    @Test fun `the month of a date leaf is readable in every event colour`() {
+        val c = FloveColors()
+        listOf(c.rose, c.amber, c.peach, ActivityType.Calendar.color).forEach { color ->
+            val under = color.copy(alpha = 0.26f).compositeOver(c.card2)
+            val contrast = (c.textTint(color).luminance() + 0.05f) / (under.luminance() + 0.05f)
+            assertTrue("$color has $contrast", contrast >= 4.5f)
+        }
     }
 
     @Test fun `there are twelve moods`() = assertEquals(12, Mood.entries.size)

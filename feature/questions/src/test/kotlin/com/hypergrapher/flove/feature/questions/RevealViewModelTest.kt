@@ -142,6 +142,31 @@ class RevealViewModelTest {
             env.close()
         }
 
+    // review design polish L3
+    @Test
+    fun aRevealOfTheFinishedSetCountsAsAnswersOpened() =
+        runTest(main.dispatcher) {
+            val env = env()
+            listOf("q2", "q3", "q4").forEach { env.questionsSource.submitAnswer("set1", it, 1, null) }
+            listOf("q1", "q2", "q3", "q4").forEach { env.questionsSource.partnerAnswers(it, choice = 1) }
+            env.questions.refreshToday()
+            vm(env)
+            assertEquals("set1", env.questions.openedAnswers.first { it != null })
+            env.close()
+        }
+
+    // review design polish L3: there are answers still to come
+    @Test
+    fun aRevealBeforeTheSetIsFinishedDoesNotCount() =
+        runTest(main.dispatcher) {
+            val env = env()
+            env.questionsSource.partnerAnswers("q1", choice = 1)
+            env.questions.refreshToday()
+            vm(env).state.first { it.openedWith != null }
+            assertNull(env.questions.openedAnswers.first())
+            env.close()
+        }
+
     @Test
     fun anItemTheServerDoesNotKnowIsUnavailableNotBlank() =
         runTest(main.dispatcher) {
