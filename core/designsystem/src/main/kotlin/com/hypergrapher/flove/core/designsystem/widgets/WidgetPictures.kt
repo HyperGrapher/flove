@@ -24,15 +24,17 @@ private const val MAX_FONT_SCALE = 1.3f
 /** Three pixels per dp are sharp on every phone. */
 private const val MAX_DENSITY = 3f
 
-/** The surface is soft gradients and a glow, and is stretched to the widget anyway: half the resolution is enough. */
-private const val MAX_BACKDROP_DENSITY = 1.5f
+/** The surface is soft gradients and a glow, and is stretched to the widget anyway: few pixels are enough. */
+private const val MAX_BACKDROP_DENSITY = 1.25f
 
 /**
- * The most pixels of the words and art of one size (900 KB). A widget sends one set of pictures per size the launcher
+ * The most bytes of the surface and the words of one size. A widget sends one set of pictures per size the launcher
  * reports, and a launcher has a memory budget for them: under 3 MB for portrait and landscape together, even for a
- * widget as large as it gets (review M18 M3, D-305). Only large sizes come to this; the usual ones keep full density.
+ * widget as large as it gets (review M18 M3, D-305). The words get what the surface leaves; the usual sizes keep
+ * (nearly) full density, only large ones go down.
  */
-private const val MAX_CONTENT_PIXELS = 225_000f
+private const val SIZE_BYTES = 1_450_000f
+private const val BYTES_PER_PIXEL = 4
 
 /** The faces of the widgets as bitmaps, without a composition or a window: a broadcast can ask for them. */
 class WidgetPictures(
@@ -59,16 +61,26 @@ class WidgetPictures(
         return picture(size, soft) { with(ink) { backdrop(style, face, corner.toPx()) } }
     }
 
-    /** What is on it, on a clear ground; must keep its proportions. */
+    /** What is on it, and its edge, on a clear ground; must keep its proportions. */
     fun content(
         style: WidgetStyle,
         face: WidgetFace,
         size: DpSize,
+        corner: Dp,
     ): Bitmap {
-        val fits = sqrt(MAX_CONTENT_PIXELS / (size.width.value * size.height.value))
+        val area = size.width.value * size.height.value
+        val surface = screen.coerceAtMost(MAX_BACKDROP_DENSITY)
+        val left = SIZE_BYTES / BYTES_PER_PIXEL - area * surface * surface
+        // never below one pixel per dp, whatever a tablet asks for
+        val fits = sqrt(left.coerceAtLeast(area) / area)
         val at = Density(minOf(density.density, fits), fontScale)
         val drawing = if (at.density < density.density) inkAt(at) else ink
-        return picture(size, at) { with(drawing) { content(style, face) } }
+        return picture(size, at) {
+            with(drawing) {
+                content(style, face)
+                edge(corner.toPx())
+            }
+        }
     }
 
     fun heartButton(

@@ -183,7 +183,7 @@ internal fun WidgetLayer(
     }
     Box(surface) {
         val back = remember(style, face, size) { pictures.backdrop(style, face, size, cornerOf(context)) }
-        val content = remember(style, face, size) { pictures.content(style, face, size) }
+        val content = remember(style, face, size) { pictures.content(style, face, size, cornerOf(context)) }
         Image(ImageProvider(back), null, GlanceModifier.fillMaxSize(), ContentScale.FillBounds)
         Image(ImageProvider(content), null, GlanceModifier.fillMaxSize(), ContentScale.Fit)
         Extras(context, face, style, size, pictures, words.heartAction(board))

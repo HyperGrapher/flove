@@ -46,6 +46,7 @@ fun WidgetFaceView(
     ) {
         with(ink) {
             backdrop(style, face, WidgetSpec.CORNER.toPx())
+            edge(WidgetSpec.CORNER.toPx())
             content(style, face)
             when (face) {
                 is WidgetFace.Days -> {
@@ -109,6 +110,7 @@ fun WidgetSwatch(
     Canvas(modifier.size(WidgetSpec.SWATCH)) {
         with(ink) {
             backdrop(style, null, corner.toPx())
+            edge(corner.toPx())
             inset(size.minDimension * SWATCH_INSET) { heartButton(style, HeartState.Ready) }
         }
     }

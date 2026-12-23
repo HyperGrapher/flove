@@ -170,7 +170,7 @@ class WidgetInk(
             }
         }
 
-    /** The surface: gradient or glass, its light, and a hairline border. [corner] in pixels. */
+    /** The surface: gradient or glass and its light. [corner] in pixels. */
     fun DrawScope.backdrop(
         style: WidgetStyle,
         face: WidgetFace?,
@@ -201,6 +201,13 @@ class WidgetInk(
             }
             if (face is WidgetFace.Days) bigHearts(style)
         }
+    }
+
+    /**
+     * The hairline border. Apart from [backdrop], so that a launcher's picture of it can be drawn sharp while the soft
+     * surface under it has fewer pixels. [corner] in pixels.
+     */
+    fun DrawScope.edge(corner: Float) {
         val line = 1.dp.toPx()
         val inset = line / 2
         drawRoundRect(
