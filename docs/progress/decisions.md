@@ -1006,3 +1006,11 @@ Why: an infinite transition asks for a frame every 16 ms even when its value doe
 
 ### D-265: Adaptive launcher icon with a themed layer (M19)
 Decision: `mipmap-anydpi/ic_launcher.xml` uses the layers M00 made but never wired. Flove B gets its own violet background and the B badge inside the area every launcher shape shows; `partnerBVariantCheck` checks for it.
+
+### D-266: One `MainDispatcherRule` that ends what a test leaves running (M19)
+Decision: the 16 copies of the rule are one in `core:testing`. After each test it cancels everything that ran on Main and waits for it, then gives Main back.
+Why: nobody clears the view models of a test. They called Main from database threads while the next test replaced it, and the runs on `master` after M16 and M17 failed in a different test each time ("Dispatchers.Main is used concurrently with setting it").
+
+### D-267: The cup sheet stays until its save is over (M19)
+Decision: `CupUiState.rating` also holds while a save is running.
+Why: the saved cup could show before the save had ended, and its end then closed a sheet opened again in that moment. This is what made `ExtrasViewModelsTest` time out now and then since M16; its limit is back to 30 s.
