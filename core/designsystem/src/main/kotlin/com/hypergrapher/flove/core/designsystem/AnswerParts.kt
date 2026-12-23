@@ -31,6 +31,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 
@@ -104,7 +105,8 @@ fun AnswerOption(
         ) {
             Text(
                 ('A' + index).toString(),
-                Modifier.graphicsLayer { alpha = if (selected) 0f else 1f },
+                // review M19 L4: the letter is decoration, a screen reader reads the answer and whether it is chosen
+                Modifier.graphicsLayer { alpha = if (selected) 0f else 1f }.clearAndSetSemantics {},
                 style = FloveTheme.type.pill,
                 color = color.mix(0.7f, Color.White),
             )

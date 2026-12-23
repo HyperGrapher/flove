@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -21,10 +22,15 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -80,8 +86,16 @@ fun RevealContent(
 ) {
     val spacing = FloveTheme.spacing
     val scroll = rememberScrollState()
-    LaunchedEffect(state.messages.size) {
-        if (state.messages.isNotEmpty()) scroll.animateScrollTo(scroll.maxValue)
+    // Review M19 M4: the page opens at the verdict and the answers; only a message that arrives later scrolls to it.
+    var seen by rememberSaveable { mutableIntStateOf(0) }
+    LaunchedEffect(state.openedWith, state.messages.size) {
+        val known = maxOf(seen, state.openedWith ?: return@LaunchedEffect)
+        seen = maxOf(known, state.messages.size)
+        if (state.messages.size > known) {
+            // the new bubble is laid out first, so the end is the new end
+            withFrameNanos {}
+            scroll.animateScrollTo(scroll.maxValue)
+        }
     }
     Box(modifier.fillMaxSize().background(FloveTheme.colors.bg).imePadding()) {
         Column(Modifier.fillMaxSize()) {
@@ -188,17 +202,20 @@ private fun AnswerCards(
     item: DailyItem,
 ) {
     val colors = FloveTheme.colors
-    Box(contentAlignment = Alignment.Center) {
-        Column(verticalArrangement = Arrangement.spacedBy(FloveTheme.spacing.s3)) {
-            AnswerCard(
-                name = stringResource(R.string.reveal_my_answer),
-                initial = state.myName,
-                tone = AvatarTone.Me,
-                light = colors.violet2,
-                text = state.mine?.let { answerText(item, it) }.orEmpty(),
-                image = state.myAvatar,
-                modifier = Modifier.cardIn(1),
-            )
+    val gap = FloveTheme.spacing.s3
+    val heart = FloveTheme.spacing.s10
+    Column(verticalArrangement = Arrangement.spacedBy(gap)) {
+        AnswerCard(
+            name = stringResource(R.string.reveal_my_answer),
+            initial = state.myName,
+            tone = AvatarTone.Me,
+            light = colors.violet2,
+            text = state.mine?.let { answerText(item, it) }.orEmpty(),
+            image = state.myAvatar,
+            modifier = Modifier.cardIn(1),
+        )
+        // review M19 L5: the heart belongs to the gap above the second card, however tall either card is
+        Box {
             AnswerCard(
                 name = stringResource(R.string.reveal_partner_answer, state.partnerName),
                 initial = state.partnerName,
@@ -210,26 +227,31 @@ private fun AnswerCards(
                 image = state.partnerAvatar,
                 modifier = Modifier.cardIn(2),
             )
-        }
-        if (state.matched == true) {
-            Box(
-                Modifier
-                    .cardIn(MATCH_HEART)
-                    .size(FloveTheme.spacing.s10)
-                    .background(FloveBrushes.love, CircleShape)
-                    .border(2.dp, colors.bg, CircleShape),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    FloveIcons.HeartFilled,
-                    contentDescription = null,
-                    Modifier.size(FloveTheme.spacing.s5),
-                    tint = colors.onAccent,
-                )
+            if (state.matched == true) {
+                Box(
+                    Modifier
+                        .align(Alignment.TopCenter)
+                        .offset(y = -(heart + gap) / 2)
+                        .cardIn(MATCH_HEART)
+                        .size(heart)
+                        .background(FloveBrushes.love, CircleShape)
+                        .border(2.dp, colors.bg, CircleShape)
+                        .testTag(MATCH_HEART_TAG),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        FloveIcons.HeartFilled,
+                        contentDescription = null,
+                        Modifier.size(FloveTheme.spacing.s5),
+                        tint = colors.onAccent,
+                    )
+                }
             }
         }
     }
 }
+
+internal const val MATCH_HEART_TAG = "match-heart"
 
 /** The heart lands after both cards. */
 private const val MATCH_HEART = 6

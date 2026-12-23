@@ -11,7 +11,8 @@ colour-key cut-out ragged. Outputs under app/src/main/res/:
   drawable/ic_launcher_monochrome.xml         white heart vector (themed icons)
   mipmap-<dpi>/ic_launcher(.png|_round.png)   legacy fallbacks
 The adaptive icon itself (mipmap-anydpi/ic_launcher.xml) is written by hand and points at these layers. Flove B has its
-own background (violet, by hand) and foreground (with the badge) in src/partnerB/res.
+own background (violet, by hand), monochrome heart with a "B" cut out (by hand) and foreground (with the badge) in
+src/partnerB/res.
 With --partner-b only the legacy icons for the "Flove B" build are written to app/src/partnerB/res/: a violet
 gradient tile and a rose disc with a white "B" at the lower right, so the two apps differ at a glance.
 """

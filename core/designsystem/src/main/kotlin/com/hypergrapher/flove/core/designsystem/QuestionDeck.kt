@@ -29,25 +29,18 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.VectorPainter
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.hypergrapher.flove.core.model.HandCard
 import com.hypergrapher.flove.core.model.QuestionKind
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
-
-/** One of today's questions in the [QuestionDeck]: its kind and which of us answered it. */
-data class DeckCard(
-    val kind: QuestionKind,
-    val mine: Boolean = false,
-    val theirs: Boolean = false,
-) {
-    val open: Boolean get() = mine && theirs
-}
 
 private const val DECK_WIDTH = 200f
 private const val DECK_HEIGHT = 124f
@@ -66,21 +59,26 @@ private const val REST = 0.25f
  * violet for me and rose for my partner, and a card both answered turns over to its bright side with a heart. The
  * first card I still have to answer stands out of the hand. The hand fans open when it first appears. Decorative: the
  * text next to it says how far we are.
+ *
+ * Review M19 M1: the still hand is drawn once; only the standing card breathes, in a layer of its own, so a breath
+ * redraws nothing.
  */
 @Composable
 fun QuestionDeck(
-    cards: List<DeckCard>,
+    cards: List<HandCard>,
     modifier: Modifier = Modifier,
     width: Dp = FloveTheme.sizes.deckCard,
 ) {
     val c = FloveTheme.colors
     val animate = rememberAnimationsEnabled()
     var visible by remember { mutableStateOf(false) }
-    val loop = rememberLoop(FloveMotion.SCENE, running = animate && visible, rest = REST)
+    val next = cards.indexOfFirst { !it.mine }
+    val loop = rememberLoop(FloveMotion.SCENE, running = animate && visible && next >= 0, rest = REST)
     val spread = remember { Animatable(if (animate) 0f else 1f) }
     LaunchedEffect(Unit) { spread.animateTo(1f, tween(FloveMotion.DECK, FloveMotion.MEDIUM, FloveMotion.spring)) }
     val icons = QuestionKind.entries.associateWith { rememberVectorPainter(it.icon) }
     val heart = rememberVectorPainter(FloveIcons.HeartFilled)
+    val ink = remember(c, cards.size) { DeckInk(c, cards.size) }
     val turns =
         cards.mapIndexed { i, card ->
             animateFloatAsState(
@@ -89,84 +87,158 @@ fun QuestionDeck(
                 label = "deckTurn",
             )
         }
-    val next = cards.indexOfFirst { !it.mine }
-    // the standing card is drawn last, so nothing covers it
-    val order = cards.indices.filter { it != next } + listOfNotNull(next.takeIf { it >= 0 })
-    Canvas(modifier.width(width).aspectRatio(DECK_WIDTH / DECK_HEIGHT).onVisible { visible = it }) {
+
+    fun DrawScope.handCard(i: Int) {
         val unit = size.width / DECK_WIDTH
-        val lift = breath(loop.floatValue)
         scale(unit, unit, Offset.Zero) {
-            order.forEach { i ->
-                val middle = (cards.size - 1) / 2f
-                val t = if (middle == 0f) 0f else (i - middle) / middle * spread.value
-                val up = if (i == next) NEXT_LIFT + 2f * lift else 0f
-                val place = Offset(DECK_WIDTH / 2 + t * SPREAD_X, DECK_HEIGHT / 2 + 4f + t * t * SPREAD_Y - up)
-                rotate(t * SPREAD_TURN, place) {
-                    val turn = turns[i].value
-                    scale(abs(cos(PI * turn)).toFloat().coerceAtLeast(MIN_TURN), 1f, place) {
-                        card(
-                            card = cards[i],
-                            face = turn > HALF,
-                            standing = i == next,
-                            place = place,
-                            colors = c,
-                            icon = icons.getValue(cards[i].kind),
-                            heart = heart,
-                        )
-                    }
+            val middle = (cards.size - 1) / 2f
+            val t = if (middle == 0f) 0f else (i - middle) / middle * spread.value
+            val up = if (i == next) STANDING_LIFT else 0f
+            val place = Offset(DECK_WIDTH / 2 + t * SPREAD_X, DECK_HEIGHT / 2 + 4f + t * t * SPREAD_Y - up)
+            rotate(t * SPREAD_TURN, place) {
+                val turn = turns[i].value
+                scale(abs(cos(PI * turn)).toFloat().coerceAtLeast(MIN_TURN), 1f, place) {
+                    val face = turn > HALF
+                    card(
+                        card = cards[i],
+                        face = face,
+                        place = place,
+                        look = ink.look(i, cards[i].kind, face, i == next, place),
+                        ink = ink,
+                        icon = icons.getValue(cards[i].kind),
+                        heart = heart,
+                    )
                 }
             }
+        }
+    }
+    Box(modifier.width(width).aspectRatio(DECK_WIDTH / DECK_HEIGHT).onVisible { visible = it }) {
+        Canvas(Modifier.matchParentSize()) { cards.indices.forEach { if (it != next) handCard(it) } }
+        // the standing card lies on top, so nothing covers it
+        if (next >= 0) {
+            Canvas(
+                Modifier.matchParentSize().graphicsLayer {
+                    val breathed = breath(loop.floatValue) - breath(REST)
+                    translationY = -BREATH_LIFT * breathed * size.width / DECK_WIDTH
+                },
+            ) { handCard(next) }
         }
     }
 }
 
 private const val HALF = 0.5f
 private const val MIN_TURN = 0.02f
+private const val BREATH_LIFT = 2f
 
+/** How far the standing card is out of the hand in the middle of its breath. */
+private const val STANDING_LIFT = NEXT_LIFT + 1f
+
+/**
+ * The gradients and filters of the cards, kept per card (review M19 M1). They are made again only when a card moves or
+ * turns, which is while the hand fans open and when a card is turned over; a still hand allocates nothing.
+ */
+@Suppress("MagicNumber") // a drawing: places on the card
+private class DeckInk(
+    val colors: FloveColors,
+    count: Int,
+) {
+    /** What a look was made for. */
+    class Key(
+        val place: Offset,
+        val face: Boolean,
+        val standing: Boolean,
+        val kind: QuestionKind,
+    ) {
+        fun isFor(
+            place: Offset,
+            face: Boolean,
+            standing: Boolean,
+            kind: QuestionKind,
+        ): Boolean {
+            val side = this.face == face && this.standing == standing
+            return side && this.place == place && this.kind == kind
+        }
+    }
+
+    class Look(
+        val key: Key,
+        val glow: Brush?,
+        val fill: Brush,
+        val line: Color,
+        val symbol: ColorFilter,
+    )
+
+    private val looks = arrayOfNulls<Look>(count)
+    val white = ColorFilter.tint(Color.White)
+    val outline = Stroke(1.4f)
+
+    fun look(
+        index: Int,
+        kind: QuestionKind,
+        face: Boolean,
+        standing: Boolean,
+        place: Offset,
+    ): Look {
+        val kept = looks[index]
+        if (kept != null && kept.key.isFor(place, face, standing, kind)) return kept
+        return make(kind, face, standing, place).also { looks[index] = it }
+    }
+
+    private fun make(
+        kind: QuestionKind,
+        face: Boolean,
+        standing: Boolean,
+        place: Offset,
+    ): Look {
+        val tone = kind.color
+        val glow =
+            if (standing || face) {
+                val alpha = if (standing) 0.55f else 0.30f
+                Brush.radialGradient(listOf(tone.copy(alpha = alpha), Color.Transparent), place, CARD_HEIGHT * 0.8f)
+            } else {
+                null
+            }
+        val night = colors.bg
+        val fill =
+            if (face) {
+                listOf(tone.mix(0.75f, Color.White), tone, tone.mix(0.55f, night))
+            } else {
+                listOf(tone.mix(if (standing) 0.55f else 0.34f, night), tone.mix(0.12f, night))
+            }
+        val corner = place - Offset(CARD_WIDTH / 2, CARD_HEIGHT / 2)
+        return Look(
+            key = Key(place, face, standing, kind),
+            glow = glow,
+            fill = Brush.linearGradient(fill, corner, corner + Offset(CARD_WIDTH, CARD_HEIGHT)),
+            line = if (face) Color.White.copy(alpha = 0.55f) else tone.copy(alpha = if (standing) 1f else 0.7f),
+            symbol = ColorFilter.tint(if (face) Color.White else tone.mix(0.7f, Color.White)),
+        )
+    }
+}
+
+/** One card, around [place]. */
 @Suppress("MagicNumber") // a drawing: places on the card
 private fun DrawScope.card(
-    card: DeckCard,
+    card: HandCard,
     face: Boolean,
-    standing: Boolean,
     place: Offset,
-    colors: FloveColors,
+    look: DeckInk.Look,
+    ink: DeckInk,
     icon: VectorPainter,
     heart: VectorPainter,
 ) {
-    val tone = card.kind.color
     val topLeft = place - Offset(CARD_WIDTH / 2, CARD_HEIGHT / 2)
     val size = Size(CARD_WIDTH, CARD_HEIGHT)
     val corner = CornerRadius(CARD_CORNER)
-    if (standing || face) {
-        val glow = if (standing) 0.55f else 0.30f
-        drawCircle(
-            Brush.radialGradient(listOf(tone.copy(alpha = glow), Color.Transparent), place, CARD_HEIGHT * 0.8f),
-            CARD_HEIGHT * 0.8f,
-            place,
-        )
-    }
-    val night = colors.bg
-    val fill =
-        if (face) {
-            listOf(tone.mix(0.75f, Color.White), tone, tone.mix(0.55f, night))
-        } else {
-            listOf(tone.mix(if (standing) 0.55f else 0.34f, night), tone.mix(0.12f, night))
-        }
-    drawRoundRect(Brush.linearGradient(fill, topLeft, topLeft + Offset(CARD_WIDTH, CARD_HEIGHT)), topLeft, size, corner)
-    drawRoundRect(
-        if (face) Color.White.copy(alpha = 0.55f) else tone.copy(alpha = if (standing) 1f else 0.7f),
-        topLeft,
-        size,
-        corner,
-        style = Stroke(1.4f),
-    )
-    val symbol = if (face) Color.White else tone.mix(0.7f, Color.White)
-    at(place + Offset(0f, -9f), ICON, icon, symbol)
+    if (look.glow != null) drawCircle(look.glow, CARD_HEIGHT * 0.8f, place)
+    drawRoundRect(look.fill, topLeft, size, corner)
+    drawRoundRect(look.line, topLeft, size, corner, style = ink.outline)
+    at(place + Offset(0f, -9f), ICON, icon, look.symbol)
     if (face) {
-        at(place + Offset(0f, 19f), 13f, heart, Color.White)
+        at(place + Offset(0f, 19f), 13f, heart, ink.white)
     } else {
-        dot(place + Offset(-6f, 20f), card.mine, colors.violet2)
-        dot(place + Offset(6f, 20f), card.theirs, colors.rose)
+        dot(place + Offset(-6f, 20f), card.mine, ink.colors.violet2)
+        dot(place + Offset(6f, 20f), card.theirs, ink.colors.rose)
     }
 }
 
@@ -174,9 +246,9 @@ private fun DrawScope.at(
     center: Offset,
     width: Float,
     painter: VectorPainter,
-    color: Color,
+    filter: ColorFilter,
 ) = translate(center.x - width / 2, center.y - width / 2) {
-    with(painter) { draw(Size(width, width), colorFilter = ColorFilter.tint(color)) }
+    with(painter) { draw(Size(width, width), colorFilter = filter) }
 }
 
 @Suppress("MagicNumber")
@@ -219,7 +291,8 @@ fun StepAvatar(
     val lit by animateFloatAsState(done.toFloat(), tween(if (animate) FloveMotion.SLOW else 0), label = "steps")
     Box(
         modifier
-            .semantics(mergeDescendants = true) { contentDescription = label }
+            // review M19 L4: only the label is read, not the initial of the avatar as well
+            .clearAndSetSemantics { contentDescription = label }
             .drawBehind {
                 val stroke = 3.dp.toPx()
                 val box = Size(this.size.width - stroke, this.size.height - stroke)

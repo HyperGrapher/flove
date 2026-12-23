@@ -17,6 +17,7 @@ import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
@@ -83,15 +84,19 @@ fun LakeCard(
             alignment = BiasAlignment(view.x, view.y),
             modifier =
                 Modifier.matchParentSize().graphicsLayer {
-                    val zoom = view.zoom + SETTLE_ZOOM * (1f - settle.value)
+                    // review M19 M1: one picture, so its alpha needs no buffer of its own for every frame
+                    compositingStrategy = CompositingStrategy.ModulateAlpha
                     alpha = ART_ALPHA
+                    val zoom = view.zoom + SETTLE_ZOOM * (1f - settle.value)
                     transformOrigin = TransformOrigin((view.x + 1f) / 2, (view.y + 1f) / 2)
                     scaleX = zoom
                     scaleY = zoom
                     // never further than the zoom hides the edge of the picture
                     val edge = minOf(transformOrigin.pivotFractionY, 1f - transformOrigin.pivotFractionY)
                     val room = size.height * (view.zoom - 1f) * edge
-                    translationY = (-(top.floatValue - size.height) * DEPTH).coerceIn(-room, room)
+                    // review M19 L14: with animations off the picture doesn't follow the scroll
+                    translationY =
+                        if (animate) (-(top.floatValue - size.height) * DEPTH).coerceIn(-room, room) else 0f
                 },
         )
         val shade =

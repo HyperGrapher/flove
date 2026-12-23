@@ -17,6 +17,80 @@ import androidx.compose.ui.graphics.drawscope.translate
 import com.hypergrapher.flove.core.model.QuestionKind
 
 private const val LINE = 1.7f
+private val TARGET_RINGS = listOf(34f, 24f, 14f)
+private val CROWN_TIPS = listOf(Offset(18f, 32f), Offset(50f, 21f), Offset(82f, 32f))
+
+/** The shapes and gradients of these scenes, made on first use and kept by their [SceneInk] (review M19 M1). */
+internal class QuestionSceneInk(
+    ink: SceneInk,
+) {
+    private val c = ink.c
+    val guessHalo by lazy { ink.haloBrush(QuestionKind.Guess.color, Offset(48f, 54f), 48f, 0.42f) }
+    val pickHalo by lazy { ink.haloBrush(QuestionKind.PickOne.color, Offset(60f, 52f), 46f, 0.40f) }
+    val yesNoHalo by lazy { ink.haloBrush(QuestionKind.YesNo.color, Offset(50f, 54f), 50f, 0.36f) }
+    val writeHalo by lazy { ink.haloBrush(QuestionKind.Write.color, Offset(50f, 54f), 48f, 0.36f) }
+    val crownHalo by lazy { ink.haloBrush(c.amber, Offset(50f, 54f), 50f, 0.40f) }
+    val pickBack by lazy { ink.paperBrush(Offset(13f, 34f), Size(36f, 48f), c.nightViolet) }
+    val pickFront by lazy { ink.paperBrush(Offset(46f, 22f), Size(40f, 54f), c.nightRose) }
+    val pickDot by lazy {
+        Brush.linearGradient(listOf(c.roseIcon, QuestionKind.PickOne.color), Offset(56f, 32f), Offset(76f, 52f))
+    }
+    val writePaper by lazy {
+        ink.paperBrush(
+            Offset(18f, 22f),
+            Size(52f, 64f),
+            QuestionKind.Write.color
+                .copy(alpha = 0.22f)
+                .over(c.card),
+        )
+    }
+    val penBody by lazy { Brush.verticalGradient(listOf(c.violet2, QuestionKind.Write.color), -44f, -10f) }
+    val crownFill by lazy { Brush.verticalGradient(listOf(c.amber, c.peach, c.rose), 24f, 84f) }
+    val pickTick by lazy {
+        Path().apply {
+            moveTo(61f, 42.5f)
+            lineTo(65f, 46.5f)
+            lineTo(71.5f, 38.5f)
+        }
+    }
+    val seesawFoot by lazy {
+        Path().apply {
+            moveTo(50f, 66f)
+            lineTo(60f, 86f)
+            lineTo(40f, 86f)
+            close()
+        }
+    }
+    val yesTick by lazy {
+        Path().apply {
+            moveTo(18f, 47.5f)
+            lineTo(23.5f, 53f)
+            lineTo(32.5f, 41.5f)
+        }
+    }
+
+    /** The pen's point, at the origin. */
+    val nib by lazy {
+        Path().apply {
+            moveTo(0f, 0f)
+            lineTo(-4.5f, -10f)
+            lineTo(4.5f, -10f)
+            close()
+        }
+    }
+    val crown by lazy {
+        Path().apply {
+            moveTo(18f, 34f)
+            lineTo(35f, 50f)
+            lineTo(50f, 24f)
+            lineTo(65f, 50f)
+            lineTo(82f, 34f)
+            lineTo(75f, 76f)
+            lineTo(25f, 76f)
+            close()
+        }
+    }
+}
 
 /** The four kinds of daily questions, each in its own tone. */
 internal fun DrawScope.questionScene(
@@ -37,10 +111,10 @@ private fun DrawScope.guess(
     val tone = QuestionKind.Guess.color
     val lift = breath(p)
     val center = Offset(48f, 54f)
-    halo(tone, center, 48f, 0.42f)
+    halo(questionInk.guessHalo, center, 48f)
     // a ring of light goes out from the middle once per breath
     drawCircle(tone.copy(alpha = 0.35f * (1f - p)), 14f + 30f * p, center, style = Stroke(1.2f))
-    listOf(34f, 24f, 14f).forEachIndexed { i, r ->
+    TARGET_RINGS.forEachIndexed { i, r ->
         drawCircle(tone.copy(alpha = 0.10f + 0.08f * i), r, center)
         drawCircle(tone.copy(alpha = 0.55f + 0.2f * i), r, center, style = Stroke(LINE))
     }
@@ -63,27 +137,17 @@ private fun DrawScope.pickOne(
 ) = with(ink) {
     val tone = QuestionKind.PickOne.color
     val lift = breath(p)
-    halo(tone, Offset(60f, 52f), 46f, 0.40f)
+    halo(questionInk.pickHalo, Offset(60f, 52f), 46f)
     rotate(-8f, Offset(32f, 58f)) {
-        sheet(Offset(13f, 34f), Size(36f, 48f), c.nightViolet, c.violet2.copy(alpha = 0.75f), 8f)
+        sheet(Offset(13f, 34f), Size(36f, 48f), questionInk.pickBack, c.violet2.copy(alpha = 0.75f), 8f)
         drawCircle(c.violet2.copy(alpha = 0.7f), 6f, Offset(31f, 51f), style = Stroke(LINE))
         stroke(c.violet2.copy(alpha = 0.4f), Offset(22f, 69f), Offset(40f, 69f))
     }
     translate(top = -5f * lift) {
         rotate(7f, Offset(66f, 50f)) {
-            sheet(Offset(46f, 22f), Size(40f, 54f), c.nightRose, c.roseIcon, 9f)
-            drawCircle(
-                Brush.linearGradient(listOf(c.roseIcon, tone), Offset(56f, 32f), Offset(76f, 52f)),
-                10f,
-                Offset(66f, 42f),
-            )
-            val tick =
-                Path().apply {
-                    moveTo(61f, 42.5f)
-                    lineTo(65f, 46.5f)
-                    lineTo(71.5f, 38.5f)
-                }
-            drawPath(tick, c.text, style = Stroke(2.6f, cap = StrokeCap.Round, join = StrokeJoin.Round))
+            sheet(Offset(46f, 22f), Size(40f, 54f), questionInk.pickFront, c.roseIcon, 9f)
+            drawCircle(questionInk.pickDot, 10f, Offset(66f, 42f))
+            drawPath(questionInk.pickTick, c.text, style = Stroke(2.6f, cap = StrokeCap.Round, join = StrokeJoin.Round))
             stroke(c.roseIcon.copy(alpha = 0.6f), Offset(55f, 61f), Offset(77f, 61f))
             stroke(c.roseIcon.copy(alpha = 0.35f), Offset(55f, 68f), Offset(68f, 68f))
         }
@@ -98,28 +162,15 @@ private fun DrawScope.yesNo(
 ) = with(ink) {
     val tone = QuestionKind.YesNo.color
     val lift = breath(p)
-    halo(tone, Offset(50f, 54f), 50f, 0.36f)
-    val foot =
-        Path().apply {
-            moveTo(50f, 66f)
-            lineTo(60f, 86f)
-            lineTo(40f, 86f)
-            close()
-        }
-    drawPath(foot, tone.copy(alpha = 0.25f))
-    drawPath(foot, tone, style = Stroke(LINE, join = StrokeJoin.Round))
+    halo(questionInk.yesNoHalo, Offset(50f, 54f), 50f)
+    drawPath(questionInk.seesawFoot, tone.copy(alpha = 0.25f))
+    drawPath(questionInk.seesawFoot, tone, style = Stroke(LINE, join = StrokeJoin.Round))
     rotate(-9f + 18f * lift, Offset(50f, 65f)) {
         stroke(tone, Offset(12f, 65f), Offset(88f, 65f), 3f)
         val yes = Offset(25f, 47f)
         drawCircle(c.mint.copy(alpha = 0.22f), 16f, yes)
         drawCircle(c.mint, 16f, yes, style = Stroke(LINE))
-        val tick =
-            Path().apply {
-                moveTo(yes.x - 7f, yes.y + 0.5f)
-                lineTo(yes.x - 1.5f, yes.y + 6f)
-                lineTo(yes.x + 7.5f, yes.y - 5.5f)
-            }
-        drawPath(tick, c.mint, style = Stroke(3.4f, cap = StrokeCap.Round, join = StrokeJoin.Round))
+        drawPath(questionInk.yesTick, c.mint, style = Stroke(3.4f, cap = StrokeCap.Round, join = StrokeJoin.Round))
         val no = Offset(75f, 47f)
         drawCircle(c.rose.copy(alpha = 0.22f), 16f, no)
         drawCircle(c.roseIcon, 16f, no, style = Stroke(LINE))
@@ -135,9 +186,9 @@ private fun DrawScope.write(
 ) = with(ink) {
     val tone = QuestionKind.Write.color
     val lift = breath(p)
-    halo(tone, Offset(50f, 54f), 48f, 0.36f)
+    halo(questionInk.writeHalo, Offset(50f, 54f), 48f)
     rotate(-6f, Offset(46f, 54f)) {
-        sheet(Offset(18f, 22f), Size(52f, 64f), tone.copy(alpha = 0.22f).over(c.card), tone, 9f)
+        sheet(Offset(18f, 22f), Size(52f, 64f), questionInk.writePaper, tone, 9f)
         stroke(tone.copy(alpha = 0.55f), Offset(28f, 38f), Offset(60f, 38f))
         stroke(tone.copy(alpha = 0.55f), Offset(28f, 48f), Offset(54f, 48f))
         heart(Offset(32f, 74f), 12f, c.rose)
@@ -145,20 +196,11 @@ private fun DrawScope.write(
         stroke(c.text, Offset(28f, 60f), tip, 2.6f)
         // the pen stands on the end of its line
         rotate(38f, tip) {
-            val nib =
-                Path().apply {
-                    moveTo(tip.x, tip.y)
-                    lineTo(tip.x - 4.5f, tip.y - 10f)
-                    lineTo(tip.x + 4.5f, tip.y - 10f)
-                    close()
-                }
-            drawPath(nib, c.peach)
-            drawRoundRect(
-                Brush.verticalGradient(listOf(c.violet2, tone), tip.y - 44f, tip.y - 10f),
-                Offset(tip.x - 4.5f, tip.y - 44f),
-                Size(9f, 34f),
-                CornerRadius(3f),
-            )
+            // drawn at the origin and carried to the tip, so the shapes are made once (review M19 M1)
+            translate(tip.x, tip.y) {
+                drawPath(questionInk.nib, c.peach)
+                drawRoundRect(questionInk.penBody, Offset(-4.5f, -44f), Size(9f, 34f), CornerRadius(3f))
+            }
         }
     }
     sparkle(Offset(86f, 78f), 9f, tone, 1f - 0.65f * lift)
@@ -170,22 +212,11 @@ internal fun DrawScope.crown(
     p: Float,
 ) = with(ink) {
     val lift = breath(p)
-    halo(c.amber, Offset(50f, 54f), 50f, 0.40f)
+    halo(questionInk.crownHalo, Offset(50f, 54f), 50f)
     translate(top = -3f * lift) {
-        val shape =
-            Path().apply {
-                moveTo(18f, 34f)
-                lineTo(35f, 50f)
-                lineTo(50f, 24f)
-                lineTo(65f, 50f)
-                lineTo(82f, 34f)
-                lineTo(75f, 76f)
-                lineTo(25f, 76f)
-                close()
-            }
-        drawPath(shape, Brush.verticalGradient(listOf(c.amber, c.peach, c.rose), 24f, 84f))
-        drawPath(shape, c.text.copy(alpha = 0.55f), style = Stroke(LINE, join = StrokeJoin.Round))
-        listOf(Offset(18f, 32f), Offset(50f, 21f), Offset(82f, 32f)).forEach {
+        drawPath(questionInk.crown, questionInk.crownFill)
+        drawPath(questionInk.crown, c.text.copy(alpha = 0.55f), style = Stroke(LINE, join = StrokeJoin.Round))
+        CROWN_TIPS.forEach {
             drawCircle(c.amber, 5f, it)
             drawCircle(c.text.copy(alpha = 0.7f), 1.6f, it - Offset(1.4f, 1.4f))
         }

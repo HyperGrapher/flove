@@ -14,8 +14,9 @@ import androidx.compose.ui.layout.onGloballyPositioned
 
 /**
  * A loop from 0 to 1 every [durationMillis], starting at [rest]. While [running] is false no frame is requested at
- * all, so a mark that is off screen costs nothing (docs/design/13-explore-games.md §11). Read the value while drawing
- * or in `graphicsLayer`, not in composition.
+ * all, so a mark that is off screen costs nothing (docs/design/13-explore-games.md §11). With animations turned off it
+ * goes back to [rest], as if the screen had just opened. Read the value while drawing or in `graphicsLayer`, not in
+ * composition.
  */
 @Composable
 internal fun rememberLoop(
@@ -24,8 +25,10 @@ internal fun rememberLoop(
     rest: Float = 0f,
 ): FloatState {
     val phase = remember(durationMillis) { mutableFloatStateOf(rest) }
-    LaunchedEffect(durationMillis, running) {
-        if (!running) return@LaunchedEffect
+    val enabled = rememberAnimationsEnabled()
+    LaunchedEffect(durationMillis, running, enabled) {
+        if (!enabled) phase.floatValue = rest
+        if (!running || !enabled) return@LaunchedEffect
         val from = phase.floatValue
         var start = -1L
         while (true) {

@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -238,19 +239,22 @@ private fun AnswerEditor(
     Column(verticalArrangement = Arrangement.spacedBy(spacing.s2)) {
         when (item.kind) {
             QuestionKind.Guess, QuestionKind.PickOne -> {
-                item.options.forEachIndexed { index, option ->
-                    AnswerOption(
-                        option,
-                        index,
-                        drafts.choices[item.itemId] == index,
-                        tone,
-                        { actions.onChoice(item.itemId, index) },
-                    )
+                // review M19 L4: one group, so a screen reader says "1 of 3"
+                Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(spacing.s2)) {
+                    item.options.forEachIndexed { index, option ->
+                        AnswerOption(
+                            option,
+                            index,
+                            drafts.choices[item.itemId] == index,
+                            tone,
+                            { actions.onChoice(item.itemId, index) },
+                        )
+                    }
                 }
             }
 
             QuestionKind.YesNo -> {
-                Row(horizontalArrangement = Arrangement.spacedBy(spacing.s3)) {
+                Row(Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(spacing.s3)) {
                     ThumbTile(
                         stringResource(R.string.question_yes),
                         FloveIcons.ThumbsUp,

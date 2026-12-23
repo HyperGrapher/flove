@@ -64,6 +64,30 @@ class ExploreScreenshotTest(
         FloveSheetSurface(Modifier.align(Alignment.BottomCenter), content = content)
     }
 
+    // review M19 L13: the error pages with their cloud, on the small phone too
+    @Test fun exploreFailed() =
+        shoot("Explore_Failed") {
+            ExploreContent(ExploreUiState(failed = true), ExploreRoutes(), ExploreActions())
+        }
+
+    @Test fun historyFailed() =
+        shoot("History_Failed") {
+            HistoryContent(
+                HistoryUiState(failed = true, loading = false),
+                GameFixtures.now,
+                ExploreRoutes(),
+                {},
+                {},
+                {},
+                {},
+            )
+        }
+
+    @Test fun learnedFailed() =
+        shoot("Learned_Failed") {
+            LearnedContent(LearnedUiState(failed = true), ExploreRoutes(), ExperimentActions(), {}, {})
+        }
+
     @Test fun newCouple() =
         shoot("Explore_NewCouple") {
             ExploreContent(playing.copy(explore = GameFixtures.newCouple), ExploreRoutes(), ExploreActions())

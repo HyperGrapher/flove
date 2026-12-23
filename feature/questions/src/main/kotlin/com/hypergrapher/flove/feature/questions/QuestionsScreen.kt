@@ -20,6 +20,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.hypergrapher.flove.core.common.FloveError
 import com.hypergrapher.flove.core.designsystem.EmptyState
 import com.hypergrapher.flove.core.designsystem.FloveButton
 import com.hypergrapher.flove.core.designsystem.FloveButtonVariant
@@ -90,8 +91,8 @@ fun QuestionsContent(
                     QuestionList(state, actions)
                 }
 
-                state.loadFailed -> {
-                    LoadFailed(actions.onRetry)
+                state.loadError != null -> {
+                    LoadFailed(state.loadError, actions.onRetry)
                 }
 
                 else -> {
@@ -105,16 +106,23 @@ fun QuestionsContent(
 private const val SECONDS_PER_MINUTE = 60
 
 @Composable
-private fun LoadFailed(onRetry: () -> Unit) {
+private fun LoadFailed(
+    error: FloveError,
+    onRetry: () -> Unit,
+) {
     EmptyState(
         title = stringResource(R.string.questions_load_failed),
-        body = stringResource(DesignR.string.error_network),
+        body = stringResource(loadErrorText(error)),
         image = { SceneArt(Scene.Cloud, size = FloveTheme.sizes.sceneEmpty) },
         action = {
             FloveButton(stringResource(R.string.questions_retry), onRetry, variant = FloveButtonVariant.Tonal)
         },
     )
 }
+
+/** Only a missing connection is blamed on the connection (review M19 L7). */
+internal fun loadErrorText(error: FloveError): Int =
+    if (error == FloveError.Network) DesignR.string.error_network else DesignR.string.error_generic
 
 /** The shape of the page while it loads: the hero, then cards. [label] is what a screen reader says. */
 @Composable

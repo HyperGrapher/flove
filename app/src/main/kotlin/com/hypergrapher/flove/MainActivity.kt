@@ -7,8 +7,11 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import com.hypergrapher.flove.core.designsystem.AnimationsSetting
 import com.hypergrapher.flove.core.designsystem.FloveTheme
+import com.hypergrapher.flove.core.designsystem.LocalAnimationsEnabled
 import com.hypergrapher.flove.core.model.InviteCodes
 import com.hypergrapher.flove.core.notifications.NotificationChannels
 import com.hypergrapher.flove.core.notifications.PendingOpen
@@ -25,6 +28,8 @@ import javax.inject.Inject
 @AndroidEntryPoint
 class MainActivity : AppCompatActivity() {
     private val startViewModel: AppStartViewModel by viewModels()
+
+    private val animations by lazy { AnimationsSetting(contentResolver) }
 
     /** Empty in a build without `feature:devtools` (the Play build). */
     @Inject lateinit var devTools: Set<@JvmSuppressWildcards DevToolsEntry>
@@ -55,10 +60,23 @@ class MainActivity : AppCompatActivity() {
             handleOpenLink(intent)
         }
         setContent {
-            FloveTheme {
-                FloveApp(startViewModel, devTools, pendingOpen, visibleScreens)
+            // review M19 M3: "Remove animations" turned on or off while Flove is open takes effect at once
+            CompositionLocalProvider(LocalAnimationsEnabled provides animations.enabled) {
+                FloveTheme {
+                    FloveApp(startViewModel, devTools, pendingOpen, visibleScreens)
+                }
             }
         }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        animations.start()
+    }
+
+    override fun onStop() {
+        animations.stop()
+        super.onStop()
     }
 
     // singleTop: a tapped invite link reaches the running activity here.

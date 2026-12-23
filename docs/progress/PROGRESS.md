@@ -26,8 +26,8 @@ Status values: `not started`, `in progress`, `in review` (PR ready, waiting for 
 | – | Design polish outside Explore | done (merged 2026-12-22) | [#34](https://github.com/HyperGrapher/flove/pull/34) | Branch `design-polish`. Home hero with live presence, lit cards, drawn scenes, Memories timeline, Us, Jar, Letters, grouped notification settings; old card images removed. Plan: `docs/plan/design-polish.md`. Decisions D-231, D-232. |
 | M16 | Explore extras | done (merged 2026-12-23) | [#39](https://github.com/HyperGrapher/flove/pull/39) | Branch `m16-explore-extras`. Weekly check-in, date ideas, What fills your cup, bucket list, repair guide, Beyond games on Explore, cups on Us, Test partner. Decisions D-241 to D-251. The fixes of the review of 2026-12-23 are in (see Review M16 2026-12-23). |
 | M17 | Settings and account | done | [#44](https://github.com/HyperGrapher/flove/pull/44) | Branch `m17-settings`. `feature:settings` with profile, couple settings, language, export, unpair, account deletion, hidden events and licences; three Edge Functions; Settings from Pairing. Decisions D-254 to D-261. Phone test 2026-12-23: the day dial crashed for a day start after noon; fixed, with `DayDialTest`. |
-| M18 | Widgets | in review | [#47](https://github.com/HyperGrapher/flove/pull/47) | Branch `m18-widgets`, built on `m19-art-motion`. Four Glance widgets with three styles, a style page, a Widgets page in Settings, silent refresh pushes. Decisions D-268 to D-277. |
-| M19 | Art and motion | in review | [#45](https://github.com/HyperGrapher/flove/pull/45) | Branch `m19-art-motion`. New Today card, questions and reveal pages; all art drawn in code; adaptive and themed icon; loops rest off screen and with animations off. Decisions D-262 to D-265. |
+| M18 | Widgets | in review | [#47](https://github.com/HyperGrapher/flove/pull/47) | Branch `m18-widgets`. Four Glance widgets with three styles, a style page, a Widgets page in Settings, silent refresh pushes. Decisions D-305 to D-314. |
+| M19 | Art and motion | in review | [#45](https://github.com/HyperGrapher/flove/pull/45) | Branch `m19-art-motion`. New Today card, questions and reveal pages; all art drawn in code; adaptive and themed icon; loops rest off screen and with animations off. Decisions D-262 to D-267; review fixes D-278 to D-281. |
 | M20 | Live location and places | not started | | |
 | M21 | Soundtrack (optional) | not started | | |
 | M22 | Hardening | not started | | |
@@ -217,3 +217,6 @@ Fixed in PR #39: H1, M1 to M4, L2 to L9. L1 is documented in D-243 ("Let's chang
 - **Fixed:** H1, M1 to M5, L1, L3 to L18.
 - **Already held, test added:** L2 (Next is off until three are picked again), L19 (the wish stays in the field after a refused finish).
 - **Not verified:** a phone (M3 and M4 need the S7).
+
+### Review M19 2026-12-23
+Fixed in PR #45: M1 to M4 and L1 to L14 of `docs/reviews/review-M19-2026-12-23.md` (decisions D-278 to D-281). Nothing is left for a later milestone. The unused legacy `mipmap-<dpi>/ic_launcher*.png` files stay (part of L3): `tools/icons/make_icons.py` writes them and `partnerBVariantCheck` requires Flove B's. M20 places `Scene.Pins` on the location consent screen and the empty Places list.

@@ -53,6 +53,35 @@ class CalendarScreenshotTest {
             CalendarContent(calendarState(TODAY, monthDays()), US_CLOCK, noCalendarActions())
         }
 
+    // review M19 L1
+    @Test fun monthFailed_modern_en() =
+        shoot("Calendar_Failed", FloveDevice.Modern, FloveLocale.En, scrollToEnd = true) {
+            CalendarContent(
+                CalendarUiState(failed = true, today = TODAY, selected = TODAY),
+                US_CLOCK,
+                noCalendarActions(),
+            )
+        }
+
+    @Test fun monthFailed_small_de() =
+        shoot("Calendar_Failed", FloveDevice.Small, FloveLocale.De, scrollToEnd = true) {
+            CalendarContent(
+                CalendarUiState(failed = true, today = TODAY, selected = TODAY),
+                GERMAN_CLOCK,
+                noCalendarActions(),
+            )
+        }
+
+    @Test fun eventFailed_modern_en() =
+        shoot("Event_Failed", FloveDevice.Modern, FloveLocale.En) {
+            EventContent(EventUiState(loaded = true, failed = true), US_CLOCK, noEventActions())
+        }
+
+    @Test fun eventFailed_small_de() =
+        shoot("Event_Failed", FloveDevice.Small, FloveLocale.De) {
+            EventContent(EventUiState(loaded = true, failed = true), GERMAN_CLOCK, noEventActions())
+        }
+
     @Test fun month_small_de() =
         shoot("Calendar_Month", FloveDevice.Small, FloveLocale.De) {
             CalendarContent(calendarState(TODAY, monthDays()), GERMAN_CLOCK, noCalendarActions())

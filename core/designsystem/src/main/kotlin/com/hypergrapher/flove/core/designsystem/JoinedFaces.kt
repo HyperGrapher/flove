@@ -81,7 +81,7 @@ fun JoinedFaces(
         Face(my, AvatarTone.Me, size, run)
         Box(Modifier.size(FloveTheme.sizes.heroHeart, size.size + FaceRing * 2), contentAlignment = Alignment.Center) {
             if (onHeart != null) {
-                HeroHeart(heartDescription, onHeart, pulse = run)
+                HeroHeart(heartDescription, onHeart, pulse = animate)
             } else {
                 Box(
                     Modifier

@@ -1,7 +1,6 @@
 package com.hypergrapher.flove.core.designsystem
 
 import android.os.Build
-import android.provider.Settings
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -40,10 +39,9 @@ private const val APPEAR_SLIDE_DP = 8
 /** True unless the system "remove animations" setting (animator duration scale 0) is on. */
 @Composable
 fun rememberAnimationsEnabled(): Boolean {
+    LocalAnimationsEnabled.current?.let { return it }
     val resolver = LocalContext.current.contentResolver
-    return remember(resolver) {
-        Settings.Global.getFloat(resolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) != 0f
-    }
+    return remember(resolver) { AnimationsSetting.read(resolver) }
 }
 
 /** Scales the element down a little while it is pressed (120 ms). */
