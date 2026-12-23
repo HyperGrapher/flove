@@ -182,6 +182,8 @@ class FloveWorkerFactory
         private val sync: Provider<SyncDispatcher>,
         private val memoryUploader: Provider<MemoryPhotoUploader>,
         private val storage: Provider<StorageDataSource>,
+        private val session: Provider<SessionRepository>,
+        private val widgets: Provider<Set<@JvmSuppressWildcards WidgetUpdater>>,
     ) : WorkerFactory() {
         override fun createWorker(
             appContext: Context,
@@ -193,7 +195,7 @@ class FloveWorkerFactory
             }
 
             SyncWorker::class.java.name -> {
-                SyncWorker(appContext, workerParameters, sync.get())
+                SyncWorker(appContext, workerParameters, sync.get(), session.get(), widgets.get())
             }
 
             MemoryPhotoUploadWorker::class.java.name -> {

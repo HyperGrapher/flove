@@ -48,7 +48,15 @@ interface CoupleDao {
         deleteItems()
         deleteSets()
         deleteOtherProfiles(me)
+        deleteFeelings()
+        deleteNextTogether()
     }
+
+    @Query("DELETE FROM partner_feelings")
+    suspend fun deleteFeelings()
+
+    @Query("DELETE FROM next_together")
+    suspend fun deleteNextTogether()
 
     @Query("DELETE FROM feed_events")
     suspend fun deleteFeed()
@@ -253,4 +261,24 @@ interface RitualsDao {
         userId: String,
         before: String,
     )
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertFeeling(row: PartnerFeelingEntity)
+
+    @Query("DELETE FROM partner_feelings WHERE ownerId = :ownerId")
+    suspend fun deleteFeeling(ownerId: String)
+
+    /**
+     * Keeps what my partner feels (or that they stopped), only while [stillCurrent] is true inside the transaction: a
+     * refresh that was running at sign-out must not write into the next account's phone.
+     */
+    @Transaction
+    suspend fun keepFeelingIf(
+        stillCurrent: () -> Boolean,
+        ownerId: String,
+        row: PartnerFeelingEntity?,
+    ) {
+        if (!stillCurrent()) return
+        if (row == null) deleteFeeling(ownerId) else upsertFeeling(row)
+    }
 }

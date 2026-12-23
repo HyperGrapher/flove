@@ -23,12 +23,18 @@ class SyncWorker(
     context: Context,
     params: WorkerParameters,
     private val dispatcher: SyncDispatcher,
+    private val session: SessionRepository,
+    private val widgets: Set<WidgetUpdater>,
 ) : CoroutineWorker(context, params) {
     @Suppress("TooGenericExceptionCaught") // any failure means: try again later (WorkManager backs off)
     override suspend fun doWork(): Result {
         val type = inputData.getString(KEY_TYPE)
         return try {
-            dispatcher.dispatch(listOf(RealtimeSignal.FeedEventInserted(type)))
+            // the push may have started the process: without the session nothing below knows whose data to fetch
+            if (session.awaitSignedIn() != null) {
+                dispatcher.dispatch(listOf(RealtimeSignal.FeedEventInserted(type)))
+                widgets.forEach { it.update() }
+            }
             Result.success()
         } catch (cancelled: CancellationException) {
             throw cancelled

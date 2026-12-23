@@ -54,4 +54,12 @@ class PushMessagesTest {
         assertTrue(message.quiet && !message.silent)
         assertTrue(!PushMessages.parse(full)!!.quiet)
     }
+
+    @Test
+    fun aRefreshFetchesForTheTypeItNames() {
+        val refresh = full + mapOf("type" to "refresh", "args" to "{\"type\":\"mood_cleared\"}", "silent" to "true")
+        assertEquals("mood_cleared", PushMessages.parse(refresh)!!.syncType)
+        val plain = PushMessages.parse(full)!!
+        assertEquals(plain.type, plain.syncType)
+    }
 }

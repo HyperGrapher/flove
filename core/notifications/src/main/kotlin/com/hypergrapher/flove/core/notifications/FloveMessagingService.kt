@@ -26,7 +26,7 @@ class FloveMessagingService : FirebaseMessagingService() {
 
     override fun onMessageReceived(message: RemoteMessage) {
         val parsed = PushMessages.parse(message.data, message.collapseKey) ?: return
-        SyncWorker.enqueue(applicationContext, parsed.type)
+        SyncWorker.enqueue(applicationContext, parsed.syncType)
         if (parsed.silent) return
         val foreground =
             ProcessLifecycleOwner
