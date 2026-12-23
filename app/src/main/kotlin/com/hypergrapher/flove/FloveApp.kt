@@ -47,6 +47,7 @@ import com.hypergrapher.flove.core.model.nav.MemoriesKey
 import com.hypergrapher.flove.core.model.nav.MemoryEditorKey
 import com.hypergrapher.flove.core.model.nav.MemoryKey
 import com.hypergrapher.flove.core.model.nav.MemoryPhotosKey
+import com.hypergrapher.flove.core.model.nav.PlaceEditorKey
 import com.hypergrapher.flove.core.model.nav.PremiumKey
 import com.hypergrapher.flove.core.model.nav.QuestionHistoryKey
 import com.hypergrapher.flove.core.model.nav.QuestionsKey
@@ -74,6 +75,7 @@ import com.hypergrapher.flove.feature.games.gamesEntries
 import com.hypergrapher.flove.feature.home.ComingUpActions
 import com.hypergrapher.flove.feature.home.homeEntry
 import com.hypergrapher.flove.feature.letters.letterEntries
+import com.hypergrapher.flove.feature.location.locationEntries
 import com.hypergrapher.flove.feature.memories.memoriesEntry
 import com.hypergrapher.flove.feature.memories.memoryEntries
 import com.hypergrapher.flove.feature.onboarding.OnboardingRoute
@@ -314,6 +316,15 @@ private fun EntryProviderScope<NavKey>.usTabScreens(navigator: TabNavigator) {
         onOpenSettings = { navigator.push(SettingsKey) },
         onOpenCalendar = { navigator.push(CalendarKey) },
         onOpenCup = { navigator.push(CupKey) },
+        onOpenLocation = { navigator.push(LocationKey) },
+    )
+    locationEntries(
+        onBack = { navigator.back() },
+        // the map always stands on the location screen
+        onOpenLocation = { navigator.back() },
+        onOpenMap = { navigator.push(LocationMapKey) },
+        onOpenPlace = { navigator.push(PlaceEditorKey(it)) },
+        onOpenPremium = { navigator.push(PremiumKey()) },
     )
     jarEntry(
         onBack = { navigator.back() },

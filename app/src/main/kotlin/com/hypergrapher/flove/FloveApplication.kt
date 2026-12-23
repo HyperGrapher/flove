@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.work.Configuration
 import androidx.work.DelegatingWorkerFactory
 import com.hypergrapher.flove.core.data.FloveWorkerFactory
+import com.hypergrapher.flove.core.location.LocationWorkerFactory
 import com.hypergrapher.flove.core.notifications.NotificationChannels
 import com.hypergrapher.flove.core.notifications.PushWorkerFactory
 import dagger.hilt.android.HiltAndroidApp
@@ -21,6 +22,8 @@ class FloveApplication :
 
     @Inject lateinit var pushWorkerFactory: PushWorkerFactory
 
+    @Inject lateinit var locationWorkerFactory: LocationWorkerFactory
+
     // The token registrar is started by MainActivity, not here: injecting it builds the session and the Supabase
     // client, which the Application should not do before a screen needs them.
     override fun onCreate() {
@@ -36,6 +39,7 @@ class FloveApplication :
                     DelegatingWorkerFactory().apply {
                         addFactory(workerFactory)
                         addFactory(pushWorkerFactory)
+                        addFactory(locationWorkerFactory)
                     },
                 ).build()
 }

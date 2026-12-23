@@ -4,22 +4,35 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.navigation3.runtime.NavKey
 import com.hypergrapher.flove.core.designsystem.FloveTheme
+import com.hypergrapher.flove.core.map.FloveMapState
+import com.hypergrapher.flove.core.map.LocalMapSurface
+import com.hypergrapher.flove.core.map.MapSketch
 import com.hypergrapher.flove.core.model.DailySet
 import com.hypergrapher.flove.core.model.NotificationPrefs
+import com.hypergrapher.flove.core.model.games.GamePeople
+import com.hypergrapher.flove.core.model.location.GeoPoint
+import com.hypergrapher.flove.core.model.location.LocationSide
+import com.hypergrapher.flove.core.model.location.LocationState
+import com.hypergrapher.flove.core.model.location.SharedPosition
 import com.hypergrapher.flove.core.model.memories.Memory
 import com.hypergrapher.flove.core.model.memories.MemoryPhoto
 import com.hypergrapher.flove.core.model.memories.MemorySide
 import com.hypergrapher.flove.core.model.nav.JarKey
+import com.hypergrapher.flove.core.model.nav.LocationKey
+import com.hypergrapher.flove.core.model.nav.LocationMapKey
 import com.hypergrapher.flove.core.model.nav.MemoriesKey
 import com.hypergrapher.flove.core.model.nav.MemoryEditorKey
 import com.hypergrapher.flove.core.model.nav.MemoryKey
 import com.hypergrapher.flove.core.model.nav.MemoryPhotosKey
 import com.hypergrapher.flove.core.model.nav.NotificationSettingsKey
+import com.hypergrapher.flove.core.model.nav.PlaceEditorKey
 import com.hypergrapher.flove.core.model.nav.PremiumKey
 import com.hypergrapher.flove.core.model.nav.QuestionsKey
 import com.hypergrapher.flove.core.model.nav.RevealKey
@@ -43,6 +56,15 @@ import com.hypergrapher.flove.core.testing.captureScreen
 import com.hypergrapher.flove.core.testing.sampleDailySet
 import com.hypergrapher.flove.feature.home.HomeContent
 import com.hypergrapher.flove.feature.home.HomeUiState
+import com.hypergrapher.flove.feature.location.LocationActions
+import com.hypergrapher.flove.feature.location.LocationContent
+import com.hypergrapher.flove.feature.location.LocationUiState
+import com.hypergrapher.flove.feature.location.MapActions
+import com.hypergrapher.flove.feature.location.MapScreenContent
+import com.hypergrapher.flove.feature.location.MapUiState
+import com.hypergrapher.flove.feature.location.PlaceEditorActions
+import com.hypergrapher.flove.feature.location.PlaceEditorContent
+import com.hypergrapher.flove.feature.location.PlaceEditorUiState
 import com.hypergrapher.flove.feature.memories.MEMORIES_ADD_TAG
 import com.hypergrapher.flove.feature.memories.MemoriesContent
 import com.hypergrapher.flove.feature.memories.MemoriesUiState
@@ -457,6 +479,51 @@ class DetailInShellScreenshotTest {
         val memory = memoriesList[0]
         shoot("DetailMemory_Viewer", FloveDevice.Small, FloveLocale.De, MemoryPhotosKey(memory.id, 0)) {
             MemoryPhotosContent(photos = memory.photos, urls = emptyMap(), startIndex = 0, onBack = {})
+        }
+        rule.assertLastContentClearOfTabBar()
+    }
+
+    private val sharing =
+        LocationState(
+            active = true,
+            me = LocationSide(consented = true, position = SharedPosition(52.4910, 13.3920, 9, 80, ratedAt)),
+            partner =
+                LocationSide(
+                    consented = true,
+                    position = SharedPosition(52.5210, 13.4090, 12, 64, ratedAt.minusSeconds(120)),
+                ),
+        )
+    private val ada = GamePeople("me", "partner", "Ada", "Deniz")
+
+    @Test fun location_small_de() {
+        shoot("DetailLocation", FloveDevice.Small, FloveLocale.De, LocationKey, scrollToEnd = true) {
+            LocationContent(
+                LocationUiState(loaded = true, premium = true, location = sharing, people = ada, now = ratedAt),
+                LocationActions(),
+                blocked = false,
+            )
+        }
+        rule.assertLastContentClearOfTabBar()
+    }
+
+    @Test fun map_small_de() {
+        shoot("DetailMap", FloveDevice.Small, FloveLocale.De, LocationMapKey) {
+            CompositionLocalProvider(LocalMapSurface provides { s, c, i, _, m -> MapSketch(s, c, i, m) }) {
+                MapScreenContent(MapUiState(true, sharing, ada, now = ratedAt), MapActions())
+            }
+        }
+        rule.assertLastContentClearOfTabBar()
+    }
+
+    @Test fun place_small_de() {
+        shoot("DetailPlace", FloveDevice.Small, FloveLocale.De, PlaceEditorKey(null), scrollToEnd = true) {
+            CompositionLocalProvider(LocalMapSurface provides { s, c, i, _, m -> MapSketch(s, c, i, m) }) {
+                PlaceEditorContent(
+                    PlaceEditorUiState(loaded = true, name = "Zuhause", partnerName = "Deniz"),
+                    remember { FloveMapState(GeoPoint(52.491, 13.392), FloveMapState.NEAR) },
+                    PlaceEditorActions(),
+                )
+            }
         }
         rule.assertLastContentClearOfTabBar()
     }

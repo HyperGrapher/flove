@@ -59,10 +59,12 @@
                 "com.google.accompanist",
                 "com.google.android.datatransport",
                 "com.google.code.findbugs",
+                "com.google.code.gson",
                 "com.google.dagger",
                 "com.google.errorprone",
                 "com.google.firebase",
                 "com.google.guava",
+                "com.jakewharton.timber",
                 "com.russhwolf",
                 "com.squareup.okhttp3",
                 "com.squareup.okio",
@@ -82,7 +84,8 @@
                 "org.jetbrains.compose.ui",
                 "org.jetbrains.kotlin",
                 "org.jetbrains.kotlinx",
-                "org.jspecify"
+                "org.jspecify",
+                "org.maplibre.gl"
             ]
         },
         {
@@ -110,6 +113,14 @@
             ]
         },
         {
+            "name": "BSD 2-Clause (MapLibre)",
+            "text": "",
+            "url": "https://github.com/maplibre/maplibre-native/blob/main/LICENSE.md",
+            "libraries": [
+                "org.maplibre.gl"
+            ]
+        },
+        {
             "name": "Android SDK terms",
             "text": "",
             "url": "https://developer.android.com/studio/terms.html",
@@ -133,6 +144,16 @@
             "url": "",
             "libraries": [
                 "Plus Jakarta Sans"
+            ]
+        },
+        {
+            "name": "Open Database License (map data)",
+            "text": "",
+            "url": "https://www.openstreetmap.org/copyright",
+            "libraries": [
+                "OpenStreetMap contributors",
+                "OpenMapTiles",
+                "OpenFreeMap"
             ]
         }
     ]

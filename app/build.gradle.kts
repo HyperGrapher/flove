@@ -27,7 +27,6 @@ fun buildValue(
 val supabaseUrl = buildValue("FLOVE_SUPABASE_URL", "SUPABASE_URL")
 val supabasePublishableKey = buildValue("FLOVE_SUPABASE_PUBLISHABLE_KEY", "SUPABASE_PUBLISHABLE_KEY")
 val googleWebClientId = buildValue("FLOVE_GOOGLE_WEB_CLIENT_ID", "GOOGLE_WEB_CLIENT_ID")
-val mapsApiKey = buildValue("FLOVE_MAPS_API_KEY", "MAPS_API_KEY")
 
 // Flove B (docs/plan/M04a-solo-testing.md): Google sign-in needs its own Android OAuth client for the .b package,
 // so it stays off in that build until the repository variable FLOVE_B_GOOGLE is "true".
@@ -78,7 +77,6 @@ android {
         buildConfigField("String", "FCM_API_KEY", "\"${mainFirebase[1]}\"")
         buildConfigField("String", "FCM_PROJECT_ID", "\"${mainFirebase[2]}\"")
         buildConfigField("String", "FCM_SENDER_ID", "\"${mainFirebase[3]}\"")
-        manifestPlaceholders["MAPS_API_KEY"] = mapsApiKey
         manifestPlaceholders["galleryLabel"] = "Flove Gallery"
     }
 
@@ -156,6 +154,8 @@ dependencies {
     implementation(project(":feature:letters"))
     implementation(project(":feature:calendar"))
     implementation(project(":feature:us"))
+    implementation(project(":core:location"))
+    implementation(project(":feature:location"))
     implementation(project(":feature:settings"))
     // Debug builds get a second launcher icon with the component gallery. CI dev APKs are release builds,
     // so they get it too when FLOVE_DEV_TOOLS=true (set in android.yml until the Play build in M22).
@@ -179,6 +179,7 @@ dependencies {
     implementation(libs.hilt.navigation.compose)
     implementation(libs.kotlinx.serialization.json)
 
+    testImplementation(project(":core:map"))
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.serialization.json)
 }
@@ -250,6 +251,11 @@ val licenceKinds =
         },
         LicenceKind("MIT License (SLF4J)", "licence_slf4j", "") { group, _ -> group == "org.slf4j" },
         LicenceKind("BSD 3-Clause (Protocol Buffers)", "licence_protobuf", "") { _, name -> name == "BSD-3-Clause" },
+        LicenceKind(
+            "BSD 2-Clause (MapLibre)",
+            "",
+            "https://github.com/maplibre/maplibre-native/blob/main/LICENSE.md",
+        ) { group, _ -> group.startsWith("org.maplibre") },
         LicenceKind("Android SDK terms", "", "https://developer.android.com/studio/terms.html") { _, name ->
             name == "Android Software Development Kit License"
         },
@@ -331,6 +337,12 @@ tasks.register("updateLicences") {
                     "text" to "licence_plus_jakarta_sans",
                     "url" to "",
                     "libraries" to listOf("Plus Jakarta Sans"),
+                ),
+                mapOf(
+                    "name" to "Open Database License (map data)",
+                    "text" to "",
+                    "url" to "https://www.openstreetmap.org/copyright",
+                    "libraries" to listOf("OpenStreetMap contributors", "OpenMapTiles", "OpenFreeMap"),
                 ),
             )
         val json = groovy.json.JsonOutput.toJson(mapOf("groups" to listed + drawn))
