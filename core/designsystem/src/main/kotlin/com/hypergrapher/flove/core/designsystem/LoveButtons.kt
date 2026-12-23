@@ -35,7 +35,7 @@ private const val PULSE_PEAK = 1.06f
 /** A slow heartbeat; with [active] false it stands still (off screen, or in screenshots). */
 @Composable
 private fun pulseScale(active: Boolean): Float {
-    if (!active) return 1f
+    if (!active || !rememberAnimationsEnabled()) return 1f
     val transition = rememberInfiniteTransition(label = "pulse")
     val scale by transition.animateFloat(
         initialValue = 1f,

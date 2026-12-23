@@ -29,7 +29,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.hypergrapher.flove.core.designsystem.Avatar
@@ -77,7 +76,6 @@ import com.hypergrapher.flove.core.designsystem.HeartRating
 import com.hypergrapher.flove.core.designsystem.HeartRow
 import com.hypergrapher.flove.core.designsystem.HeroBackground
 import com.hypergrapher.flove.core.designsystem.IconTile
-import com.hypergrapher.flove.core.designsystem.ImagePlaceholder
 import com.hypergrapher.flove.core.designsystem.ListGroup
 import com.hypergrapher.flove.core.designsystem.ListRow
 import com.hypergrapher.flove.core.designsystem.LockedStrip
@@ -129,6 +127,7 @@ enum class GallerySection(
     Icons("Icons"),
     Brand("Brand: mark, hero and pager dots"),
     Scenes("Scenes, heroes and card parts"),
+    Questions("Daily questions"),
     GamesMarks("Games: type marks at rest and at four moments"),
     GamesExplore("Games: Explore"),
     GamesDecks("Games: decks and story"),
@@ -191,6 +190,7 @@ fun GallerySectionContent(
             GallerySection.Icons -> Icons()
             GallerySection.Brand -> Brand()
             GallerySection.Scenes -> ScenesGallery()
+            GallerySection.Questions -> QuestionsGallery()
             else -> GamesSectionContent(section)
         }
     }
@@ -541,7 +541,6 @@ private fun Feedback() {
             SkeletonBox(Modifier.size(120.dp, 12.dp))
         }
     }
-    ImagePlaceholder(Modifier.fillMaxWidth().height(96.dp))
     FloveSheetSurface {
         Text("Bottom sheet", style = FloveTheme.type.heading, color = FloveTheme.colors.text)
         Text(

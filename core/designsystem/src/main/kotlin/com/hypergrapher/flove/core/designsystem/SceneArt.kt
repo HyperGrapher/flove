@@ -12,6 +12,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.hypergrapher.flove.core.model.QuestionKind
 
 /** The small scenes of the app: what a card or an empty page is about, as a picture. */
 enum class Scene {
@@ -71,7 +72,32 @@ enum class Scene {
 
     /** A heart balloon on its way up. Goodbye. */
     Balloon,
+
+    /** A target with a heart in the middle. Guess what your partner would say. */
+    Guess,
+
+    /** Two doors of light, one chosen. Pick one. */
+    PickOne,
+
+    /** A yes and a no on a seesaw. */
+    YesNo,
+
+    /** A page and a pen that writes. */
+    Write,
+
+    /** A crown with a heart for a gem. Premium. */
+    Crown,
 }
+
+/** The scene of a daily question's kind. */
+val QuestionKind.scene: Scene
+    get() =
+        when (this) {
+            QuestionKind.Guess -> Scene.Guess
+            QuestionKind.PickOne -> Scene.PickOne
+            QuestionKind.YesNo -> Scene.YesNo
+            QuestionKind.Write -> Scene.Write
+        }
 
 internal const val SCENE_UNIT = 100f
 

@@ -12,11 +12,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.hypergrapher.flove.core.designsystem.AvatarTone
 import com.hypergrapher.flove.core.designsystem.BigLoveButton
 import com.hypergrapher.flove.core.designsystem.DateLeaf
 import com.hypergrapher.flove.core.designsystem.DayDial
-import com.hypergrapher.flove.core.designsystem.FaceSteps
 import com.hypergrapher.flove.core.designsystem.FloveButton
 import com.hypergrapher.flove.core.designsystem.FloveButtonVariant
 import com.hypergrapher.flove.core.designsystem.FloveCard
@@ -25,7 +23,6 @@ import com.hypergrapher.flove.core.designsystem.FlovePill
 import com.hypergrapher.flove.core.designsystem.FloveTheme
 import com.hypergrapher.flove.core.designsystem.HeroPerson
 import com.hypergrapher.flove.core.designsystem.HomeHero
-import com.hypergrapher.flove.core.designsystem.ImagePlaceholder
 import com.hypergrapher.flove.core.designsystem.JoinedFaces
 import com.hypergrapher.flove.core.designsystem.PhotoStack
 import com.hypergrapher.flove.core.designsystem.Scene
@@ -56,17 +53,15 @@ internal fun ScenesGallery() {
         next = { FloveButton("Answer today's questions", {}, variant = FloveButtonVariant.Light) },
     )
     FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-        Scene.entries.forEach { SceneArt(it, size = 112.dp) }
-        SceneArt(Scene.Jar, size = 112.dp, fill = 0.3f)
-        SceneArt(Scene.Bell, size = 112.dp, phase = 0.04f)
-        SceneArt(Scene.EnvelopeOpen, size = 112.dp, phase = 0.5f)
+        Scene.entries.forEach { SceneArt(it, size = 84.dp) }
+        SceneArt(Scene.Jar, size = 84.dp, fill = 0.3f)
+        SceneArt(Scene.Bell, size = 84.dp, phase = 0.04f)
+        SceneArt(Scene.EnvelopeOpen, size = 84.dp, phase = 0.5f)
     }
     Row(horizontalArrangement = Arrangement.spacedBy(FloveTheme.spacing.s3)) {
-        DayDial(start = 0, now = 920, size = 150.dp) { Text("12:00 AM", color = FloveTheme.colors.text) }
-        DayDial(start = 360, now = 120, size = 150.dp) { Text("6:00 AM", color = FloveTheme.colors.text) }
+        DayDial(start = 0, now = 920, size = 130.dp) { Text("12:00 AM", color = FloveTheme.colors.text) }
+        DayDial(start = 360, now = 120, size = 130.dp) { Text("6:00 AM", color = FloveTheme.colors.text) }
     }
-    FaceSteps("Ada", AvatarTone.Me, 2, 4)
-    FaceSteps("Deniz", AvatarTone.Partner, 4, 4)
     Row(horizontalArrangement = Arrangement.spacedBy(FloveTheme.spacing.s5)) {
         DateLeaf("23", "Dec", ActivityType.Calendar.color)
         DateLeaf("3", "Jan", FloveTheme.colors.peach)
@@ -85,7 +80,7 @@ private fun StopCard(
 ) {
     FloveCard(Modifier.fillMaxWidth().padding(vertical = FloveTheme.spacing.s2), accent = FloveTheme.colors.violet2) {
         Row(horizontalArrangement = Arrangement.spacedBy(FloveTheme.spacing.s4)) {
-            PhotoStack(photos, Modifier.size(FloveTheme.sizes.memoryPhoto)) { ImagePlaceholder() }
+            PhotoStack(photos, Modifier.size(FloveTheme.sizes.memoryPhoto)) { SceneArt(Scene.Photos, animate = false) }
             Text(title, style = FloveTheme.type.cardTitle, color = FloveTheme.colors.text)
         }
     }
