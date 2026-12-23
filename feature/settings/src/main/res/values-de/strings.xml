@@ -153,4 +153,6 @@
     <string name="notif_settings_group_times">Zeiten</string>
     <string name="notif_settings_type_checkin_done">Wenn dein Lieblingsmensch den Wochen-Check-in gemacht hat</string>
     <string name="notif_settings_type_date_idea_match">Wenn euch beiden eine Date-Idee gefällt</string>
+    <string name="settings_widgets">Widgets</string>
+    <string name="settings_widgets_hint">Ihr zwei auf deinem Startbildschirm</string>
 </resources>

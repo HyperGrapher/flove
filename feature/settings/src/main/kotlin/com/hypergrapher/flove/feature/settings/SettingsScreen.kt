@@ -56,6 +56,7 @@ import com.hypergrapher.flove.core.model.nav.NotificationSettingsKey
 import com.hypergrapher.flove.core.model.nav.PremiumKey
 import com.hypergrapher.flove.core.model.nav.ProfileEditKey
 import com.hypergrapher.flove.core.model.nav.UnpairKey
+import com.hypergrapher.flove.core.model.nav.WidgetsKey
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 
@@ -248,6 +249,13 @@ private fun AppGroup(
             tint = FloveTheme.colors.amber,
             subtitle = stringResource(R.string.settings_notifications_hint),
             onClick = { actions.onOpen(NotificationSettingsKey) },
+        )
+        ListRow(
+            title = stringResource(R.string.settings_widgets),
+            icon = FloveIcons.LayoutGrid,
+            tint = FloveTheme.colors.rose,
+            subtitle = stringResource(R.string.settings_widgets_hint),
+            onClick = { actions.onOpen(WidgetsKey) },
         )
         ListRow(
             title = stringResource(R.string.settings_language),
