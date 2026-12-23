@@ -3,6 +3,12 @@
 begin;
 select plan(42);
 
+-- M17 (D-254): a new zone counts from the next day; this lets that moment come.
+create function tests.next_day_rule(p_couple uuid) returns void language sql security definer as $$
+  update public.couples set pending_from = now() where id = p_couple and pending_from is not null;
+  select private.settle_day_rules(p_couple);
+$$;
+grant execute on function tests.next_day_rule(uuid) to authenticated;
 select tests.create_user('ra@example.test', 'Ria') as a \gset
 select tests.create_user('rb@example.test', 'Rob') as b \gset
 select tests.create_user('rc@example.test', 'Ray') as c \gset
@@ -30,6 +36,7 @@ select is((select timezone from public.couples where id = :'cpl'), 'Europe/Berli
           'H1: the second partner does not move the couple''s zone');
 select is((select timezone from public.profiles where id = :'b'), 'Europe/Istanbul', 'H1: but their own profile is stored');
 select lives_ok($$select public.set_couple_timezone('Europe/Istanbul')$$, 'H1: set_couple_timezone changes the couple');
+select tests.next_day_rule(:'cpl');
 select is((select timezone from public.couples where id = :'cpl'), 'Europe/Istanbul', 'H1: the couple zone changed');
 select throws_ok($$select public.set_couple_timezone('Nowhere/Land')$$, 'P0001', 'FLOVE:INVALID:timezone',
                  'H1: set_couple_timezone validates the zone');
