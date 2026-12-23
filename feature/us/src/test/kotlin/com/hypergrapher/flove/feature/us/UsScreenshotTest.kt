@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import com.hypergrapher.flove.core.designsystem.FloveTheme
 import com.hypergrapher.flove.core.model.rituals.Appreciation
 import com.hypergrapher.flove.core.model.streak.CoupleStats
@@ -148,6 +149,12 @@ class UsScreenshotTest {
             latestNote = note,
             premium = true,
         )
+
+    // review design polish L5
+    @Test fun theStreakCardSaysThatItIsTheSharedStreak() {
+        rule.setContent { FloveTheme { UsContent(active) } }
+        rule.onNodeWithContentDescription("Shared streak").assertExists()
+    }
 
     @Test fun fresh_modern_en() = shoot("Us_Fresh", FloveDevice.Modern, FloveLocale.En, fresh)
 

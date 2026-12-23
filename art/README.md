@@ -25,20 +25,6 @@ Export transparent PNG, square, at least 1024 × 1024. Faces only on the cute he
 
 None to generate. The crown is drawn (`Scene.Crown`); the map pins are drawn too (`Scene.Pins`); M20 only places them on the location consent screen and the empty Places list.
 
-## Home and Us card backgrounds (optional)
-
-The cards draw their own light and a small scene, so nothing is missing without these. An image replaces the scene and gets a dark scrim on the left. Same style sentence and export as the Explore backgrounds below. Landscape **1536 × 768 (2:1)**, subject in the **right third**, the **left two thirds stay dark**: the title, the text and the buttons sit there.
-
-| File in `generated/` | Card | Accent | Subject |
-|---|---|---|---|
-| `bg-home-today.png` | Home, Today's questions | violet `#8B5CF6` | Two floating question cards with a heart on the front one. |
-| `bg-home-feeling.png` | Home, your partner's feeling | amber `#FBBF24` | A small glowing cloud with warm light breaking through it. |
-| `bg-home-tonight.png` | Home, Tonight's ritual | indigo `#818CF8` | A crescent moon with a small heart hanging from it on a thread, a few stars. |
-| `bg-home-thinking.png` | Home, Thinking of you | rose `#E8457A` | Soft rings of light going out from a small glowing heart. |
-| `bg-home-next-together.png` | Home, Next time together | cyan `#22D3EE` | A small glowing desk calendar with a heart on one day. |
-| `bg-us-streak.png` | Us, the shared streak | peach `#FF9A76` | A heart-shaped flame with a few sparks. |
-| `bg-us-jar.png` | Us, Appreciation jar | pink `#F472B6` | A glass jar full of small glowing paper hearts. |
-
 ## Explore and games backgrounds (M14 to M16)
 
 Explore and its games use **background images that text sits on** (`docs/design/13-explore-games.md` §12): the game type cards, the type page and round intro headers, deck cards, and the Explore cards. They are a different kind of image from the transparent icons above: full-bleed, opaque, with a calm dark area for the text. Each one is optional at any time: until its file exists the app draws a code-made placeholder of the same size (the type colour as soft gradients plus the animated type mark), so no milestone waits for images. Add them whenever you like; the next Explore PR, or any PR you ask, converts them.

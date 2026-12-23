@@ -59,6 +59,8 @@ internal fun HomeHeroSection(
             },
         faces = { HeroFaces(state, actions.onNudge, animate) },
         scroll = scroll,
+        // review design polish L4: without a start date the streak is the number, and still the door to Us
+        onNumber = actions.onOpenUs.takeIf { streakIsNumber },
         pills = streak?.takeUnless { streakIsNumber }?.let { count -> { StreakPill(count, actions.onOpenUs) } },
         next = homeNext(state)?.let { next -> { NextStep(next, state.partnerName, actions) } },
     )
