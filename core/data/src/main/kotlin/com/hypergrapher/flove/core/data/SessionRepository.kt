@@ -57,10 +57,13 @@ class SessionRepository
          * Waits until the stored session has been read: a push, a widget or a background job can start the process, and
          * until then nobody is signed in as far as the repositories know (M18). Null when nobody is, or after [limit].
          */
-        suspend fun awaitSignedIn(limit: Duration = KNOWN_LIMIT): SessionState.SignedIn? =
-            withTimeoutOrNull(limit.toMillis()) {
-                state.first { it !is SessionState.Unknown }
-            } as? SessionState.SignedIn
+        suspend fun awaitSignedIn(limit: Duration = KNOWN_LIMIT): SessionState.SignedIn? {
+            // no timer when the answer is there already
+            val known =
+                state.value.takeIf { it !is SessionState.Unknown }
+                    ?: withTimeoutOrNull(limit.toMillis()) { state.first { it !is SessionState.Unknown } }
+            return known as? SessionState.SignedIn
+        }
 
         private val signingOutFlag = MutableStateFlow(false)
 
