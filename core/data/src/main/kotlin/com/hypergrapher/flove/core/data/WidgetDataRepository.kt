@@ -138,12 +138,14 @@ class WidgetDataRepository
             }
 
         /** Fetches what the widgets show. */
-        suspend fun refresh(): WidgetRefresh {
+        suspend fun refresh(): WidgetRefresh =
             when (session.awaitSession()) {
-                is SessionState.SignedIn -> Unit
-                SessionState.SignedOut -> return WidgetRefresh.SignedOut
-                SessionState.Unknown -> return WidgetRefresh.Failed
+                is SessionState.SignedIn -> fetch()
+                SessionState.SignedOut -> WidgetRefresh.SignedOut
+                SessionState.Unknown -> WidgetRefresh.Failed
             }
+
+        private suspend fun fetch(): WidgetRefresh {
             // the couple says who the rest is about: when it could not be fetched, the run is tried again
             val couple = coupleRepository.refresh()
             val result = if (couple is Outcome.Failure) WidgetRefresh.Failed else WidgetRefresh.Done

@@ -70,11 +70,9 @@ class PushTokenRegistrar
          */
         suspend fun registerCurrent(): Boolean {
             if (!FirebaseSetup.ensure(context, config)) return true
-            when (session.awaitSession()) {
-                is SessionState.SignedIn -> Unit
-                SessionState.SignedOut -> return true
-                SessionState.Unknown -> return false
-            }
+            val state = session.awaitSession()
+            // signed out there is nothing to register; a session still being read is tried again
+            if (state !is SessionState.SignedIn) return state == SessionState.SignedOut
             val token =
                 runCatching { currentToken() }
                     .onFailure { Log.w(TAG, "FCM token unavailable: ${it.javaClass.simpleName}") }

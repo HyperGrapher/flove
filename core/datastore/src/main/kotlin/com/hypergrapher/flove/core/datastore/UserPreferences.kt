@@ -20,6 +20,7 @@ import kotlinx.coroutines.flow.map
 import javax.inject.Singleton
 
 /** Small local settings. Per-user values are removed by [clearUserData] on sign-out. */
+@Suppress("TooManyFunctions") // one setter per stored value
 interface UserPreferences {
     /** The app version code the user last saw ("what's new" later). */
     val lastSeenVersionCode: Flow<Int>

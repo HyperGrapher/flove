@@ -39,7 +39,9 @@ class SyncWorker(
                     Result.success()
                 }
 
-                SessionState.SignedOut -> Result.success()
+                SessionState.SignedOut -> {
+                    Result.success()
+                }
 
                 // a slow cold start: dropping the push would leave the widgets old for hours
                 SessionState.Unknown -> {

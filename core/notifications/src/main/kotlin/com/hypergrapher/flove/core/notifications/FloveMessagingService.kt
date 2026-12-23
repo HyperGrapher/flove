@@ -30,9 +30,9 @@ class FloveMessagingService : FirebaseMessagingService() {
     }
 
     override fun onMessageReceived(message: RemoteMessage) {
-        val parsed = PushMessages.parse(message.data, message.collapseKey) ?: return
         // Firebase calls this on a background thread of its own, and waits for it before it lets the process go
-        if (!parsed.wakesFor(runBlocking { preferences.widgetsPlaced.first() })) return
+        val widgets = runBlocking { preferences.widgetsPlaced.first() }
+        val parsed = PushMessages.parse(message.data, message.collapseKey)?.takeIf { it.wakesFor(widgets) } ?: return
         SyncWorker.enqueue(applicationContext, parsed.syncType)
         if (parsed.silent) return
         val foreground =

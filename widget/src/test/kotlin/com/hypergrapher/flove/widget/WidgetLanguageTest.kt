@@ -59,7 +59,7 @@ class WidgetLanguageTest {
                             RuntimeEnvironment.setQualifiers("+de-rDE")
                             source.touch()
                         }
-                    // the face's own words, not only the label around them
+                        // the face's own words, not only the label around them
                     }.first { says(it, "Melde dich in Flove an. Flove öffnen") }
             }
         }
