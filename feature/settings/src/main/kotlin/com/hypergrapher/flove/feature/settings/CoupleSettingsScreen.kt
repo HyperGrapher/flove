@@ -69,6 +69,8 @@ fun CoupleSettingsContent(
             color = FloveTheme.colors.text2,
         )
         ErrorText(state.error)
+        // not loaded yet: the dial would open on a wrong time
+        if (state.today == null) return@SettingsPage
         DayCard(state, Modifier.cardIn(0)) { editing = Editing.Time }
         ListGroup(Modifier.cardIn(1)) {
             ListRow(

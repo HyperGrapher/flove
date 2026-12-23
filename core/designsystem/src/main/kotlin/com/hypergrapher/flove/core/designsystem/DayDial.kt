@@ -81,8 +81,9 @@ fun DayDial(
             val stroke = 14.dp.toPx()
             val inset = 18.dp.toPx()
             val box = Size(this.size.width - 2 * inset, this.size.height - 2 * inset)
-            val from = at.value / DAY * FULL
-            val lived = ((now - at.value) % DAY + DAY) % DAY / DAY * FULL
+            // the heart may have travelled below zero or past 24 hours: bring it back into one day
+            val from = inOneDay(at.value) / DAY * FULL
+            val lived = inOneDay(now - at.value) / DAY * FULL
             val ring = Brush.sweepGradient(sky)
             rotate(-FULL / 4) {
                 drawArc(ring, 0f, FULL, false, Offset(inset, inset), box, alpha = 0.24f, style = Stroke(stroke))
@@ -105,6 +106,9 @@ fun DayDial(
         content()
     }
 }
+
+/** [minutes] as a time of day, 0 up to 24 hours, for any number of whole days before or after. */
+private fun inOneDay(minutes: Float): Float = (minutes % DAY + DAY) % DAY
 
 private fun DrawScope.drawLived(
     sky: List<Color>,

@@ -976,7 +976,7 @@ Why: a check only in the app protects nobody from a stolen session, and another 
 
 ### D-257: What deletion removes (M17)
 Decision: my account, my files and what only I own go at once. The couple with its folder goes when nobody belongs to it any more, at the latest in the nightly purge.
-Open: how long an ended couple is kept while one account still exists. Asked in the M17 PR.
+An ended couple is kept, unreadable for both, while one of the two accounts still exists (Burak, 2026-12-23): there is no time limit after unpairing.
 
 ### D-258: The Test partner's "Unpair" is not part of "Do everything" (M17)
 Why: it ends the couple, which nobody expects from that button.
