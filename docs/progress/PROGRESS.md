@@ -223,6 +223,10 @@ Fixed in PR #39: H1, M1 to M4, L2 to L9. L1 is documented in D-243 ("Let's chang
 - **Already held, test added:** L2 (Next is off until three are picked again), L19 (the wish stays in the field after a refused finish).
 - **Not verified:** a phone (M3 and M4 need the S7).
 
+### Review design-polish 2026-12-23
+Fixed in the branch `fix-review-design-polish-2026-12-23`: M1, M2 and L1 to L9 of `docs/reviews/review-design-polish-2026-12-23.md` (decisions D-295 to D-299). The heartbeat part of M1 was already done by the M19 fix (D-279), as was the caching of the question scenes and the crown in L1 (D-281). Nothing is left for a later milestone.
+- **Not verified:** a phone (tab switch without stutter, warmth with Home open).
+
 ### Review M19 2026-12-23
 Fixed in PR #45: M1 to M4 and L1 to L14 of `docs/reviews/review-M19-2026-12-23.md` (decisions D-278 to D-281). Nothing is left for a later milestone. The unused legacy `mipmap-<dpi>/ic_launcher*.png` files stay (part of L3): `tools/icons/make_icons.py` writes them and `partnerBVariantCheck` requires Flove B's. M20 places `Scene.Pins` on the location consent screen and the empty Places list.
 

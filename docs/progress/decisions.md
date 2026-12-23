@@ -1098,3 +1098,23 @@ Why: a loop or a stuck retry could fill the bucket.
 
 ### D-289: Small choices of the M17 review (L4, L8)
 Decision: Edit profile keeps uploading a picked photo at once and now says it is saved already (L4). When the partner's name is blank, the word "unpair" ("trennen") is typed instead (L8).
+
+### D-295: Loops and drawings rest, and visibility is told only when it changes (review design polish M1, L1; extends D-264, D-279)
+Decision: `onVisible` calls back only when an element comes on or leaves the screen. The gradients of the joined faces, the scenes' halos, the love button's glow and the envelope are made once per size and colour; a frame moves or fades them.
+Why: a scroll frame or an animation frame should allocate next to nothing on the S7.
+
+### D-296: The entrance plays once per visit of the app, the hero picture is decoded once (review design polish M2)
+Decision: the Home hero, `cardIn` and the lake card remember in saved state that they have entered, so coming back (another tab, back from a detail) shows the end state in the first frame; a fresh start plays it. `HeroPicture` decodes `home_hero_bg` off the main thread on first use and keeps it for the process; until then the page colour stands there. Screenshot tests decode it up front.
+Why: the tab switch to Home faded in from black and decoded a 1400 px picture on the main thread every time.
+
+### D-297: The hero's evening ends with the couple's day, and its hour ticks (review design polish L2)
+Decision: the evening runs from 18:00 on this phone until the next couple day starts (not until 05:00). Home reads the time at every full hour and at the day start. The greeting keeps its fixed parts of the day.
+Why: a Home left open kept its old greeting, and the day's rating could be asked for a day that had just begun.
+
+### D-298: Answers that were opened are not suggested again (review design polish L3)
+Decision: the phone remembers the set whose reveal was opened after both had answered all of it (a reveal opened earlier leaves answers to come). The hero then offers no button instead of "You both answered. Go and look."; rating the day still comes first in the evening. "Send an appreciation" was not used: its line says that the partner is still answering.
+Why: the hero sent people to answers they had read.
+
+### D-299: Small choices of the design polish review (L4, L6, L8)
+Decision: without a start date the streak number on the hero opens Us (no second pill). The month on a date leaf uses the light tint of the event's colour. `FloveCard` keeps its press scale of 0.985 and the design system says so; `cardClick` tiles stay at 0.97. `GameColors` mirrors the default theme colours and says so.
+Why: 0.985 is what Burak has on his phone; a second theme does not exist.
