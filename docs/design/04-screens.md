@@ -86,9 +86,9 @@ Before a feature's milestone lands, its card is simply absent (not a placeholder
 
 ### Questions — `05-questions.html` — M05
 
-- Top bar with a `ProgressRing` (my answers out of 4) and "Day changes at {time}".
+- Top bar with "Day changes at {time}" and the history button. No progress ring: the counts are in the hero.
 - Hero (`LakeCard`): the deck between both faces with their arcs, a headline that follows the state and one line of help.
-- Four question cards. Each has a kind tone: Guess violet, Pick one rose, Yes/No blue (`sky`), Write pink-violet (`#E879F9`). States: **open** (options inline, `OptionRow`s or text area, Submit), **answered and waiting** (dimmed, "Waiting for Deniz", lock), **revealed** ("See answers" → Reveal).
+- Four question cards. Each has a kind tone: Guess violet, Pick one rose, Yes/No blue (`sky`), Write pink-violet (`#E879F9`). States: **open** (inline: `AnswerOption`s with the letters A, B, C, two large Yes and No tiles, or a text area; Submit), **answered and waiting** (dimmed, "Waiting for Deniz", lock), **revealed** ("See answers" → Reveal).
 - Only one card is expanded at a time; answering collapses it and opens the next unanswered one.
 - Guess questions show "What would Deniz pick?" framing.
 - Data: `get_today_set()` RPC result cached in Room; answers via `submit_answer`.
@@ -97,7 +97,7 @@ Before a feature's milestone lands, its card is simply absent (not a placeholder
 
 - Header "You matched" (mint) or "Now you know" (violet).
 - Two answer cards: mine with a violet left edge, partner's with a rose left edge, each with avatar and name. Flip-in animation; match celebration (heart burst) once per question.
-- Thread below as chat bubbles (mine `love` gradient, partner `card2`), input at the bottom. Read state written on open.
+- Thread below as chat bubbles (mine `love` gradient, partner `card2`), input at the bottom. Read state written on open. The page opens at the verdict and the answers; only a message that arrives later, or one I send, scrolls to the end.
 - Quick actions: "Make it a date" (opens EventEditor prefilled, M13) and "Save as memory" (MemoryEditor prefilled, M11). Hidden until those milestones exist.
 
 ### Share your feeling — Home card and sheet — M09 (review 2026-12-19)

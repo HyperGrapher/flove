@@ -23,7 +23,7 @@ Export transparent PNG, square, at least 1024 × 1024. Faces only on the cute he
 
 ## Icons
 
-None to generate. The crown is drawn (`Scene.Crown`); the map pins are drawn with the location screens (M20).
+None to generate. The crown is drawn (`Scene.Crown`); the map pins are drawn too (`Scene.Pins`); M20 only places them on the location consent screen and the empty Places list.
 
 ## Home and Us card backgrounds (optional)
 
