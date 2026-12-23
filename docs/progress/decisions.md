@@ -953,3 +953,11 @@ Why: after a partner's long evening of swiping, twenty full screens in a row wou
 
 ### D-251: The extras are fetched where something can have changed (review M16 M2)
 Decision: a vote fetches the state only when it made a match, a round only on finished Wish List and Same Page rounds, and a message refetches only the check-in on the screen.
+
+### D-252: The JVM modules compile against the Java 8 API (S7 crash on Us and Explore)
+Decision: `core:model` and `core:common` compile their main code with `-Xjdk-release=1.8` (and Java 8 bytecode), so a JDK call that Android 8.0 lacks fails the build. `ExtrasState.monday`/`today`, `CheckIn.endsOn` and `Experiment.today` defaulted to `LocalDate.EPOCH` (Java 9). Android 8 has no such field, so Us and Explore, the only tabs that read the extras, crashed on the S7 with `NoSuchFieldError`. The defaults are now `LocalDate.ofEpochDay(0)`, the same day.
+Why: Android lint's NewApi check, which catches such calls in the Android modules, never runs on plain Kotlin/JVM modules, and the unit tests run on JDK 21, which has the field. Robolectric at API 26 uses the JDK's own `java.time`, so it can't catch it either.
+
+### D-253: Dev builds keep the last crash on the phone
+Decision: `feature:devtools` (debug builds and the dev APKs, never the Play build) installs a crash handler that writes the stack trace, app version and phone model to the app's files, and opens it at the next start with Copy and Share. Closing it deletes it.
+Why: Burak tests on his phone without a cable or Android tools, so logcat isn't available to him.

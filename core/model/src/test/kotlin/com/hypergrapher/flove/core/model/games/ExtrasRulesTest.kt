@@ -169,7 +169,7 @@ class ExtrasRulesTest {
             type: String,
             subjectType: String? = null,
         ) = FeedTargets.of(
-            FeedEvent("e", "c", "partner", type, subjectType, "s1", LocalDate.EPOCH, "{}", false, now),
+            FeedEvent("e", "c", "partner", type, subjectType, "s1", LocalDate.ofEpochDay(0), "{}", false, now),
         )
         assertEquals(OpenTarget.CheckIn("s1"), target("checkin_done"))
         assertEquals(OpenTarget.DateIdeas, target("date_idea_match"))
