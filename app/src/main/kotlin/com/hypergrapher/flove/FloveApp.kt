@@ -45,7 +45,6 @@ import com.hypergrapher.flove.core.model.nav.MemoriesKey
 import com.hypergrapher.flove.core.model.nav.MemoryEditorKey
 import com.hypergrapher.flove.core.model.nav.MemoryKey
 import com.hypergrapher.flove.core.model.nav.MemoryPhotosKey
-import com.hypergrapher.flove.core.model.nav.NotificationSettingsKey
 import com.hypergrapher.flove.core.model.nav.PremiumKey
 import com.hypergrapher.flove.core.model.nav.QuestionHistoryKey
 import com.hypergrapher.flove.core.model.nav.QuestionsKey
@@ -53,6 +52,7 @@ import com.hypergrapher.flove.core.model.nav.RepairGuideKey
 import com.hypergrapher.flove.core.model.nav.RevealKey
 import com.hypergrapher.flove.core.model.nav.RoundIntroKey
 import com.hypergrapher.flove.core.model.nav.RoundKey
+import com.hypergrapher.flove.core.model.nav.SettingsKey
 import com.hypergrapher.flove.core.model.nav.TonightKey
 import com.hypergrapher.flove.core.model.nav.TopLevelKeys
 import com.hypergrapher.flove.core.model.nav.UsKey
@@ -71,18 +71,19 @@ import com.hypergrapher.flove.feature.games.RoundRoutes
 import com.hypergrapher.flove.feature.games.gamesEntries
 import com.hypergrapher.flove.feature.home.ComingUpActions
 import com.hypergrapher.flove.feature.home.homeEntry
-import com.hypergrapher.flove.feature.home.notificationSettingsEntry
 import com.hypergrapher.flove.feature.letters.letterEntries
 import com.hypergrapher.flove.feature.memories.memoriesEntry
 import com.hypergrapher.flove.feature.memories.memoryEntries
 import com.hypergrapher.flove.feature.onboarding.OnboardingRoute
-import com.hypergrapher.flove.feature.pairing.PairingRoute
 import com.hypergrapher.flove.feature.premium.premiumEntry
 import com.hypergrapher.flove.feature.questions.questionsEntries
 import com.hypergrapher.flove.feature.rituals.tonightEntry
+import com.hypergrapher.flove.feature.settings.FarewellOverlay
+import com.hypergrapher.flove.feature.settings.settingsEntries
 import com.hypergrapher.flove.feature.us.jarEntry
 import com.hypergrapher.flove.feature.us.usEntry
 import com.hypergrapher.flove.shell.MainShell
+import com.hypergrapher.flove.shell.PairingHost
 import com.hypergrapher.flove.shell.TabNavigator
 import com.hypergrapher.flove.start.AppStartState
 import com.hypergrapher.flove.start.AppStartViewModel
@@ -105,6 +106,7 @@ fun FloveApp(
     SessionScope(sessionKey, activity) {
         Box(Modifier.fillMaxSize()) {
             AppRoute(start, startViewModel, pendingOpen, visibleScreens)
+            FarewellOverlay()
             // Dev builds only: the Dev button and the Test partner screen (docs/plan/M04a-solo-testing.md).
             if (start !is AppStartState.Loading) devTools.forEach { it.Overlay() }
         }
@@ -144,7 +146,7 @@ private fun AppRoute(
         }
 
         AppStartState.Pairing -> {
-            PairingRoute()
+            PairingHost()
         }
 
         AppStartState.Main -> {
@@ -208,14 +210,13 @@ internal fun MainTabs(
                     homeEntry(
                         onOpenQuestions = { navigator.push(QuestionsKey) },
                         onOpenPremium = { navigator.push(PremiumKey()) },
-                        onOpenNotifications = { navigator.push(NotificationSettingsKey) },
                         onOpenTonight = { navigator.push(TonightKey) },
                         onOpenUs = { navigator.select(TopLevelKeys.indexOf(UsKey)) },
                         onOpenMemory = { navigator.push(MemoryKey(it)) },
                         comingUpActions = navigator.comingUpActions(),
                     )
                     tonightEntry(onBack = { navigator.back() })
-                    notificationSettingsEntry(onBack = { navigator.back() })
+                    settingsEntries(onBack = { navigator.back() }, onOpen = { navigator.push(it) })
                     questionsEntries(
                         onBack = { navigator.back() },
                         onOpenReveal = { itemId -> navigator.push(RevealKey(itemId)) },
@@ -308,7 +309,7 @@ private fun EntryProviderScope<NavKey>.usTabScreens(navigator: TabNavigator) {
         onOpenLetters = { navigator.push(LettersKey) },
         onOpenJar = { navigator.push(JarKey) },
         onOpenPremium = { navigator.push(PremiumKey()) },
-        onOpenSettings = { navigator.push(NotificationSettingsKey) },
+        onOpenSettings = { navigator.push(SettingsKey) },
         onOpenCalendar = { navigator.push(CalendarKey) },
         onOpenCup = { navigator.push(CupKey) },
     )
@@ -357,6 +358,11 @@ private fun TabNavigator.openTarget(
 
         OpenTarget.Us -> {
             select(TopLevelKeys.indexOf(UsKey))
+        }
+
+        OpenTarget.Settings -> {
+            select(TopLevelKeys.indexOf(UsKey))
+            push(SettingsKey)
         }
 
         is OpenTarget.Memory -> {
@@ -421,6 +427,7 @@ private fun NavKey?.toOpenTarget(): OpenTarget? =
         is PremiumKey -> OpenTarget.Premium
         TonightKey -> OpenTarget.Tonight
         UsKey -> OpenTarget.Us
+        SettingsKey -> OpenTarget.Settings
         LettersKey -> OpenTarget.Letters
         is LetterKey -> OpenTarget.Letter(letterId)
         CalendarKey -> OpenTarget.Calendar

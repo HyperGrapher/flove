@@ -38,7 +38,6 @@ internal fun HomeHeroSection(
     actions: HomeHeroActions,
     scroll: () -> Int,
     animate: Boolean,
-    menu: @Composable () -> Unit,
 ) {
     val locale = LocalConfiguration.current.locales[0]
     val dateFormat = remember(locale) { DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG).withLocale(locale) }
@@ -60,7 +59,6 @@ internal fun HomeHeroSection(
             },
         faces = { HeroFaces(state, actions.onNudge, animate) },
         scroll = scroll,
-        menu = menu,
         pills = streak?.takeUnless { streakIsNumber }?.let { count -> { StreakPill(count, actions.onOpenUs) } },
         next = homeNext(state)?.let { next -> { NextStep(next, state.partnerName, actions) } },
     )

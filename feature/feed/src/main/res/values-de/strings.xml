@@ -164,4 +164,10 @@
     <string name="feed_bucket_added_mine">Du hast „%1$s“ auf eure Bucket List gesetzt</string>
     <string name="feed_bucket_done">%1$s hat „%2$s“ abgehakt</string>
     <string name="feed_bucket_done_mine">Du hast „%1$s“ abgehakt</string>
+    <string name="feed_settings_since">%1$s hat geändert, seit wann ihr zusammen seid</string>
+    <string name="feed_settings_since_mine">Du hast geändert, seit wann ihr zusammen seid</string>
+    <string name="feed_settings_day">%1$s hat geändert, wann euer Tag beginnt. Das gilt ab dem nächsten Tag.</string>
+    <string name="feed_settings_day_mine">Du hast geändert, wann euer Tag beginnt. Das gilt ab dem nächsten Tag.</string>
+    <string name="feed_settings_zone">%1$s hat die Zeitzone eures Tages geändert</string>
+    <string name="feed_settings_zone_mine">Du hast die Zeitzone eures Tages geändert</string>
 </resources>

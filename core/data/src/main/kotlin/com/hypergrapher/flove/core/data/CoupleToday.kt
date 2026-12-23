@@ -2,6 +2,7 @@ package com.hypergrapher.flove.core.data
 
 import com.hypergrapher.flove.core.common.Clock
 import com.hypergrapher.flove.core.model.feed.CoupleDay
+import com.hypergrapher.flove.core.model.feed.DayRule
 import com.hypergrapher.flove.core.model.millisUntil
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
@@ -12,37 +13,30 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import java.time.LocalDate
-import java.time.ZoneId
 
 /**
  * The couple's today: the couple day (timezone and day start, the same rule as Home, the feed and the server), with a
  * new value when the next day starts, so "416 days together" does not go stale on an open screen (review M10 L3).
  * It emits nothing until the couple is known (the screens show no day count without one).
  */
-fun CoupleRepository.coupleToday(clock: Clock): Flow<LocalDate> =
-    todayOf(observe().map { it?.couple?.let { c -> CoupleDay.zoneOf(c.timezone) to c.dayStart } }, clock)
+fun CoupleRepository.coupleToday(clock: Clock): Flow<LocalDate> = todayOf(observe().map { it?.couple?.dayRule }, clock)
 
-/** The couple day for a rule (zone, day start in minutes), moving on at each day start. */
+/** The couple day for a rule, moving on at each day start. */
 @OptIn(ExperimentalCoroutinesApi::class)
 internal fun todayOf(
-    rule: Flow<Pair<ZoneId, Int>?>,
+    rule: Flow<DayRule?>,
     clock: Clock,
 ): Flow<LocalDate> =
     rule
         .filterNotNull()
         .distinctUntilChanged()
-        .flatMapLatest { (zone, dayStart) ->
+        .flatMapLatest { current ->
             flow {
                 while (true) {
                     val now = clock.now()
-                    val today = CoupleDay.today(now, zone, dayStart)
+                    val today = CoupleDay.today(now, current)
                     emit(today)
-                    val next =
-                        today
-                            .plusDays(1)
-                            .atStartOfDay(zone)
-                            .plusMinutes(dayStart.toLong())
-                            .toInstant()
+                    val next = CoupleDay.nextStart(now, current)
                     delay(millisUntil(next, now).coerceAtLeast(MIN_WAIT_MS) + GRACE_MS)
                 }
             }

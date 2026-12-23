@@ -1,4 +1,4 @@
-package com.hypergrapher.flove.feature.home
+package com.hypergrapher.flove.feature.settings
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color

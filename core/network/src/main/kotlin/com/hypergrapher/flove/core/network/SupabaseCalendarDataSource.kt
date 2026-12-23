@@ -8,6 +8,7 @@ import com.hypergrapher.flove.core.model.calendar.EventDraft
 import com.hypergrapher.flove.core.model.calendar.EventKind
 import com.hypergrapher.flove.core.model.calendar.EventOccurrence
 import com.hypergrapher.flove.core.model.calendar.EventSnapshot
+import com.hypergrapher.flove.core.model.calendar.HiddenEvent
 import com.hypergrapher.flove.core.model.calendar.NextTogether
 import com.hypergrapher.flove.core.model.calendar.OccurrenceTimes
 import com.hypergrapher.flove.core.model.calendar.Recurrence
@@ -111,6 +112,9 @@ class SupabaseCalendarDataSource
             )
         }
 
+        override suspend fun hiddenEvents(): List<HiddenEvent> =
+            postgrest.rpc("hidden_events").decodeAs<List<HiddenEventDto>>().map { it.toModel() }
+
         override suspend fun setBirthday(day: LocalDate?) {
             postgrest.rpc(
                 "set_birthday",
@@ -195,6 +199,18 @@ private data class CalendarEventDto(
             endsAt = endsAt?.let(::parseInstant),
             next = nextStartsAt?.let { OccurrenceTimes(parseInstant(it), nextEndsAt?.let(::parseInstant)) },
         )
+}
+
+/** One row of `hidden_events`; [day] is in the couple's time zone. */
+@Serializable
+private data class HiddenEventDto(
+    val id: String,
+    val kind: String,
+    val title: String,
+    @SerialName("person_id") val personId: String? = null,
+    val day: String,
+) {
+    fun toModel() = HiddenEvent(id, EventKind.fromKey(kind), title, personId, LocalDate.parse(day))
 }
 
 /** One row of `event_list`: what the phone keeps for the Needs you rule. */

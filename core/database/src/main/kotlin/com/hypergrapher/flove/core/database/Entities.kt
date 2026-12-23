@@ -14,6 +14,8 @@ import com.hypergrapher.flove.core.model.PremiumSource
 import com.hypergrapher.flove.core.model.Profile
 import com.hypergrapher.flove.core.model.QuestionKind
 import com.hypergrapher.flove.core.model.ThreadMessage
+import com.hypergrapher.flove.core.model.feed.CoupleDay
+import com.hypergrapher.flove.core.model.feed.PendingDayRule
 import java.time.Instant
 import java.time.LocalDate
 
@@ -44,6 +46,10 @@ data class CoupleEntity(
     val premiumSource: String,
     val premiumUntil: Long?,
     val partnerId: String?,
+    val pendingDayStart: Int? = null,
+    val pendingTimezone: String? = null,
+    val pendingFrom: Long? = null,
+    val pendingDay: String? = null,
 )
 
 @Entity(
@@ -107,7 +113,22 @@ fun CoupleSnapshot.toEntity() =
         premiumSource = couple.premiumSource.name,
         premiumUntil = couple.premiumUntil?.toEpochMilli(),
         partnerId = partnerId,
+        pendingDayStart = couple.pending?.dayStart,
+        pendingTimezone = couple.pending?.zone?.id,
+        pendingFrom = couple.pending?.from?.toEpochMilli(),
+        pendingDay = couple.pending?.day?.toString(),
     )
+
+private fun CoupleEntity.pendingRule(): PendingDayRule? {
+    val from = pendingFrom ?: return null
+    val day = pendingDay ?: return null
+    return PendingDayRule(
+        CoupleDay.zoneOf(pendingTimezone),
+        pendingDayStart ?: dayStart,
+        Instant.ofEpochMilli(from),
+        LocalDate.parse(day),
+    )
+}
 
 fun CoupleEntity.toSnapshot() =
     CoupleSnapshot(
@@ -120,6 +141,7 @@ fun CoupleEntity.toSnapshot() =
                 active = active,
                 premiumSource = PremiumSource.entries.firstOrNull { it.name == premiumSource } ?: PremiumSource.None,
                 premiumUntil = premiumUntil?.let(Instant::ofEpochMilli),
+                pending = pendingRule(),
             ),
         partnerId = partnerId,
     )

@@ -44,6 +44,7 @@ fun floveErrorFromMessage(message: String?): FloveError? {
         "ALREADY_PAIRED" -> FloveError.AlreadyPaired
         "ALREADY_ANSWERED" -> FloveError.AlreadyAnswered
         "EXPIRED" -> FloveError.Expired
+        "REAUTH_REQUIRED" -> FloveError.ReauthRequired
         else -> FloveError.Unknown
     }
 }

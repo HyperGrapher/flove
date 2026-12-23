@@ -13,6 +13,7 @@ import com.hypergrapher.flove.core.model.calendar.EventDraft
 import com.hypergrapher.flove.core.model.calendar.EventOccurrence
 import com.hypergrapher.flove.core.model.calendar.EventSnapshot
 import com.hypergrapher.flove.core.model.calendar.HOME_RANGE_DAYS
+import com.hypergrapher.flove.core.model.calendar.HiddenEvent
 import com.hypergrapher.flove.core.model.calendar.NextTogether
 import com.hypergrapher.flove.core.network.CalendarDataSource
 import com.hypergrapher.flove.core.network.runCatchingFlove
@@ -207,6 +208,8 @@ class CalendarRepository
             id: String,
             hidden: Boolean,
         ): Outcome<Unit> = write { source.setHidden(id, hidden) }
+
+        suspend fun hiddenEvents(): Outcome<List<HiddenEvent>> = runCatchingFlove { source.hiddenEvents() }
 
         /** My birthday (null clears it). The birthday event appears for both of us, and my profile is fetched again. */
         suspend fun setBirthday(day: LocalDate?): Outcome<Unit> {

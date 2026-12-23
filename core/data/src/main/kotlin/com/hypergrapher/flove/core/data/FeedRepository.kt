@@ -14,6 +14,7 @@ import com.hypergrapher.flove.core.model.SessionState
 import com.hypergrapher.flove.core.model.calendar.CalendarRules
 import com.hypergrapher.flove.core.model.calendar.EventAnswerState
 import com.hypergrapher.flove.core.model.feed.CoupleDay
+import com.hypergrapher.flove.core.model.feed.DayRule
 import com.hypergrapher.flove.core.model.feed.FeedBuilder
 import com.hypergrapher.flove.core.model.feed.FeedContext
 import com.hypergrapher.flove.core.model.feed.FeedItem
@@ -39,7 +40,6 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.time.Instant
 import java.time.LocalDate
-import java.time.ZoneId
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -54,8 +54,7 @@ data class FeedSnapshot(
 private data class FeedKey(
     val me: String,
     val coupleId: String,
-    val zone: ZoneId,
-    val dayStartMinutes: Int,
+    val rule: DayRule,
 )
 
 /**
@@ -93,7 +92,7 @@ class FeedRepository
                 if (me == null || couple == null) {
                     null
                 } else {
-                    FeedKey(me, couple.id, CoupleDay.zoneOf(couple.timezone), couple.dayStart)
+                    FeedKey(me, couple.id, couple.dayRule)
                 }
             }.distinctUntilChanged()
                 .flatMapLatest { key -> if (key == null) flowOf(null) else observe(key) }
@@ -147,7 +146,7 @@ class FeedRepository
         private fun todayOf(key: FeedKey): Flow<LocalDate> =
             flow {
                 while (true) {
-                    emit(CoupleDay.today(clock.now(), key.zone, key.dayStartMinutes))
+                    emit(CoupleDay.today(clock.now(), key.rule))
                     delay(TODAY_CHECK_MS)
                 }
             }.distinctUntilChanged()

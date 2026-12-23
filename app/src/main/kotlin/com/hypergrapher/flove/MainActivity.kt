@@ -10,6 +10,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import com.hypergrapher.flove.core.designsystem.FloveTheme
 import com.hypergrapher.flove.core.model.InviteCodes
+import com.hypergrapher.flove.core.notifications.NotificationChannels
 import com.hypergrapher.flove.core.notifications.PendingOpen
 import com.hypergrapher.flove.core.notifications.PushTokenRegistrar
 import com.hypergrapher.flove.core.notifications.VisibleScreens
@@ -19,7 +20,7 @@ import com.hypergrapher.flove.start.AppStartViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
-// AppCompatActivity (not ComponentActivity) so per-app languages work on API 26-32 (M16 adds the switch).
+// AppCompatActivity (not ComponentActivity) so per-app languages work on API 26-32 (the switch is in Settings).
 @AndroidEntryPoint
 class MainActivity : AppCompatActivity() {
     private val startViewModel: AppStartViewModel by viewModels()
@@ -37,6 +38,8 @@ class MainActivity : AppCompatActivity() {
         installSplashScreen().setKeepOnScreenCondition { startViewModel.state.value is AppStartState.Loading }
         super.onCreate(savedInstanceState)
         pushRegistrar.get().start()
+        // the names of the channels follow the language setting, which creates this activity again
+        NotificationChannels.create(this)
         // Dark app: transparent bars with light icons on every API level.
         enableEdgeToEdge(
             statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),

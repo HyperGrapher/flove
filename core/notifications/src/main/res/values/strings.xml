@@ -82,4 +82,6 @@
     <string name="notif_checkin_open_body">You have both done it. Your answers are open.</string>
     <string name="notif_date_match_title">It\'s a match: %2$s</string>
     <string name="notif_date_match_body">You both want this. Pick a day for it?</string>
+    <string name="notif_unpaired_title">You and %1$s are no longer paired</string>
+    <string name="notif_unpaired_body">Your shared space has ended. Tap to see what you can do now.</string>
 </resources>

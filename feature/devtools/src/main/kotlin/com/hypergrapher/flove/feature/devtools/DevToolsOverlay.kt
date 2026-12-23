@@ -16,7 +16,9 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -41,19 +43,37 @@ import dagger.Module
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import dagger.multibindings.IntoSet
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.update
 import javax.inject.Inject
+import javax.inject.Singleton
 
 private const val BUTTON_ALPHA = 0.7f
 
 /** The dev-only "Dev" button (testers only) over every screen, and the Test partner screen it opens. */
+@Singleton
 class DevToolsOverlayEntry
     @Inject
     constructor() : DevToolsEntry {
+        /** Counts the requests from Settings; the overlay opens on each new one. */
+        private val requests = MutableStateFlow(0)
+
+        override fun open() = requests.update { it + 1 }
+
         @Composable
         override fun Overlay() {
             val viewModel = hiltViewModel<TestPartnerViewModel>()
             val state by viewModel.state.collectAsStateWithLifecycle()
             var open by rememberSaveable { mutableStateOf(false) }
+            val asked by requests.collectAsStateWithLifecycle()
+            var seen by rememberSaveable { mutableIntStateOf(0) }
+            LaunchedEffect(asked) {
+                if (asked > seen) {
+                    viewModel.refresh()
+                    open = true
+                }
+                seen = asked
+            }
             if (!state.isTester) return
             val c = FloveTheme.colors
             val label = stringResource(R.string.dev_button_cd)

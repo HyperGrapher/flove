@@ -8,36 +8,11 @@
   <string name="today_card_waiting">Warten auf %1$s</string>
   <string name="today_card_you">Du</string>
   <string name="today_card_loading">Die Fragen von heute werden geladen …</string>
-  <string name="home_menu_cd">Mehr</string>
-  <string name="home_menu_premium">Premium</string>
-    <string name="home_menu_notifications">Benachrichtigungen</string>
     <string name="home_notif_prompt_title">Erfahre, wann %1$s antwortet</string>
     <string name="home_notif_prompt_body">Wir melden uns nur wegen eurer Verbindung: Antworten, Nachrichten und eure täglichen Fragen.</string>
     <string name="home_notif_prompt_allow">Benachrichtigungen erlauben</string>
     <string name="home_notif_prompt_open_settings">Einstellungen öffnen</string>
     <string name="home_notif_prompt_later">Nicht jetzt</string>
-    <string name="notif_settings_title">Benachrichtigungen</string>
-    <string name="notif_settings_denied">Benachrichtigungen sind für Flove aus. Schalte sie in den Systemeinstellungen ein.</string>
-    <string name="notif_settings_open">Einstellungen öffnen</string>
-    <string name="notif_settings_error">Konnte nicht speichern. Bitte versuche es erneut.</string>
-    <string name="notif_settings_type_question_answered">Wenn dein Partner antwortet</string>
-    <string name="notif_settings_type_questions_completed">Wenn ihr beide geantwortet habt</string>
-    <string name="notif_settings_type_thread_message">Nachrichten von deinem Partner</string>
-    <string name="notif_settings_type_new_day">Neue tägliche Fragen</string>
-    <string name="notif_settings_type_paired">Wenn ihr verbunden seid</string>
-    <string name="notif_settings_type_mood_set">Wenn dein Gegenüber ein Gefühl teilt</string>
-    <string name="notif_settings_type_day_rated">Wenn dein Gegenüber den Tag bewertet</string>
-    <string name="notif_settings_type_appreciation_sent">Anerkennungen von deinem Gegenüber</string>
-    <string name="notif_settings_type_nudge_sent">Ich denke an dich, von deinem Gegenüber</string>
-    <string name="notif_settings_type_premium_changed">Änderungen bei Premium</string>
-    <string name="notif_settings_quiet_title">Ruhezeiten</string>
-    <string name="notif_settings_quiet_hint">In dieser Zeit kommen Pushes lautlos an.</string>
-    <string name="notif_settings_quiet_from">Von</string>
-    <string name="notif_settings_quiet_until">Bis</string>
-    <string name="notif_settings_done">Fertig</string>
-    <string name="notif_settings_ritual">Ritual-Erinnerung</string>
-    <string name="notif_settings_ritual_hint">Nur, wenn du den Tag noch nicht bewertet hast.</string>
-    <string name="notif_settings_ritual_time">Erinnerungszeit</string>
     <string name="home_feeling_none">%1$s hat noch kein Gefühl geteilt</string>
     <string name="home_feeling_since">seit %1$s</string>
     <string name="home_feeling_share">Meins teilen</string>
@@ -63,13 +38,6 @@
     <string name="home_nudge_limit">Die 20 für heute sind schon raus. Schön.</string>
     <string name="home_nudge_failed">Konnte nicht gesendet werden. Versuch es nochmal.</string>
     <string name="home_appreciation_sent">An %1$s geschickt</string>
-    <string name="notif_settings_type_feeling_asked">Wenn dein Gegenüber fragt, wie es dir geht</string>
-    <string name="notif_settings_type_streak_milestone">Wenn eure Serie einen Meilenstein erreicht</string>
-    <string name="notif_settings_type_memory_created">Wenn dein Gegenüber eine Erinnerung anlegt</string>
-    <string name="notif_settings_type_memory_side_added">Wenn dein Gegenüber die eigene Seite einer Erinnerung schreibt</string>
-    <string name="notif_settings_type_memory_side_asked">Wenn dein Gegenüber um deine Seite einer Erinnerung bittet</string>
-    <string name="notif_settings_type_letter_sealed">Wenn dein Gegenüber dir einen Brief versiegelt</string>
-    <string name="notif_settings_type_letter_delivered">Wenn ein Brief von deinem Gegenüber zum Öffnen bereit ist</string>
     <string name="home_feeling_shared">%1$s sieht, wie es dir geht</string>
   <plurals name="home_streak">
     <item quantity="one">%1$d-Tag-Serie</item>
@@ -118,9 +86,6 @@
         <item quantity="one">Unser Jahrestag in %2$d Monat</item>
         <item quantity="other">Unser Jahrestag in %2$d Monaten</item>
     </plurals>
-  <string name="notif_settings_type_game_turn">Wenn du in einem Spiel dran bist</string>
-  <string name="notif_settings_type_game_finished">Wenn ein Spiel aufgedeckt werden kann</string>
-  <string name="notif_settings_type_game_nudge">Wenn dein Gegenüber dich an ein Spiel erinnert</string>
     <string name="home_hero_since">seit dem %1$s</string>
     <string name="home_partner_here">%1$s ist da</string>
     <string name="home_greeting_morning">Guten Morgen, %1$s</string>
@@ -143,12 +108,4 @@
         <item quantity="one">Tag in Folge</item>
         <item quantity="other">Tage in Folge</item>
     </plurals>
-    <string name="notif_settings_group_questions">Fragen</string>
-    <string name="notif_settings_group_daily">Jeden Tag</string>
-    <string name="notif_settings_group_memories">Erinnerungen und Briefe</string>
-    <string name="notif_settings_group_games">Spiele</string>
-    <string name="notif_settings_group_couple">Ihr zwei</string>
-    <string name="notif_settings_group_times">Zeiten</string>
-    <string name="notif_settings_type_checkin_done">Wenn dein Lieblingsmensch den Wochen-Check-in gemacht hat</string>
-    <string name="notif_settings_type_date_idea_match">Wenn euch beiden eine Date-Idee gefällt</string>
 </resources>

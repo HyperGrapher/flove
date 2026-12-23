@@ -62,6 +62,15 @@ enum class Scene {
 
     /** A heart in a lifebuoy on calm water. The repair guide. */
     Lifebuoy,
+
+    /** An open box that pages and hearts rise from. Taking your data along. */
+    Chest,
+
+    /** Two hearts on one thread that goes slack. Unpairing. */
+    Parting,
+
+    /** A heart balloon on its way up. Goodbye. */
+    Balloon,
 }
 
 internal const val SCENE_UNIT = 100f

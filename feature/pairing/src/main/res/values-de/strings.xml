@@ -26,4 +26,5 @@
   <string name="pairing_error_own">Das ist dein eigener Code. Schick ihn stattdessen deinem Partner.</string>
   <string name="pairing_error_already_paired">Du bist schon verbunden.</string>
   <string name="pairing_error_too_many">Zu viele Versuche. Bitte warte eine Stunde und versuche es erneut.</string>
+    <string name="pairing_settings">Einstellungen</string>
 </resources>

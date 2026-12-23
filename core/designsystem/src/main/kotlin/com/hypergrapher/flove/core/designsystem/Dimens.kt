@@ -81,6 +81,8 @@ data class FloveSizes(
     val calendarBar: Dp = 3.dp,
     /** The date column of an event row (mockup `.ev .when`). */
     val calendarWhen: Dp = 64.dp,
+    /** The 24-hour ring that shows when the couple's day starts. */
+    val dayDial: Dp = 208.dp,
 )
 
 val LocalFloveSizes = staticCompositionLocalOf { FloveSizes() }

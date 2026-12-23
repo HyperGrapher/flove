@@ -1,10 +1,13 @@
 package com.hypergrapher.flove.core.testing
 
 import android.content.Context
+import com.hypergrapher.flove.core.data.AccountRepository
 import com.hypergrapher.flove.core.data.CalendarRepository
 import com.hypergrapher.flove.core.data.CoupleRepository
+import com.hypergrapher.flove.core.data.CoupleSettings
 import com.hypergrapher.flove.core.data.DevPartnerRepository
 import com.hypergrapher.flove.core.data.ExtrasRepository
+import com.hypergrapher.flove.core.data.Farewell
 import com.hypergrapher.flove.core.data.FeedRepository
 import com.hypergrapher.flove.core.data.GamePeopleSource
 import com.hypergrapher.flove.core.data.GamesLive
@@ -75,6 +78,9 @@ class FeatureEnv(
     val profiles = ProfileRepository(session, couples, db.profileDao(), profileSource)
     val celebration = PairingCelebration()
     val pairing = PairingRepository(session, couples, profiles, pairingSource, realtimeSource, preferences, celebration)
+    val accountSource = FakeAccountDataSource()
+    val farewell = Farewell()
+    val account = AccountRepository(auth, accountSource, session, farewell)
     val signedUrls = SignedUrls(storageSource, clock)
     val devPartner = DevPartnerRepository(session, couples, profiles, devPartnerSource, storageSource)
     val premium = PremiumRepository(couples, premiumSource, devPartner, clock)
@@ -100,6 +106,7 @@ class FeatureEnv(
         )
     val calendarSource = FakeCalendarDataSource()
     val calendar = CalendarRepository(calendarSource, db.calendarDao(), profiles, session, clock, scope)
+    val coupleSettings = CoupleSettings(couples, questions, calendar)
     val uploadQueue = FakeMemoryUploadQueue()
     val uploads = MemoryUploads(context, uploadQueue, couples, memories)
     val gamesSource = FakeGamesDataSource()

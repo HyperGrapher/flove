@@ -1,4 +1,4 @@
-package com.hypergrapher.flove.feature.home
+package com.hypergrapher.flove.feature.settings
 
 import android.content.Context
 import android.text.format.DateFormat
@@ -26,8 +26,6 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.navigation3.runtime.EntryProviderScope
-import androidx.navigation3.runtime.NavKey
 import com.hypergrapher.flove.core.designsystem.FloveButton
 import com.hypergrapher.flove.core.designsystem.FloveButtonVariant
 import com.hypergrapher.flove.core.designsystem.FloveCard
@@ -43,7 +41,6 @@ import com.hypergrapher.flove.core.designsystem.SceneArt
 import com.hypergrapher.flove.core.designsystem.SectionHeader
 import com.hypergrapher.flove.core.model.NotificationPrefs
 import com.hypergrapher.flove.core.model.PushTypes
-import com.hypergrapher.flove.core.model.nav.NotificationSettingsKey
 import com.hypergrapher.flove.core.model.rituals.RitualLimits
 import com.hypergrapher.flove.core.notifications.NotificationPermissions
 import java.util.Date
@@ -54,7 +51,7 @@ private const val MILLIS_PER_MINUTE = 60_000L
 private const val DEFAULT_QUIET_START = 22 * MINUTES_PER_HOUR
 private const val DEFAULT_QUIET_END = 7 * MINUTES_PER_HOUR
 
-/** Temporary notification settings, reached from the Home menu (Settings arrives in M16). */
+/** What may ring, and when. */
 @Composable
 fun NotificationSettingsScreen(
     onBack: () -> Unit,
@@ -321,7 +318,7 @@ private fun typeLabel(type: String): Int =
 
 /** A time of day in the phone's own 12 or 24 hour setting (review M07 L5). */
 @Composable
-private fun formatMinutes(minutes: Int): String {
+internal fun formatMinutes(minutes: Int): String {
     val context = LocalContext.current
     return remember(context, minutes) { clockText(context, minutes) }
 }
@@ -334,8 +331,3 @@ private fun clockText(
         .getTimeFormat(context)
         .apply { timeZone = TimeZone.getTimeZone("UTC") }
         .format(Date(minutes * MILLIS_PER_MINUTE))
-
-/** Registers the settings screen with the app's Navigation 3 host. */
-fun EntryProviderScope<NavKey>.notificationSettingsEntry(onBack: () -> Unit) {
-    entry<NotificationSettingsKey> { NotificationSettingsScreen(onBack = onBack) }
-}

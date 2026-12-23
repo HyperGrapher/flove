@@ -141,6 +141,16 @@ data class CalendarEvent(
     fun asksMeToAnswer(me: String): Boolean = createdBy != null && createdBy != me && attendanceFor(me).me
 }
 
+/** A birthday or the anniversary one of us took off the calendar (M17). [day] is its first day. */
+data class HiddenEvent(
+    val id: String,
+    val kind: EventKind,
+    /** The person's name for a birthday. */
+    val title: String,
+    val personId: String?,
+    val day: LocalDate,
+)
+
 /** The next event flagged "We'll be together": what the Home countdown and the calendar card show. */
 data class NextTogether(
     val eventId: String,

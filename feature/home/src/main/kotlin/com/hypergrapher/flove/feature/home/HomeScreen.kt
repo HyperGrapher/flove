@@ -79,12 +79,10 @@ fun HomeContent(
     modifier: Modifier = Modifier,
     burstTrigger: Int = 0,
     onOpenQuestions: () -> Unit = {},
-    onOpenPremium: () -> Unit = {},
     showNotificationPrompt: Boolean = false,
     notificationDeniedForGood: Boolean = false,
     onAllowNotifications: () -> Unit = {},
     onLaterNotifications: () -> Unit = {},
-    onOpenNotifications: () -> Unit = {},
     onOpenTonight: () -> Unit = {},
     onOpenUs: () -> Unit = {},
     onOpenMemory: (String) -> Unit = {},
@@ -111,7 +109,6 @@ fun HomeContent(
                 actions = HomeHeroActions(onNudge, onOpenUs, onOpenQuestions, onOpenTonight, onAppreciate),
                 scroll = { scroll.value },
                 animate = animate,
-                menu = { HomeMenu(onOpenPremium, onOpenNotifications) },
             )
             Column(
                 Modifier.padding(horizontal = spacing.screen),
@@ -154,56 +151,6 @@ fun HomeContent(
 /** The cards follow the hero's own entrance. */
 private const val FIRST_CARD = 4
 
-/** The temporary overflow menu (Settings arrives in M16): Premium for everybody, notification settings. */
-@Composable
-private fun HomeMenu(
-    onOpenPremium: () -> Unit,
-    onOpenNotifications: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    var open by remember { mutableStateOf(false) }
-    val colors = FloveTheme.colors
-    Box(modifier) {
-        FloveIconButton(FloveIcons.MoreVertical, stringResource(R.string.home_menu_cd), { open = true })
-        DropdownMenu(
-            expanded = open,
-            onDismissRequest = { open = false },
-            shape = RoundedCornerShape(FloveTheme.radii.lg),
-            containerColor = colors.surface,
-            border = BorderStroke(1.dp, colors.line2),
-        ) {
-            DropdownMenuItem(
-                text = {
-                    Text(
-                        stringResource(R.string.home_menu_premium),
-                        style = FloveTheme.type.label,
-                        color = colors.text,
-                    )
-                },
-                leadingIcon = { Icon(FloveIcons.Crown, contentDescription = null, tint = colors.peach) },
-                onClick = {
-                    open = false
-                    onOpenPremium()
-                },
-            )
-            DropdownMenuItem(
-                text = {
-                    Text(
-                        stringResource(R.string.home_menu_notifications),
-                        style = FloveTheme.type.label,
-                        color = colors.text,
-                    )
-                },
-                leadingIcon = { Icon(FloveIcons.Bell, contentDescription = null, tint = colors.text2) },
-                onClick = {
-                    open = false
-                    onOpenNotifications()
-                },
-            )
-        }
-    }
-}
-
 /** The nudge toast texts, read in composition so the effect never looks up resources itself. */
 private data class NudgeTexts(
     val sent: String,
@@ -238,7 +185,6 @@ private fun OnScreen(viewModel: HomeViewModel) {
 fun HomeRoute(
     onOpenQuestions: () -> Unit,
     onOpenPremium: () -> Unit,
-    onOpenNotifications: () -> Unit,
     onOpenTonight: () -> Unit = {},
     onOpenUs: () -> Unit = {},
     onOpenMemory: (String) -> Unit = {},
@@ -281,7 +227,6 @@ fun HomeRoute(
             Modifier,
             burstTrigger = burst,
             onOpenQuestions = onOpenQuestions,
-            onOpenPremium = onOpenPremium,
             showNotificationPrompt =
                 NotificationPermissions.needsRuntimeRequest && !allowed && !dismissed && state.partnerName.isNotBlank(),
             notificationDeniedForGood = deniedForGood,
@@ -293,7 +238,6 @@ fun HomeRoute(
                 }
             },
             onLaterNotifications = { dismissed = true },
-            onOpenNotifications = onOpenNotifications,
             onOpenTonight = onOpenTonight,
             onOpenUs = onOpenUs,
             onOpenMemory = onOpenMemory,
@@ -397,7 +341,6 @@ private fun NudgeToasts(
 fun EntryProviderScope<NavKey>.homeEntry(
     onOpenQuestions: () -> Unit,
     onOpenPremium: () -> Unit,
-    onOpenNotifications: () -> Unit,
     onOpenTonight: () -> Unit = {},
     onOpenUs: () -> Unit = {},
     onOpenMemory: (String) -> Unit = {},
@@ -407,7 +350,6 @@ fun EntryProviderScope<NavKey>.homeEntry(
         HomeRoute(
             onOpenQuestions = onOpenQuestions,
             onOpenPremium = onOpenPremium,
-            onOpenNotifications = onOpenNotifications,
             onOpenTonight = onOpenTonight,
             onOpenUs = onOpenUs,
             onOpenMemory = onOpenMemory,

@@ -363,8 +363,11 @@ place_events        id, couple_id, user_id, place_id, kind ('arrive','leave'), c
 
 ### 4.12 Account (M17)
 
-- `delete-account` Edge Function (authenticated): unpairs if needed, deletes the user's storage objects, rows authored by the user that are not shared history, then `auth.admin.deleteUser`. Shared rows (memories created by the partner, the partner's answers) stay with the partner's data until the couple is ended; an ended couple with no remaining members is deleted by a nightly job together with its storage folder.
-- `export-data` Edge Function: builds a JSON file (profile, couple, answers, ratings, memories with sides, letters sent and opened, events, the caller's own game answers with the prompt texts shown and the shared round results; never the partner's `consent` or `area_rating` answers) plus a list of signed photo URLs valid 7 days, stores it at `{couple_id}/exports/{user_id}-{timestamp}.json`, returns a signed URL. The app offers to share or save it.
+- `update_couple_settings(p_day_start, p_together_since, p_timezone)` changes what either partner may change and returns the couple. A new day start or time zone waits in `pending_*` columns until the next day starts, so the running day never repeats or gets skipped (D-254). It writes the feed event `couple_settings_changed`.
+- `hidden_events()` lists the hidden birthdays and anniversary with their first day.
+- `unpair()` tells the partner with the push `unpaired`. A changed name or photo sends a silent `profile_changed`.
+- `delete-account` Edge Function: needs a sign-in of the last 10 minutes, read from the token (`FLOVE:REAUTH_REQUIRED`, D-256). It unpairs, deletes the user's own files and rows, then `auth.admin.deleteUser`. A couple that nobody belongs to any more is deleted together with its storage folder, at once or by the nightly purge (D-257).
+- `export-data` Edge Function: builds a JSON file (profile, couple, answers, ratings, memories with sides, letters written or opened, events, the caller's own game answers with the prompt texts shown and the shared round results; never the partner's `consent` or `area_rating` answers) with photo links valid 7 days. `export_my_data()` runs as the caller, so the row policies of the app also guard the file. It is stored in the private bucket `exports` at `{user_id}/{timestamp}.json`, which no client can read, and answered as a signed link. Files are deleted after 7 days (D-255).
 
 ## 5. Realtime
 
@@ -379,6 +382,7 @@ place_events        id, couple_id, user_id, place_id, kind ('arrive','leave'), c
 | `send-push` | Shared hook secret header (called by Postgres) | `FCM_SERVICE_ACCOUNT` (JSON) | Claims outbox rows, sends FCM HTTP v1 messages per token, deletes tokens FCM reports as unregistered (only that token), records the result. |
 | `delete-account` | User JWT | service role (built in) | Account deletion cascade. |
 | `export-data` | User JWT | service role | Data export. |
+| `purge-files` | Shared hook secret header (called by Postgres) | service role | Nightly: old exports and the files of deleted couples. |
 | `spotify-search` | User JWT | `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET` | Optional M21. |
 | `play-billing` | User JWT + Pub/Sub push | `PLAY_SERVICE_ACCOUNT` | M24 purchase verification and real-time notifications. |
 

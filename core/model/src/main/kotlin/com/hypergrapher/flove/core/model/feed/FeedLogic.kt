@@ -54,6 +54,9 @@ object FeedTypes {
     const val BUCKET_ITEM_ADDED = "bucket_item_added"
     const val BUCKET_ITEM_DONE = "bucket_item_done"
 
+    /** One of us changed the start date, the day start or the time zone (M17). */
+    const val COUPLE_SETTINGS_CHANGED = "couple_settings_changed"
+
     /** Rows of the bucket list (M16); `extras_changed` is silent. */
     val BUCKET_EVENTS = setOf(BUCKET_ITEM_ADDED, BUCKET_ITEM_DONE)
 
@@ -288,6 +291,13 @@ object FeedTargets {
             }
         }
 
+    private val usTargets =
+        mapOf(
+            FeedTypes.COUPLE_SETTINGS_CHANGED to OpenTarget.Settings,
+            FeedTypes.STREAK_MILESTONE to OpenTarget.Us,
+            FeedTypes.STREAK_FREEZE_USED to OpenTarget.Us,
+        )
+
     fun of(event: FeedEvent): OpenTarget {
         val subject = event.subjectId
         val aboutQuestion =
@@ -310,8 +320,8 @@ object FeedTargets {
                 OpenTarget.Feeling
             }
 
-            event.type == FeedTypes.STREAK_MILESTONE || event.type == FeedTypes.STREAK_FREEZE_USED -> {
-                OpenTarget.Us
+            event.type in usTargets -> {
+                usTargets.getValue(event.type)
             }
 
             event.type in FeedTypes.MEMORY_EVENTS && subject != null -> {

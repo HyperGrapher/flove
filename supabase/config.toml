@@ -58,3 +58,13 @@ policy = "per_worker"
 # send-push is called by Postgres (pg_net) with the x-flove-hook secret, not with a user token.
 [functions.send-push]
 verify_jwt = false
+
+# These two check the caller's token themselves, with the auth server; purge-files is called by Postgres like send-push.
+[functions.delete-account]
+verify_jwt = false
+
+[functions.export-data]
+verify_jwt = false
+
+[functions.purge-files]
+verify_jwt = false

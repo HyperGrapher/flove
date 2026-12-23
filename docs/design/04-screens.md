@@ -181,14 +181,13 @@ Full spec in `06-location.md`.
 
 ### Settings — `19-settings.html` — M17
 
-Groups:
-- **Profile**: photo, name, birthday.
-- **Couple**: start date, day start time (both partners see the change, feed event), unpair.
-- **Notifications**: per-type switches with type colours, quiet hours (from–to), ritual reminder time.
-- **Language**: System default / English / Deutsch.
-- **Account**: email, sign out, export my data, delete account.
-- **About**: version (versionName + build), privacy policy, terms, licences (OSS licence screen).
-- **Developer** (testers only, `is_tester`): opens DevTools.
+`feature/settings`. The page starts with a card about me (edit: photo, name, birthday, email shown) and the Premium row, then:
+- **Us**: together since, our day starts (with time zone), hidden calendar events. The first two open "The two of us": a 24-hour dial with a heart at the day start, "Counts from …" while a change waits, and "Use <city>" when this phone is in another time zone.
+- **App**: notifications (per-type switches with type colours, quiet hours, ritual reminder time) and the language (Phone / English / Deutsch, applied at once).
+- **Your data and account**: export (prepare, then save or share), sign out (asks first), unpair (type the partner's name, offers the export first), delete account (what goes, sign in again, last question; then a goodbye page).
+- **About**: privacy policy and terms (placeholder until M23), open-source licences, version. **Developer** (testers, in builds with the dev tools) opens DevTools.
+
+Without a partner, Settings opens from the gear on the Pairing screen, without the Us group, Premium and unpair. Location sharing joins with M20, widgets with M18.
 
 ### DevTools — M06 (premium switch), grows over time
 

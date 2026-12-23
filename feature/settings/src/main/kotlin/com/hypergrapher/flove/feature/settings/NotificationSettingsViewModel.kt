@@ -1,4 +1,4 @@
-package com.hypergrapher.flove.feature.home
+package com.hypergrapher.flove.feature.settings
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope

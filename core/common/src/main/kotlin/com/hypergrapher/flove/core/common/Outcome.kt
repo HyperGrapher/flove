@@ -81,5 +81,8 @@ sealed interface FloveError {
     /** The set is older than yesterday and closed (M05). */
     data object Expired : FloveError
 
+    /** Deleting the account needs a sign-in from the last few minutes (M17). */
+    data object ReauthRequired : FloveError
+
     data object Unknown : FloveError
 }

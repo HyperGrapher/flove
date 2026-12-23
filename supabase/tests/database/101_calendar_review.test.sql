@@ -5,6 +5,12 @@
 begin;
 select plan(41);
 
+-- M17 (D-254): a new zone counts from the next day; this lets that moment come.
+create function tests.next_day_rule(p_couple uuid) returns void language sql security definer as $$
+  update public.couples set pending_from = now() where id = p_couple and pending_from is not null;
+  select private.settle_day_rules(p_couple);
+$$;
+grant execute on function tests.next_day_rule(uuid) to authenticated;
 select tests.create_user('rev-a@example.test', 'Ada') as a \gset
 select tests.create_user('rev-b@example.test', 'Ben') as b \gset
 select tests.create_user('rev-c@example.test', 'Cem') as c \gset
@@ -158,11 +164,13 @@ select is((select event_id from public.next_together()), :'future', 'M7: a repea
 select public.create_event('Day off', null, '2031-09-10 00:00+00', null, true, 'plan', true, 'none', 'both', '{}') as dayoff \gset
 select public.set_birthday('1990-04-02');
 select public.set_couple_timezone('America/New_York');
+select tests.next_day_rule(private.my_couple_id());
 select is((select (starts_at at time zone 'America/New_York') from public.events where id = :'dayoff'), '2031-09-10 00:00'::timestamp,
   'M8: an all-day event stays on its day going west');
 select is((select (starts_at at time zone 'America/New_York') from public.events where auto_key = 'birthday:' || :'c'),
   '1990-04-02 00:00'::timestamp, 'M8: and so does a birthday');
 select public.set_couple_timezone('Europe/Istanbul');
+select tests.next_day_rule(private.my_couple_id());
 select is((select (starts_at at time zone 'Europe/Istanbul') from public.events where id = :'dayoff'), '2031-09-10 00:00'::timestamp,
   'M8: going east too');
 select is((select (starts_at at time zone 'Europe/Istanbul') from public.events where auto_key = 'birthday:' || :'c'),
