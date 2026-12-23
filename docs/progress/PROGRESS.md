@@ -28,7 +28,7 @@ Status values: `not started`, `in progress`, `in review` (PR ready, waiting for 
 | M17 | Settings and account | done | [#44](https://github.com/HyperGrapher/flove/pull/44) | Branch `m17-settings`. `feature:settings` with profile, couple settings, language, export, unpair, account deletion, hidden events and licences; three Edge Functions; Settings from Pairing. Decisions D-254 to D-261. Phone test 2026-12-23: the day dial crashed for a day start after noon; fixed, with `DayDialTest`. |
 | M18 | Widgets | not started | | After M19, as Burak asked. |
 | M19 | Art and motion | in review | [#45](https://github.com/HyperGrapher/flove/pull/45) | Branch `m19-art-motion`. New Today card, questions and reveal pages; all art drawn in code; adaptive and themed icon; loops rest off screen and with animations off. Decisions D-262 to D-265. |
-| M20 | Live location and places | in progress | | Branch `m20-location`. Consent, live sharing, On my way, places, map (MapLibre), memories on the map, bot. Decisions D-268 to D-275. |
+| M20 | Live location and places | in review | [#50](https://github.com/HyperGrapher/flove/pull/50) | Branch `m20-location`. Consent, live sharing, On my way, places, map (MapLibre), memories on the map, bot. Decisions D-268 to D-275. |
 | M21 | Soundtrack (optional) | not started | | |
 | M22 | Hardening | not started | | |
 | M23 | Release preparation | not started | | |
