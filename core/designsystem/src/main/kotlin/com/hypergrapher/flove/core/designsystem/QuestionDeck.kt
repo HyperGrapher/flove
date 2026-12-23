@@ -142,11 +142,26 @@ private class DeckInk(
     val colors: FloveColors,
     count: Int,
 ) {
-    class Look(
+    /** What a look was made for. */
+    class Key(
         val place: Offset,
         val face: Boolean,
         val standing: Boolean,
         val kind: QuestionKind,
+    ) {
+        fun isFor(
+            place: Offset,
+            face: Boolean,
+            standing: Boolean,
+            kind: QuestionKind,
+        ): Boolean {
+            val side = this.face == face && this.standing == standing
+            return side && this.place == place && this.kind == kind
+        }
+    }
+
+    class Look(
+        val key: Key,
         val glow: Brush?,
         val fill: Brush,
         val line: Color,
@@ -165,9 +180,7 @@ private class DeckInk(
         place: Offset,
     ): Look {
         val kept = looks[index]
-        if (kept != null && kept.place == place && kept.face == face && kept.standing == standing && kept.kind == kind) {
-            return kept
-        }
+        if (kept != null && kept.key.isFor(place, face, standing, kind)) return kept
         return make(kind, face, standing, place).also { looks[index] = it }
     }
 
@@ -194,10 +207,7 @@ private class DeckInk(
             }
         val corner = place - Offset(CARD_WIDTH / 2, CARD_HEIGHT / 2)
         return Look(
-            place = place,
-            face = face,
-            standing = standing,
-            kind = kind,
+            key = Key(place, face, standing, kind),
             glow = glow,
             fill = Brush.linearGradient(fill, corner, corner + Offset(CARD_WIDTH, CARD_HEIGHT)),
             line = if (face) Color.White.copy(alpha = 0.55f) else tone.copy(alpha = if (standing) 1f else 0.7f),

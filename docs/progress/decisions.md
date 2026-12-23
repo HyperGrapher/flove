@@ -1030,4 +1030,3 @@ Why: with a conversation, the verdict and answers were scrolled away on a small 
 ### D-281: Still pictures when nothing moves (review M19 M1, L14)
 Decision: the standing card of the deck breathes in a layer of its own, the lake's alpha is applied without an offscreen buffer (`ModulateAlpha`), and with animations off the lake and the Home hero don't follow the scroll.
 Why: steady redrawing and buffers cost frames on the S7. The lake's screenshots were recorded again: the alpha rounds differently, nearly always by one or two colour levels.
-

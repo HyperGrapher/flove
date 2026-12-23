@@ -214,4 +214,3 @@ Fixed in PR #39: H1, M1 to M4, L2 to L9. L1 is documented in D-243 ("Let's chang
 
 ### Review M19 2026-12-23
 Fixed in PR #45: M1 to M4 and L1 to L14 of `docs/reviews/review-M19-2026-12-23.md` (decisions D-278 to D-281). Nothing is left for a later milestone. The unused legacy `mipmap-<dpi>/ic_launcher*.png` files stay (part of L3): `tools/icons/make_icons.py` writes them and `partnerBVariantCheck` requires Flove B's. M20 places `Scene.Pins` on the location consent screen and the empty Places list.
-
