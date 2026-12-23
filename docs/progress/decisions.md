@@ -1080,3 +1080,21 @@ Why: a slow cold start under Doze read as signed out, and the push was dropped.
 ### D-317: A widget's moment carries how the phone writes things (review M18 M5, L1)
 Decision: `WidgetMoment` has the language, the time zone and the 12/24-hour setting, read at every tick; the running composition builds its words from them, and `WidgetRefresher.start()` ticks. Times use the calendar's rule (`EventTimes.clock`). A phone without a pattern for the countdown's date uses the medium date.
 Why: a session that was still running kept the old language and zone, and the widget ignored the 24-hour switch.
+
+### D-285: The day starts between 00:00 and 11:59 (review M17 H1; extends D-254)
+Decision: the server refuses a day start from 720 minutes on, and the app says why instead of saving it. Couples that had one are moved to 04:00 (Burak's choice for an exact time), from the next day and without a feed row. New couples still start at 00:00, the column default, which was not changed.
+Why: a day is dated by the calendar day it starts on, so an evening start dated most of the day with yesterday and split Tonight.
+
+### D-286: The export holds what I wrote in earlier couples (review M17 M1, M3; extends D-257)
+Decision: `export_my_data()` adds `earlier_couples` and my own extras, read by SECURITY DEFINER helpers that filter on the caller. A partner's memory appears with its title beside my side or my photo, nothing else of theirs. An event I answered has its title only if I wrote the event or still share the calendar.
+Why: after unpairing the row policies hide the couple, but a person may ask for what is stored about them.
+
+### D-287: The unpair push is quiet, not silent (review M17 M2; see D-207)
+Why: it has no feed row, so a silent one was never seen.
+
+### D-288: One new export in ten minutes (review M17 L11)
+Decision: asked again within 10 minutes, `export-data` answers a new link to the last file instead of building another. It may be up to 10 minutes old, also right after unpairing.
+Why: a loop or a stuck retry could fill the bucket.
+
+### D-289: Small choices of the M17 review (L4, L8)
+Decision: Edit profile keeps uploading a picked photo at once and now says it is saved already (L4). When the partner's name is blank, the word "unpair" ("trennen") is typed instead (L8).
