@@ -63,7 +63,6 @@ A Claude Code web session may not be able to read Actions logs through its netwo
 | `GOOGLE_SERVICES_JSON` | M07 | Contents of `google-services.json` from Firebase |
 | `FCM_SERVICE_ACCOUNT_JSON` | M07 | Firebase service account key JSON (stored base64-encoded in the function secret `FCM_SERVICE_ACCOUNT`) |
 | `PUSH_HOOK_SECRET` | M07 | A random string; the same value goes into Supabase Vault as `push_hook_secret` |
-| `MAPS_API_KEY` | M20 | Google Maps Android key, restricted to the app |
 | `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET` | M21 (optional) | |
 | `PLAY_SERVICE_ACCOUNT_JSON` | M24 | Play Developer API access |
 

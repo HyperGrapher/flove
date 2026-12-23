@@ -1014,3 +1014,7 @@ Why: nobody clears the view models of a test. They called Main from database thr
 ### D-267: The cup sheet stays until its save is over (M19)
 Decision: `CupUiState.rating` also holds while a save is running.
 Why: the saved cup could show before the save had ended, and its end then closed a sheet opened again in that moment. This is what made `ExtrasViewModelsTest` time out now and then since M16; its limit is back to 30 s.
+
+### D-268: The map is MapLibre with OpenFreeMap tiles, no Google Maps (M20)
+Decision: M20's map uses MapLibre Native for Android (OpenGL ES build, `org.maplibre.gl:android-sdk-opengl`) with OpenFreeMap vector tiles and our own dark style made from OpenFreeMap's `dark` style. No Google Maps SDK, no Maps Compose, no `MAPS_API_KEY`; M20 removes the key wiring M00 added. Location stays on Play services (fused location, geofencing). No address search in M20; names for places may come from Android's `Geocoder`, never from the public Nominatim API. Attribution stays visible on every map.
+Why: Burak (2026-12-23) wants location to cost nothing and need no billing account. Google Maps needs a Cloud billing account and a key; MapLibre and OpenFreeMap need neither, allow commercial use and run on Android 8. The OpenGL build is chosen because the default artifact is Vulkan-only and the S7 Edge's Vulkan drivers are old.

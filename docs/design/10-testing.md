@@ -47,7 +47,7 @@ No instrumented (`androidTest`) tests on an emulator in CI for v1: GitHub-hosted
 
 - Robolectric renders with the host's Skia, not a phone's GPU: fonts, shadows and anti-aliasing can differ slightly from a real device. Blur (`RenderEffect`) needs API 31+ and may not render in Robolectric; the API 26 fallback is what screenshots show by default.
 - Animations are captured as single frames (tests can set the clock to a frame).
-- Google Maps does not render in Robolectric; the map screen tests use a placeholder in place of the map.
+- MapLibre maps do not render in Robolectric (no OpenGL); the map screen tests use a placeholder in place of the map.
 - Glance widgets: test the widget content with Glance's `glance-appwidget-testing` / `runGlanceAppWidgetUnitTest` and screenshot a Compose preview of the same layout; real widget rendering is checked on the phone.
 - Performance, push delivery, Google sign-in, real photos, location and battery cannot be verified in the sandbox.
 

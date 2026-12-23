@@ -41,9 +41,15 @@ Mockups: `16-location.html` (consent) and `17-map.html` (map and places). Built 
 
 ## 6. Map screen
 
-- Google Maps Compose with a dark map style JSON matching the tokens (`bg` land, `card2` roads, muted labels). Requires `MAPS_API_KEY` (a Google Cloud key restricted to the Android app's package and SHA-1, provided as a secret; see setup). If the key is missing, the map area shows a placeholder card and the rest of the screen still works.
-- Pins are the two avatars (custom markers drawn from a Compose bitmap). My pin shows my live dot; the partner's shows "2 min ago".
-- Places as dashed `sky` circles with a label.
+- **MapLibre Native for Android** (`org.maplibre.gl:android-sdk-opengl`, 13.8.x, open source, BSD-2; minSdk 23) with vector tiles from **OpenFreeMap** (free, no key, no account, no request limit for map views, commercial use allowed). No Google Maps SDK and no Maps API key (decision D-268).
+  - Use the **OpenGL ES** build, not the default `android-sdk` artifact, which is Vulkan-only. The S7 Edge's GPU runs OpenGL ES 3.x well; its Android 8 Vulkan drivers are old and Vulkan is the riskier choice there.
+  - **Style:** start from OpenFreeMap's `dark` style (`https://tiles.openfreemap.org/styles/dark`, based on Dark Matter), save it as `res/raw/map_style_dark.json` and recolour it to the tokens: `bg` (#0B0A10) for land, `card` (#1C1A26) for water, `card2` (#25222F) for roads, `text3` (#8F8CA0) for labels, fewer labels and POIs. Keep its `sources`, `glyphs` and `sprite` URLs exactly as downloaded (all on `tiles.openfreemap.org`). Load it with `Style.Builder().fromJson(...)`. This keeps the look of mockup `17-map.html`.
+  - **Attribution (required by the OpenStreetMap and OpenMapTiles licences):** "© OpenMapTiles © OpenStreetMap contributors" must stay visible on every map. Keep MapLibre's attribution button (ⓘ, bottom left, opening the full credits with links) and do not hide it behind the bottom panel; move it with `uiSettings.setAttributionMargins` above the panel. Keep MapLibre's logo off (allowed) to keep the map calm. OpenFreeMap's own credit is optional but costs nothing, so the style's attribution text keeps it.
+  - **No address search** in M20. Places and memory coordinates are picked on the map (fixed centre pin, drag the map) or with "Use where I am now". A suggested place name can come from Android's `Geocoder` (`getFromLocation` on a background thread on API 26–32, the listener version on 33+; check `Geocoder.isPresent()`; it is free and keyless but may return nothing). Do **not** call the public OSM Nominatim API from the app: its usage policy allows at most 1 request per second for the whole app, forbids autocomplete and needs an identifying User-Agent and caching. If search is wanted later, it needs our own proxy with caching or a paid provider, and is a separate decision.
+  - **No offline map downloads.** OpenFreeMap allows them only with a unique User-Agent and size limits; we don't need them. MapLibre's normal tile cache is enough.
+  - The public OpenFreeMap server comes with no guarantee. If the style or tiles don't load, the map area shows a placeholder card ("Map unavailable right now") and the rest of the screen (pill, distance, last update, buttons) still works. If OpenFreeMap ever goes away, only the style's URLs change (self-hosted OpenFreeMap or another tile host); the code stays.
+- Pins are the two avatars as `SymbolLayer` icons (avatar composable drawn to a bitmap, re-made only when the avatar changes). My pin shows my live dot; the partner's shows "2 min ago".
+- Places as dashed `sky` circles with a label (GeoJSON polygon of the radius in a `FillLayer` + dashed `LineLayer`).
 - Always-visible pill: "Both sharing" (mint), "Deniz paused" (amber) or "Only you" (text3).
 - Bottom panel: distance between us, last update, partner battery (if shared), buttons **On my way**, **Nudge**, **Pause**.
 - Map is subscribed to `live_locations` realtime **only while the map is on screen**.
@@ -53,15 +59,18 @@ Mockups: `16-location.html` (consent) and `17-map.html` (map and places). Built 
 - Fused Location Provider with `PRIORITY_BALANCED_POWER_ACCURACY` for live mode, `PRIORITY_HIGH_ACCURACY` only during On my way.
 - No work at all when sharing is not active.
 - On the S7 Edge, test that the foreground service notification shows and can stop the trip.
+- Map on the S7: one `MapView` at a time, created only when the map screen opens and destroyed when it leaves; `MapLibre.getInstance` lazily on first map, not at app start. Limit zoom to 3–17 and skip 3D buildings and hillshade (none in the dark style). Keep the style's layers few; every extra label layer costs frames on the Mali GPU. Update pins by changing the GeoJSON source data, never by rebuilding the style. Check that pan and zoom stay smooth and that memory goes back down after leaving the map.
+- MapLibre adds native libraries for four ABIs (about 18 MB in the AAR). Dev APKs grow accordingly; M23 release builds use an app bundle, so phones download only their ABI.
 
 ## 8. Google Play requirements (M23)
 
-- Data safety form: precise location, shared with the partner, not sold, deletable.
+- Data safety form: precise location, shared with the partner, not sold, deletable. The map loads tiles from OpenFreeMap, which sees the phone's IP address and which map area is viewed (no account, no positions sent by Flove); mention it in the privacy policy as a map provider.
 - Background location declaration with a short video, needed only because of places. If Play rejects it, Places can be turned off by a remote flag (`app_config` table) while live mode keeps working.
 
 ## 9. Tests
 
 - pgTAP: partner row hidden unless both consented, not paused, not expired, premium; consent off deletes the row; max 5 places; `report_place_event` rejected without consent.
 - Unit: mode state machine, On-my-way stop conditions, geofence registration diff.
-- Screenshot: consent screen in each state (none, me only, partner only, both, paused), map panel without a real map (map replaced by a placeholder in tests).
+- Screenshot: consent screen in each state (none, me only, partner only, both, paused), map panel without a real map (MapLibre needs OpenGL, which Robolectric doesn't have, so tests use the placeholder).
+- Unit: the style JSON parses, contains the attribution and points only at `tiles.openfreemap.org`.
 - Manual phone test script in `docs/plan/M20-location.md`.

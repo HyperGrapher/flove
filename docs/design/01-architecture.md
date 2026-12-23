@@ -22,7 +22,7 @@ Pin every version in `gradle/libs.versions.toml`. Before adding a library, check
 | Google sign-in | Credential Manager + `googleid` | Sign in with the Google ID token through Supabase (`signInWith(IDToken)`). |
 | Push | Firebase Cloud Messaging (`firebase-messaging` via BoM) | No Analytics, no Crashlytics, no other Firebase product. |
 | Widgets | Glance (AppWidget) | M18. |
-| Maps | Google Maps Compose + Play services location | M20, premium location only. |
+| Maps | MapLibre Native Android (OpenGL build) + OpenFreeMap tiles; Play services location and geofencing | M20, premium location only. No API key (D-268). |
 | Billing | Google Play Billing Library | M24, last. |
 | Lint / format | Spotless + ktlint, detekt, Android lint | All run in CI. |
 | Tests | JUnit 4/5, kotlinx-coroutines-test, Turbine, Robolectric, Roborazzi, Room in-memory, MockK only where a fake is impractical | See `10-testing.md`. |
