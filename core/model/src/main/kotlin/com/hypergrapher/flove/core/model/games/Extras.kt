@@ -64,7 +64,7 @@ data class CheckInExperiment(
     val title: String,
     val from: String? = null,
     val status: String = Experiment.STATUS_ACTIVE,
-    @SerialName("ends_on") val endsOn: GameDay = LocalDate.EPOCH,
+    @SerialName("ends_on") val endsOn: GameDay = LocalDate.ofEpochDay(0),
     /** Only the newest check-in that asked about it offers one more week. */
     val extendable: Boolean = true,
 )
@@ -196,8 +196,8 @@ data class RepairStep(
 @Serializable
 data class ExtrasState(
     val week: String = "",
-    val monday: GameDay = LocalDate.EPOCH,
-    val today: GameDay = LocalDate.EPOCH,
+    val monday: GameDay = LocalDate.ofEpochDay(0),
+    val today: GameDay = LocalDate.ofEpochDay(0),
     val checkin: CheckIn? = null,
     @SerialName("last_checkin") val lastCheckin: CheckIn? = null,
     /** Last week's, finished by one of us and not yet by the other. */

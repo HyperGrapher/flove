@@ -31,7 +31,8 @@ data class Experiment(
     @SerialName("status_by") val statusBy: String? = null,
     /** This is one more week of something we already tried. */
     @SerialName("tried_before") val triedBefore: Boolean = false,
-    val today: GameDay = LocalDate.EPOCH,
+    /** Not `LocalDate.EPOCH` (Java 9): Android 8, the S7, has no such field (D-252). */
+    val today: GameDay = LocalDate.ofEpochDay(0),
     val wishes: List<ExperimentWish> = emptyList(),
 ) {
     val tried: Boolean get() = status == STATUS_TRIED
