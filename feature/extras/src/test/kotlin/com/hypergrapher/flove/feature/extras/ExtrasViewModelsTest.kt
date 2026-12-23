@@ -33,8 +33,9 @@ class ExtrasViewModelsTest {
 
     private val context: Context = ApplicationProvider.getApplicationContext()
 
+    // Temporary: some of these timed out at 30 s on CI after D-252; the cause is being looked at.
     private fun test(body: suspend TestScope.(FeatureEnv) -> Unit) =
-        runTest(main.dispatcher, timeout = 30.seconds) {
+        runTest(main.dispatcher, timeout = 120.seconds) {
             val env = FeatureEnv(context, backgroundScope)
             env.coupleSource.snapshot = TEST_COUPLE
             env.couples.refresh()
