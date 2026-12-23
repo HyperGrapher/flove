@@ -2,6 +2,8 @@ package com.hypergrapher.flove.feature.extras
 
 import android.content.Context
 import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import androidx.test.core.app.ApplicationProvider
 import com.hypergrapher.flove.core.model.games.BucketFilter
 import com.hypergrapher.flove.core.model.games.CheckInValue
@@ -11,10 +13,14 @@ import com.hypergrapher.flove.core.testing.ExtrasFixtures
 import com.hypergrapher.flove.core.testing.FeatureEnv
 import com.hypergrapher.flove.core.testing.GameFixtures
 import com.hypergrapher.flove.core.testing.TEST_COUPLE
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withContext
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -33,19 +39,33 @@ class ExtrasViewModelsTest {
 
     private val context: Context = ApplicationProvider.getApplicationContext()
 
-    // Temporary: some of these timed out at 30 s on CI after D-252; the cause is being looked at.
+    /** The view models of this test; their scopes end with it (nothing clears them otherwise). */
+    private val viewModels = mutableListOf<ViewModel>()
+
+    private fun <T : ViewModel> T.kept(): T = also { viewModels += it }
+
+    /**
+     * A view model left running resumes on Room's threads after its test and dispatches to the next test's
+     * Dispatchers.Main: that test then hung, or failed with "Dispatchers.Main is used concurrently with setting it".
+     */
     private fun test(body: suspend TestScope.(FeatureEnv) -> Unit) =
-        runTest(main.dispatcher, timeout = 120.seconds) {
+        runTest(main.dispatcher, timeout = 30.seconds) {
             val env = FeatureEnv(context, backgroundScope)
-            env.coupleSource.snapshot = TEST_COUPLE
-            env.couples.refresh()
-            env.extrasSource.current = ExtrasFixtures.empty
-            body(env)
-            env.close()
+            try {
+                env.coupleSource.snapshot = TEST_COUPLE
+                env.couples.refresh()
+                env.extrasSource.current = ExtrasFixtures.empty
+                body(env)
+            } finally {
+                withContext(NonCancellable) {
+                    viewModels.forEach { it.viewModelScope.coroutineContext.job.cancelAndJoin() }
+                }
+                env.close()
+            }
         }
 
     private fun TestScope.checkIn(env: FeatureEnv): CheckInViewModel {
-        val vm = CheckInViewModel(null, null, env.extras, env.feed, env.gamePeople)
+        val vm = CheckInViewModel(null, null, env.extras, env.feed, env.gamePeople).kept()
         backgroundScope.launch { vm.state.collect {} }
         backgroundScope.launch { vm.whileOnScreen() }
         return vm
@@ -91,7 +111,7 @@ class ExtrasViewModelsTest {
 
     private fun TestScope.dates(env: FeatureEnv): DateIdeasViewModel {
         env.extrasSource.ideas = DateIdeas(ExtrasFixtures.ideas)
-        val vm = DateIdeasViewModel(false, env.extras, env.gamePeople)
+        val vm = DateIdeasViewModel(false, env.extras, env.gamePeople).kept()
         backgroundScope.launch { vm.state.collect {} }
         backgroundScope.launch { vm.whileOnScreen() }
         return vm
@@ -137,7 +157,7 @@ class ExtrasViewModelsTest {
     @Test
     fun theCupNeedsEveryWayAndCanBeTakenAgain() =
         test { env ->
-            val vm = CupViewModel(SavedStateHandle(), env.extras, env.gamePeople)
+            val vm = CupViewModel(SavedStateHandle(), env.extras, env.gamePeople).kept()
             backgroundScope.launch { vm.state.collect {} }
             vm.whileOnScreen()
             val ways = vm.state.first { it.ways != null }.ways!!
@@ -161,7 +181,7 @@ class ExtrasViewModelsTest {
     @Test
     fun anItemIAddClearsTheFieldAndIsNotHidden() =
         test { env ->
-            val vm = BucketListViewModel(SavedStateHandle(), env.extras, env.gamePeople)
+            val vm = BucketListViewModel(SavedStateHandle(), env.extras, env.gamePeople).kept()
             backgroundScope.launch { vm.state.collect {} }
             vm.whileOnScreen()
             vm.state.first { it.items != null }
