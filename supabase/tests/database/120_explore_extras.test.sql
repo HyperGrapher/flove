@@ -35,15 +35,17 @@ select throws_ok(format($$select public.get_checkin(%L)$$, :'cid'), 'P0001', 'FL
 select throws_ok(format($$select public.answer_checkin(%L, '{}')$$, :'cid'), 'P0001', 'FLOVE:NOT_FOUND', 'nor answers in it');
 select is((select count(*)::int from public.checkins where id = :'cid'), 0, 'RLS: another couple sees no row');
 
--- an experiment that starts before the first answer is asked about
+-- an experiment that is there when the check-in is made is asked about (one that comes later: 122)
 reset role;
 select private.seed_game_deck('x-check', 'grow_together', false, 95, 'checkup', null, '{}', true, 'X', 'd', 'h');
 insert into public.game_rounds (couple_id, deck_id, type_key, mode, status, depth_cap, size, started_by)
   select :'cpl', id, 'grow_together', 'async', 'complete', 2, 8, :'a' from public.game_decks where key = 'x-check' returning id as round \gset
 insert into public.game_experiments (couple_id, round_id, area, title, from_user_id, starts_on, ends_on)
   values (:'cpl', :'round', 'fun', 'had one evening with no plans', :'a', current_date - 2, current_date + 4) returning id as exp \gset
+delete from public.checkins where id = :'cid';
 select tests.authenticate_as(:'a');
 select public.start_or_get_checkin() as ch \gset
+select (:'ch'::jsonb ->> 'id') as cid \gset
 select is(jsonb_array_length(:'ch'::jsonb -> 'cards'), 7, 'with an experiment there is a seventh question');
 select is(:'ch'::jsonb #>> '{experiment,title}', 'had one evening with no plans', 'about its wish');
 select is((public.extras_state() ->> 'experiment_week')::boolean, true, 'Explore knows it too');
@@ -76,10 +78,10 @@ select tests.authenticate_as(:'a');
 select is((select (k ->> 'partner_reaction', k ->> 'messages')::text from (select public.get_checkin(:'cid') #> '{cards,0}' as k) x), '(love,1)', 'arrive');
 select public.mark_checkin_revealed(:'cid');
 select is((public.extras_state() #>> '{checkin,revealed}')::boolean, true, 'seen is remembered');
-select lives_ok(format($$select public.extend_experiment(%L)$$, :'exp'), 'One more week');
+select lives_ok(format($$select public.extend_experiment(%L, %L)$$, :'exp', :'cid'), 'One more week');
 select is((select (status, ends_on - starts_on)::text from public.game_experiments where id = :'exp'), '(active,6)', 'is seven new days');
 select tests.authenticate_as(:'c');
-select throws_ok(format($$select public.extend_experiment(%L)$$, :'exp'), 'P0001', 'FLOVE:NOT_FOUND', 'not for another couple');
+select throws_ok(format($$select public.extend_experiment(%L, %L)$$, :'exp', :'cid'), 'P0001', 'FLOVE:NOT_FOUND', 'not for another couple');
 select throws_ok(format($$select public.post_thread_message('checkin', %L, 'Hi')$$, :'open'::jsonb #>> '{cards,0,id}'), 'P0001', 'FLOVE:NOT_FOUND', 'nor its threads');
 reset role;
 select is(tests.events('checkin_done'), 2, 'each of us told once');
