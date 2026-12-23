@@ -10,6 +10,7 @@ import com.hypergrapher.flove.core.model.games.DateIdeas
 import com.hypergrapher.flove.core.testing.ExtrasFixtures
 import com.hypergrapher.flove.core.testing.FeatureEnv
 import com.hypergrapher.flove.core.testing.GameFixtures
+import com.hypergrapher.flove.core.testing.MainDispatcherRule
 import com.hypergrapher.flove.core.testing.TEST_COUPLE
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -33,9 +34,8 @@ class ExtrasViewModelsTest {
 
     private val context: Context = ApplicationProvider.getApplicationContext()
 
-    // Temporary: some of these timed out at 30 s on CI after D-252; the cause is being looked at.
     private fun test(body: suspend TestScope.(FeatureEnv) -> Unit) =
-        runTest(main.dispatcher, timeout = 120.seconds) {
+        runTest(main.dispatcher, timeout = 30.seconds) {
             val env = FeatureEnv(context, backgroundScope)
             env.coupleSource.snapshot = TEST_COUPLE
             env.couples.refresh()

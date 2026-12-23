@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import com.hypergrapher.flove.core.model.PushTypes
 import com.hypergrapher.flove.core.testing.FeatureEnv
+import com.hypergrapher.flove.core.testing.MainDispatcherRule
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest

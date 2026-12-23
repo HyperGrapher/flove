@@ -7,6 +7,7 @@ import androidx.test.core.app.ApplicationProvider
 import com.hypergrapher.flove.core.common.FloveError
 import com.hypergrapher.flove.core.network.FloveServerException
 import com.hypergrapher.flove.core.testing.FeatureEnv
+import com.hypergrapher.flove.core.testing.MainDispatcherRule
 import com.hypergrapher.flove.core.testing.TEST_COUPLE
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancel

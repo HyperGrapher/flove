@@ -5,6 +5,7 @@ import androidx.test.core.app.ApplicationProvider
 import com.hypergrapher.flove.core.model.games.Experiment
 import com.hypergrapher.flove.core.testing.FeatureEnv
 import com.hypergrapher.flove.core.testing.GrowFixtures
+import com.hypergrapher.flove.core.testing.MainDispatcherRule
 import com.hypergrapher.flove.core.testing.TEST_COUPLE
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch

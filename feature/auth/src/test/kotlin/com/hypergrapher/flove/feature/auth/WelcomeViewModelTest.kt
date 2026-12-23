@@ -3,6 +3,7 @@ package com.hypergrapher.flove.feature.auth
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import com.hypergrapher.flove.core.network.FloveBackendConfig
+import com.hypergrapher.flove.core.testing.MainDispatcherRule
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

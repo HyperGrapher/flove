@@ -2,6 +2,7 @@ package com.hypergrapher.flove.feature.rituals
 
 import com.hypergrapher.flove.core.designsystem.Mood
 import com.hypergrapher.flove.core.testing.FeatureEnv
+import com.hypergrapher.flove.core.testing.MainDispatcherRule
 import com.hypergrapher.flove.core.testing.TEST_COUPLE
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
