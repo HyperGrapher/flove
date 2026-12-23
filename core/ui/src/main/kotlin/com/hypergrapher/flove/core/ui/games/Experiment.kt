@@ -124,40 +124,50 @@ fun ExperimentPanel(
                 color = if (experiment.tried) FloveTheme.colors.mint else FloveTheme.colors.text,
             )
         }
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(FloveTheme.spacing.s2),
-            verticalArrangement = Arrangement.spacedBy(FloveTheme.spacing.s2),
-        ) {
-            // once the week is over it was tried or it was not: "Not yet" no longer fits (L15)
-            if (ask && !experiment.tried) {
-                FloveButton(
-                    stringResource(R.string.game_exp_yes),
-                    { actions.onStatus(Experiment.STATUS_TRIED) },
-                    variant = FloveButtonVariant.Soft,
-                    modifier = Modifier.minimumInteractiveComponentSize(),
-                    size = FloveButtonSize.Small,
-                    enabled = !actions.busy,
-                )
-                if (!experiment.notYet) {
-                    FloveButton(
-                        stringResource(if (experiment.over) R.string.game_exp_no_past else R.string.game_exp_no),
-                        { actions.onStatus(Experiment.STATUS_NOT_TRIED) },
-                        modifier = Modifier.minimumInteractiveComponentSize(),
-                        variant = FloveButtonVariant.Tonal,
-                        size = FloveButtonSize.Small,
-                        enabled = !actions.busy,
-                    )
-                }
-            }
+        ExperimentButtons(experiment, actions, ask)
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ExperimentButtons(
+    experiment: Experiment,
+    actions: ExperimentActions,
+    ask: Boolean,
+) {
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(FloveTheme.spacing.s2),
+        verticalArrangement = Arrangement.spacedBy(FloveTheme.spacing.s2),
+    ) {
+        // once the week is over it was tried or it was not: "Not yet" no longer fits (L15)
+        if (ask && !experiment.tried) {
             FloveButton(
-                stringResource(R.string.game_exp_change),
-                actions.onChange,
+                stringResource(R.string.game_exp_yes),
+                { actions.onStatus(Experiment.STATUS_TRIED) },
+                variant = FloveButtonVariant.Soft,
                 modifier = Modifier.minimumInteractiveComponentSize(),
-                variant = if (ask) FloveButtonVariant.Ghost else FloveButtonVariant.Tonal,
                 size = FloveButtonSize.Small,
                 enabled = !actions.busy,
             )
+            if (!experiment.notYet) {
+                FloveButton(
+                    stringResource(if (experiment.over) R.string.game_exp_no_past else R.string.game_exp_no),
+                    { actions.onStatus(Experiment.STATUS_NOT_TRIED) },
+                    modifier = Modifier.minimumInteractiveComponentSize(),
+                    variant = FloveButtonVariant.Tonal,
+                    size = FloveButtonSize.Small,
+                    enabled = !actions.busy,
+                )
+            }
         }
+        FloveButton(
+            stringResource(R.string.game_exp_change),
+            actions.onChange,
+            modifier = Modifier.minimumInteractiveComponentSize(),
+            variant = if (ask) FloveButtonVariant.Ghost else FloveButtonVariant.Tonal,
+            size = FloveButtonSize.Small,
+            enabled = !actions.busy,
+        )
     }
 }
 

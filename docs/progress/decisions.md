@@ -912,4 +912,3 @@ Why: "you flip them together" reads as if a "Not for me" or a low rating would b
 
 ### D-240: Smaller rules from the M15 review
 Wish List has no Pass button (L5). History shows one Know Me chart, without the small curve in the story card (L6). Both faces on a pause word only when both wrote the same one (L14).
-

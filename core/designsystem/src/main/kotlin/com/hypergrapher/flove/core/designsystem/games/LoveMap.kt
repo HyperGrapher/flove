@@ -140,7 +140,7 @@ fun LoveMapChart(
                         picked = if (picked == hit) null else hit
                     }
                 }.drawWithCache {
-                    // Labels and paths are made once per size, data and pick; a frame of the animation only scales (M4).
+                    // Made once per size, data and pick; a frame of the animation only scales (M4).
                     if (petals.isEmpty()) return@drawWithCache onDrawBehind {}
                     val center = Offset(size.width / 2, size.height / 2)
                     val room = LABEL_ROOM.dp.toPx().toInt()
