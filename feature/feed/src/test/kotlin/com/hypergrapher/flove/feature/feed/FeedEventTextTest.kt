@@ -73,9 +73,13 @@ class FeedEventTextTest {
 
     @Test
     fun arrivalsNameThePlace() {
+        fun placed(
+            item: FeedItem,
+            mine: Boolean = false,
+        ) = locationText(context, mine, "Deniz", item.title, item)
         val arrived = item(FeedTypes.PLACE_ARRIVE, """{"title":"Home"}""")
-        assertEquals("Deniz arrived at Home", text(arrived))
-        assertEquals("You arrived at Home", text(arrived, mine = true))
-        assertEquals("Deniz left Home", text(item(FeedTypes.PLACE_LEAVE, """{"title":"Home"}""")))
+        assertEquals("Deniz arrived at Home", placed(arrived))
+        assertEquals("You arrived at Home", placed(arrived, mine = true))
+        assertEquals("Deniz left Home", placed(item(FeedTypes.PLACE_LEAVE, """{"title":"Home"}""")))
     }
 }
