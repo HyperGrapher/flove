@@ -12,6 +12,7 @@ import com.hypergrapher.flove.core.designsystem.widgets.FaceCard
 import com.hypergrapher.flove.core.designsystem.widgets.FacePerson
 import com.hypergrapher.flove.core.designsystem.widgets.HeartState
 import com.hypergrapher.flove.core.designsystem.widgets.WidgetFace
+import com.hypergrapher.flove.core.model.calendar.EventTimes
 import com.hypergrapher.flove.core.model.widget.WidgetBoard
 import com.hypergrapher.flove.core.model.widget.WidgetNext
 import com.hypergrapher.flove.core.model.widget.WidgetPerson
@@ -22,6 +23,7 @@ import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
+import java.util.Locale
 
 /** What tapping the heart led to, shown on the widget for a few seconds. */
 enum class NudgeNote { Sending, Sent, TooSoon, DailyLimit, Failed }
@@ -32,15 +34,48 @@ data class FacePhotos(
     val partner: ImageBitmap? = null,
 )
 
+/** How this phone writes times and dates right now. */
+data class WidgetFormat(
+    val language: String,
+    val zone: ZoneId,
+    val twentyFourHour: Boolean,
+) {
+    companion object {
+        fun of(context: Context) =
+            WidgetFormat(
+                context.resources.configuration.locales[0]
+                    .toLanguageTag(),
+                ZoneId.systemDefault(),
+                DateFormat.is24HourFormat(context),
+            )
+    }
+}
+
+private const val DAY_SKELETON = "EEEdMMM"
+
+/**
+ * The countdown's date. Some phones have no pattern for the skeleton and hand it back unchanged, which reads as
+ * "Sa.19Dez."; then the locale's own medium date is used (review M18 L2).
+ */
+internal fun dayFormatter(
+    pattern: String,
+    locale: Locale,
+): DateTimeFormatter =
+    if (pattern == DAY_SKELETON) {
+        DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale)
+    } else {
+        DateTimeFormatter.ofPattern(pattern, locale)
+    }
+
 /** Puts a [WidgetBoard] into words. [context] must already be in the app's language. */
 class WidgetFaces(
     private val context: Context,
     private val zone: ZoneId = ZoneId.systemDefault(),
+    private val twentyFourHour: Boolean = DateFormat.is24HourFormat(context),
 ) {
     private val locale = context.resources.configuration.locales[0]
-    private val time = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(locale)
     private val date = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale)
-    private val weekday = DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "EEEdMMM"), locale)
+    private val weekday = dayFormatter(DateFormat.getBestDateTimePattern(locale, DAY_SKELETON), locale)
 
     fun face(
         kind: WidgetKind,
@@ -95,7 +130,7 @@ class WidgetFaces(
         if (next == null) {
             return invite(R.string.widget_next_none_title, R.string.widget_next_none_line, Scene.Calendar)
         }
-        val clock = next.startsAt?.atZone(next.zone)?.format(time)
+        val clock = next.startsAt?.let { EventTimes.clock(it, next.zone, twentyFourHour, locale) }
         val onDay = next.day.format(weekday)
         val timed = clock?.let { text(R.string.widget_next_time_title, it, next.title) } ?: next.title
         val cap = cap(text(R.string.widget_next_cap))
@@ -271,7 +306,8 @@ class WidgetFaces(
 
     private fun name(person: WidgetPerson) = person.name.ifBlank { text(R.string.widget_partner_fallback) }
 
-    private fun clock(at: Instant) = at.atZone(zone).format(time)
+    // the same rule as the calendar, so a time reads alike on both (review M18 L1)
+    private fun clock(at: Instant) = EventTimes.clock(at, zone, twentyFourHour, locale)
 
     private fun cap(text: String) = text.uppercase(locale)
 

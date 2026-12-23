@@ -1,6 +1,8 @@
 package com.hypergrapher.flove.widget
 
 import android.content.Context
+import android.text.format.DateFormat
+import androidx.core.content.ContextCompat
 import com.hypergrapher.flove.core.common.Clock
 import com.hypergrapher.flove.core.data.WidgetDataRepository
 import com.hypergrapher.flove.core.model.rituals.Feeling
@@ -13,21 +15,30 @@ import com.hypergrapher.flove.core.model.widget.WidgetRules
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
 import dagger.hilt.android.EntryPointAccessors
+import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
 import java.time.Duration
 import java.time.Instant
 import java.time.ZoneId
 import javax.inject.Inject
 import javax.inject.Singleton
 
-/** The stored facts and the moment they are read at. */
+/**
+ * The stored facts and the moment they are read at, with how this phone writes things then: the app's language, the
+ * time zone and the 12/24-hour setting. A running widget session is drawn again when any of them changes (review M18
+ * M5, L1).
+ */
 data class WidgetMoment(
     val facts: WidgetFacts,
     val now: Instant,
+    val language: String = "",
+    val zone: ZoneId = ZoneId.systemDefault(),
+    val twentyFourHour: Boolean = false,
 )
 
 /** Feeds every running widget. [touch] moves the clock on: a new day or an ended feeling shows without new data. */
@@ -35,16 +46,29 @@ data class WidgetMoment(
 class WidgetSource
     @Inject
     constructor(
+        @param:ApplicationContext private val context: Context,
         repository: WidgetDataRepository,
         private val clock: Clock,
     ) {
-        private val tick = MutableStateFlow(clock.now())
+        private val tick = MutableStateFlow(0)
 
         val moments: Flow<WidgetMoment> =
-            combine(repository.facts, tick) { facts, _ -> WidgetMoment(facts, clock.now()) }
+            combine(repository.facts, tick) { facts, _ ->
+                WidgetMoment(
+                    facts = facts,
+                    now = clock.now(),
+                    language =
+                        ContextCompat
+                            .getContextForLanguage(context)
+                            .resources.configuration.locales[0]
+                            .toLanguageTag(),
+                    zone = ZoneId.systemDefault(),
+                    twentyFourHour = DateFormat.is24HourFormat(context),
+                )
+            }
 
         fun touch() {
-            tick.value = clock.now()
+            tick.update { it + 1 }
         }
 
         /** For previews: the couple as they are, with something to see where their widgets would be empty. */

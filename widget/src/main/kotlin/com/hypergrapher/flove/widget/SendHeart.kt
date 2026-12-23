@@ -1,12 +1,11 @@
 package com.hypergrapher.flove.widget
 
 import android.content.Context
+import androidx.datastore.preferences.core.MutablePreferences
 import androidx.glance.GlanceId
 import androidx.glance.action.ActionParameters
 import androidx.glance.appwidget.action.ActionCallback
-import androidx.glance.appwidget.state.getAppWidgetState
 import androidx.glance.appwidget.state.updateAppWidgetState
-import androidx.glance.state.PreferencesGlanceStateDefinition
 import com.hypergrapher.flove.core.common.Clock
 import com.hypergrapher.flove.core.common.FloveError
 import com.hypergrapher.flove.core.common.Outcome
@@ -47,6 +46,28 @@ class HeartSender
         }
     }
 
+/**
+ * One tap on the heart. Whether it sends is decided in the same edit that writes "Sending", so two taps at once send
+ * one heart (review M18 L3).
+ */
+internal suspend fun tapHeart(
+    sender: HeartSender,
+    edit: suspend ((MutablePreferences) -> Unit) -> Unit,
+    redraw: suspend () -> Unit,
+) {
+    var mine = false
+    edit { prefs ->
+        val now = sender.clock.now()
+        mine = WidgetState.of(prefs).noteAt(now) != NudgeNote.Sending
+        if (mine) prefs.show(NudgeNote.Sending, now)
+    }
+    if (!mine) return
+    redraw()
+    val result = sender.send()
+    edit { it.show(result, sender.clock.now()) }
+    redraw()
+}
+
 /** The heart on the feeling widget. A second tap while the first is on its way does nothing. */
 class SendHeartAction : ActionCallback {
     override suspend fun onAction(
@@ -55,16 +76,13 @@ class SendHeartAction : ActionCallback {
         parameters: ActionParameters,
     ) {
         val deps = widgetDeps(context)
-        val sender = deps.hearts()
-        val state = WidgetState.of(getAppWidgetState(context, PreferencesGlanceStateDefinition, glanceId))
-        if (state.noteAt(sender.clock.now()) == NudgeNote.Sending) return
-
-        suspend fun note(note: NudgeNote) {
-            updateAppWidgetState(context, glanceId) { it.show(note, sender.clock.now()) }
-            deps.source().touch()
-            FeelingWidget().update(context, glanceId)
-        }
-        note(NudgeNote.Sending)
-        note(sender.send())
+        tapHeart(
+            deps.hearts(),
+            edit = { change -> updateAppWidgetState(context, glanceId) { change(it) } },
+            redraw = {
+                deps.source().touch()
+                FeelingWidget().update(context, glanceId)
+            },
+        )
     }
 }

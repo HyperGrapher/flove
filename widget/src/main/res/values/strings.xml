@@ -31,6 +31,7 @@
     <string name="widget_heart_title">%1$s is thinking of you</string>
     <string name="widget_heart_at">at %1$s</string>
     <string name="widget_nudge_action">Send %1$s a heart</string>
+    <string name="widget_open_spoken">%1$s. Open Flove</string>
     <string name="widget_nudge_cap">To %1$s</string>
     <string name="widget_nudge_sending">On its way…</string>
     <string name="widget_nudge_sent">%1$s will feel this</string>

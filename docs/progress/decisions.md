@@ -1076,3 +1076,7 @@ Why: every partner phone was woken for a full sync, widget or not.
 ### D-316: A session that is still unknown is tried again (review M18 M2)
 Decision: `SessionRepository.awaitSession` answers `Unknown` when the stored session isn't read within the limit. `SyncWorker` then returns retry, `WidgetDataRepository.refresh` reports a failed run and the token registration tries again; signed out still ends the job.
 Why: a slow cold start under Doze read as signed out, and the push was dropped.
+
+### D-317: A widget's moment carries how the phone writes things (review M18 M5, L1)
+Decision: `WidgetMoment` has the language, the time zone and the 12/24-hour setting, read at every tick; the running composition builds its words from them, and `WidgetRefresher.start()` ticks. Times use the calendar's rule (`EventTimes.clock`). A phone without a pattern for the countdown's date uses the medium date.
+Why: a session that was still running kept the old language and zone, and the widget ignored the 24-hour switch.

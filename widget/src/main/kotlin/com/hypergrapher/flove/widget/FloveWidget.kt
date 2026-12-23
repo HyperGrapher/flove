@@ -42,6 +42,8 @@ import androidx.glance.layout.fillMaxSize
 import androidx.glance.layout.padding
 import androidx.glance.layout.size
 import androidx.glance.layout.width
+import androidx.glance.semantics.contentDescription
+import androidx.glance.semantics.semantics
 import com.hypergrapher.flove.core.designsystem.widgets.HeartState
 import com.hypergrapher.flove.core.designsystem.widgets.WidgetFace
 import com.hypergrapher.flove.core.designsystem.widgets.WidgetPictures
@@ -70,22 +72,8 @@ abstract class FloveWidget(
         val source = deps.source()
         val photos = deps.photos()
         val first = source.moments.first()
-        val language = ContextCompat.getContextForLanguage(context)
         provideContent {
-            val moment by source.moments.collectAsState(first)
-            val board = remember(moment) { WidgetRules.board(moment.facts, moment.now) }
-            val pictures by produceState(FacePhotos(), board) { photos.load(board) { value = it } }
-            val state = WidgetState.of(currentState<Preferences>())
-            val note = state.noteAt(moment.now)
-            // the note goes by itself: this composition is still running a few seconds after the tap
-            LaunchedEffect(state.noteUntil) {
-                val left = state.noteUntil - moment.now.toEpochMilli()
-                if (state.note != null && left > 0) {
-                    delay(left)
-                    source.touch()
-                }
-            }
-            WidgetLayer(language, kind, board, state.style, pictures, note)
+            LiveWidget(context, kind, source, first) { board, show -> photos.load(board, show) }
         }
     }
 
@@ -97,6 +85,36 @@ abstract class FloveWidget(
         val board = widgetDeps(context).source().previewBoard(language)
         provideContent { WidgetLayer(language, kind, board, WidgetStyle.Love, FacePhotos(), null, kind.preview) }
     }
+}
+
+/**
+ * A widget while its session runs: everything it shows follows the newest [WidgetMoment], the language and zone too
+ * (review M18 M5).
+ */
+@Composable
+internal fun LiveWidget(
+    context: Context,
+    kind: WidgetKind,
+    source: WidgetSource,
+    first: WidgetMoment,
+    loadPhotos: suspend (WidgetBoard, (FacePhotos) -> Unit) -> Unit,
+) {
+    val moment by source.moments.collectAsState(first)
+    val language = remember(moment.language) { ContextCompat.getContextForLanguage(context) }
+    val board = remember(moment) { WidgetRules.board(moment.facts, moment.now) }
+    val pictures by produceState(FacePhotos(), board) { loadPhotos(board) { value = it } }
+    val state = WidgetState.of(currentState<Preferences>())
+    val note = state.noteAt(moment.now)
+    // the note goes by itself: this composition is still running a few seconds after the tap
+    LaunchedEffect(state.noteUntil) {
+        val left = state.noteUntil - moment.now.toEpochMilli()
+        if (state.note != null && left > 0) {
+            delay(left)
+            source.touch()
+        }
+    }
+    val format = WidgetFormat(moment.language, moment.zone, moment.twentyFourHour)
+    WidgetLayer(language, kind, board, state.style, pictures, note, format = format)
 }
 
 class DaysWidget : FloveWidget(WidgetKind.Days)
@@ -143,14 +161,23 @@ internal fun WidgetLayer(
     photos: FacePhotos,
     note: NudgeNote?,
     preview: DpSize? = null,
+    format: WidgetFormat = WidgetFormat.of(context),
 ) {
     val style = chosen.shownWith((board as? WidgetBoard.Together)?.premium == true)
-    val words = remember(context) { WidgetFaces(context) }
-    val face = remember(board, photos, note) { words.face(kind, board, photos, note) }
+    // keyed on the format too: from Android 13 the context stays the same object when the language changes
+    val words = remember(context, format) { WidgetFaces(context, format.zone, format.twentyFourHour) }
+    val face = remember(words, board, photos, note) { words.face(kind, board, photos, note) }
     val pictures = remember(context) { WidgetPictures(context) }
     val size = preview ?: LocalSize.current.takeIf { it.width > 0.dp && it.height > 0.dp } ?: kind.preview
     val open = actionStartActivity(openIntent(context, kind.link(board)))
-    var surface = GlanceModifier.fillMaxSize().appWidgetBackground().clickable(open)
+    // a screen reader hears what is on the widget and what a tap does (review M18 L7)
+    val opens = context.getString(R.string.widget_open_spoken, face.spoken.trimEnd('.'))
+    var surface =
+        GlanceModifier
+            .fillMaxSize()
+            .appWidgetBackground()
+            .semantics { contentDescription = opens }
+            .clickable(open)
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
         surface = surface.cornerRadius(android.R.dimen.system_app_widget_background_radius)
     }
@@ -158,7 +185,7 @@ internal fun WidgetLayer(
         val back = remember(style, face, size) { pictures.backdrop(style, face, size, cornerOf(context)) }
         val content = remember(style, face, size) { pictures.content(style, face, size) }
         Image(ImageProvider(back), null, GlanceModifier.fillMaxSize(), ContentScale.FillBounds)
-        Image(ImageProvider(content), face.spoken, GlanceModifier.fillMaxSize(), ContentScale.Fit)
+        Image(ImageProvider(content), null, GlanceModifier.fillMaxSize(), ContentScale.Fit)
         Extras(context, face, style, size, pictures, words.heartAction(board))
     }
 }

@@ -1,6 +1,7 @@
 package com.hypergrapher.flove.widget
 
 import android.content.Context
+import android.provider.Settings
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.glance.appwidget.testing.unit.GlanceAppWidgetUnitTest
@@ -10,11 +11,13 @@ import androidx.glance.appwidget.testing.unit.runGlanceAppWidgetUnitTest
 import androidx.glance.testing.unit.hasContentDescription
 import androidx.glance.testing.unit.hasContentDescriptionEqualTo
 import androidx.test.core.app.ApplicationProvider
+import com.hypergrapher.flove.core.designsystem.widgets.WidgetFace
 import com.hypergrapher.flove.core.model.widget.WidgetBoard
 import com.hypergrapher.flove.core.model.widget.WidgetNext
 import com.hypergrapher.flove.core.model.widget.WidgetQuestions
 import com.hypergrapher.flove.core.model.widget.WidgetStyle
 import org.junit.After
+import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -24,6 +27,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.time.Duration
 import java.time.LocalDate
+import java.util.Locale
 import java.util.TimeZone
 import kotlin.time.Duration.Companion.seconds
 
@@ -55,7 +59,9 @@ class WidgetContentTest {
         check()
     }
 
-    private fun GlanceAppWidgetUnitTest.says(text: String) = onNode(hasContentDescriptionEqualTo(text)).assertExists()
+    /** The whole description of the widget: what it shows, then what a tap does. */
+    private fun GlanceAppWidgetUnitTest.says(text: String) =
+        onNode(hasContentDescriptionEqualTo("${text.trimEnd('.')}. Open Flove")).assertExists()
 
     private fun GlanceAppWidgetUnitTest.opens(link: String?) =
         onNode(hasStartActivityClickAction(openIntent(context, link))).assertExists()
@@ -176,6 +182,35 @@ class WidgetContentTest {
         show(WidgetKind.Days, Boards.together.copy(days = 1204)) {
             onNode(hasContentDescription("1.204 Tage zusammen")).assertExists()
         }
+    }
+
+    // review M18 L7
+    @Test
+    fun `the widget says that a tap opens Flove, along with what it shows`() =
+        show(WidgetKind.Days) {
+            says("959 days together, since May 1, 2024")
+        }
+
+    // review M18 L1
+    @Test
+    fun `times follow the phone's 12 or 24 hour setting`() {
+        Settings.System.putString(context.contentResolver, Settings.System.TIME_12_24, "24")
+        show(WidgetKind.Countdown) {
+            onNode(hasContentDescription("Next time together")).assertExists()
+        }
+        assertEquals("since 16:25", WidgetFaces(context).feelingDetail())
+        Settings.System.putString(context.contentResolver, Settings.System.TIME_12_24, "12")
+        assertEquals("since 4:25 PM", WidgetFaces(context).feelingDetail())
+    }
+
+    private fun WidgetFaces.feelingDetail() = (face(WidgetKind.Feeling, Boards.together) as WidgetFace.Feeling).detail
+
+    // review M18 L2
+    @Test
+    fun `a phone without a pattern for the date uses its medium date`() {
+        val day = LocalDate.of(2026, 12, 19)
+        assertEquals("19.12.2026", day.format(dayFormatter("EEEdMMM", Locale.GERMANY)))
+        assertEquals("Sa., 19. Dez.", day.format(dayFormatter("EEE, d. MMM", Locale.GERMANY)))
     }
 
     @Test

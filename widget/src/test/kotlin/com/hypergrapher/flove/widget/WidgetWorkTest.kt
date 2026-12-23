@@ -4,6 +4,7 @@ import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProviderInfo
 import android.content.ComponentName
 import android.content.Context
+import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.mutablePreferencesOf
 import androidx.test.core.app.ApplicationProvider
 import androidx.work.Configuration
@@ -23,6 +24,8 @@ import com.hypergrapher.flove.core.testing.FeatureEnv
 import com.hypergrapher.flove.core.testing.TEST_COUPLE
 import com.hypergrapher.flove.widget.WidgetState.Companion.choose
 import com.hypergrapher.flove.widget.WidgetState.Companion.show
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.async
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
@@ -87,6 +90,24 @@ class WidgetWorkTest {
             assertEquals(0, env.ritualsSource.nudges)
         }
 
+    // review M18 L3
+    @Test
+    fun `two taps at once send one heart and the widget says it is on its way`() =
+        env { env ->
+            val prefs = mutablePreferencesOf()
+            val onItsWay = CompletableDeferred<Unit>()
+            val edit: suspend ((MutablePreferences) -> Unit) -> Unit = { change -> change(prefs) }
+            // the first tap stops after "Sending" is written, the second arrives then
+            val first = async { tapHeart(sender(env), edit, redraw = { onItsWay.await() }) }
+            tapHeart(sender(env), edit, redraw = {})
+            assertEquals(0, env.ritualsSource.nudges)
+            assertEquals(NudgeNote.Sending, WidgetState.of(prefs).noteAt(env.clock.now()))
+            onItsWay.complete(Unit)
+            first.await()
+            assertEquals(1, env.ritualsSource.nudges)
+            assertEquals(NudgeNote.Sent, WidgetState.of(prefs).noteAt(env.clock.now()))
+        }
+
     @Test
     fun `a note goes by itself and the style stays`() {
         val prefs = mutablePreferencesOf()
@@ -103,7 +124,7 @@ class WidgetWorkTest {
         env: FeatureEnv,
         scope: TestScope,
     ): WidgetRefresher {
-        val source = WidgetSource(env.widgetData, env.clock)
+        val source = WidgetSource(context, env.widgetData, env.clock)
         val placement = WidgetPlacement(env.preferences, emptySet())
         return WidgetRefresher(context, source, env.widgetData, placement, scope.backgroundScope)
     }

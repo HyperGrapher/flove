@@ -78,6 +78,8 @@ class WidgetRefresher
          */
         @OptIn(FlowPreview::class)
         fun start() {
+            // a session still running draws again with the new language, also when nothing else changed
+            source.touch()
             scope.launch { guarded { update() } }
             if (watching?.isActive != true) {
                 watching = scope.launch { repository.facts.debounce(SETTLE).collect { guarded { update() } } }
