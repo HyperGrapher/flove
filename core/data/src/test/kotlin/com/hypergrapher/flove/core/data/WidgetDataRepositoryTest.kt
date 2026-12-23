@@ -90,7 +90,12 @@ class WidgetDataRepositoryTest {
             val env = DataTestEnv(backgroundScope).withEverything()
             env.widgetData.refresh()
             env.auth.state.value = SessionState.Unknown
-            assertEquals(tired, env.widgetData.facts.first().feeling)
+            assertEquals(
+                tired,
+                env.widgetData.facts
+                    .first()
+                    .feeling,
+            )
         }
 
     @Test
@@ -124,7 +129,11 @@ class WidgetDataRepositoryTest {
             env.widgetData.refresh()
             env.coupleSource.snapshot = null
             assertTrue(env.widgetData.refresh())
-            assertNull(env.widgetData.facts.first().couple)
+            assertNull(
+                env.widgetData.facts
+                    .first()
+                    .couple,
+            )
             assertNull(
                 env.db
                     .widgetDao()

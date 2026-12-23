@@ -75,7 +75,7 @@ sealed interface WidgetQuestions {
         override val cards: List<Card>,
     ) : WidgetQuestions
 
-    /** My partner has answered all of them and I have [left]: "Deniz is waiting for you". */
+    /** My partner has answered something I have not; I have [left] to go: "Deniz is waiting for you". */
     data class PartnerWaits(
         val left: Int,
         override val cards: List<Card>,
@@ -195,7 +195,12 @@ object WidgetRules {
     }
 
     private fun questions(set: DailySet?): WidgetQuestions {
-        val cards = set?.items?.sortedBy { it.position }?.map { WidgetQuestions.Card(it.mine, it.theirs) }.orEmpty()
+        val cards =
+            set
+                ?.items
+                ?.sortedBy { it.position }
+                ?.map { WidgetQuestions.Card(it.mine, it.theirs) }
+                .orEmpty()
         if (cards.isEmpty()) {
             return WidgetQuestions.New(List(DAILY_QUESTIONS) { WidgetQuestions.Card(mine = false, theirs = false) })
         }
@@ -204,7 +209,7 @@ object WidgetRules {
         return when {
             myLeft == 0 && theirLeft == 0 -> WidgetQuestions.AllOpen(cards)
             myLeft == 0 -> WidgetQuestions.WaitingForPartner(theirLeft, cards)
-            theirLeft == 0 -> WidgetQuestions.PartnerWaits(myLeft, cards)
+            cards.any { it.theirs && !it.mine } -> WidgetQuestions.PartnerWaits(myLeft, cards)
             myLeft == cards.size && theirLeft == cards.size -> WidgetQuestions.New(cards)
             else -> WidgetQuestions.Open(myLeft, started = myLeft < cards.size, cards)
         }

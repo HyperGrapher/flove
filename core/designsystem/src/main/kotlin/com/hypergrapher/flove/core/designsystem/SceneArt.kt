@@ -9,6 +9,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -129,17 +130,25 @@ fun SceneArt(
         val at = phase ?: loop.floatValue
         val unit = this.size.minDimension / SCENE_UNIT
         scale(unit, unit, pivot = Offset.Zero) {
-            with(ink) {
-                when (scene) {
-                    Scene.Questions -> questions(at)
-                    Scene.Moon -> moon(at)
-                    Scene.Jar -> jar(at, fill)
-                    Scene.Envelope -> envelope(at)
-                    Scene.EnvelopeOpen -> envelopeOpen(at)
-                    Scene.Photos -> photos(at)
-                    else -> moreScenes(scene, at)
-                }
-            }
+            drawScene(ink, scene, at, fill)
         }
+    }
+}
+
+/** One moment of a scene, [at] 0 to 1, in the 100-unit square at the origin. */
+internal fun DrawScope.drawScene(
+    ink: SceneInk,
+    scene: Scene,
+    at: Float,
+    fill: Float = 1f,
+) = with(ink) {
+    when (scene) {
+        Scene.Questions -> questions(at)
+        Scene.Moon -> moon(at)
+        Scene.Jar -> jar(at, fill)
+        Scene.Envelope -> envelope(at)
+        Scene.EnvelopeOpen -> envelopeOpen(at)
+        Scene.Photos -> photos(at)
+        else -> moreScenes(scene, at)
     }
 }

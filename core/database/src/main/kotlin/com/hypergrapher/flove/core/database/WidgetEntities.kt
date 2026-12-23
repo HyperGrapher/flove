@@ -37,8 +37,7 @@ data class NextTogetherEntity(
 fun Feeling.toEntity(ownerId: String) =
     PartnerFeelingEntity(ownerId, mood, createdAt.toEpochMilli(), expiresAt.toEpochMilli())
 
-fun PartnerFeelingEntity.toModel() =
-    Feeling(mood, Instant.ofEpochMilli(createdAt), Instant.ofEpochMilli(expiresAt))
+fun PartnerFeelingEntity.toModel() = Feeling(mood, Instant.ofEpochMilli(createdAt), Instant.ofEpochMilli(expiresAt))
 
 fun NextTogether.toEntity(ownerId: String) =
     NextTogetherEntity(

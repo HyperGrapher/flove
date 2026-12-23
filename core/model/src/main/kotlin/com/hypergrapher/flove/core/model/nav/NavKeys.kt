@@ -53,6 +53,10 @@ data object SettingsKey : NavKey
 @Serializable
 data object NotificationSettingsKey : NavKey
 
+/** The home-screen widgets (M18): what there is, what is placed, and its style. */
+@Serializable
+data object WidgetsKey : NavKey
+
 /** My photo, name and birthday. */
 @Serializable
 data object ProfileEditKey : NavKey

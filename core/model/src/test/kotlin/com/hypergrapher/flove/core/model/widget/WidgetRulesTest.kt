@@ -113,7 +113,8 @@ class WidgetRulesTest {
             theirs: Int,
         ) = board(facts.copy(questions = set(mine, theirs))).questions
         assertTrue(of(0, 0) is WidgetQuestions.New)
-        assertEquals(4, (of(0, 1) as WidgetQuestions.Open).left)
+        assertEquals(4, (of(0, 1) as WidgetQuestions.PartnerWaits).left)
+        assertEquals(2, (of(2, 1) as WidgetQuestions.Open).left)
         assertEquals(3, (of(1, 0) as WidgetQuestions.Open).left)
         assertEquals(3, (of(1, 4) as WidgetQuestions.PartnerWaits).left)
         assertEquals(2, (of(4, 2) as WidgetQuestions.WaitingForPartner).left)

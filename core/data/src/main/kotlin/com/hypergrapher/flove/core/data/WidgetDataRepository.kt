@@ -69,7 +69,10 @@ class WidgetDataRepository
         @OptIn(ExperimentalCoroutinesApi::class)
         private fun factsOf(owner: String): Flow<WidgetFacts> =
             couples.observeAll().map { it.currentFor(owner)?.toSnapshot() }.flatMapLatest { snapshot ->
-                combine(profiles.observe(owner), shared(owner, snapshot)) { me, facts -> facts.copy(me = me?.toModel()) }
+                combine(
+                    profiles.observe(owner),
+                    shared(owner, snapshot),
+                ) { me, facts -> facts.copy(me = me?.toModel()) }
             }
 
         private fun shared(
