@@ -1,17 +1,16 @@
 package com.hypergrapher.flove.feature.location
 
-import androidx.compose.animation.shrinkVertically
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.snap
-import com.hypergrapher.flove.core.designsystem.rememberAnimationsEnabled
-import androidx.compose.animation.ExitTransition
-import androidx.compose.animation.EnterTransition
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
@@ -64,6 +63,7 @@ import com.hypergrapher.flove.core.designsystem.FloveToastHost
 import com.hypergrapher.flove.core.designsystem.FloveTopBar
 import com.hypergrapher.flove.core.designsystem.GlassSurface
 import com.hypergrapher.flove.core.designsystem.StepSlider
+import com.hypergrapher.flove.core.designsystem.rememberAnimationsEnabled
 import com.hypergrapher.flove.core.designsystem.rememberFloveToastState
 import com.hypergrapher.flove.core.map.FloveMapState
 import com.hypergrapher.flove.core.map.MapPicker

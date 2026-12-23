@@ -1,9 +1,8 @@
 package com.hypergrapher.flove.feature.memories
 
-import com.hypergrapher.flove.core.designsystem.rememberAnimationsEnabled
-import androidx.compose.animation.ExitTransition
-import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
@@ -45,6 +44,7 @@ import com.hypergrapher.flove.core.designsystem.FloveTheme
 import com.hypergrapher.flove.core.designsystem.PhotoStack
 import com.hypergrapher.flove.core.designsystem.Scene
 import com.hypergrapher.flove.core.designsystem.SceneArt
+import com.hypergrapher.flove.core.designsystem.rememberAnimationsEnabled
 import com.hypergrapher.flove.core.map.FloveMap
 import com.hypergrapher.flove.core.map.FloveMapState
 import com.hypergrapher.flove.core.map.MapContent

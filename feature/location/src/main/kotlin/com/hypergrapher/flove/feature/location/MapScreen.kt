@@ -1,10 +1,9 @@
 package com.hypergrapher.flove.feature.location
 
-import com.hypergrapher.flove.core.designsystem.rememberAnimationsEnabled
-import androidx.compose.animation.ExitTransition
-import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -61,6 +60,7 @@ import com.hypergrapher.flove.core.designsystem.FloveTheme
 import com.hypergrapher.flove.core.designsystem.FloveToastHost
 import com.hypergrapher.flove.core.designsystem.GlassSurface
 import com.hypergrapher.flove.core.designsystem.LiveDot
+import com.hypergrapher.flove.core.designsystem.rememberAnimationsEnabled
 import com.hypergrapher.flove.core.designsystem.rememberFloveToastState
 import com.hypergrapher.flove.core.designsystem.toAvatarImage
 import com.hypergrapher.flove.core.location.LocationAccess
@@ -302,7 +302,12 @@ private fun Panel(
                     lines,
                     Modifier.weight(1f),
                     transitionSpec = {
-                        if (animate) fadeIn() togetherWith fadeOut() else EnterTransition.None togetherWith ExitTransition.None
+                        if (animate) {
+                            fadeIn() togetherWith fadeOut()
+                        } else {
+                            EnterTransition.None togetherWith
+                                ExitTransition.None
+                        }
                     },
                     label = "headline",
                 ) { (title, caption) ->

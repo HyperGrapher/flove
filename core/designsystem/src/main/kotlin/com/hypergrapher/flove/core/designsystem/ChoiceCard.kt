@@ -1,8 +1,8 @@
 package com.hypergrapher.flove.core.designsystem
 
-import androidx.compose.animation.core.snap
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -47,8 +47,16 @@ fun ChoiceCard(
     val shape = RoundedCornerShape(FloveTheme.radii.card)
     val interaction = remember { MutableInteractionSource() }
     val animate = rememberAnimationsEnabled()
-    val on by animateFloatAsState(if (selected) 1f else 0f, if (animate) spring(0.55f, 500f) else snap(), label = "choice")
-    val line by animateColorAsState(if (selected) accent else c.line, tween(if (animate) FloveMotion.MEDIUM else 0), label = "line")
+    val on by animateFloatAsState(
+        if (selected) 1f else 0f,
+        if (animate) spring(0.55f, 500f) else snap(),
+        label = "choice",
+    )
+    val line by animateColorAsState(
+        if (selected) accent else c.line,
+        tween(if (animate) FloveMotion.MEDIUM else 0),
+        label = "line",
+    )
     val fill by animateColorAsState(
         if (selected) accent.copy(alpha = 0.13f) else c.fillFaint,
         tween(if (animate) FloveMotion.MEDIUM else 0),

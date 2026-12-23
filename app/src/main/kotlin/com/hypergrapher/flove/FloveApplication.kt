@@ -24,6 +24,7 @@ class FloveApplication :
     @Inject lateinit var pushWorkerFactory: PushWorkerFactory
 
     @Inject lateinit var locationWorkerFactory: LocationWorkerFactory
+
     @Inject lateinit var widgetWorkerFactory: WidgetWorkerFactory
 
     // The token registrar is started by MainActivity, not here: injecting it builds the session and the Supabase
