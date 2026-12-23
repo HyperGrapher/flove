@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -170,20 +171,15 @@ fun EventContent(
                 )
             }
 
+            // review M19 L1
             state.failed && event == null -> {
-                Column(
-                    Modifier.fillMaxWidth().padding(spacing.screen),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(spacing.s3),
-                ) {
-                    Text(
-                        text = stringResource(R.string.calendar_load_failed),
-                        style = FloveTheme.type.body,
-                        color = colors.text2,
-                        textAlign = TextAlign.Center,
-                    )
-                    FloveButton(text = stringResource(R.string.calendar_retry), onClick = actions.onRetry)
-                }
+                EmptyState(
+                    title = stringResource(R.string.calendar_load_failed),
+                    body = stringResource(DesignR.string.error_generic),
+                    image = { SceneArt(Scene.Cloud, size = FloveTheme.sizes.sceneEmpty) },
+                    modifier = Modifier.verticalScroll(rememberScrollState()).padding(spacing.screen),
+                    action = { FloveButton(stringResource(R.string.calendar_retry), onClick = actions.onRetry) },
+                )
             }
 
             event == null -> {
