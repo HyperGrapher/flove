@@ -50,6 +50,18 @@ enum class Scene {
 
     /** A cloud that lost its line. No connection. */
     Cloud,
+
+    /** A cup that warmth rises from. What fills your cup. */
+    Cup,
+
+    /** A picnic under a string of lights. Date ideas. */
+    Picnic,
+
+    /** A list that ticks itself off. The bucket list. */
+    Checklist,
+
+    /** A heart in a lifebuoy on calm water. The repair guide. */
+    Lifebuoy,
 }
 
 internal const val SCENE_UNIT = 100f

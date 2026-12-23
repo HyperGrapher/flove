@@ -64,7 +64,7 @@ data class GameOption(
 )
 
 @Composable
-private fun springTo(
+internal fun springTo(
     value: Float,
     label: String,
 ) = animateFloatAsState(
@@ -74,7 +74,7 @@ private fun springTo(
 )
 
 @Composable
-private fun Modifier.option(
+internal fun Modifier.option(
     selected: Boolean,
     enabled: Boolean,
     onClick: () -> Unit,

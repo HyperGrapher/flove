@@ -128,6 +128,22 @@ fun ConsentSwiper(
     enterKey: Any = Unit,
     /** More wishes follow: the next card peeks out behind this one. */
     more: Boolean = true,
+) = SwipeDeck(selected, onSelect, label, color, modifier, enterKey, more) { move, stamp ->
+    WishCard(text, area, icon, color, move, stamp)
+}
+
+/** The swipe itself, for a wish and a date idea alike; [card] draws the card with the movement it is given. */
+@Composable
+internal fun SwipeDeck(
+    selected: Consent?,
+    onSelect: (Consent) -> Unit,
+    label: @Composable (Consent) -> String,
+    color: Color,
+    modifier: Modifier = Modifier,
+    enterKey: Any = Unit,
+    more: Boolean = true,
+    icons: (Consent) -> ImageVector = Consent::icon,
+    card: @Composable (move: Modifier, stamp: (@Composable () -> Unit)?) -> Unit,
 ) {
     val density = LocalDensity.current
     val far = with(density) { 88.dp.toPx() }
@@ -175,11 +191,7 @@ fun ConsentSwiper(
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Box(Modifier.fillMaxWidth()) {
             if (more) NextWish(color, Modifier.matchParentSize())
-            WishCard(
-                text,
-                area,
-                icon,
-                color,
+            card(
                 Modifier
                     .cardIn(0, enterKey)
                     .graphicsLayer {
@@ -201,7 +213,7 @@ fun ConsentSwiper(
                             if (leaving == null) position = to.copy(y = to.y.coerceAtMost(far / 4))
                         }
                     },
-                stamp = pulled?.let { { Stamp(label(it), it.color) } },
+                pulled?.let { { Stamp(label(it), it.color) } },
             )
             ParticleBurst(ParticleKind.Hearts, yeses, Modifier.matchParentSize())
         }
@@ -209,6 +221,7 @@ fun ConsentSwiper(
             Consent.entries.forEach {
                 ConsentButton(
                     it,
+                    icons(it),
                     label(it),
                     (leaving ?: selected) == it,
                     { leave(it) },
@@ -304,6 +317,7 @@ private fun Stamp(
 @Composable
 private fun ConsentButton(
     consent: Consent,
+    icon: ImageVector,
     label: String,
     selected: Boolean,
     onClick: () -> Unit,
@@ -326,7 +340,7 @@ private fun ConsentButton(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterVertically),
     ) {
-        Icon(consent.icon, null, Modifier.size(20.dp), tint = color)
+        Icon(icon, null, Modifier.size(20.dp), tint = color)
         Text(label, style = FloveTheme.type.pill, color = c.text, textAlign = TextAlign.Center)
     }
 }

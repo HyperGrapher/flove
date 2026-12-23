@@ -89,6 +89,18 @@ internal class SceneInk(
                     "50 89 57C89 66 82 72 74 72Z",
             ).toPath()
 
+    private val mug: Path =
+        PathParser()
+            .parsePathString(
+                "M22 42H70C71 42 72 43 72 44L68 78C67 84 63 88 57 88H35C29 88 25 84 24 78L20 44C20 43 21 42 22 42Z",
+            ).toPath()
+
+    private val blanket: Path = Path().apply { lines(24f to 70f, 76f to 70f, 92f to 90f, 8f to 90f) }
+
+    private val basket: Path = Path().apply { lines(23f to 59f, 77f to 59f, 71f to 82f, 29f to 82f) }
+
+    private val string: Path = PathParser().parsePathString("M4 10Q50 42 96 10").toPath()
+
     private val pocket: Path = Path().apply { lines(14f to 40f, 50f to 66f, 86f to 40f, 86f to 84f, 14f to 84f) }
     private val flapDown: Path = Path().apply { lines(15f to 38f, 85f to 38f, 50f to 65f) }
     private val flapUp: Path = Path().apply { lines(15f to 40f, 85f to 40f, 50f to 14f) }
@@ -303,6 +315,10 @@ internal class SceneInk(
             Scene.Flame -> flame(p)
             Scene.Bell -> bell(p)
             Scene.Bubbles -> bubbles(p)
+            Scene.Cup -> cup(p)
+            Scene.Picnic -> picnic(p)
+            Scene.Checklist -> checklist(p)
+            Scene.Lifebuoy -> lifebuoy(p)
             else -> cloud(p)
         }
     }
@@ -408,7 +424,161 @@ internal class SceneInk(
         heart(Offset(50f, 90f), 11f, c.rose, 0.35f + 0.4f * lift)
     }
 
+    private fun DrawScope.cup(p: Float) {
+        val lift = breath(p)
+        halo(c.rose, Offset(48f, 60f), 50f, 0.36f)
+        drawArc(
+            c.roseIcon,
+            -80f,
+            160f,
+            false,
+            Offset(62f, 48f),
+            Size(24f, 24f),
+            style = Stroke(3.4f, cap = StrokeCap.Round),
+        )
+        drawPath(mug, Brush.verticalGradient(listOf(c.nightRose, c.card), 40f, 88f))
+        clipPath(mug) {
+            val top = 54f - 3f * lift
+            val wave =
+                Path().apply {
+                    moveTo(16f, top)
+                    for (x in 16..80 step 4) lineTo(x.toFloat(), top + 1.8f * sin(x / 9f + 2 * PI * p).toFloat())
+                    lineTo(80f, 92f)
+                    lineTo(16f, 92f)
+                    close()
+                }
+            drawPath(wave, Brush.verticalGradient(listOf(c.roseIcon, c.rose, c.rosePress), top, 88f))
+        }
+        drawPath(mug, c.roseIcon, style = Stroke(OUTLINE, join = StrokeJoin.Round))
+        // two hearts rise where the steam would be, one after the other
+        repeat(2) { i ->
+            val t = (p + i * 0.5f) % 1f
+            heart(
+                Offset(38f + 18f * i + 3f * sin(t * 2 * PI).toFloat(), 38f - 28f * t),
+                10f + 5f * t,
+                if (i == 0) c.roseIcon else c.violet2,
+                (sin(t * PI)).toFloat(),
+            )
+        }
+    }
+
+    private fun DrawScope.picnic(p: Float) {
+        val lift = breath(p)
+        halo(c.amber, Offset(50f, 58f), 50f, 0.28f)
+        drawPath(string, c.amberText.copy(alpha = 0.45f), style = Stroke(1.2f))
+        LIGHTS.forEachIndexed { i, (x, y) ->
+            val on = breath(p, i * 0.19f)
+            drawCircle(c.amber.copy(alpha = 0.10f + 0.22f * on), 7f, Offset(x, y + 3f))
+            drawCircle(c.amberText.copy(alpha = 0.55f + 0.45f * on), 2.6f, Offset(x, y + 3f))
+        }
+        drawPath(
+            blanket,
+            Brush.verticalGradient(listOf(c.rose.copy(alpha = 0.55f).over(c.card), c.nightRose), 68f, 92f),
+        )
+        clipPath(blanket) {
+            repeat(4) { i ->
+                stroke(c.roseText.copy(alpha = 0.35f), Offset(26f + i * 16f, 68f), Offset(16f + i * 22f, 92f), 2.4f)
+            }
+            stroke(c.roseText.copy(alpha = 0.35f), Offset(8f, 80f), Offset(92f, 80f), 2.4f)
+        }
+        // a woven basket: a wide low handle, an open lid with something warm looking out
+        drawArc(c.peachText, 180f, 180f, false, Offset(27f, 40f), Size(46f, 36f), style = Stroke(2.2f))
+        heart(Offset(41f, 54f - 2f * lift), 13f, c.rose)
+        drawCircle(c.mint, 5f, Offset(57f, 55f - lift))
+        drawPath(
+            basket,
+            Brush.verticalGradient(listOf(c.peach.copy(alpha = 0.75f).over(c.card), c.nightRose), 58f, 82f),
+        )
+        clipPath(basket) {
+            repeat(
+                2,
+            ) { i ->
+                stroke(
+                    c.peachText.copy(alpha = 0.4f),
+                    Offset(22f, 67f + i * 7f),
+                    Offset(78f, 67f + i * 7f),
+                    1.3f,
+                )
+            }
+            repeat(
+                6,
+            ) { i ->
+                stroke(
+                    c.peachText.copy(alpha = 0.3f),
+                    Offset(28f + i * 9f, 60f),
+                    Offset(30f + i * 8f, 82f),
+                    1.3f,
+                )
+            }
+        }
+        drawPath(basket, c.peachText, style = Stroke(OUTLINE, join = StrokeJoin.Round))
+        heart(Offset(80f, 44f - 4f * lift), 9f, c.pinkText, 0.3f + 0.6f * lift)
+    }
+
+    private fun DrawScope.checklist(p: Float) {
+        val lift = breath(p)
+        halo(c.mint, Offset(50f, 54f), 50f, 0.28f)
+        rotate(-4f + 2f * lift, Offset(50f, 54f)) {
+            sheet(Offset(22f, 18f), Size(56f, 70f), c.mint.copy(alpha = 0.2f).over(c.card), c.mint, 10f)
+            repeat(3) { i ->
+                val y = 36f + i * 18f
+                val ticked = i < 2 || lift > 0.5f
+                val pop = if (i == 2) ((lift - 0.5f) * 4f).coerceIn(0f, 1f) else 1f
+                drawCircle(c.mint.copy(alpha = 0.55f), 5.6f, Offset(34f, y), style = Stroke(1.5f))
+                if (ticked) {
+                    drawCircle(c.mint, 5.8f * pop, Offset(34f, y))
+                    stroke(c.bg, Offset(31.4f, y), Offset(33.4f, y + 2.2f), 1.7f * pop)
+                    stroke(c.bg, Offset(33.4f, y + 2.2f), Offset(36.8f, y - 2f), 1.7f * pop)
+                }
+                stroke(
+                    if (ticked) c.mintText.copy(alpha = 0.45f) else c.text.copy(alpha = 0.7f),
+                    Offset(46f, y),
+                    Offset(if (i == 1) 62f else 69f, y),
+                )
+            }
+        }
+        heart(Offset(78f, 20f), 17f + 2f * lift, c.rose)
+        sparkle(Offset(16f, 26f), 8f, c.mintText, 0.35f + 0.65f * lift)
+    }
+
+    private fun DrawScope.lifebuoy(p: Float) {
+        val lift = breath(p)
+        halo(c.indigo, Offset(50f, 48f), 50f, 0.42f)
+        val at = Offset(50f, 45f - 3f * lift)
+        rotate(-7f + 14f * lift, at) {
+            drawCircle(c.nightViolet, 22f, at, style = Stroke(15f))
+            repeat(4) { i ->
+                drawArc(
+                    c.indigo,
+                    i * 90f + 22f,
+                    46f,
+                    false,
+                    at - Offset(22f, 22f),
+                    Size(44f, 44f),
+                    style = Stroke(15f),
+                )
+            }
+            drawCircle(c.indigoText, 29.5f, at, style = Stroke(1.4f))
+            drawCircle(c.indigoText.copy(alpha = 0.7f), 14.5f, at, style = Stroke(1.4f))
+        }
+        heart(at + Offset(0f, 0.5f), 16f + 1.500f * lift, c.rose)
+        repeat(3) { i ->
+            val shift = 3f * sin(2 * PI * (p + i * 0.25)).toFloat()
+            val half = 34f - 9f * i
+            stroke(
+                c.indigoText.copy(alpha = 0.55f - 0.14f * i),
+                Offset(50f - half + shift, 80f + i * 6f),
+                Offset(50f + half + shift, 80f + i * 6f),
+                2.2f,
+            )
+        }
+        sparkle(Offset(88f, 20f), 8f, c.indigoText, 0.35f + 0.65f * lift)
+    }
+
     private companion object {
+        /** Where the lamps hang on the string over the picnic. */
+        val LIGHTS = listOf(14f to 15f, 32f to 23f, 50f to 26f, 68f to 23f, 86f to 15f)
+
         /** Where the hearts lie in the jar, bottom first, with their turn. */
         val JAR_HEARTS =
             listOf(

@@ -140,6 +140,11 @@ internal fun GamesSectionContent(section: GallerySection) {
         GallerySection.GamesWishes -> GamesWishes()
         GallerySection.GamesGrow -> GamesGrow()
         GallerySection.GamesLearned -> GamesLearned()
+        GallerySection.ExtrasDoors -> ExtrasDoors()
+        GallerySection.ExtrasDates -> ExtrasDates()
+        GallerySection.ExtrasCup -> ExtrasCup()
+        GallerySection.ExtrasBucket -> ExtrasBucket()
+        GallerySection.ExtrasCalm -> ExtrasCalm()
         else -> Unit
     }
 }
