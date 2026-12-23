@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -17,6 +16,7 @@ import com.hypergrapher.flove.core.designsystem.Scene
 import com.hypergrapher.flove.core.designsystem.SceneArt
 import com.hypergrapher.flove.core.designsystem.SectionHeader
 import com.hypergrapher.flove.core.designsystem.games.FillingCup
+import com.hypergrapher.flove.core.designsystem.games.TopWay
 import com.hypergrapher.flove.core.model.games.CupResult
 import com.hypergrapher.flove.core.model.games.CupRules
 import com.hypergrapher.flove.core.ui.games.partner
@@ -69,20 +69,22 @@ private fun OneCup(
     state: UsUiState,
     modifier: Modifier,
 ) {
-    val top = result?.top3?.firstOrNull()?.let { state.extras?.way(it)?.title }
-    val line = top ?: stringResource(if (result == null) R.string.us_cups_waiting else R.string.us_cups_none)
+    val top = result?.top3.orEmpty().mapNotNull { state.extras?.way(it)?.title }
     Column(
         modifier,
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(FloveTheme.spacing.s1),
+        verticalArrangement = Arrangement.spacedBy(FloveTheme.spacing.s2),
     ) {
         FillingCup(result?.let(CupRules::fill) ?: 0f, mine, "", size = FloveTheme.sizes.sceneSmall)
         Text(name, style = FloveTheme.type.label, color = FloveTheme.colors.text, maxLines = 1)
-        Text(
-            line,
-            style = FloveTheme.type.small,
-            color = FloveTheme.colors.text2,
-            textAlign = TextAlign.Center,
-        )
+        top.forEachIndexed { i, title -> TopWay(i + 1, title, mine) }
+        if (top.isEmpty()) {
+            Text(
+                stringResource(if (result == null) R.string.us_cups_waiting else R.string.us_cups_none),
+                style = FloveTheme.type.small,
+                color = FloveTheme.colors.text2,
+                textAlign = TextAlign.Center,
+            )
+        }
     }
 }

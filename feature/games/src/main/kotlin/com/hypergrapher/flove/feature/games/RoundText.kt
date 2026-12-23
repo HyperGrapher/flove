@@ -20,7 +20,6 @@ import com.hypergrapher.flove.core.model.games.RoundPrompt.Companion.ROLE_GUESS
 import com.hypergrapher.flove.core.model.games.RoundPrompt.Companion.ROLE_SELF
 import com.hypergrapher.flove.core.model.games.RoundRules
 import com.hypergrapher.flove.core.model.withPartner
-import kotlin.collections.List
 
 private const val SELF = RoundPrompt.ROLE_SELF
 private const val GUESS = RoundPrompt.ROLE_GUESS

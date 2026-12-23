@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
@@ -28,7 +27,6 @@ import com.hypergrapher.flove.core.designsystem.ThreadBubble
 import com.hypergrapher.flove.core.designsystem.games.GameReaction
 import com.hypergrapher.flove.core.model.ThreadMessage
 import com.hypergrapher.flove.core.ui.R
-import kotlin.collections.List
 
 /** The name of a reaction, for its button. */
 @Composable

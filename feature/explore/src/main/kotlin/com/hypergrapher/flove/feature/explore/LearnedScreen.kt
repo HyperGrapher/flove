@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.minimumInteractiveComponentSize
@@ -79,7 +78,6 @@ import com.hypergrapher.flove.core.ui.games.WishSheet
 import com.hypergrapher.flove.core.ui.games.faces
 import com.hypergrapher.flove.core.ui.games.partner
 import com.hypergrapher.flove.core.ui.games.promptAreaRes
-import kotlin.collections.List
 import com.hypergrapher.flove.core.ui.R as UiR
 
 @Composable

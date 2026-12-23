@@ -5,7 +5,6 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -89,9 +88,6 @@ import com.hypergrapher.flove.start.AppStartState
 import com.hypergrapher.flove.start.AppStartViewModel
 import com.hypergrapher.flove.start.BackendNotConfiguredScreen
 import com.hypergrapher.flove.start.LoadFailedScreen
-import kotlin.collections.List
-import kotlin.collections.MutableList
-import kotlin.collections.Set
 
 /** Root of the app UI: sign-in, set-up and pairing, then the five tabs. */
 @Composable

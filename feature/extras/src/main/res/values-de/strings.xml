@@ -85,7 +85,7 @@
     <string name="cup_result_text">Kein Typ. Eine Momentaufnahme davon, was gerade am meisten zählt.</string>
     <string name="cup_cd_cup">%1$s, am meisten gefüllt durch: %2$s</string>
     <string name="cup_none">Gerade sticht nichts heraus</string>
-    <string name="cup_waiting">Die Tasse von %1$s erscheint hier, sobald sie auch ausgefüllt ist.</string>
+    <string name="cup_waiting">Die Tasse von %1$s erscheint hier, sobald %1$s sie auch ausgefüllt hat.</string>
     <string name="cup_shared">Ihr habt beide „%1$s“ weit oben</string>
     <string name="cup_different">Gerade füllen verschiedene Dinge eure Tassen. Gut zu wissen, und kein Problem.</string>
     <string name="cup_ideas">Kleine Ideen für %1$s</string>

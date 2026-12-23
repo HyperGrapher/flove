@@ -63,7 +63,6 @@ import com.hypergrapher.flove.core.designsystem.glowSurface
 import com.hypergrapher.flove.core.designsystem.mix
 import com.hypergrapher.flove.core.designsystem.rememberAnimationsEnabled
 import com.hypergrapher.flove.core.designsystem.style
-import kotlin.collections.List
 import kotlin.math.min
 
 // Date ideas: the wish list's swipe with a place to go (mockup `m16-date-ideas.html`).

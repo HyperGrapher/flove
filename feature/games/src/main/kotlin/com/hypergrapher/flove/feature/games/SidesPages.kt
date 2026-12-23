@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.size
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -60,8 +59,6 @@ import com.hypergrapher.flove.core.model.games.RoundRules
 import com.hypergrapher.flove.core.model.withPartner
 import com.hypergrapher.flove.core.ui.games.faces
 import com.hypergrapher.flove.core.ui.games.partner
-import kotlin.collections.List
-import kotlin.collections.mutableListOf
 
 /** Two answers a step apart still count as the same place. */
 private const val NEAR_LOW = 2.75f

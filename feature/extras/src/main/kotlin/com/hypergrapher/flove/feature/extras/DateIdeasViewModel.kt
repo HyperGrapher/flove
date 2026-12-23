@@ -24,8 +24,6 @@ import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlin.collections.List
-import kotlin.collections.mutableSetOf
 
 data class DateIdeasUiState(
     val people: GamePeople = GamePeople(),

@@ -31,7 +31,6 @@ import org.junit.runner.RunWith
 import org.robolectric.ParameterizedRobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
-import kotlin.collections.Map
 
 /** Explore's extras in every state, on the modern phone in English and the small one in German. */
 @RunWith(ParameterizedRobolectricTestRunner::class)

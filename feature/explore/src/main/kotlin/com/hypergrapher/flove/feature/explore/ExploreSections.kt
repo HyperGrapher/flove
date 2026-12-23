@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -67,7 +66,6 @@ import com.hypergrapher.flove.core.ui.games.partner
 import kotlinx.coroutines.flow.onStart
 import java.time.ZoneId
 import java.time.format.TextStyle
-import kotlin.collections.List
 import kotlin.math.ceil
 import kotlin.math.floor
 import kotlin.math.roundToInt

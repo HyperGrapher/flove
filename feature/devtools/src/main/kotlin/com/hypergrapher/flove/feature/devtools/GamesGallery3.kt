@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -48,7 +47,6 @@ import com.hypergrapher.flove.core.designsystem.icon
 import com.hypergrapher.flove.core.designsystem.optionIcon
 import com.hypergrapher.flove.core.ui.games.partner
 import java.util.Date
-import kotlin.collections.List
 
 // The gallery of Explore's extras (M16).
 

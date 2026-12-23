@@ -40,7 +40,6 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.time.Instant
 import javax.inject.Inject
-import kotlin.collections.Map
 
 /** The sheet over Explore or a type page. */
 sealed interface ExploreSheet {

@@ -33,7 +33,6 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlin.collections.Map
 
 /** What the check-in screen shows. */
 enum class CheckInPage { Loading, Failed, Intro, Answer, Waiting, Opened, Reveal }
