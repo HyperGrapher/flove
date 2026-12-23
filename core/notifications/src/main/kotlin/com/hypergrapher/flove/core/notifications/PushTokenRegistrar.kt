@@ -9,10 +9,12 @@ import com.hypergrapher.flove.core.data.ApplicationScope
 import com.hypergrapher.flove.core.data.PushRepository
 import com.hypergrapher.flove.core.data.SessionRepository
 import com.hypergrapher.flove.core.data.SignOutHook
+import com.hypergrapher.flove.core.datastore.UserPreferences
 import com.hypergrapher.flove.core.model.SessionState
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.distinctUntilChangedBy
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
 import javax.inject.Inject
@@ -33,6 +35,7 @@ class PushTokenRegistrar
         private val session: SessionRepository,
         private val push: PushRepository,
         private val retry: PushTokenRetry,
+        private val preferences: UserPreferences,
     ) : PushTokenStatus {
         private var started = false
 
@@ -93,7 +96,12 @@ class PushTokenRegistrar
             return registered
         }
 
-        private suspend fun register(token: String): Outcome<Unit> = push.registerToken(token, deviceLabel())
+        /** The token, and with it whether this phone has a widget (review M18 M1). */
+        private suspend fun register(token: String): Outcome<Unit> {
+            val registered = push.registerToken(token, deviceLabel())
+            if (registered !is Outcome.Success) return registered
+            return push.setTokenWidgets(token, preferences.widgetsPlaced.first())
+        }
 
         private suspend fun currentToken(): String? = FirebaseMessaging.getInstance().token.await()
 

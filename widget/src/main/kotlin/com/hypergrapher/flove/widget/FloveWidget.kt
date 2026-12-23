@@ -115,6 +115,13 @@ abstract class FloveWidgetReceiver(
     override fun onEnabled(context: Context) {
         super.onEnabled(context)
         WidgetWorker.keepFresh(context)
+        widgetDeps(context).refresher().added()
+    }
+
+    /** The last widget of this kind is gone (review M18 L6); the other kinds may still be there. */
+    override fun onDisabled(context: Context) {
+        super.onDisabled(context)
+        widgetDeps(context).refresher().removed()
     }
 }
 

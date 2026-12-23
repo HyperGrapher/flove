@@ -38,7 +38,7 @@ class PushTokenRegistrarTest {
             registrar.onNewToken(TOKEN)
             advanceUntilIdle()
 
-            assertEquals(listOf("register:$TOKEN"), env.pushSource.calls)
+            assertEquals(listOf("register:$TOKEN", "widgets:$TOKEN:false"), env.pushSource.calls)
             assertEquals(0, retry.scheduled)
         }
 
@@ -72,6 +72,21 @@ class PushTokenRegistrarTest {
             assertEquals(0, retry.scheduled)
         }
 
+    // review M18 M1: the server learns with every registration whether this phone has a widget
+    @Test
+    fun theWidgetFlagGoesAlongWithTheToken() =
+        runTest {
+            val env = FeatureEnv(context, backgroundScope)
+            val registrar = registrar(env, CountingRetry())
+            env.session.state.first { it is SessionState.SignedIn }
+            env.preferences.setWidgetsPlaced(true)
+
+            registrar.onNewToken(TOKEN)
+            advanceUntilIdle()
+
+            assertEquals(true, env.pushSource.widgetFlags[TOKEN])
+        }
+
     private fun TestScope.registrar(
         env: FeatureEnv,
         retry: PushTokenRetry,
@@ -82,6 +97,7 @@ class PushTokenRegistrarTest {
         session = env.session,
         push = env.push,
         retry = retry,
+        preferences = env.preferences,
     )
 
     private companion object {

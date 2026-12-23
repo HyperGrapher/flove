@@ -451,6 +451,12 @@ interface PushDataSource {
         label: String,
     )
 
+    /** `set_push_token_widgets`: whether this phone has a widget, so the server may wake it silently (M18). */
+    suspend fun setTokenWidgets(
+        token: String,
+        on: Boolean,
+    )
+
     /** `unregister_push_token`: called on sign-out, before the session ends. */
     suspend fun unregisterToken(token: String)
 

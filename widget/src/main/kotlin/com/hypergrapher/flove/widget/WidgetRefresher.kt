@@ -13,6 +13,7 @@ import androidx.glance.appwidget.updateAll
 import com.hypergrapher.flove.core.common.FloveLog
 import com.hypergrapher.flove.core.data.ApplicationScope
 import com.hypergrapher.flove.core.data.WidgetDataRepository
+import com.hypergrapher.flove.core.data.WidgetPlacement
 import com.hypergrapher.flove.core.data.WidgetUpdater
 import com.hypergrapher.flove.core.model.widget.WidgetRules
 import dagger.Binds
@@ -40,17 +41,35 @@ class WidgetRefresher
         @param:ApplicationContext private val context: Context,
         private val source: WidgetSource,
         private val repository: WidgetDataRepository,
+        private val placement: WidgetPlacement,
         @param:ApplicationScope private val scope: CoroutineScope,
     ) : WidgetUpdater {
         private var watching: Job? = null
 
         override suspend fun update() {
-            if (!anyPlaced(context)) return
+            val placed = anyPlaced(context)
+            placement.set(placed)
+            if (!placed) return
             source.touch()
             WidgetKind.entries.forEach { it.widget().updateAll(context) }
             WidgetWorker.keepFresh(context)
             val moment = source.moments.first()
             WidgetWorker.at(context, WidgetRules.nextChange(moment.facts, moment.now), moment.now)
+        }
+
+        /** A first widget of a kind was placed; the system may not list it yet. */
+        fun added() {
+            scope.launch { guarded { placement.set(true) } }
+        }
+
+        /**
+         * A kind of widget is gone. When it was the last one, the jobs stop and the silent pushes end (review M18 L6,
+         * M1).
+         */
+        fun removed() {
+            if (anyPlaced(context)) return
+            WidgetWorker.stop(context)
+            scope.launch { guarded { placement.set(false) } }
         }
 
         /**

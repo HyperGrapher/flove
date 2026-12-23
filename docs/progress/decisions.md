@@ -1046,6 +1046,7 @@ Why: a widget is not drawn every minute; a number of hours would soon be wrong.
 ### D-308: Silent `refresh` pushes for what pushes nothing (M18)
 Decision: a feeling that ends, a second answer of a day, a changed date or a type the partner switched off sends one silent message per event, which shows nothing. The sync job of a closed app waits for the session before it fetches.
 Why: without it the widget would say something old until the six-hour refresh. Android can delay silent messages (they are not urgent), so these take longer than a visible push.
+Since D-315 only a phone with a widget on it is woken.
 
 ### D-309: "Deniz is waiting for you" follows the cards (M18)
 Decision: it shows whenever the partner answered a question I have not. The number under it counts all my open ones.
@@ -1066,3 +1067,7 @@ Why: a preview can't drift from the widget.
 
 ### D-314: New dependencies: Glance, `work-testing` (M18)
 Decision: `androidx.glance:glance-appwidget` 1.2.0 with its test library (named in the design), and `androidx.work:work-testing` for tests only (the sync and widget jobs).
+
+### D-315: Silent pushes only to phones with a widget (review M18 M1)
+Decision: `UserPreferences.widgetsPlaced` follows the receivers and every redraw. It goes to the server with the push token (`push_tokens.widgets`, `set_push_token_widgets`) at each registration and, as a job of its own, when it changes. `enqueue_widget_refresh` requires it, and the phone ignores a `refresh` while it is off. This updates D-308.
+Why: every partner phone was woken for a full sync, widget or not.

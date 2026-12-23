@@ -16,6 +16,7 @@ import androidx.work.WorkerParameters
 import androidx.work.testing.TestListenableWorkerBuilder
 import androidx.work.testing.WorkManagerTestInitHelper
 import androidx.work.workDataOf
+import com.hypergrapher.flove.core.data.WidgetPlacement
 import com.hypergrapher.flove.core.model.widget.WidgetStyle
 import com.hypergrapher.flove.core.testing.FeatureEnv
 import com.hypergrapher.flove.core.testing.TEST_COUPLE
@@ -97,12 +98,50 @@ class WidgetWorkTest {
         assertEquals(WidgetStyle.Warm, state.style)
     }
 
+    private fun refresher(
+        env: FeatureEnv,
+        scope: TestScope,
+    ): WidgetRefresher {
+        val source = WidgetSource(env.widgetData, env.clock)
+        val placement = WidgetPlacement(env.preferences, emptySet())
+        return WidgetRefresher(context, source, env.widgetData, placement, scope.backgroundScope)
+    }
+
+    private fun place(
+        id: Int,
+        receiver: Class<*>,
+    ) = shadowOf(AppWidgetManager.getInstance(context))
+        .addBoundWidget(id, AppWidgetProviderInfo().apply { provider = ComponentName(context, receiver) })
+
+    // review M18 L6 and M1
+    @Test
+    fun `removing the last widget stops the jobs and clears the flag`() =
+        env { env ->
+            env.preferences.setWidgetsPlaced(true)
+            WidgetWorker.keepFresh(context)
+            WidgetWorker.at(context, Boards.now.plusSeconds(60), Boards.now)
+            refresher(env, this).removed()
+            val states = (scheduled(WidgetWorker.PERIODIC) + scheduled(WidgetWorker.TURN)).map { it.state }
+            assertEquals(listOf(WorkInfo.State.CANCELLED, WorkInfo.State.CANCELLED), states)
+            assertEquals(false, env.preferences.widgetsPlaced.value)
+        }
+
+    @Test
+    fun `while another widget is placed the jobs and the flag stay`() =
+        env { env ->
+            env.preferences.setWidgetsPlaced(true)
+            WidgetWorker.keepFresh(context)
+            place(1, DaysWidgetReceiver::class.java)
+            refresher(env, this).removed()
+            assertEquals(WorkInfo.State.ENQUEUED, scheduled(WidgetWorker.PERIODIC).single().state)
+            assertEquals(true, env.preferences.widgetsPlaced.value)
+        }
+
     private fun worker(
         env: FeatureEnv,
         scope: TestScope,
     ): WidgetWorker {
-        val source = WidgetSource(env.widgetData, env.clock)
-        val refresher = WidgetRefresher(context, source, env.widgetData, scope.backgroundScope)
+        val refresher = refresher(env, scope)
         val factory =
             object : WorkerFactory() {
                 override fun createWorker(

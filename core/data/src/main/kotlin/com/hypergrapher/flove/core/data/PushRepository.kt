@@ -19,6 +19,12 @@ class PushRepository
             label: String,
         ): Outcome<Unit> = runCatchingFlove { source.registerToken(token, label) }
 
+        /** Tells the server whether this phone has a widget: only then does it get silent `refresh` pushes (M18). */
+        suspend fun setTokenWidgets(
+            token: String,
+            on: Boolean,
+        ): Outcome<Unit> = runCatchingFlove { source.setTokenWidgets(token, on) }
+
         suspend fun unregisterToken(token: String): Outcome<Unit> = runCatchingFlove { source.unregisterToken(token) }
 
         suspend fun prefs(): Outcome<NotificationPrefs> = runCatchingFlove { source.fetchPrefs() }

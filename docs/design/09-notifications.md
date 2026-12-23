@@ -85,6 +85,7 @@ Ask `POST_NOTIFICATIONS` after pairing on Home, with a short pre-prompt card ("K
 
 - Every push (silent or not) runs the `SyncWorker`: it waits for the session, fetches what changed and draws all placed widgets again (`WidgetUpdater`).
 - What changes a widget but pushes nothing (an ended feeling, a later answer, a changed date, a type that is switched off) sends a silent message of kind `refresh` (D-308, trigger `private.enqueue_widget_refresh`).
+- Only where a widget is placed (D-315): the app keeps a `widgetsPlaced` flag and sends it with its push token (`set_push_token_widgets`, column `push_tokens.widgets`); the trigger needs a token of the recipient with the flag, and a phone without a widget drops a `refresh` that reaches it anyway.
 - While the app runs, every change in Room reaches the widgets.
 - A one-time job draws them at the next moment something turns by itself: a new day, a feeling that ends.
 - Every 6 hours a WorkManager job fetches (no `updatePeriodMillis`). Both jobs exist only while a widget is placed.

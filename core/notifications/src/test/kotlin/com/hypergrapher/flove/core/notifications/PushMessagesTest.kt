@@ -62,4 +62,13 @@ class PushMessagesTest {
         val plain = PushMessages.parse(full)!!
         assertEquals(plain.type, plain.syncType)
     }
+
+    // review M18 M1
+    @Test
+    fun aRefreshWakesOnlyAPhoneWithAWidget() {
+        val refresh = PushMessages.parse(full + mapOf("type" to "refresh", "silent" to "true"))!!
+        assertTrue(!refresh.wakesFor(widgetsPlaced = false))
+        assertTrue(refresh.wakesFor(widgetsPlaced = true))
+        assertTrue(PushMessages.parse(full)!!.wakesFor(widgetsPlaced = false))
+    }
 }

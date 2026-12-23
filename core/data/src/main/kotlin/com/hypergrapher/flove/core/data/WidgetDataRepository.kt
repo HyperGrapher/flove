@@ -24,6 +24,8 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -32,12 +34,38 @@ fun interface WidgetUpdater {
     suspend fun update()
 }
 
+/** Hears that the first widget was placed or the last one removed. Push registration tells the server (M18). */
+fun interface WidgetPlacementListener {
+    fun onPlacementChanged()
+}
+
 @Module
 @InstallIn(SingletonComponent::class)
 abstract class WidgetUpdaterModule {
     @Multibinds
     abstract fun updaters(): Set<WidgetUpdater>
+
+    @Multibinds
+    abstract fun placementListeners(): Set<WidgetPlacementListener>
 }
+
+/** Keeps [UserPreferences.widgetsPlaced] and tells whoever listens when it changes (review M18 M1). */
+@Singleton
+class WidgetPlacement
+    @Inject
+    constructor(
+        private val preferences: UserPreferences,
+        private val listeners: Set<@JvmSuppressWildcards WidgetPlacementListener>,
+    ) {
+        private val lock = Mutex()
+
+        suspend fun set(placed: Boolean) =
+            lock.withLock {
+                if (preferences.widgetsPlaced.first() == placed) return@withLock
+                preferences.setWidgetsPlaced(placed)
+                listeners.forEach { it.onPlacementChanged() }
+            }
+    }
 
 /**
  * What the home-screen widgets show, read from Room alone (M18): a widget is drawn in a process that has just started,

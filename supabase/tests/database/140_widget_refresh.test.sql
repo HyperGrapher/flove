@@ -5,7 +5,8 @@ select plan(17);
 select tests.create_user('wr-a@example.test', 'Ada') as a \gset
 select tests.create_user('wr-b@example.test', 'Ben') as b \gset
 select tests.make_couple(:'a', :'b') as cpl \gset
-insert into public.push_tokens (user_id, token) values (:'b', 'token-of-ben-0001');
+-- since the M18 review only a phone with a widget is woken (142_widget_review)
+insert into public.push_tokens (user_id, token, widgets) values (:'b', 'token-of-ben-0001', true);
 
 create function pg_temp.refreshes(p_user uuid, p_type text) returns int language sql as $$
   select count(*)::int from public.notification_outbox
@@ -64,7 +65,7 @@ select tests.clear_auth();
 select is(pg_temp.refreshes(:'b', 'mood_cleared'), 1, 'without a phone nothing is queued');
 
 -- Someone who left the couple hears nothing.
-insert into public.push_tokens (user_id, token) values (:'b', 'token-of-ben-0002');
+insert into public.push_tokens (user_id, token, widgets) values (:'b', 'token-of-ben-0002', true);
 update public.couple_members set left_at = now() where couple_id = :'cpl' and user_id = :'b';
 select private.emit(:'cpl', :'a', 'mood_cleared', null, null, '{}'::jsonb, true);
 select is(pg_temp.refreshes(:'b', 'mood_cleared'), 1, 'nor for someone who left');

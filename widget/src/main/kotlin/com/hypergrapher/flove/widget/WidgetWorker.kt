@@ -35,7 +35,7 @@ class WidgetWorker(
     @Suppress("TooGenericExceptionCaught") // whatever went wrong: the widgets are still drawn with what is there
     override suspend fun doWork(): Result {
         if (!WidgetRefresher.anyPlaced(applicationContext)) {
-            stop(applicationContext)
+            refresher.removed()
             return Result.success()
         }
         if (inputData.getBoolean(FETCH, false)) {
@@ -87,7 +87,7 @@ class WidgetWorker(
             work.enqueueUniqueWork(TURN, ExistingWorkPolicy.REPLACE, request)
         }
 
-        private fun stop(context: Context) {
+        fun stop(context: Context) {
             val work = WorkManager.getInstance(context)
             work.cancelUniqueWork(PERIODIC)
             work.cancelUniqueWork(TURN)

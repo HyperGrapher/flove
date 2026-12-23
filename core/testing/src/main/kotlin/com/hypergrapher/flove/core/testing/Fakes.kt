@@ -900,6 +900,17 @@ class FakePushDataSource : PushDataSource {
         registered[token] = label
     }
 
+    /** The `widgets` flag of each token, as last set. */
+    val widgetFlags = mutableMapOf<String, Boolean>()
+
+    override suspend fun setTokenWidgets(
+        token: String,
+        on: Boolean,
+    ) {
+        step("widgets:$token:$on")
+        widgetFlags[token] = on
+    }
+
     override suspend fun unregisterToken(token: String) {
         step("unregister:$token")
         registered.remove(token)

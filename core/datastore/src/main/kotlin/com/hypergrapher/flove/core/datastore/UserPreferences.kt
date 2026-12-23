@@ -69,6 +69,14 @@ interface UserPreferences {
 
     suspend fun markGameIntroSeen(typeKey: String)
 
+    /**
+     * Whether one of Flove's widgets is on the home screen (M18, review M1). It is about this phone, not the account,
+     * so [clearUserData] keeps it.
+     */
+    val widgetsPlaced: Flow<Boolean>
+
+    suspend fun setWidgetsPlaced(placed: Boolean)
+
     /** Removes everything that belongs to the signed-in user, keeps device-level flags like [introSeen]. */
     suspend fun clearUserData()
 }
@@ -78,6 +86,7 @@ internal object PreferenceKeys {
     val introSeen = booleanPreferencesKey("intro_seen")
     val pendingInviteCode = stringPreferencesKey("pending_invite_code")
     val cacheOwner = stringPreferencesKey("cache_owner")
+    val widgetsPlaced = booleanPreferencesKey("widgets_placed")
     val passwordResetPending = booleanPreferencesKey("password_reset_pending")
     val feedFilters = stringPreferencesKey("feed_filters")
     val seenGameIntros =
@@ -160,6 +169,12 @@ class DataStoreUserPreferences(
 
     override suspend fun markGameIntroSeen(typeKey: String) {
         store.edit { it[PreferenceKeys.seenGameIntros] = it[PreferenceKeys.seenGameIntros].orEmpty() + typeKey }
+    }
+
+    override val widgetsPlaced: Flow<Boolean> = data.map { it[PreferenceKeys.widgetsPlaced] ?: false }
+
+    override suspend fun setWidgetsPlaced(placed: Boolean) {
+        store.edit { it[PreferenceKeys.widgetsPlaced] = placed }
     }
 
     override suspend fun clearUserData() {

@@ -774,6 +774,19 @@ class SupabasePushDataSource
             )
         }
 
+        override suspend fun setTokenWidgets(
+            token: String,
+            on: Boolean,
+        ) {
+            postgrest().rpc(
+                "set_push_token_widgets",
+                buildJsonObject {
+                    put("p_token", token)
+                    put("p_on", on)
+                },
+            )
+        }
+
         override suspend fun unregisterToken(token: String) {
             postgrest().rpc("unregister_push_token", buildJsonObject { put("p_token", token) })
         }
