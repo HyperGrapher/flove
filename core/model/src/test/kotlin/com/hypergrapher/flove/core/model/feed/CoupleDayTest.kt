@@ -29,4 +29,23 @@ class CoupleDayTest {
         assertEquals(LocalDate.of(2026, 12, 18), CoupleDay.today(now, istanbul, 0))
         assertEquals(ZoneId.systemDefault(), CoupleDay.zoneOf("Not/AZone"))
     }
+
+    /** Changed on the 23rd from midnight to 6:00: the 23rd runs on until 6:00 on the 24th (D-254). */
+    @Test
+    fun aLaterDayStartMakesTheRunningDayLonger() {
+        val from = Instant.parse("2026-12-24T03:00:00Z")
+        val rule = DayRule(istanbul, 0, PendingDayRule(istanbul, 360, from, LocalDate.of(2026, 12, 23)))
+        val twoAm = Instant.parse("2026-12-23T23:00:00Z")
+        assertEquals(LocalDate.of(2026, 12, 23), CoupleDay.today(twoAm, rule))
+        assertEquals(from, CoupleDay.nextStart(twoAm, rule))
+        assertEquals(LocalDate.of(2026, 12, 23), CoupleDay.today(from.minusSeconds(1), rule))
+        assertEquals(LocalDate.of(2026, 12, 24), CoupleDay.today(from, rule))
+        assertEquals(Instant.parse("2026-12-25T03:00:00Z"), CoupleDay.nextStart(from, rule))
+    }
+
+    @Test
+    fun withoutAChangeTheNextDayStartsAtTheUsualTime() {
+        val now = Instant.parse("2026-12-18T00:30:00Z")
+        assertEquals(Instant.parse("2026-12-19T00:00:00Z"), CoupleDay.nextStart(now, DayRule(istanbul, threeAm)))
+    }
 }

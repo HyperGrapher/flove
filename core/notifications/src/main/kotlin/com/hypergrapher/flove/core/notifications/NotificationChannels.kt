@@ -3,6 +3,7 @@ package com.hypergrapher.flove.core.notifications
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
+import androidx.core.content.ContextCompat
 import com.hypergrapher.flove.core.model.PushTypes
 import android.app.NotificationManager as SystemNotifications
 
@@ -37,8 +38,9 @@ object NotificationChannels {
             else -> ACCOUNT
         }
 
-    /** Creates the channels; calling it again changes nothing. */
-    fun create(context: Context) {
+    /** Creates the channels; calling it again only brings their names into the app's language. */
+    fun create(app: Context) {
+        val context = ContextCompat.getContextForLanguage(app)
         val manager = context.getSystemService(SystemNotifications::class.java) ?: return
         manager.createNotificationChannel(
             channel(

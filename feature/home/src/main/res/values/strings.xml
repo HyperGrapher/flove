@@ -8,36 +8,11 @@
   <string name="today_card_waiting">Waiting for %1$s</string>
   <string name="today_card_you">You</string>
   <string name="today_card_loading">Getting today\'s questions…</string>
-  <string name="home_menu_cd">More</string>
-  <string name="home_menu_premium">Premium</string>
-    <string name="home_menu_notifications">Notifications</string>
     <string name="home_notif_prompt_title">Know when %1$s answers</string>
     <string name="home_notif_prompt_body">We only tell you about your couple: answers, messages and your daily questions.</string>
     <string name="home_notif_prompt_allow">Allow notifications</string>
     <string name="home_notif_prompt_open_settings">Open settings</string>
     <string name="home_notif_prompt_later">Not now</string>
-    <string name="notif_settings_title">Notifications</string>
-    <string name="notif_settings_denied">Notifications are off for Flove. Turn them on in the system settings.</string>
-    <string name="notif_settings_open">Open settings</string>
-    <string name="notif_settings_error">Couldn\'t save. Please try again.</string>
-    <string name="notif_settings_type_question_answered">When your partner answers</string>
-    <string name="notif_settings_type_questions_completed">When you have both answered</string>
-    <string name="notif_settings_type_thread_message">Messages from your partner</string>
-    <string name="notif_settings_type_new_day">New daily questions</string>
-    <string name="notif_settings_type_paired">When you are paired</string>
-    <string name="notif_settings_type_mood_set">When your partner shares a feeling</string>
-    <string name="notif_settings_type_day_rated">When your partner rates the day</string>
-    <string name="notif_settings_type_appreciation_sent">Appreciations from your partner</string>
-    <string name="notif_settings_type_nudge_sent">Thinking of you from your partner</string>
-    <string name="notif_settings_type_premium_changed">Premium changes</string>
-    <string name="notif_settings_quiet_title">Quiet hours</string>
-    <string name="notif_settings_quiet_hint">Pushes arrive silently in these hours.</string>
-    <string name="notif_settings_quiet_from">From</string>
-    <string name="notif_settings_quiet_until">Until</string>
-    <string name="notif_settings_done">Done</string>
-    <string name="notif_settings_ritual">Ritual reminder</string>
-    <string name="notif_settings_ritual_hint">Only if you haven\'t rated the day yet.</string>
-    <string name="notif_settings_ritual_time">Reminder time</string>
     <string name="home_feeling_none">%1$s hasn\'t shared a feeling yet</string>
     <string name="home_feeling_since">since %1$s</string>
     <string name="home_feeling_share">Share mine</string>
@@ -63,13 +38,6 @@
     <string name="home_nudge_limit">Today\'s 20 are used up. Lovely.</string>
     <string name="home_nudge_failed">Couldn\'t send. Try again.</string>
     <string name="home_appreciation_sent">Sent to %1$s</string>
-    <string name="notif_settings_type_feeling_asked">When your partner asks how you\'re feeling</string>
-    <string name="notif_settings_type_streak_milestone">When your streak reaches a milestone</string>
-    <string name="notif_settings_type_memory_created">When your partner adds a memory</string>
-    <string name="notif_settings_type_memory_side_added">When your partner writes their side of a memory</string>
-    <string name="notif_settings_type_memory_side_asked">When your partner asks for your side of a memory</string>
-    <string name="notif_settings_type_letter_sealed">When your partner seals a letter for you</string>
-    <string name="notif_settings_type_letter_delivered">When a letter from your partner is ready to open</string>
     <string name="home_feeling_shared">%1$s can see how you feel</string>
   <plurals name="home_streak">
     <item quantity="one">%1$d-day streak</item>
@@ -118,9 +86,6 @@
         <item quantity="one">Our anniversary in %2$d month</item>
         <item quantity="other">Our anniversary in %2$d months</item>
     </plurals>
-  <string name="notif_settings_type_game_turn">When it is your turn in a game</string>
-  <string name="notif_settings_type_game_finished">When a game is ready to reveal</string>
-  <string name="notif_settings_type_game_nudge">When your partner nudges you about a game</string>
     <string name="home_hero_since">since %1$s</string>
     <string name="home_partner_here">%1$s is here</string>
     <string name="home_greeting_morning">Good morning, %1$s</string>
@@ -143,12 +108,4 @@
         <item quantity="one">day in a row</item>
         <item quantity="other">days in a row</item>
     </plurals>
-    <string name="notif_settings_group_questions">Questions</string>
-    <string name="notif_settings_group_daily">Every day</string>
-    <string name="notif_settings_group_memories">Memories and letters</string>
-    <string name="notif_settings_group_games">Games</string>
-    <string name="notif_settings_group_couple">The two of you</string>
-    <string name="notif_settings_group_times">Times</string>
-    <string name="notif_settings_type_checkin_done">When your partner did the weekly check-in</string>
-    <string name="notif_settings_type_date_idea_match">When you both like a date idea</string>
 </resources>

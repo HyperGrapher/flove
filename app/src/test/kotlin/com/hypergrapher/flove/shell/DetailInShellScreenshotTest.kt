@@ -43,8 +43,6 @@ import com.hypergrapher.flove.core.testing.captureScreen
 import com.hypergrapher.flove.core.testing.sampleDailySet
 import com.hypergrapher.flove.feature.home.HomeContent
 import com.hypergrapher.flove.feature.home.HomeUiState
-import com.hypergrapher.flove.feature.home.NotificationSettingsContent
-import com.hypergrapher.flove.feature.home.NotificationSettingsUi
 import com.hypergrapher.flove.feature.memories.MEMORIES_ADD_TAG
 import com.hypergrapher.flove.feature.memories.MemoriesContent
 import com.hypergrapher.flove.feature.memories.MemoriesUiState
@@ -66,6 +64,8 @@ import com.hypergrapher.flove.feature.questions.RevealUiState
 import com.hypergrapher.flove.feature.rituals.TONIGHT_SAVE_TAG
 import com.hypergrapher.flove.feature.rituals.TonightContent
 import com.hypergrapher.flove.feature.rituals.TonightUi
+import com.hypergrapher.flove.feature.settings.NotificationSettingsContent
+import com.hypergrapher.flove.feature.settings.NotificationSettingsUi
 import com.hypergrapher.flove.feature.us.JarContent
 import com.hypergrapher.flove.feature.us.JarUiState
 import com.hypergrapher.flove.feature.us.UsContent

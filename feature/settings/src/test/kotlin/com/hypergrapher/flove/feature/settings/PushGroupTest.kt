@@ -1,4 +1,4 @@
-package com.hypergrapher.flove.feature.home
+package com.hypergrapher.flove.feature.settings
 
 import com.hypergrapher.flove.core.model.PushTypes
 import org.junit.Assert.assertEquals

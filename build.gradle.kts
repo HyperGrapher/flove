@@ -143,9 +143,9 @@ val moduleAffectedLintTasks = mutableMapOf<String, List<String>>()
 subprojects {
     val module = this
     plugins.withId("com.android.application") {
-        moduleLintTasks[module.path] = listOf("lintRelease", "partnerBVariantCheck")
+        moduleLintTasks[module.path] = listOf("lintRelease", "partnerBVariantCheck", "licencesCheck")
         // The release lint also analyses every library's release variant; the full run on the final push keeps it.
-        moduleAffectedLintTasks[module.path] = listOf("lintDebug", "partnerBVariantCheck")
+        moduleAffectedLintTasks[module.path] = listOf("lintDebug", "partnerBVariantCheck", "licencesCheck")
         moduleTestTask.putIfAbsent(module.path, "testDebugUnitTest")
     }
     plugins.withId("com.android.library") {

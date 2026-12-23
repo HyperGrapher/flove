@@ -1,4 +1,4 @@
-package com.hypergrapher.flove.feature.home
+package com.hypergrapher.flove.feature.settings
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider

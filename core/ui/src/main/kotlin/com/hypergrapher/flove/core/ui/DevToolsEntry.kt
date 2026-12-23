@@ -11,4 +11,7 @@ interface DevToolsEntry {
     /** Drawn over the whole app (a small button, and the screen it opens). Must draw nothing when not allowed. */
     @Composable
     fun Overlay()
+
+    /** Opens the screen from Settings ("Developer"). */
+    fun open()
 }

@@ -291,6 +291,13 @@ object FeedTargets {
             }
         }
 
+    private val usTargets =
+        mapOf(
+            FeedTypes.COUPLE_SETTINGS_CHANGED to OpenTarget.Settings,
+            FeedTypes.STREAK_MILESTONE to OpenTarget.Us,
+            FeedTypes.STREAK_FREEZE_USED to OpenTarget.Us,
+        )
+
     fun of(event: FeedEvent): OpenTarget {
         val subject = event.subjectId
         val aboutQuestion =
@@ -313,12 +320,8 @@ object FeedTargets {
                 OpenTarget.Feeling
             }
 
-            event.type == FeedTypes.COUPLE_SETTINGS_CHANGED -> {
-                OpenTarget.Settings
-            }
-
-            event.type == FeedTypes.STREAK_MILESTONE || event.type == FeedTypes.STREAK_FREEZE_USED -> {
-                OpenTarget.Us
+            event.type in usTargets -> {
+                usTargets.getValue(event.type)
             }
 
             event.type in FeedTypes.MEMORY_EVENTS && subject != null -> {

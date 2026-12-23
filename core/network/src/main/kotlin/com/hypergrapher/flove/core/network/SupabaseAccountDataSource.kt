@@ -62,3 +62,10 @@ class SupabaseAccountDataSource
             val CALL_TIME = 90.seconds
         }
     }
+
+@dagger.Module
+@dagger.hilt.InstallIn(dagger.hilt.components.SingletonComponent::class)
+abstract class AccountDataSourceModule {
+    @dagger.Binds
+    abstract fun account(impl: SupabaseAccountDataSource): AccountDataSource
+}

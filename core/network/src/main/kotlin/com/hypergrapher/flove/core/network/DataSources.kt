@@ -526,6 +526,7 @@ interface LettersDataSource {
 }
 
 /** The calendar (M13, docs/design/02-backend.md 4.9). Writes return after the server accepted them. */
+@Suppress("TooManyFunctions") // one per server function
 interface CalendarDataSource {
     /** The couple's events that happen between [from] and [to] (inclusive, in the couple's time zone), not hidden. */
     suspend fun occurrences(

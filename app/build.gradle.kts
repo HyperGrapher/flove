@@ -156,6 +156,7 @@ dependencies {
     implementation(project(":feature:letters"))
     implementation(project(":feature:calendar"))
     implementation(project(":feature:us"))
+    implementation(project(":feature:settings"))
     // Debug builds get a second launcher icon with the component gallery. CI dev APKs are release builds,
     // so they get it too when FLOVE_DEV_TOOLS=true (set in android.yml until the Play build in M22).
     debugImplementation(project(":feature:devtools"))
@@ -214,5 +215,140 @@ tasks.register("partnerBVariantCheck") {
         if (problems.isNotEmpty()) {
             throw GradleException("Flove B variant problems:\n" + problems.joinToString("\n") { "  $it" })
         }
+    }
+}
+
+// Open-source licences (D-259): the list in the app is a committed file. `updateLicences` writes it from the POMs of
+// the libraries in the release build; `licencesCheck` (part of ciCheck) fails when a library's group is missing in it.
+val licenceFile = rootProject.layout.projectDirectory.file("feature/settings/src/main/res/raw/licences.json")
+
+/** Name, whole text (res/raw) or page, and the groups of a licence, by what the POMs call it. */
+class LicenceKind(
+    val name: String,
+    val text: String,
+    val url: String,
+    val matches: (group: String, pomName: String) -> Boolean,
+)
+val licenceKinds =
+    listOf(
+        LicenceKind("Apache License 2.0", "licence_apache_2", "") { group, name ->
+            "Apache" in name || group == "com.google.guava"
+        },
+        LicenceKind(
+            "MIT License (Supabase Kotlin)",
+            "",
+            "https://github.com/supabase-community/supabase-kt/blob/master/LICENSE",
+        ) {
+            group,
+            _,
+            ->
+            group == "io.github.jan-tennert.supabase"
+        },
+        LicenceKind("MIT License (SLF4J)", "licence_slf4j", "") { group, _ -> group == "org.slf4j" },
+        LicenceKind("BSD 3-Clause (Protocol Buffers)", "licence_protobuf", "") { _, name -> name == "BSD-3-Clause" },
+        LicenceKind("Android SDK terms", "", "https://developer.android.com/studio/terms.html") { _, name ->
+            name == "Android Software Development Kit License"
+        },
+    )
+
+fun modulesOf(root: ResolvedComponentResult): List<ModuleComponentIdentifier> {
+    val seen = mutableSetOf<ComponentIdentifier>()
+    val open = ArrayDeque(listOf(root))
+    while (open.isNotEmpty()) {
+        val next = open.removeFirst()
+        if (!seen.add(next.id)) continue
+        next.dependencies.filterIsInstance<ResolvedDependencyResult>().forEach { open += it.selected }
+    }
+    return seen.filterIsInstance<ModuleComponentIdentifier>()
+}
+
+tasks.register("updateLicences") {
+    group = "build setup"
+    description = "Writes the list of open-source licences from the libraries in the release build."
+    notCompatibleWithConfigurationCache("asks Maven for the POMs")
+    doLast {
+        val licence = Regex("<license>.*?<name>(.*?)</name>", RegexOption.DOT_MATCHES_ALL)
+        val root =
+            configurations
+                .getByName("releaseRuntimeClasspath")
+                .incoming.resolutionResult.root
+        val components =
+            dependencies
+                .createArtifactResolutionQuery()
+                .forComponents(modulesOf(root))
+                .withArtifacts(MavenModule::class.java, MavenPomArtifact::class.java)
+                .execute()
+                .resolvedComponents
+        val groups =
+            components.groupBy({ component ->
+                val id = component.id as ModuleComponentIdentifier
+                val pom =
+                    component
+                        .getArtifacts(
+                            MavenPomArtifact::class.java,
+                        ).filterIsInstance<ResolvedArtifactResult>()
+                val text =
+                    pom
+                        .firstOrNull()
+                        ?.file
+                        ?.readText()
+                        .orEmpty()
+                val name =
+                    licence
+                        .find(text)
+                        ?.groupValues
+                        ?.get(1)
+                        ?.trim()
+                        .orEmpty()
+                licenceKinds.firstOrNull { it.matches(id.group, name) }
+                    ?: error("No known licence for $id (\"$name\"): add it to licenceKinds")
+            }) { (it.id as ModuleComponentIdentifier).group }
+        val listed =
+            licenceKinds.mapNotNull { kind ->
+                groups[kind]?.let {
+                    mapOf(
+                        "name" to kind.name,
+                        "text" to kind.text,
+                        "url" to kind.url,
+                        "libraries" to it.distinct().sorted(),
+                    )
+                }
+            }
+        val drawn =
+            listOf(
+                mapOf(
+                    "name" to "ISC License",
+                    "text" to "licence_lucide",
+                    "url" to "",
+                    "libraries" to listOf("Lucide icons"),
+                ),
+                mapOf(
+                    "name" to "SIL Open Font License 1.1",
+                    "text" to "licence_plus_jakarta_sans",
+                    "url" to "",
+                    "libraries" to listOf("Plus Jakarta Sans"),
+                ),
+            )
+        val json = groovy.json.JsonOutput.toJson(mapOf("groups" to listed + drawn))
+        licenceFile.asFile.writeText(groovy.json.JsonOutput.prettyPrint(json) + "\n")
+    }
+}
+
+tasks.register("licencesCheck") {
+    group = "verification"
+    description = "Fails when a library of the release build is missing in the app's list of licences."
+    val shipped =
+        configurations.named { it == "releaseRuntimeClasspath" }.let { found ->
+            provider { found.single() }.flatMap { it.incoming.resolutionResult.rootComponent }.map { root ->
+                modulesOf(root).map { it.group }.distinct().sorted()
+            }
+        }
+    val file = licenceFile.asFile
+    inputs.file(file)
+    inputs.property("shipped", shipped)
+    doLast {
+        val text = file.readText()
+        val missing = shipped.get().filter { "\"$it\"" !in text }
+        check(missing.isEmpty()) { "Missing in licences.json: $missing. Run ./gradlew :app:updateLicences" }
     }
 }

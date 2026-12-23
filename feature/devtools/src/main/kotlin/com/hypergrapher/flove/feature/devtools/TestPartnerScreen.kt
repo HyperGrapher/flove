@@ -185,6 +185,7 @@ private fun actionLabel(action: DevPartnerActions): Int =
         DevPartnerActions.PlanEvent -> R.string.test_partner_action_plan_event
         DevPartnerActions.SetBirthday -> R.string.test_partner_action_set_birthday
         DevPartnerActions.RespondEvents -> R.string.test_partner_action_respond_events
+        DevPartnerActions.Unpair -> R.string.test_partner_action_unpair
         DevPartnerActions.PlayRound -> R.string.test_partner_action_play_round
         DevPartnerActions.StartRound -> R.string.test_partner_action_start_round
         DevPartnerActions.DoCheckIn -> R.string.test_partner_action_do_checkin

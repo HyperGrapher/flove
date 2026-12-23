@@ -44,6 +44,7 @@ import com.hypergrapher.flove.core.designsystem.FloveBottomSheet
 import com.hypergrapher.flove.core.designsystem.FloveButton
 import com.hypergrapher.flove.core.designsystem.FloveButtonSize
 import com.hypergrapher.flove.core.designsystem.FloveButtonVariant
+import com.hypergrapher.flove.core.designsystem.FloveIconButton
 import com.hypergrapher.flove.core.designsystem.FloveIcons
 import com.hypergrapher.flove.core.designsystem.FloveTheme
 import com.hypergrapher.flove.core.designsystem.FloveToastHost
@@ -339,6 +340,7 @@ private fun shareInvite(
 /** Pairing as a screen of its own: where a signed-in person without a partner lands (for example after unpairing). */
 @Composable
 fun PairingRoute(
+    onOpenSettings: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: PairingViewModel = hiltViewModel(),
 ) {
@@ -350,7 +352,16 @@ fun PairingRoute(
             .statusBarsPadding()
             .imePadding(),
     ) {
-        FloveTopBar(title = stringResource(R.string.pairing_title))
+        FloveTopBar(
+            title = stringResource(R.string.pairing_title),
+            actions = {
+                FloveIconButton(
+                    FloveIcons.Settings,
+                    stringResource(R.string.pairing_settings),
+                    onOpenSettings,
+                )
+            },
+        )
         PairingPane(Modifier.weight(1f).padding(horizontal = spacing.screen), viewModel)
         Box(
             Modifier.fillMaxWidth().navigationBarsPadding().padding(vertical = spacing.s2),

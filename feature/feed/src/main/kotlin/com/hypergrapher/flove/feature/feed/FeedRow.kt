@@ -417,6 +417,10 @@ private fun singleText(
             context.getString(R.string.feed_premium_changed)
         }
 
+        FeedTypes.COUPLE_SETTINGS_CHANGED -> {
+            settingsText(context, mine, name, NeedsYouRules.payloadField(item.event, "what"))
+        }
+
         FeedTypes.MEMORY_CREATED,
         FeedTypes.MEMORY_SIDE_ADDED,
         FeedTypes.MEMORY_PHOTO_ADDED,

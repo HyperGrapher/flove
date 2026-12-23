@@ -164,4 +164,10 @@
     <string name="feed_bucket_added_mine">You added “%1$s” to your bucket list</string>
     <string name="feed_bucket_done">%1$s ticked off “%2$s”</string>
     <string name="feed_bucket_done_mine">You ticked off “%1$s”</string>
+    <string name="feed_settings_since">%1$s changed the day you got together</string>
+    <string name="feed_settings_since_mine">You changed the day you got together</string>
+    <string name="feed_settings_day">%1$s changed when your day starts. It counts from the next day.</string>
+    <string name="feed_settings_day_mine">You changed when your day starts. It counts from the next day.</string>
+    <string name="feed_settings_zone">%1$s changed the time zone of your day</string>
+    <string name="feed_settings_zone_mine">You changed the time zone of your day</string>
 </resources>
