@@ -170,8 +170,11 @@ All of them are in the component gallery under "Games". Every loop and burst sto
 - `SectionHeader`: `section` title + optional trailing "See all" in `violet2`.
 - `FloveBottomSheet`: `surface`, 28 dp top radius, grab handle 40 × 4 dp, max 80% height. Use Material 3 `ModalBottomSheet` styled with tokens.
 - `FloveToast`: in-app message 104 dp above the bottom, `card2` at 96%, auto-dismiss 3 s. Use one host per screen (`SnackbarHost` styled).
-- `EmptyState`: image (from `art/`), title, body, optional button. Centered with 48 dp top padding.
-- `ImagePlaceholder`: the mockup's dashed "IMG" box. **Only** for images not generated yet; a lint-style test fails the build at M22 if any screen still uses it.
+- `EmptyState`: a drawn `SceneArt` (`Scene.Cloud` when loading failed), title, body, optional button. Centered with 48 dp top padding.
+- `LakeCard`: a card with a close, half see-through detail of the Home hero's lake over violet light (`LakeView.Sky` or `Horizon`); it settles in and moves slower than the page. For the daily questions only, so it stays special.
+- `QuestionDeck`: today's questions as a hand of cards. Two dots per card (me, partner); a card both answered turns to its bright side with a heart, and my next card stands out. `StepAvatar`: a face with one arc per question.
+- `AnswerOption`, `ThumbTile`, `CardFoot`, `TonePill`: the parts of a question card, in the tone of its kind.
+- There are no image placeholders: every picture is drawn in code (`SceneArt`, D-262).
 
 ## 6. Motion
 

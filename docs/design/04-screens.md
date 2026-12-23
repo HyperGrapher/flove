@@ -76,7 +76,7 @@ Four steps, gradient `ProgressBar` at top, one `Primary` "Continue" at the botto
 Top to bottom:
 1. **Hero** (`HomeHero`, D-231): `home-hero-bg` to the edges and under the status bar with a scrim. A greeting that follows the hour; both avatars joined by a line of light, with the feeling each shares as a badge; a mint ring and "Deniz is here" while the partner has Flove open; the days together as the big number (without a start date the streak, without a streak both names); the streak pill (opens Us); one next step. The heart between the avatars sends a nudge (M09). The parts rise in one after the other; on scroll the art moves slower than the page.
    The next step: my open questions, then (from 18:00) rating the day, then the answers to read, then "Send an appreciation" while the partner still answers. It only picks among what the page offers anyway.
-2. **Daily questions card**: "Today's questions", four short bars each for me and my partner, the drawn cards at the right, one button whose label follows state: "Start" / "Continue (2 of 4)" / "See answers" / "Waiting for Deniz".
+2. **Daily questions card** (`LakeCard`): "Today's questions", a headline that follows the state, the deck of today's cards at the right, both faces with one arc per question, and one button: "Start" / "Continue" / "See answers" / "Waiting for Deniz".
 3. **Partner feeling**, then **Tonight**, one card per row.
 4. **Thinking of you** row: one-tap nudge.
 5. **On this day** memory (M11), shown only when one exists.
@@ -87,6 +87,7 @@ Before a feature's milestone lands, its card is simply absent (not a placeholder
 ### Questions — `05-questions.html` — M05
 
 - Top bar with a `ProgressRing` (my answers out of 4) and "Day changes at {time}".
+- Hero (`LakeCard`): the deck between both faces with their arcs, a headline that follows the state and one line of help.
 - Four question cards. Each has a kind tone: Guess violet, Pick one rose, Yes/No blue (`sky`), Write pink-violet (`#E879F9`). States: **open** (options inline, `OptionRow`s or text area, Submit), **answered and waiting** (dimmed, "Waiting for Deniz", lock), **revealed** ("See answers" → Reveal).
 - Only one card is expanded at a time; answering collapses it and opens the next unanswered one.
 - Guess questions show "What would Deniz pick?" framing.

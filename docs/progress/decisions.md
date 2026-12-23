@@ -992,3 +992,17 @@ Why: after unpairing there are no tabs, and Google Play asks that an account can
 ### D-261: The goodbye page belongs to the app, not to a screen (M17)
 Decision: `Farewell` marks the deletion, and the page lies over everything until it is closed.
 Why: the session ends with the account, which removes the screen that deleted it.
+
+### D-262: All art is drawn in code (M19)
+Decision: no generated images (Burak, 2026-12-23: vector graphics are good enough). The crown and one scene per question kind are new; the map pins come with M20. `ImagePlaceholder` is deleted instead of guarded by a test: code that doesn't exist can't be used. `tools/art/convert.py` is not needed.
+
+### D-263: One deck of cards for the daily questions (M19)
+Decision: Home's card and the questions page show the same drawn hand of today's cards over a close, half see-through detail of the hero picture (Burak: it shouldn't look like the hero again). It replaces the progress bars. Options carry the letters A, B, C, and a revealed card opens its answers wherever it is tapped. What can be answered and when it opens is unchanged.
+Why: Burak didn't like the old card and page, and the mockup puts the hero picture behind the card.
+
+### D-264: Loops rest when nobody can see them (M19)
+Decision: the heartbeat and the loading skeleton stop with animations off, and the skeleton also off screen (review item L26). The unused `floaty` modifier is gone.
+Why: an infinite transition asks for a frame every 16 ms even when its value doesn't change.
+
+### D-265: Adaptive launcher icon with a themed layer (M19)
+Decision: `mipmap-anydpi/ic_launcher.xml` uses the layers M00 made but never wired. Flove B gets its own violet background and the B badge inside the area every launcher shape shows; `partnerBVariantCheck` checks for it.

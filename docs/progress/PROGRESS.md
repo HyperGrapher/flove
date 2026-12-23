@@ -25,9 +25,9 @@ Status values: `not started`, `in progress`, `in review` (PR ready, waiting for 
 | M15 | Explore and games, part 2 | done (merged 2026-12-22) | [#33](https://github.com/HyperGrapher/flove/pull/33) | Branch `m15-explore-games-2`. Same Page, Wish List and Grow Together from intro to results, the one-week experiment, What we've learned, history charts, the monthly free check-up, Test partner answers. Decisions D-221 to D-230. |
 | – | Design polish outside Explore | done (merged 2026-12-22) | [#34](https://github.com/HyperGrapher/flove/pull/34) | Branch `design-polish`. Home hero with live presence, lit cards, drawn scenes, Memories timeline, Us, Jar, Letters, grouped notification settings; old card images removed. Plan: `docs/plan/design-polish.md`. Decisions D-231, D-232. |
 | M16 | Explore extras | done (merged 2026-12-23) | [#39](https://github.com/HyperGrapher/flove/pull/39) | Branch `m16-explore-extras`. Weekly check-in, date ideas, What fills your cup, bucket list, repair guide, Beyond games on Explore, cups on Us, Test partner. Decisions D-241 to D-251. The fixes of the review of 2026-12-23 are in (see Review M16 2026-12-23). |
-| M17 | Settings and account | in review | [#44](https://github.com/HyperGrapher/flove/pull/44) | Branch `m17-settings`. `feature:settings` with profile, couple settings, language, export, unpair, account deletion, hidden events and licences; three Edge Functions; Settings from Pairing. Decisions D-254 to D-261. Phone test 2026-12-23: the day dial crashed for a day start after noon; fixed, with `DayDialTest`. |
-| M18 | Widgets | not started | | |
-| M19 | Art and motion | not started | | |
+| M17 | Settings and account | done | [#44](https://github.com/HyperGrapher/flove/pull/44) | Branch `m17-settings`. `feature:settings` with profile, couple settings, language, export, unpair, account deletion, hidden events and licences; three Edge Functions; Settings from Pairing. Decisions D-254 to D-261. Phone test 2026-12-23: the day dial crashed for a day start after noon; fixed, with `DayDialTest`. |
+| M18 | Widgets | not started | | After M19, as Burak asked. |
+| M19 | Art and motion | in review | PRLINK | Branch `m19-art-motion`. New Today card, questions and reveal pages; all art drawn in code; adaptive and themed icon; loops rest off screen and with animations off. Decisions D-262 to D-265. |
 | M20 | Live location and places | not started | | |
 | M21 | Soundtrack (optional) | not started | | |
 | M22 | Hardening | not started | | |
@@ -89,7 +89,7 @@ Fix PR: `fix-review-2026-12-17` (decisions D-65 to D-76). Not changed in that PR
 - **L6, L18, L24, L25, L27, L28, L29, L30, L31:** screens and design-system polish (date formats keyed on locale, animation read in `graphicsLayer`, accessibility targets, `designTokenCheck` for `CONST.dp`). With the next milestone that touches those screens.
 - **L9, L12, L13, L16, L17, L19:** data-layer details (optimistic rollback, signed-URL mutex, server-side invite check, fakes that hide failures, error logging, bitmap recycling). M08/M09.
 - **L22:** onboarding Back handling and offline start. M16.
-- **L26:** infinite transitions with animations off. Moved from M08 to M18 (D-93).
+- **L26:** infinite transitions with animations off. Done in M19 (D-264).
 - **L34, L35:** release APK settings and R8 keep rules / HTTP engine; check a minified build before M22.
 - **L36:** `hiltViewModel` deprecation (`hilt-navigation-compose`). Own PR.
 
