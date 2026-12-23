@@ -3,10 +3,9 @@
   <string name="home_together_names">%1$s &amp; %2$s</string>
   <string name="today_card_title">Fragen von heute</string>
   <string name="today_card_start">Starten</string>
-  <string name="today_card_continue">Weiter (%1$d von %2$d)</string>
+  <string name="today_card_continue">Weiter</string>
   <string name="today_card_see_answers">Antworten ansehen</string>
   <string name="today_card_waiting">Warten auf %1$s</string>
-  <string name="today_card_you">Du</string>
   <string name="today_card_loading">Die Fragen von heute werden geladen …</string>
     <string name="home_notif_prompt_title">Erfahre, wann %1$s antwortet</string>
     <string name="home_notif_prompt_body">Wir melden uns nur wegen eurer Verbindung: Antworten, Nachrichten und eure täglichen Fragen.</string>
@@ -108,4 +107,17 @@
         <item quantity="one">Tag in Folge</item>
         <item quantity="other">Tage in Folge</item>
     </plurals>
+  <string name="today_card_steps_you">Du hast %1$d von %2$d beantwortet</string>
+  <string name="today_card_steps_partner">%1$s hat %2$d von %3$d beantwortet</string>
+  <string name="today_card_head_your_turn">%1$s ist fertig. Du bist dran!</string>
+  <string name="today_card_head_waiting">Dein Teil ist geschafft</string>
+  <string name="today_card_head_done">Alle Antworten sind offen</string>
+  <plurals name="today_card_head_start">
+    <item quantity="one">Eine Frage über euch</item>
+    <item quantity="other">%1$d Fragen über euch</item>
+  </plurals>
+  <plurals name="today_card_head_left">
+    <item quantity="one">Nur noch eine Karte</item>
+    <item quantity="other">Noch %1$d Karten für dich</item>
+  </plurals>
 </resources>

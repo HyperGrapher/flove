@@ -5,7 +5,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import com.hypergrapher.flove.core.designsystem.DeckCard
 import com.hypergrapher.flove.core.designsystem.FloveTheme
+import com.hypergrapher.flove.core.model.QuestionKind
 import com.hypergrapher.flove.core.model.TodayCardState
 import com.hypergrapher.flove.core.model.memories.OnThisDayMemory
 import com.hypergrapher.flove.core.model.rituals.Feeling
@@ -37,7 +39,14 @@ class HomeScreenshotTest {
         partnerName = "Deniz",
         togetherSince = LocalDate.of(2025, 10, 30),
         daysTogether = 412,
-        today = TodayCardUi(state, mine, partner, 4),
+        today =
+            TodayCardUi(
+                state,
+                mine,
+                partner,
+                4,
+                QuestionKind.entries.mapIndexed { i, kind -> DeckCard(kind, i < mine, i < partner) },
+            ),
     )
 
     private fun shoot(

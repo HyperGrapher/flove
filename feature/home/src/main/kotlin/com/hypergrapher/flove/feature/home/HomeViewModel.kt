@@ -14,6 +14,7 @@ import com.hypergrapher.flove.core.data.QuestionsRepository
 import com.hypergrapher.flove.core.data.RitualsRepository
 import com.hypergrapher.flove.core.data.SignedUrls
 import com.hypergrapher.flove.core.data.StreakRepository
+import com.hypergrapher.flove.core.designsystem.DeckCard
 import com.hypergrapher.flove.core.model.AvatarLink
 import com.hypergrapher.flove.core.model.TodayCardState
 import com.hypergrapher.flove.core.model.feed.CoupleDay
@@ -56,6 +57,8 @@ data class TodayCardUi(
     val myCount: Int,
     val partnerCount: Int,
     val total: Int,
+    /** The questions as cards of the hand, in order. */
+    val cards: List<DeckCard> = emptyList(),
 )
 
 data class HomeUiState(
@@ -164,6 +167,7 @@ class HomeViewModel
                                 },
                                 it.items.count { item -> item.theirs },
                                 it.items.size,
+                                it.items.map { item -> DeckCard(item.kind, item.mine, item.theirs) },
                             )
                         },
                     tonight = tonight,
