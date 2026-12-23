@@ -1093,7 +1093,7 @@ Why: after unpairing the row policies hide the couple, but a person may ask for 
 Why: it has no feed row, so a silent one was never seen.
 
 ### D-288: One new export in ten minutes (review M17 L11)
-Decision: asked again within 10 minutes, `export-data` answers a new link to the last file instead of building another. It may be up to 10 minutes old, also right after unpairing.
+Decision: asked again within 10 minutes, `export-data` answers a new link to the last file instead of building another, unless I joined or left a couple in between: the file name carries `membership_stamp()`, and only a file with today's stamp is answered again. So the export right after unpairing is a new one, with `earlier_couples`. Other changes can be up to 10 minutes late.
 Why: a loop or a stuck retry could fill the bucket.
 
 ### D-289: Small choices of the M17 review (L4, L8)

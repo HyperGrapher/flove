@@ -1,7 +1,7 @@
 -- Review M17 2026-12-23: day start before noon (H1), the unpair push in quiet hours (M2), the export of my own data and
 -- of earlier couples (M1, M3).
 begin;
-select plan(27);
+select plan(31);
 
 select tests.create_user('r-a@example.test', 'Ada') as a \gset
 select tests.create_user('r-b@example.test', 'Ben') as b \gset
@@ -77,6 +77,11 @@ select is(:'doc'::jsonb -> 'earlier_couples', '[]'::jsonb, 'M1: nothing earlier 
 select tests.authenticate_as(:'b');
 select ok(public.export_my_data()::text not like '%ada wishes%', 'M3: my wish is not in my partner''s export');
 
+-- L11: the stamp that keeps an old export from being answered again
+select tests.authenticate_as(:'a');
+select public.membership_stamp() as paired \gset
+select ok(:paired > 0, 'L11: a stamp while paired');
+
 -- M2 and M1 ---------------------------------------------------------------------------------------------------------
 reset role;
 insert into public.notification_prefs (user_id, quiet_start, quiet_end)
@@ -88,6 +93,15 @@ insert into public.notification_prefs (user_id, quiet_start, quiet_end)
 select tests.authenticate_as(:'a');
 select public.unpair();
 select is(tests.outbox_flags(:'b'), 'false true', 'M2: in quiet hours the push is quiet, not silent');
+-- in one transaction now() stands still, so the pairing above is moved into the past for the comparison
+reset role;
+update public.couple_members set joined_at = joined_at - interval '1 minute' where couple_id = :'cpl';
+update public.couple_members set left_at = now() + interval '1 second' where couple_id = :'cpl';
+select tests.authenticate_as(:'a');
+select ok(public.membership_stamp() > :paired, 'L11: unpairing changes it');
+select tests.authenticate_as(:'b');
+select ok(public.membership_stamp() > :paired, 'L11: for both');
+select tests.authenticate_as(:'a');
 
 select public.export_my_data() as doc \gset
 select is(:'doc'::jsonb #>> '{earlier_couples,0,answers,0,answer}', 'ada answered', 'M1: my answer of the ended couple');
@@ -116,6 +130,7 @@ select is(tests.outbox_flags(:'d'), 'false false', 'M2: outside quiet hours neit
 
 reset role;
 select ok(not has_function_privilege('anon', 'private.export_earlier(text)', 'execute'), 'M1: not for anonymous callers');
+select ok(not has_function_privilege('anon', 'public.membership_stamp()', 'execute'), 'L11: not for anonymous callers');
 select ok(not has_function_privilege('authenticated', 'private.reset_late_day_starts()', 'execute'), 'H1: the reset is not for the app');
 select * from finish();
 rollback;
