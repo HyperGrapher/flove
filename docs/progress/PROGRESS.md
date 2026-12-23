@@ -198,6 +198,11 @@ Share your feeling (`docs/reviews/review-M09-2026-12-19.md`, H1 to H3; decisions
 - **Android:** new module `widget` on Glance 1.2.0; the faces are drawn in `core/designsystem/widgets`. `WidgetDataRepository`, Room 13 to 14.
 - **Not verified:** a phone. A launcher's own behaviour (adding, resizing, replaying the animations) can't be tested here.
 - Decisions D-305 to D-314.
+- M18 and M20 both used Room version 14 while they were built. Clear Flove's storage (or uninstall) before installing this APK over a `dev-pr-50` build, and the other way round. M20 moves to version 15 after PR #47 is merged (prompt in `docs/reviews/review-M18-2026-12-23.md` §6).
+
+### Review M18 2026-12-23
+Fixed in PR #47: H1 (Room stays at 14, see M18 above), M1 to M5 and L1 to L7 of `docs/reviews/review-M18-2026-12-23.md` (decisions D-315 to D-317; D-305 and D-308 updated; M4 is the renumbering). L8 needed no change. Migration `20261231220000_widget_review_m18.sql`, pgTAP `142_widget_review`. Nothing is left for a later milestone.
+- **Not verified:** a phone (picture budget on the S7 launcher, language switch, German date).
 
 ### Review M16 2026-12-23
 Fixed in PR #39: H1, M1 to M4, L2 to L9. L1 is documented in D-243 ("Let's change it" counts as not tried). Also fixed: Start on last week's check-in opened this week's instead.
