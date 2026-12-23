@@ -13,6 +13,8 @@ export interface Backend {
   rpc(name: string, args: Record<string, unknown>, token: string | null): Promise<unknown>;
   removeFiles(files: FileRef[]): Promise<void>;
   upload(file: FileRef, body: string, contentType: string): Promise<void>;
+  /** The names of the files in a folder, the last by name first. */
+  list(bucket: string, folder: string): Promise<string[]>;
   /** Links for files of one bucket, by path; a file that does not exist is left out. */
   sign(bucket: string, paths: string[], seconds: number): Promise<Map<string, string>>;
   deleteUser(userId: string): Promise<void>;
@@ -93,6 +95,14 @@ export function createBackend(
         body,
         headers: { 'Content-Type': contentType, 'x-upsert': 'true' },
       });
+    },
+
+    async list(bucket, folder) {
+      const res = await call(`/storage/v1/object/list/${bucket}`, {
+        method: 'POST',
+        body: JSON.stringify({ prefix: folder, limit: 20, sortBy: { column: 'name', order: 'desc' } }),
+      });
+      return ((await res.json()) as { name: string }[]).map((row) => row.name);
     },
 
     async sign(bucket, paths, seconds) {

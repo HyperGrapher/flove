@@ -30,6 +30,7 @@ function fake(answers: Record<string, unknown> = {}, steps: string[] = [], over:
       return answer ?? null;
     },
     removeFiles: async (files) => void steps.push(`remove:${files.length}`),
+    list: async () => [],
     upload: async (file, body) => void steps.push(`upload:${file.bucket}/${file.path}:${body}`),
     sign: async (bucket, paths) => new Map(paths.filter((p) => p !== 'gone.webp').map((p) => [p, `https://l/${bucket}/${p}`])),
     deleteUser: async (id) => void steps.push(`user:${id}`),
@@ -41,7 +42,23 @@ Deno.test('delete: unpairs, removes the files, then the account', async () => {
   const steps: string[] = [];
   const res = await deleteAccount(post(token(30)), fake({ account_files: [{ bucket: 'avatars', path: 'a' }] }, steps), now);
   assert.equal(res.status, 200);
-  assert.deepEqual(steps, ['unpair:me', 'account_files:service', 'remove:1', `user:${ME}`]);
+  assert.deepEqual(steps, ['dev_remove_partner:me', 'unpair:me', 'account_files:service', 'remove:1', `user:${ME}`]);
+});
+
+Deno.test('L9: delete: somebody who is no tester or has no Test partner is deleted as before', async () => {
+  for (const code of ['FORBIDDEN', 'NOT_FOUND']) {
+    const steps: string[] = [];
+    const backend = fake({ dev_remove_partner: new BackendError(400, code), account_files: [] }, steps);
+    assert.equal((await deleteAccount(post(token(30)), backend, now)).status, 200);
+    assert.equal(steps.at(-1), `user:${ME}`);
+  }
+});
+
+Deno.test('L9: delete: a Test partner that could not be removed keeps the account', async () => {
+  const steps: string[] = [];
+  const backend = fake({ dev_remove_partner: new BackendError(503, null) }, steps);
+  assert.equal((await deleteAccount(post(token(30)), backend, now)).status, 500);
+  assert.deepEqual(steps, ['dev_remove_partner:me']);
 });
 
 Deno.test('delete: works without a partner', async () => {
@@ -71,6 +88,31 @@ Deno.test('delete: a step that fails keeps the account, so it can be tried again
   const res = await deleteAccount(post(token(30)), backend, now);
   assert.equal(res.status, 500);
   assert.equal(steps.some((step) => step.startsWith('user:')), false);
+});
+
+Deno.test('L3: an invalid token is answered as not signed in', async () => {
+  const res = await exportData(post(token(1)), fake({}, [], { userId: async () => null }), now);
+  assert.equal(res.status, 401);
+  assert.deepEqual(await res.json(), { message: 'FLOVE:UNAUTHORIZED' });
+});
+
+Deno.test('L11: export: asked again within ten minutes, the last one is answered and nothing is stored', async () => {
+  const steps: string[] = [];
+  const backend = fake({}, steps, { list: async () => ['20261223095500.json', '20261220100000.json'] });
+  const res = await exportData(post(token(1)), backend, now);
+  assert.equal(res.status, 200);
+  assert.deepEqual(await res.json(), {
+    url: `https://l/exports/${ME}/20261223095500.json`,
+    expires_at: '2026-12-30T09:55:00.000Z',
+  });
+  assert.deepEqual(steps, []);
+});
+
+Deno.test('L11: export: an older one does not count', async () => {
+  const steps: string[] = [];
+  const backend = fake({ export_my_data: {} }, steps, { list: async () => ['20261223095000.json', 'other.json'] });
+  assert.equal((await exportData(post(token(1)), backend, now)).status, 200);
+  assert.equal(steps[0], 'export_my_data:me');
 });
 
 Deno.test('nobody gets in without a valid token', async () => {
@@ -135,6 +177,16 @@ Deno.test('backend: reads the FLOVE code, treats a missing account as deleted, a
   assert.deepEqual([...await backend.sign('exports', ['a', 'b'], 1)], [['a', 'https://p.test/storage/v1/object/sign/exports/a?token=t']]);
   assert.equal(await backend.userId('old'), null);
   assert.deepEqual(seen, ['Bearer mine', 'Bearer service', 'Bearer service', 'Bearer old']);
+});
+
+Deno.test('backend: lists a folder, the last name first', async () => {
+  let asked = '';
+  const backend = createBackend('https://p.test', 'service', async (url, init) => {
+    asked = `${new URL(url).pathname} ${init?.body}`;
+    return new Response('[{"name":"b.json"},{"name":"a.json"}]');
+  });
+  assert.deepEqual(await backend.list('exports', ME), ['b.json', 'a.json']);
+  assert.match(asked, /^\/storage\/v1\/object\/list\/exports .*"prefix":"6f1f.*"order":"desc"/);
 });
 
 Deno.test('files go in batches', () => {

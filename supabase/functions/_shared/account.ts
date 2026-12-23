@@ -7,6 +7,8 @@ import { sameSecret } from './handler.ts';
 export const REAUTH_SECONDS = 10 * 60;
 /** Links in an export, and the export itself, work this long. */
 export const LINK_SECONDS = 7 * 24 * 60 * 60;
+/** Asked again this soon, the last export is answered instead of a new one (D-288). */
+export const EXPORT_AGAIN_SECONDS = 10 * 60;
 /** More rounds than a night should ever need; the next night goes on. */
 const PURGE_ROUNDS = 20;
 
@@ -46,7 +48,7 @@ async function forCaller(
   const token = bearer(req);
   try {
     const userId = token === null ? null : await backend.userId(token);
-    if (token === null || userId === null) return json({ message: 'FLOVE:FORBIDDEN' }, 401);
+    if (token === null || userId === null) return json({ message: 'FLOVE:UNAUTHORIZED' }, 401);
     return await work(token, userId);
   } catch (error) {
     console.error(`${name} failed`, error instanceof BackendError ? error.status : error instanceof Error ? error.name : 'unknown');
@@ -60,6 +62,13 @@ export function deleteAccount(req: Request, backend: Backend, now: () => Date): 
     const proof = signedInAt(token);
     if (proof === null || now().getTime() / 1000 - proof > REAUTH_SECONDS) {
       return json({ message: 'FLOVE:REAUTH_REQUIRED' }, 403);
+    }
+    try {
+      // a tester's Test partner is an account of its own, which nobody could remove afterwards
+      await backend.rpc('dev_remove_partner', {}, token);
+    } catch (error) {
+      // FORBIDDEN: no tester, which is everybody on production. NOT_FOUND: no Test partner.
+      if (!(error instanceof BackendError && (error.code === 'FORBIDDEN' || error.code === 'NOT_FOUND'))) throw error;
     }
     try {
       await backend.rpc('unpair', {}, token);
@@ -96,9 +105,33 @@ export function withLinks(value: unknown, links: Map<string, string>): unknown {
   return value;
 }
 
+/** When an export was made, from its name (yyyyMMddHHmmss.json, UTC). */
+function madeAt(name: string): number | null {
+  const parts = /^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)(\d\d)\.json$/.exec(name)?.slice(1).map(Number);
+  if (!parts) return null;
+  const [year, month, day, hour, minute, second] = parts;
+  return Date.UTC(year, month - 1, day, hour, minute, second);
+}
+
+/** The link to an export the caller made a moment ago, so that a loop can't fill the bucket. */
+async function recentExport(backend: Backend, userId: string, now: Date): Promise<Response | null> {
+  for (const name of await backend.list('exports', userId)) {
+    const made = madeAt(name);
+    if (made === null || now.getTime() - made >= EXPORT_AGAIN_SECONDS * 1000) continue;
+    const path = `${userId}/${name}`;
+    const expires = new Date(made + LINK_SECONDS * 1000);
+    const left = Math.floor((expires.getTime() - now.getTime()) / 1000);
+    const url = (await backend.sign('exports', [path], left)).get(path);
+    if (url) return json({ url, expires_at: expires.toISOString() }, 200);
+  }
+  return null;
+}
+
 /** Collects what the caller may read (as the caller), adds photo links, and answers with a link to the file. */
 export function exportData(req: Request, backend: Backend, now: () => Date): Promise<Response> {
   return forCaller(req, 'export-data', backend, async (token, userId) => {
+    const recent = await recentExport(backend, userId, now());
+    if (recent) return recent;
     const document = await backend.rpc('export_my_data', {}, token);
     const files = filesIn(document);
     const links = new Map<string, string>();
