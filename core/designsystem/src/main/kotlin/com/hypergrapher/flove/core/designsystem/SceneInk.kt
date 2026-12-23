@@ -99,6 +99,8 @@ internal class SceneInk(
 
     private val basket: Path = Path().apply { lines(23f to 59f, 77f to 59f, 71f to 82f, 29f to 82f) }
 
+    private val boxFront: Path = Path().apply { lines(12f to 54f, 88f to 54f, 80f to 88f, 20f to 88f) }
+
     private val string: Path = PathParser().parsePathString("M4 10Q50 42 96 10").toPath()
 
     private val pocket: Path = Path().apply { lines(14f to 40f, 50f to 66f, 86f to 40f, 86f to 84f, 14f to 84f) }
@@ -319,6 +321,9 @@ internal class SceneInk(
             Scene.Picnic -> picnic(p)
             Scene.Checklist -> checklist(p)
             Scene.Lifebuoy -> lifebuoy(p)
+            Scene.Chest -> chest(p)
+            Scene.Parting -> parting(p)
+            Scene.Balloon -> balloon(p)
             else -> cloud(p)
         }
     }
@@ -513,6 +518,61 @@ internal class SceneInk(
         }
         drawPath(basket, c.peachText, style = Stroke(OUTLINE, join = StrokeJoin.Round))
         heart(Offset(80f, 44f - 4f * lift), 9f, c.pinkText, 0.3f + 0.6f * lift)
+    }
+
+    private fun DrawScope.chest(p: Float) {
+        val lift = breath(p)
+        halo(c.sky, Offset(50f, 54f), 50f, 0.3f)
+        rotate(-9f, Offset(38f, 48f)) {
+            sheet(Offset(26f, 20f - 4f * lift), Size(28f, 40f), c.nightViolet, c.violet2, 5f)
+            repeat(3) { i ->
+                val y = 29f + i * 7f - 4f * lift
+                stroke(c.violet2.copy(alpha = 0.5f), Offset(32f, y), Offset(if (i == 2) 41f else 48f, y))
+            }
+        }
+        rotate(8f, Offset(62f, 46f)) {
+            sheet(Offset(50f, 16f - 6f * lift), Size(28f, 40f), c.nightRose, c.roseIcon, 5f)
+            heart(Offset(64f, 32f - 6f * lift), 13f, c.rose)
+        }
+        // the open lid behind, then the front of the box
+        drawPath(boxFront, Brush.verticalGradient(listOf(c.sky.copy(alpha = 0.34f).over(c.card), c.card), 54f, 88f))
+        drawPath(boxFront, c.sky, style = Stroke(OUTLINE, join = StrokeJoin.Round))
+        stroke(c.sky.copy(alpha = 0.6f), Offset(42f, 66f), Offset(58f, 66f), 3f)
+        sparkle(Offset(86f, 28f), 9f, c.sky, 0.35f + 0.65f * lift)
+    }
+
+    private fun DrawScope.parting(p: Float) {
+        val lift = breath(p)
+        val apart = 4f * lift
+        halo(c.rose, Offset(28f, 46f), 34f, 0.26f)
+        halo(c.violet, Offset(72f, 46f), 34f, 0.26f)
+        val thread =
+            Path().apply {
+                moveTo(28f - apart, 56f)
+                cubicTo(34f, 88f - 8f * lift, 66f, 88f - 8f * lift, 72f + apart, 56f)
+            }
+        drawPath(thread, c.text.copy(alpha = 0.42f), style = Stroke(1.6f, cap = StrokeCap.Round))
+        rotate(-12f - 3f * lift, Offset(28f, 44f)) { heart(Offset(28f - apart, 44f), 34f, c.rose, 0.9f) }
+        rotate(12f + 3f * lift, Offset(72f, 44f)) { heart(Offset(72f + apart, 44f), 34f, c.violet, 0.9f) }
+    }
+
+    private fun DrawScope.balloon(p: Float) {
+        val lift = breath(p)
+        halo(c.rose, Offset(50f, 40f), 48f, 0.34f)
+        val top = 42f - 5f * lift
+        val sway = 3f * sin(p * 2 * PI).toFloat()
+        val line =
+            Path().apply {
+                moveTo(50f + sway, top + 20f)
+                cubicTo(44f, top + 32f, 58f, top + 40f, 49f - sway, 94f)
+            }
+        drawPath(line, c.roseIcon.copy(alpha = 0.7f), style = Stroke(1.5f, cap = StrokeCap.Round))
+        rotate(sway, Offset(50f, top + 20f)) {
+            heart(Offset(50f + sway, top), 52f, c.rose)
+            drawOval(Color.White.copy(alpha = 0.32f), Offset(35f + sway, top - 15f), Size(8f, 12f))
+        }
+        sparkle(Offset(16f, 30f), 9f, c.violet2, 0.3f + 0.7f * lift)
+        sparkle(Offset(84f, 58f), 7f, c.amberText, 1f - 0.7f * lift)
     }
 
     private fun DrawScope.checklist(p: Float) {

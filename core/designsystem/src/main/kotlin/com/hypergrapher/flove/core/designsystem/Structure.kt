@@ -169,6 +169,8 @@ fun ListRow(
     /** The colour of the icon tile when the row is about one kind of thing; violet by default. */
     tint: Color? = null,
     onClick: (() -> Unit)? = null,
+    /** What is set now, before the chevron. */
+    value: String? = null,
     trailing: (@Composable RowScope.() -> Unit)? = null,
 ) {
     val c = FloveTheme.colors
@@ -198,6 +200,9 @@ fun ListRow(
             Column(Modifier.weight(1f)) {
                 Text(title, style = FloveTheme.type.label, color = if (danger) c.error else c.text)
                 if (subtitle != null) Text(subtitle, style = FloveTheme.type.small, color = c.text2)
+            }
+            if (value != null) {
+                Text(value, style = FloveTheme.type.small, color = c.text2, textAlign = TextAlign.End, maxLines = 2)
             }
             if (trailing != null) {
                 trailing()

@@ -15,6 +15,7 @@ import androidx.compose.ui.unit.dp
 import com.hypergrapher.flove.core.designsystem.AvatarTone
 import com.hypergrapher.flove.core.designsystem.BigLoveButton
 import com.hypergrapher.flove.core.designsystem.DateLeaf
+import com.hypergrapher.flove.core.designsystem.DayDial
 import com.hypergrapher.flove.core.designsystem.FaceSteps
 import com.hypergrapher.flove.core.designsystem.FloveButton
 import com.hypergrapher.flove.core.designsystem.FloveButtonVariant
@@ -59,6 +60,10 @@ internal fun ScenesGallery() {
         SceneArt(Scene.Jar, size = 112.dp, fill = 0.3f)
         SceneArt(Scene.Bell, size = 112.dp, phase = 0.04f)
         SceneArt(Scene.EnvelopeOpen, size = 112.dp, phase = 0.5f)
+    }
+    Row(horizontalArrangement = Arrangement.spacedBy(FloveTheme.spacing.s3)) {
+        DayDial(start = 0, now = 920, size = 150.dp) { Text("12:00 AM", color = FloveTheme.colors.text) }
+        DayDial(start = 360, now = 120, size = 150.dp) { Text("6:00 AM", color = FloveTheme.colors.text) }
     }
     FaceSteps("Ada", AvatarTone.Me, 2, 4)
     FaceSteps("Deniz", AvatarTone.Partner, 4, 4)
