@@ -5,11 +5,6 @@
   <string name="questions_loading">Die Fragen von heute werden geladen …</string>
   <string name="questions_load_failed">Die Fragen von heute konnten nicht geladen werden.</string>
   <string name="questions_retry">Noch mal versuchen</string>
-  <string name="questions_hero_you">%1$d von %2$d</string>
-  <string name="questions_hero_you_label">du</string>
-  <string name="questions_hero_title_start">Vier Fragen, für euch beide</string>
-  <string name="questions_hero_title_progress">Du hast %1$d von %2$d beantwortet</string>
-  <string name="questions_hero_title_done">Du hast alle %1$d beantwortet</string>
   <string name="questions_hero_partner">%1$s hat %2$d von %3$d beantwortet</string>
   <string name="questions_hero_hint">Jede Antwort öffnet sich, sobald ihr beide dieselbe Frage beantwortet habt.</string>
   <string name="question_kind_guess">Raten</string>
@@ -26,11 +21,10 @@
   <string name="question_write_hint">Sag es in deinen eigenen Worten</string>
   <string name="question_submit">Antwort abschicken</string>
   <string name="question_see_answers">Antworten ansehen</string>
-  <string name="question_locked_hint">Alles öffnet sich, sobald %1$s auch geantwortet hat.</string>
   <string name="question_error_locked">%1$s hat schon geantwortet, deine Antwort ist deshalb gesperrt.</string>
   <string name="question_error_expired">Diese Frage ist abgelaufen. Neue warten schon auf dich.</string>
   <string name="reveal_title">Eure Antworten</string>
-  <string name="reveal_matched">Ihr habt euch getroffen</string>
+  <string name="reveal_matched">Volltreffer</string>
   <string name="reveal_now_you_know">Jetzt wisst ihr es</string>
   <string name="reveal_my_answer">Deine Antwort</string>
   <string name="reveal_partner_answer">Antwort von %1$s</string>
@@ -58,4 +52,21 @@
   <string name="reveal_load_failed_body">Prüfe deine Verbindung und versuche es noch einmal.</string>
   <string name="reveal_load_failed_retry">Erneut versuchen</string>
   <string name="reveal_make_date">Date planen</string>
+  <string name="questions_hero_you_steps">Du hast %1$d von %2$d beantwortet</string>
+  <string name="questions_count">%1$d von %2$d</string>
+  <string name="questions_head_start">Was findet ihr heute heraus?</string>
+  <string name="questions_head_your_turn">%1$s ist fertig. Du bist dran!</string>
+  <string name="questions_head_waiting">Jetzt ist %1$s dran</string>
+  <string name="questions_head_done">Alle Karten sind offen</string>
+  <string name="question_foot_waiting">Dreht sich um, sobald %1$s antwortet</string>
+  <string name="question_foot_revealed">Ihr beide</string>
+  <string name="question_foot_partner">%1$s wartet auf dich</string>
+  <string name="question_foot_open">Noch keine Antwort</string>
+  <string name="question_answer">Antworten</string>
+  <string name="reveal_matched_body">Ihr habt beide dasselbe gesagt.</string>
+  <string name="reveal_now_body">Zwei Antworten, und ihr kennt euch noch besser.</string>
+  <plurals name="questions_head_left">
+    <item quantity="one">Nur noch eine Karte</item>
+    <item quantity="other">Noch %1$d Karten für dich</item>
+  </plurals>
 </resources>

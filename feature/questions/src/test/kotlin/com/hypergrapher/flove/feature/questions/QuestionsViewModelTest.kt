@@ -33,7 +33,8 @@ class QuestionsViewModelTest {
         return env
     }
 
-    private fun vm(env: FeatureEnv) = QuestionsViewModel(env.questions, env.profiles, env.couples, env.clock)
+    private fun vm(env: FeatureEnv) =
+        QuestionsViewModel(env.questions, env.profiles, env.couples, env.signedUrls, env.clock)
 
     @Test
     fun loadsTodaysSetAndOpensTheFirstQuestion() =

@@ -44,6 +44,7 @@ class QuestionsScreenshotTest {
         errors: Map<String, FloveError> = emptyMap(),
     ) = QuestionsUiState(
         set = set,
+        myName = "Ada",
         partnerName = "Deniz",
         loading = false,
         expanded = expanded,
@@ -146,6 +147,9 @@ class QuestionsScreenshotTest {
                 null,
             ),
         )
+
+    @Test fun loading_small_de() =
+        shoot("Questions_Loading", FloveDevice.Small, FloveLocale.De, QuestionsUiState(loading = true))
 
     @Test fun failed_small_de() =
         shoot(

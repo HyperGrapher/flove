@@ -16,6 +16,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -30,6 +31,9 @@ import com.hypergrapher.flove.core.designsystem.FloveTheme
 import com.hypergrapher.flove.core.designsystem.FloveTopBar
 import com.hypergrapher.flove.core.designsystem.Scene
 import com.hypergrapher.flove.core.designsystem.SceneArt
+import com.hypergrapher.flove.core.designsystem.TonePill
+import com.hypergrapher.flove.core.designsystem.color
+import com.hypergrapher.flove.core.designsystem.icon
 import com.hypergrapher.flove.core.designsystem.isScrolledPastTopBarThreshold
 import com.hypergrapher.flove.core.model.HistoryAnswer
 import com.hypergrapher.flove.core.model.HistoryItem
@@ -93,12 +97,7 @@ private fun HistoryBody(
     val dateFormat = remember { DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL) }
     when {
         state.loading -> {
-            Text(
-                stringResource(R.string.history_loading),
-                style = FloveTheme.type.body,
-                color = FloveTheme.colors.text2,
-                modifier = Modifier.padding(top = spacing.s6),
-            )
+            Loading(stringResource(R.string.history_loading))
         }
 
         state.error != null && state.days.isEmpty() -> {
@@ -150,18 +149,18 @@ private fun HistoryCard(
     val spacing = FloveTheme.spacing
     val colors = FloveTheme.colors
     val matched = item.kind.isChoice && item.mine.choice != null && item.mine.choice == item.theirs.choice
-    FloveCard(Modifier.fillMaxWidth()) {
+    FloveCard(Modifier.fillMaxWidth(), accent = item.kind.color) {
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(spacing.s2)) {
             Row(
                 horizontalArrangement = Arrangement.spacedBy(spacing.s2),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                FlovePill(kindLabel(item.kind))
+                TonePill(kindLabel(item.kind), item.kind.icon, item.kind.color)
                 if (matched) FlovePill(stringResource(R.string.reveal_matched), tone = FlovePillTone.Mint)
             }
             Text(item.prompt.withPartner(partnerName), style = FloveTheme.type.label, color = colors.text)
-            AnswerLine(stringResource(R.string.history_you), item, item.mine)
-            AnswerLine(partnerName, item, item.theirs)
+            AnswerLine(stringResource(R.string.history_you), item, item.mine, colors.violetText)
+            AnswerLine(partnerName, item, item.theirs, colors.roseText)
         }
     }
 }
@@ -171,6 +170,7 @@ private fun AnswerLine(
     who: String,
     item: HistoryItem,
     answer: HistoryAnswer,
+    tone: Color,
 ) {
     val colors = FloveTheme.colors
     val text =
@@ -180,7 +180,7 @@ private fun AnswerLine(
             else -> item.options.getOrNull(answer.choice ?: -1).orEmpty()
         }
     Column {
-        Text(who, style = FloveTheme.type.caption, color = colors.text3)
+        Text(who, style = FloveTheme.type.caption, color = tone)
         Text(text, style = FloveTheme.type.body, color = colors.text)
     }
 }

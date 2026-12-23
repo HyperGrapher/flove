@@ -8,16 +8,25 @@ import com.hypergrapher.flove.core.common.Outcome
 import com.hypergrapher.flove.core.data.CoupleRepository
 import com.hypergrapher.flove.core.data.ProfileRepository
 import com.hypergrapher.flove.core.data.QuestionsRepository
+import com.hypergrapher.flove.core.data.SignedUrls
+import com.hypergrapher.flove.core.model.AvatarLink
 import com.hypergrapher.flove.core.model.DailyItem
 import com.hypergrapher.flove.core.model.DailySet
+import com.hypergrapher.flove.core.model.Profile
 import com.hypergrapher.flove.core.model.QuestionKind
 import com.hypergrapher.flove.core.model.firstOpenPosition
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -39,7 +48,10 @@ data class QuestionDrafts(
 
 data class QuestionsUiState(
     val set: DailySet? = null,
+    val myName: String = "",
     val partnerName: String = "",
+    val myAvatar: AvatarLink? = null,
+    val partnerAvatar: AvatarLink? = null,
     val dayStartMinutes: Int = 0,
     val loading: Boolean = true,
     val loadFailed: Boolean = false,
@@ -71,20 +83,43 @@ class QuestionsViewModel
         private val questions: QuestionsRepository,
         profiles: ProfileRepository,
         couples: CoupleRepository,
+        private val signedUrls: SignedUrls,
         private val clock: Clock,
     ) : ViewModel() {
         private val local = MutableStateFlow(Local())
 
+        // the page never waits for a photo: the initial stands in until its link is there
+        private fun avatar(profile: Flow<Profile?>): Flow<AvatarLink?> =
+            profile
+                .map { it?.avatarPath }
+                .distinctUntilChanged()
+                .flatMapLatest { path -> flow { emit(signedUrls.link(path)) } }
+                .onStart { emit(null) }
+
+        private val people: Flow<QuestionsUiState> =
+            combine(
+                profiles.observeMe(),
+                profiles.observePartner(),
+                avatar(profiles.observeMe()),
+                avatar(profiles.observePartner()),
+            ) { me, partner, myAvatar, partnerAvatar ->
+                QuestionsUiState(
+                    myName = me?.displayName.orEmpty(),
+                    partnerName = partner?.displayName.orEmpty(),
+                    myAvatar = myAvatar,
+                    partnerAvatar = partnerAvatar,
+                )
+            }
+
         val state: StateFlow<QuestionsUiState> =
             combine(
                 questions.observeToday(),
-                profiles.observePartner(),
+                people,
                 couples.observe(),
                 local,
-            ) { set, partner, couple, local ->
-                QuestionsUiState(
+            ) { set, people, couple, local ->
+                people.copy(
                     set = set,
-                    partnerName = partner?.displayName.orEmpty(),
                     dayStartMinutes = couple?.couple?.dayStart ?: 0,
                     loading = local.loading && set == null,
                     loadFailed = local.failed && set == null,

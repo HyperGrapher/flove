@@ -1,21 +1,22 @@
 package com.hypergrapher.flove.feature.questions
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -23,9 +24,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -33,18 +34,27 @@ import com.hypergrapher.flove.core.designsystem.Avatar
 import com.hypergrapher.flove.core.designsystem.AvatarSize
 import com.hypergrapher.flove.core.designsystem.AvatarTone
 import com.hypergrapher.flove.core.designsystem.EmptyState
+import com.hypergrapher.flove.core.designsystem.FloveBrushes
 import com.hypergrapher.flove.core.designsystem.FloveButton
 import com.hypergrapher.flove.core.designsystem.FloveButtonSize
 import com.hypergrapher.flove.core.designsystem.FloveButtonVariant
+import com.hypergrapher.flove.core.designsystem.FloveCard
+import com.hypergrapher.flove.core.designsystem.FloveCardVariant
 import com.hypergrapher.flove.core.designsystem.FloveIcons
 import com.hypergrapher.flove.core.designsystem.FloveTextField
 import com.hypergrapher.flove.core.designsystem.FloveTheme
 import com.hypergrapher.flove.core.designsystem.FloveTopBar
 import com.hypergrapher.flove.core.designsystem.HeartBurst
+import com.hypergrapher.flove.core.designsystem.HeartFilled
 import com.hypergrapher.flove.core.designsystem.Scene
 import com.hypergrapher.flove.core.designsystem.SceneArt
 import com.hypergrapher.flove.core.designsystem.ThreadBubble
+import com.hypergrapher.flove.core.designsystem.TonePill
+import com.hypergrapher.flove.core.designsystem.cardIn
+import com.hypergrapher.flove.core.designsystem.color
+import com.hypergrapher.flove.core.designsystem.icon
 import com.hypergrapher.flove.core.designsystem.isScrolledPastTopBarThreshold
+import com.hypergrapher.flove.core.designsystem.scene
 import com.hypergrapher.flove.core.designsystem.toAvatarImage
 import com.hypergrapher.flove.core.model.Answer
 import com.hypergrapher.flove.core.model.DailyItem
@@ -91,12 +101,7 @@ fun RevealContent(
                         .padding(bottom = spacing.s8),
                     verticalArrangement = Arrangement.spacedBy(spacing.s3),
                 ) {
-                    MatchHeader(state.matched)
-                    Text(
-                        item.prompt.withPartner(state.partnerName),
-                        style = FloveTheme.type.section,
-                        color = FloveTheme.colors.text,
-                    )
+                    Verdict(state, item)
                     AnswerCards(state, item)
                     Thread(state, actions)
                 }
@@ -134,43 +139,100 @@ fun RevealContent(
     }
 }
 
+/** The question again, turned over: its kind's colour, the scene, and whether we said the same. */
 @Composable
-private fun MatchHeader(matched: Boolean?) {
+private fun Verdict(
+    state: RevealUiState,
+    item: DailyItem,
+) {
+    val spacing = FloveTheme.spacing
     val colors = FloveTheme.colors
-    val (text, tone) =
-        if (matched == true) {
-            stringResource(R.string.reveal_matched) to colors.mint
-        } else {
-            stringResource(R.string.reveal_now_you_know) to colors.violet2
+    val matched = state.matched == true
+    val tone = if (matched) colors.mint else item.kind.color
+    FloveCard(Modifier.fillMaxWidth().cardIn(0), variant = FloveCardVariant.Large, accent = tone, stars = true) {
+        Column(verticalArrangement = Arrangement.spacedBy(spacing.s3)) {
+            TonePill(kindLabel(item.kind), item.kind.icon, item.kind.color)
+            Text(
+                item.prompt.withPartner(state.partnerName),
+                style = FloveTheme.type.heading,
+                color = colors.text,
+            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(spacing.s3),
+            ) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(spacing.s1)) {
+                    Text(
+                        stringResource(if (matched) R.string.reveal_matched else R.string.reveal_now_you_know),
+                        style = FloveTheme.type.title,
+                        color = if (matched) colors.mint else colors.violet2,
+                    )
+                    if (state.theirs != null) {
+                        Text(
+                            stringResource(if (matched) R.string.reveal_matched_body else R.string.reveal_now_body),
+                            style = FloveTheme.type.small,
+                            color = colors.text2,
+                        )
+                    }
+                }
+                SceneArt(if (matched) Scene.Hearts else item.kind.scene, size = FloveTheme.sizes.sceneSmall)
+            }
         }
-    Text(text, style = FloveTheme.type.title, color = tone)
+    }
 }
 
+/** Both answers, each lit in its writer's colour, joined by a heart when they are the same. */
 @Composable
 private fun AnswerCards(
     state: RevealUiState,
     item: DailyItem,
 ) {
     val colors = FloveTheme.colors
-    AnswerCard(
-        name = stringResource(R.string.reveal_my_answer),
-        initial = state.myName,
-        tone = AvatarTone.Me,
-        edge = colors.violet2,
-        text = state.mine?.let { answerText(item, it) }.orEmpty(),
-        image = state.myAvatar,
-    )
-    AnswerCard(
-        name = stringResource(R.string.reveal_partner_answer, state.partnerName),
-        initial = state.partnerName,
-        tone = AvatarTone.Partner,
-        edge = colors.rose,
-        text =
-            state.theirs?.let { answerText(item, it) }
-                ?: stringResource(R.string.reveal_partner_missing, state.partnerName),
-        image = state.partnerAvatar,
-    )
+    Box(contentAlignment = Alignment.Center) {
+        Column(verticalArrangement = Arrangement.spacedBy(FloveTheme.spacing.s3)) {
+            AnswerCard(
+                name = stringResource(R.string.reveal_my_answer),
+                initial = state.myName,
+                tone = AvatarTone.Me,
+                light = colors.violet2,
+                text = state.mine?.let { answerText(item, it) }.orEmpty(),
+                image = state.myAvatar,
+                modifier = Modifier.cardIn(1),
+            )
+            AnswerCard(
+                name = stringResource(R.string.reveal_partner_answer, state.partnerName),
+                initial = state.partnerName,
+                tone = AvatarTone.Partner,
+                light = colors.rose,
+                text =
+                    state.theirs?.let { answerText(item, it) }
+                        ?: stringResource(R.string.reveal_partner_missing, state.partnerName),
+                image = state.partnerAvatar,
+                modifier = Modifier.cardIn(2),
+            )
+        }
+        if (state.matched == true) {
+            Box(
+                Modifier
+                    .cardIn(MATCH_HEART)
+                    .size(FloveTheme.spacing.s10)
+                    .background(FloveBrushes.love, CircleShape)
+                    .border(2.dp, colors.bg, CircleShape),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    FloveIcons.HeartFilled,
+                    contentDescription = null,
+                    Modifier.size(FloveTheme.spacing.s5),
+                    tint = colors.onAccent,
+                )
+            }
+        }
+    }
 }
+
+/** The heart lands after both cards. */
+private const val MATCH_HEART = 6
 
 @Composable
 private fun answerText(
@@ -188,29 +250,23 @@ private fun AnswerCard(
     name: String,
     initial: String,
     tone: AvatarTone,
-    edge: Color,
+    light: Color,
     text: String,
     image: com.hypergrapher.flove.core.model.AvatarLink?,
+    modifier: Modifier = Modifier,
 ) {
     val spacing = FloveTheme.spacing
     val colors = FloveTheme.colors
-    val shape = RoundedCornerShape(FloveTheme.radii.xl)
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .clip(shape)
-            .background(colors.card),
-    ) {
-        Box(Modifier.width(spacing.s1).fillMaxHeight().background(edge))
-        Column(Modifier.padding(spacing.s4), verticalArrangement = Arrangement.spacedBy(spacing.s2)) {
+    FloveCard(modifier.fillMaxWidth(), accent = light, edge = true) {
+        Column(verticalArrangement = Arrangement.spacedBy(spacing.s2)) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(spacing.s2),
             ) {
-                Avatar(initial, size = AvatarSize.Xs, tone = tone, image = image.toAvatarImage())
-                Text(name, style = FloveTheme.type.caption, color = colors.text2)
+                Avatar(initial, size = AvatarSize.Sm, tone = tone, image = image.toAvatarImage())
+                Text(name, style = FloveTheme.type.small, color = colors.text2)
             }
-            Text(text, style = FloveTheme.type.body, color = colors.text)
+            Text(text, style = FloveTheme.type.section, color = colors.text)
         }
     }
 }
