@@ -188,7 +188,7 @@ Share your feeling (`docs/reviews/review-M09-2026-12-19.md`, H1 to H3; decisions
 - Decisions D-241 to D-248.
 
 ### M17
-- **Backend:** migrations `20261231190000_settings_account.sql` and `20261231190100_dev_settings.sql`, pgTAP `130_settings_account`, Edge Functions `delete-account`, `export-data` and `purge-files` (Deno tests, and one run against the local stack).
+- **Backend:** migrations `20261231190000_settings_account.sql`, `20261231190100_dev_settings.sql` and `20261231190200_hidden_event_days.sql`, pgTAP `130_settings_account`, Edge Functions `delete-account`, `export-data` and `purge-files` (Deno tests, and one run against the local stack).
 - **Android:** new module `feature:settings`; the notification settings moved there from `feature:home`, and Home lost its temporary menu. Room 12 to 13 (the waiting day rule). `DayDial` and the scenes Chest, Parting and Balloon in the design system.
 - **Not verified:** a phone, and signing in again with Google.
 - Decisions D-254 to D-261.
