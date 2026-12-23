@@ -68,7 +68,7 @@ class WidgetRefresher
             }
         }
 
-        /** The widget picker of Android 15 shows what the app hands it. The system limits how often: once per version. */
+        /** Android 15's widget picker shows what the app hands it. The system limits how often: once per version. */
         @RequiresApi(Build.VERSION_CODES.VANILLA_ICE_CREAM)
         private suspend fun publishPreviews() {
             val store = context.getSharedPreferences(PREVIEWS, Context.MODE_PRIVATE)

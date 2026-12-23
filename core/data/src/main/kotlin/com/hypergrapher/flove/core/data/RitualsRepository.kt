@@ -148,8 +148,8 @@ class RitualsRepository
             val user = me() ?: return Outcome.Failure(FloveError.Unauthorized)
             val result = runCatchingFlove { source.feelings() }
             if (result is Outcome.Success) {
-                // for the home-screen widget, which reads the phone's storage (M18). Before the state: whoever sees the new
-                // feeling can act on it at once, and a share that still writes would swallow a stop.
+                // for the home-screen widget, which reads the phone's storage (M18). Before the state: whoever sees the
+                // new feeling can act on it at once, and a share that still writes would swallow a stop.
                 runCatchingFlove { dao.keepFeelingIf({ me() == user }, user, result.value.partner?.toEntity(user)) }
                 feelingsState.value = result.value
             }
