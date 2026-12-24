@@ -63,6 +63,12 @@ jobs:
           "$adb" logcat -c || true
           status=0
           ./gradlew :core:map:connectedDebugAndroidTest || status=$?
+          # Emulator and map server have bad moments, so one more try; a real fault fails twice (review M20 L13).
+          if [ "$status" != 0 ]; then
+            echo "::warning::The map test failed once and runs again."
+            status=0
+            ./gradlew :core:map:connectedDebugAndroidTest || status=$?
+          fi
           "$adb" logcat -d > "$RUNNER_TEMP/logcat.txt" || true
           grep -E 'Mbgl|FATAL|Fatal signal|DEBUG  ' "$RUNNER_TEMP/logcat.txt" | tail -60 || true
           exit "$status"

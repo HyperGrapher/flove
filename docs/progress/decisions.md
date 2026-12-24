@@ -1198,3 +1198,21 @@ Decision: the map of memories and choosing where one happened are premium, check
 ### D-330: Leaving "Always" ends the background service at once (M20, Burak's phone test)
 Finding: after switching from "Always" to "While we're both on", Android's sharing notification stayed. It did not happen on an emulator, but two ways to it were in the code: a slower, older answer of the server could overwrite the new choice on the phone, and a service that started during the switch kept its notification for up to ten seconds while it waited for work. The first one fits what Burak saw, but is not proven to be it.
 Decision: the phone ignores answers older than the last change; the service stops as soon as my own choice needs no background, is told so directly, and takes its notification away before it ends. "Nothing read yet" is not such a choice, so a restart by the system still works.
+
+### D-331: A pause or a stop is kept on the phone until the server knows (review M20 H1)
+Finding: without a connection a pause failed, the notification came back within 15 minutes, and a later connection went on sharing.
+Decision: the phone keeps the wish (pause, stop trip, or no longer sharing) with the user's and the couple's id and treats it as true at once: the service, the live reports, the places and the 15-minute job all stop. A job with a network constraint and growing waits tells the server; a definite refusal, a sign-out and an unpair remove it. "Go on" takes back a pause nobody heard of, also offline. A new yes or a new trip goes to the server after the wish, never before it. The screens say that the partner hears about it later.
+
+### D-332: How old a position may be for "together" (review M20 H2; extends D-322)
+Decision: 10 minutes for the button, for a start and for a trip that has not been apart yet; 24 hours for ending any trip or telling "almost there". Between the two, a trip that was apart still ends at the partner's last position, so arriving at somebody whose Flove is closed works. My running trip always shows "Stop trip", so an unsure "together" never hides the way out.
+
+### D-333: Places go on in "On my way only" (review M20 M1, Burak's decision)
+Finding: "On my way only" said that nothing is shared until the next trip, but places still told arrivals and departures.
+Decision (Burak, 2026-12-24): places keep working in every mode. The two texts say so instead. A pause and "Stop sharing" still stop them.
+
+### D-334: A pause closes an open arrival (review M20 M2)
+Finding: whoever paused at home and went on somewhere else stayed "at Home" on the map, and the next arrival there was dropped as "the same thing twice".
+Decision: a pause, a no and the end of premium set `location_consent.places_closed_at`; switching a place off sets `places.closed_at`. Arrivals before that no longer count. Nobody is told a departure for it, and the events stay for the export. Going on while still at the place tells the arrival when Android reports the circle again. On the phone, a departure missed during a restart or while location was off is told when the circles are set up again and the phone is clearly outside.
+
+### D-335: The mode is called "While Flove is open" (review M20 L4)
+Decision: "While we're both on" said more than it does: one of us is enough. EN "While Flove is open", DE "Solange Flove offen ist".

@@ -500,7 +500,6 @@ class DetailInShellScreenshotTest {
             LocationContent(
                 LocationUiState(loaded = true, premium = true, location = sharing, people = ada, now = ratedAt),
                 LocationActions(),
-                blocked = false,
             )
         }
         rule.assertLastContentClearOfTabBar()
@@ -519,7 +518,12 @@ class DetailInShellScreenshotTest {
         shoot("DetailPlace", FloveDevice.Small, FloveLocale.De, PlaceEditorKey(null), scrollToEnd = true) {
             CompositionLocalProvider(LocalMapSurface provides { s, c, i, _, m -> MapSketch(s, c, i, m) }) {
                 PlaceEditorContent(
-                    PlaceEditorUiState(loaded = true, name = "Zuhause", partnerName = "Deniz"),
+                    PlaceEditorUiState(
+                        loaded = true,
+                        name = "Zuhause",
+                        point = GeoPoint(52.491, 13.392),
+                        partnerName = "Deniz",
+                    ),
                     remember { FloveMapState(GeoPoint(52.491, 13.392), FloveMapState.NEAR) },
                     PlaceEditorActions(),
                 )

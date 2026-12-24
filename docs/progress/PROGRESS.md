@@ -28,7 +28,7 @@ Status values: `not started`, `in progress`, `in review` (PR ready, waiting for 
 | M17 | Settings and account | done | [#44](https://github.com/HyperGrapher/flove/pull/44) | Branch `m17-settings`. `feature:settings` with profile, couple settings, language, export, unpair, account deletion, hidden events and licences; three Edge Functions; Settings from Pairing. Decisions D-254 to D-261. Phone test 2026-12-23: the day dial crashed for a day start after noon; fixed, with `DayDialTest`. |
 | M18 | Widgets | done (merged 2026-12-23) | [#47](https://github.com/HyperGrapher/flove/pull/47) | Branch `m18-widgets`. Four Glance widgets with three styles, a style page, a Widgets page in Settings, silent refresh pushes. Decisions D-305 to D-314. |
 | M19 | Art and motion | done (merged 2026-12-23) | [#45](https://github.com/HyperGrapher/flove/pull/45) | Branch `m19-art-motion`. New Today card, questions and reveal pages; all art drawn in code; adaptive and themed icon; loops rest off screen and with animations off. Decisions D-262 to D-267; review fixes D-278 to D-281. |
-| M20 | Live location and places | in review | [#50](https://github.com/HyperGrapher/flove/pull/50) | Branch `m20-location`. Consent, live sharing, On my way, places, map (MapLibre), memories on the map, bot. Room 15. Decisions D-268 to D-275, D-318 to D-330. After Burak's first phone test: "Always share location", trips until you are together with pushes, last seen. After the third: private places about the partner, a push when a trip starts, memories on the map premium. |
+| M20 | Live location and places | in review | [#50](https://github.com/HyperGrapher/flove/pull/50) | Branch `m20-location`. Consent, live sharing, On my way, places, map (MapLibre), memories on the map, bot. Room 15. Decisions D-268 to D-275, D-318 to D-335. After Burak's first phone test: "Always share location", trips until you are together with pushes, last seen. After the third: private places about the partner, a push when a trip starts, memories on the map premium. |
 | M21 | Soundtrack (optional) | not started | | |
 | M22 | Hardening | not started | | |
 | M23 | Release preparation | not started | | |
@@ -233,3 +233,6 @@ Fixed in PR #45: M1 to M4 and L1 to L14 of `docs/reviews/review-M19-2026-12-23.m
 ### Review M17 2026-12-23
 Fixed in the branch `fix-review-M17-2026-12-23`: H1, M1 to M3 and L1 to L11 of `docs/reviews/review-M17-2026-12-23.md` (decisions D-285 to D-289). Nothing is left for a later milestone. Migrations `20261231230000_settings_review_m17.sql` and `20261231230100_export_membership_stamp.sql`, pgTAP `131_settings_review`.
 - **Not verified:** a phone, the deployed Edge Functions (Deno tests run against fakes).
+
+### Review M20 2026-12-24
+Fixed in PR #50: H1, H2, M1 to M6, L1, L2 and L4 to L13 of `docs/reviews/review-M20-2026-12-24.md` (decisions D-331 to D-335). M1 the other way round, as Burak decided: places go on in "On my way only", and the texts say so (D-333). L3 (two decisions numbered D-320) needs nothing here: PR #54 is not merged, and M20 keeps D-320. Nothing is left for a later milestone.

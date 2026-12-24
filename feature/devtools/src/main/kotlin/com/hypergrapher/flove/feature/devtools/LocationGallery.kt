@@ -45,7 +45,7 @@ internal fun LocationGallery() {
     Consent()
     var mode by remember { mutableIntStateOf(0) }
     var radius by remember { mutableIntStateOf(400) }
-    ChoiceCard("While we're both on", "Live while Flove is open.", mode == 0, { mode = 0 }, icon = FloveIcons.MapPinned)
+    ChoiceCard("While Flove is open", "Then your last spot stays, with its time.", mode == 0, { mode = 0 }, icon = FloveIcons.MapPinned)
     ChoiceCard("On my way only", "Share for one trip.", mode == 1, { mode = 1 }, icon = FloveIcons.Navigation)
     StepSlider(radius, { radius = it }, 100..1000, 50, "Radius", "$radius m")
     Row(horizontalArrangement = Arrangement.spacedBy(FloveTheme.spacing.s4)) {

@@ -208,7 +208,7 @@ fun PlaceEditorContent(
             if (state.loaded && state.point == null) {
                 Text(
                     stringResource(R.string.place_point_missing),
-                    Modifier.fillMaxWidth().padding(horizontal = spacing.screen),
+                    Modifier.fillMaxWidth().padding(horizontal = spacing.screen).padding(top = spacing.s3),
                     style = FloveTheme.type.small,
                     color = FloveTheme.colors.text2,
                     textAlign = TextAlign.Center,

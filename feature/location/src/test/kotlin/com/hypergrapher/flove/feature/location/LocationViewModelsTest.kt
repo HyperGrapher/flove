@@ -83,7 +83,8 @@ class LocationViewModelsTest {
             assertEquals(
                 SharingState.OnlyMe,
                 vm.state
-                    .first { it.location.me.consented }
+                    // the button rests while the call runs
+                    .first { it.location.me.consented && !it.busy }
                     .location.sharing,
             )
             vm.remind()
