@@ -11,7 +11,7 @@ supabase/
 │  ├─ send-push/
 │  ├─ delete-account/
 │  ├─ export-data/
-│  ├─ music/              song links, search, matches, the Spotify account (M21A, M21B, M21F)
+│  ├─ music/              song links, search, matches, the Spotify account (M21A, M21C, M21F)
 │  └─ play-billing/       (M24)
 ├─ tests/database/        pgTAP tests (*.test.sql), run with `supabase test db`
 └─ seed.sql               local-only seed (fake users, sample content) for tests and local runs
@@ -384,9 +384,11 @@ Tables, functions, row policies and the reasons are in `14-music.md` §4, §6.3,
 
 ```
 songs, song_reactions      the couple's songs; Today's song is the row with a day
-music_tracks               title, artist, cover and length of a track, and the same song in the other service;
+moment_songs               Song of the moment: one row per person, no history
+music_people               can this person's Spotify start a chosen song      M21B
+music_tracks               title, artist, cover and length of a track, and the Spotify version of a YouTube song;
                            written by the Edge Function only
-memories.song_id, letter_bodies.song_id, songs.letter_id, couples.our_song_id      M21B
+memories.song_id, letter_bodies.song_id, songs.letter_id, couples.our_song_id      M21C
 guess_rounds, guess_secrets    Hum it and Guess the song; the title stays hidden until the guess      M21D, M21E
 who_rounds, who_answers        Who sent it?      M21E
 private.music_accounts         the Spotify account's switches; its token is in Vault      M21F
@@ -411,7 +413,7 @@ listen_sessions, listen_queue  Listen together      M21G
 | `delete-account` | User JWT | service role (built in) | Account deletion cascade. |
 | `export-data` | User JWT | service role | Data export. |
 | `purge-files` | Shared hook secret header (called by Postgres) | service role | Nightly: old exports and the files of deleted couples. |
-| `music` | User JWT | `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET`, `YOUTUBE_API_KEY` (each optional) | M21A: reads a shared song link and looks it up. M21B: search and matches. M21F: the Spotify account (`14-music.md` §4.4, §7). |
+| `music` | User JWT | `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET`, `YOUTUBE_API_KEY` (each optional) | M21A: reads a shared song link and looks it up. M21C: search and matches. M21F: the Spotify account (`14-music.md` §4.4, §7). |
 | `play-billing` | User JWT + Pub/Sub push | `PLAY_SERVICE_ACCOUNT` | M24 purchase verification and real-time notifications. |
 
 Functions are TypeScript for Deno, use `npm:`/`jsr:` imports pinned to exact versions, and have unit tests run with `deno test` in CI where practical.

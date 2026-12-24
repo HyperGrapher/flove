@@ -31,9 +31,9 @@ Status values: `not started`, `in progress`, `in review` (PR ready, waiting for 
 | M20 | Live location and places | done (merged 2026-12-24) | [#50](https://github.com/HyperGrapher/flove/pull/50) | Branch `m20-location`. Consent, live sharing, On my way, places, map (MapLibre), memories on the map, bot. Room 15. Decisions D-268 to D-275, D-318 to D-335. After Burak's first phone test: "Always share location", trips until you are together with pushes, last seen. After the third: private places about the partner, a push when a trip starts, memories on the map premium. |
 | – | Faster checks, tests and builds | done (merged 2026-12-24) | [#57](https://github.com/HyperGrapher/flove/pull/57) | Branch `build/ten-times-faster`. `quickCheck` for Claude Code, four test shards, 67 tests and 60 reference pictures removed, work of earlier runs reused. Decision D-341. |
 | – | Previews without shrinking | in review | [#58](https://github.com/HyperGrapher/flove/pull/58) | Branch `build/previews-without-shrinking`. No R8 in the dev APKs of a PR, longer tries for downloads. Decision D-342. |
-| M21A | Songs: share, Today's song, Our songs | not started | | Plan: `docs/plan/M21a-songs.md`, design `docs/design/14-music.md` |
-| M21B | Search, and songs on moments | not started | | |
-| M21C | Play in Flove | not started | | |
+| M21A | Songs: share, Today's song, Song of the moment, Our songs | not started | | Plan: `docs/plan/M21a-songs.md`, design `docs/design/14-music.md` |
+| M21B | Spotify as the player | not started | | |
+| M21C | Search, and songs on moments | not started | | |
 | M21D | Hum it | not started | | |
 | M21E | Guess the song | not started | | |
 | M21F | Spotify account: listening now, recently played, playlist | not started | | |
@@ -60,7 +60,7 @@ Status values: `not started`, `in progress`, `in review` (PR ready, waiting for 
 
 - 2026-12-16: design docs, 24 milestone plans, CI workflows, setup guide, prompts and art list written. Mockups in `docs/mockups/`. Decisions in `decisions.md`.
 - 2026-12-22: Explore and games re-planned (decisions D-G01 to D-G13): `docs/design/13-explore-games.md`, mockups in `docs/mockups/explore-games/`, M14 split into M14 and M15, the old M15 became M16 and later milestones moved up by one (Play Billing is M24), seed decks in `content/games/`, background image list in `art/README.md`.
-- 2026-12-24: Music planned (decisions D-S01 to D-S11): `docs/design/14-music.md`, mockups in `docs/mockups/music/`, the optional M21 became M21A to M21G and is no longer optional. What the APIs can do was read in their documentation on that day; live answers were not tried.
+- 2026-12-24: Music planned (decisions D-S01 to D-S13): `docs/design/14-music.md`, mockups in `docs/mockups/music/index.html` (drawn after the app on `master`), the optional M21 became M21A to M21G and is no longer optional. Spotify is the player, Flove the remote. What the APIs can do was read in their documentation on that day; live answers were not tried.
 
 ### M02
 - Backend: `supabase/` project, 7 migrations (extensions, `private` helpers, identity + couple tables, couple day functions, `is_premium`, `feed_events`/`feed_reads` + `private.emit`, realtime), RLS on every table, pgTAP tests (RLS scan, identity, couple day incl. DST, premium + feed). Passes `supabase db reset`, `supabase test db`, `supabase db lint`.

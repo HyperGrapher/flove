@@ -4,7 +4,7 @@
 
 **Depends on:** M21A (Our songs). Not on M21B or M21C. **Branch:** `m21d-hum-it`. PR title `M21D: Hum it`.
 
-**Read first:** `docs/design/14-music.md` §6 (without §6.2) and §10, mockup `music/hum.html` (six steps), `13-explore-games.md` §2, §11 and §14, `02-backend.md` §4.8 (how letters hide their body) and §4.12, D-S07, D-S08.
+**Read first:** `docs/design/14-music.md` §6 (without §6.2) and §10, mockups `docs/mockups/music/index.html`, group M21D (`#explore`, then `#hum` to `#hum-judge`), `13-explore-games.md` §2, §11 and §14, `02-backend.md` §4.8 (how letters hide their body) and §4.12, D-S07, D-S08.
 
 ## Scope
 
@@ -23,13 +23,13 @@
 
 ## Android
 
-1. New module `feature:songgames`. Card "Hum it" under Beyond games (`feature:explore`), chip "Hums" and "Hum a song" in Our songs.
+1. New module `feature:songgames`. Tile "Hum it" (`BeyondTile`) under Beyond games (`feature:explore`), chip "Hums" and "Hum a song" in Our songs.
 2. `HumRecorder` around `MediaRecorder` (§6.4), level for the drawing from `getMaxAmplitude`, stopped by time, tap, `onStop` and lost audio focus. `HumPlayer` around `MediaPlayer` with a signed address.
 3. `RECORD_AUDIO` in the manifest, `android.hardware.microphone` with `required="false"`. The permission is asked for on the first tap on Record only; the denied state has a way to the settings.
 4. Upload worker like `MemoryUploads`: survives leaving the app and a lost connection; the sheet says "Sending…"; files of drafts older than a day are removed at start.
 5. The six steps as in the mockup, with the motions of `13-explore-games.md` §11 (heart burst, sparkle), still with animations off. Guess, reveal and "Does it count?" are written for any kind of round, so M21E only adds its own first and listening steps.
 6. The next free Room version.
-7. When M21B is merged, "What song is it?" offers search and Our songs beside typing.
+7. When M21C is merged, "What song is it?" offers search and Our songs beside typing.
 8. TalkBack: the drawing is one element ("Recording, 9 seconds"), time is announced at the end of a recording.
 
 ## Strings

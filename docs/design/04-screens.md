@@ -82,7 +82,7 @@ Top to bottom:
 4. **Thinking of you** row: one-tap nudge.
 5. **On this day** memory (M11), shown only when one exists.
 6. **Our map** (M20, D-336): opens the map once both said yes (Back leads to the Location page), else the Location page; it says how far apart we are when both spots are from today.
-7. **Today's song** (M21A): stands between Tonight and Thinking of you; both picks as full rows, reactions, or "Pick a song" (`14-music.md` §5.2).
+7. **Today's song** (M21A): stands between Tonight and Thinking of you; both picks as full rows, reactions, or "Pick a song" (`14-music.md` §5.2). **Song of the moment** right below it: the partner's latest, mine in one line, "Add current Spotify song" (§5.2.1); from M21F also what the partner is listening to.
 8. **Coming up** (M13, D-208), after the feeling and Tonight cards: the next time together as the main card with its countdown; birthdays and the anniversary within three months in their own warm cards; then the next three events (date, title, time, who). Each opens its occurrence, the header opens the calendar. With nothing ahead, one card opens the editor.
 
 Before a feature's milestone lands, its card is simply absent (not a placeholder). The top bar shows the couple day ("Today · resets at 00:00").
@@ -149,7 +149,7 @@ Full-bleed cover with extra photos as thumbnails over it (tap to view full scree
 - Couple header: both avatars, names, "Together since 3 March 2024".
 - Shared streak card in the `warm` gradient: count, this week's 7 days (done, frozen in `sky`, missed), "1 freeze left this week".
 - Stats you did together (answers revealed, memories, letters, dates).
-- Tiles: Letters (M12), Calendar (M13), Jar (M09 data, screen M10), Location (M20, with Premium tag and consent status), Our songs (M21A), Premium, Settings. Tiles for features not built yet are absent.
+- Tiles: Letters (M12), Calendar (M13), Jar (M09 data, screen M10), Location (M20, with Premium tag and consent status), Premium, Settings; above them the wide card Our songs (M21A). Tiles for features not built yet are absent.
 
 ### Letters — `13-letters.html` — M12
 

@@ -56,8 +56,8 @@ Streak rows: `streak_milestone` (payload `{days}`) opens Us; the row reads "Your
 | `location_changed` (silent: a pause, a trip, a place) | location | no (refresh only) | no | no | none | M20 |
 | `song_shared` (payload `today`; never a title) | music | yes | yes, once per person and couple day | no | Song | M21A |
 | `song_reacted` (payload `reaction`) | music | yes | no | no | Song | M21A |
-| `songs_changed` (silent) | music | no (refresh only) | no | no | none | M21A |
-| `our_song_set` | music | yes | yes | no | Song | M21B |
+| `songs_changed` (silent; also when a Song of the moment changes) | music | no (refresh only) | no | no | none | M21A |
+| `our_song_set` | music | yes | yes | no | Song | M21C |
 | `round_sent` (payload `kind`: hum or clip) | game | yes | yes | yes, until I guessed | Round | M21D, M21E |
 | `round_guessed` (payload `kind`) | game | yes | yes | yes, until I said if it counts | Round | M21D, M21E |
 | `round_judged` (payload `kind`, `verdict`) | game | yes | yes | no | Round | M21D, M21E |

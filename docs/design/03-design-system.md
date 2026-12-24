@@ -151,7 +151,7 @@ All of them are in the component gallery under "Games". Every loop and burst sto
 
 ### Music (M21A to M21G): `core/designsystem`
 
-`SongCover(track, seed)`: the track's cover, or one of eight drawn covers in our gradients. `SongRow`: cover, title, artist, who, service. `Turntable`: the turning record of Our songs and the games. `MiniPlayer` (M21C). `Waveform`: bars of a hum (M21D). Details: `14-music.md` §5.3.
+`SongCover(track, seed)`: the track's cover, or one of eight drawn covers in our gradients. `SongRow`: cover, title, artist, who, service. `Turntable`: the turning record of Our songs and the games. `MiniPlayer` (M21B). `Waveform`: bars of a hum (M21D). Details: `14-music.md` §5.3.
 
 ### Inputs
 

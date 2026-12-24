@@ -1,16 +1,16 @@
 # M21G: Listen together
 
-**Goal:** press Play once and both hear the same song at the same moment, in two countries, each in their own music app.
+**Goal:** press Play once and both hear the same song at the same moment, in two countries, each in their own Spotify.
 
-**Depends on:** M21B (matches) and M21C (players). **Branch:** `m21g-listen-together`. PR title `M21G: Listen together`.
+**Depends on:** M21B (Spotify as the player) and M21C (search for the next songs). **Branch:** `m21g-listen-together`. PR title `M21G: Listen together`.
 
-**Read first:** `docs/design/14-music.md` §8, §5.6, mockup `music/together.html`, `13-explore-games.md` (presence and the `games:` channel), D-S10.
+**Read first:** `docs/design/14-music.md` §8, §5.6, §5.8, mockups `docs/mockups/music/index.html`, group M21G, `13-explore-games.md` (presence and the `games:` channel), D-S10.
 
 ## Scope
 
 **In:** inviting, joining, one shared song after the other, pause, seek, next, leaving, staying in step, flying hearts, a list for the evening ("Up next") from Our songs or search.
 
-**Out:** voice or video calls, more than two people, sound in step with the screen off for embedded players.
+**Out:** voice or video calls, more than two people, any sound sent between the phones.
 
 ## Backend
 
@@ -24,7 +24,7 @@
 1. `ServerClock`: five calls, the fastest answer counts, again after a network change.
 2. `ListenSession` on top of `PlaybackController`: where the song should be, start with `seekTo`, correction from 1.5 seconds on and at most every 10 seconds, waiting when the other phone still loads ("Deniz is almost there").
 3. The page as in the mockup, a small state in the mini player, a banner for an invitation while Flove is open.
-4. A way that plays only a clip is told before joining, with the YouTube match as the offer.
+4. Without Spotify Premium on one side (`music_people`): the page of §8.7, said before inviting and before joining. A change made in Spotify itself (pause, next) counts like one made in Flove.
 5. Audio focus and calls pause only my side; coming back jumps to the right place.
 6. The next free Room version, if a table is needed at all.
 
@@ -34,12 +34,12 @@ EN and DE for invitation, page, states and errors.
 
 ## Tests
 
-- Unit: clock from uneven answers, position after pause and seek, when to correct and when not, both press Next at once, one side offline for 20 seconds.
-- Screenshots, modern-en and small-de: invite, joining, together, waiting, the partner left.
+- Unit: clock from uneven answers, position after pause and seek, when to correct and when not, both press Next at once, one side offline for 20 seconds, a pause made in Spotify, one side without Spotify Premium.
+- Screenshots, modern-en and small-de: invite, joining, together, without Spotify Premium, waiting, the partner left.
 
 ## Acceptance criteria
 
-- Two phones next to each other are less than 2 seconds apart after 10 seconds, with the Spotify app on one and YouTube on the other.
+- Two phones next to each other are less than 2 seconds apart after 10 seconds.
 - Pause on one phone pauses the other within a second on a normal connection.
 - Leaving never stops the other person's music.
 
@@ -48,7 +48,7 @@ EN and DE for invitation, page, states and errors.
 1. A song → Listen together. Partner: push → Join. Hold both phones to your ears, or on a call: how far apart are they?
 2. Pause, seek, next, from both sides.
 3. Hearts.
-4. One phone with Spotify, one with YouTube Music.
+4. Pause from Spotify's notification: the other phone follows.
 5. Airplane mode for 20 seconds on one phone, then back.
 6. The real test: from two countries, on a call.
 
