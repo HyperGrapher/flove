@@ -163,7 +163,7 @@ val designTokenCheck =
     }
 
 /** What a module costs in a shard before its first test, in screenshots: a test JVM with Robolectric starts. */
-val MODULE_WEIGHT = 10
+val moduleWeight = 10
 
 // Per module: the task that runs its tests and its lint tasks.
 val moduleTestTask = mutableMapOf<String, String>()
@@ -288,7 +288,7 @@ fun inThisShard(modules: Collection<String>): Set<String> {
             val dir = project(path).projectDir
             val shots = dir.resolve("screenshots").listFiles { file -> file.extension == "png" }.orEmpty().size
             val tests = dir.resolve("src/test").walk().count { it.extension == "kt" }
-            MODULE_WEIGHT + shots + tests
+            moduleWeight + shots + tests
         }
     val load = IntArray(count)
     val shardOf = mutableMapOf<String, Int>()

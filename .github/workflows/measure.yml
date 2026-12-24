@@ -33,8 +33,8 @@ jobs:
           [ ${{ matrix.jvm }} = quick ] || sed -i '/TieredStopAtLevel/d' build-logic/convention/src/main/kotlin/Conventions.kt
           t=""; for m in calendar explore extras feed games home letters location memories onboarding pairing questions rituals settings devtools auth premium; do t="$t :feature:$m:testDebugUnitTest --tests *ViewModel*"; done
           set -f
-          for i in 1 2 3 4 5 6 7 8; do
-            s=$(date +%s); ./gradlew $t --continue --rerun > log.txt 2>&1; rc=$?
+          for i in $(seq 12); do
+            rm -rf feature/*/build/test-results; s=$(date +%s); ./gradlew $t --continue --no-build-cache > log.txt 2>&1; rc=$?
             echo "STRESS ${{ matrix.jvm }} round $i rc=$rc $(( $(date +%s)-s ))s $(grep -E ' > .* FAILED' log.txt | sort -u | tr '\n' ';')"
             grep -E "^e: |went wrong" -A4 log.txt | grep -v "failing tests" | head -8
           done
