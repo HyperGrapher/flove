@@ -33,7 +33,7 @@ Changed screenshots are in the CI comment. Key ones: <list of screenshot file na
 - New feed event types: <types, and whether they push>
 
 ### Checks
-- [ ] `./gradlew affectedCheck` passed locally, and CI's full run (`ciCheck`, no `tests-only` label) is green
+- [ ] `./gradlew quickCheck` passed locally, and CI's full run (`ciCheck`, no `tests-only` label) is green
 - [ ] `supabase test db` passed (or: run in CI only, Docker unavailable)
 - [ ] Screenshots reviewed: modern-en, small-de (and small-en-fs130 where listed)
 - [ ] Strings in EN and DE

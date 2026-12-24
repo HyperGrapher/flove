@@ -35,15 +35,6 @@ class PremiumViewModelTest {
     }
 
     @Test
-    fun aFreeCoupleIsFree() =
-        runTest(main.dispatcher) {
-            val (vm, env) = setUp()
-            val state = vm.state.first { it.partnerName.isNotEmpty() }
-            assertFalse(state.premium.isPremium)
-            assertEquals(PremiumSource.None, state.premium.source)
-        }
-
-    @Test
     fun aTesterCanSwitchTestPremiumOnAndTheCoupleBecomesPremium() =
         runTest(main.dispatcher) {
             val (vm, env) = setUp()

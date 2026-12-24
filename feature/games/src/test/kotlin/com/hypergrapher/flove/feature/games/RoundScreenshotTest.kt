@@ -23,17 +23,16 @@ import com.hypergrapher.flove.core.ui.games.ThreadActions
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.ParameterizedRobolectricTestRunner
+import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /** Every page of a round for the four games: modern phone in English, small phone in German. */
-@RunWith(ParameterizedRobolectricTestRunner::class)
+@RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [35])
 @Suppress("TooManyFunctions")
-class RoundScreenshotTest(
-    @Suppress("UNUSED_PARAMETER") name: String,
+abstract class RoundScreenshots(
     private val device: FloveDevice,
     private val locale: FloveLocale,
 ) {
@@ -235,15 +234,12 @@ class RoundScreenshotTest(
             )
         }
 
-    companion object {
+    private companion object {
         private const val SETTLE_MILLIS = 2500L
-
-        @JvmStatic
-        @ParameterizedRobolectricTestRunner.Parameters(name = "{0}")
-        fun screens() =
-            listOf(
-                arrayOf<Any>("modern_en", FloveDevice.Modern, FloveLocale.En),
-                arrayOf<Any>("small_de", FloveDevice.Small, FloveLocale.De),
-            )
     }
 }
+
+/** Two classes, so that Gradle can run the two phones at the same time. */
+class RoundModernScreenshotTest : RoundScreenshots(FloveDevice.Modern, FloveLocale.En)
+
+class RoundSmallScreenshotTest : RoundScreenshots(FloveDevice.Small, FloveLocale.De)

@@ -294,15 +294,6 @@ class FeedScreenshotTest {
     @Test fun filterSheet_small_de() =
         shoot("Feed_FilterSheet", FloveDevice.Small, FloveLocale.De, state(sample()), sheetOpen = true)
 
-    @Test fun datePill_modern_en() =
-        shoot(
-            "Feed_DatePill",
-            FloveDevice.Modern,
-            FloveLocale.En,
-            state(sample()),
-            preview = FeedPreview(datePill = true),
-        )
-
     @Test fun datePill_small_de() =
         shoot(
             "Feed_DatePill",

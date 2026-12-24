@@ -86,3 +86,16 @@ A dev APK from a PR talks to the shared `flove-dev` Supabase project, so both ph
 - Migrations applied to `flove-dev` by CI without errors.
 - `docs/progress/PROGRESS.md` updated; deviations recorded in `docs/progress/decisions.md`.
 - The PR description has: summary, screenshots link, the phone test script, and anything Burak must set up.
+
+## 7. Tests that earn their time (D-341)
+
+Every test runs hundreds of times, on the coding agent's machine and in CI. Before adding one, and when one gets in the way:
+
+- **No sleeps.** `captureScreen(settleMillis = …)` moves the test's own clock. For work on another thread use `waitUntil { … }` or `state.first { … }`.
+- **A screenshot shows a picture no other test shows.** Two states that differ by one word or one line need one picture; test the word where it is chosen. If the difference is below the fold, use `scrollToEnd = true`, otherwise the picture proves nothing.
+- **The component gallery is `modern-en` only** (§2). The feature screens show the same components in German on the small phone.
+- **Tester-only pages** (`feature/devtools`) get one picture per page, not one per state.
+- **No test that repeats a constant or an enum's size.** It fails only when someone changes the value on purpose.
+- **A rule is tested once, at the lowest layer that has it.** The layers above test what they add.
+- **Android version:** tests run on API 35 (`robolectric.properties` in `core:testing`). Name another one with `@Config(sdk = [26])` only for a real difference on Android 8; each extra version in a module costs about five seconds.
+- **Two phones, two classes:** a class that runs every screen on both phones is an abstract class with one subclass per phone, so Gradle runs them side by side.

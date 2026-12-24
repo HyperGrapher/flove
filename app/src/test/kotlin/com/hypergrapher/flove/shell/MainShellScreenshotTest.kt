@@ -72,21 +72,7 @@ class MainShellScreenshotTest {
 
     @Test fun home_modern_en() = capture(0, FloveDevice.Modern, FloveLocale.En)
 
-    @Test fun explore_modern_en() = capture(1, FloveDevice.Modern, FloveLocale.En)
-
-    @Test fun feed_modern_en() = capture(2, FloveDevice.Modern, FloveLocale.En)
-
-    @Test fun memories_modern_en() = capture(3, FloveDevice.Modern, FloveLocale.En)
-
     @Test fun us_modern_en() = capture(4, FloveDevice.Modern, FloveLocale.En)
 
-    @Test fun home_small_de() = capture(0, FloveDevice.Small, FloveLocale.De)
-
-    @Test fun explore_small_de() = capture(1, FloveDevice.Small, FloveLocale.De)
-
     @Test fun feed_small_de() = capture(2, FloveDevice.Small, FloveLocale.De)
-
-    @Test fun memories_small_de() = capture(3, FloveDevice.Small, FloveLocale.De)
-
-    @Test fun us_small_de() = capture(4, FloveDevice.Small, FloveLocale.De)
 }

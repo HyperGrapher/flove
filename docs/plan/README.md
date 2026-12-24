@@ -47,7 +47,7 @@ Numbering changed on 2026-12-22 (decision D-G08): Explore and games became two m
 4. Work in meaningful commits, each one compiling (`./gradlew assembleDebug` at least). Push early and open a **draft PR** titled `MNN: Title` so a dev APK exists early.
 5. For UI: record screenshots, **look at them** (Read tool), fix, re-record (see `docs/design/10-testing.md`).
 6. For backend: `supabase start`, `supabase db reset`, `supabase test db` locally before pushing.
-7. Run `./gradlew affectedCheck` before each push (lint and tests of the changed modules and the modules that use them). CI runs the full `ciCheck` on the final push, without the `tests-only` label (D-210).
+7. Run `./gradlew quickCheck` before each push (formatting, detekt, the tests of the changed modules, the app compiles). CI checks the modules that use them, and runs the full `ciCheck` on the final push, without the `tests-only` label (D-210, D-341).
 8. Update `docs/progress/PROGRESS.md` (status, what's done, what's left) and `docs/progress/decisions.md` (any deviation from the design docs, with the reason).
 9. Fill in the PR description from `docs/prompts/pr-template.md`: summary, setup Burak must do, phone test script, screenshots note, known limits.
 10. When CI is green and the description is complete, mark the PR ready for review. **Do not merge.** Burak tests the dev APK and merges.

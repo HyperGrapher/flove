@@ -90,11 +90,6 @@ class AuthScreenshotTest {
             SignInScreen(filled, none, {}, {}, {})
         }
 
-    @Test fun signInError_modern_en() =
-        shoot("SignInError", FloveDevice.Modern, FloveLocale.En) {
-            SignInScreen(filled.copy(error = FloveError.InvalidCredentials), none, {}, {}, {})
-        }
-
     @Test fun signInError_small_de() =
         shoot("SignInError", FloveDevice.Small, FloveLocale.De) {
             SignInScreen(filled.copy(error = FloveError.InvalidCredentials), none, {}, {}, {})

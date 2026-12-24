@@ -74,20 +74,4 @@ class HomeRitualsScreenshotTest {
             FloveLocale.De,
             home(noRating, partnerTired),
         )
-
-    @Test fun feelingMissYou_small_de() =
-        shoot(
-            "Home_FeelingMissYou",
-            FloveDevice.Small,
-            FloveLocale.De,
-            home(noRating, FeelingsState(partner = Feeling("miss_you", moodAt, moodAt.plusSeconds(10 * 60 * 60)))),
-        )
-
-    @Test fun ritualsNothingYet_small_de() =
-        shoot(
-            "Home_RitualsNothingYet",
-            FloveDevice.Small,
-            FloveLocale.De,
-            home(noRating),
-        )
 }

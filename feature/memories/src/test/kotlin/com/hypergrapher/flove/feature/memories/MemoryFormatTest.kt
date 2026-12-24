@@ -10,12 +10,6 @@ import java.util.Locale
 
 @RunWith(RobolectricTestRunner::class)
 class MemoryFormatTest {
-    @Test
-    fun aShortDateIsMonthAndDay() {
-        assertEquals("Dec 6", MemoryFormat.monthDay(LocalDate.of(2026, 12, 6), Locale.US))
-        assertEquals("6. Dez.", MemoryFormat.monthDay(LocalDate.of(2026, 12, 6), Locale.GERMANY))
-    }
-
     /** Review M11 M7: German puts the day first. */
     @Test
     fun aGermanShortDateReadsDayThenMonth() {

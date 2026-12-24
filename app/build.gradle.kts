@@ -66,7 +66,9 @@ val partnerBFirebase = firebaseFields("com.hypergrapher.flove.b")
 android {
     defaultConfig {
         applicationId = "com.hypergrapher.flove"
-        versionCode = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 1
+        // Set for the APK builds only: a number that changes on every run would make CI compile, test and lint :app
+        // again although nothing changed (D-341).
+        versionCode = System.getenv("APP_VERSION_CODE")?.toIntOrNull() ?: 1
         versionName = System.getenv("APP_VERSION_NAME")?.takeIf { it.isNotBlank() } ?: "0.0-local"
 
         buildConfigField("String", "SUPABASE_URL", "\"$supabaseUrl\"")

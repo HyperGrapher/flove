@@ -30,13 +30,18 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 0
+          # The PR's merge commit and master before it; the whole history is 2 GB (D-341).
+          fetch-depth: 2
+          sparse-checkout: |
+            supabase
+            content
+            tools
       # Review M21: a migration that master already has has been deployed. Editing or deleting it would leave the
       # dev database different from the files, so the PR must add a new migration instead.
       - name: Already-deployed migrations must not change
         if: github.event_name == 'pull_request'
         run: |
-          changed=$(git diff --name-only --diff-filter=MDR "origin/${{ github.base_ref }}...HEAD" -- supabase/migrations)
+          changed=$(git diff --name-only --diff-filter=MDR HEAD^1 HEAD -- supabase/migrations)
           if [ -n "$changed" ]; then
             echo "These migrations exist on ${{ github.base_ref }} and were changed or removed:"
             echo "$changed"
@@ -56,11 +61,11 @@ jobs:
           python3 -c "import yaml" 2>/dev/null || pip install pyyaml
           python3 -m unittest discover -s tools/content
           python3 tools/content/build_content.py --check
-      - name: Start local Supabase and apply migrations
+      # A new database gets every migration and the seed as it starts, so there is nothing to reset. The tests need the
+      # database only, not the API, storage and realtime servers around it (D-341).
+      - name: Start the local database with all migrations
         if: steps.check.outputs.has_supabase == 'true'
-        run: |
-          supabase start
-          supabase db reset
+        run: supabase db start
       - name: Database tests (pgTAP)
         if: steps.check.outputs.has_supabase == 'true'
         run: supabase test db
@@ -95,6 +100,8 @@ jobs:
       PUSH_HOOK_SECRET: ${{ secrets.PUSH_HOOK_SECRET }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          sparse-checkout: supabase
       - id: gate
         run: |
           if [ -n "$SUPABASE_ACCESS_TOKEN" ] && [ -n "$SUPABASE_PROJECT_REF" ] && [ -n "$SUPABASE_DB_PASSWORD" ]; then

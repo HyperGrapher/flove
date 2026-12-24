@@ -8,6 +8,9 @@ name: release
 # A pull request with the label `tests-only` runs the checks only for the modules it changes (and the modules that
 # use them) and builds and publishes no APK. Use it for milestone steps; remove the label on the final push, which
 # checks every module and builds the APK for the phone test (D-83, D-210).
+# Work that was already done is not done again (D-341): the PR's APKs stay when a push changes nothing in them (docs,
+# tests, database), and a merge to master publishes its release without waiting for checks that passed in the PR on
+# exactly the same files.
 on:
   pull_request:
     types: [opened, synchronize, reopened, closed, labeled, unlabeled]
@@ -27,6 +30,9 @@ jobs:
   meta:
     if: github.event_name != 'pull_request' || github.event.action != 'closed'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
     outputs:
       tag: ${{ steps.m.outputs.tag }}
       version: ${{ steps.m.outputs.version }}
@@ -35,8 +41,20 @@ jobs:
       has_android: ${{ steps.m.outputs.has_android }}
       build_apk: ${{ steps.m.outputs.build_apk }}
       scope: ${{ steps.m.outputs.scope }}
+      apk_files: ${{ steps.done.outputs.apk_files }}
+      apk_kept: ${{ steps.done.outputs.apk_kept }}
+      checked: ${{ steps.done.outputs.checked }}
     steps:
+      # A handful of files, but every folder listing of the commit and its parents.
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /VERSION
+            /gradlew
+            /settings.gradle.kts
+            /.github/scripts/
       - id: m
         env:
           PR: ${{ github.event.pull_request.number }}
@@ -74,6 +92,12 @@ jobs:
             echo "dev=false" >> "$GITHUB_OUTPUT"
             echo "publish=true" >> "$GITHUB_OUTPUT"
           fi
+      - name: What is already done
+        id: done
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.m.outputs.tag }}
+        run: .github/scripts/already_done.sh
 
   android:
     needs: meta
@@ -81,13 +105,24 @@ jobs:
     uses: ./.github/workflows/android.yml
     with:
       version_name: ${{ needs.meta.outputs.version }}
-      build_apk: ${{ needs.meta.outputs.build_apk == 'true' }}
+      build_apk: ${{ needs.meta.outputs.build_apk == 'true' && needs.meta.outputs.apk_kept != 'true' }}
+      run_checks: ${{ needs.meta.outputs.checked != 'true' }}
       scope: ${{ needs.meta.outputs.scope }}
+    secrets: inherit
+
+  # After a merge that needs no new checks they still run once on master, beside the release: every new PR starts from
+  # master's caches, and a PR's own caches are not visible to anyone else.
+  refresh-caches:
+    needs: meta
+    if: needs.meta.outputs.checked == 'true'
+    uses: ./.github/workflows/android.yml
+    with:
+      build_apk: false
     secrets: inherit
 
   publish:
     needs: [meta, android]
-    if: needs.meta.outputs.publish == 'true' && needs.meta.outputs.build_apk == 'true' && needs.android.result == 'success'
+    if: needs.meta.outputs.publish == 'true' && needs.meta.outputs.build_apk == 'true' && needs.meta.outputs.apk_kept != 'true' && needs.android.result == 'success'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -113,6 +148,7 @@ jobs:
           PR_TITLE: ${{ github.event.pull_request.title }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
           SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          APK_FILES: ${{ needs.meta.outputs.apk_files }}
         run: |
           repo="$GITHUB_REPOSITORY"
           {
@@ -129,6 +165,10 @@ jobs:
             if [ "$SIGNED" != "true" ]; then
               echo
               echo "> This APK is signed with a temporary debug key because the release signing secrets are not set up. Android will not update an app signed with another key: uninstall the old Flove first."
+            fi
+            if [ "$DEV" = "true" ]; then
+              echo
+              echo "<!-- apk-files:$APK_FILES -->"
             fi
           } > notes.md
           # Replace an earlier release of the same tag (a newer push to the same pull request).
@@ -159,6 +199,7 @@ jobs:
       TAG: ${{ needs.meta.outputs.tag }}
       BUILD: ${{ needs.android.result }}
       BUILD_APK: ${{ needs.meta.outputs.build_apk }}
+      APK_KEPT: ${{ needs.meta.outputs.apk_kept }}
       PUBLISHED: ${{ needs.publish.result }}
       RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
     steps:
@@ -181,7 +222,11 @@ jobs:
               echo "The \`tests-only\` label is on this PR, so only the modules it changes and the modules that use them were checked, and no APK was built. Remove the label and push to check every module and build the dev APK for the phone test."
             elif [ "$BUILD" = "success" ]; then
               echo "### ✅ Build passed for \`${SHA:0:7}\`"
-              if [ "$PUBLISHED" = "success" ]; then
+              if [ "$APK_KEPT" = "true" ]; then
+                echo
+                echo "Nothing in this push changes the app itself, so the dev APKs of the last push stay."
+              fi
+              if [ "$PUBLISHED" = "success" ] || [ "$APK_KEPT" = "true" ]; then
                 echo
                 echo "**Dev APKs:** https://github.com/$repo/releases/tag/$TAG (open on the phone, download and install)"
                 echo
@@ -223,12 +268,46 @@ jobs:
             gh api -X POST "repos/$repo/issues/$PR/comments" -F body=@comment.md > /dev/null
           fi
 
+  # GitHub keeps 10 GB of caches per repository and then drops the ones used longest ago, which were master's: the ones
+  # every new PR starts from. So a run removes what it replaced (D-341).
+  prune-caches:
+    needs: [meta, android]
+    if: always() && needs.meta.outputs.publish == 'true' && needs.android.result != 'cancelled'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: write
+    steps:
+      - name: Keep only the newest cache of each job
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REF: ${{ github.ref }}
+        run: |
+          gh api --paginate "repos/$GITHUB_REPOSITORY/actions/caches?ref=$REF&per_page=100&sort=created_at&direction=desc" \
+            --jq '.actions_caches[] | select(.key | startswith("gradle-home-v1|")) | [.id, .key] | @tsv' > caches.tsv
+          # <prefix>|<system>|<job>-<commit>: the newest of each job comes first
+          awk -F'\t' '{ job = $2; sub(/-[0-9a-f]+$/, "", job); if (seen[job]++) print $1 }' caches.tsv | while read -r id; do
+            gh api -X DELETE "repos/$GITHUB_REPOSITORY/actions/caches/$id" --silent || true
+            echo "removed cache $id"
+          done
+          gh api "repos/$GITHUB_REPOSITORY/actions/cache/usage" \
+            --jq '"\(.active_caches_count) caches, \(.active_caches_size_in_bytes / 1e9 * 10 | round / 10) GB of 10"'
+
   cleanup:
     if: github.event_name == 'pull_request' && github.event.action == 'closed' && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      actions: write
     steps:
+      - name: Remove the caches of this pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REF: refs/pull/${{ github.event.pull_request.number }}/merge
+        run: |
+          gh api --paginate "repos/$GITHUB_REPOSITORY/actions/caches?ref=$REF&per_page=100" --jq '.actions_caches[].id' > ids.txt || true
+          while read -r id; do gh api -X DELETE "repos/$GITHUB_REPOSITORY/actions/caches/$id" --silent || true; done < ids.txt
+          echo "Removed $(wc -l < ids.txt) caches."
       - name: Remove the dev build of this pull request
         env:
           GH_TOKEN: ${{ github.token }}
