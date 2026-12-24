@@ -334,6 +334,18 @@ object FeedTargets {
             FeedTypes.TRIP_ARRIVED to OpenTarget.Map,
         )
 
+    /** The page of the memory, date or song a row is about. */
+    private fun thing(
+        type: String,
+        id: String,
+    ): OpenTarget? =
+        when (type) {
+            in FeedTypes.MEMORY_EVENTS -> OpenTarget.Memory(id)
+            in FeedTypes.EVENT_EVENTS -> OpenTarget.Event(id)
+            in FeedTypes.SONG_EVENTS -> OpenTarget.Song(id)
+            else -> null
+        }
+
     fun of(event: FeedEvent): OpenTarget {
         val subject = event.subjectId
         val aboutQuestion =
@@ -360,20 +372,8 @@ object FeedTargets {
                 usTargets.getValue(event.type)
             }
 
-            event.type in FeedTypes.MEMORY_EVENTS && subject != null -> {
-                OpenTarget.Memory(subject)
-            }
-
-            event.type in FeedTypes.EVENT_EVENTS && subject != null -> {
-                OpenTarget.Event(subject)
-            }
-
-            event.type in FeedTypes.SONG_EVENTS && subject != null -> {
-                OpenTarget.Song(subject)
-            }
-
             else -> {
-                OpenTarget.Home
+                subject?.let { thing(event.type, it) } ?: OpenTarget.Home
             }
         }
     }
@@ -582,6 +582,16 @@ private fun isRemovedSong(
     context: FeedContext,
 ): Boolean = context.songsComplete && event.type in FeedTypes.SONG_EVENTS && event.subjectId !in context.songs
 
+private fun isGone(
+    event: FeedEvent,
+    context: FeedContext,
+): Boolean = isDeletedMemory(event, context) || isRemovedSong(event, context)
+
+private fun songOf(
+    event: FeedEvent,
+    context: FeedContext,
+): Song? = if (event.type in FeedTypes.SONG_EVENTS) context.songs[event.subjectId] else null
+
 /** Where I arrived is news for the one who chose the place, and private to them: my own phone never lists it. */
 private fun isAboutMe(
     event: FeedEvent,
@@ -625,7 +635,7 @@ object FeedBuilder {
                 .maxByOrNull { it.createdAt }
                 ?.id
         return events
-            .filterNot { it.silent || isDeletedMemory(it, ctx) || isRemovedSong(it, ctx) || isAboutMe(it, ctx) }
+            .filterNot { it.silent || isGone(it, ctx) || isAboutMe(it, ctx) }
             .map { event ->
                 FeedItem(
                     event = event,
@@ -641,7 +651,7 @@ object FeedBuilder {
                         event.subjectId?.let { ctx.titles[it] }
                             ?: event.takeIf(::carriesTitle)?.let { NeedsYouRules.payloadField(it, "title") },
                     body = if (event.type == FeedTypes.APPRECIATION_SENT) NeedsYouRules.bodyOf(event) else null,
-                    song = if (event.type in FeedTypes.SONG_EVENTS) ctx.songs[event.subjectId] else null,
+                    song = songOf(event, ctx),
                     hearted = event.type == FeedTypes.APPRECIATION_SENT && event.subjectId in hearted,
                     mood = if (event.type == FeedTypes.MOOD_SET) NeedsYouRules.moodOf(event) else null,
                     justMe =

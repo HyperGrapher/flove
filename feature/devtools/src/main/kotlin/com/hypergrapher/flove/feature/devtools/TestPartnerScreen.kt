@@ -227,6 +227,9 @@ private fun actionLabel(action: DevPartnerActions): Int =
         DevPartnerActions.StopLocation -> R.string.test_partner_action_stop_location
         DevPartnerActions.OnMyWay -> R.string.test_partner_action_on_my_way
         DevPartnerActions.PlaceEvent -> R.string.test_partner_action_place_event
+        DevPartnerActions.ShareSong -> R.string.test_partner_action_share_song
+        DevPartnerActions.SetMomentSong -> R.string.test_partner_action_set_moment_song
+        DevPartnerActions.ReactSong -> R.string.test_partner_action_react_song
     }
 
 @Composable

@@ -33,6 +33,8 @@ data class FloveColors(
     val mint: Color = Color(0xFF34D399),
     val amber: Color = Color(0xFFFBBF24),
     val sky: Color = Color(0xFF60A5FA),
+    /** Song of the moment (M21A). */
+    val teal: Color = Color(0xFF2DD4BF),
     val error: Color = Color(0xFFF87171),
     val errorSoft: Color = Color(0xFFF87171).copy(alpha = 0.14f),
     /** Hairline white used for subtle fills (ghost buttons, icon buttons): white at 8%. */

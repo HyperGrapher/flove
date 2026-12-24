@@ -41,6 +41,8 @@ class SongsRepositoryTest {
     private fun songs(block: suspend DataTestEnv.() -> Unit) =
         runTest(UnconfinedTestDispatcher()) { DataTestEnv(backgroundScope).block() }
 
+    private fun secondsAgo(count: Int) = FixedClock.instant.minusSeconds(count.toLong())
+
     @Test
     fun `a shared song is on the phone with its track, day, line and reactions`() =
         songs {
@@ -73,7 +75,7 @@ class SongsRepositoryTest {
         songs {
             repeat(450) {
                 songsSource.songs +=
-                    Song("s$it", ME.id, HARBOUR, ownTitle = "n", createdAt = FixedClock.instant.minusSeconds(it.toLong()))
+                    Song("s$it", ME.id, HARBOUR, ownTitle = "n", createdAt = secondsAgo(it))
             }
             songs.refresh()
             assertEquals(450, songs.songs.first().size)
@@ -113,8 +115,19 @@ class SongsRepositoryTest {
         songs {
             songsSource.moments[PARTNER.id] = MomentSong(PARTNER.id, HARBOUR, "Harbour", setAt = FixedClock.instant)
             repeat(2) { songs.keepMoment(PARTNER.id) }
-            assertEquals(PARTNER.id, songs.songs.first().single().sharedBy)
-            assertTrue(songs.moments.first().single().kept)
+            assertEquals(
+                PARTNER.id,
+                songs.songs
+                    .first()
+                    .single()
+                    .sharedBy,
+            )
+            assertTrue(
+                songs.moments
+                    .first()
+                    .single()
+                    .kept,
+            )
         }
 
     @Test
@@ -135,7 +148,13 @@ class SongsRepositoryTest {
             songsSource.error = IOException("offline")
             assertEquals(Outcome.Failure(FloveError.Network), songs.share(SongDraft(LANTERNS, "x"), today = true))
             songs.refresh()
-            assertEquals("Harbour", songs.songs.first().single().title)
+            assertEquals(
+                "Harbour",
+                songs.songs
+                    .first()
+                    .single()
+                    .title,
+            )
         }
 
     @Test
@@ -160,10 +179,22 @@ class SongsRepositoryTest {
             songs.refresh()
             feed.refreshLatest("couple1")
             val row = feed.feed.first { it?.items?.isNotEmpty() == true }
-            assertEquals("Harbour", row!!.items.single().song?.title)
+            assertEquals(
+                "Harbour",
+                row!!
+                    .items
+                    .single()
+                    .song
+                    ?.title,
+            )
             songsSource.songs.clear()
             songs.refresh()
-            assertTrue(feed.feed.first { it?.items?.isEmpty() == true }!!.items.isEmpty())
+            assertTrue(
+                feed.feed
+                    .first { it?.items?.isEmpty() == true }!!
+                    .items
+                    .isEmpty(),
+            )
         }
 
     @Test

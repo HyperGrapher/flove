@@ -60,7 +60,9 @@ class CurrentSongTest {
 
     @Test
     fun `podcasts, adverts, own files and made-up ids are no song, but Spotify was heard`() {
-        listOf("spotify:episode:" + "A".repeat(22), "spotify:ad:1", "spotify:local:x", "spotify:track:short", null).forEach {
+        val others =
+            listOf("spotify:episode:" + "A".repeat(22), "spotify:ad:1", "spotify:local:x", "spotify:track:short", null)
+        others.forEach {
             val signal = after(song(), song(id = it))
             assertNull(it, signal.current(START))
             assertTrue(signal.heard)

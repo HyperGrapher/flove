@@ -82,7 +82,8 @@ data class MomentWithTrack(
 private val SongRef.key: String get() = "${service.key}:$id"
 
 /** Null for a service this version doesn't know, so a newer app on the other phone breaks nothing here. */
-private fun refOf(key: String): SongRef? = SongService.of(key.substringBefore(':'))?.let { SongRef(it, key.substringAfter(':')) }
+private fun refOf(key: String): SongRef? =
+    SongService.of(key.substringBefore(':'))?.let { SongRef(it, key.substringAfter(':')) }
 
 fun Song.toEntity() =
     SongEntity(id, ref.key, sharedBy, ownTitle, ownArtist, note, day?.toString(), createdAt.toEpochMicros())

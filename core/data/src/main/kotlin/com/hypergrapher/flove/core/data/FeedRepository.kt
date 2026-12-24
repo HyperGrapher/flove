@@ -111,8 +111,13 @@ class FeedRepository
                     memories.observeFeedInfo(key.me),
                     letters.observeDeliveredToIds(key.me),
                     calendar.observeAnswerStates(),
-                    combine(games.explore, extras.state, location.state, songs.feedInfo) { explore, state, where, songs ->
-                        LaterSide(explore, state, where?.asked == true, songs)
+                    combine(
+                        games.explore,
+                        extras.state,
+                        location.state,
+                        songs.feedInfo,
+                    ) { rounds, state, where, songs ->
+                        LaterSide(rounds, state, where?.asked == true, songs)
                     },
                 ) { days, info, opened, eventStates, later ->
                     FeedSide(days, info, opened, eventStates, later)

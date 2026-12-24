@@ -71,7 +71,7 @@ enum class SongReaction(
     }
 }
 
-/** A song with a name: own words first, then what the service says. Without either the screens say "A song from …". */
+/** A song with a name: own words first, then what the service says. Without either, screens say "A song from …". */
 interface NamedSong {
     val ref: SongRef
     val ownTitle: String?
