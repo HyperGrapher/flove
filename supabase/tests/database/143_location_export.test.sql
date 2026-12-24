@@ -1,7 +1,7 @@
 -- M20 on top of the M17 review: one export holds both, while paired and after an unpair
 -- (20261231230000_settings_review_m17.sql, wrapped by 20261231240000_location.sql).
 begin;
-select plan(17);
+select plan(19);
 
 select tests.create_user('x-a@example.test', 'Ada') as a \gset
 select tests.create_user('x-b@example.test', 'Ben') as b \gset
@@ -25,9 +25,11 @@ select public.create_place('Home', 52.5, 13.4);
 select public.create_memory('Ada sea', date '2026-07-01', 'Sea', null, 36.2, 29.6);
 select tests.authenticate_as(:'b');
 select public.report_location(48.1, 11.5, 12);
+select public.create_place('Secret spot', 48.2, 11.6) as secret \gset
 
 -- while paired
 select tests.authenticate_as(:'a');
+select public.report_place_event(:'secret', 'arrive');
 select public.export_my_data() as doc \gset
 select is(:'doc'::jsonb ->> 'format', 'flove-export', 'the file of M17');
 select is(:'doc'::jsonb #>> '{my_wishes,0,wish}', 'ada wishes', 'with my wish');
@@ -36,8 +38,10 @@ select ok((select bool_and(:'doc'::jsonb ? k) from unnest(array['my_reactions', 
 select is(:'doc'::jsonb -> 'earlier_couples', '[]'::jsonb, 'nothing earlier yet');
 select is((:'doc'::jsonb #>> '{location,position,lat}')::float8, 52.5::float8, 'with my position');
 select ok(:'doc' not like '%48.1%', 'not my partner''s');
-select is(:'doc'::jsonb #>> '{places,0,name}', 'Home', 'our places');
-select is(:'doc'::jsonb -> 'my_place_events', '[]'::jsonb, 'my arrivals, none so far');
+select is(:'doc'::jsonb #>> '{places,0,name}', 'Home', 'my place');
+select is(jsonb_array_length(:'doc'::jsonb -> 'places'), 1, 'and only mine');
+select is(:'doc'::jsonb #>> '{my_place_events,0,kind}', 'arrive', 'when I arrived');
+select ok(:'doc' not like '%Secret%', 'but not where: that is my partner''s place');
 select is(jsonb_array_length(:'doc'::jsonb -> 'memory_places'), 2, 'and where our memories were');
 select is(:'doc'::jsonb -> 'earlier_memory_places', '[]'::jsonb, 'none of an earlier couple');
 

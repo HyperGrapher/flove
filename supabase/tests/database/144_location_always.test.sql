@@ -1,6 +1,6 @@
 -- M20: always sharing, a trip that switches my mode and back, and the pushes on the way (docs/design/06-location.md §3).
 begin;
-select plan(43);
+select plan(49);
 select tests.create_user('way-a@example.test', 'Ada') as a \gset
 select tests.create_user('way-b@example.test', 'Ben') as b \gset
 select tests.make_couple(:'a', :'b') as cpl \gset
@@ -39,11 +39,16 @@ select is(public.report_location(52.5450, 13.4, 10), true, 'Ben is 5 km north');
 -- The trip switches my mode and nobody else's
 select tests.authenticate_as(:'a');
 select lives_ok($$select public.start_on_my_way()$$, 'Ada sets off');
+select is(tests.pushes(:'b', 'trip_started'), 1, 'Ben hears that she is on the way');
+select is((tests.push(:'b', 'trip_started') ->> 'silent')::boolean, false, 'with a notification');
+select is(tests.push(:'b', 'trip_started') ->> 'open_link', 'flove://open/map', 'that opens the map');
+select is(tests.pushes(:'a', 'trip_started'), 0, 'her own phone is not told');
 select is(public.location_state() #>> '{me,mode}', 'on_my_way', 'now she shares a trip');
 select is(public.location_state() #>> '{me,mode_after}', 'always', 'and goes back to always');
 select is(public.location_state() #>> '{partner,mode}', 'live', 'Ben still shares as he chose');
 select public.start_on_my_way();
 select is(public.location_state() #>> '{me,mode_after}', 'always', 'starting twice does not forget it');
+select is(tests.pushes(:'b', 'trip_started'), 1, 'nor tell him twice');
 select public.report_location(52.5000, 13.4, 10);
 select is(tests.pushes(:'b', 'trip_near'), 0, '5 km away is not near');
 select public.report_location(52.5380, 13.4, 10);
@@ -69,6 +74,7 @@ select public.start_on_my_way();
 select public.report_location(52.5450, 13.4, 10);
 select is(public.location_state() #>> '{me,trip_until}', null, 'already together');
 select is(tests.pushes(:'b', 'trip_arrived'), 1, 'which is no news');
+select is(tests.pushes(:'b', 'trip_started'), 1, 'and neither was setting off');
 
 -- Other ends
 select public.start_on_my_way();
@@ -108,7 +114,7 @@ select is(tests.pushes(:'b', 'trip_near'), 2, 'only near');
 select public.report_location(52.5441, 13.4, 60);
 select is(public.location_state() #>> '{me,trip_until}', null, '100 m is, when both are unsure by 60 m');
 select tests.clear_auth();
-select is((select count(*)::int from public.notification_outbox where user_id = :'b' and kind like 'trip_%' and quiet and not silent), 2,
+select is((select count(*)::int from public.notification_outbox where user_id = :'b' and kind like 'trip_%' and quiet and not silent), 3,
   'in quiet hours the pushes come without a sound');
 select * from finish();
 rollback;

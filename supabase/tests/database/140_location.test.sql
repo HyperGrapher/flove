@@ -1,6 +1,6 @@
 -- M20: who sees a position and when it is gone, places, and their pushes (docs/design/06-location.md §9).
 begin;
-select plan(80);
+select plan(99);
 
 select tests.create_user('loc-a@example.test', 'Ada') as a \gset
 select tests.create_user('loc-b@example.test', 'Ben') as b \gset
@@ -25,8 +25,6 @@ create function tests.last_push(p_user uuid, p_kind text) returns jsonb language
 create function tests.cleanup() returns void language sql security definer as $$ select private.location_cleanup() $$;
 create function tests.config(p_value jsonb) returns void language sql security definer as $$
   update public.app_config set value = p_value where key = 'places_enabled' $$;
-create function tests.who(p_place uuid) returns text language sql as $$
-  select x ->> 'who' from jsonb_array_elements(public.location_state() -> 'places') x where (x ->> 'id')::uuid = p_place $$;
 grant execute on all functions in schema tests to anon, authenticated;
 
 -- Premium and consent -------------------------------------------------------------------------------------------------
@@ -125,34 +123,53 @@ select is(public.location_state() #>> '{me,trip_until}', null, 'and ends the tri
 select tests.authenticate_as(:'a');
 select throws_ok($$select public.create_place('Home', 52.5, 13.4, 50)$$, 'P0001', 'FLOVE:INVALID:radius', 'not smaller than 100 m');
 select throws_ok($$select public.create_place('  ', 52.5, 13.4)$$, 'P0001', 'FLOVE:INVALID:name', 'a place has a name');
-select public.create_place('Home', 52.5, 13.4, 200, 'both', 'home') as home \gset
-select public.create_place('Work', 52.4, 13.3, 300, 'partner', 'work') as work \gset
-select public.create_place('P' || n, 52.4, 13.3) from generate_series(3, 5) n;
+select public.create_place('Work', 52.4, 13.3, 300, 'work') as work \gset
+select public.create_place('P' || n, 52.4, 13.3) from generate_series(2, 5) n;
 select throws_ok($$select public.create_place('Six', 52.4, 13.3)$$, 'P0001', 'FLOVE:LIMIT_REACHED:places', 'five are the most');
-select is(tests.who(:'work'), 'partner', 'Ada''s place for Ben');
-select throws_ok(format('select public.report_place_event(%L, ''arrive'')', :'work'), 'P0001', 'FLOVE:FORBIDDEN', 'which is not about her');
+select is(jsonb_array_length(public.location_state() -> 'places'), 5, 'Ada sees hers');
+select is(public.location_state() -> 'watch', '[]'::jsonb, 'and her phone watches nothing');
+select throws_ok(format('select public.report_place_event(%L, ''arrive'')', :'work'), 'P0001', 'FLOVE:NOT_FOUND', 'they are not about her');
+
+-- Ben, whom they are about, sees none of them
 select tests.authenticate_as(:'b');
-select is(tests.who(:'work'), 'me', 'is Ben''s own on his phone');
+select is(public.location_state() -> 'places', '[]'::jsonb, 'Ben is not shown her places');
+select is((select count(*)::int from public.places), 0, 'nor can he read them');
+select is(jsonb_array_length(public.location_state() -> 'watch'), 5, 'his phone knows the circles');
+select is((select x from jsonb_array_elements(public.location_state() -> 'watch') x where x ->> 'id' = :'work'), jsonb_build_object('id', :'work', 'lat', 52.4, 'lng', 13.3, 'radius_m', 300), 'without a name or a picture');
+select throws_ok(format('select public.delete_place(%L)', :'work'), 'P0001', 'FLOVE:NOT_FOUND', 'he cannot delete one');
+select throws_ok(format('select public.update_place(%L, ''Mine'', 1, 1, 200, ''pin'')', :'work'), 'P0001', 'FLOVE:NOT_FOUND', 'nor change it');
+select lives_ok($$select public.create_place('Gym', 52.3, 13.2)$$, 'he has five of his own');
 select is(public.report_place_event(:'work', 'arrive', now() - interval '20 minutes'), true, 'he arrives');
 select is(public.report_place_event(:'work', 'arrive', now() - interval '10 minutes'), false, 'only once');
+select is((select count(*)::int from public.feed_events where type = 'place_arrive'), 0, 'his feed does not say so');
+select is(public.location_state() #> '{me,at_place}', 'null'::jsonb, 'nor does his map');
+select is(tests.last_push(:'b', 'place_arrive'), null, 'nor his phone');
 select is(tests.last_push(:'a', 'place_arrive') #>> '{body_args,title}', 'Work', 'Ada reads where');
-select is(tests.events(:'cpl', 'place_arrive'), 1, 'and has a row');
 select is((select count(*)::int from public.feed_events where type like 'place_%' and (payload ? 'lat' or payload ? 'lng')), 0, 'without a position');
 select tests.authenticate_as(:'a');
+select is((select count(*)::int from public.feed_events where type = 'place_arrive'), 1, 'and has a row');
 select is(public.location_state() #>> '{partner,at_place,id}', :'work', 'Ben is at Work');
+select tests.authenticate_as(:'c');
+select is((select count(*)::int from public.feed_events where type = 'place_arrive'), 0, 'another couple reads nothing');
 select tests.authenticate_as(:'b');
 select is(public.report_place_event(:'work', 'leave', now() - interval '5 minutes'), true, 'he leaves');
-select is(public.location_state() #>> '{me,at_place}', null, 'and is nowhere again');
-select is(public.report_place_event(:'home', 'leave', now() - interval '7 hours'), false, 'old news is dropped');
+select is(public.report_place_event(:'work', 'arrive', now() - interval '7 hours'), false, 'old news is dropped');
+select tests.authenticate_as(:'a');
+select is(public.location_state() #> '{partner,at_place}', 'null'::jsonb, 'and is nowhere again');
+select lives_ok(format('select public.update_place(%L, ''Work'', 52.4, 13.3, 300, ''work'', false)', :'work'), 'Ada switches it off');
+select tests.authenticate_as(:'b');
+select is(jsonb_array_length(public.location_state() -> 'watch'), 4, 'his phone lets go of it');
+select is(public.report_place_event(:'work', 'arrive'), false, 'and nothing is told');
 select tests.config('false');
 select throws_ok(format('select public.report_place_event(%L, ''arrive'')', :'work'), 'P0001', 'FLOVE:FORBIDDEN', 'places can be switched off for everyone');
 select tests.config('true');
 select public.set_location_consent(false);
 select throws_ok(format('select public.report_place_event(%L, ''arrive'')', :'work'), 'P0001', 'FLOVE:FORBIDDEN', 'and need both of us');
 select is((tests.last_push(:'a', 'location_consent_changed') ->> 'silent')::boolean, true, 'stopping rings no phone');
-select lives_ok(format('select public.delete_place(%L)', :'work'), 'Ben may delete a place about him');
 select tests.authenticate_as(:'c');
-select throws_ok(format('select public.delete_place(%L)', :'home'), 'P0001', 'FLOVE:NOT_FOUND', 'another couple may not');
+select throws_ok(format('select public.delete_place(%L)', :'work'), 'P0001', 'FLOVE:NOT_FOUND', 'another couple may not delete it');
+select tests.authenticate_as(:'a');
+select lives_ok(format('select public.delete_place(%L)', :'work'), 'Ada may');
 
 -- Premium ends, the couple ends ----------------------------------------------------------------------------------------
 select tests.authenticate_as(:'b');
@@ -179,6 +196,15 @@ select is((select count(*)::int from public.live_locations where couple_id = :'c
 select tests.authenticate_as(:'c');
 select public.create_memory('Kaş', date '2024-05-01', 'Kaş', null, 36.2, 29.6);
 select is((public.list_memories() #>> '{0,lat}')::float8, 36.2::float8, 'a memory keeps where it was');
+select tests.clear_auth();
+select tests.premium(:'other', 'none');
+select tests.authenticate_as(:'c');
+select throws_ok($$select public.create_memory('Rome', date '2024-06-01', 'Rome', null, 41.9, 12.5)$$, 'P0001', 'FLOVE:PREMIUM_REQUIRED', 'a new spot needs premium');
+select lives_ok($$select public.create_memory('Rome', date '2024-06-01', 'Rome')$$, 'a memory does not');
+select (x ->> 'id')::uuid as kas from jsonb_array_elements(public.list_memories()) x where x ->> 'title' = 'Kaş' \gset
+select lives_ok(format('select public.update_memory(%L, ''Kaş again'', date ''2024-05-01'', ''Kaş'', 36.2, 29.6)', :'kas'), 'a spot from before stays');
+select throws_ok(format('select public.update_memory(%L, ''Kaş'', date ''2024-05-01'', ''Kaş'', 36.3, 29.6)', :'kas'), 'P0001', 'FLOVE:PREMIUM_REQUIRED', 'moving it needs premium');
+select lives_ok(format('select public.update_memory(%L, ''Kaş'', date ''2024-05-01'', ''Kaş'')', :'kas'), 'taking it off does not');
 
 select * from finish();
 rollback;
