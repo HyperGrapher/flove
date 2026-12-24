@@ -108,8 +108,8 @@ class MapFilm {
             },
         ) {
             trackText("apart", "km")
-            wait(1_600)
+            hold(1_600)
             tap(text("On my way"), press = 112)
-            wait(6_400)
+            hold(6_400)
         }
 }

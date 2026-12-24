@@ -174,7 +174,7 @@ class FilmScript internal constructor(
 
     fun described(text: String): SemanticsNodeInteraction = rule.onAllNodesWithContentDescription(text, substring = true)[0]
 
-    fun wait(millis: Long) = repeat((millis / STEP).toInt().coerceAtLeast(1)) { step() }
+    fun hold(millis: Long) = repeat((millis / STEP).toInt().coerceAtLeast(1)) { step() }
 
     /** Lets pictures load and first animations end before the camera runs. */
     internal fun settle(millis: Long) {
@@ -196,7 +196,7 @@ class FilmScript internal constructor(
         press: Long = 96,
     ) {
         down(at)
-        wait(press)
+        hold(press)
         up()
     }
 

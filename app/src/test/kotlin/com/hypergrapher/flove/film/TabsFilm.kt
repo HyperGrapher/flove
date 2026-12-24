@@ -257,51 +257,51 @@ class TabsFilmA : AppTakes() {
         tabs("s08_explore", 0) {
             trackText("here", "is here")
             trackText("games", "Know Me")
-            wait(500)
+            hold(500)
             tap(described("Explore"), press = 112)
-            wait(1_500)
+            hold(1_500)
             scroll(330f, 900)
-            wait(350)
+            hold(350)
             scroll(420f, 900)
-            wait(350)
+            hold(350)
             scroll(460f, 900)
-            wait(500)
+            hold(500)
             scroll(420f, 900)
-            wait(700)
+            hold(700)
         }
 
     @Test fun letter() =
         letters("s04_letter") {
             trackText("title", FilmDays.LETTER_TITLE)
-            wait(700)
+            hold(700)
             tap(text(FilmDays.LETTER_TITLE), press = 112)
-            wait(1_500)
+            hold(1_500)
             tap(rule.onAllNodesWithText("Open").let { it[it.fetchSemanticsNodes().lastIndex] }, press = 112)
-            wait(4_000)
+            hold(4_000)
         }
 }
 
 class TabsFilmB : AppTakes() {
     @Test fun home() =
         tabs("s16_home", 0) {
-            wait(900)
+            hold(900)
             scroll(380f, 1_000)
-            wait(450)
+            hold(450)
             scroll(420f, 1_000)
-            wait(500)
+            hold(500)
             scroll(420f, 1_000)
-            wait(700)
+            hold(700)
         }
 
     @Test fun us() =
         tabs("s21_us", 4) {
-            wait(900)
+            hold(900)
             scroll(340f, 900)
-            wait(400)
+            hold(400)
             scroll(420f, 900)
-            wait(400)
+            hold(400)
             scroll(420f, 900)
-            wait(700)
+            hold(700)
         }
 }
 
@@ -311,37 +311,37 @@ class TabsFilmC : AppTakes() {
             trackText("first", FilmDays.timeline.first().title)
             trackText("mine", FilmDays.SIDE_MINE.take(18))
             trackText("theirs", FilmDays.SIDE_THEIRS.take(18))
-            wait(700)
+            hold(700)
             scroll(330f, 1_000)
-            wait(500)
+            hold(500)
             scroll(-330f, 800)
-            wait(400)
+            hold(400)
             tap(text(FilmDays.timeline.first().title), press = 112)
-            wait(1_300)
+            hold(1_300)
             scroll(360f, 1_100)
-            wait(1_800)
+            hold(1_800)
         }
 
     @Test fun calendar() =
         tabs("s19_calendar", 4) {
             trackText("next", FilmDays.NEXT_TITLE)
-            wait(300)
+            hold(300)
             tap(text("Calendar"), press = 112)
-            wait(1_700)
+            hold(1_700)
             scroll(300f, 900)
-            wait(1_200)
+            hold(1_200)
         }
 }
 
 class TabsFilmD : AppTakes() {
     @Test fun feed() =
         tabs("s20_feed", 2) {
-            wait(600)
+            hold(600)
             textOrNull("Heart it")?.let { tap(it, press = 112) }
-            wait(800)
+            hold(800)
             scroll(360f, 900)
-            wait(300)
+            hold(300)
             flick(300f)
-            wait(1_600)
+            hold(1_600)
         }
 }

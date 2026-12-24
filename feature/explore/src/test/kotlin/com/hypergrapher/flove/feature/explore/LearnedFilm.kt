@@ -51,11 +51,11 @@ class LearnedFilm {
                 }
             },
         ) {
-            wait(2_600)
+            hold(2_600)
             scroll(380f, 1_000)
-            wait(500)
+            hold(500)
             scroll(380f, 1_000)
-            wait(700)
+            hold(700)
         }
     }
 }
