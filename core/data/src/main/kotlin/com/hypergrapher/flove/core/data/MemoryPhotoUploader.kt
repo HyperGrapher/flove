@@ -155,7 +155,9 @@ class MemoryPhotoUploader
             // The small version goes up before the photo is registered, so a photo the app shows always has one.
             if (!journal.smallUploaded) {
                 val bytes = small.readBytes()
-                when (val uploaded = runCatchingFlove { storage.uploadMemoryPhoto(smallPhotoPath(path), bytes, overwrite = true) }) {
+                val smallPath = smallPhotoPath(path)
+                val uploaded = runCatchingFlove { storage.uploadMemoryPhoto(smallPath, bytes, overwrite = true) }
+                when (uploaded) {
                     is Outcome.Failure -> {
                         return Outcome.Failure(uploaded.error)
                     }
