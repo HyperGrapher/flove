@@ -151,7 +151,7 @@ jobs:
     timeout-minutes: 45
     strategy:
       matrix:
-        # R8 for the two APKs ran one after the other in one Gradle build; two jobs run them at the same time.
+        # One job for each APK, so the second does not wait for the first (on master both also have an R8 run).
         variant: [main, partnerB]
     outputs:
       signed: ${{ steps.signing.outputs.signed }}
