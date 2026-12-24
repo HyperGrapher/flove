@@ -30,6 +30,8 @@ import javax.inject.Inject
 class MainActivity : AppCompatActivity() {
     private val startViewModel: AppStartViewModel by viewModels()
 
+    private val sharedSong: SharedSongViewModel by viewModels()
+
     private val animations by lazy { AnimationsSetting(contentResolver) }
 
     /** Empty in a build without `feature:devtools` (the Play build). */
@@ -62,6 +64,7 @@ class MainActivity : AppCompatActivity() {
         if (savedInstanceState == null) {
             handleInviteLink(intent)
             handleOpenLink(intent)
+            handleSharedSong(intent)
         }
         setContent {
             // review M19 M3: "Remove animations" turned on or off while Flove is open takes effect at once
@@ -89,6 +92,12 @@ class MainActivity : AppCompatActivity() {
         setIntent(intent)
         handleInviteLink(intent)
         handleOpenLink(intent)
+        handleSharedSong(intent)
+    }
+
+    /** From [ShareSongActivity]: kept until there is a partner to send it to. */
+    private fun handleSharedSong(intent: Intent?) {
+        SharedSong.read(intent)?.let(sharedSong::remember)
     }
 
     /** A tapped notification: the target is opened by the app's navigation once it is on the main screens. */

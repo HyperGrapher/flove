@@ -161,6 +161,7 @@ dependencies {
     implementation(project(":feature:feed"))
     implementation(project(":feature:memories"))
     implementation(project(":feature:letters"))
+    implementation(project(":feature:music"))
     implementation(project(":feature:calendar"))
     implementation(project(":feature:us"))
     implementation(project(":core:location"))

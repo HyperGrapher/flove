@@ -14,7 +14,8 @@
 5. **Policies:** privacy policy and terms pages (Markdown in `docs/legal/`, published with GitHub Pages from this repo or as a simple static page), in-app links, account deletion web page URL (Play requires a web link for deletion requests: a GitHub Pages page with instructions and a contact email that Burak chooses), data safety answers drafted in `docs/legal/data-safety.md`, location permission declaration text and a short demo video script (only if places are enabled).
 6. **Store listing drafts** in `docs/store/` (EN/DE): title, short and full description, feature list; screenshot set generated from Roborazzi at 1080 × 1920 with a framed style (a dedicated screenshot test class).
 7. **https invite links:** `https://<pages-domain>/invite/{code}` redirect page that opens `flove://invite/{code}` or the Play listing; App Links verification is optional (requires `assetlinks.json` on the domain).
-8. **Remote config:** `app_config` keys `min_version_code` (force update screen), `places_enabled`.
+8. **Remote config:** `app_config` keys `min_version_code` (force update screen), `places_enabled`, the `music_*` switches.
+9. **Music** (`docs/design/14-music.md` §3, §9): before the public release, go through the music parts with Burak and decide which ones it contains; the `music_*` rows switch a part off on prod. Own keys for prod, the number of Spotify users and the YouTube quota it needs, and music in the privacy policy and in `data-safety.md`: covers loaded from Spotify and YouTube, the Spotify app as the player, the Spotify account of M21F, the voice recordings of Hum it.
 
 **Out:** billing (M24), public production release (Burak decides after M24).
 

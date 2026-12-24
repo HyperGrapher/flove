@@ -166,4 +166,5 @@
     <string name="notif_settings_type_trip_started">Wenn dein Lieblingsmensch zu dir unterwegs ist</string>
     <string name="notif_settings_type_trip_near">Wenn dein Lieblingsmensch gleich bei dir ist</string>
     <string name="notif_settings_type_trip_arrived">Wenn dein Lieblingsmensch bei dir angekommen ist</string>
+    <string name="notif_settings_type_song_shared">Songs</string>
 </resources>

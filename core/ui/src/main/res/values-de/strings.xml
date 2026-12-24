@@ -208,4 +208,17 @@
     <string name="wish_on_list">Auf eurer Bucket List</string>
     <string name="wish_planned">Geplant</string>
     <string name="wish_done">Geschafft</string>
+    <string name="song_service_spotify">Spotify</string>
+    <string name="song_service_youtube">YouTube Music</string>
+    <string name="song_unnamed">Ein Song von %1$s</string>
+    <string name="song_open">%1$s öffnen</string>
+    <string name="song_quote">„%1$s“</string>
+    <string name="song_reaction_love">Lieb ich</string>
+    <string name="song_reaction_feels">Fühl ich</string>
+    <string name="song_reaction_fire">Feuer</string>
+    <string name="song_just_now">gerade eben</string>
+    <string name="song_minutes_ago">vor %1$d Min.</string>
+    <string name="song_hours_ago">vor %1$d Std.</string>
+    <string name="song_today">heute</string>
+    <string name="song_yesterday">gestern</string>
 </resources>

@@ -42,6 +42,7 @@
                 "androidx.navigation",
                 "androidx.navigation3",
                 "androidx.navigationevent",
+                "androidx.palette",
                 "androidx.print",
                 "androidx.profileinstaller",
                 "androidx.resourceinspection",

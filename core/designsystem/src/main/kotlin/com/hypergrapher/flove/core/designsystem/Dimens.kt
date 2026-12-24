@@ -87,6 +87,15 @@ data class FloveSizes(
     val deckCard: Dp = 172.dp,
     val deckCardSmall: Dp = 140.dp,
     val deckHero: Dp = 200.dp,
+    /** The cover on a song's page, and beside the partner's Song of the moment (M21A). */
+    val songCover: Dp = 280.dp,
+    val songCoverCard: Dp = 84.dp,
+    /** The cover under a feed row. */
+    val songCoverRow: Dp = 48.dp,
+    /** The smallest height a row may have when a tap does something. */
+    val touch: Dp = 48.dp,
+    /** The record player on an empty "Our songs". */
+    val songScene: Dp = 190.dp,
 )
 
 val LocalFloveSizes = staticCompositionLocalOf { FloveSizes() }

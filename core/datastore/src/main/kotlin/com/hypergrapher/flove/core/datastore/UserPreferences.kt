@@ -83,11 +83,30 @@ interface UserPreferences {
 
     suspend fun setWidgetsPlaced(placed: Boolean)
 
+    /** A song shared to Flove before there is a partner to share it with (M21A), kept like [pendingInviteCode]. */
+    val pendingSong: Flow<PendingSong?>
+
+    suspend fun setPendingSong(song: PendingSong?)
+
+    /** Our songs as covers instead of a list (M21A). */
+    val songsAsCovers: Flow<Boolean>
+
+    suspend fun setSongsAsCovers(covers: Boolean)
+
     /** Removes everything that belongs to the signed-in user, keeps device-level flags like [introSeen]. */
     suspend fun clearUserData()
 }
 
+/** What a music app shared: the text with the link, and the song's name if the app sent one. */
+data class PendingSong(
+    val text: String,
+    val subject: String? = null,
+)
+
 internal object PreferenceKeys {
+    val pendingSongText = stringPreferencesKey("pending_song_text")
+    val pendingSongSubject = stringPreferencesKey("pending_song_subject")
+    val songsAsCovers = booleanPreferencesKey("songs_as_covers")
     val lastSeenVersionCode = intPreferencesKey("last_seen_version_code")
     val introSeen = booleanPreferencesKey("intro_seen")
     val pendingInviteCode = stringPreferencesKey("pending_invite_code")
@@ -190,8 +209,31 @@ class DataStoreUserPreferences(
         store.edit { it[PreferenceKeys.widgetsPlaced] = placed }
     }
 
+    override val pendingSong: Flow<PendingSong?> =
+        data.map { stored ->
+            stored[PreferenceKeys.pendingSongText]?.let { PendingSong(it, stored[PreferenceKeys.pendingSongSubject]) }
+        }
+
+    override suspend fun setPendingSong(song: PendingSong?) {
+        store.edit {
+            it.remove(PreferenceKeys.pendingSongText)
+            it.remove(PreferenceKeys.pendingSongSubject)
+            if (song != null) it[PreferenceKeys.pendingSongText] = song.text
+            song?.subject?.let { subject -> it[PreferenceKeys.pendingSongSubject] = subject }
+        }
+    }
+
+    override val songsAsCovers: Flow<Boolean> = data.map { it[PreferenceKeys.songsAsCovers] ?: false }
+
+    override suspend fun setSongsAsCovers(covers: Boolean) {
+        store.edit { it[PreferenceKeys.songsAsCovers] = covers }
+    }
+
     override suspend fun clearUserData() {
         store.edit {
+            it.remove(PreferenceKeys.pendingSongText)
+            it.remove(PreferenceKeys.pendingSongSubject)
+            it.remove(PreferenceKeys.songsAsCovers)
             it.remove(PreferenceKeys.feedFilters)
             it.remove(PreferenceKeys.celebratedReveals)
             it.remove(PreferenceKeys.celebratedStreakEvent)

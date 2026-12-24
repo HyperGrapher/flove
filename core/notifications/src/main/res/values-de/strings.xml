@@ -103,4 +103,7 @@
     <string name="notif_trip_near_body">Weniger als einen Kilometer entfernt. Tippe für die Karte.</string>
     <string name="notif_trip_arrived_title">%1$s ist da</string>
     <string name="notif_trip_arrived_body">Ihr seid zusammen.</string>
+    <string name="notif_song_today_title">%1$s hat den Song des Tages ausgesucht</string>
+    <string name="notif_song_shared_title">%1$s hat einen Song geteilt</string>
+    <string name="notif_song_shared_body">Tippe, um zu sehen, welchen</string>
 </resources>

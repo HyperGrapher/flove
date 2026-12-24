@@ -18,7 +18,7 @@ Rules for all secrets:
 | [F](#f-firebase-push) | Firebase push + 3 secrets + 2 Vault secrets | M07 |
 | [G](#g-art-images) | Explore and games backgrounds (any time from M14, optional), then the other generated images | M14–M16, M19 |
 | [H](#h-maps-nothing-to-do) | Maps: nothing to do (no key) | — |
-| [I](#i-spotify-optional) | Spotify app (optional) | M21 |
+| [I](#i-music-spotify-and-youtube) | Spotify keys and dashboard, YouTube key | M21C (M21A needs nothing), M21B, M21F |
 | [J](#j-play-console-and-production) | Play Console + production Supabase | M23 |
 | [K](#k-play-billing) | Subscription products + service account | M24 |
 
@@ -183,9 +183,40 @@ Testing on one phone: see `docs/setup/testing-alone.md` (Flove B, the test partn
 
 The map in M20 uses MapLibre with free OpenFreeMap tiles: no Google Cloud project, no billing account, no API key, no secret. Location and places use Play services on the phone, also free and keyless. If you created a `MAPS_API_KEY` repository secret earlier, you can delete it; nothing reads it after M20 (decision D-268).
 
-## I. Spotify (optional)
+## I. Music: Spotify and YouTube
 
-**Only if you want M21** (share a song). developer.spotify.com → Dashboard → Create app ("Flove", Web API). Repository secrets `SPOTIFY_CLIENT_ID` and `SPOTIFY_CLIENT_SECRET`. Skip M21 entirely if you don't care about it.
+**M21A works without any of this**, with names and covers. Next comes M21B (Spotify as the player) with the dashboard part of I1, then M21C (search) with the secrets. Hum it, Guess the song and Listen together need nothing of their own.
+
+**On both phones, for "Add current Spotify song" in M21A:** in the Spotify app, Settings → Playback → **Device Broadcast Status** on. From M21B on "Connect Spotify" replaces it.
+
+### I1. Spotify
+
+You already have a client id and a client secret. A developer has one such app, so use that one. The Spotify account that owns it needs **Spotify Premium**.
+
+**For M21B (player) and M21F (Spotify account), in developer.spotify.com → Dashboard → your app → Settings:**
+1. If the page lists APIs or SDKs to tick, tick **Android** and **Web API**.
+2. Android packages: add `com.hypergrapher.flove` with the SHA-1 of section A step 6. For Flove B add `com.hypergrapher.flove.b` with the same SHA-1.
+3. Redirect URIs, all four, exactly like this:
+   - `flove-spotify://callback`
+   - `flove-b-spotify://callback`
+   - `flove-spotify://account`
+   - `flove-b-spotify://account`
+4. **User Management:** add the name and the Spotify email address of each person who will connect Spotify in Flove (yours too if it isn't the owner's). There is room for five.
+5. Repository secret `SPOTIFY_CLIENT_ID`: the app is built with it.
+
+**For M21C (search):**
+6. Repository secret `SPOTIFY_CLIENT_SECRET`. If it is only in the old app's settings (Convex), copy it over from the Spotify dashboard. Never paste it into a chat, an issue or a PR.
+7. After adding the secrets, re-run the latest **Supabase** workflow on the open PR (Actions → Supabase → Re-run), or choose Run workflow once the milestone is on `master`. It hands them to the server function.
+
+To start songs from Flove, each person needs Spotify Premium on their own account. Without it the song opens in Spotify, and the rest works (`docs/design/14-music.md` §5.8).
+
+### I2. YouTube (only if you want to search YouTube Music too)
+
+1. console.cloud.google.com, project `flove` → **APIs & Services → Library** → "YouTube Data API v3" → Enable. Google shows its terms there; accepting them is yours to do.
+2. **Credentials → Create credentials → API key.** Name it `flove-youtube`. Under **API restrictions** choose "Restrict key" and tick only YouTube Data API v3. Leave Application restrictions at "None": the key is used by our server, never by the app.
+3. Repository secret `YOUTUBE_API_KEY`, then run the workflow **Supabase** once, as above.
+
+It is free: 100 searches a day and 10,000 units for everything else, for example 10,000 lookups.
 
 ## J. Play Console and production
 

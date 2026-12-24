@@ -1,5 +1,6 @@
 package com.hypergrapher.flove.core.testing
 
+import com.hypergrapher.flove.core.datastore.PendingSong
 import com.hypergrapher.flove.core.datastore.UserPreferences
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -81,7 +82,21 @@ class FakeUserPreferences : UserPreferences {
         widgetsPlaced.value = placed
     }
 
+    override val pendingSong = MutableStateFlow<PendingSong?>(null)
+
+    override suspend fun setPendingSong(song: PendingSong?) {
+        pendingSong.value = song
+    }
+
+    override val songsAsCovers = MutableStateFlow(false)
+
+    override suspend fun setSongsAsCovers(covers: Boolean) {
+        songsAsCovers.value = covers
+    }
+
     override suspend fun clearUserData() {
+        pendingSong.value = null
+        songsAsCovers.value = false
         answersOpened.value = null
         version.value = 0
         invite.value = null

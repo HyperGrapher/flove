@@ -148,6 +148,7 @@ enum class GallerySection(
     ExtrasBucket("Extras: bucket list"),
     ExtrasCalm("Extras: check-in and repair guide"),
     Location("Location: the lock, choices and the map"),
+    Songs("Songs: covers, the record player and rows"),
 }
 
 /** Every component in every state. Reachable from the "Flove Gallery" launcher icon in debug builds. */
@@ -165,6 +166,7 @@ fun ComponentGalleryScreen(modifier: Modifier = Modifier) {
     }
 }
 
+@Suppress("CyclomaticComplexMethod") // a table: one line per section
 @Composable
 fun GallerySectionContent(
     section: GallerySection,
@@ -192,6 +194,7 @@ fun GallerySectionContent(
             GallerySection.Brand -> Brand()
             GallerySection.Scenes -> ScenesGallery()
             GallerySection.Location -> LocationGallery()
+            GallerySection.Songs -> SongsGallery()
             GallerySection.Questions -> QuestionsGallery()
             else -> GamesSectionContent(section)
         }

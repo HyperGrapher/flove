@@ -25,10 +25,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 /**
@@ -41,6 +46,41 @@ internal fun FloveColors.textTint(color: Color): Color =
         amber -> amberText
         peach -> peachText
         else -> lerp(color, text, 0.5f)
+    }
+
+/** The small capitals at the top of a card, in the light tint of what the card is about. */
+@Composable
+fun CardEyebrow(
+    text: String,
+    accent: Color,
+    modifier: Modifier = Modifier,
+) = Text(text.uppercase(), modifier, style = FloveTheme.type.eyebrow, color = FloveTheme.colors.textTint(accent))
+
+private const val HALO_RINGS = 6
+private const val HALO_STEP = 2.5f
+private const val HALO_ALPHA = 0.34f
+
+/** Light around a card that just changed: a bright border and a soft halo outside it, both as strong as [strength]. */
+fun Modifier.cardHalo(
+    color: Color,
+    radius: Dp,
+    strength: () -> Float,
+): Modifier =
+    drawWithContent {
+        drawContent()
+        val s = strength()
+        if (s > 0f) {
+            repeat(HALO_RINGS) { i ->
+                val out = (i * HALO_STEP).dp.toPx()
+                drawRoundRect(
+                    color.copy(alpha = (HALO_ALPHA * s * (1f - i / HALO_RINGS.toFloat())).coerceIn(0f, 1f)),
+                    topLeft = Offset(-out, -out),
+                    size = Size(size.width + 2 * out, size.height + 2 * out),
+                    cornerRadius = CornerRadius(radius.toPx() + out),
+                    style = Stroke(HALO_STEP.dp.toPx()),
+                )
+            }
+        }
     }
 
 /** A date as a small calendar leaf: a strip in the event's colour, the day, the month. */

@@ -53,4 +53,7 @@ enum class DevPartnerActions(
     StopLocation("stop_location", "M20", true),
     OnMyWay("on_my_way", "M20", true),
     PlaceEvent("place_event", "M20", true),
+    ShareSong("share_song", "M21A", true),
+    SetMomentSong("set_moment_song", "M21A", true),
+    ReactSong("react_song", "M21A", true),
 }

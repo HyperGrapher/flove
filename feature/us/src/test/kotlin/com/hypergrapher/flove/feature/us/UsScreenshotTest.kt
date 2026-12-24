@@ -7,6 +7,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import com.hypergrapher.flove.core.designsystem.FloveTheme
+import com.hypergrapher.flove.core.model.music.Song
+import com.hypergrapher.flove.core.model.music.SongRef
+import com.hypergrapher.flove.core.model.music.SongService
 import com.hypergrapher.flove.core.model.rituals.Appreciation
 import com.hypergrapher.flove.core.model.streak.CoupleStats
 import com.hypergrapher.flove.core.model.streak.StreakDay
@@ -17,6 +20,9 @@ import com.hypergrapher.flove.core.testing.ExtrasFixtures
 import com.hypergrapher.flove.core.testing.FloveDevice
 import com.hypergrapher.flove.core.testing.FloveLocale
 import com.hypergrapher.flove.core.testing.captureScreen
+import com.hypergrapher.flove.feature.music.OurSongsCardContent
+import com.hypergrapher.flove.feature.music.OurSongsUi
+import com.hypergrapher.flove.feature.music.SongPeople
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -25,6 +31,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.time.Instant
 import java.time.LocalDate
+import java.time.YearMonth
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -176,4 +183,34 @@ class UsScreenshotTest {
     @Test fun noCups_modern_en() = shoot("Us_NoCups", FloveDevice.Modern, FloveLocale.En, noCups, end = true)
 
     @Test fun noCups_small_de() = shoot("Us_NoCups", FloveDevice.Small, FloveLocale.De, noCups, end = true)
+
+    // M21A: the wide card on top of Our space, the six tiles below it unchanged
+    private fun songs(
+        device: FloveDevice,
+        locale: FloveLocale,
+    ) = rule.captureScreen("Us_Songs", device, locale) {
+        val songs =
+            listOf("ferry", "lanterns", "kitchen").map {
+                val ref = SongRef(SongService.Spotify, it.padEnd(SPOTIFY_ID, 'a'))
+                Song(it, "me", ref, ownTitle = it, createdAt = Instant.EPOCH)
+            }
+        val card =
+            OurSongsUi(
+                loaded = true,
+                people = SongPeople("me", "Ada", "Deniz"),
+                count = songs.size,
+                months = listOf(YearMonth.of(2026, 12) to songs),
+            )
+        Box(Modifier.fillMaxSize().background(FloveTheme.colors.bg)) {
+            UsContent(fresh, songs = { OurSongsCardContent(card, onOpen = {}) })
+        }
+    }
+
+    @Test fun songs_modern_en() = songs(FloveDevice.Modern, FloveLocale.En)
+
+    @Test fun songs_small_de() = songs(FloveDevice.Small, FloveLocale.De)
+
+    private companion object {
+        const val SPOTIFY_ID = 22
+    }
 }

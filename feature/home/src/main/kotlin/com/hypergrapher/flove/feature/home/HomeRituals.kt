@@ -49,11 +49,14 @@ fun RitualCards(
     onAskHow: () -> Unit,
     modifier: Modifier = Modifier,
     animate: Boolean = true,
+    /** Today's song and Song of the moment (M21A), between Tonight and "Thinking of you". */
+    songs: (@Composable () -> Unit)? = null,
 ) {
     val spacing = FloveTheme.spacing
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(spacing.s3)) {
         PartnerFeelingCard(state.feelings.partner, state.partnerName, onShareFeeling, onAskHow, Modifier.fillMaxWidth())
         TonightCard(state.tonight, state.partnerName, onOpenTonight, Modifier.fillMaxWidth())
+        songs?.invoke()
         ThinkingOfYouCard(
             partnerName = state.partnerName,
             nudgesToday = state.nudgesToday,

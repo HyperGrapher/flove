@@ -61,6 +61,7 @@ import com.hypergrapher.flove.core.model.feed.FeedTypes
 import com.hypergrapher.flove.core.model.feed.NeedsYouRules
 import com.hypergrapher.flove.core.model.feed.RelativeTime
 import com.hypergrapher.flove.core.model.rituals.MoodKeys
+import com.hypergrapher.flove.core.ui.songs.icon
 import java.time.Instant
 import java.time.LocalTime
 import java.time.ZoneId
@@ -104,7 +105,7 @@ internal fun FeedRowView(
                 .padding(start = s.s5, end = s.s4, top = s.s3, bottom = s.s3),
         ) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                IconTile(activity.icon, tint = activity.color)
+                IconTile(item.reactionToSong?.icon ?: activity.icon, tint = activity.color)
                 if (!lastInDay) {
                     TimelineRail(Modifier.padding(top = s.s2).weight(1f))
                 }
@@ -161,6 +162,7 @@ private fun RowBody(
             style = FloveTheme.type.caption,
             color = c.text3,
         )
+        SongPreview(item.song)
         item.body?.let { body ->
             AppreciationQuote(
                 body = body,
@@ -392,6 +394,10 @@ private fun singleText(
 
         in FeedTypes.LETTER_EVENTS -> {
             letterText(context, type, mine, name)
+        }
+
+        in FeedTypes.SONG_EVENTS -> {
+            songText(context, mine, name, item)
         }
 
         in FeedTypes.GAME_EVENTS -> {

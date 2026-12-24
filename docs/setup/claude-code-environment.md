@@ -110,6 +110,37 @@ So Claude Code is not coding blind: it sees every screen as an image and runs hu
 - Out of memory during Gradle: lower `-Xmx4g` to `-Xmx3g` in `GRADLE_OPTS`.
 - Gradle is slow on the first build of a session (downloads); later builds in the same session are fast.
 
-## Maven Central mirror (Robolectric)
+## Maven Central mirror
 
-Maven Central answers HTTP 429 for some Robolectric artifacts in the sandbox. The environment's setup script writes `/root/.gradle/init.d/maven-mirror.gradle`, which points Gradle at `maven-central.storage.googleapis.com/maven2` (D-79). It lives outside the repository; CI still uses Maven Central. In a session without it, create the same init script before running Robolectric or screenshot tests.
+Maven Central answers HTTP 429 for some Robolectric artifacts in the sandbox. The environment's setup script writes `/root/.gradle/init.d/maven-mirror.gradle`, which points Gradle at `maven-central.storage.googleapis.com/maven2` (D-79). It lives outside the repository; CI still uses Maven Central. In a session without it, create both init scripts below before the first build; Burak approved the mirror for every session.
+
+`/root/.gradle/init.d/maven-mirror.gradle`, for the app's build:
+
+```groovy
+def mirror = "https://maven-central.storage.googleapis.com/maven2"
+def redirect = { repos ->
+    repos.all { r ->
+        if (r instanceof MavenArtifactRepository && (r.url.toString().startsWith("https://repo.maven.apache.org/maven2") || r.url.toString().startsWith("https://repo1.maven.org/maven2"))) {
+            r.url = uri(mirror)
+        }
+    }
+}
+beforeSettings { s -> redirect(s.pluginManagement.repositories) }
+settingsEvaluated { s -> redirect(s.dependencyResolutionManagement.repositories) }
+allprojects { redirect(buildscript.repositories); redirect(repositories) }
+```
+
+`/root/.gradle/init.d/maven-mirror-plugins.gradle`, for `build-logic`, which names no plugin repositories (without it: "Could not resolve org.jetbrains.kotlin…", 404 from `repo.maven.apache.org`):
+
+```groovy
+// Same mirror as maven-mirror.gradle (D-79), for builds that declare no plugin repositories (build-logic):
+// the plugin portal redirects Maven Central artifacts to Maven Central, which answers 404 here.
+beforeSettings { s ->
+    if (s.pluginManagement.repositories.isEmpty()) {
+        s.pluginManagement.repositories {
+            maven { url = uri("https://maven-central.storage.googleapis.com/maven2") }
+            gradlePluginPortal()
+        }
+    }
+}
+```

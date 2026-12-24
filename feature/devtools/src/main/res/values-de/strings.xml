@@ -98,4 +98,7 @@
     <string name="test_partner_action_stop_location">Standort nicht mehr teilen</string>
     <string name="test_partner_action_on_my_way">Vorbeikommen (bin unterwegs)</string>
     <string name="test_partner_action_place_event">An einem Ort ankommen oder gehen</string>
+    <string name="test_partner_action_share_song">Einen Song teilen</string>
+    <string name="test_partner_action_set_moment_song">Song des Moments wechseln</string>
+    <string name="test_partner_action_react_song">Auf meinen Song reagieren</string>
 </resources>
