@@ -1,35 +1,36 @@
 # M21D: Hum it
 
-**Goal:** hum a song for up to ten seconds, and let your partner guess it. Own voices, no music service.
+**Goal:** hum a song for up to ten seconds, and let your partner guess it. Own voices.
 
 **Depends on:** M21A (Our songs). Not on M21B or M21C. **Branch:** `m21d-hum-it`. PR title `M21D: Hum it`.
 
-**Read first:** `docs/design/14-music.md` §6 and §7, mockup `music/hum.html` (six steps), `13-explore-games.md` §2, §11 and §14, `02-backend.md` §4.8 (how letters hide their body) and §4.12, D-S04, D-S07, D-S08.
+**Read first:** `docs/design/14-music.md` §6 (without §6.2) and §10, mockup `music/hum.html` (six steps), `13-explore-games.md` §2, §11 and §14, `02-backend.md` §4.8 (how letters hide their body) and §4.12, D-S07, D-S08.
 
 ## Scope
 
-**In:** recording, upload, sending, listening, hint, one guess, reveal, "Does it count?", swapping roles, saving to Our songs, taking a hum back, the weekly limit, list of past hums, feed, push, streak, export, deletion, cleanup.
+**In:** recording, upload, sending, listening, hint, one guess, reveal, "Does it count?", swapping roles, saving to Our songs, taking a hum back, the weekly limit, list of past rounds, feed, push, streak, export, deletion, cleanup.
 
-**Out:** live play, speech recognition or any automatic judging beyond equal titles, links or suggestions from Spotify or YouTube anywhere in the game, longer recordings, voice messages in general, the seven game types (it is no deck game and not in their rail).
+**Out:** clips of real songs (M21E, which reuses this milestone's tables and screens), live play, speech recognition or any automatic judging beyond equal titles, longer recordings, voice messages in general, the seven game types (it is no deck game and not in their rail).
 
 ## Backend
 
-1. Migration: `hums`, `hum_secrets`, `songs.hum_id`, `'hum'` as a service of `songs`, thread and feed types (§4.5), functions of §6.1, `private.hum_week_limit()` = 3.
-2. **The secret:** the guesser reads title, artist and hint from no table, payload, error or list before the guess. `guess_hum` answers with the title.
-3. Bucket `couple-audio`, private, `audio/mp4`, 1 MB, policies of §6.2. `send_hum` checks that the object exists, belongs to the hummer and has the right type and size.
+1. Migration: `guess_rounds` and `guess_secrets` (§6.3, without the columns marked M21E), `songs.round_id`, `'hum'` as a service of `songs`, thread and feed types (§4.5), functions of §6.3, `private.hum_week_limit()` = 3.
+2. **The secret:** the guesser reads title, artist and hint from no table, payload, error or list before the guess. `guess_round` answers with the title.
+3. Bucket `couple-audio`, private, `audio/mp4`, 1 MB, policies of §6.4. `send_round` checks that the object exists, belongs to the hummer and has the right type and size.
 4. `account_files`, `purge_orphans`, `export_my_data` and the function `export-data` learn the bucket. Job `hum-cleanup`, daily: list recordings of rounds done 30 days ago that nobody saved; `purge-files` deletes them through the storage API and the row gets `audio_deleted_at`.
 5. Sending and guessing call `private.note_activity(…, 'game')`.
-6. pgTAP `152_hum.test.sql`: the secret in every state, storage rules (partner before and after sending, stranger, former partner), one guess, equal titles ("The Second Sunday!" = "second sunday"), only the hummer judges, save by both, delete after save, the week's limit at the couple's Monday and none with Flove Premium, cleanup, export without the partner's voice, account deletion.
+6. pgTAP `152_guess_rounds.test.sql`: the secret in every state, storage rules (partner before and after sending, stranger, former partner), one guess, equal titles ("The Second Sunday!" = "second sunday"), only the hummer judges, save by both, delete after save, the week's limit at the couple's Monday and none with Flove Premium, cleanup, export without the partner's voice, account deletion.
 
 ## Android
 
-1. New module `feature:hum`. Card "Hum it" under Beyond games (`feature:explore`), chip "Hums" and "Hum a song" in Our songs.
-2. `HumRecorder` around `MediaRecorder` (§6.2), level for the drawing from `getMaxAmplitude`, stopped by time, tap, `onStop` and lost audio focus. `HumPlayer` around `MediaPlayer` with a signed address.
+1. New module `feature:songgames`. Card "Hum it" under Beyond games (`feature:explore`), chip "Hums" and "Hum a song" in Our songs.
+2. `HumRecorder` around `MediaRecorder` (§6.4), level for the drawing from `getMaxAmplitude`, stopped by time, tap, `onStop` and lost audio focus. `HumPlayer` around `MediaPlayer` with a signed address.
 3. `RECORD_AUDIO` in the manifest, `android.hardware.microphone` with `required="false"`. The permission is asked for on the first tap on Record only; the denied state has a way to the settings.
 4. Upload worker like `MemoryUploads`: survives leaving the app and a lost connection; the sheet says "Sending…"; files of drafts older than a day are removed at start.
-5. The six steps as in the mockup, with the motions of `13-explore-games.md` §11 (heart burst, sparkle), still with animations off.
-6. Room 16 to 17, or the next free version if M21B is merged first.
-7. TalkBack: the drawing is one element ("Recording, 9 seconds"), time is announced at the end of a recording.
+5. The six steps as in the mockup, with the motions of `13-explore-games.md` §11 (heart burst, sparkle), still with animations off. Guess, reveal and "Does it count?" are written for any kind of round, so M21E only adds its own first and listening steps.
+6. The next free Room version.
+7. When M21B is merged, "What song is it?" offers search and Our songs beside typing.
+8. TalkBack: the drawing is one element ("Recording, 9 seconds"), time is announced at the end of a recording.
 
 ## Strings
 
@@ -46,7 +47,6 @@ EN and DE for all six steps, permission, limits, feed and push. Words of `13-exp
 - The partner hears the hum on another phone, guesses once, and only then sees the title.
 - Nothing records before a tap or after leaving the page.
 - Deleting a hum removes the sound from both phones and from storage.
-- The game shows no name, link or logo of a music service.
 
 ## Phone test script
 

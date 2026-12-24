@@ -2,7 +2,7 @@
 (function () {
   const PAGES = [['home.html', 'Today\u2019s song'], ['share.html', 'Share to Flove'], ['our-songs.html', 'Our songs'], ['song.html', 'One song'],
     ['search.html', 'Search'], ['moments.html', 'Songs on moments'], ['connect.html', 'Connect Spotify'], ['play.html', 'Play in Flove'],
-    ['hum.html', 'Hum it']];
+    ['hum.html', 'Hum it'], ['guess.html', 'Guess the song'], ['account.html', 'Spotify account'], ['together.html', 'Listen together']];
   const G = [['#6D28D9', '#E8457A'], ['#0EA5E9', '#312E81'], ['#F59E0B', '#BE185D'], ['#34D399', '#1E3A8A'], ['#E879F9', '#4C1D95'], ['#FF9A76', '#7C2D92'], ['#22D3EE', '#6D28D9'], ['#F472B6', '#1B1430']];
   const S = [
     '<circle cx="50" cy="50" r="30" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2"/><circle cx="50" cy="50" r="20" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2"/><circle cx="50" cy="50" r="7" fill="#fff" fill-opacity=".9"/>',

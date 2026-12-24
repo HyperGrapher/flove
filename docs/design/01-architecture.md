@@ -48,7 +48,7 @@ flove/
 │  ├─ notifications/         FCM service, channels, notification builders, deep link mapping
 │  ├─ map/                   The one map (MapLibre + OpenFreeMap), pins, picker (M20)
 │  ├─ location/              Position of the phone, trip service, geofences (M20)
-│  ├─ spotify/               Spotify's App Remote kit, linked only in builds with dev tools (M21C)
+│  ├─ spotify/               Spotify's App Remote kit (M21C)
 │  ├─ premium/               Entitlements repository, PremiumGate composable, paywall entry
 │  └─ testing/               Fakes, test rules, Roborazzi helpers, device configs, sample data
 ├─ feature/
@@ -65,8 +65,8 @@ flove/
 │  ├─ calendar/              Shared calendar
 │  ├─ us/                    Us tab, streak, appreciation jar
 │  ├─ location/              Consent, map, places (premium)
-│  ├─ music/                 Share sheet, Our songs, song page, search, Settings → Music (M21A to M21C)
-│  ├─ hum/                   Hum it (M21D)
+│  ├─ music/                 Share sheet, Our songs, song page, search, players, Settings → Music, Listen together (M21A to M21C, M21F, M21G)
+│  ├─ songgames/             Hum it (M21D), Guess the song (M21E)
 │  ├─ premium/               Paywall screen (billing in M24)
 │  ├─ settings/              Settings, profile edit, notifications, account
 │  └─ devtools/              Tester-only tools (premium switch, component gallery, diagnostics)

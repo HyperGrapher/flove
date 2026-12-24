@@ -1251,39 +1251,47 @@ Why: Burak asked for it, R8 was the longest step of a full run. The first run af
 
 ## Music (planning, 2026-12-24)
 
-### D-S01: Music is four milestones, no longer optional
-Decision: M21A share links, Today's song and Our songs; M21B search and songs on moments; M21C playing in Flove; M21D Hum it. All before M22.
-Why: Burak wants all of it soon. The first part is the most useful one, needs no key and carries the other three.
+### D-S01: Music is seven milestones, no longer optional
+Decision: M21A share links, Today's song and Our songs; M21B search and songs on moments; M21C playing in Flove; M21D Hum it; M21E Guess the song; M21F the Spotify account; M21G Listen together. All before M22.
+Why: Burak wants all of it soon, and to try what the APIs offer. The first part is the most useful one, needs no setup and carries the others.
 Instead of: one optional milestone with Spotify search.
 
-### D-S02: A song is kept in our own words
-Decision: `songs` holds the link and what the person typed. What Spotify or YouTube answered lives in `song_meta`, expires, and is copied nowhere. A song is complete without it.
-Why: neither service allows keeping its data for good, and Our songs should still be there when a key or a service is gone.
-Instead of: title and artwork address on the song, as in the old app, which also took them from the phone unchecked.
+### D-S02: The server looks a song up; the phone sends only the link
+Decision: title, artist, cover and length live in `music_tracks`, written by the Edge Function from the service's answer. Own words on the song win over them.
+Why: the old app took title and artwork address from the phone unchecked. One row per track also carries the match in the other service.
 
-### D-S03: Spotify's own parts stay in test builds
-Decision: Spotify lookup, search and playing work on flove-dev only; the App Remote kit is not linked into the Play build. In the release a Spotify song is a link with own words, a Flove cover and "Open Spotify".
-Why: personal keys are non-commercial and for five users, and Spotify does not let a streaming app be sold.
-Instead of: leaving Spotify out, or releasing with a personal key.
+### D-S03: Spotify and YouTube Music side by side
+Decision: one search, one list, one set of rows and covers for both. A song opens in the app each person likes, through a match that is looked up once.
+Why: two people often use two services, and a song is a song.
 
-### D-S04: Flove draws the covers; one song is one full row
-Decision: eight drawn covers in lists, on Home and on moments. A service's artwork shows only on the song's own page, with its logo. No grid and no mixed search results. No music service appears in Hum it.
-Why: Spotify forbids seating its content next to similar services, integrating it with them, and using it in games; YouTube forbids mixing its search results.
-Open: whether separate rows satisfy Spotify's rule on other services. It matters only where its lookup is on.
+### D-S04: Names and covers without a key
+Decision: M21A uses the services' open oEmbed addresses; with keys the same lookup adds artist and length.
+Why: M21A can be built and tested with no setup.
 
-### D-S05: Nothing plays by itself
-Decision: sound only after a tap, on the song's page or in the music app. Not with photos, letters or animations. A song in a sealed letter stays secret until the letter is delivered.
-Why: Spotify forbids tying recordings to visual media, and a surprise should stay one.
+### D-S05: Three ways to play, the app picks the best
+Decision: the Spotify app (App Remote, Spotify Premium), else Spotify's embedded player (often a clip), else YouTube's embedded player; a match is used when it plays better. Memories and letters can start their song by themselves, off by default. A song in a sealed letter stays secret until the letter is delivered.
+Why: every song should give sound for everybody. Starting by itself is lovely when wanted and a shock when not.
 
-### D-S06: YouTube Music through YouTube's API and player
-Decision: title and artwork come from a shared link through the YouTube Data API, search is limited (100 a day for the whole app) and off in the release until Google grants more, playing uses the visible official player.
-Why: YouTube Music has no API of its own. Playing sound without the picture or in the background is not allowed.
+### D-S06: Official APIs, kits and players only
+Decision: Web API, App Remote, both embedded players, YouTube Data API. No audio is downloaded, no unofficial address is called, one key per service.
+Why: they keep working, and the build stays simple.
 
 ### D-S07: Songs are free, Hum it has a weekly limit (proposal)
-Decision: everything that touches Spotify or YouTube is free for everybody. Hum it: 3 hums a week per person free, no limit with Flove Premium; guessing is always free.
-Why: both services forbid selling access to their parts. Hum it is entirely ours and may carry a limit.
-Status: the limit is Burak's to change until M21D is built.
+Decision: Hum it: 3 hums a week per person free, no limit with Flove Premium; guessing is always free. All other music parts are free.
+Status: Burak's to change until M21D is built; the final split comes with M24.
 
-### D-S08: The numbers are M21A to M21D
+### D-S08: One round for both guessing games
+Decision: `guess_rounds` holds hums and clips; guess, reveal and "Does it count?" are the same screens. The sender decides if a guess counts.
+Why: half the work, and one habit to learn. No AI judges a guess.
+
+### D-S09: Listening now is a choice, and leaves no trace
+Decision: every part of the Spotify account is its own switch, off at first, and says what the partner sees. Nothing somebody listened to is stored; Flove asks only while the partner's Home is open.
+Why: seeing what somebody listens to is close to them, and it can also feel like being watched. The same care as for location (M20).
+
+### D-S10: The server's clock keeps both in step
+Decision: Listen together shares position and server time, and each phone plays and corrects by itself in its own service.
+Why: no sound is sent between the phones, and it works with two different services. A second of difference is fine across two countries.
+
+### D-S11: The numbers are M21A to M21G
 Decision: letters after M21, like M04A. The old `M21-soundtrack-optional.md` is replaced.
 Why: M22, M23 and M24 are named all over the docs, reviews and code; moving them a second time would make those references wrong.

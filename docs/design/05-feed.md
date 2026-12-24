@@ -58,9 +58,10 @@ Streak rows: `streak_milestone` (payload `{days}`) opens Us; the row reads "Your
 | `song_reacted` (payload `reaction`) | music | yes | no | no | Song | M21A |
 | `songs_changed` (silent) | music | no (refresh only) | no | no | none | M21A |
 | `our_song_set` | music | yes | yes | no | Song | M21B |
-| `hum_sent` | game | yes | yes | yes, until I guessed | Hum | M21D |
-| `hum_guessed` | game | yes | yes | yes, until I said if it counts | Hum | M21D |
-| `hum_judged` (payload `verdict`) | game | yes | yes | no | Hum | M21D |
+| `round_sent` (payload `kind`: hum or clip) | game | yes | yes | yes, until I guessed | Round | M21D, M21E |
+| `round_guessed` (payload `kind`) | game | yes | yes | yes, until I said if it counts | Round | M21D, M21E |
+| `round_judged` (payload `kind`, `verdict`) | game | yes | yes | no | Round | M21D, M21E |
+| `listen_invite` | music | yes | yes, once in 15 minutes | yes, for 15 minutes | Listen together | M21G |
 | `premium_changed` | nudge | yes ("Your Premium plan changed") | yes | no | Premium | M06 / M24 |
 
 A "Just me" event's rows carry `just_me` in the payload. The partner reads "Deniz added Dentist (just for Deniz)" with an Open button, never Respond or Needs you (D-206).
@@ -124,6 +125,6 @@ Tapping a row marks it read and opens its subject (see "Opens" above).
 
 Memory rows (review M11): `memory_photo_added` is written once per batch of photos, not per photo (decision D-146): `add_memory_photo` skips it when the same person already has a `memory_created` or `memory_photo_added` event for that memory in the last 30 minutes. `memory_side_asked` is written by `ask_memory_side` (at most once per 12 hours per memory) and is Needs-you for the person asked until their side exists (D-147). The feed hides rows of deleted memories only while the memory list is complete; a list at its cap of 500 keeps older rows (D-149).
 
-Song rows (M21A): "Deniz picked today's song" or "Deniz shared a song", with the Flove cover and the title read from Room, never from the payload. A song sealed in a letter writes no row. Rows of removed songs disappear. A hum's row never names the song before the guess.
+Song rows (M21A): "Deniz picked today's song" or "Deniz shared a song", with cover and title read from Room, never from the payload. A song sealed in a letter writes no row. Rows of removed songs disappear. The row of a hum or a clip never names the song before the guess.
 
 Letter rows (M12, D-159, D-161): the event's actor is the sender, so the partner is the one pushed and the one for whom the row is Needs you. `letter_delivered` is Needs you until the receiver has opened the letter, judged from the letters the phone has: only a letter that Room has as delivered to me and not opened makes the row Needs you (`FeedContext.deliveredLetterIds`, review M12 M6), so before the letter list has loaded no letter row is Needs you; an `anytime` letter writes `letter_delivered` at sealing and no `letter_sealed`. The rows show no letter text or title: "Deniz sealed a letter for you", "A letter from Deniz is ready", "Deniz opened your letter". `letter_sealed` opens the Letters list; `letter_delivered` and a letter's thread open the letter.

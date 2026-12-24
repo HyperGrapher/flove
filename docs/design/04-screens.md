@@ -180,9 +180,9 @@ Full spec in `06-location.md`.
 - **Place editor:** the pin stands still, the map moves under it, the circle grows with the slider. Picture, name (the street is offered), size, whose arrivals.
 - **Us tile:** says who shares; with a crown while there is no Premium.
 
-### Music — `music/` — M21A to M21D
+### Music — `music/` — M21A to M21G
 
-Share sheet, Our songs, the song's page, search, songs on moments, Settings → Music, playing and Hum it are specified in `14-music.md`, with the mockups in `docs/mockups/music/`. The soundtrack row in `08-feed.html` is replaced.
+Share sheet, Our songs, the song's page, search, songs on moments, Settings → Music, playing, the guessing games, Listening now and Listen together are specified in `14-music.md`, with the mockups in `docs/mockups/music/`. The soundtrack row in `08-feed.html` is replaced.
 
 ### Premium — `18-premium.html` — M06 (screen), M24 (purchase)
 

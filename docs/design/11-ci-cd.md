@@ -77,8 +77,8 @@ A Claude Code web session may not be able to read Actions logs through its netwo
 | `GOOGLE_SERVICES_JSON` | M07 | Contents of `google-services.json` from Firebase |
 | `FCM_SERVICE_ACCOUNT_JSON` | M07 | Firebase service account key JSON (stored base64-encoded in the function secret `FCM_SERVICE_ACCOUNT`) |
 | `PUSH_HOOK_SECRET` | M07 | A random string; the same value goes into Supabase Vault as `push_hook_secret` |
-| `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET` | M21A (optional), M21B | Spotify dashboard app. Function secrets; the id also goes into the test APKs from M21C, the secret never |
-| `YOUTUBE_API_KEY` | M21A (optional), M21B | YouTube Data API v3 key, function secret only |
+| `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET` | M21B (M21A uses them when they are there) | Spotify dashboard app. Function secrets; the id also goes into the app from M21C, the secret never |
+| `YOUTUBE_API_KEY` | M21B (M21A uses it when it is there) | YouTube Data API v3 key, function secret only |
 | `PLAY_SERVICE_ACCOUNT_JSON` | M24 | Play Developer API access |
 
 **Never commit** any of these, a keystore, `google-services.json` or `local.properties`. `.gitignore` covers them (M00). Keep it that way even though the repo is private now.
