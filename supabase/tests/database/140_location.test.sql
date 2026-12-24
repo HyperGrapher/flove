@@ -25,6 +25,13 @@ create function tests.last_push(p_user uuid, p_kind text) returns jsonb language
 create function tests.cleanup() returns void language sql security definer as $$ select private.location_cleanup() $$;
 create function tests.config(p_value jsonb) returns void language sql security definer as $$
   update public.app_config set value = p_value where key = 'places_enabled' $$;
+create function tests.loud_nos(p_user uuid) returns int language sql security definer as $$
+  select count(*)::int from public.notification_outbox o join public.feed_events e on e.id = o.feed_event_id
+  where o.user_id = p_user and o.kind = 'location_consent_changed' and e.payload ->> 'on' = 'false' and not o.silent $$;
+create function tests.later() returns void language sql security definer as $$
+  -- everything so far was an hour ago: one transaction has only one now()
+  update public.location_consent set places_closed_at = places_closed_at - interval '1 hour';
+  update public.feed_events set created_at = created_at - interval '1 hour' where type = 'trip_started' $$;
 grant execute on all functions in schema tests to anon, authenticated;
 
 -- Premium and consent -------------------------------------------------------------------------------------------------
@@ -139,6 +146,7 @@ select is((select x from jsonb_array_elements(public.location_state() -> 'watch'
 select throws_ok(format('select public.delete_place(%L)', :'work'), 'P0001', 'FLOVE:NOT_FOUND', 'he cannot delete one');
 select throws_ok(format('select public.update_place(%L, ''Mine'', 1, 1, 200, ''pin'')', :'work'), 'P0001', 'FLOVE:NOT_FOUND', 'nor change it');
 select lives_ok($$select public.create_place('Gym', 52.3, 13.2)$$, 'he has five of his own');
+select tests.later();
 select is(public.report_place_event(:'work', 'arrive', now() - interval '20 minutes'), true, 'he arrives');
 select is(public.report_place_event(:'work', 'arrive', now() - interval '10 minutes'), false, 'only once');
 select is((select count(*)::int from public.feed_events where type = 'place_arrive'), 0, 'his feed does not say so');
@@ -165,7 +173,7 @@ select throws_ok(format('select public.report_place_event(%L, ''arrive'')', :'wo
 select tests.config('true');
 select public.set_location_consent(false);
 select throws_ok(format('select public.report_place_event(%L, ''arrive'')', :'work'), 'P0001', 'FLOVE:FORBIDDEN', 'and need both of us');
-select is((tests.last_push(:'a', 'location_consent_changed') ->> 'silent')::boolean, true, 'stopping rings no phone');
+select is(tests.loud_nos(:'a'), 0, 'stopping rings no phone');
 select tests.authenticate_as(:'c');
 select throws_ok(format('select public.delete_place(%L)', :'work'), 'P0001', 'FLOVE:NOT_FOUND', 'another couple may not delete it');
 select tests.authenticate_as(:'a');

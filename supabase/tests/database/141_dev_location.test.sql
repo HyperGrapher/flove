@@ -28,6 +28,10 @@ select public.dev_partner_act('on_my_way', '{}');
 select is(public.location_state() #>> '{partner,trip_until}', null, 'and has arrived after five taps');
 select is(public.dev_partner_act('place_event', '{}') ->> 'result', 'nothing_pending', 'no place yet');
 select public.create_place('Home', 48.1, 11.5);
+-- its pause was a while ago: one transaction has only one now()
+select tests.clear_auth();
+update public.location_consent set places_closed_at = places_closed_at - interval '1 hour';
+select tests.authenticate_as(:'e');
 select is(public.dev_partner_act('place_event', '{}') ->> 'result', 'ok', 'it arrives');
 select is(public.location_state() #>> '{partner,at_place,since}' is not null, true, 'and is there');
 select is(public.dev_partner_act('add_bucket', '{}') ->> 'result', 'ok', 'the older actions still work');

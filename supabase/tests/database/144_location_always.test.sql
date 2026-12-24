@@ -22,6 +22,10 @@ create function tests.quiet(p_user uuid) returns void language sql security defi
   from (select extract(hour from t)::int * 60 + extract(minute from t)::int as m
         from (select now() at time zone p.timezone as t from public.profiles p where p.id = p_user) x) y
   on conflict (user_id) do update set quiet_start = excluded.quiet_start, quiet_end = excluded.quiet_end $$;
+create function tests.later() returns void language sql security definer as $$
+  -- everything so far was an hour ago: one transaction has only one now()
+  update public.location_consent set places_closed_at = places_closed_at - interval '1 hour';
+  update public.feed_events set created_at = created_at - interval '1 hour' where type = 'trip_started' $$;
 grant execute on all functions in schema tests to anon, authenticated;
 
 -- Always
@@ -102,6 +106,7 @@ select is(public.location_state() #>> '{me,position}', null, 'without a position
 
 -- Phones that are not sure where they are; quiet hours
 select tests.clear_auth();
+select tests.later();
 select tests.quiet(:'b');
 select tests.authenticate_as(:'b');
 select public.report_location(52.5450, 13.4, 60);
