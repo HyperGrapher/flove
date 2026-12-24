@@ -180,5 +180,5 @@
     <string name="places_private">Nur du siehst sie. Du erfährst, wenn %1$s ankommt oder geht, sofern das andere Handy den Standort immer zulässt.</string>
     <string name="place_private">Du erfährst, wenn %1$s ankommt und geht. Nur du siehst diesen Ort.</string>
     <string name="promise_places">Orte sind privat</string>
-    <string name="promise_places_body">Ihr könnt beide Orte wählen und erfahrt, wenn der andere ankommt oder geht. %1$s sieht deine nicht, und du siehst die von %1$s nicht.</string>
+    <string name="promise_places_body">Ihr könnt beide Orte wählen und erfahrt, wenn der andere ankommt oder geht. Deine sieht %1$s nicht, und umgekehrt.</string>
 </resources>
