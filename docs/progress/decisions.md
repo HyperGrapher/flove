@@ -1235,7 +1235,7 @@ Why: Burak asked for it. D-49's reason for a global button (an unpaired tester n
 ### D-341: Faster checks, tests and builds (2026-12-24, extends D-210)
 Decision: work is not done twice, and what is left runs side by side.
 - **Tests:** screenshots wait on the test's own clock instead of sleeping; test JVMs use the quick compiler; big screenshot modules use several JVMs; `core:testing` sets API 35, so a module starts one simulated Android and not two. CI deals the modules out over four machines (`-Pflove.shard=<i>/4`).
-- **Tests removed:** 65 tests and 60 reference pictures that showed what another test shows, repeated a constant or covered tester-only pages. The rules for new ones are in `docs/design/10-testing.md` §7.
+- **Tests removed:** 67 tests and 60 reference pictures that showed what another test shows, repeated a constant or covered tester-only pages. The rules for new ones are in `docs/design/10-testing.md` §7.
 - **Lint:** the debug variant for every module, main code only. The release variant was the same code compiled and analysed again. detekt has one task per module.
 - **The coding agent** runs `quickCheck` before a push: the changed modules only. The modules that use them, and Android lint, are CI's job.
 - **CI:** no screenshots in the checkouts that don't read them; the dev APKs stay when a push changes nothing in them; a merge publishes at once when the PR's full run passed on exactly the same files; a run deletes the caches it replaced, because the repository was over GitHub's 10 GB and master's caches were the ones dropped.

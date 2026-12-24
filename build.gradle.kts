@@ -286,7 +286,7 @@ fun inThisShard(modules: Collection<String>): Set<String> {
     val weights =
         moduleTestTask.keys.associateWith { path ->
             val dir = project(path).projectDir
-            val shots = dir.resolve("screenshots").listFiles { file -> file.extension == "png" }.orEmpty().size
+            val shots = dir.resolve("screenshots").list()?.size ?: 0
             val tests = dir.resolve("src/test").walk().count { it.extension == "kt" }
             moduleWeight + shots + tests
         }
