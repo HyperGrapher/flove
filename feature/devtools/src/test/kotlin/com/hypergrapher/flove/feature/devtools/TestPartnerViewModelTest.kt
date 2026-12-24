@@ -4,6 +4,7 @@ import com.hypergrapher.flove.core.common.FloveError
 import com.hypergrapher.flove.core.testing.FeatureEnv
 import com.hypergrapher.flove.core.testing.MainDispatcherRule
 import com.hypergrapher.flove.core.testing.TEST_COUPLE
+import com.hypergrapher.flove.core.testing.TEST_ME
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
@@ -31,7 +32,7 @@ class TestPartnerViewModelTest {
         // pairing the bot gives me a couple, deleting it takes the couple away (the fake backend of the couple data)
         env.devPartnerSource.onCreate = { env.coupleSource.snapshot = TEST_COUPLE }
         env.devPartnerSource.onRemove = { env.coupleSource.snapshot = null }
-        return TestPartnerViewModel(env.devPartner, env.session, env.push) to env
+        return TestPartnerViewModel(env.devPartner, env.session, env.profiles, env.push) to env
     }
 
     @Test
@@ -77,11 +78,44 @@ class TestPartnerViewModelTest {
         runTest(main.dispatcher) {
             val env = FeatureEnv(context, backgroundScope)
             env.devPartnerSource.error = java.io.IOException("offline")
-            val vm = TestPartnerViewModel(env.devPartner, env.session, env.push)
+            val vm = TestPartnerViewModel(env.devPartner, env.session, env.profiles, env.push)
             assertFalse(vm.state.value.isTester)
             env.devPartnerSource.error = null
             vm.refresh()
             assertTrue(vm.state.first { it.isTester }.isTester)
+            env.close()
+        }
+
+    /** Review M2: a tester by profile gets in without the server, and reads why the test partner is missing. */
+    @Test
+    fun aTesterWithoutAConnectionIsStillATester() =
+        runTest(main.dispatcher) {
+            val env = FeatureEnv(context, backgroundScope, me = TEST_ME.copy(isTester = true))
+            env.profiles.refreshMe()
+            env.devPartnerSource.error = java.io.IOException("offline")
+            val vm = TestPartnerViewModel(env.devPartner, env.session, env.profiles, env.push)
+
+            val offline = vm.state.first { it.isTester && it.unavailable != null }
+            assertEquals(FloveError.Network, offline.unavailable)
+            assertNull(offline.status)
+
+            env.devPartnerSource.error = null
+            vm.refresh()
+            assertNull(vm.state.first { it.status != null }.unavailable)
+            env.close()
+        }
+
+    /** Review M2: the server says no (no dev environment row): DevTools stays open and says so. */
+    @Test
+    fun aTesterTheServerRefusesReadsWhy() =
+        runTest(main.dispatcher) {
+            val env = FeatureEnv(context, backgroundScope, me = TEST_ME.copy(isTester = true))
+            env.profiles.refreshMe()
+            env.devPartnerSource.tester = false
+            val vm = TestPartnerViewModel(env.devPartner, env.session, env.profiles, env.push)
+
+            val state = vm.state.first { it.isTester && it.unavailable != null }
+            assertEquals(FloveError.Forbidden, state.unavailable)
             env.close()
         }
 
@@ -174,7 +208,7 @@ class TestPartnerViewModelTest {
     fun signingOutHidesEverything() =
         runTest(main.dispatcher) {
             val env = FeatureEnv(context, backgroundScope, signedIn = false)
-            val vm = TestPartnerViewModel(env.devPartner, env.session, env.push)
+            val vm = TestPartnerViewModel(env.devPartner, env.session, env.profiles, env.push)
             assertFalse(vm.state.value.isTester)
             assertTrue(env.devPartnerSource.calls.isEmpty())
             env.close()

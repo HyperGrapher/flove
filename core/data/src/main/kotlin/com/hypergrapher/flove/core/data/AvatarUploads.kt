@@ -13,6 +13,7 @@ import androidx.work.WorkerFactory
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
 import com.hypergrapher.flove.core.common.FloveError
+import com.hypergrapher.flove.core.common.FloveLog
 import com.hypergrapher.flove.core.common.Outcome
 import com.hypergrapher.flove.core.model.ProfilePatch
 import com.hypergrapher.flove.core.model.SessionState
@@ -79,7 +80,10 @@ class AvatarUploads
                     (session.state.value as? SessionState.SignedIn)?.userId
                         ?: return@withContext AvatarPrepareResult.Unreadable
                 val bytes =
-                    runCatching { processor.process(uri) }.getOrNull()
+                    runCatching { processor.process(uri) }
+                        // The kind of error only: an address or a file name could say something about the person.
+                        .onFailure { FloveLog.w("avatar", "photo not read: ${it.javaClass.simpleName}") }
+                        .getOrNull()
                         ?: return@withContext AvatarPrepareResult.Unreadable
                 val dir = File(context.filesDir, UPLOAD_DIR).apply { mkdirs() }
                 val file = File(dir, "${UUID.randomUUID()}.webp")
@@ -139,7 +143,7 @@ class AvatarUploader
             if (!file.exists()) return Outcome.Success(Unit)
             val path = "$userId/${file.nameWithoutExtension}.webp"
             val previous = profiles.observeMe().first()?.avatarPath
-            val uploaded = runCatchingFlove { storage.uploadAvatar(path, file.readBytes()) }
+            val uploaded = runCatchingFlove { storage.uploadAvatar(path, file.readBytes(), overwrite = true) }
             if (uploaded is Outcome.Failure) return uploaded
             val saved = profiles.updateMe(ProfilePatch(avatarPath = path))
             if (saved is Outcome.Failure) return saved

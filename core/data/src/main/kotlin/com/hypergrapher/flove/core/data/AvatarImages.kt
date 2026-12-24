@@ -9,6 +9,7 @@ import android.os.Build
 import androidx.exifinterface.media.ExifInterface
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.ByteArrayOutputStream
+import java.io.InputStream
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -56,12 +57,21 @@ class AvatarImageProcessor
     constructor(
         @ApplicationContext private val context: Context,
     ) {
+        /**
+         * The decoder, replaceable by tests: a size-only decode returns no bitmap on a phone, but Robolectric returns
+         * one.
+         */
+        internal var decode: (InputStream, BitmapFactory.Options) -> Bitmap? =
+            { stream, options -> BitmapFactory.decodeStream(stream, null, options) }
+
         /** Returns WebP bytes, or null when the picked file cannot be read as an image. */
         @Suppress("ReturnCount")
         fun process(uri: Uri): ByteArray? {
             val resolver = context.contentResolver
             val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-            resolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) } ?: return null
+            // A size-only decode returns no bitmap on a phone, so only a stream that will not open ends here.
+            val boundsStream = resolver.openInputStream(uri) ?: return null
+            boundsStream.use { decode(it, bounds) }
             if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
 
             val options =
@@ -70,16 +80,15 @@ class AvatarImageProcessor
                         AvatarGeometry.sampleSize(bounds.outWidth, bounds.outHeight)
                 }
             val decoded =
-                resolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, options) } ?: return null
+                resolver.openInputStream(uri)?.use { decode(it, options) } ?: return null
+            // A rotation that cannot be read is no reason to refuse the photo (as for memories).
             val orientation =
-                resolver
-                    .openInputStream(uri)
-                    ?.use {
-                        ExifInterface(
-                            it,
-                        ).getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL)
+                runCatching {
+                    resolver.openInputStream(uri)?.use {
+                        ExifInterface(it)
+                            .getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL)
                     }
-                    ?: ExifInterface.ORIENTATION_NORMAL
+                }.getOrNull() ?: ExifInterface.ORIENTATION_NORMAL
             val upright = decoded.rotated(orientation)
             val (left, top, side) = AvatarGeometry.centreSquare(upright.width, upright.height)
             val square = Bitmap.createBitmap(upright, left, top, side, side)

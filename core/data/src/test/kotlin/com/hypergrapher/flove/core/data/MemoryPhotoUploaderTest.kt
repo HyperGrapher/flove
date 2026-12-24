@@ -106,6 +106,21 @@ class MemoryPhotoUploaderTest {
             )
         }
 
+    /** Review M1: the file is on the server, the phone never heard so; the retry must not be refused. */
+    @Test
+    fun aPhotoWhoseAnswerWasLostIsUploadedAgain() =
+        runTest(UnconfinedTestDispatcher()) {
+            val env = DataTestEnv(backgroundScope)
+            val memory = (env.memories.create("Lost", null, null, null) as Outcome.Success).value
+            val dir = folder.newFolder("lost").also { stage(it, "001") }
+            val work = uploader(env)
+
+            env.storageSource.loseNextAnswer = true
+            assertEquals(Outcome.Failure(FloveError.Network), work.run(dir, memory, "couple1") { _, _ -> })
+            assertTrue(work.run(dir, memory, "couple1") { _, _ -> } is Outcome.Success)
+            assertEquals(2, env.storageSource.uploaded.size)
+        }
+
     @Test
     fun aRegistrationThatFailsAfterTheUploadIsRetriedWithTheSamePath() =
         runTest(UnconfinedTestDispatcher()) {

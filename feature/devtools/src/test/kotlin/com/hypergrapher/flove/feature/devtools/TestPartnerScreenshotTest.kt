@@ -42,6 +42,17 @@ class TestPartnerScreenshotTest {
 
     @Test fun checking_modern_en() = shoot("TestPartner_Checking", FloveDevice.Modern, FloveLocale.En, TestPartnerUiState(isTester = true))
 
+    private val offline = TestPartnerUiState(isTester = true, unavailable = FloveError.Network)
+    private val refused = TestPartnerUiState(isTester = true, unavailable = FloveError.Forbidden)
+
+    @Test fun offline_modern_en() = shoot("TestPartner_Offline", FloveDevice.Modern, FloveLocale.En, offline)
+
+    @Test fun offline_small_de() = shoot("TestPartner_Offline", FloveDevice.Small, FloveLocale.De, offline)
+
+    @Test fun refused_modern_en() = shoot("TestPartner_Refused", FloveDevice.Modern, FloveLocale.En, refused)
+
+    @Test fun refused_small_de() = shoot("TestPartner_Refused", FloveDevice.Small, FloveLocale.De, refused)
+
     @Test fun paired_modern_en() = shoot("TestPartner_Paired", FloveDevice.Modern, FloveLocale.En, paired)
 
     @Test fun paired_small_de() = shoot("TestPartner_Paired", FloveDevice.Small, FloveLocale.De, paired)
