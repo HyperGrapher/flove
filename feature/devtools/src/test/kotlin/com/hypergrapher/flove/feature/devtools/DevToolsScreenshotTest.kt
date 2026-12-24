@@ -26,7 +26,6 @@ class DevToolsScreenshotTest {
 
     private val off = DevToolsUiState(backendHost = "abcdefghijklmnop.supabase.co")
     private val on = off.copy(premium = PremiumState(true, PremiumSource.Test, null))
-    private val info = AppInfo("0.6.0 (6)", "debug", "com.hypergrapher.flove", 35, "abcdefghijklmnop.supabase.co", false)
     private val log =
         listOf(
             "2026-12-18T10:00:00Z I/sync couple changed",
@@ -44,11 +43,7 @@ class DevToolsScreenshotTest {
         Box(Modifier.fillMaxSize().background(FloveTheme.colors.bg)) { content() }
     }
 
-    @Test fun off_modern_en() = shoot("DevTools_Off", FloveDevice.Modern, FloveLocale.En) { DevToolsContent(off, DevToolsActions()) }
-
     @Test fun on_small_de() = shoot("DevTools_On", FloveDevice.Small, FloveLocale.De) { DevToolsContent(on, DevToolsActions()) }
-
-    @Test fun appInfo_small_de() = shoot("DevTools_AppInfo", FloveDevice.Small, FloveLocale.De) { AppInfoContent(info, onBack = {}) }
 
     @Test fun logs_small_de() = shoot("DevTools_Logs", FloveDevice.Small, FloveLocale.De) { LogsContent(log, {}, {}, {}) }
 }

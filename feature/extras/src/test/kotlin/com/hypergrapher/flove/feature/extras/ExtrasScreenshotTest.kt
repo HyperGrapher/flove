@@ -28,16 +28,15 @@ import com.hypergrapher.flove.core.ui.games.partner
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.ParameterizedRobolectricTestRunner
+import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /** Explore's extras in every state, on the modern phone in English and the small one in German. */
-@RunWith(ParameterizedRobolectricTestRunner::class)
+@RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [35])
-class ExtrasScreenshotTest(
-    @Suppress("UNUSED_PARAMETER") name: String,
+abstract class ExtrasScreenshots(
     private val device: FloveDevice,
     private val locale: FloveLocale,
 ) {
@@ -221,18 +220,15 @@ class ExtrasScreenshotTest(
             "Extras_Offline",
         ) { BucketListContent(BucketUiState(people, failed = true), BucketActions()) }
 
-    companion object {
+    private companion object {
         /** The cards have come in and the burst is over. */
         private const val SETTLE_MILLIS = 3_000L
         private const val MATCH_FRAME = 0.35f
         private const val BREATH = 0.8f
-
-        @JvmStatic
-        @ParameterizedRobolectricTestRunner.Parameters(name = "{0}")
-        fun screens() =
-            listOf(
-                arrayOf<Any>("modern_en", FloveDevice.Modern, FloveLocale.En),
-                arrayOf<Any>("small_de", FloveDevice.Small, FloveLocale.De),
-            )
     }
 }
+
+/** Two classes, so that Gradle can run the two phones at the same time. */
+class ExtrasModernScreenshotTest : ExtrasScreenshots(FloveDevice.Modern, FloveLocale.En)
+
+class ExtrasSmallScreenshotTest : ExtrasScreenshots(FloveDevice.Small, FloveLocale.De)

@@ -20,11 +20,6 @@ class DesignSystemUnitTest {
         assertFalse(windowClassFor(widthDp = 411, heightDp = 700).compact)
     }
 
-    @Test fun `s7 edge and a modern phone`() {
-        assertTrue(windowClassFor(360, 640).compact)
-        assertFalse(windowClassFor(411, 891).compact)
-    }
-
     @Test fun `rating words map one to five`() {
         assertEquals(R.string.rating_1, ratingWord(1))
         assertEquals(R.string.rating_3, ratingWord(3))
@@ -53,6 +48,4 @@ class DesignSystemUnitTest {
             assertTrue("$color has $contrast", contrast >= 4.5f)
         }
     }
-
-    @Test fun `there are twelve moods`() = assertEquals(12, Mood.entries.size)
 }

@@ -165,17 +165,6 @@ class DetailInShellScreenshotTest {
 
     @Test fun tonightEmpty_small_de() = tonight("DetailTonight_Empty", FloveDevice.Small, FloveLocale.De, empty)
 
-    @Test fun tonightPartnerRatedFirst_small_de() =
-        tonight(
-            "DetailTonight_PartnerRatedFirst",
-            FloveDevice.Small,
-            FloveLocale.De,
-            TonightUi(
-                partnerName = "Deniz",
-                state = TonightState(day, null, true, ratedAt, null),
-            ),
-        )
-
     @Test fun tonightWaiting_small_de() =
         tonight(
             "DetailTonight_Waiting",

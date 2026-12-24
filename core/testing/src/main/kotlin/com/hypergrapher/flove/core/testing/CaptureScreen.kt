@@ -27,7 +27,10 @@ fun ComposeContentTestRule.captureScreen(
     fontScale: Float = 1f,
     scrollToEnd: Boolean = false,
     systemBars: Boolean = false,
-    /** Time to let asynchronous images (photos through Coil) load before the frame is taken. */
+    /**
+     * Time for entrances and bursts to end before the frame is taken, in the test's own clock: it costs no real time
+     * (D-341). Content that comes from another thread is waited for with `waitUntil`, never with a sleep.
+     */
     settleMillis: Long = 0L,
     content: @Composable () -> Unit,
 ) {

@@ -3,6 +3,7 @@ import org.gradle.api.JavaVersion
 import org.gradle.api.Project
 import org.gradle.api.artifacts.VersionCatalog
 import org.gradle.api.artifacts.VersionCatalogsExtension
+import org.gradle.api.tasks.testing.Test
 import org.gradle.kotlin.dsl.getByType
 import org.gradle.kotlin.dsl.withType
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
@@ -37,13 +38,31 @@ internal fun Project.configureAndroidCommon(android: CommonExtension) {
         checkDependencies = false
         // A forgotten German string is a build error (docs/design/08-i18n.md).
         error += "MissingTranslation"
+        // Lint reads the app's code; test sources are for detekt and the compiler. Two fewer analyses per module (D-341).
+        ignoreTestSources = true
+        // The lint job checks every module, fatal errors included, so the APK build does not repeat it (D-341).
+        checkReleaseBuilds = false
         // An API newer than minSdk 26 without a guard crashes on the S7 (review H6).
         error += "NewApi"
         // Lint complains about newer dependency versions; version bumps are our own call.
         disable += setOf("GradleDependency", "NewerVersionAvailable", "AndroidGradlePluginVersion")
     }
     configureKotlinJvmTarget()
+    configureTests()
 }
+
+/**
+ * Modules with many screenshots run their test classes in up to four JVMs at once (D-341). Small modules stay with
+ * one: starting a JVM with Robolectric costs about as much as twenty screenshots.
+ */
+internal fun Project.configureTests() {
+    val shots = projectDir.resolve("screenshots").list()?.size ?: 0
+    tasks.withType<Test>().configureEach {
+        maxParallelForks = (1 + shots / SHOTS_PER_FORK).coerceAtMost(Runtime.getRuntime().availableProcessors())
+    }
+}
+
+private const val SHOTS_PER_FORK = 30
 
 internal fun Project.configureKotlinJvmTarget() {
     tasks.withType<KotlinCompile>().configureEach {

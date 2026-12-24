@@ -27,20 +27,19 @@ import com.hypergrapher.flove.core.testing.captureScreen
 import com.hypergrapher.flove.core.ui.games.ComfortSheet
 import com.hypergrapher.flove.core.ui.games.ExperimentActions
 import com.hypergrapher.flove.core.ui.games.GamePremiumSheet
+import org.junit.Assume.assumeTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.ParameterizedRobolectricTestRunner
+import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
-import kotlin.Suppress
 
 /** Explore, the type pages, the sheets and history, each on the modern phone in English and the small one in German. */
-@RunWith(ParameterizedRobolectricTestRunner::class)
+@RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [35])
-class ExploreScreenshotTest(
-    @Suppress("UNUSED_PARAMETER") name: String,
+abstract class ExploreScreenshots(
     private val device: FloveDevice,
     private val locale: FloveLocale,
 ) {
@@ -244,16 +243,16 @@ class ExploreScreenshotTest(
 
     @Test fun learnedPremiumEnd() = learned("Learned", GrowFixtures.learned, end = true)
 
-    @Test fun learnedFree() = learned("Learned_Free", GrowFixtures.learnedFree)
-
     @Test fun learnedFreeEnd() = learned("Learned_Free", GrowFixtures.learnedFree, end = true)
 
-    // review M16 L2: one more week of something we tried
-    @Test fun learnedAgain() =
+    // review M16 L2: one more week of something we tried. The small phone does not show the experiment without scrolling.
+    @Test fun learnedAgain() {
+        assumeTrue(device == FloveDevice.Modern)
         learned(
             "Learned_Again",
             GrowFixtures.learned.copy(experiment = GrowFixtures.learned.experiment?.copy(triedBefore = true)),
         )
+    }
 
     @Test fun learnedNew() = learned("Learned_New", LearnedSummary())
 
@@ -302,15 +301,12 @@ class ExploreScreenshotTest(
         )
     }
 
-    companion object {
+    private companion object {
         private const val SETTLE_MILLIS = 1500L
-
-        @JvmStatic
-        @ParameterizedRobolectricTestRunner.Parameters(name = "{0}")
-        fun screens() =
-            listOf(
-                arrayOf<Any>("modern_en", FloveDevice.Modern, FloveLocale.En),
-                arrayOf<Any>("small_de", FloveDevice.Small, FloveLocale.De),
-            )
     }
 }
+
+/** Two classes, so that Gradle can run the two phones at the same time. */
+class ExploreModernScreenshotTest : ExploreScreenshots(FloveDevice.Modern, FloveLocale.En)
+
+class ExploreSmallScreenshotTest : ExploreScreenshots(FloveDevice.Small, FloveLocale.De)

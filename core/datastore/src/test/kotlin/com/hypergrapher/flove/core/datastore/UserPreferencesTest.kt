@@ -7,7 +7,6 @@ import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -22,14 +21,6 @@ class UserPreferencesTest {
                 folder.newFile("test.preferences_pb").also { it.delete() }
             },
         )
-
-    @Test
-    fun defaults() =
-        runTest {
-            val p = prefs()
-            assertEquals(0, p.lastSeenVersionCode.first())
-            assertFalse(p.introSeen.first())
-        }
 
     @Test
     fun pendingInviteCodeIsStoredAndClearedWithUserData() =

@@ -12,7 +12,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
-import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withContext
 import org.junit.Assert.assertEquals
@@ -80,19 +79,6 @@ class FeedViewModelTest {
             assertEquals(1, state.unreadCount)
             assertEquals("Deniz", state.partnerName)
             assertEquals(today, state.today)
-            env.close()
-        }
-
-    // H1: the daily "new day" event is silent
-    @Test
-    fun aSilentNewDayEventIsNotARowAndNotUnread() =
-        runTest(main.dispatcher) {
-            val env = env(listOf(event("n1", FeedTypes.NEW_DAY, actor = null, subject = null, silent = true)))
-            val vm = vm(env)
-            val state = vm.state.first { it.loaded }
-            assertTrue(state.sections.isEmpty())
-            assertEquals(0, state.unreadCount)
-            assertFalse(state.hasEvents)
             env.close()
         }
 

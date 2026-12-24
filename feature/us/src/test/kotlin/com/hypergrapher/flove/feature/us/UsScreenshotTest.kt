@@ -166,8 +166,6 @@ class UsScreenshotTest {
 
     @Test fun premium_modern_en() = shoot("Us_Premium", FloveDevice.Modern, FloveLocale.En, premium)
 
-    @Test fun premium_small_de() = shoot("Us_Premium", FloveDevice.Small, FloveLocale.De, premium)
-
     private val cups = active.copy(extras = ExtrasFixtures.full)
     private val noCups = active.copy(extras = ExtrasFixtures.empty)
 

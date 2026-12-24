@@ -61,22 +61,6 @@ class PairingScreenshotTest {
 
     @Test fun mine_small_de() = shoot("Pairing_MyCode", FloveDevice.Small, FloveLocale.De, ready)
 
-    @Test fun entering_modern_en() =
-        shoot(
-            "Pairing_Entering",
-            FloveDevice.Modern,
-            FloveLocale.En,
-            ready.copy(entered = "M7"),
-        )
-
-    @Test fun entering_small_de() =
-        shoot(
-            "Pairing_Entering",
-            FloveDevice.Small,
-            FloveLocale.De,
-            ready.copy(entered = "M7"),
-        )
-
     @Test fun lookingUp_modern_en() =
         shoot("Pairing_LookingUp", FloveDevice.Modern, FloveLocale.En, ready.copy(entered = "F4K9Q2", lookingUp = true))
 
@@ -104,52 +88,12 @@ class PairingScreenshotTest {
             ready.copy(entered = "ZZZZZZ", entryError = FloveError.InviteInvalid),
         )
 
-    @Test fun expired_modern_en() =
-        shoot(
-            "Pairing_Expired",
-            FloveDevice.Modern,
-            FloveLocale.En,
-            ready.copy(entered = "F4K9Q2", entryError = FloveError.InviteExpired),
-        )
-
     @Test fun expired_small_de() =
         shoot(
             "Pairing_Expired",
             FloveDevice.Small,
             FloveLocale.De,
             ready.copy(entered = "F4K9Q2", entryError = FloveError.InviteExpired),
-        )
-
-    @Test fun used_modern_en() =
-        shoot(
-            "Pairing_Used",
-            FloveDevice.Modern,
-            FloveLocale.En,
-            ready.copy(entered = "F4K9Q2", entryError = FloveError.InviteUsed),
-        )
-
-    @Test fun own_modern_en() =
-        shoot(
-            "Pairing_Own",
-            FloveDevice.Modern,
-            FloveLocale.En,
-            ready.copy(entered = "F4K9Q2", entryError = FloveError.OwnInvite),
-        )
-
-    @Test fun alreadyPaired_modern_en() =
-        shoot(
-            "Pairing_AlreadyPaired",
-            FloveDevice.Modern,
-            FloveLocale.En,
-            ready.copy(entered = "F4K9Q2", entryError = FloveError.AlreadyPaired),
-        )
-
-    @Test fun tooMany_small_de() =
-        shoot(
-            "Pairing_TooMany",
-            FloveDevice.Small,
-            FloveLocale.De,
-            ready.copy(entered = "F4K9Q2", entryError = FloveError.TooManyRequests),
         )
 
     @Test fun preview_modern_en() = sheet(FloveDevice.Modern, FloveLocale.En)

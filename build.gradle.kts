@@ -1,3 +1,5 @@
+import io.gitlab.arturbosch.detekt.Detekt
+
 // Plugins are declared here (apply false) so every module's convention plugins find them on one classpath.
 plugins {
     alias(libs.plugins.android.application) apply false
@@ -43,11 +45,26 @@ detekt {
     buildUponDefaultConfig = true
     config.setFrom(files("config/detekt/detekt.yml"))
     parallel = true
-    source.setFrom(
-        files(
-            subprojects.map { "${it.projectDir}/src" } + "build-logic/convention/src",
-        ),
-    )
+    source.setFrom(files("build-logic/convention/src"))
+}
+
+// One detekt task per module instead of one for the whole repository: an edit checks its own module (about two seconds
+// instead of twenty-five), and the build cache keeps the others (D-341). detekt reads each file on its own, so
+// the findings are the same.
+subprojects {
+    val module = this
+    val check =
+        rootProject.tasks.register<Detekt>("detekt" + module.path.replace(':', '-')) {
+            group = "verification"
+            description = "detekt for ${module.path}."
+            buildUponDefaultConfig = true
+            config.setFrom(rootProject.files("config/detekt/detekt.yml"))
+            parallel = true
+            setSource(module.files("src"))
+            include("**/*.kt")
+            basePath = rootDir.path
+        }
+    rootProject.tasks.named("detekt") { dependsOn(check) }
 }
 
 // What CI checks, in two halves that CI runs on separate machines at the same time (docs/design/11-ci-cd.md §2, D-210):
@@ -55,7 +72,10 @@ detekt {
 //   ciTest  = unit and screenshot tests of every module (the string check included)
 //   ciCheck = both: the full gate. The final push of a PR and every master build run it.
 // affectedLint / affectedTest / affectedCheck do the same for the modules the branch changed and every module that
-// depends on them. Claude Code runs affectedCheck before step pushes; CI runs it for PRs with the tests-only label.
+// depends on them; CI runs them for PRs with the tests-only label.
+//   quickCheck = what Claude Code runs before a push (D-341): formatting, detekt, design tokens, the tests of the
+//                changed modules themselves, and the app compiles. CI does the modules that use them.
+// CI splits the tests over machines with -Pflove.shard=<i>/<n>: every module's tests run in exactly one shard.
 // The task lists are filled once every module is configured, so this file never changes when modules are added.
 val globalChecks = listOf("spotlessCheck", "detekt", "designTokenCheck")
 
@@ -92,6 +112,13 @@ tasks.register("affectedCheck") {
     description = "affectedLint + affectedTest: the fast check before a step push (D-210)."
     dependsOn(affectedLint, affectedTest)
 }
+
+val quickCheck =
+    tasks.register("quickCheck") {
+        group = "verification"
+        description = "Before a push: formatting, detekt, design tokens, tests of the changed modules, the app compiles."
+        dependsOn(globalChecks)
+    }
 
 // Feature modules use design tokens only (docs/design/03-design-system.md): no raw colours, font weights or
 // sizes. Allowed: 0, 1 and 2 dp. Add `// token-exception: reason` to a line that really needs a literal.
@@ -135,23 +162,24 @@ val designTokenCheck =
         }
     }
 
-// Per module: the task that runs its tests, its lint tasks for ciLint, and the lighter ones for affectedLint.
+/** What a module costs in a shard before its first test, in screenshots: a test JVM with Robolectric starts. */
+val MODULE_WEIGHT = 10
+
+// Per module: the task that runs its tests and its lint tasks.
 val moduleTestTask = mutableMapOf<String, String>()
 val moduleLintTasks = mutableMapOf<String, List<String>>()
-val moduleAffectedLintTasks = mutableMapOf<String, List<String>>()
 
 subprojects {
     val module = this
     plugins.withId("com.android.application") {
-        moduleLintTasks[module.path] = listOf("lintRelease", "partnerBVariantCheck", "licencesCheck")
-        // The release lint also analyses every library's release variant; the full run on the final push keeps it.
-        moduleAffectedLintTasks[module.path] = listOf("lintDebug", "partnerBVariantCheck", "licencesCheck")
+        // The debug variant, as for the libraries: the release lint compiled and analysed every module a second time
+        // and there is no release-only code to find (D-341).
+        moduleLintTasks[module.path] = listOf("lintDebug", "partnerBVariantCheck", "licencesCheck")
         moduleTestTask.putIfAbsent(module.path, "testDebugUnitTest")
     }
     plugins.withId("com.android.library") {
         // H6: every module is linted, not only :app (checkDependencies stays off, so each module checks its own code).
         moduleLintTasks[module.path] = listOf("lintDebug")
-        moduleAffectedLintTasks[module.path] = listOf("lintDebug")
         moduleTestTask.putIfAbsent(module.path, "testDebugUnitTest")
     }
     // Screenshot modules: verifyRoborazziDebug runs their unit tests too, so it replaces testDebugUnitTest.
@@ -178,12 +206,17 @@ fun gitLines(vararg args: String): List<String>? {
         .filter { it.isNotEmpty() }
 }
 
+/** What a branch touches: the modules with a changed file, and whether a string file is among the changes. */
+class Changes(
+    val modules: Set<String>,
+    val strings: Boolean,
+)
+
 /**
- * Module paths touched by the branch (committed since it left the base, uncommitted and untracked files), plus every
- * module that depends on one of them, directly or not. Null means "check every module": git could not tell, a build
- * file shared by all modules changed, or -Pflove.affected=all was given.
+ * Module paths touched by the branch (committed since it left the base, uncommitted and untracked files). Null means
+ * "check every module": git could not tell, a build file shared by all modules changed, or -Pflove.affected=all.
  */
-fun affectedModules(): Set<String>? {
+fun changedModules(): Changes? {
     if (providers.gradleProperty("flove.affected").orNull == "all") return null
     val base = providers.gradleProperty("flove.affectedBase").getOrElse("origin/master")
     val committed = gitLines("diff", "--name-only", "--no-renames", "$base...HEAD")
@@ -215,8 +248,14 @@ fun affectedModules(): Set<String>? {
     for (file in changed) {
         moduleDirs.firstOrNull { file.startsWith(it.key) }?.let { touched += it.value.path }
     }
+    val strings = Regex("""src/main/res/values[^/]*/strings\.xml$""")
+    return Changes(touched, changed.any { strings.containsMatchIn(it) })
+}
 
-    // Add every module that depends on a touched one (any configuration, test ones included).
+/** The changed modules and every module that depends on one of them, directly or not. Null means every module. */
+fun affectedModules(): Set<String>? {
+    val changes = changedModules() ?: return null
+    // any configuration counts, test ones included
     val dependents = mutableMapOf<String, MutableSet<String>>()
     for (project in subprojects) {
         project.configurations
@@ -225,16 +264,40 @@ fun affectedModules(): Set<String>? {
             .filter { it != project.path }
             .forEach { dependents.getOrPut(it) { mutableSetOf() } += project.path }
     }
-    val result = touched.toMutableSet()
-    val queue = ArrayDeque<String>(touched)
+    val result = changes.modules.toMutableSet()
+    val queue = ArrayDeque(changes.modules)
     while (queue.isNotEmpty()) {
         dependents[queue.removeFirst()].orEmpty().filter { result.add(it) }.forEach { queue.addLast(it) }
     }
     // StringResourcesTest in :core:testing compares every module's values/ and values-de/ strings. Only that test
     // needs to run, not the modules that use :core:testing.
-    val strings = Regex("""src/main/res/values[^/]*/strings\.xml$""")
-    if (changed.any { strings.containsMatchIn(it) }) result += ":core:testing"
+    if (changes.strings) result += ":core:testing"
     return result
+}
+
+/**
+ * The part of [modules] whose tests run in this shard: all of them without -Pflove.shard, else a fixed share. Modules
+ * are dealt out heaviest first to the lightest shard; the weight is their screenshots (most of the time) and tests.
+ */
+fun inThisShard(modules: Collection<String>): Set<String> {
+    val shard = providers.gradleProperty("flove.shard").orNull ?: return modules.toSet()
+    val (index, count) = shard.split("/").map { it.toInt() }
+    require(index in 1..count) { "flove.shard is <i>/<n> with 1 <= i <= n, not $shard" }
+    val weights =
+        moduleTestTask.keys.associateWith { path ->
+            val dir = project(path).projectDir
+            val shots = dir.resolve("screenshots").listFiles { file -> file.extension == "png" }.orEmpty().size
+            val tests = dir.resolve("src/test").walk().count { it.extension == "kt" }
+            MODULE_WEIGHT + shots + tests
+        }
+    val load = IntArray(count)
+    val shardOf = mutableMapOf<String, Int>()
+    for ((path, weight) in weights.entries.sortedWith(compareBy({ -it.value }, { it.key }))) {
+        val lightest = load.indices.minBy { load[it] }
+        load[lightest] += weight
+        shardOf[path] = lightest + 1
+    }
+    return modules.filterTo(mutableSetOf()) { shardOf[it] == index }
 }
 
 fun taskPaths(
@@ -242,12 +305,19 @@ fun taskPaths(
     tasksOf: Map<String, List<String>>,
 ): List<String> = modules.sorted().flatMap { module -> tasksOf[module].orEmpty().map { "$module:$it" } }
 
+val wantsQuick = gradle.startParameter.taskNames.any { it.substringAfterLast(':') == "quickCheck" }
 val wantsAffected = gradle.startParameter.taskNames.any { it.substringAfterLast(':').startsWith("affected") }
 
 gradle.projectsEvaluated {
     val testTasks = moduleTestTask.mapValues { listOf(it.value) }
     ciLint.configure { dependsOn(taskPaths(moduleLintTasks.keys, moduleLintTasks)) }
-    ciTest.configure { dependsOn(taskPaths(testTasks.keys, testTasks)) }
+    ciTest.configure { dependsOn(taskPaths(inThisShard(testTasks.keys), testTasks)) }
+    if (wantsQuick) {
+        val changes = changedModules()
+        val modules = changes?.let { it.modules + if (it.strings) setOf(":core:testing") else emptySet() }
+        logger.lifecycle("quickCheck: tests of " + (modules?.sorted()?.joinToString(" ") ?: "every module"))
+        quickCheck.configure { dependsOn(taskPaths(modules ?: testTasks.keys, testTasks), ":app:compileDebugKotlin") }
+    }
     if (wantsAffected) {
         val modules = affectedModules() ?: (moduleTestTask.keys + moduleLintTasks.keys)
         logger.lifecycle(
@@ -257,8 +327,8 @@ gradle.projectsEvaluated {
                 "affected: " + modules.sorted().joinToString(" ")
             },
         )
-        affectedLint.configure { dependsOn(taskPaths(modules, moduleAffectedLintTasks)) }
-        affectedTest.configure { dependsOn(taskPaths(modules, testTasks)) }
+        affectedLint.configure { dependsOn(taskPaths(modules, moduleLintTasks)) }
+        affectedTest.configure { dependsOn(taskPaths(inThisShard(modules), testTasks)) }
     }
 }
 

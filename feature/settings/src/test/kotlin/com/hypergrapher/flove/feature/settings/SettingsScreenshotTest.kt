@@ -19,7 +19,7 @@ import com.hypergrapher.flove.core.testing.captureScreen
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.ParameterizedRobolectricTestRunner
+import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
@@ -28,11 +28,10 @@ import java.time.LocalDate
 import java.time.ZoneId
 
 /** Settings and every page under it (M17), on the modern phone in English and the small one in German. */
-@RunWith(ParameterizedRobolectricTestRunner::class)
+@RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [35])
-class SettingsScreenshotTest(
-    @Suppress("UNUSED_PARAMETER") name: String,
+abstract class SettingsScreenshots(
     private val device: FloveDevice,
     private val locale: FloveLocale,
 ) {
@@ -219,15 +218,12 @@ class SettingsScreenshotTest(
             ) {}
         }
 
-    companion object {
+    private companion object {
         private const val SETTLE_MILLIS = 1_500L
-
-        @JvmStatic
-        @ParameterizedRobolectricTestRunner.Parameters(name = "{0}")
-        fun devices() =
-            listOf(
-                arrayOf<Any>("modern_en", FloveDevice.Modern, FloveLocale.En),
-                arrayOf<Any>("small_de", FloveDevice.Small, FloveLocale.De),
-            )
     }
 }
+
+/** Two classes, so that Gradle can run the two phones at the same time. */
+class SettingsModernScreenshotTest : SettingsScreenshots(FloveDevice.Modern, FloveLocale.En)
+
+class SettingsSmallScreenshotTest : SettingsScreenshots(FloveDevice.Small, FloveLocale.De)

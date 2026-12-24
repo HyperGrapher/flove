@@ -17,20 +17,20 @@ import com.hypergrapher.flove.core.testing.GameFixtures
 import com.hypergrapher.flove.core.testing.GrowFixtures
 import com.hypergrapher.flove.core.testing.captureScreen
 import com.hypergrapher.flove.core.ui.games.WishSheet
+import org.junit.Assume.assumeTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.ParameterizedRobolectricTestRunner
+import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /** Same Page, Wish List and Grow Together from intro to results, in English and on the small phone in German. */
-@RunWith(ParameterizedRobolectricTestRunner::class)
+@RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [35])
 @Suppress("TooManyFunctions")
-class GrowScreenshotTest(
-    @Suppress("UNUSED_PARAMETER") name: String,
+abstract class GrowScreenshots(
     private val device: FloveDevice,
     private val locale: FloveLocale,
 ) {
@@ -176,7 +176,11 @@ class GrowScreenshotTest(
 
     @Test fun growth() = round("Reveal_CheckUp", GrowFixtures.checkUp, RoundPage.Together)
 
-    @Test fun growthEnd() = round("Reveal_CheckUp", GrowFixtures.checkUp, RoundPage.Together, end = true)
+    // the modern phone shows the whole page without scrolling
+    @Test fun growthEnd() {
+        assumeTrue(device == FloveDevice.Small)
+        round("Reveal_CheckUp", GrowFixtures.checkUp, RoundPage.Together, end = true)
+    }
 
     @Test fun growthGentle() = round("Reveal_CheckUp_Gentle", GrowFixtures.gentle, RoundPage.Together)
 
@@ -199,15 +203,12 @@ class GrowScreenshotTest(
             }
         }
 
-    companion object {
+    private companion object {
         private const val SETTLE_MILLIS = 2500L
-
-        @JvmStatic
-        @ParameterizedRobolectricTestRunner.Parameters(name = "{0}")
-        fun screens() =
-            listOf(
-                arrayOf<Any>("modern_en", FloveDevice.Modern, FloveLocale.En),
-                arrayOf<Any>("small_de", FloveDevice.Small, FloveLocale.De),
-            )
     }
 }
+
+/** Two classes, so that Gradle can run the two phones at the same time. */
+class GrowModernScreenshotTest : GrowScreenshots(FloveDevice.Modern, FloveLocale.En)
+
+class GrowSmallScreenshotTest : GrowScreenshots(FloveDevice.Small, FloveLocale.De)

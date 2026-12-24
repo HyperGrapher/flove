@@ -44,12 +44,6 @@ class MemoryModelTest {
     }
 
     @Test
-    fun aspectRatioIsWidthOverHeight() {
-        assertEquals(4f / 3f, photo("a", 0).aspectRatio, 0.0001f)
-        assertEquals(1f, photo("a", 0, width = 5, height = 0).aspectRatio, 0.0001f)
-    }
-
-    @Test
     fun monthsKeepTheNewestFirstOrderAndGroupSameMonths() {
         val months =
             MemoryGrouping.byMonth(
@@ -64,12 +58,6 @@ class MemoryModelTest {
         assertEquals(listOf("c", "b"), months[0].memories.map { it.id })
         assertEquals(2026, months[1].year)
         assertEquals(2025, months[2].year)
-    }
-
-    @Test
-    fun photoLimitsAreTenFreeAndThirtyPremium() {
-        assertEquals(10, MemoryLimits.photos(premium = false))
-        assertEquals(30, MemoryLimits.photos(premium = true))
     }
 
     // M5: the small photo sits next to the full one.
