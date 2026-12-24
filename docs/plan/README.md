@@ -1,6 +1,6 @@
 # Implementation plan
 
-Flove is rebuilt as a native Android app (Kotlin, Jetpack Compose) on Supabase, in 25 milestones plus M04A (solo testing, so Burak can test alone with one phone). Each milestone is one branch and one pull request, small enough to test on a phone, and leaves the app working.
+Flove is rebuilt as a native Android app (Kotlin, Jetpack Compose) on Supabase, in 25 milestones plus M04A (solo testing, so Burak can test alone with one phone). M21 is split into M21A to M21G (music). Each milestone is one branch and one pull request, small enough to test on a phone, and leaves the app working.
 
 Read first: `CLAUDE.md` (how to work), `docs/design/00-overview.md` (what and why), then the milestone file.
 
@@ -30,14 +30,22 @@ Read first: `CLAUDE.md` (how to work), `docs/design/00-overview.md` (what and wh
 | M18 | `M18-widgets.md` | Four Glance widgets, push refresh, premium styles | — |
 | M19 | `M19-art-and-motion.md` | Generated images in, final icon, celebrations, empty states, motion polish | Generate the remaining images (or approve Claude's) |
 | M20 | `M20-location.md` | Two-partner consent, live sharing, On my way, places (geofences), map | — (free map, no key) |
-| M21 | `M21-soundtrack-optional.md` | Optional: share a song (Spotify search), "our songs" list | Spotify app (only if wanted) |
+| M21A | `M21a-songs.md` | Share a song with name and cover, Today's song and Song of the moment on Home with "Add current Spotify song", reactions, Our songs | — |
+| M21B | `M21b-spotify-player.md` | Spotify as the player, Flove as the remote: connect once, current song, play, mini player, Play all | Spotify dashboard (I1) |
+| M21C | `M21c-search-and-moments.md` | Spotify search, YouTube Music songs played in Spotify, songs on memories and letters, "Our song" | Spotify keys (I1), YouTube key if wanted (I2) |
+| M21D | `M21d-hum-it.md` | Hum it: a guessing game with own recordings | — |
+| M21E | `M21e-guess-the-song.md` | Guess the song from a few seconds of it, and Who sent it? | — |
+| M21F | `M21f-spotify-account.md` | Listening now, recently played, songs you both play, an Our songs playlist in Spotify | Two redirect addresses (I1) |
+| M21G | `M21g-listen-together.md` | Both hear the same song at the same moment | — |
 | M22 | `M22-hardening.md` | Performance on the S7 Edge, baseline profile, accessibility, error handling, security review | — |
 | M23 | `M23-release-prep.md` | flove-prod, Play Console internal testing, privacy policy, data safety, store listing | Play Console account, prod project |
 | M24 | `M24-play-billing.md` | Google Play Billing, server verification, restore, real paywall | Play products, service account |
 
-Order is fixed up to M08 (each needs the one before; M04A comes right after M04). M15 needs M14, and M16 needs M15. After M08, M09–M18 may be swapped if Burak asks; M19–M24 come last, **M24 is always last**.
+Order is fixed up to M08 (each needs the one before; M04A comes right after M04). M15 needs M14, and M16 needs M15. After M08, M09–M18 may be swapped if Burak asks; M19–M24 come last, **M24 is always last**. M21B comes right after M21A, because sound rests on it; M21D needs only M21A and may move; M21C needs B, M21E needs B and D, M21F needs C, M21G needs B and C.
 
 Numbering changed on 2026-12-22 (decision D-G08): Explore and games became two milestones (M14, M15), the old M15 (Explore extras) became M16, and every later milestone moved up by one (Settings M17 … Play Billing M24). Reviews, fix prompts, decisions and code comments written before that date use the old numbers.
+
+The music work of 2026-12-24 is M21A to M21G and not M21 onwards, so M22, M23, M24 and everything that names them keep their numbers (decision D-S11).
 
 ## How every milestone is done
 

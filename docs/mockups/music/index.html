@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Flove music mockups</title>
+<meta name="claude:search" content="Clickable phone mockup of the music features planned for Flove, a couples app: today's song, a shared song list, search, playing, two guessing games, what your partner is listening to, and listening together. Tap through one phone or see all screens at once. Dark interface in rose, violet and green. Songs and covers are invented.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../assets/css/flove.css">
+<link rel="stylesheet" href="app/music.css">
+</head>
+<body>
+<div class="mob"><button data-mode="all">All</button><select id="pick" aria-label="Screen"></select></div>
+<div class="app">
+  <nav class="side" aria-label="Screens"><div class="brand"><img src="../assets/img/flove-icon.png" alt="">Music in Flove</div><div class="seg2"><button data-mode="one">Click through</button><button data-mode="all">All screens</button></div><div id="list"></div></nav>
+  <main class="main" id="main"></main>
+</div>
+<script>window.FLOVE_ASSETS = '../assets/';</script>
+<script src="../assets/js/lucide.min.js"></script>
+<script src="app/parts.js"></script>
+<script src="app/screens.js"></script>
+<script src="app/page.js"></script>
+</body>
+</html>

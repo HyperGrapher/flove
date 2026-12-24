@@ -60,7 +60,7 @@ A new "Just me" event also pushes the partner, with `notif_event_added_title` ("
 
 | Channel id | Name (EN) | Importance | Types |
 |---|---|---|---|
-| `partner` | From your partner | High | answers, feelings (and the question how you feel), ratings, appreciations, memories, letters, calendar events, games, check-ins, thread messages, `trip_started`, `trip_near`, `trip_arrived` |
+| `partner` | From your partner | High | answers, feelings (and the question how you feel), ratings, appreciations, memories, letters, calendar events, games, check-ins, songs, guessing rounds and invitations to listen (M21A, M21D, M21E, M21G), thread messages, `trip_started`, `trip_near`, `trip_arrived` |
 | `nudges` | Thinking of you | High, vibration pattern | `nudge_sent` |
 | `reminders` | Reminders | Default | `new_day`, ritual reminder, `event_reminder` |
 | `reminders_quiet` | Quiet reminders | Low, no sound or vibration | `event_reminder` in quiet hours |

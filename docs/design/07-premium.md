@@ -18,6 +18,8 @@ One subscription covers both partners. The free tier stays generous. Premium is 
 | Location and places | No | Yes (both must consent) |
 | Memories on the map (the "Places" view, choosing a spot) | Shown locked; spots from before are kept | Yes |
 | Widgets | Love-gradient style | Glass and warm styles |
+| Songs: sharing, Today's song, Song of the moment, Our songs, search, moments, playing, Guess the song, Spotify account, Listen together (M21A to M21C, M21E to M21G) | Everything | Same |
+| Hum it (M21D) | 3 hums a week per person, guessing always | No weekly limit (proposal, D-S07) |
 
 Changing this table is a product decision: record it in `docs/progress/decisions.md`.
 

@@ -1248,3 +1248,61 @@ Why: Burak asked for much shorter test and build times. A full run took 15 to 17
 Decision: CI builds the dev APKs of a pull request without R8 (`FLOVE_SHRINK=false`). Every build of master has R8, like the store build. Gradle also keeps trying for about a minute when a library server says "too many requests".
 Accepted: a problem that comes from shrinking shows only after the merge, in the master build or in the release on the phone (docs/design/11-ci-cd.md §3). The previews are about twice as big.
 Why: Burak asked for it, R8 was the longest step of a full run. The first run after #57 started without caches, and Maven Central refused one of its seven jobs.
+
+## Music (planning, 2026-12-24)
+
+### D-S01: Music is seven milestones, no longer optional
+Decision: M21A share links, Today's song, Song of the moment and Our songs; M21B Spotify as the player; M21C search and songs on moments; M21D Hum it; M21E Guess the song; M21F the Spotify account; M21G Listen together. All before M22.
+Why: Burak wants all of it soon, and to try what the APIs offer. The first part is the most useful one, needs no setup and carries the others.
+Instead of: one optional milestone with Spotify search.
+
+### D-S02: The server looks a song up; the phone sends only the link
+Decision: title, artist, cover and length live in `music_tracks`, written by the Edge Function from the service's answer. Own words on the song win over them. For the current song, title and artist from the Spotify app on the phone become own words only when the lookup has no answer.
+Why: the old app took title and artwork address from the phone unchecked. One row per YouTube track also carries its Spotify version.
+
+### D-S03: Spotify first, YouTube Music as a guest
+Decision: search, the add buttons and playing are Spotify's. A link shared from YouTube Music is a full song in Flove, and plays in Spotify when Spotify has the same one (looked up once), else it opens in YouTube Music. YouTube's search is a second button.
+Why: Burak wants Spotify as main player and source (2026-12-24). A shared link should still never be refused.
+
+### D-S04: Names and covers without a key
+Decision: M21A uses the services' open oEmbed addresses; with keys the same lookup adds artist and length.
+Why: M21A can be built and tested with no setup.
+
+### D-S05: The sound comes from the Spotify app
+Decision: Flove starts and steers Spotify through App Remote and has no player of its own, embedded ones included. Without Spotify Premium, Play opens the song in Spotify; every feature has its line in `14-music.md` §5.8. Memories and letters can start their song by themselves, off by default. A song in a sealed letter stays secret until the letter is delivered.
+Why: Burak: "app don't need to stream the music, spotify does that". One player also means one place to pause, sound with the screen off, and a third less to build. Starting by itself is lovely when wanted and a shock when not.
+
+### D-S06: Official APIs and kits only
+Decision: Web API, App Remote, Spotify's broadcast on the phone, YouTube Data API. No audio is downloaded, no unofficial address is called, one key per service.
+Why: they keep working, and the build stays simple.
+
+### D-S07: Songs are free, Hum it has a weekly limit (proposal)
+Decision: Hum it: 3 hums a week per person free, no limit with Flove Premium; guessing is always free. All other music parts are free.
+Status: Burak's to change until M21D is built; the final split comes with M24.
+
+### D-S08: One round for both guessing games
+Decision: `guess_rounds` holds hums and clips; guess, reveal and "Does it count?" are the same screens. The sender decides if a guess counts.
+A clip is played by the listener's own Spotify in a full-screen round. The title can still be found in Spotify's notification by somebody who looks; that is said in one line, and Hum it is the round that hides everything. "Who sent it?" asks for sender and month, so a visible title gives nothing away.
+Why: half the work, and one habit to learn. No AI judges a guess.
+
+### D-S09: Listening now is a choice, and leaves no trace
+Decision: every part of the Spotify account is its own switch, off at first, and says what the partner sees. Nothing somebody listened to is stored; Flove asks only while the partner's Home is open.
+Why: seeing what somebody listens to is close to them, and it can also feel like being watched. The same care as for location (M20).
+
+### D-S10: The server's clock keeps both in step
+Decision: Listen together shares position and server time, and each phone's Spotify plays and is corrected by its own Flove. Without Spotify Premium on one side, that side sees the song and is not in step.
+Why: no sound is sent between the phones. A second of difference is fine across two countries.
+
+### D-S11: The numbers are M21A to M21G
+Decision: letters after M21, like M04A. The old `M21-soundtrack-optional.md` is replaced.
+Why: M22, M23 and M24 are named all over the docs, reviews and code; moving them a second time would make those references wrong.
+
+### D-S12: Song of the moment is one row, and quiet
+Decision: one song per person that the next one replaces, right below Today's song on Home. No history, no push, no feed row; a heart keeps it in Our songs. Each sees the other's latest. Listening now (M21F) is a live line on the same card, never a second card.
+Why: Burak wants a place that changes whenever one of them likes. Something that changes ten times a day must not ring ten times a day.
+Instead of: one shared song that both overwrite, where an update would wipe out the partner's.
+
+### D-S13: The current song: broadcast first, then the kit
+Decision: M21A reads Spotify's broadcast on the phone ("Device Broadcast Status"), M21B reads the player through App Remote and is the main way from then on; the Web API (M21F) adds songs that play on another device. Always on a tap, never by itself.
+Why: the broadcast needs no key and no dashboard, so the button can be tried in the first milestone. It is off by default, called a beta, and reported missing on some phones, so it can't stay the main way. App Remote needs one yes and no Spotify Premium for reading.
+Instead of: Android's notification access, which sees every notification of the phone.
