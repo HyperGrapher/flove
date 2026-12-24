@@ -74,7 +74,6 @@ import com.hypergrapher.flove.feature.home.homeEntry
 import com.hypergrapher.flove.feature.letters.letterEntries
 import com.hypergrapher.flove.feature.memories.memoriesEntry
 import com.hypergrapher.flove.feature.memories.memoryEntries
-import com.hypergrapher.flove.feature.onboarding.OnboardingRoute
 import com.hypergrapher.flove.feature.premium.premiumEntry
 import com.hypergrapher.flove.feature.questions.questionsEntries
 import com.hypergrapher.flove.feature.rituals.tonightEntry
@@ -83,6 +82,7 @@ import com.hypergrapher.flove.feature.settings.settingsEntries
 import com.hypergrapher.flove.feature.us.jarEntry
 import com.hypergrapher.flove.feature.us.usEntry
 import com.hypergrapher.flove.shell.MainShell
+import com.hypergrapher.flove.shell.OnboardingHost
 import com.hypergrapher.flove.shell.PairingHost
 import com.hypergrapher.flove.shell.TabNavigator
 import com.hypergrapher.flove.start.AppStartState
@@ -142,7 +142,7 @@ private fun AppRoute(
         }
 
         AppStartState.Onboarding -> {
-            OnboardingRoute()
+            OnboardingHost()
         }
 
         AppStartState.Pairing -> {
