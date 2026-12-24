@@ -1,0 +1,33 @@
+name: measure
+on:
+  push:
+    branches: ['measure/**']
+permissions:
+  contents: read
+concurrency:
+  group: measure-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  FLOVE_DEV_TOOLS: "true"
+  GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx4g -XX:+UseParallelGC -Dfile.encoding=UTF-8"
+jobs:
+  new:
+    name: ${{ matrix.part }} ${{ matrix.transforms }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [ciLint, 'ciTest -Pflove.shard=1/4', 'ciTest -Pflove.shard=2/4', 'ciTest -Pflove.shard=3/4', 'ciTest -Pflove.shard=4/4', ':app:assembleRelease']
+        transforms: [keep, drop]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '21'}
+      - uses: gradle/actions/setup-gradle@v4
+        with: {cache-read-only: true}
+      - run: |
+          if [ ${{ matrix.transforms }} = drop ]; then rm -rf ~/.gradle/caches/*/transforms ~/.gradle/caches/transforms-*; fi
+          ./gradlew ${{ matrix.part }} --profile --continue > log.txt 2>&1 || (grep -A12 -E "^e: |FAILED|went wrong|Unresolved|error:" log.txt | head -150); tail -5 log.txt
+      - if: always()
+        run: python3 .github/measure/profile.py; python3 .github/measure/junit.py .; du -sh ~/.m2 || true
