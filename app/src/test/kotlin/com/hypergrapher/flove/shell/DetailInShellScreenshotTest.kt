@@ -486,11 +486,11 @@ class DetailInShellScreenshotTest {
     private val sharing =
         LocationState(
             active = true,
-            me = LocationSide(consented = true, position = SharedPosition(52.4910, 13.3920, 9, 80, ratedAt)),
+            me = LocationSide(consented = true, position = SharedPosition(52.4910, 13.3920, 9.6f, 80, ratedAt)),
             partner =
                 LocationSide(
                     consented = true,
-                    position = SharedPosition(52.5210, 13.4090, 12, 64, ratedAt.minusSeconds(120)),
+                    position = SharedPosition(52.5210, 13.4090, 12.6f, 64, ratedAt.minusSeconds(120)),
                 ),
         )
     private val ada = GamePeople("me", "partner", "Ada", "Deniz")

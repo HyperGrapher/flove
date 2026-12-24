@@ -223,7 +223,10 @@ private class MapHolder(
                     state.status = if (hasGround(context, map)) MapStatus.Ready else MapStatus.Failed
                 }
             }
-            map.addOnCameraMoveStartedListener { state.moving = true }
+            map.addOnCameraMoveStartedListener { reason ->
+                state.moving = true
+                if (reason == MapLibreMap.OnCameraMoveStartedListener.REASON_API_GESTURE) state.touched = true
+            }
             map.addOnCameraMoveListener { read(map) }
             map.addOnCameraIdleListener {
                 read(map)

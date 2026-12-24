@@ -46,17 +46,18 @@ enum class ShareMode {
 data class SharedPosition(
     val lat: Double,
     val lng: Double,
-    @SerialName("accuracy_m") val accuracyM: Int? = null,
+    /** With decimals: a phone says "14.7 metres". */
+    @SerialName("accuracy_m") val accuracyM: Float? = null,
     val battery: Int? = null,
     @SerialName("updated_at") val updatedAt: GameTime = Instant.EPOCH,
 ) {
     val point: GeoPoint get() = GeoPoint(lat, lng)
 
     /** The phone only knew roughly where it was ("Approximate" in the permission dialog). */
-    val rough: Boolean get() = (accuracyM ?: 0) >= ROUGH_M
+    val rough: Boolean get() = (accuracyM ?: 0f) >= ROUGH_M
 
     private companion object {
-        const val ROUGH_M = 1000
+        const val ROUGH_M = 1000f
     }
 }
 

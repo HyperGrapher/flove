@@ -100,6 +100,9 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            // The map brings native code for four kinds of processor. Phones are ARM; x86 is only for emulators, which
+            // use the debug build (D-324).
+            ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
             // Without the signing secrets (local builds, fork PRs) fall back to the debug key so the
             // release build still assembles and installs.
             signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
@@ -127,6 +130,8 @@ android {
 
     packaging {
         resources.excludes += "/META-INF/{AL2.0,LGPL2.1}"
+        // The dev APK is downloaded by hand, so the map's native code is compressed in it (D-324).
+        jniLibs.useLegacyPackaging = true
     }
 }
 

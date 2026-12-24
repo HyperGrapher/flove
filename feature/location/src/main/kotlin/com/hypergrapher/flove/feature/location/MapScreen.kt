@@ -77,6 +77,7 @@ import com.hypergrapher.flove.core.model.location.DistanceText
 import com.hypergrapher.flove.core.model.location.ShareMode
 import com.hypergrapher.flove.core.model.location.SharedPosition
 import com.hypergrapher.flove.core.model.location.SharingState
+import kotlinx.coroutines.delay
 import java.time.Duration
 
 /** What the map screen does. */
@@ -164,10 +165,14 @@ fun MapScreenContent(
     val insets =
         with(density) { MapInsets(top = top.toDp().value.toInt(), bottom = panel.toDp().value.toInt()) }
     // The first look shows us both. After that the map stays where the finger left it, until somebody joins or leaves.
+    // The panel grows when the first numbers arrive; until a finger moved the map it makes room for that.
     val who = content.faces.map { it.id }
     var seen by remember { mutableStateOf<List<String>?>(null) }
     LaunchedEffect(who, content.points.isEmpty(), panel) {
-        if (panel == 0 || content.points.isEmpty() || seen == who) return@LaunchedEffect
+        val settled = seen == who && map.touched
+        if (panel == 0 || content.points.isEmpty() || settled) return@LaunchedEffect
+        // the panel grows step by step: only its last size counts
+        if (seen == who) delay(PANEL_REST_MS)
         map.fit(content.points, animate = seen != null)
         seen = who
     }
@@ -241,6 +246,7 @@ private fun mapContent(state: MapUiState): MapContent {
 private fun SharedPosition.fresh(state: MapUiState) = Duration.between(updatedAt, state.now) < FRESH
 
 private val FRESH: Duration = Duration.ofSeconds(150)
+private const val PANEL_REST_MS = 150L
 
 /** Always on screen, so the state is never a secret. */
 @Composable

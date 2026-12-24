@@ -82,7 +82,7 @@ class FakeLocationDataSource : LocationDataSource {
     ): Boolean {
         record("report ${point.lat},${point.lng}")
         if (current.active) {
-            val position = SharedPosition(point.lat, point.lng, accuracyM.toInt(), battery)
+            val position = SharedPosition(point.lat, point.lng, accuracyM, battery)
             current = current.copy(me = current.me.copy(position = position))
         }
         return current.active

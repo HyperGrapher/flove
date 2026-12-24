@@ -1,10 +1,16 @@
 package com.hypergrapher.flove.core.location
 
+import android.Manifest.permission.ACCESS_BACKGROUND_LOCATION
+import android.Manifest.permission.ACCESS_COARSE_LOCATION
+import android.Manifest.permission.ACCESS_FINE_LOCATION
+import android.app.ActivityManager
 import android.app.PendingIntent
 import android.app.Service
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.content.pm.ServiceInfo
+import android.os.Build
 import android.os.IBinder
 import android.text.format.DateFormat
 import androidx.compose.ui.graphics.toArgb
@@ -145,7 +151,7 @@ class SharingRun
             return Together.holds(
                 GeoMath.metres(fix.point, partner.point),
                 fix.accuracyM,
-                (partner.accuracyM ?: 0).toFloat(),
+                partner.accuracyM ?: 0f,
             )
         }
 
@@ -204,6 +210,9 @@ class SharingService : Service() {
     private val following = AtomicBoolean(false)
     private val step = MutableStateFlow(SharingStep(null))
 
+    /** The newest start this service has seen. One that is still on its way keeps it alive, see [done]. */
+    @Volatile private var lastStart = 0
+
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(
@@ -211,6 +220,7 @@ class SharingService : Service() {
         flags: Int,
         startId: Int,
     ): Int {
+        lastStart = startId
         when (intent?.action) {
             STOP_TRIP -> answer { control.stop() }
             PAUSE -> answer { location.pause(true) }
@@ -223,7 +233,7 @@ class SharingService : Service() {
     private fun follow() {
         // every start has to show the notification at once, whatever turns out to be the work
         if (!show(step.value, null)) {
-            stopSelf()
+            done()
             return
         }
         if (!following.compareAndSet(false, true)) return
@@ -234,13 +244,22 @@ class SharingService : Service() {
         }
         scope.launch {
             run.follow { step.value = it }
-            stopSelf()
+            following.set(false)
+            done()
         }
+    }
+
+    /**
+     * Ends the service unless somebody has just asked for it again: Android crashes the app when a service it was
+     * asked to start is gone before it could show its notification.
+     */
+    private fun done() {
+        stopSelf(lastStart)
     }
 
     /** A button of the notification. When the server cannot be told, this phone at least stops reading. */
     private fun answer(call: suspend () -> Outcome<Unit>) {
-        scope.launch { if (call() is Outcome.Failure || !following.get()) stopSelf() }
+        scope.launch { if (call() is Outcome.Failure || !following.get()) done() }
     }
 
     override fun onDestroy() {
@@ -343,9 +362,31 @@ class SharingService : Service() {
 
         /** Android 12 and later refuse this from most of the background; then SharingWatch or the open app helps. */
         internal fun start(context: Context) {
+            if (!allowed(context)) return
             runCatching {
                 ContextCompat.startForegroundService(context, Intent(context, SharingService::class.java))
             }.onFailure { FloveLog.w("sharing", "not started: ${it.javaClass.simpleName}") }
+        }
+
+        /**
+         * Since Android 14 a location service that may not read the position is refused only after it was started, and
+         * that ends the app. So it is not started at all: without a permission, or from the background without
+         * "all the time".
+         */
+        internal fun allowed(
+            context: Context,
+            visible: Boolean = isVisible(),
+        ): Boolean {
+            fun granted(name: String) =
+                ContextCompat.checkSelfPermission(context, name) == PackageManager.PERMISSION_GRANTED
+            if (!granted(ACCESS_FINE_LOCATION) && !granted(ACCESS_COARSE_LOCATION)) return false
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE) return true
+            return visible || granted(ACCESS_BACKGROUND_LOCATION)
+        }
+
+        private fun isVisible(): Boolean {
+            val process = ActivityManager.RunningAppProcessInfo().also(ActivityManager::getMyMemoryState)
+            return process.importance <= ActivityManager.RunningAppProcessInfo.IMPORTANCE_VISIBLE
         }
     }
 }

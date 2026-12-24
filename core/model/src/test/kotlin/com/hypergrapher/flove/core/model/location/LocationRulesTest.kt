@@ -146,6 +146,14 @@ class LocationRulesTest {
     }
 
     @Test
+    fun `a position is read as a phone reports it, with decimals`() {
+        val text = """{"lat":52.5,"lng":13.4,"accuracy_m":14.742,"updated_at":"2026-12-23T11:58:00Z"}"""
+        val position = Json.decodeFromString<SharedPosition>(text)
+        assertEquals(14.742f, position.accuracyM)
+        assertFalse(position.rough)
+    }
+
+    @Test
     fun `the server's state is read, also with things this version does not know`() {
         val text =
             """{"active":true,"places_enabled":true,"asked":false,"new":1,

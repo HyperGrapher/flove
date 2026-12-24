@@ -1171,3 +1171,11 @@ Why: a plain 50 m is often missed indoors, where phones are unsure by 40 m or mo
 ### D-323: The last position stays for a week (M20, Burak's phone test; changes D-269)
 Decision: a position told by "always" or "while we're both on" stays for 7 days instead of 24 hours, with "Last seen ..." on the map. Pausing, stopping, losing Premium and unpairing still delete it at once, and there is still no history.
 Why: with a partner's app closed the map should show where they were last, and a day without opening Flove is normal.
+
+### D-324: The dev APK carries only phone processors, compressed (M20, Burak's phone test)
+Decision: release and Flove B builds pack the map's native code for ARM only (64 and 32 bit), and it is compressed in the APK. The debug build keeps x86 for emulators. The APK is about 15 MB instead of 50.
+Why: MapLibre brings about 11 MB of native code for each of four processors, stored uncompressed by default. Phones use one of them; the two for emulators never. Dropping 32-bit ARM would save another 3 MB but shut out cheap phones that still use it.
+
+### D-325: A position is read with decimals, and the sharing service never starts where it may not run (M20, Burak's phone test)
+Decision: `accuracy_m` is a decimal number in the app, as it is on the server; test positions have decimals too. The service is not started without a location permission, nor on Android 14 from the background without "all the time", and it doesn't end while a new start is on its way.
+Why: the app read the accuracy as a whole number, so the first real GPS reading (14.7 m) made every answer about location unreadable: "Couldn't load this", and a map without pins. The tests only used whole numbers. Android ends an app whose service is started and gone before it shows its notification.

@@ -58,11 +58,8 @@ data class MapUiState(
     val together: Boolean
         get() {
             val apart = apartM ?: return false
-            val mine =
-                here?.accuracyM ?: location.me.position
-                    ?.accuracyM
-                    ?.toFloat() ?: 0f
-            return Together.holds(apart, mine, (location.partner.position?.accuracyM ?: 0).toFloat())
+            val mine = here?.accuracyM ?: location.me.position?.accuracyM ?: 0f
+            return Together.holds(apart, mine, location.partner.position?.accuracyM ?: 0f)
         }
 
     /** The mode that a trip started now would go back to; null when I share only trips. */

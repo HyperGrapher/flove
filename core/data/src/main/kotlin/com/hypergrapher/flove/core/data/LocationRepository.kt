@@ -118,7 +118,7 @@ class LocationRepository
             val result = runCatchingFlove { source.report(point, accuracyM, battery, expiresAt) }
             if (result is Outcome.Success) {
                 if (result.value) {
-                    val mine = SharedPosition(point.lat, point.lng, accuracyM.toInt(), battery, clock.now())
+                    val mine = SharedPosition(point.lat, point.lng, accuracyM, battery, clock.now())
                     positions.value = positions.value.copy(mine = mine)
                 } else {
                     refresh()

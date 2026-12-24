@@ -33,7 +33,7 @@ class LocationRepositoryTest {
         LocationState(
             active = true,
             me = LocationSide(consented = true),
-            partner = LocationSide(consented = true, position = SharedPosition(52.52, 13.41, 12, 64)),
+            partner = LocationSide(consented = true, position = SharedPosition(52.52, 13.41, 12.6f, 64)),
         )
 
     private suspend fun TestScope.env(state: LocationState = both): DataTestEnv {

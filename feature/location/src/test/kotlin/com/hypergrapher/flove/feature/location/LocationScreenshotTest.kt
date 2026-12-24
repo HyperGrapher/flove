@@ -304,8 +304,8 @@ class LocationScreenshotTest {
         )
 
         fun onMap(ui: LocationUiState = ui(true, true)): MapUiState {
-            val here = SharedPosition(HOME.lat, HOME.lng, 12, 81, NOW - Duration.ofSeconds(20))
-            val there = SharedPosition(WORK.lat, WORK.lng, 15, 64, NOW - Duration.ofMinutes(2))
+            val here = SharedPosition(HOME.lat, HOME.lng, 12.6f, 81, NOW - Duration.ofSeconds(20))
+            val there = SharedPosition(WORK.lat, WORK.lng, 15.6f, 64, NOW - Duration.ofMinutes(2))
             val base = ui.location
             val shown = base.active
             return MapUiState(
@@ -333,10 +333,10 @@ class LocationScreenshotTest {
         fun onTheWay(): LocationUiState = always().copy(location = trip().location)
 
         /** My partner's app has been closed for a while: the last spot, when that was, and what brings the next. */
-        fun lastSeen(): MapUiState = partnerAt(SharedPosition(WORK.lat, WORK.lng, 15, 64, NOW - Duration.ofHours(3)))
+        fun lastSeen(): MapUiState = partnerAt(SharedPosition(WORK.lat, WORK.lng, 15.6f, 64, NOW - Duration.ofHours(3)))
 
         fun together(): MapUiState =
-            partnerAt(SharedPosition(HOME.lat + 0.0002, HOME.lng, 12, 64, NOW - Duration.ofSeconds(30)))
+            partnerAt(SharedPosition(HOME.lat + 0.0002, HOME.lng, 12.6f, 64, NOW - Duration.ofSeconds(30)))
 
         private fun partnerAt(position: SharedPosition): MapUiState {
             val base = onMap()

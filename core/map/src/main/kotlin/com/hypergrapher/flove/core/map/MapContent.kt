@@ -103,6 +103,10 @@ class FloveMapState(
     var moving by mutableStateOf(false)
         internal set
 
+    /** A finger moved the map, so it stays where the finger left it. */
+    var touched by mutableStateOf(false)
+        internal set
+
     /** The last move asked for; the map takes it as soon as it is there. */
     internal var move by mutableStateOf<MapMove?>(null)
 

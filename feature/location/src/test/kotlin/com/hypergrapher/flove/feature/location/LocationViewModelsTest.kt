@@ -51,8 +51,8 @@ class LocationViewModelsTest {
     private val both =
         LocationState(
             active = true,
-            me = LocationSide(consented = true, position = SharedPosition(52.5, 13.4, 9, 80)),
-            partner = LocationSide(consented = true, position = SharedPosition(52.52, 13.41, 12, 64)),
+            me = LocationSide(consented = true, position = SharedPosition(52.5, 13.4, 9.6f, 80)),
+            partner = LocationSide(consented = true, position = SharedPosition(52.52, 13.41, 12.6f, 64)),
             places = listOf(home),
         )
 
