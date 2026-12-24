@@ -161,13 +161,15 @@ class QuestionsFilm {
             tap(text("love to wake up"), press = 112)
             hold(900)
             tap(text("By the sea"), press = 112)
-            hold(650)
+            hold(450)
+            scroll(330f, 800)
+            hold(350)
             tap(text("Lock in answer"), press = 112)
-            hold(1_000)
-            if (placeOf(text("See answers")).y > 3_340f) {
-                scroll(260f, 600)
-                hold(200)
-            }
+            hold(1_100)
+            val see = placeOf(text("See answers")).y
+            if (see > 3_340f) scroll(300f, 700)
+            if (see < 480f) scroll(-300f, 700)
+            hold(120)
             tap(text("See answers"), press = 112)
             hold(2_900)
         }
