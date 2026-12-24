@@ -267,10 +267,14 @@ Decision: the test partner functions are `security definer` SQL functions gated 
 Why: smallest trusted surface, same RLS and validation as a real partner, covered by pgTAP.
 
 ### D-49: One global Dev button instead of a Home overflow menu (M04A, 2026-12-17)
+*Replaced by D-340 (phone test 2026-12-23): no floating button; Settings → Developer.*
+
 Decision: the entry to the Test partner screen is a small "Dev" button drawn over every screen of dev builds (via the `DevToolsEntry` multibinding), shown only when the server accepts the account as a tester. The plan said "Home overflow", but an unpaired tester never sees Home, and creating the pairing is the bot's first job.
 Why: it must be reachable from onboarding and pairing too. M06 moves the screen into DevTools, M16 into Settings.
 
 ### D-50: Tester check is the server's answer (M04A, 2026-12-17)
+*Changed by review phone test M2 (2026-12-24): DevTools opens for an account whose stored profile says tester, also when the server can't be asked; the Test partner page then says why it is missing. The server still decides what a tester may do.*
+
 Decision: the app does not store `is_tester`; it asks `dev_partner_status` once per sign-in and shows the Dev button only when the call succeeds. A refusal hides everything, a network error keeps it hidden until the next try.
 Why: no Room schema change, and the server stays the only judge of who is a tester.
 
@@ -314,6 +318,8 @@ Decision: parameter named `enabled` (`on` is reserved in SQL); history returns o
 Why: matches the premium rules in `07-premium.md` with the server as the only judge.
 
 ### D-60: The Dev button opens DevTools (M06, extends D-49)
+*Replaced by D-340 (phone test 2026-12-23): no floating button; Settings → Developer.*
+
 Decision: the debug-only Dev button (now top-start, so it does not meet the Home menu) opens DevTools: test premium switch, Test partner, component gallery, app info, logs. Home gets a small overflow menu with "Premium" for everybody until Settings (M16).
 Why: DevTools was the plan for M06; testers keep one entry point.
 
@@ -1119,6 +1125,6 @@ Why: the hero sent people to answers they had read.
 Decision: without a start date the streak number on the hero opens Us (no second pill). The month on a date leaf uses the light tint of the event's colour. `FloveCard` keeps its press scale of 0.985 and the design system says so; `cardClick` tiles stay at 0.97. `GameColors` mirrors the default theme colours and says so.
 Why: 0.985 is what Burak has on his phone; a second theme does not exist.
 
-### D-320: DevTools opens from Settings only (phone test 2026-12-23, replaces the button of D-49 and D-60)
-Decision: the floating "Dev" button is gone. A tester opens DevTools from Settings → Developer. An unpaired tester reaches Settings from the gear on the Pairing screen, so the Test partner can still be created.
-Why: Burak asked for it. D-49's reason for a global button (an unpaired tester never sees Home) no longer holds since Settings exists.
+### D-340: DevTools opens from Settings only (phone test 2026-12-23, replaces the button of D-49 and D-60)
+Decision: the floating "Dev" button is gone. A tester opens DevTools from Settings → Developer. After an unpairing, Settings opens from the gear on the Pairing screen. An account that never paired stands in set-up, not on the Pairing screen, so set-up's Pair step has the same gear, for everybody: they can also sign out, change the language or delete the account there (review phone test H1). The first three set-up steps have none.
+Why: Burak asked for it. D-49's reason for a global button (an unpaired tester never sees Home) is met by the two gears.

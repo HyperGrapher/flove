@@ -14,7 +14,7 @@ If a tapped invite link offers both apps, pick Flove B. You can always type the 
 
 ## 2. The test partner bot: a fake partner who acts for you
 
-In the dev APK: the small **Dev** button at the top right (on every screen, also while unpaired) → **Test partner** (needs section E of `before-you-start.md`, so your account is a tester). **Create and pair test partner** makes a fake account and pairs it with you. Then one button per action makes it answer the daily question, react, send a letter, add a memory, send a feeling, or respond to anything waiting (**Do everything pending**). **Unpair and delete** removes it. It runs on the server, only for tester accounts, and uses the same rules as a real partner. **Unpair (ends the couple)** makes the Test partner end the pairing, as a real partner would, to see the push and the way back to Pairing. Buttons appear as the milestones that add the features land.
+In the dev APK: **Us → Settings → Developer → Test partner** (while you have no partner: the gear on the Pairing screen or on set-up's last step, then **Developer**) (needs section E of `before-you-start.md`, so your account is a tester). **Create and pair test partner** makes a fake account and pairs it with you. Then one button per action makes it answer the daily question, react, send a letter, add a memory, send a feeling, or respond to anything waiting (**Do everything pending**). **Unpair and delete** removes it. It runs on the server, only for tester accounts, and uses the same rules as a real partner. **Unpair (ends the couple)** makes the Test partner end the pairing, as a real partner would, to see the push and the way back to Pairing. Buttons appear as the milestones that add the features land.
 
 Good for: seeing what a partner's action does to your screen (reveal, feed, "Needs you", notifications you receive), without switching apps. You do not need a second email.
 
@@ -45,6 +45,6 @@ Email sign-in works in Flove B with no setup. For the rest:
 ## Two real accounts as each other's test partner
 
 If you registered two accounts yourself, mark both as testers (section E), pair them normally with an invite code, then
-open **Dev → Test partner** in either app. The screen shows "Your tester partner is paired with you" and the actions
+open **Us → Settings → Developer → Test partner** in either app. The screen shows "Your tester partner is paired with you" and the actions
 run as the other account. "Unpair" only ends the pairing; both accounts stay. You do not need "Create and pair test
 partner" (it makes a fake account you cannot sign in to).

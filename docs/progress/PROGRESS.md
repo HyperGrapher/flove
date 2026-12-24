@@ -236,5 +236,7 @@ Fixed in the branch `fix-review-M17-2026-12-23`: H1, M1 to M3 and L1 to L11 of `
 
 ### Phone test 2026-12-23
 - A picked profile photo was always rejected ("This photo can't be read"): the size-only decode returns no bitmap on a phone and was read as a failure. Fixed, with a test that decodes as a phone does.
-- The floating "Dev" button is removed; testers use Settings → Developer (D-320).
+- The floating "Dev" button is removed; testers use Settings → Developer (D-340).
+- Review of these fixes (`docs/reviews/review-phone-test-2026-12-24.md`), all fixed: set-up's Pair step leads to Settings; DevTools opens without the server; a photo upload can be repeated; a refused photo is logged; guides updated (D-340).
+- **Don't install `dev-pr-54` or a new `v0.1.n` over a `dev-pr-50` build:** the phone's database there is version 15, on `master` and here it is 14. After #54 is merged, `master` goes into `m20-location`, and both are tested on the next `dev-pr-50`, which installs over the one on the phone.
 - Still to do after M20 (#50) is merged: the couple's day starts at 04:00 by default, for new and existing couples.

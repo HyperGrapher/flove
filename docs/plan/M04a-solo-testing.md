@@ -32,7 +32,7 @@
 
 ## 3. Test partner bot (dev builds only)
 
-**Entry:** `feature/devtools` gets a "Test partner" screen. A small **Dev** button (top right, over every signed-in screen, including onboarding and pairing, because an unpaired tester never sees Home) opens it. The button only exists when `feature:devtools` is in the build (debug, or CI dev APKs with `FLOVE_DEV_TOOLS=true`; never in a Play build) **and** the server accepts the account as a tester (`dev_partner_status` does not refuse it). The app finds the entry through a Hilt multibinding (`DevToolsEntry` in `core:ui`, an empty set when the module is absent). M06 moves the screen into DevTools and M17 into Settings → Developer.
+**Entry:** `feature/devtools` gets a "Test partner" screen, in DevTools, opened from **Settings → Developer** (before pairing: the gear on set-up's Pair step or on the Pairing screen, D-340). It exists only when `feature:devtools` is in the build (debug, or CI dev APKs with `FLOVE_DEV_TOOLS=true`; never in a Play build) **and** the account is a tester. The app finds it through a Hilt multibinding (`DevToolsEntry` in `core:ui`, an empty set when the module is absent).
 
 **Server side, no service role key in the app.** All bot logic is SQL functions in the `public` schema that call helpers in `private`. They run `security definer`, and the first line of each is `private.require_tester()` which raises `FLOVE:FORBIDDEN` unless the caller has `profiles.is_tester`. The app only ever uses its normal user session.
 
@@ -59,7 +59,7 @@ How the bot acts: a handler sets the request's identity to the bot user for the 
 ## Android
 
 1. `app/build.gradle.kts` build type `partnerB`, resources for label and icon, `BuildConfig` fields, manifest placeholders. Icon generation in `tools/icons/`.
-2. `feature/devtools`: `TestPartnerContent`, `TestPartnerViewModel`, the Dev button overlay; `core:data` `DevPartnerRepository` and a `DevPartnerDataSource` (RPC calls only); `core:ui` `DevToolsEntry`.
+2. `feature/devtools`: `TestPartnerContent`, `TestPartnerViewModel`, the DevTools overlay; `core:data` `DevPartnerRepository` and a `DevPartnerDataSource` (RPC calls only); `core:ui` `DevToolsEntry`.
 3. Auth: `GOOGLE_SIGN_IN_ENABLED` handled like the existing "not configured" state.
 4. Fakes in `core/testing` for the new data source.
 
@@ -85,10 +85,10 @@ English and German for the Test partner screen, the Flove B Google note and the 
 1. Install Flove and Flove B from the PR (two APKs on the release page). Two icons with different badges appear.
 2. In Flove, sign in as account A. In Flove B, sign up or sign in with a second email as account B. Each keeps its own session after killing the apps.
 3. In Flove: copy the invite code, in Flove B enter it: both pair. (This repeats the M04 pairing on one phone.)
-4. Unpair (or use a fresh account), then tap **Dev** at the top right in Flove (needs setup E) → Test partner → **Create and pair test partner**. Home now shows you and "Test Partner".
+4. Unpair (or use a fresh account), then open Settings (the gear) → **Developer** in Flove (needs setup E) → Test partner → **Create and pair test partner**. Home now shows you and "Test Partner".
 5. Press the `ping` action: "Done". Other actions say "available from M05".
 6. **Unpair and delete test partner**: back to the Pairing screen.
-7. With an account that is not a tester, the Dev button is not there.
+7. With an account that is not a tester, Settings has no Developer row.
 
 ## Setup by Burak
 
