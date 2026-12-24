@@ -66,6 +66,8 @@ import com.hypergrapher.flove.core.designsystem.toAvatarImage
 import com.hypergrapher.flove.core.model.nav.HomeKey
 import com.hypergrapher.flove.core.notifications.NotificationPermissions
 import com.hypergrapher.flove.feature.memories.OnThisDayCard
+import com.hypergrapher.flove.feature.music.HomeSongs
+import com.hypergrapher.flove.feature.music.HomeSongsRoutes
 import com.hypergrapher.flove.feature.rituals.AppreciationSheet
 import com.hypergrapher.flove.feature.rituals.FeelingSheet
 import kotlinx.coroutines.launch
@@ -94,6 +96,7 @@ fun HomeContent(
     onAppreciate: () -> Unit = {},
     onShareFeeling: () -> Unit = {},
     onAskHow: () -> Unit = {},
+    songs: (@Composable () -> Unit)? = null,
     /** False in screenshot tests: the hearts stand still. */
     animate: Boolean = true,
 ) {
@@ -133,6 +136,7 @@ fun HomeContent(
                     onAskHow = onAskHow,
                     modifier = Modifier.cardIn(FIRST_CARD + 1),
                     animate = animate,
+                    songs = songs,
                 )
                 map?.let { MapCard(it, state.partnerName, { onOpenLocation(it.opensMap) }) }
                 ComingUpSection(comingUp, state.partnerName, comingUpActions)
@@ -193,6 +197,7 @@ fun HomeRoute(
     onOpenMemory: (String) -> Unit = {},
     onOpenLocation: (map: Boolean) -> Unit = {},
     comingUpActions: ComingUpActions = ComingUpActions(),
+    songRoutes: HomeSongsRoutes = HomeSongsRoutes(),
     modifier: Modifier = Modifier,
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
@@ -208,7 +213,7 @@ fun HomeRoute(
     val appreciationSentText = stringResource(R.string.home_appreciation_sent, state.partnerName)
     NudgeToasts(viewModel, state.partnerName, toast)
     AskToasts(viewModel, state.partnerName, toast)
-    val sharedText = stringResource(R.string.home_feeling_shared, state.partnerName)
+    val say: (String) -> Unit = { scope.launch { toast.show(it) } }
     var allowed by remember { mutableStateOf(NotificationPermissions.allowed(context)) }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { allowed = NotificationPermissions.allowed(context) }
     // The pre-prompt is asked once per session: "Not now" hides it until the app restarts.
@@ -253,28 +258,39 @@ fun HomeRoute(
             onAppreciate = { appreciating = true },
             onShareFeeling = { feeling = true },
             onAskHow = viewModel::askFeeling,
+            songs = { HomeSongs(songRoutes, onMessage = say) },
         )
         if (feeling) {
-            FeelingSheet(
-                onDismiss = { feeling = false },
-                onShared = {
-                    feeling = false
-                    scope.launch { toast.show(sharedText) }
-                },
-            )
+            ShareFeeling(state.partnerName, onClose = { feeling = false }, say)
         }
         if (appreciating) {
             AppreciationSheet(
                 onDismiss = { appreciating = false },
                 onSent = {
                     appreciating = false
-                    scope.launch { toast.show(appreciationSentText) }
+                    say(appreciationSentText)
                 },
                 onOpenPremium = onOpenPremium,
             )
         }
         FloveToastHost(toast, accent = FloveTheme.colors.rose)
     }
+}
+
+@Composable
+private fun ShareFeeling(
+    partnerName: String,
+    onClose: () -> Unit,
+    say: (String) -> Unit,
+) {
+    val shared = stringResource(R.string.home_feeling_shared, partnerName)
+    FeelingSheet(
+        onDismiss = onClose,
+        onShared = {
+            onClose()
+            say(shared)
+        },
+    )
 }
 
 /** "Ask how they are": a gentle toast for the answer, also when the question was asked a moment ago. */
@@ -352,6 +368,7 @@ fun EntryProviderScope<NavKey>.homeEntry(
     onOpenMemory: (String) -> Unit = {},
     onOpenLocation: (map: Boolean) -> Unit = {},
     comingUpActions: ComingUpActions = ComingUpActions(),
+    songRoutes: HomeSongsRoutes = HomeSongsRoutes(),
 ) {
     entry<HomeKey> {
         HomeRoute(
@@ -362,6 +379,7 @@ fun EntryProviderScope<NavKey>.homeEntry(
             onOpenMemory = onOpenMemory,
             onOpenLocation = onOpenLocation,
             comingUpActions = comingUpActions,
+            songRoutes = songRoutes,
         )
     }
 }

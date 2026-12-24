@@ -25,6 +25,7 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import com.hypergrapher.flove.core.model.OpenTarget
+import com.hypergrapher.flove.core.model.music.SongPlace
 import com.hypergrapher.flove.core.model.nav.BucketListKey
 import com.hypergrapher.flove.core.model.nav.CalendarKey
 import com.hypergrapher.flove.core.model.nav.CheckInKey
@@ -56,6 +57,9 @@ import com.hypergrapher.flove.core.model.nav.RevealKey
 import com.hypergrapher.flove.core.model.nav.RoundIntroKey
 import com.hypergrapher.flove.core.model.nav.RoundKey
 import com.hypergrapher.flove.core.model.nav.SettingsKey
+import com.hypergrapher.flove.core.model.nav.ShareSongKey
+import com.hypergrapher.flove.core.model.nav.SongKey
+import com.hypergrapher.flove.core.model.nav.SongsKey
 import com.hypergrapher.flove.core.model.nav.TonightKey
 import com.hypergrapher.flove.core.model.nav.TopLevelKeys
 import com.hypergrapher.flove.core.model.nav.UsKey
@@ -78,6 +82,8 @@ import com.hypergrapher.flove.feature.letters.letterEntries
 import com.hypergrapher.flove.feature.location.locationEntries
 import com.hypergrapher.flove.feature.memories.memoriesEntry
 import com.hypergrapher.flove.feature.memories.memoryEntries
+import com.hypergrapher.flove.feature.music.HomeSongsRoutes
+import com.hypergrapher.flove.feature.music.songEntries
 import com.hypergrapher.flove.feature.premium.premiumEntry
 import com.hypergrapher.flove.feature.questions.questionsEntries
 import com.hypergrapher.flove.feature.rituals.tonightEntry
@@ -189,6 +195,8 @@ internal fun MainTabs(
         navigator.openTarget(target, pendingOpen)
     }
 
+    SharedSongs(navigator)
+
     // The screen on top is what a push for it would duplicate; notifications skip it while the app is in front.
     val top = navigator.currentStack.lastOrNull()
     LaunchedEffect(top) { visibleScreens.show(top.toOpenTarget()) }
@@ -242,9 +250,39 @@ internal fun MainTabs(
                         onOpenEvent = { id, day -> navigator.push(EventKey(id, day)) },
                     )
                     usTabScreens(navigator)
+                    songScreens(navigator)
                 },
         )
     }
+}
+
+/** A song shared from a music app opens the share sheet over whatever is open. */
+@Composable
+private fun SharedSongs(navigator: TabNavigator) {
+    val shared = hiltViewModel<SharedSongViewModel>()
+    val song by shared.pending.collectAsStateWithLifecycle()
+    LaunchedEffect(song) {
+        val waiting = song ?: return@LaunchedEffect
+        shared.taken()
+        if (navigator.currentStack.lastOrNull() is ShareSongKey) navigator.back()
+        navigator.push(ShareSongKey(waiting.text, waiting.subject))
+    }
+}
+
+/** Our songs, one song and the share sheet. A song that was sent shows where it went: on Home, or in Our songs. */
+private fun EntryProviderScope<NavKey>.songScreens(navigator: TabNavigator) {
+    songEntries(
+        onBack = { navigator.back() },
+        onOpenSong = { navigator.push(SongKey(it)) },
+        onAddSong = { navigator.push(ShareSongKey()) },
+        onSent = { place ->
+            navigator.back()
+            when {
+                place != SongPlace.OnlyOurs -> navigator.select(TopLevelKeys.indexOf(HomeKey))
+                navigator.currentStack.lastOrNull() != SongsKey -> navigator.push(SongsKey)
+            }
+        },
+    )
 }
 
 /** The Home tab and Tonight. */
@@ -257,6 +295,12 @@ private fun EntryProviderScope<NavKey>.homeTabScreens(navigator: TabNavigator) {
         onOpenMemory = { navigator.push(MemoryKey(it)) },
         onOpenLocation = { map -> navigator.openLocation(map) },
         comingUpActions = navigator.comingUpActions(),
+        songRoutes =
+            HomeSongsRoutes(
+                onOpenSongs = { navigator.push(SongsKey) },
+                onOpenSong = { navigator.push(SongKey(it)) },
+                onPick = { moment -> navigator.push(ShareSongKey(moment = moment)) },
+            ),
     )
     tonightEntry(onBack = { navigator.back() })
 }
@@ -330,6 +374,7 @@ private fun EntryProviderScope<NavKey>.usTabScreens(navigator: TabNavigator) {
         onOpenSettings = { navigator.push(SettingsKey) },
         onOpenCalendar = { navigator.push(CalendarKey) },
         onOpenCup = { navigator.push(CupKey) },
+        onOpenSongs = { navigator.push(SongsKey) },
         onOpenLocation = { navigator.push(LocationKey) },
     )
     locationEntries(
@@ -409,6 +454,17 @@ private fun TabNavigator.openTarget(
             push(LetterKey(target.letterId))
         }
 
+        OpenTarget.Songs -> {
+            select(TopLevelKeys.indexOf(UsKey))
+            push(SongsKey)
+        }
+
+        is OpenTarget.Song -> {
+            select(TopLevelKeys.indexOf(UsKey))
+            push(SongsKey)
+            push(SongKey(target.songId))
+        }
+
         OpenTarget.Location -> {
             select(TopLevelKeys.indexOf(UsKey))
             push(LocationKey)
@@ -469,6 +525,8 @@ private fun NavKey?.toOpenTarget(): OpenTarget? =
         SettingsKey -> OpenTarget.Settings
         LettersKey -> OpenTarget.Letters
         is LetterKey -> OpenTarget.Letter(letterId)
+        SongsKey -> OpenTarget.Songs
+        is SongKey -> OpenTarget.Song(songId)
         CalendarKey -> OpenTarget.Calendar
         LocationKey -> OpenTarget.Location
         LocationMapKey -> OpenTarget.Map

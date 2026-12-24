@@ -66,6 +66,7 @@ import com.hypergrapher.flove.core.model.location.SharingState
 import com.hypergrapher.flove.core.model.nav.UsKey
 import com.hypergrapher.flove.core.model.streak.CoupleStats
 import com.hypergrapher.flove.core.model.streak.StreakState
+import com.hypergrapher.flove.feature.music.OurSongsCard
 import com.hypergrapher.flove.feature.rituals.AppreciationSheet
 import kotlinx.coroutines.launch
 import java.time.format.DateTimeFormatter
@@ -81,6 +82,7 @@ fun UsRoute(
     onOpenCalendar: () -> Unit = {},
     onOpenLocation: () -> Unit = {},
     onOpenCup: () -> Unit = {},
+    onOpenSongs: () -> Unit = {},
     modifier: Modifier = Modifier,
     viewModel: UsViewModel = hiltViewModel(),
 ) {
@@ -101,6 +103,7 @@ fun UsRoute(
             onOpenLocation = onOpenLocation,
             onOpenCup = onOpenCup,
             onAppreciate = { appreciating = true },
+            songs = { OurSongsCard(onOpenSongs) },
         )
         if (appreciating) {
             AppreciationSheet(
@@ -129,6 +132,8 @@ fun UsContent(
     onOpenLocation: () -> Unit = {},
     onOpenCup: () -> Unit = {},
     onAppreciate: () -> Unit = {},
+    /** The wide card on top of "Our space" (M21A). */
+    songs: (@Composable () -> Unit)? = null,
 ) {
     val spacing = FloveTheme.spacing
     val dateFormat = remember { DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG) }
@@ -160,6 +165,7 @@ fun UsContent(
                     onOpenSettings,
                     onOpenCalendar,
                     onOpenLocation,
+                    songs,
                 )
                 SectionHeader(
                     title = stringResource(R.string.us_jar_title),
@@ -204,12 +210,14 @@ private fun SpaceSection(
     onOpenSettings: () -> Unit,
     onOpenCalendar: () -> Unit,
     onOpenLocation: () -> Unit,
+    songs: (@Composable () -> Unit)?,
 ) {
     val colors = FloveTheme.colors
     val notes = state.stats?.notesInJar ?: 0
     SectionHeader(stringResource(R.string.us_space_title))
     val spacing = FloveTheme.spacing
     Column(verticalArrangement = Arrangement.spacedBy(spacing.s3)) {
+        songs?.invoke()
         Row(
             horizontalArrangement = Arrangement.spacedBy(spacing.s3),
             modifier = Modifier.height(IntrinsicSize.Max),
@@ -465,6 +473,7 @@ fun EntryProviderScope<NavKey>.usEntry(
     onOpenCalendar: () -> Unit = {},
     onOpenLocation: () -> Unit = {},
     onOpenCup: () -> Unit = {},
+    onOpenSongs: () -> Unit = {},
 ) {
     entry<UsKey> {
         UsRoute(
@@ -475,6 +484,7 @@ fun EntryProviderScope<NavKey>.usEntry(
             onOpenCalendar = onOpenCalendar,
             onOpenLocation = onOpenLocation,
             onOpenCup = onOpenCup,
+            onOpenSongs = onOpenSongs,
         )
     }
 }

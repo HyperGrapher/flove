@@ -5,6 +5,12 @@
     <!-- Photo uploads of memories run as expedited work, which shows a data-sync foreground notification (review M11 H1). -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
 
+    <!-- Android 11 and later hide other apps; these two open a song (docs/design/14-music.md 5.3). -->
+    <queries>
+        <package android:name="com.spotify.music" />
+        <package android:name="com.google.android.apps.youtube.music" />
+    </queries>
+
     <application
         android:name=".FloveApplication"
         android:allowBackup="false"
@@ -44,6 +50,22 @@
                 <data
                     android:host="invite"
                     android:scheme="flove" />
+            </intent-filter>
+        </activity>
+
+        <!-- "Flove" in the share menu of Spotify and YouTube Music; forwards to MainActivity in Flove's own task. -->
+        <activity
+            android:name=".ShareSongActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:label="@string/app_name"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.NoDisplay">
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
             </intent-filter>
         </activity>
 
