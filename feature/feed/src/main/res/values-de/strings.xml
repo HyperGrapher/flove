@@ -185,4 +185,14 @@
     <string name="feed_settings_zone_to_mine">Du hast die Zeitzone eures Tages auf %1$s geändert</string>
     <string name="feed_trip_arrived">%1$s ist bei dir angekommen</string>
     <string name="feed_trip_arrived_mine">Du bist angekommen, ihr seid zusammen</string>
+  <string name="feed_song_today">%1$s hat den Song des Tages ausgesucht</string>
+  <string name="feed_song_today_mine">Du hast den Song des Tages ausgesucht</string>
+  <string name="feed_song_shared">%1$s hat einen Song geteilt</string>
+  <string name="feed_song_shared_mine">Du hast einen Song geteilt</string>
+  <string name="feed_song_love">%1$s liebt deinen Song</string>
+  <string name="feed_song_love_mine">Du liebst den Song von %1$s</string>
+  <string name="feed_song_feels">%1$s fühlt deinen Song</string>
+  <string name="feed_song_feels_mine">Du fühlst den Song von %1$s</string>
+  <string name="feed_song_fire">%1$s ist Feuer und Flamme für deinen Song</string>
+  <string name="feed_song_fire_mine">Du bist Feuer und Flamme für den Song von %1$s</string>
 </resources>

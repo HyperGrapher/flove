@@ -12,6 +12,10 @@ import com.hypergrapher.flove.core.model.feed.FeedChip
 import com.hypergrapher.flove.core.model.feed.FeedContext
 import com.hypergrapher.flove.core.model.feed.FeedFilters
 import com.hypergrapher.flove.core.model.feed.FeedTypes
+import com.hypergrapher.flove.core.model.music.Song
+import com.hypergrapher.flove.core.model.music.SongRef
+import com.hypergrapher.flove.core.model.music.SongService
+import com.hypergrapher.flove.core.model.music.Track
 import com.hypergrapher.flove.core.testing.FloveDevice
 import com.hypergrapher.flove.core.testing.FloveLocale
 import com.hypergrapher.flove.core.testing.captureScreen
@@ -175,6 +179,42 @@ class FeedScreenshotTest {
             ),
         )
 
+    // M21A: today's song, a reaction to mine, and a shared one the phone doesn't have yet
+    private val songs =
+        listOf(
+            Song(
+                "ferry",
+                partner,
+                SongRef(SongService.Spotify, "ferry0000000000000000b"),
+                createdAt = now,
+                track = Track("Slow Ferry", "Mira Sol"),
+            ),
+            Song(
+                "lanterns",
+                me,
+                SongRef(SongService.YouTube, "lantern000a"),
+                ownTitle = "Paper Lanterns",
+                createdAt = now,
+            ),
+        ).associateBy { it.id }
+
+    private fun songRows(): List<FeedEvent> =
+        listOf(
+            song("reacted", FeedTypes.SONG_REACTED, "lanterns", """{"reaction":"fire"}""", minutesAgo = 6),
+            song("today", FeedTypes.SONG_SHARED, "ferry", """{"today":true}""", minutesAgo = 30),
+            song("mine", FeedTypes.SONG_SHARED, "lanterns", """{"today":false}""", minutesAgo = 90, actor = me),
+            song("later", FeedTypes.SONG_SHARED, "unknown", """{"today":false}""", minutesAgo = 120),
+        )
+
+    private fun song(
+        id: String,
+        type: String,
+        song: String,
+        payload: String,
+        minutesAgo: Long,
+        actor: String = partner,
+    ) = event(id, type, actor, subjectType = "song", subjectId = song, payload = payload, minutesAgo = minutesAgo)
+
     private val titles =
         mapOf(
             "item-dream" to "Where would our dream trip go?",
@@ -196,6 +236,7 @@ class FeedScreenshotTest {
                 today = today,
                 openItemIds = setOf("item-dream", "item-old"),
                 titles = titles,
+                songs = songs,
                 now = now,
             )
         val items = FeedBuilder.items(events, context)
@@ -351,4 +392,8 @@ class FeedScreenshotTest {
             FloveLocale.De,
             state(sample(), FeedFilters(chip = FeedChip.NeedsYou)).copy(sections = emptyList(), hasEvents = true),
         )
+
+    @Test fun songs_modern_en() = shoot("Feed_Songs", FloveDevice.Modern, FloveLocale.En, state(songRows()))
+
+    @Test fun songs_small_de() = shoot("Feed_Songs", FloveDevice.Small, FloveLocale.De, state(songRows()))
 }

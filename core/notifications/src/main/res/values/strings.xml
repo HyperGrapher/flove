@@ -104,4 +104,7 @@
     <string name="notif_trip_near_body">Less than a kilometre away. Tap to see the map.</string>
     <string name="notif_trip_arrived_title">%1$s has arrived</string>
     <string name="notif_trip_arrived_body">You\'re together.</string>
+    <string name="notif_song_today_title">%1$s picked today\'s song</string>
+    <string name="notif_song_shared_title">%1$s shared a song</string>
+    <string name="notif_song_shared_body">Tap to see which one</string>
 </resources>
