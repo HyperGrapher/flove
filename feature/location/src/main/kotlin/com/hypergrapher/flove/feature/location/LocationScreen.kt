@@ -96,7 +96,7 @@ class LocationActions(
 )
 
 /** Which sheet is open. */
-private enum class LocationSheet { None, Places, PlacesThenAdd, Always, Stop }
+private enum class LocationSheet { None, Places, Always, Stop }
 
 @Suppress("LongMethod") // the wiring of one screen: permissions, actions and its three sheets
 @Composable
@@ -123,7 +123,6 @@ fun LocationRoute(
             },
             onAlways = {
                 if (sheet == LocationSheet.Always) viewModel.onAlwaysAnswer() else viewModel.onPermissionAnswer()
-                if (sheet == LocationSheet.PlacesThenAdd) onOpenPlace(null)
                 sheet = LocationSheet.None
             },
         )
@@ -145,9 +144,7 @@ fun LocationRoute(
             onMode = { if (it == ShareMode.Always) sheet = LocationSheet.Always else viewModel.setMode(it) },
             onAllow = ask.position,
             onWakePlaces = { sheet = LocationSheet.Places },
-            onAddPlace = {
-                if (state.permission.placesWork) onOpenPlace(null) else sheet = LocationSheet.PlacesThenAdd
-            },
+            onAddPlace = { onOpenPlace(null) },
             onPlace = onOpenPlace,
             onSwitchPlace = viewModel::switchPlace,
             onOpenMap = onOpenMap,
@@ -187,15 +184,12 @@ fun LocationRoute(
             }
         }
 
-        LocationSheet.Places, LocationSheet.PlacesThenAdd -> {
+        LocationSheet.Places -> {
             FloveBottomSheet({ sheet = LocationSheet.None }, accent = ActivityType.Location.color) {
                 PlacesPermissionContent(
                     state.people.partnerName,
                     onContinue = ask.always,
-                    onLater = {
-                        if (sheet == LocationSheet.PlacesThenAdd) onOpenPlace(null)
-                        sheet = LocationSheet.None
-                    },
+                    onLater = { sheet = LocationSheet.None },
                 )
             }
         }
@@ -460,6 +454,15 @@ private fun ColumnScope.Sharing(
         }
         Modes(state, actions)
     }
+    if (state.placesAsleep) {
+        Hint(
+            FloveIcons.MapPin,
+            stringResource(R.string.places_asleep_title, partner),
+            stringResource(R.string.places_asleep_body, partner),
+            stringResource(R.string.places_asleep_action),
+            actions.onWakePlaces,
+        )
+    }
     if (state.location.sharing.bothSaidYes && state.location.placesEnabled) Places(state, actions)
 }
 
@@ -559,27 +562,18 @@ private fun Places(
     val places = state.location.places
     val sky = ActivityType.Location.color
     SectionHeader(stringResource(R.string.places_title), Modifier.padding(top = FloveTheme.spacing.s3))
-    if (state.placesAsleep) {
-        Hint(
-            FloveIcons.MapPin,
-            stringResource(R.string.places_asleep_title),
-            stringResource(R.string.places_asleep_body),
-            stringResource(R.string.places_asleep_action),
-            actions.onWakePlaces,
-        )
-    }
+    Text(
+        stringResource(R.string.places_private, state.people.partnerName),
+        style = FloveTheme.type.small,
+        color = FloveTheme.colors.text2,
+    )
     ListGroup {
         places.forEach { place ->
             ListRow(
                 place.name,
                 icon = place.picture.image(),
                 tint = if (place.active) sky else FloveTheme.colors.text3,
-                subtitle =
-                    stringResource(
-                        R.string.places_row,
-                        whoText(place.who, state.people.partnerName),
-                        place.radiusM,
-                    ),
+                subtitle = stringResource(R.string.places_row, place.radiusM),
                 divider = places.last() != place || places.size < Place.MAX,
                 onClick = { actions.onPlace(place.id) },
                 trailing = {
@@ -594,7 +588,7 @@ private fun Places(
                 tint = sky,
                 subtitle =
                     if (places.isEmpty()) {
-                        stringResource(R.string.places_add_first)
+                        stringResource(R.string.places_add_first, state.people.partnerName)
                     } else {
                         stringResource(R.string.places_count, places.size, Place.MAX)
                     },
@@ -651,6 +645,12 @@ private fun Promise(partner: String) {
                 c.sky,
                 stringResource(R.string.promise_history),
                 stringResource(R.string.promise_history_body),
+            )
+            Rule(
+                FloveIcons.MapPin,
+                c.violet2,
+                stringResource(R.string.promise_places),
+                stringResource(R.string.promise_places_body, partner),
             )
             Rule(
                 FloveIcons.Pause,

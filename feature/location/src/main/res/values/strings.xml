@@ -68,17 +68,17 @@
     <string name="promise_battery">Your battery level goes along</string>
     <string name="promise_battery_body">So you know why a phone goes quiet. It is deleted with your spot.</string>
     <string name="places_title">Places</string>
-    <string name="places_row" translatable="false">%1$s · %2$d m</string>
+    <string name="places_row" translatable="false">%1$d m</string>
     <string name="places_add">Add a place</string>
-    <string name="places_add_first">Home, work, the gym: hear when the other arrives</string>
+    <string name="places_add_first">Home, work, the gym: hear when %1$s gets there</string>
     <string name="places_count">%1$d of %2$d</string>
-    <string name="places_asleep_title">Your places are asleep on this phone</string>
-    <string name="places_asleep_body">They need your exact location, also while Flove is closed.</string>
-    <string name="places_asleep_action">Wake them up</string>
-    <string name="places_permission_title">So places can tell</string>
-    <string name="places_permission_body">To tell %1$s when you arrive, Android needs “Allow all the time”.</string>
-    <string name="places_permission_when">Only at your places</string>
-    <string name="places_permission_when_hint">Your phone notices by itself when you enter or leave a circle.</string>
+    <string name="places_asleep_title">%1$s would like to know when you arrive</string>
+    <string name="places_asleep_body">%1$s chose a place for that. Your phone only notices it if Flove may see your exact location all the time.</string>
+    <string name="places_asleep_action">Allow it</string>
+    <string name="places_permission_title">When you arrive and leave</string>
+    <string name="places_permission_body">To tell %1$s when you arrive at or leave a chosen place, Android needs “Allow all the time”.</string>
+    <string name="places_permission_when">Only at places %1$s chose</string>
+    <string name="places_permission_when_hint">Your phone notices by itself when you enter or leave one. Which ones they are stays private.</string>
     <string name="places_permission_never">Never your way there</string>
     <string name="places_permission_never_hint">%1$s gets “arrived” and “left”, no positions.</string>
     <string name="places_permission_continue">Continue</string>
@@ -91,12 +91,9 @@
     <string name="place_name_missing">Give it a name</string>
     <string name="place_radius">Size of the circle</string>
     <string name="place_radius_hint">A bigger circle notices more reliably. 200 m suits most places.</string>
-    <string name="place_who">Whose arrivals?</string>
-    <string name="place_who_both">Both of us</string>
-    <string name="place_who_me">Only me</string>
     <string name="place_save">Save place</string>
     <string name="place_delete">Delete place</string>
-    <string name="place_delete_title">Delete this place for both of you?</string>
+    <string name="place_delete_title">Delete this place?</string>
     <string name="place_discard">Discard changes</string>
     <string name="place_discard_title">Leave without saving?</string>
     <string name="place_keep">Keep editing</string>
@@ -167,7 +164,7 @@
     <string name="trip_until_hint">Then it ends by itself, after 8 hours at the latest. You can stop any time.</string>
     <string name="trip_until_unknown">%1$s has no spot on the map yet. Until then, stop it yourself when you\'re there. It ends after 8 hours at the latest.</string>
     <string name="trip_told">%1$s hears from you</string>
-    <string name="trip_told_hint">A notification when you\'re almost there, and one when you\'ve arrived.</string>
+    <string name="trip_told_hint">A notification when you start, when you\'re almost there and when you\'ve arrived.</string>
     <string name="trip_after">Afterwards</string>
     <string name="trip_after_mode">You share as before: “%1$s”.</string>
     <string name="trip_after_nothing">Nothing is shared until your next trip.</string>
@@ -181,4 +178,8 @@
     <string name="map_partner_waiting_always">The pin appears as soon as the phone of %1$s answers.</string>
     <string name="map_partner_waiting_trip">%1$s only shares when on the way.</string>
     <string name="promise_see_body">The status is here, in Us and on the map. A trip or “Always share” also shows a notification.</string>
+    <string name="places_private">Only you see these. You hear when %1$s arrives or leaves, if their phone allows location all the time.</string>
+    <string name="place_private">You hear when %1$s arrives and leaves. Only you see this place.</string>
+    <string name="promise_places">Places are private</string>
+    <string name="promise_places_body">You can each choose places and hear when the other arrives or leaves. %1$s doesn\'t see yours, and you don\'t see theirs.</string>
 </resources>

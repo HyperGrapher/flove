@@ -8,6 +8,7 @@ Mockups: `16-location.html` (consent) and `17-map.html` (map and places). Built 
 - You both always see whether sharing is on.
 - Pause any time, no reason asked. Deniz sees "Paused", never why.
 - Flove keeps only your latest position, no history. Places only record arrivals and departures.
+- You can each choose places and hear when the other arrives or leaves. Neither of you sees which places the other chose.
 - Stop sharing and your position is deleted at once.
 
 ## 2. Consent model
@@ -32,7 +33,7 @@ Each of us chooses "How you share" for themself; nothing I do changes my partner
 - **On my way** starts from the map's button with a sheet that says until when, what the partner hears and what comes after. It switches **my** mode to `on_my_way` and remembers the one before (`mode_after`); when the trip ends, for whatever reason, that mode is back. Choosing another mode on the Location screen ends the trip.
   - It ends when we are **together**, when I tap Stop (map or notification), pause, or after 8 hours. The server decides "together" after each report, from the last known position of the partner, so it works while their app is closed.
   - **Together** is within 50 m, or as far as the two phones may be wrong (the sum of their accuracies), up to 150 m: indoors a phone is often unsure by 40 m or more. The same rule disables the button on the map ("Together"). The map uses this phone's own reading for that, which is not sent, so the button wakes up by itself when we part.
-  - **Pushes:** `trip_near` once within 1 km (not if the trip started closer), `trip_arrived` when together (it replaces the first). Both are high priority, so they arrive with the app closed; in quiet hours they come without a sound.
+  - **Pushes:** `trip_started` when it begins (not when we are already together, nor twice for one trip), `trip_near` once within 1 km (not if the trip started closer), `trip_arrived` when together (each replaces the one before). Both are high priority, so they arrive with the app closed; in quiet hours they come without a sound.
   - The state is on the server (`trip_until`), so "Stop trip" is there again after closing and opening the app.
 - **One foreground service** (`SharingService`, `foregroundServiceType="location"`) does both trips and `always`, because Android 12+ does not let an app start a second one from the background when a trip ends. Its notification says which one runs and has "Stop trip" or "Pause". While the partner is paused it reads nothing.
 - **Keeping it alive:** the service is sticky; opening the app starts a missing one; a restart of the phone and an app update start it from their broadcasts; and a WorkManager job (`SharingWatch`) looks every 15 minutes. Where Android refuses to start a service, that job reports the position itself, so the worst case is a position about 15 minutes old.
@@ -40,9 +41,10 @@ Each of us chooses "How you share" for themself; nothing I do changes my partner
 
 ## 4. Places (the old geofences)
 
-- Up to 5 places per couple (home, work, gym...), each with a name, centre, radius 100–1000 m (default 200), and who it applies to.
-- Uses the Play services **Geofencing API** registered on each phone for the places that apply to that user. Transitions (enter/exit, `loiteringDelay` 2 min to avoid flapping) trigger a `BroadcastReceiver` that enqueues a WorkManager job calling `report_place_event`.
-- Geofencing needs `ACCESS_BACKGROUND_LOCATION` on Android 10+. Ask for it **only** when the user adds or enables their first place, with an explanation screen first ("To tell Deniz when you arrive at Home, Android needs 'Allow all the time'"). Android 8 and 9 (the S7 Edge) do not have a separate background permission; fine location covers it.
+- Each of us has up to 5 places (home, work, gym...), each with a name, centre and radius 100–1000 m (default 200). **A place is always about the partner and private to its maker** (D-327): only the maker sees it (list, map, editor, export), only the maker is told, and the feed row is for them alone (`feed_events.only_for`).
+- The partner's phone has to notice the arrival, so it gets the bare circle (`watch`: id, position, radius), without name or picture, and the app shows nothing of it. What the partner does see is that places exist at all: the promise on the Location screen says so, and a card asks for the permission when it is missing.
+- Uses the Play services **Geofencing API** registered on each phone for the circles about that user. Transitions (enter/exit, `loiteringDelay` 2 min to avoid flapping) trigger a `BroadcastReceiver` that enqueues a WorkManager job calling `report_place_event`.
+- Geofencing needs `ACCESS_BACKGROUND_LOCATION` on Android 10+. It is needed on the phone the place is about, not on the maker's. That phone's Location screen shows a card ("Deniz would like to know when you arrive") that leads to an explanation and then to Android's question. Without it nothing is reported. Android 8 and 9 (the S7 Edge) do not have a separate background permission; fine location covers it.
 - Re-register geofences after reboot (`BOOT_COMPLETED` receiver), app update, and when places change (realtime/FCM signal).
 - Events only, no positions: "Deniz arrived at Home", "Deniz left Work". Place events respect quiet hours like any push.
 
@@ -84,7 +86,7 @@ Each of us chooses "How you share" for themself; nothing I do changes my partner
 
 ## 9. Tests
 
-- pgTAP: partner row hidden unless both consented, not paused, not expired, premium; consent off deletes the row; max 5 places; `report_place_event` rejected without consent.
+- pgTAP: partner row hidden unless both consented, not paused, not expired, premium; consent off deletes the row; max 5 places each; the partner can't read, change or hear about my places; `report_place_event` rejected without consent.
 - pgTAP (`144`): `always`, the switch to a trip and back for every way it ends, near and arrived pushes, "together" with unsure phones, quiet hours.
 - Unit: what the background does per state (`BackgroundRules`), the service's run from trip to always, the 15-minute watch, geofence registration diff.
 - Screenshot: consent screen in each state (none, me only, partner only, both, paused), map panel without a real map (MapLibre needs OpenGL, which Robolectric doesn't have, so tests use the placeholder).

@@ -23,6 +23,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeoutOrNull
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
+import javax.inject.Provider
 import javax.inject.Singleton
 
 /**
@@ -36,14 +37,19 @@ class SharingWatch
         @ApplicationContext private val context: Context,
         private val device: DeviceLocation,
         private val clock: Clock,
+        private val control: Provider<TripControl>,
     ) : LocationListener,
         SignOutHook {
         override suspend fun onState(state: LocationState?) {
             device.recheck()
             keep(BackgroundRules.task(state, clock.now(), device.permission.value.always) != null)
+            if (BackgroundRules.over(state, clock.now())) control.get().end()
         }
 
-        override suspend fun onUserGone() = keep(false)
+        override suspend fun onUserGone() {
+            keep(false)
+            control.get().end()
+        }
 
         private fun keep(needed: Boolean) {
             if (isNeeded(context) == needed) return

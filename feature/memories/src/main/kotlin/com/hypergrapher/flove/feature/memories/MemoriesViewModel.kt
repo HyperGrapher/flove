@@ -39,6 +39,8 @@ data class MemoriesUiState(
     val view: MemoriesView = MemoriesView.Timeline,
     /** How many photos a memory may hold (10, or 30 with Premium): the empty state names it. */
     val photoLimit: Int = FREE_PHOTO_LIMIT,
+    /** The map of our memories needs it. */
+    val premium: Boolean = false,
 )
 
 @HiltViewModel
@@ -82,6 +84,7 @@ class MemoriesViewModel
                     urls = now.urls,
                     view = now.view,
                     photoLimit = MemoryLimits.photos(prem.isPremium),
+                    premium = prem.isPremium,
                 )
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), MemoriesUiState())
 

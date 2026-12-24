@@ -89,6 +89,7 @@
     <string name="memory_spot">Auf der Karte</string>
     <string name="memory_spot_hint">Wähle, wo es war</string>
     <string name="memory_spot_set">Gesetzt. Tippen zum Verschieben</string>
+    <string name="memory_spot_premium">Premium</string>
     <string name="memory_spot_remove">Von der Karte nehmen</string>
     <string name="memory_spot_title">Wo war das?</string>
     <string name="memory_spot_here">Wo ich gerade bin</string>

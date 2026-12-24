@@ -105,35 +105,46 @@ object BackgroundRules {
             state.sharing == SharingState.PausedByPartner -> BackgroundTask.Wait
             else -> null
         }
+
+    /**
+     * My own choice leaves nothing to do in the background. Stricter than "[task] is null", which can also mean that
+     * this phone has not read everything yet.
+     */
+    fun over(
+        state: LocationState?,
+        now: Instant,
+    ): Boolean {
+        val me = state?.me ?: return false
+        return !me.consented || me.paused || (!me.onTrip(now) && me.modeAt(now) != ShareMode.Always)
+    }
 }
 
 /** The places this phone has to watch, and what changes in the system's list of them. */
 object GeofenceRules {
     data class Diff(
-        val add: List<Place>,
+        val add: List<WatchedCircle>,
         val remove: List<String>,
     ) {
         val nothing: Boolean get() = add.isEmpty() && remove.isEmpty()
     }
 
-    /** The places that tell about me, while we both share and nobody paused. */
-    fun wanted(state: LocationState?): List<Place> =
+    /** The circles about me, while we both share and nobody paused. */
+    fun wanted(state: LocationState?): List<WatchedCircle> =
         state
             ?.takeIf { it.active && it.placesEnabled }
-            ?.places
+            ?.watch
             .orEmpty()
-            .filter { it.active && it.who != PlaceFor.Partner }
 
     /**
-     * What makes a circle a different one for the system. The name is not part of it: a new name must not register the
-     * place again, or the phone would forget that I am inside.
+     * What makes a circle a different one for the system. The same circle is never registered again, or the
+     * phone would forget that I am inside.
      */
-    fun signature(place: Place): String = "${place.lat},${place.lng},${place.radiusM}"
+    fun signature(place: WatchedCircle): String = "${place.lat},${place.lng},${place.radiusM}"
 
     /** [registered] is place id to [signature]. A place that moved is added again, which replaces the old circle. */
     fun diff(
         registered: Map<String, String>,
-        wanted: List<Place>,
+        wanted: List<WatchedCircle>,
     ): Diff =
         Diff(
             add = wanted.filter { registered[it.id] != signature(it) },

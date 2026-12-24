@@ -58,4 +58,8 @@ class FakeTripControl(
         resumed++
         running.value = true
     }
+
+    override fun end() {
+        running.value = false
+    }
 }

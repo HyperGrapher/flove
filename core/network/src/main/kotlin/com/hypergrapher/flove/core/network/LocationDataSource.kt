@@ -2,7 +2,6 @@ package com.hypergrapher.flove.core.network
 
 import com.hypergrapher.flove.core.model.location.GeoPoint
 import com.hypergrapher.flove.core.model.location.LocationState
-import com.hypergrapher.flove.core.model.location.PlaceFor
 import com.hypergrapher.flove.core.model.location.PlaceIcon
 import com.hypergrapher.flove.core.model.location.ShareMode
 import io.github.jan.supabase.postgrest.postgrest
@@ -36,7 +35,6 @@ data class PlaceDraft(
     val icon: PlaceIcon,
     val point: GeoPoint,
     val radiusM: Int,
-    val who: PlaceFor,
     val active: Boolean = true,
 )
 
@@ -155,7 +153,6 @@ class SupabaseLocationDataSource
             put("p_lat", place.point.lat)
             put("p_lng", place.point.lng)
             put("p_radius_m", place.radiusM)
-            put("p_who", place.who.id)
             put("p_icon", place.icon.id)
         }
 

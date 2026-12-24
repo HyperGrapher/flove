@@ -67,6 +67,7 @@ import com.hypergrapher.flove.core.model.memories.MemoryGrouping
 import com.hypergrapher.flove.core.model.memories.MemoryMonth
 import com.hypergrapher.flove.core.model.memories.smallPhotoPath
 import com.hypergrapher.flove.core.model.nav.MemoriesKey
+import com.hypergrapher.flove.core.premium.PremiumFeature
 import java.util.Locale
 
 /**
@@ -77,6 +78,7 @@ import java.util.Locale
 fun MemoriesRoute(
     onOpenMemory: (String) -> Unit,
     onAddMemory: () -> Unit,
+    onOpenPremium: (PremiumFeature) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: MemoriesViewModel = hiltViewModel(),
 ) {
@@ -87,6 +89,7 @@ fun MemoriesRoute(
         onView = viewModel::selectView,
         onOpenMemory = onOpenMemory,
         onAddMemory = onAddMemory,
+        onOpenPremium = onOpenPremium,
         modifier = modifier,
     )
 }
@@ -98,6 +101,7 @@ fun MemoriesContent(
     onView: (MemoriesView) -> Unit,
     onOpenMemory: (String) -> Unit,
     onAddMemory: () -> Unit,
+    onOpenPremium: (PremiumFeature) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val c = FloveTheme.colors
@@ -127,7 +131,11 @@ fun MemoriesContent(
             )
             if (state.view == MemoriesView.Places) {
                 ViewSwitch(viewOptions, state.view, onView)
-                MemoryMap(state, onOpenMemory, Modifier.weight(1f).fillMaxWidth())
+                if (state.premium) {
+                    MemoryMap(state, onOpenMemory, Modifier.weight(1f).fillMaxWidth())
+                } else {
+                    PlacesTeaser({ onOpenPremium(PremiumFeature.MemoryPlaces) }, Modifier.weight(1f))
+                }
                 return@Column
             }
             LazyColumn(
@@ -390,6 +398,7 @@ private const val HEADER_ALPHA = 0.85f
 fun EntryProviderScope<NavKey>.memoriesEntry(
     onOpenMemory: (String) -> Unit,
     onAddMemory: () -> Unit,
+    onOpenPremium: (PremiumFeature) -> Unit,
 ) {
-    entry<MemoriesKey> { MemoriesRoute(onOpenMemory = onOpenMemory, onAddMemory = onAddMemory) }
+    entry<MemoriesKey> { MemoriesRoute(onOpenMemory, onAddMemory, onOpenPremium) }
 }

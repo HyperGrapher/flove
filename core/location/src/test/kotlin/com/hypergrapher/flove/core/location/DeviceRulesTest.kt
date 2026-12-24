@@ -5,6 +5,7 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.work.WorkerFactory
 import androidx.work.WorkerParameters
 import androidx.work.testing.TestListenableWorkerBuilder
+import androidx.work.testing.WorkManagerTestInitHelper
 import com.hypergrapher.flove.core.model.PremiumSource
 import com.hypergrapher.flove.core.model.SessionState
 import com.hypergrapher.flove.core.model.location.BackgroundTask
@@ -12,9 +13,9 @@ import com.hypergrapher.flove.core.model.location.GeoPoint
 import com.hypergrapher.flove.core.model.location.LocationSide
 import com.hypergrapher.flove.core.model.location.LocationState
 import com.hypergrapher.flove.core.model.location.Place
-import com.hypergrapher.flove.core.model.location.PlaceFor
 import com.hypergrapher.flove.core.model.location.ShareMode
 import com.hypergrapher.flove.core.model.location.SharedPosition
+import com.hypergrapher.flove.core.model.location.WatchedCircle
 import com.hypergrapher.flove.core.testing.FakeDeviceLocation
 import com.hypergrapher.flove.core.testing.FakeTripControl
 import com.hypergrapher.flove.core.testing.FeatureEnv
@@ -46,7 +47,7 @@ import java.util.concurrent.CopyOnWriteArrayList
 class DeviceRulesTest {
     private val context: Context = ApplicationProvider.getApplicationContext()
     private val here = GeoPoint(52.5, 13.4)
-    private val home = Place("home", "Home", "home", 52.5, 13.4, 200, active = true, who = PlaceFor.Both)
+    private val home = WatchedCircle("home", 52.5, 13.4, 200)
     private val both =
         LocationState(
             active = true,
@@ -237,6 +238,51 @@ class DeviceRulesTest {
             env.close()
         }
 
+    @Test
+    fun switchingFromAlwaysToLiveEndsTheWork() =
+        runTest {
+            val env = env(both.copy(me = both.me.copy(mode = ShareMode.Always)))
+            follow(env) { steps ->
+                until("reads") { steps.last().task == BackgroundTask.Always && device.open.size == 1 }
+                env.location.setConsent(true, ShareMode.Live)
+            }
+            until("nothing is read in the background") { device.open.isEmpty() }
+            env.close()
+        }
+
+    /** A service that starts while I switch away finds nothing to do and is gone at once, not after its timeout. */
+    @Test
+    fun aStartThatComesTooLateEndsAtOnce() =
+        runTest {
+            val env = env(both)
+            val began = System.nanoTime()
+            follow(env) { steps -> assertTrue("no work", steps.none { it.task != null }) }
+            assertTrue("did not wait", Duration.ofNanos(System.nanoTime() - began) < Duration.ofSeconds(8))
+            env.close()
+        }
+
+    @Test
+    fun choosingLiveEndsTheServiceButAnUnfinishedStartDoesNot() =
+        runTest {
+            WorkManagerTestInitHelper.initializeTestWorkManager(context)
+            val env = env()
+            val control = FakeTripControl(env.location)
+            val watch = SharingWatch(context, device, env.clock) { control }
+            val always = both.copy(me = both.me.copy(mode = ShareMode.Always))
+            control.resume()
+            watch.onState(always)
+            watch.onState(always.copy(active = false))
+            watch.onState(null)
+            assertTrue("premium may just not be read yet", control.running.value)
+            watch.onState(both)
+            assertFalse("while we're both on", control.running.value)
+
+            control.resume()
+            watch.onUserGone()
+            assertFalse("signed out", control.running.value)
+            env.close()
+        }
+
     private fun watchJob(
         env: FeatureEnv,
         control: TripControl,
@@ -292,7 +338,7 @@ class DeviceRulesTest {
 
         override fun registered() = circles.toMap()
 
-        override suspend fun add(places: List<Place>): Boolean {
+        override suspend fun add(places: List<WatchedCircle>): Boolean {
             added += places.size
             places.forEach { circles[it.id] = "${it.lat},${it.lng},${it.radiusM}" }
             return true
@@ -308,12 +354,12 @@ class DeviceRulesTest {
         runTest {
             val fences = FakeGeofences()
             val watch = PlacesWatch(fences, device)
-            val partners = home.copy(id = "work", who = PlaceFor.Partner)
-            val state = both.copy(places = listOf(home, partners))
+            val mine = Place("work", "Work", "work", 52.5, 13.4)
+            val state = both.copy(places = listOf(mine), watch = listOf(home))
             watch.onState(state)
-            assertEquals("a place about my partner is not mine to watch", setOf("home"), fences.circles.keys)
-            watch.onState(state.copy(places = listOf(home.copy(name = "Our flat"))))
-            assertEquals("a new name leaves the circle alone", 1, fences.added)
+            assertEquals("my own places are about my partner", setOf("home"), fences.circles.keys)
+            watch.onState(state)
+            assertEquals("the same circle is left alone", 1, fences.added)
             watch.onState(state.copy(active = false))
             assertTrue(fences.circles.isEmpty())
 
@@ -327,7 +373,7 @@ class DeviceRulesTest {
         runTest {
             val fences = FakeGeofences()
             device.permission.value = LocationPermission(LocationAccess.Precise, always = false)
-            PlacesWatch(fences, device).onState(both.copy(places = listOf(home)))
+            PlacesWatch(fences, device).onState(both.copy(watch = listOf(home)))
             assertTrue(fences.circles.isEmpty())
         }
 

@@ -441,6 +441,13 @@ class FeedLogicTest {
         assertEquals(1, FeedBuilder.needsYouCount(items))
     }
 
+    @Test
+    fun myOwnArrivalIsNoRowForMe() {
+        val mine = event("p1", FeedTypes.PLACE_EVENTS.first(), actor = me)
+        val theirs = event("p2", FeedTypes.PLACE_EVENTS.first(), actor = partner)
+        assertEquals(listOf("p2"), FeedBuilder.items(listOf(mine, theirs), context()).map { it.event.id })
+    }
+
     // Review M08 H2: Needs you for a partner's answer ends after yesterday and needs a known open item.
     @Test
     fun h2OldPartnerAnswerIsNotNeedsYou() {

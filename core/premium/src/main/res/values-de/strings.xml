@@ -12,6 +12,8 @@
   <string name="premium_feature_letters_body">So viele versiegelte Briefe, wie du magst, jeder mit Foto</string>
   <string name="premium_feature_photos_title">30 Fotos pro Erinnerung</string>
   <string name="premium_feature_photos_body">Ein ganzer Tag in einer Erinnerung</string>
+  <string name="premium_feature_memory_places_title">Erinnerungen auf der Karte</string>
+  <string name="premium_feature_memory_places_body">Jede Erinnerung dort, wo sie passiert ist, auf eurer eigenen Karte</string>
   <string name="premium_feature_location_title">Standort und Orte</string>
   <string name="premium_feature_location_body">Nur, wenn ihr beide Ja sagt</string>
   <string name="premium_feature_widgets_title">Widget-Stile</string>

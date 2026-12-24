@@ -74,6 +74,7 @@ import com.hypergrapher.flove.core.designsystem.rememberFloveToastState
 import com.hypergrapher.flove.core.model.memories.FREE_PHOTO_LIMIT
 import com.hypergrapher.flove.core.model.memories.MemoryPhoto
 import com.hypergrapher.flove.core.model.memories.PREMIUM_PHOTO_LIMIT
+import com.hypergrapher.flove.core.premium.PremiumFeature
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.util.Locale
@@ -127,7 +128,7 @@ class MemoryEditorActions(
     val onAddPhotos: () -> Unit = {},
     val onRemoveSaved: (MemoryPhoto) -> Unit = {},
     val onRemovePicked: (Uri) -> Unit = {},
-    val onOpenPremium: () -> Unit = {},
+    val onOpenPremium: (PremiumFeature) -> Unit = {},
     val onSave: () -> Unit = {},
     val onPickSpot: () -> Unit = {},
     val onRemoveSpot: () -> Unit = {},
@@ -139,7 +140,7 @@ fun MemoryEditorRoute(
     memoryId: String?,
     prefillTitle: String?,
     onBack: () -> Unit,
-    onOpenPremium: () -> Unit,
+    onOpenPremium: (PremiumFeature) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: MemoryEditorViewModel = hiltViewModel(),
 ) {
@@ -270,7 +271,20 @@ fun MemoryEditorContent(
                     onPlace = actions.onPlace,
                     onSide = actions.onSide,
                     onDate = actions.onDate,
-                    spot = { SpotRow(state.position != null, actions.onPickSpot, actions.onRemoveSpot) },
+                    spot = {
+                        SpotRow(
+                            set = state.position != null,
+                            premium = state.premium,
+                            onPick = {
+                                if (state.premium) {
+                                    actions.onPickSpot()
+                                } else {
+                                    actions.onOpenPremium(PremiumFeature.MemoryPlaces)
+                                }
+                            },
+                            onRemove = actions.onRemoveSpot,
+                        )
+                    },
                     modifier = Modifier.weight(1f),
                     tiles = {
                         PhotoGrid(
@@ -278,7 +292,7 @@ fun MemoryEditorContent(
                             onAdd = actions.onAddPhotos,
                             onRemoveSaved = actions.onRemoveSaved,
                             onRemovePicked = actions.onRemovePicked,
-                            onOpenPremium = actions.onOpenPremium,
+                            onOpenPremium = { actions.onOpenPremium(PremiumFeature.Photos) },
                         )
                     },
                 )

@@ -40,9 +40,11 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
@@ -73,6 +75,9 @@ interface TripControl {
 
     /** Starts the service if it is not there; it finds out by itself what there is to do. */
     fun resume()
+
+    /** I chose something that needs no background: the service and its notification go at once. */
+    fun end()
 }
 
 /** What the background does, and until when a trip lasts. */
@@ -92,8 +97,11 @@ class SharingRun
     ) {
         /** Follows what we both decided, from trip to "always" and back, until there is nothing left to do. */
         suspend fun follow(onStep: (SharingStep) -> Unit) {
-            // after a restart by the system, session and couple are still being read
-            withTimeoutOrNull(START_WITHIN_MS) { location.state.first { step(it, clock.now()).task != null } } ?: return
+            // after a restart by the system, session and couple are still being read; a choice that needs no
+            // background is an answer too, and must not keep the notification up until the time is over
+            withTimeoutOrNull(START_WITHIN_MS) {
+                location.state.first { step(it, clock.now()).task != null || BackgroundRules.over(it, clock.now()) }
+            } ?: return
             coroutineScope {
                 val done = CompletableDeferred<Unit>()
                 val work =
@@ -170,6 +178,7 @@ class ServiceTripControl
         private val location: LocationRepository,
     ) : TripControl {
         internal val active = MutableStateFlow(false)
+        internal val ends = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
         override val running: StateFlow<Boolean> = active
 
         override suspend fun start(): Outcome<Unit> =
@@ -192,6 +201,10 @@ class ServiceTripControl
 
         override fun resume() {
             if (!active.value) SharingService.start(context)
+        }
+
+        override fun end() {
+            ends.tryEmit(Unit)
         }
     }
 
@@ -239,11 +252,22 @@ class SharingService : Service() {
         if (!following.compareAndSet(false, true)) return
         control.active.value = true
         scope.launch {
-            val name = profiles.observePartner().mapNotNull { it?.displayName }.first()
-            step.collectLatest { show(it, name) }
-        }
-        scope.launch {
-            run.follow { step.value = it }
+            val showing =
+                launch {
+                    val name = profiles.observePartner().mapNotNull { it?.displayName }.first()
+                    step.collectLatest { show(it, name) }
+                }
+            val work = launch { run.follow { step.value = it } }
+            val end =
+                launch {
+                    control.ends.first()
+                    work.cancel()
+                }
+            work.join()
+            end.cancel()
+            // the notification goes first, and nothing may bring it back while the service ends
+            showing.cancelAndJoin()
+            ServiceCompat.stopForeground(this@SharingService, ServiceCompat.STOP_FOREGROUND_REMOVE)
             following.set(false)
             done()
         }

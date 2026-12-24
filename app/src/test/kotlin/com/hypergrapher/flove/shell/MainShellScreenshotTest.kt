@@ -42,6 +42,7 @@ class MainShellScreenshotTest {
                     onView = {},
                     onOpenMemory = {},
                     onAddMemory = {},
+                    onOpenPremium = {},
                 )
             },
             "us" to { UsContent(UsUiState(myId = "me", myName = "Ada", partnerName = "Deniz", daysTogether = 412)) },

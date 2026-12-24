@@ -98,6 +98,8 @@
     <string name="notif_place_leave_body">Tap to see the map.</string>
     <string name="notif_channel_trip_name">Sharing your location</string>
     <string name="notif_channel_trip_description">Shown while you\'re on the way or always share, with a button to end it</string>
+    <string name="notif_trip_started_title">%1$s is on the way</string>
+    <string name="notif_trip_started_body">You can follow along on the map.</string>
     <string name="notif_trip_near_title">%1$s is almost there</string>
     <string name="notif_trip_near_body">Less than a kilometre away. Tap to see the map.</string>
     <string name="notif_trip_arrived_title">%1$s has arrived</string>

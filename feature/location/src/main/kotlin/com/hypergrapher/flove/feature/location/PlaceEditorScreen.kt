@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -62,6 +61,7 @@ import com.hypergrapher.flove.core.designsystem.FloveTheme
 import com.hypergrapher.flove.core.designsystem.FloveToastHost
 import com.hypergrapher.flove.core.designsystem.FloveTopBar
 import com.hypergrapher.flove.core.designsystem.GlassSurface
+import com.hypergrapher.flove.core.designsystem.IconTile
 import com.hypergrapher.flove.core.designsystem.StepSlider
 import com.hypergrapher.flove.core.designsystem.rememberAnimationsEnabled
 import com.hypergrapher.flove.core.designsystem.rememberFloveToastState
@@ -71,7 +71,6 @@ import com.hypergrapher.flove.core.map.MapScale
 import com.hypergrapher.flove.core.model.location.DistanceText
 import com.hypergrapher.flove.core.model.location.GeoPoint
 import com.hypergrapher.flove.core.model.location.Place
-import com.hypergrapher.flove.core.model.location.PlaceFor
 import com.hypergrapher.flove.core.model.location.PlaceIcon
 
 /** What the editor of a place does. */
@@ -80,7 +79,6 @@ class PlaceEditorActions(
     val onName: (String) -> Unit = {},
     val onIcon: (PlaceIcon) -> Unit = {},
     val onRadius: (Int) -> Unit = {},
-    val onWho: (PlaceFor) -> Unit = {},
     val onHere: () -> Unit = {},
     val onSave: () -> Unit = {},
     val onDelete: () -> Unit = {},
@@ -121,7 +119,6 @@ fun PlaceEditorRoute(
                 onName = viewModel::setName,
                 onIcon = { viewModel.setIcon(it, names) },
                 onRadius = viewModel::setRadius,
-                onWho = viewModel::setWho,
                 onHere = viewModel::useWhereIAm,
                 onSave = { viewModel.save(map.centre, onBack) },
                 onDelete = { sheet = PlaceSheet.Delete },
@@ -329,16 +326,14 @@ private fun PlaceForm(
         )
         Text(stringResource(R.string.place_radius_hint), style = FloveTheme.type.caption, color = c.text2)
     }
-    Column(verticalArrangement = Arrangement.spacedBy(spacing.s2)) {
-        Text(stringResource(R.string.place_who), style = FloveTheme.type.label, color = c.text)
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(spacing.s2),
-            verticalArrangement = Arrangement.spacedBy(spacing.s2),
-        ) {
-            PlaceFor.entries.forEach { who ->
-                FloveChip(whoText(who, state.partnerName), state.who == who, { actions.onWho(who) })
-            }
-        }
+    Row(horizontalArrangement = Arrangement.spacedBy(spacing.s3), verticalAlignment = Alignment.CenterVertically) {
+        IconTile(FloveIcons.EyeOff, tint = c.mint, compact = true)
+        Text(
+            stringResource(R.string.place_private, state.partnerName),
+            Modifier.weight(1f),
+            style = FloveTheme.type.small,
+            color = c.text2,
+        )
     }
     if (state.editing) {
         FloveButton(

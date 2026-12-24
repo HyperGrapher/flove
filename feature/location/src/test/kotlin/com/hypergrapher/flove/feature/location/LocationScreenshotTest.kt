@@ -23,7 +23,6 @@ import com.hypergrapher.flove.core.model.location.GeoPoint
 import com.hypergrapher.flove.core.model.location.LocationSide
 import com.hypergrapher.flove.core.model.location.LocationState
 import com.hypergrapher.flove.core.model.location.Place
-import com.hypergrapher.flove.core.model.location.PlaceFor
 import com.hypergrapher.flove.core.model.location.PlaceIcon
 import com.hypergrapher.flove.core.model.location.ShareMode
 import com.hypergrapher.flove.core.model.location.SharedPosition
@@ -223,7 +222,7 @@ class LocationScreenshotTest {
     @Test fun placeEdit_small_de() =
         shoot("Place_Edit", FloveDevice.Small, FloveLocale.De) {
             PlaceEditorContent(
-                PlaceEditorUiState(true, true, "Zuhause", radiusM = 300, who = PlaceFor.Both, partnerName = "Deniz"),
+                PlaceEditorUiState(true, true, "Zuhause", radiusM = 300, partnerName = "Deniz"),
                 remember { FloveMapState(HOME, PLACE_ZOOM) },
                 PlaceEditorActions(),
             )
@@ -279,7 +278,7 @@ class LocationScreenshotTest {
         val PLACES =
             listOf(
                 Place("home", "Home", PlaceIcon.Home.id, HOME.lat, HOME.lng, 200),
-                Place("work", "Work", PlaceIcon.Work.id, WORK.lat, WORK.lng, 300, who = PlaceFor.Partner),
+                Place("work", "Work", PlaceIcon.Work.id, WORK.lat, WORK.lng, 300),
             )
 
         fun ui(

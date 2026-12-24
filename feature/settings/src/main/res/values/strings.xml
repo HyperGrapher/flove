@@ -162,6 +162,7 @@
     <string name="notif_settings_type_place_leave">When your partner leaves a place</string>
     <string name="settings_widgets">Widgets</string>
     <string name="settings_widgets_hint">You two on your home screen</string>
+    <string name="notif_settings_type_trip_started">When your partner is on the way to you</string>
     <string name="notif_settings_type_trip_near">When your partner is almost with you</string>
     <string name="notif_settings_type_trip_arrived">When your partner has reached you</string>
 </resources>

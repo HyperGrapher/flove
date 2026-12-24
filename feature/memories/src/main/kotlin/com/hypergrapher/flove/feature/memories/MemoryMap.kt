@@ -21,6 +21,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -54,6 +56,8 @@ import com.hypergrapher.flove.core.map.MapScale
 import com.hypergrapher.flove.core.model.location.GeoMath
 import com.hypergrapher.flove.core.model.location.GeoPoint
 import com.hypergrapher.flove.core.model.memories.Memory
+import com.hypergrapher.flove.core.premium.PremiumFeature
+import com.hypergrapher.flove.core.premium.PremiumTeaser
 
 /** Memories that share a pin at this zoom, newest first. */
 internal data class MemorySpot(
@@ -208,6 +212,27 @@ private fun SpotCards(
                 }
             }
         }
+    }
+}
+
+/** What the map would be, for couples without Premium. What they placed before is kept. */
+@Composable
+internal fun PlacesTeaser(
+    onOpenPremium: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val spacing = FloveTheme.spacing
+    Column(
+        modifier
+            .fillMaxWidth()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = spacing.screen)
+            .padding(top = spacing.s4, bottom = FloveTabBarDefaults.contentBottomPaddingWithAction),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(spacing.s4),
+    ) {
+        SceneArt(Scene.Pins, size = FloveTheme.sizes.sceneEmpty)
+        PremiumTeaser(PremiumFeature.MemoryPlaces, onOpenPremium)
     }
 }
 

@@ -5,13 +5,14 @@ import androidx.navigation3.runtime.NavKey
 import com.hypergrapher.flove.core.model.nav.MemoryEditorKey
 import com.hypergrapher.flove.core.model.nav.MemoryKey
 import com.hypergrapher.flove.core.model.nav.MemoryPhotosKey
+import com.hypergrapher.flove.core.premium.PremiumFeature
 
 /** The screens a memory opens: its detail, the editor and the full-screen photos (pushed above the tab). */
 fun EntryProviderScope<NavKey>.memoryEntries(
     onBack: () -> Unit,
     onEdit: (String) -> Unit,
     onOpenPhoto: (String, Int) -> Unit,
-    onOpenPremium: () -> Unit,
+    onOpenPremium: (PremiumFeature) -> Unit,
 ) {
     entry<MemoryKey> { key ->
         MemoryDetailRoute(

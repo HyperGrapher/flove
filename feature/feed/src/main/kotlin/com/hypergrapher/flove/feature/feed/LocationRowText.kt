@@ -19,11 +19,11 @@ internal fun locationText(
     val (text, args) =
         when (item.event.type) {
             FeedTypes.PLACE_ARRIVE -> {
-                (if (mine) R.string.feed_place_arrive_mine else R.string.feed_place_arrive) to place
+                R.string.feed_place_arrive to place
             }
 
             FeedTypes.PLACE_LEAVE -> {
-                (if (mine) R.string.feed_place_leave_mine else R.string.feed_place_leave) to place
+                R.string.feed_place_leave to place
             }
 
             FeedTypes.TRIP_ARRIVED -> {

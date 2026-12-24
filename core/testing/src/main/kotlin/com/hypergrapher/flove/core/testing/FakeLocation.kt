@@ -7,8 +7,10 @@ import com.hypergrapher.flove.core.model.location.ShareMode
 import com.hypergrapher.flove.core.model.location.SharedPosition
 import com.hypergrapher.flove.core.network.LocationDataSource
 import com.hypergrapher.flove.core.network.PlaceDraft
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.onCompletion
 import kotlinx.coroutines.flow.onStart
 import java.time.Duration
@@ -25,6 +27,10 @@ class FakeLocationDataSource : LocationDataSource {
     var error: Throwable? = null
     var tripUntil: Instant = Instant.parse("2026-12-20T12:00:00Z")
     val signal = MutableSharedFlow<Unit>(extraBufferCapacity = 8)
+
+    /** Holds back an answer that was already read, like a slow connection; [looking] says that one waits. */
+    var holdState: CompletableDeferred<Unit>? = null
+    val looking = MutableStateFlow(false)
 
     /** How many maps listen right now. */
     var listening = 0
@@ -47,7 +53,12 @@ class FakeLocationDataSource : LocationDataSource {
 
     override suspend fun state(): LocationState {
         error?.let { throw it }
-        return current
+        val answer = current
+        holdState?.let {
+            looking.value = true
+            it.await()
+        }
+        return answer
     }
 
     override suspend fun setConsent(
@@ -120,7 +131,7 @@ class FakeLocationDataSource : LocationDataSource {
             )
     }
 
-    private fun PlaceDraft.toPlace(id: String) = Place(id, name, icon.id, point.lat, point.lng, radiusM, active, who)
+    private fun PlaceDraft.toPlace(id: String) = Place(id, name, icon.id, point.lat, point.lng, radiusM, active)
 
     override suspend fun createPlace(place: PlaceDraft): String {
         record("create place ${place.name}")

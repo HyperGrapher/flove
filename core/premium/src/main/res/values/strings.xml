@@ -12,6 +12,8 @@
   <string name="premium_feature_letters_body">As many sealed letters as you like, each with a photo</string>
   <string name="premium_feature_photos_title">30 photos per memory</string>
   <string name="premium_feature_photos_body">Keep a whole day in one memory</string>
+  <string name="premium_feature_memory_places_title">Memories on the map</string>
+  <string name="premium_feature_memory_places_body">Every memory where it happened, on a map of your own</string>
   <string name="premium_feature_location_title">Location and places</string>
   <string name="premium_feature_location_body">Only when you both say yes</string>
   <string name="premium_feature_widgets_title">Widget styles</string>

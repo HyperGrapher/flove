@@ -236,12 +236,13 @@ internal fun MainTabs(
                     memoriesEntry(
                         onOpenMemory = { navigator.push(MemoryKey(it)) },
                         onAddMemory = { navigator.push(MemoryEditorKey()) },
+                        onOpenPremium = { navigator.push(PremiumKey(it.id)) },
                     )
                     memoryEntries(
                         onBack = { navigator.back() },
                         onEdit = { navigator.push(MemoryEditorKey(memoryId = it)) },
                         onOpenPhoto = { memoryId, index -> navigator.push(MemoryPhotosKey(memoryId, index)) },
-                        onOpenPremium = { navigator.push(PremiumKey()) },
+                        onOpenPremium = { navigator.push(PremiumKey(it.id)) },
                     )
                     calendarEntries(
                         onBack = { navigator.back() },

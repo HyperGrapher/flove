@@ -9,7 +9,6 @@ import com.hypergrapher.flove.core.location.DeviceLocation
 import com.hypergrapher.flove.core.model.location.GeoMath
 import com.hypergrapher.flove.core.model.location.GeoPoint
 import com.hypergrapher.flove.core.model.location.Place
-import com.hypergrapher.flove.core.model.location.PlaceFor
 import com.hypergrapher.flove.core.model.location.PlaceIcon
 import com.hypergrapher.flove.core.network.PlaceDraft
 import dagger.assisted.Assisted
@@ -34,7 +33,6 @@ data class PlaceEditorUiState(
     val name: String = "",
     val icon: PlaceIcon = PlaceIcon.Home,
     val radiusM: Int = Place.DEFAULT_RADIUS_M,
-    val who: PlaceFor = PlaceFor.Both,
     val active: Boolean = true,
     /** Where the pin starts, or where "Use where I am now" sends it; the map takes it from there. */
     val jumpTo: GeoPoint? = null,
@@ -47,7 +45,7 @@ data class PlaceEditorUiState(
     val dirty: Boolean = false,
 )
 
-/** A place: where, how big, whose arrivals it tells about (docs/design/06-location.md §4). */
+/** A place of mine that tells me about my partner: where and how big (docs/design/06-location.md §4). */
 @HiltViewModel(assistedFactory = PlaceEditorViewModel.Factory::class)
 class PlaceEditorViewModel
     @AssistedInject
@@ -86,7 +84,6 @@ class PlaceEditorViewModel
                         name = place.name,
                         icon = place.picture,
                         radiusM = place.radiusM,
-                        who = place.who,
                         active = place.active,
                         jumpTo = place.point,
                     )
@@ -113,8 +110,6 @@ class PlaceEditorViewModel
         }
 
         fun setRadius(radiusM: Int) = mutable.update { it.copy(radiusM = radiusM, dirty = true) }
-
-        fun setWho(who: PlaceFor) = mutable.update { it.copy(who = who, dirty = true) }
 
         /** The map came to rest: looks up what is there, a moment later and only for a new spot. */
         fun onRest(point: GeoPoint) {
@@ -157,7 +152,7 @@ class PlaceEditorViewModel
                 mutable.update { it.copy(nameMissing = true) }
                 return
             }
-            val draft = PlaceDraft(name, form.icon, point, form.radiusM, form.who, form.active)
+            val draft = PlaceDraft(name, form.icon, point, form.radiusM, form.active)
             write(onDone) { location.savePlace(placeId, draft) }
         }
 

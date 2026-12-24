@@ -9,6 +9,7 @@ import com.hypergrapher.flove.core.model.location.LocationState
 import com.hypergrapher.flove.core.model.location.ShareMode
 import com.hypergrapher.flove.core.model.location.SharedPosition
 import com.hypergrapher.flove.core.model.location.SharingState
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
@@ -59,6 +60,35 @@ class LocationRepositoryTest {
             )
             val written = env.db.gamesDao().document("location")!!
             assertFalse(written, written.contains("52.52"))
+            env.close()
+        }
+
+    @Test
+    fun aSlowOldAnswerDoesNotBringBackWhatIChanged() =
+        runTest {
+            val env = env(both.copy(me = both.me.copy(mode = ShareMode.Always)))
+            val held = CompletableDeferred<Unit>()
+            env.locationSource.holdState = held
+            val look = launch { env.location.refresh() }
+            env.locationSource.looking.first { it }
+            env.location.setConsent(true, ShareMode.Live)
+            held.complete(Unit)
+            look.join()
+            assertEquals(
+                ShareMode.Live,
+                env.location
+                    .current()!!
+                    .me.mode,
+            )
+            env.locationSource.holdState = null
+            env.location.refresh()
+            assertEquals(
+                "later answers count again",
+                ShareMode.Live,
+                env.location
+                    .current()!!
+                    .me.mode,
+            )
             env.close()
         }
 

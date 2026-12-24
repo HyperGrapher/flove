@@ -58,7 +58,7 @@
     <string name="location_note_nudge_soon">Warte kurz, dann kannst du wieder anstupsen.</string>
     <string name="location_note_nudge_enough">Für heute sind das genug Anstupser.</string>
     <string name="location_note_no_fix">Dein Handy weiß gerade nicht, wo es ist.</string>
-    <string name="location_note_places_full">Ihr habt schon 5 Orte.</string>
+    <string name="location_note_places_full">Du hast schon 5 Orte.</string>
     <string name="promise_title">Das Versprechen</string>
     <string name="promise_see">Du siehst immer, ob du teilst</string>
     <string name="promise_history">Kein Standortverlauf</string>
@@ -69,15 +69,15 @@
     <string name="promise_battery_body">Damit ihr wisst, warum ein Handy still wird. Er wird mit deinem Standort gelöscht.</string>
     <string name="places_title">Orte</string>
     <string name="places_add">Ort hinzufügen</string>
-    <string name="places_add_first">Zuhause, Arbeit, Gym: erfahrt, wenn der andere ankommt</string>
+    <string name="places_add_first">Zuhause, Arbeit, Gym: erfahre, wenn %1$s dort ankommt</string>
     <string name="places_count">%1$d von %2$d</string>
-    <string name="places_asleep_title">Deine Orte schlafen auf diesem Handy</string>
-    <string name="places_asleep_body">Sie brauchen deinen genauen Standort, auch wenn Flove zu ist.</string>
-    <string name="places_asleep_action">Aufwecken</string>
-    <string name="places_permission_title">Damit Orte Bescheid geben</string>
-    <string name="places_permission_body">Damit %1$s erfährt, wenn du ankommst, braucht Android „Immer zulassen“.</string>
-    <string name="places_permission_when">Nur an euren Orten</string>
-    <string name="places_permission_when_hint">Dein Handy merkt selbst, wenn du einen Kreis betrittst oder verlässt.</string>
+    <string name="places_asleep_title">%1$s möchte wissen, wenn du ankommst</string>
+    <string name="places_asleep_body">%1$s hat dafür einen Ort gewählt. Dein Handy bemerkt ihn nur, wenn Flove deinen genauen Standort immer sehen darf.</string>
+    <string name="places_asleep_action">Erlauben</string>
+    <string name="places_permission_title">Wenn du ankommst und gehst</string>
+    <string name="places_permission_body">Damit %1$s erfährt, wenn du an einem gewählten Ort ankommst oder gehst, braucht Android „Immer zulassen“.</string>
+    <string name="places_permission_when">Nur an Orten, die %1$s gewählt hat</string>
+    <string name="places_permission_when_hint">Dein Handy merkt selbst, wenn du einen betrittst oder verlässt. Welche es sind, bleibt privat.</string>
     <string name="places_permission_never">Nie dein Weg dorthin</string>
     <string name="places_permission_never_hint">%1$s bekommt „angekommen“ und „gegangen“, keine Positionen.</string>
     <string name="places_permission_continue">Weiter</string>
@@ -90,12 +90,9 @@
     <string name="place_name_missing">Gib ihm einen Namen</string>
     <string name="place_radius">Größe des Kreises</string>
     <string name="place_radius_hint">Ein größerer Kreis ist zuverlässiger. 200 m passen für die meisten Orte.</string>
-    <string name="place_who">Wessen Ankunft?</string>
-    <string name="place_who_both">Wir beide</string>
-    <string name="place_who_me">Nur ich</string>
     <string name="place_save">Ort speichern</string>
     <string name="place_delete">Ort löschen</string>
-    <string name="place_delete_title">Diesen Ort für euch beide löschen?</string>
+    <string name="place_delete_title">Diesen Ort löschen?</string>
     <string name="place_discard">Änderungen verwerfen</string>
     <string name="place_discard_title">Ohne Speichern verlassen?</string>
     <string name="place_keep">Weiter bearbeiten</string>
@@ -166,7 +163,7 @@
     <string name="trip_until_hint">Dann endet es von selbst, spätestens nach 8 Stunden. Beenden kannst du jederzeit.</string>
     <string name="trip_until_unknown">%1$s ist noch nicht auf der Karte. Beende es bis dahin selbst, wenn du da bist. Es endet spätestens nach 8 Stunden.</string>
     <string name="trip_told">%1$s bekommt Bescheid</string>
-    <string name="trip_told_hint">Eine Benachrichtigung, wenn du gleich da bist, und eine, wenn du da bist.</string>
+    <string name="trip_told_hint">Eine Benachrichtigung, wenn du losgehst, wenn du gleich da bist und wenn du da bist.</string>
     <string name="trip_after">Danach</string>
     <string name="trip_after_mode">Du teilst wie vorher: „%1$s“.</string>
     <string name="trip_after_nothing">Bis zum nächsten Weg wird nichts geteilt.</string>
@@ -180,4 +177,8 @@
     <string name="map_partner_waiting_always">Der Pin erscheint, sobald das Handy von %1$s antwortet.</string>
     <string name="map_partner_waiting_trip">%1$s teilt nur unterwegs.</string>
     <string name="promise_see_body">Der Status steht hier, unter „Wir“ und auf der Karte. Unterwegs und bei „Immer teilen“ siehst du auch eine Benachrichtigung.</string>
+    <string name="places_private">Nur du siehst sie. Du erfährst, wenn %1$s ankommt oder geht, sofern das andere Handy den Standort immer zulässt.</string>
+    <string name="place_private">Du erfährst, wenn %1$s ankommt und geht. Nur du siehst diesen Ort.</string>
+    <string name="promise_places">Orte sind privat</string>
+    <string name="promise_places_body">Ihr könnt beide Orte wählen und erfahrt, wenn der andere ankommt oder geht. %1$s sieht deine nicht, und du siehst die von %1$s nicht.</string>
 </resources>

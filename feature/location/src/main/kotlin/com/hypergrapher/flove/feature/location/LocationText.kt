@@ -10,7 +10,6 @@ import androidx.compose.ui.res.stringResource
 import com.hypergrapher.flove.core.common.FloveError
 import com.hypergrapher.flove.core.common.Outcome
 import com.hypergrapher.flove.core.designsystem.FloveIcons
-import com.hypergrapher.flove.core.model.location.PlaceFor
 import com.hypergrapher.flove.core.model.location.PlaceIcon
 import com.hypergrapher.flove.core.model.location.ShareMode
 import com.hypergrapher.flove.core.model.rituals.NudgeRefusal
@@ -103,15 +102,4 @@ internal fun PlaceIcon.label(): Int =
         PlaceIcon.Food -> R.string.place_icon_food
         PlaceIcon.Heart -> R.string.place_icon_heart
         PlaceIcon.Pin -> R.string.place_icon_pin
-    }
-
-@Composable
-internal fun whoText(
-    who: PlaceFor,
-    partner: String,
-): String =
-    when (who) {
-        PlaceFor.Both -> stringResource(R.string.place_who_both)
-        PlaceFor.Me -> stringResource(R.string.place_who_me)
-        PlaceFor.Partner -> partner
     }

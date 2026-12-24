@@ -33,6 +33,7 @@ object PushTypes {
     const val LOCATION_CONSENT_CHANGED = "location_consent_changed"
     const val PLACE_ARRIVE = "place_arrive"
     const val PLACE_LEAVE = "place_leave"
+    const val TRIP_STARTED = "trip_started"
     const val TRIP_NEAR = "trip_near"
     const val TRIP_ARRIVED = "trip_arrived"
 
@@ -67,6 +68,7 @@ object PushTypes {
             LOCATION_CONSENT_CHANGED,
             PLACE_ARRIVE,
             PLACE_LEAVE,
+            TRIP_STARTED,
             TRIP_NEAR,
             TRIP_ARRIVED,
         )

@@ -49,13 +49,11 @@ data class LocationUiState(
     val alwaysAsleep: Boolean
         get() = location.me.consented && !blind && !permission.always && location.me.modeAt(now) == ShareMode.Always
 
-    /** A place is about me, and this phone cannot watch it. */
+    /** My partner chose places to hear about me, and this phone cannot notice them. */
     val placesAsleep: Boolean
         get() =
-            location.sharing.bothSaidYes && !permission.placesWork &&
-                location.places.any {
-                    it.active && it.who != com.hypergrapher.flove.core.model.location.PlaceFor.Partner
-                }
+            location.sharing.bothSaidYes && location.placesEnabled && !permission.placesWork &&
+                location.watch.isNotEmpty()
 }
 
 /** "Only when you both say yes" (docs/design/06-location.md §2). */
@@ -138,7 +136,7 @@ class LocationViewModel
             place: Place,
             on: Boolean,
         ) = act {
-            val draft = PlaceDraft(place.name, place.picture, place.point, place.radiusM, place.who, on)
+            val draft = PlaceDraft(place.name, place.picture, place.point, place.radiusM, on)
             location.savePlace(place.id, draft)
         }
 

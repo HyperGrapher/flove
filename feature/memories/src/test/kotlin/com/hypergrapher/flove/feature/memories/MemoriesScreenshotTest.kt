@@ -61,7 +61,7 @@ class MemoriesScreenshotTest {
         state: MemoriesUiState,
     ) = rule.captureScreen(name, device, locale, settleMillis = SETTLE_MILLIS) {
         Box(Modifier.fillMaxSize().background(FloveTheme.colors.bg)) {
-            MemoriesContent(state = state, onView = {}, onOpenMemory = {}, onAddMemory = {})
+            MemoriesContent(state = state, onView = {}, onOpenMemory = {}, onAddMemory = {}, onOpenPremium = {})
         }
     }
 
@@ -97,7 +97,7 @@ class MemoriesScreenshotTest {
             },
         ) {
             Box(Modifier.fillMaxSize().background(FloveTheme.colors.bg)) {
-                MemoriesContent(state(memories, MemoriesView.Places), {}, {}, {})
+                MemoriesContent(state(memories, MemoriesView.Places).copy(premium = true), {}, {}, {}, {})
             }
         }
     }
@@ -121,6 +121,15 @@ class MemoriesScreenshotTest {
             FloveLocale.De,
             MemoryFixtures.timeline,
         )
+
+    @Test fun placesLocked_modern_en() = locked(FloveDevice.Modern, FloveLocale.En)
+
+    @Test fun placesLocked_small_de() = locked(FloveDevice.Small, FloveLocale.De)
+
+    private fun locked(
+        device: FloveDevice,
+        locale: FloveLocale,
+    ) = shoot("Memories_PlacesLocked", device, locale, state(MemoryFixtures.placed, MemoriesView.Places))
 
     @Test fun spotPicker_modern_en() = picker(FloveDevice.Modern, FloveLocale.En)
 

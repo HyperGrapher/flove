@@ -16,6 +16,7 @@ One subscription covers both partners. The free tier stays generous. Premium is 
 | Check-in, date ideas, What fills your cup, bucket list, repair guide (M16) | Yes (premium date ideas marked in content) | Same, plus premium date ideas |
 | Calendar | Everything | Same |
 | Location and places | No | Yes (both must consent) |
+| Memories on the map (the "Places" view, choosing a spot) | Shown locked; spots from before are kept | Yes |
 | Widgets | Love-gradient style | Glass and warm styles |
 
 Changing this table is a product decision: record it in `docs/progress/decisions.md`.

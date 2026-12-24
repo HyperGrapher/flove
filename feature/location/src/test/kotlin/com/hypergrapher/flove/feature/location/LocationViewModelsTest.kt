@@ -11,11 +11,11 @@ import com.hypergrapher.flove.core.model.location.GeoPoint
 import com.hypergrapher.flove.core.model.location.LocationSide
 import com.hypergrapher.flove.core.model.location.LocationState
 import com.hypergrapher.flove.core.model.location.Place
-import com.hypergrapher.flove.core.model.location.PlaceFor
 import com.hypergrapher.flove.core.model.location.PlaceIcon
 import com.hypergrapher.flove.core.model.location.ShareMode
 import com.hypergrapher.flove.core.model.location.SharedPosition
 import com.hypergrapher.flove.core.model.location.SharingState
+import com.hypergrapher.flove.core.model.location.WatchedCircle
 import com.hypergrapher.flove.core.testing.FakeDeviceLocation
 import com.hypergrapher.flove.core.testing.FakeTripControl
 import com.hypergrapher.flove.core.testing.FeatureEnv
@@ -47,7 +47,7 @@ class LocationViewModelsTest {
 
     private val context: Context = ApplicationProvider.getApplicationContext()
     private val device = FakeDeviceLocation()
-    private val home = Place("home", "Home", "home", 52.5, 13.4, 200, active = true, who = PlaceFor.Both)
+    private val home = Place("home", "Home", "home", 52.5, 13.4, 200, active = true)
     private val both =
         LocationState(
             active = true,
@@ -160,9 +160,13 @@ class LocationViewModelsTest {
         runTest {
             device.permission.value = LocationPermission(LocationAccess.None)
             val env = env(both)
-            val state = consent(env).state.first { it.location.active }
+            val vm = consent(env)
+            val state = vm.state.first { it.location.active }
             assertTrue(state.blind)
-            assertTrue(state.placesAsleep)
+            assertFalse("my own places need nothing from this phone", state.placesAsleep)
+            env.locationSource.current = both.copy(watch = listOf(WatchedCircle("w", 52.4, 13.3)))
+            env.location.refresh()
+            vm.state.first { it.placesAsleep }
             env.close()
         }
 

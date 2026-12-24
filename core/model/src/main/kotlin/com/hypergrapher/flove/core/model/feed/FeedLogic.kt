@@ -555,6 +555,12 @@ private fun isDeletedMemory(
     context: FeedContext,
 ): Boolean = context.memoriesComplete && event.type in FeedTypes.MEMORY_EVENTS && event.subjectId !in context.memoryIds
 
+/** Where I arrived is news for the one who chose the place, and private to them: my own phone never lists it. */
+private fun isAboutMe(
+    event: FeedEvent,
+    context: FeedContext,
+): Boolean = event.type in FeedTypes.PLACE_EVENTS && event.actorId == context.me
+
 /** Turns the raw events into the feed's state: unread, Needs you, rows grouped by couple day. */
 object FeedBuilder {
     /** Consecutive thread messages on one subject, at most this far apart, collapse into one row (05-feed.md §4). */
@@ -592,7 +598,7 @@ object FeedBuilder {
                 .maxByOrNull { it.createdAt }
                 ?.id
         return events
-            .filterNot { it.silent || isDeletedMemory(it, ctx) }
+            .filterNot { it.silent || isDeletedMemory(it, ctx) || isAboutMe(it, ctx) }
             .map { event ->
                 FeedItem(
                     event = event,

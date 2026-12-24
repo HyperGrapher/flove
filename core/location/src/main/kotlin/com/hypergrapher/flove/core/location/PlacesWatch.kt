@@ -32,7 +32,7 @@ import com.hypergrapher.flove.core.data.SignOutHook
 import com.hypergrapher.flove.core.model.SessionState
 import com.hypergrapher.flove.core.model.location.GeofenceRules
 import com.hypergrapher.flove.core.model.location.LocationState
-import com.hypergrapher.flove.core.model.location.Place
+import com.hypergrapher.flove.core.model.location.WatchedCircle
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.suspendCancellableCoroutine
@@ -50,7 +50,7 @@ interface Geofences {
     /** What was registered: place id to its signature. Empty after [forget]. */
     fun registered(): Map<String, String>
 
-    suspend fun add(places: List<Place>): Boolean
+    suspend fun add(places: List<WatchedCircle>): Boolean
 
     suspend fun remove(ids: List<String>)
 
@@ -105,7 +105,7 @@ class PlayGeofences
         override fun registered(): Map<String, String> =
             prefs.all.mapNotNull { (id, signature) -> (signature as? String)?.let { id to it } }.toMap()
 
-        override suspend fun add(places: List<Place>): Boolean {
+        override suspend fun add(places: List<WatchedCircle>): Boolean {
             val request =
                 GeofencingRequest
                     .Builder()
@@ -126,7 +126,7 @@ class PlayGeofences
 
         override fun forget() = prefs.edit { clear() }
 
-        private fun circle(place: Place): Geofence =
+        private fun circle(place: WatchedCircle): Geofence =
             Geofence
                 .Builder()
                 .setRequestId(place.id)

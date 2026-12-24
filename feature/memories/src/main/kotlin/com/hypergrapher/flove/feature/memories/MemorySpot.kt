@@ -32,6 +32,8 @@ import com.hypergrapher.flove.core.designsystem.FloveButtonSize
 import com.hypergrapher.flove.core.designsystem.FloveButtonVariant
 import com.hypergrapher.flove.core.designsystem.FloveIconButton
 import com.hypergrapher.flove.core.designsystem.FloveIcons
+import com.hypergrapher.flove.core.designsystem.FlovePill
+import com.hypergrapher.flove.core.designsystem.FlovePillTone
 import com.hypergrapher.flove.core.designsystem.FloveTheme
 import com.hypergrapher.flove.core.designsystem.FloveTopBar
 import com.hypergrapher.flove.core.designsystem.GlassSurface
@@ -42,10 +44,11 @@ import com.hypergrapher.flove.core.map.MapPicker
 import com.hypergrapher.flove.core.model.location.GeoPoint
 import kotlinx.coroutines.launch
 
-/** The editor's row that puts a memory on the map (M20). */
+/** The editor's row that puts a memory on the map (M20). Without Premium it leads there; a spot from before stays. */
 @Composable
 internal fun SpotRow(
     set: Boolean,
+    premium: Boolean,
     onPick: () -> Unit,
     onRemove: () -> Unit,
 ) {
@@ -58,10 +61,24 @@ internal fun SpotRow(
             divider = false,
             onClick = onPick,
             trailing =
-                if (set) {
-                    { FloveIconButton(FloveIcons.X, stringResource(R.string.memory_spot_remove), onRemove) }
-                } else {
-                    null
+                when {
+                    set -> {
+                        { FloveIconButton(FloveIcons.X, stringResource(R.string.memory_spot_remove), onRemove) }
+                    }
+
+                    !premium -> {
+                        {
+                            FlovePill(
+                                stringResource(R.string.memory_spot_premium),
+                                tone = FlovePillTone.Premium,
+                                icon = FloveIcons.Crown,
+                            )
+                        }
+                    }
+
+                    else -> {
+                        null
+                    }
                 },
         )
     }

@@ -414,7 +414,7 @@ class DetailInShellScreenshotTest {
             )
         rule.captureScreen(name, device, locale, systemBars = true) {
             MainShell(navigator.selectedIndex, {}, 0, showTabBar = navigator.showsTabBar) {
-                MemoriesContent(state, onView = {}, onOpenMemory = {}, onAddMemory = {})
+                MemoriesContent(state, onView = {}, onOpenMemory = {}, onAddMemory = {}, onOpenPremium = {})
             }
         }
         rule.assertNotUnderTabBar(MEMORIES_ADD_TAG)

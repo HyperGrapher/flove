@@ -88,22 +88,6 @@ data class LocationSide(
     fun modeAt(now: Instant): ShareMode = if (onTrip(now)) mode else modeAfter ?: mode
 }
 
-/** Whose arrivals a place tells about. */
-@Serializable
-enum class PlaceFor {
-    @SerialName("both")
-    Both,
-
-    @SerialName("me")
-    Me,
-
-    @SerialName("partner")
-    Partner,
-    ;
-
-    val id: String get() = name.lowercase()
-}
-
 /** The picture of a place; it is stored by its name, so an unknown one falls back to the pin. */
 enum class PlaceIcon(
     val id: String,
@@ -122,7 +106,7 @@ enum class PlaceIcon(
     }
 }
 
-/** A circle that tells when somebody arrives and leaves. */
+/** A circle of mine that tells me when my partner arrives and leaves. Only I see it. */
 @Serializable
 data class Place(
     val id: String,
@@ -132,7 +116,6 @@ data class Place(
     val lng: Double,
     @SerialName("radius_m") val radiusM: Int = DEFAULT_RADIUS_M,
     val active: Boolean = true,
-    val who: PlaceFor = PlaceFor.Both,
 ) {
     val point: GeoPoint get() = GeoPoint(lat, lng)
     val picture: PlaceIcon get() = PlaceIcon.of(icon)
@@ -147,6 +130,15 @@ data class Place(
     }
 }
 
+/** A circle my partner made about me: enough for this phone to notice it, and nothing to show. */
+@Serializable
+data class WatchedCircle(
+    val id: String,
+    val lat: Double,
+    val lng: Double,
+    @SerialName("radius_m") val radiusM: Int = Place.DEFAULT_RADIUS_M,
+)
+
 /** Everything the location screens show. [active] is the server's word: both said yes, nobody paused, premium. */
 @Serializable
 data class LocationState(
@@ -156,7 +148,10 @@ data class LocationState(
     val asked: Boolean = false,
     val me: LocationSide = LocationSide(),
     val partner: LocationSide = LocationSide(),
+    /** Mine; my partner's stay theirs. */
     val places: List<Place> = emptyList(),
+    /** What this phone looks out for, for my partner. */
+    val watch: List<WatchedCircle> = emptyList(),
 ) {
     val sharing: SharingState get() = SharingState.of(me, partner)
 }

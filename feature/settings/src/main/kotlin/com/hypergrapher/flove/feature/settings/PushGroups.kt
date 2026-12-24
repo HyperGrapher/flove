@@ -57,6 +57,7 @@ internal enum class PushGroup(
         R.string.notif_settings_group_location,
         listOf(
             PushTypes.LOCATION_CONSENT_CHANGED,
+            PushTypes.TRIP_STARTED,
             PushTypes.TRIP_NEAR,
             PushTypes.TRIP_ARRIVED,
             PushTypes.PLACE_ARRIVE,

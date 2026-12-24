@@ -150,6 +150,8 @@ class NotificationText(
                 "notif_place_arrive_body" to R.string.notif_place_arrive_body,
                 "notif_place_leave_title" to R.string.notif_place_leave_title,
                 "notif_place_leave_body" to R.string.notif_place_leave_body,
+                "notif_trip_started_title" to R.string.notif_trip_started_title,
+                "notif_trip_started_body" to R.string.notif_trip_started_body,
                 "notif_trip_near_title" to R.string.notif_trip_near_title,
                 "notif_trip_near_body" to R.string.notif_trip_near_body,
                 "notif_trip_arrived_title" to R.string.notif_trip_arrived_title,

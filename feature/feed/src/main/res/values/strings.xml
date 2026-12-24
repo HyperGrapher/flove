@@ -172,9 +172,7 @@
     <string name="feed_settings_zone_mine">You changed the time zone of your day</string>
     <string name="feed_place_gone">a place</string>
     <string name="feed_place_arrive">%1$s arrived at %2$s</string>
-    <string name="feed_place_arrive_mine">You arrived at %1$s</string>
     <string name="feed_place_leave">%1$s left %2$s</string>
-    <string name="feed_place_leave_mine">You left %1$s</string>
     <string name="feed_location_asked">%1$s would like to share locations with you</string>
     <string name="feed_location_asked_mine">You said yes to sharing locations</string>
     <string name="feed_location_both">%1$s said yes: you both share your location now</string>

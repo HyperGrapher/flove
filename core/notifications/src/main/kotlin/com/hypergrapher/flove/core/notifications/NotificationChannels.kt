@@ -40,7 +40,7 @@ object NotificationChannels {
             PushTypes.CHECKIN_DONE, PushTypes.DATE_IDEA_MATCH -> PARTNER
             PushTypes.LOCATION_CONSENT_CHANGED -> PARTNER
             PushTypes.PLACE_ARRIVE, PushTypes.PLACE_LEAVE -> PLACES
-            PushTypes.TRIP_NEAR, PushTypes.TRIP_ARRIVED -> PARTNER
+            PushTypes.TRIP_STARTED, PushTypes.TRIP_NEAR, PushTypes.TRIP_ARRIVED -> PARTNER
             PushTypes.EVENT_REMINDER -> REMINDERS
             PushTypes.NUDGE_SENT, PushTypes.GAME_NUDGE -> NUDGES
             PushTypes.NEW_DAY, PushTypes.RITUAL_REMINDER -> REMINDERS

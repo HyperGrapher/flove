@@ -103,19 +103,12 @@ class LocationRulesTest {
         assertNull(task(state.copy(me = trip.copy(tripUntil = now, modeAfter = null))))
     }
 
-    private fun place(
-        id: String,
-        who: PlaceFor = PlaceFor.Both,
-        active: Boolean = true,
-        radius: Int = 200,
-        name: String = "Home",
-    ) = Place(id, name, "home", gate.lat, gate.lng, radius, active, who)
+    private fun circle(id: String) = WatchedCircle(id, gate.lat, gate.lng, 200)
 
     @Test
     fun `this phone watches the places that are about me`() {
-        val places =
-            listOf(place("a"), place("b", PlaceFor.Me), place("c", PlaceFor.Partner), place("d", active = false))
-        val state = LocationState(active = true, places = places)
+        val mine = Place("mine", "Work", lat = gate.lat, lng = gate.lng)
+        val state = LocationState(active = true, places = listOf(mine), watch = listOf(circle("a"), circle("b")))
         assertEquals(listOf("a", "b"), GeofenceRules.wanted(state).map { it.id })
         assertTrue(GeofenceRules.wanted(state.copy(active = false)).isEmpty())
         assertTrue(GeofenceRules.wanted(state.copy(placesEnabled = false)).isEmpty())
@@ -124,12 +117,12 @@ class LocationRulesTest {
 
     @Test
     fun `only what changed is registered again`() {
-        val a = place("a")
+        val a = circle("a")
         val known = mapOf("a" to GeofenceRules.signature(a), "gone" to "x")
-        val same = GeofenceRules.diff(known, listOf(a.copy(name = "Our home")))
+        val same = GeofenceRules.diff(known, listOf(a.copy()))
         assertTrue(same.add.isEmpty())
         assertEquals(listOf("gone"), same.remove)
-        val bigger = GeofenceRules.diff(known - "gone", listOf(a.copy(radiusM = 400), place("b")))
+        val bigger = GeofenceRules.diff(known - "gone", listOf(a.copy(radiusM = 400), circle("b")))
         assertEquals(listOf("a", "b"), bigger.add.map { it.id })
         assertTrue(bigger.remove.isEmpty())
         assertTrue(GeofenceRules.diff(mapOf("a" to GeofenceRules.signature(a)), listOf(a)).nothing)
@@ -162,8 +155,8 @@ class LocationRulesTest {
             "partner":{"consented":true,"mode":"live","paused":false,"position":{"lat":52.5,"lng":13.4,
             "accuracy_m":1500,"battery":64,"updated_at":"2026-12-23T11:58:00.123456+00:00"},
             "at_place":{"id":"p","since":"2026-12-23T08:12:00+00:00"}},
-            "places":[{"id":"p","name":"Work","icon":"rocket","lat":52.5,"lng":13.4,"radius_m":300,"active":true,
-            "who":"partner"}]}"""
+            "places":[{"id":"p","name":"Work","icon":"rocket","lat":52.5,"lng":13.4,"radius_m":300,"active":true}],
+            "watch":[{"id":"w","lat":52.4,"lng":13.3,"radius_m":150}]}"""
         val state = Json { ignoreUnknownKeys = true }.decodeFromString(LocationState.serializer(), text)
         assertTrue(state.me.onTrip(now))
         assertEquals(ShareMode.OnMyWay, state.me.modeAt(now))
@@ -171,6 +164,6 @@ class LocationRulesTest {
         assertFalse(state.me.onTrip(now + Duration.ofHours(2)))
         assertTrue(state.partner.position!!.rough)
         assertEquals(PlaceIcon.Pin, state.places.single().picture)
-        assertEquals(PlaceFor.Partner, state.places.single().who)
+        assertEquals(WatchedCircle("w", 52.4, 13.3, 150), state.watch.single())
     }
 }

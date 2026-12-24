@@ -32,8 +32,11 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.Json
 import java.time.Instant
+import java.util.concurrent.atomic.AtomicLong
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -73,6 +76,11 @@ class LocationRepository
 
         private val positions = MutableStateFlow(Positions())
 
+        /** Answers can overtake each other; see [keep]. */
+        private val order = AtomicLong()
+        private val writing = Mutex()
+        private var newest = 0L
+
         private fun me(): String? = (session.state.value as? SessionState.SignedIn)?.userId
 
         /**
@@ -95,7 +103,7 @@ class LocationRepository
                 )
             }.distinctUntilChanged()
 
-        suspend fun refresh(): Outcome<Unit> = keep { source.state() }
+        suspend fun refresh(): Outcome<Unit> = keep(looks = true) { source.state() }
 
         /** My yes or no. A no deletes my position on the server. */
         suspend fun setConsent(
@@ -188,17 +196,28 @@ class LocationRepository
         private fun Outcome<*>.error(): FloveError? = (this as? Outcome.Failure)?.error
 
         @Suppress("ReturnCount") // each early return is one reason not to keep it
-        private suspend fun keep(fetch: suspend () -> LocationState): Outcome<Unit> {
+        private suspend fun keep(
+            looks: Boolean = false,
+            fetch: suspend () -> LocationState,
+        ): Outcome<Unit> {
             val user = me() ?: return Outcome.Failure(FloveError.Unauthorized)
             val coupleId = couple.coupleId.first()
+            // a look is as old as its question, a change as new as its answer
+            val asked = order.incrementAndGet()
             val fetched = runCatchingFlove { fetch() }
             if (fetched !is Outcome.Success) return fetched as Outcome.Failure
+            val turn = if (looks) asked else order.incrementAndGet()
             val state = fetched.value
             val bare = state.copy(me = state.me.copy(position = null), partner = state.partner.copy(position = null))
             val text = json.encodeToString(LocationState.serializer(), bare)
-            val kept = dao.putIf({ me() == user }, GameDocumentEntity(KEY, text, clock.now().toEpochMilli()))
-            if (!kept) return Outcome.Failure(FloveError.Unauthorized)
-            positions.value = Positions(coupleId, state.me.position, state.partner.position)
+            writing.withLock {
+                // something newer was faster: this answer must not bring back what was changed since
+                if (turn < newest) return Outcome.Success(Unit)
+                val kept = dao.putIf({ me() == user }, GameDocumentEntity(KEY, text, clock.now().toEpochMilli()))
+                if (!kept) return Outcome.Failure(FloveError.Unauthorized)
+                newest = turn
+                positions.value = Positions(coupleId, state.me.position, state.partner.position)
+            }
             listeners.get().forEach { it.onState(current()) }
             return Outcome.Success(Unit)
         }
@@ -252,6 +271,11 @@ abstract class LocationSyncModule {
     @IntoMap
     @StringKey("place_leave")
     abstract fun left(impl: LocationSyncAction): SyncAction
+
+    @Binds
+    @IntoMap
+    @StringKey("trip_started")
+    abstract fun tripStarted(impl: LocationSyncAction): SyncAction
 
     @Binds
     @IntoMap

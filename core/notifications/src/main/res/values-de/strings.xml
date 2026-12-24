@@ -97,6 +97,8 @@
     <string name="notif_place_leave_body">Tippe, um die Karte zu sehen.</string>
     <string name="notif_channel_trip_name">Standort teilen</string>
     <string name="notif_channel_trip_description">Zu sehen, solange du unterwegs bist oder immer teilst, mit einem Knopf zum Beenden</string>
+    <string name="notif_trip_started_title">%1$s ist unterwegs zu dir</string>
+    <string name="notif_trip_started_body">Du kannst auf der Karte mitschauen.</string>
     <string name="notif_trip_near_title">%1$s ist gleich da</string>
     <string name="notif_trip_near_body">Weniger als einen Kilometer entfernt. Tippe für die Karte.</string>
     <string name="notif_trip_arrived_title">%1$s ist da</string>

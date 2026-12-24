@@ -123,7 +123,7 @@ internal fun PlacesPermissionContent(
             Point(
                 FloveIcons.MapPin,
                 FloveTheme.colors.sky,
-                stringResource(R.string.places_permission_when),
+                stringResource(R.string.places_permission_when, partner),
                 stringResource(R.string.places_permission_when_hint),
             ),
             Point(

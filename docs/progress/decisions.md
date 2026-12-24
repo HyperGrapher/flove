@@ -1183,3 +1183,18 @@ Why: the app read the accuracy as a whole number, so the first real GPS reading 
 ### D-326: The real map is tested on emulators (M20)
 Decision: `core/map` has a small device test that opens the real map with real tiles, looks for both pins and opens and leaves it several times. `.github/workflows/map.yml` runs it on Android 8 and 14 when the map module, the library versions or the workflow change. New test dependency: `androidx.test:runner`.
 Why: every other test draws a sketch in place of the map, so nothing saw the real one before Burak's phone did. The emulators run with OpenGL ES 3.1 (`-gpu swangle`), as phones have it: with the plain software graphics (3.0) pins, city names and dashes are not drawn.
+
+### D-327: Places are private and always about the partner (M20, Burak's phone test; replaces the "whose arrivals" of D-272)
+Decision: a place belongs to its maker, who alone sees it and is told when the partner arrives or leaves. The choice "Both of us / Only me / Partner" is gone; each of us has up to 5. The feed row is only for the maker. The partner's phone needs the circle to notice an arrival, so it gets the position and size, never the name, and the app shows nothing of it. The partner still learns that places exist: one line in "The promise" says so for both, and their Location screen asks for "Allow all the time" when a place needs it, without saying which.
+Why: Burak wants to mark places for the other without them being seen. Android gives the needed permission only on the phone that is watched, and nobody should be followed without knowing that it can happen.
+Existing places: "Both of us" and "Partner" stay with their maker, "Only me" goes to the partner, who was the one told.
+
+### D-328: Starting a trip tells the partner (M20, Burak's answer; changes D-271)
+Decision: "Deniz is on the way" as a push that opens the map, once per trip and not when we are already together. No feed row; "almost there" and "has arrived" replace it. In quiet hours it comes without a sound.
+
+### D-329: "Places" in Memories needs Premium (M20, Burak's answer; replaces D-273)
+Decision: the map of memories and choosing where one happened are premium, checked on the server. Free couples see what it is and a way to Premium. A spot chosen before stays when premium ends, survives edits and can be taken off.
+
+### D-330: Leaving "Always" ends the background service at once (M20, Burak's phone test)
+Finding: after switching from "Always" to "While we're both on", Android's sharing notification stayed. It did not happen on an emulator, but two ways to it were in the code: a slower, older answer of the server could overwrite the new choice on the phone, and a service that started during the switch kept its notification for up to ten seconds while it waited for work. The first one fits what Burak saw, but is not proven to be it.
+Decision: the phone ignores answers older than the last change; the service stops as soon as my own choice needs no background, is told so directly, and takes its notification away before it ends. "Nothing read yet" is not such a choice, so a restart by the system still works.
