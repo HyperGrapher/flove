@@ -1,0 +1,40 @@
+name: measure
+on:
+  push:
+    branches: ['measure/stress']
+permissions:
+  contents: read
+concurrency:
+  group: measure-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx4g -XX:+UseParallelGC -Dfile.encoding=UTF-8"
+jobs:
+  stress:
+    name: stress ${{ matrix.jvm }} ${{ matrix.n }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix: {jvm: [quick, full], n: [1, 2, 3]}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/*/screenshots/
+            !/*/*/screenshots/
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '21'}
+      - uses: gradle/actions/setup-gradle@v4
+        with: {cache-read-only: true}
+      - run: |
+          [ ${{ matrix.jvm }} = quick ] || sed -i '/TieredStopAtLevel/d' build-logic/convention/src/main/kotlin/Conventions.kt
+          t=""; for m in calendar explore extras feed games home letters location memories onboarding pairing questions rituals settings devtools auth premium; do t="$t :feature:$m:testDebugUnitTest --tests *ViewModel*"; done
+          set -f
+          for i in 1 2 3 4 5 6 7 8; do
+            s=$(date +%s); ./gradlew $t --continue --rerun > log.txt 2>&1; rc=$?
+            echo "STRESS ${{ matrix.jvm }} round $i rc=$rc $(( $(date +%s)-s ))s $(grep -E ' > .* FAILED' log.txt | sort -u | tr '\n' ';')"
+            grep -E "^e: |went wrong" -A4 log.txt | grep -v "failing tests" | head -8
+          done
