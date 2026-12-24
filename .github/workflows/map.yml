@@ -25,6 +25,12 @@ jobs:
         api: [26, 34]
     steps:
       - uses: actions/checkout@v4
+        with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/*/screenshots/
+            !/*/*/screenshots/
       - uses: actions/setup-java@v4
         with:
           distribution: temurin

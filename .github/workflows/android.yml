@@ -1,10 +1,11 @@
 name: android
 # Built and published by release.yml (pull requests and master). Not triggered on its own.
-# Three jobs run at the same time on separate machines (D-210):
-#   lint  ./gradlew ciLint   (affectedLint with the tests-only label): formatting, detekt, design tokens,
-#         Flove B variant check, Android lint
-#   test  ./gradlew ciTest   (affectedTest with the tests-only label): unit and screenshot tests
-#   apk   two jobs: the signed release APK and Flove B, each with its own R8 run (skipped with the tests-only label)
+# Seven jobs run at the same time on separate machines (D-210, D-341):
+#   lint      ./gradlew ciLint (affectedLint with the tests-only label): formatting, detekt, design tokens,
+#             Flove B variant check, Android lint
+#   test 1-4  ./gradlew ciTest -Pflove.shard=<i>/4 (affectedTest with the label): unit and screenshot tests; Gradle deals
+#             the modules out, so every module runs in exactly one of them
+#   apk       two jobs: the signed release APK and Flove B, each with its own R8 run (skipped with the label)
 # The Gradle tasks are defined in the root build, so this file does not change when modules or tools are added.
 on:
   workflow_call:
@@ -15,6 +16,10 @@ on:
         default: dev
       build_apk:
         description: "false runs the checks only (tests-only label): no APK is assembled, collected or uploaded"
+        type: boolean
+        default: true
+      run_checks:
+        description: "false builds the APKs only: release.yml found that these exact files passed every check already"
         type: boolean
         default: true
       scope:
@@ -38,18 +43,30 @@ env:
 
 jobs:
   checks:
-    name: ${{ matrix.part }}
+    name: ${{ matrix.part }}${{ matrix.shard && format(' {0}', matrix.shard) }}
+    if: inputs.run_checks
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        part: [lint, test]
+        include:
+          - part: lint
+          - { part: test, shard: 1/4 }
+          - { part: test, shard: 2/4 }
+          - { part: test, shard: 3/4 }
+          - { part: test, shard: 4/4 }
     steps:
+      # The screenshots are 400 MB, and only the tests read them.
       - uses: actions/checkout@v4
         with:
           # The PR's merge commit and its first parent (master), so the affected scope can list the PR's files.
           fetch-depth: 2
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            ${{ matrix.part == 'lint' && '!/*/screenshots/' || '!/docs/mockups/' }}
+            ${{ matrix.part == 'lint' && '!/*/*/screenshots/' || '!/art/' }}
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -58,17 +75,21 @@ jobs:
         with:
           # PR runs save their cache too (it stays with the PR), so the next push restores the tasks that did not change.
           cache-read-only: false
+          # Tidying up starts Gradle once more; only master does it, for the caches every new PR starts from.
+          cache-cleanup: ${{ github.event_name == 'pull_request' && 'never' || 'on-success' }}
 
       # No secrets in this job: Gradle runs the PR's code here (review M23).
       - name: Checks (${{ matrix.part }}, ${{ inputs.scope }})
         env:
           PART: ${{ matrix.part }}
           SCOPE: ${{ inputs.scope }}
+          SHARD: ${{ matrix.shard }}
         run: |
           set -o pipefail
           # ciLint, ciTest, affectedLint or affectedTest
           task="${SCOPE}$(printf '%s' "${PART:0:1}" | tr '[:lower:]' '[:upper:]')${PART:1}"
           args=()
+          if [ -n "$SHARD" ]; then args+=("-Pflove.shard=$SHARD"); fi
           if [ "$SCOPE" = "affected" ]; then
             # The checkout is the PR's merge commit; its first parent is master as the PR sees it.
             args+=("-Pflove.affectedBase=HEAD^1")
@@ -79,11 +100,12 @@ jobs:
         if: failure()
         env:
           PART: ${{ matrix.part }}
+          SHARD: ${{ matrix.shard }}
         run: |
           mkdir -p "$RUNNER_TEMP/failure"
-          out="$RUNNER_TEMP/failure/summary-$PART.md"
+          out="$RUNNER_TEMP/failure/summary-$PART-${SHARD%/*}.md"
           {
-            echo "**Failed tasks ($PART):**"
+            echo "**Failed tasks ($PART $SHARD):**"
             echo
             grep -hE "^> Task .* FAILED|^FAILURE: |What went wrong" "$RUNNER_TEMP"/*.log 2>/dev/null | sort -u | head -30 | sed 's/^/- /' || true
             echo
@@ -104,14 +126,14 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
-          name: Flove-ci-failure-${{ matrix.part }}
+          name: Flove-ci-failure-${{ matrix.part }}-${{ strategy.job-index }}
           path: ${{ runner.temp }}/failure
           retention-days: 7
 
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: failure()
         with:
-          name: Flove-reports-${{ matrix.part }}
+          name: Flove-reports-${{ matrix.part }}-${{ strategy.job-index }}
           path: |
             **/build/reports/**
             **/build/outputs/roborazzi/**
@@ -143,6 +165,12 @@ jobs:
       GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/*/screenshots/
+            !/*/*/screenshots/
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -150,6 +178,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           cache-read-only: false
+          cache-cleanup: ${{ github.event_name == 'pull_request' && 'never' || 'on-success' }}
 
       - name: Write google-services.json (only when the secret exists, from M07)
         run: |
