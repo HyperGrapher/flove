@@ -6,7 +6,7 @@ on:
     branches: [promo-video]
 
 permissions:
-  contents: read
+  contents: write # the sealed clips come back on this branch, under takes/
 
 env:
   GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx3g -Dfile.encoding=UTF-8"
@@ -31,6 +31,12 @@ jobs:
         job: ${{ fromJson(needs.plan.outputs.jobs) }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          sparse-checkout: |
+            /*
+            !/takes/
+          sparse-checkout-cone-mode: false
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -66,10 +72,20 @@ jobs:
           tar -C "$OUT" -cf - . | openssl cms -encrypt -binary -stream -aes256 -outform DER \
             -out "$RUNNER_TEMP/sealed.bin" .github/film/cert.pem
           ls -la "$RUNNER_TEMP/sealed.bin"
-      - uses: actions/upload-artifact@v4
+      - name: Deliver
         if: always()
-        with:
-          name: sealed-${{ matrix.job.id }}
-          path: ${{ runner.temp }}/sealed.bin
-          compression-level: 0
-          retention-days: 2
+        env:
+          ID: ${{ matrix.job.id }}
+        run: |
+          git config user.name "takes" && git config user.email "takes@users.noreply.github.com"
+          split -b 45m -d "$RUNNER_TEMP/sealed.bin" "$RUNNER_TEMP/$ID.bin."
+          for try in $(seq 1 12); do
+            git fetch -q --depth 1 --filter=blob:none origin promo-video && git reset -q --soft FETCH_HEAD && git read-tree FETCH_HEAD
+            mkdir -p takes && cp "$RUNNER_TEMP/$ID".bin.* takes/
+            for f in takes/"$ID".bin.*; do
+              git update-index --add --cacheinfo "100644,$(git hash-object -w "$f"),$f"
+            done
+            git commit -q -m "chore: take $ID" && git push -q origin HEAD:promo-video && exit 0
+            sleep $((RANDOM % 8 + 3))
+          done
+          exit 1

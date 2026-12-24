@@ -1,4 +1,14 @@
 [
-  {"id":"games-a","module":":feature:games","tests":"*GamesFilmA*","only":""},
-  {"id":"games-sw","module":":feature:games","tests":"*GamesFilmA*","only":"s13","render":"software","dpi":"xxhdpi"}
+  {"id":"games-a","module":":feature:games","tests":"*GamesFilmA*"},
+  {"id":"games-b","module":":feature:games","tests":"*GamesFilmB*"},
+  {"id":"games-c","module":":feature:games","tests":"*GamesFilmC*"},
+  {"id":"games-d","module":":feature:games","tests":"*GamesFilmD*"},
+  {"id":"tabs-a","module":":app","tests":"*TabsFilmA*"},
+  {"id":"tabs-b","module":":app","tests":"*TabsFilmB*"},
+  {"id":"tabs-c","module":":app","tests":"*TabsFilmC*"},
+  {"id":"tabs-d","module":":app","tests":"*TabsFilmD*"},
+  {"id":"learned","module":":feature:explore","tests":"*LearnedFilm*"},
+  {"id":"widgets","module":":widget","tests":"*WidgetsFilm*"},
+  {"id":"map","module":":feature:location","tests":"*MapFilm*"},
+  {"id":"map-w","module":":feature:location","tests":"*MapFilm*","pass":"White"}
 ]

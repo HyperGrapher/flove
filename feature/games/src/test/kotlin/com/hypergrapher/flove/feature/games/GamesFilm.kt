@@ -123,3 +123,74 @@ class GamesFilmA : GamesTakes() {
             wait(3_600)
         }
 }
+
+class GamesFilmB : GamesTakes() {
+    @Test fun waiting() =
+        take(
+            "s07_waiting",
+            FilmGames.inPlay(FilmGames.knowMe, 8, 5),
+            RoundPlace(index = null),
+        ) {
+            wait(500)
+            tap(text("Finish my turn"), press = 112)
+            wait(3_600)
+        }
+
+    @Test fun results() =
+        take(
+            "s14_results",
+            FilmGames.knowMe,
+            RoundPlace(revealAt = 7, revealing = true, seen = FilmGames.knowMe.prompts.map { it.id }.toSet()),
+        ) {
+            trackText("title", "13 of 16")
+            wait(500)
+            tap(text("See how it went"), press = 112)
+            wait(3_000)
+            scroll(400f, 1_100)
+            wait(700)
+            scroll(420f, 1_100)
+            wait(900)
+        }
+}
+
+class GamesFilmC : GamesTakes() {
+    @Test fun picks() =
+        take("s09_picks", FilmGames.inPlay(FilmGames.thisOrThat, 0), RoundPlace(index = 0)) {
+            wait(600)
+            tap(text("Sunset"), y = 0.4f, press = 112)
+            wait(1_150)
+            tap(text("Sea"), y = 0.4f, press = 112)
+            wait(1_150)
+            tap(text("Book a flight"), y = 0.4f, press = 112)
+            wait(1_150)
+            tap(text("A surprise"), y = 0.4f, press = 112)
+            wait(900)
+        }
+
+    @Test fun likely() =
+        take("s10_likely", FilmGames.mostLikely, RoundPlace(revealAt = 0, revealing = true)) {
+            trackText("verdict", "said")
+            wait(500)
+            tap(text("accidentally spoil it"), press = 112)
+            wait(3_600)
+        }
+}
+
+class GamesFilmD : GamesTakes() {
+    @Test fun dots() =
+        take("s11_samepage", FilmGames.samePage, RoundPlace(revealAt = 0, revealing = true), settle = 32) {
+            wait(2_900)
+            tap(text("Next card"))
+            wait(2_600)
+        }
+
+    @Test fun wishes() =
+        take("s12_wishes", FilmGames.wishList, RoundPlace(revealing = true), settle = 32) { wait(3_600) }
+
+    @Test fun likelyPlay() =
+        take("s10_play", FilmGames.inPlay(FilmGames.mostLikely, 0), RoundPlace(index = 0)) {
+            wait(600)
+            tap(text("Me"), press = 112)
+            wait(1_200)
+        }
+}

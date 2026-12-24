@@ -50,7 +50,7 @@ class FilmPhotos : ExternalResource() {
             Interceptor { chain ->
                 val key = chain.request.memoryCacheKey ?: chain.request.data.toString()
                 SuccessResult(
-                    image = drawn.getOrPut(key) { picture(key) }.asImage(),
+                    image = drawn.getOrPut(key) { filmPicture(key, FilmPass.current) }.asImage(),
                     request = chain.request,
                     dataSource = DataSource.MEMORY_CACHE,
                 )
@@ -64,13 +64,18 @@ class FilmPhotos : ExternalResource() {
     }
 
     override fun after() = SingletonImageLoader.reset()
+}
 
-    private fun picture(key: String): Bitmap {
+/** The picture of a path made by [filmPhoto], as [pass] shows it. */
+fun filmPicture(
+    key: String,
+    pass: FilmPass,
+): Bitmap {
         val parts = Regex("film/(\\d+)/(\\d+)x(\\d+)").find(key)?.groupValues
         val n = parts?.get(1)?.toInt() ?: Math.floorMod(key.hashCode(), 7)
         val w = parts?.get(2)?.toInt() ?: 900
         val h = parts?.get(3)?.toInt() ?: 1200
-        return when (FilmPass.current) {
+        return when (pass) {
             FilmPass.Plain -> evening(n, w, h)
             FilmPass.Black -> flat(w, h, 0xFF000000.toInt())
             FilmPass.White -> flat(w, h, 0xFFFFFFFF.toInt())
@@ -118,12 +123,9 @@ class FilmPhotos : ExternalResource() {
             canvas.drawOval(w * 0.35f, h * 0.74f, w * 1.4f, h * 1.5f, paint)
         }
 
-    private companion object {
-        val SKIES =
+private val SKIES =
             listOf(
                 intArrayOf(0xFF3B2A7A.toInt(), 0xFFE8457A.toInt(), 0xFFFFA26B.toInt()),
                 intArrayOf(0xFF16325C.toInt(), 0xFF5B7BD5.toInt(), 0xFFF3B8C8.toInt()),
                 intArrayOf(0xFF241845.toInt(), 0xFF7B4BD0.toInt(), 0xFFF07FA8.toInt()),
             )
-    }
-}
