@@ -1,0 +1,32 @@
+name: measure
+on:
+  push:
+    branches: ['measure/loops']
+permissions:
+  contents: read
+concurrency:
+  group: measure-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx4g -XX:+UseParallelGC -Dfile.encoding=UTF-8"
+jobs:
+  loops:
+    name: ${{ matrix.when }} ${{ matrix.module }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        when: [before, after]
+        module: [feature/explore, feature/home, core/data, core/designsystem]
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: "${{ matrix.when == 'before' && 'ccf283626a6b3e49baf0c2c6ae93fbde84df2f6f' || github.sha }}", fetch-depth: 0}
+      - uses: actions/checkout@v4
+        with: {path: .measure, sparse-checkout: .github/measure}
+      - run: mv .measure/.github/measure/loops.sh $RUNNER_TEMP/ && rm -rf .measure
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '21'}
+      - uses: gradle/actions/setup-gradle@v4
+        with: {cache-read-only: true}
+      - run: bash $RUNNER_TEMP/loops.sh ${{ matrix.when }} ${{ matrix.module }}
