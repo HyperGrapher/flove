@@ -337,12 +337,13 @@ class SupabaseStorageDataSource
         override suspend fun uploadAvatar(
             path: String,
             bytes: ByteArray,
+            overwrite: Boolean,
         ) {
             supabase
                 .requireClient()
                 .storage
                 .from(AVATARS)
-                .upload(path, bytes) { upsert = false }
+                .upload(path, bytes) { upsert = overwrite }
         }
 
         override suspend fun deleteAvatar(path: String) {
@@ -363,12 +364,13 @@ class SupabaseStorageDataSource
         override suspend fun uploadMemoryPhoto(
             path: String,
             bytes: ByteArray,
+            overwrite: Boolean,
         ) {
             supabase
                 .requireClient()
                 .storage
                 .from(COUPLE_MEDIA)
-                .upload(path, bytes) { upsert = false }
+                .upload(path, bytes) { upsert = overwrite }
         }
 
         override suspend fun deleteMemoryPhotos(paths: List<String>) {

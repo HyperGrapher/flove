@@ -92,6 +92,18 @@ class SettingsViewModelsTest {
             )
         }
 
+    /** Review H1: in set-up there is no couple yet, and a tester still gets the Developer row. */
+    @Test
+    fun aTesterWithoutACoupleSeesTheDeveloperRow() =
+        runTest(main.dispatcher) {
+            val env = FeatureEnv(context, backgroundScope, me = TEST_ME.copy(isTester = true, onboardingStep = 3))
+            env.session.state.first { it is SessionState.SignedIn }
+            env.profiles.refreshMe()
+            val state = settings(env, tools = setOf(FakeDevTools())).state.first { it.myName.isNotEmpty() }
+            assertTrue(state.developer)
+            assertNull(state.couple)
+        }
+
     @Test
     fun choosingALanguageAppliesItAndShowsIt() =
         runTest(main.dispatcher) {

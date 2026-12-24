@@ -161,6 +161,8 @@ interface StorageDataSource {
     suspend fun uploadAvatar(
         path: String,
         bytes: ByteArray,
+        /** Replaces a file already there: a retry after a lost answer must not be refused. */
+        overwrite: Boolean = false,
     )
 
     suspend fun deleteAvatar(path: String)
@@ -175,6 +177,8 @@ interface StorageDataSource {
     suspend fun uploadMemoryPhoto(
         path: String,
         bytes: ByteArray,
+        /** Replaces a file already there: a retry after a lost answer must not be refused. */
+        overwrite: Boolean = false,
     )
 
     /** Deletes memory photos the server no longer lists; the caller retries the ones that fail. */

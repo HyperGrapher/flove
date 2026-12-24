@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
@@ -46,6 +47,7 @@ import com.hypergrapher.flove.core.designsystem.FloveButtonVariant
 import com.hypergrapher.flove.core.designsystem.FloveCard
 import com.hypergrapher.flove.core.designsystem.FloveCardVariant
 import com.hypergrapher.flove.core.designsystem.FloveDatePickerDialog
+import com.hypergrapher.flove.core.designsystem.FloveIconButton
 import com.hypergrapher.flove.core.designsystem.FloveIcons
 import com.hypergrapher.flove.core.designsystem.FloveTextField
 import com.hypergrapher.flove.core.designsystem.FloveTheme
@@ -58,6 +60,7 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import com.hypergrapher.flove.core.designsystem.R as DesignR
+import com.hypergrapher.flove.feature.pairing.R as PairingR
 
 private const val STEP_COUNT = 4
 
@@ -69,6 +72,7 @@ data class OnboardingActions(
     val onSkipDate: () -> Unit = {},
     val onContinue: () -> Unit = {},
     val onBack: () -> Unit = {},
+    val onOpenSettings: () -> Unit = {},
 )
 
 /** The frame of every step: back arrow, progress, step label, title and body, content and the pinned actions. */
@@ -81,6 +85,7 @@ private fun StepFrame(
     modifier: Modifier = Modifier,
     scrolls: Boolean = true,
     bottom: (@Composable ColumnScope.() -> Unit)? = null,
+    topActions: @Composable RowScope.() -> Unit = {},
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val spacing = FloveTheme.spacing
@@ -92,7 +97,7 @@ private fun StepFrame(
             .statusBarsPadding()
             .imePadding(),
     ) {
-        FloveTopBar(title = "", onBack = onBack)
+        FloveTopBar(title = "", onBack = onBack, actions = topActions)
         ProgressBar(
             progress = (step + 1) / STEP_COUNT.toFloat(),
             modifier = Modifier.padding(horizontal = spacing.screen),
@@ -384,6 +389,14 @@ fun PairStep(
         onBack = actions.onBack,
         modifier = modifier,
         scrolls = false,
+        // Somebody who never paired stays on this step, so their account is reached from here (review H1, D-340).
+        topActions = {
+            FloveIconButton(
+                FloveIcons.Settings,
+                stringResource(PairingR.string.pairing_settings),
+                actions.onOpenSettings,
+            )
+        },
     ) {
         pane(Modifier.weight(1f).padding(top = FloveTheme.spacing.s4))
     }
@@ -392,6 +405,7 @@ fun PairStep(
 /** Onboarding: four steps; the first three save as you go and the fourth is the pairing screen. */
 @Composable
 fun OnboardingRoute(
+    onOpenSettings: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: OnboardingViewModel = hiltViewModel(),
 ) {
@@ -405,6 +419,7 @@ fun OnboardingRoute(
             onSkipDate = viewModel::onSkipDate,
             onContinue = viewModel::onContinue,
             onBack = viewModel::onBack,
+            onOpenSettings = onOpenSettings,
         )
     if (!state.loaded) {
         Box(modifier.fillMaxSize().background(FloveTheme.colors.bg))

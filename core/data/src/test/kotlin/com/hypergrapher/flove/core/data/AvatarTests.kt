@@ -6,6 +6,7 @@ import android.graphics.Color
 import android.net.Uri
 import androidx.exifinterface.media.ExifInterface
 import com.hypergrapher.flove.core.common.FloveError
+import com.hypergrapher.flove.core.common.FloveLog
 import com.hypergrapher.flove.core.common.Outcome
 import com.hypergrapher.flove.core.model.SessionState
 import kotlinx.coroutines.async
@@ -23,6 +24,7 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
 import java.time.Duration
@@ -108,6 +110,50 @@ class AvatarImageProcessorTest {
         assertFalse(text.contains("EXIF"))
     }
 
+    /** The bug behind "This photo can't be read": on a phone every pick was rejected, whatever the picture. */
+    @Test
+    fun aPhotoIsReadWhenTheSizeOnlyDecodeReturnsNoBitmap() {
+        val robolectric = processor.decode
+        processor.decode = { stream, options -> robolectric(stream, options).takeUnless { options.inJustDecodeBounds } }
+        assertNotNull(processor.process(jpeg(400, 300)))
+    }
+
+    /** L2: a picture whose rotation tag cannot be read is used as it is. */
+    @Test
+    fun aPhotoWhoseRotationCannotBeReadIsStillUsed() {
+        val bytes = File(jpeg(400, 300).path!!).readBytes()
+        val uri = Uri.parse("content://photos/unreadable-rotation")
+        var opened = 0
+        shadowOf(context.contentResolver).registerInputStreamSupplier(uri) {
+            // Two decodes read the picture; the third open is for the rotation.
+            if (++opened < 3) bytes.inputStream() else unreadableStream()
+        }
+        assertNotNull(processor.process(uri))
+        assertEquals(3, opened)
+    }
+
+    private fun unreadableStream() =
+        object : java.io.InputStream() {
+            override fun read(): Int = throw SecurityException("gone")
+        }
+
+    /** L2: a refused photo leaves the kind of error in the log, and nothing about the file. */
+    @Test
+    fun aRefusedPhotoIsLoggedWithoutItsName() =
+        runTest(UnconfinedTestDispatcher()) {
+            val env = DataTestEnv(backgroundScope)
+            val uploads = AvatarUploads(context, processor, { error("nothing is queued") }, env.session)
+            FloveLog.clear()
+
+            val result = uploads.prepareAndQueue(Uri.fromFile(File(folder.root, "holiday-with-sam.jpg")))
+
+            assertEquals(AvatarPrepareResult.Unreadable, result)
+            val log = FloveLog.snapshot().joinToString()
+            assertTrue(log, log.contains("photo not read: FileNotFoundException"))
+            assertFalse(log, log.contains("holiday-with-sam"))
+            env.close()
+        }
+
     @Test
     fun aMissingFileGivesNull() {
         assertNull(runCatching { processor.process(Uri.fromFile(File(folder.root, "gone.jpg"))) }.getOrNull())
@@ -132,6 +178,22 @@ class AvatarUploaderTest {
             assertEquals(setOf("me/abc123.webp"), env.storageSource.uploaded.keys)
             assertEquals("me/abc123.webp", env.profileSource.profiles["me"]?.avatarPath)
             assertFalse("the local copy is removed", file.exists())
+            env.close()
+        }
+
+    /** M1: the file arrived, saving the profile failed; the retry must not be refused as a duplicate. */
+    @Test
+    fun aRetryAfterTheFileArrivedStillSetsThePicture() =
+        runTest(UnconfinedTestDispatcher()) {
+            val env = env()
+            val file = photo("abc123")
+            env.profileSource.error = java.io.IOException("offline")
+            assertEquals(Outcome.Failure(FloveError.Network), env.uploader.upload(file, "me"))
+            assertEquals(setOf("me/abc123.webp"), env.storageSource.uploaded.keys)
+
+            env.profileSource.error = null
+            assertEquals(Outcome.Success(Unit), env.uploader.upload(file, "me"))
+            assertEquals("me/abc123.webp", env.profileSource.profiles["me"]?.avatarPath)
             env.close()
         }
 

@@ -152,7 +152,7 @@ Replace the two emails, run it. It should say "2 rows" (one row if you only list
 insert into private.settings (key, value) values ('environment', 'dev')
 on conflict (key) do update set value = excluded.value;
 ```
-Until you run it, the Dev button, Test partner and the test premium switch stop working (the server answers FORBIDDEN). Never run it on the production project (M23).
+Until you run it, DevTools (Settings → Developer), Test partner and the test premium switch stop working (the server answers FORBIDDEN). Never run it on the production project (M23).
 
 Testing on one phone: see `docs/setup/testing-alone.md` (Flove B, the test partner, when you need a real second phone).
 

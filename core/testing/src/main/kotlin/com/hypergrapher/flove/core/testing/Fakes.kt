@@ -262,11 +262,29 @@ class FakeStorageDataSource : StorageDataSource {
     var uploadError: Throwable? = null
     var signCalls = 0
 
+    /** The next photo arrives, but the answer is lost on the way back. */
+    var loseNextAnswer = false
+
+    private fun answer() {
+        if (loseNextAnswer) {
+            loseNextAnswer = false
+            throw java.io.IOException("answer lost")
+        }
+    }
+
+    /** As the server does: a file that is there is only replaced when the upload says so. */
+    private fun refuseExisting(
+        path: String,
+        overwrite: Boolean,
+    ) = check(overwrite || path !in uploaded) { "Duplicate: $path" }
+
     override suspend fun uploadAvatar(
         path: String,
         bytes: ByteArray,
+        overwrite: Boolean,
     ) {
         uploadError?.let { throw it }
+        refuseExisting(path, overwrite)
         uploaded[path] = bytes
     }
 
@@ -283,9 +301,12 @@ class FakeStorageDataSource : StorageDataSource {
     override suspend fun uploadMemoryPhoto(
         path: String,
         bytes: ByteArray,
+        overwrite: Boolean,
     ) {
         uploadError?.let { throw it }
+        refuseExisting(path, overwrite)
         uploaded[path] = bytes
+        answer()
     }
 
     override suspend fun uploadLetterPhoto(

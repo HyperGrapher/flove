@@ -235,4 +235,11 @@ Fixed in the branch `fix-review-M17-2026-12-23`: H1, M1 to M3 and L1 to L11 of `
 - **Not verified:** a phone, the deployed Edge Functions (Deno tests run against fakes).
 
 ### Review M20 2026-12-24
-Fixed in PR #50: H1, H2, M1 to M6, L1, L2 and L4 to L13 of `docs/reviews/review-M20-2026-12-24.md` (decisions D-331 to D-335). M1 the other way round, as Burak decided: places go on in "On my way only", and the texts say so (D-333). L3 (two decisions numbered D-320) needs nothing here: PR #54 is not merged, and M20 keeps D-320. Nothing is left for a later milestone.
+Fixed in PR #50: H1, H2, M1 to M6, L1, L2 and L4 to L13 of `docs/reviews/review-M20-2026-12-24.md` (decisions D-331 to D-335). M1 the other way round, as Burak decided: places go on in "On my way only", and the texts say so (D-333). L3 (two decisions numbered D-320) is solved: M20 keeps D-320, and PR #54 took D-340. Nothing is left for a later milestone.
+
+### Phone test 2026-12-23
+- A picked profile photo was always rejected ("This photo can't be read"): the size-only decode returns no bitmap on a phone and was read as a failure. Fixed, with a test that decodes as a phone does.
+- The floating "Dev" button is removed; testers use Settings → Developer (D-340).
+- Review of these fixes (`docs/reviews/review-phone-test-2026-12-24.md`), all fixed: set-up's Pair step leads to Settings; DevTools opens without the server; a photo upload can be repeated; a refused photo is logged; guides updated (D-340).
+- **Don't install `dev-pr-54` or a new `v0.1.n` over a `dev-pr-50` build:** the phone's database there is version 15, on `master` it is 14. #54 is merged and `master` is in `m20-location`, so both are tested on the newest `dev-pr-50`, which installs over the one on the phone.
+- Still to do after M20 (#50) is merged: the couple's day starts at 04:00 by default, for new and existing couples.

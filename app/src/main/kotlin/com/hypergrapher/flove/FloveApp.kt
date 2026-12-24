@@ -78,7 +78,6 @@ import com.hypergrapher.flove.feature.letters.letterEntries
 import com.hypergrapher.flove.feature.location.locationEntries
 import com.hypergrapher.flove.feature.memories.memoriesEntry
 import com.hypergrapher.flove.feature.memories.memoryEntries
-import com.hypergrapher.flove.feature.onboarding.OnboardingRoute
 import com.hypergrapher.flove.feature.premium.premiumEntry
 import com.hypergrapher.flove.feature.questions.questionsEntries
 import com.hypergrapher.flove.feature.rituals.tonightEntry
@@ -87,6 +86,7 @@ import com.hypergrapher.flove.feature.settings.settingsEntries
 import com.hypergrapher.flove.feature.us.jarEntry
 import com.hypergrapher.flove.feature.us.usEntry
 import com.hypergrapher.flove.shell.MainShell
+import com.hypergrapher.flove.shell.OnboardingHost
 import com.hypergrapher.flove.shell.PairingHost
 import com.hypergrapher.flove.shell.TabNavigator
 import com.hypergrapher.flove.start.AppStartState
@@ -111,7 +111,7 @@ fun FloveApp(
     SessionScope(sessionKey, activity) {
         Box(Modifier.fillMaxSize()) {
             FarewellOverlay { AppRoute(start, startViewModel, pendingOpen, visibleScreens) }
-            // Dev builds only: the Dev button and the Test partner screen (docs/plan/M04a-solo-testing.md).
+            // Dev builds only: DevTools and Test partner, opened from Settings (docs/plan/M04a-solo-testing.md).
             if (start !is AppStartState.Loading) devTools.forEach { it.Overlay() }
         }
     }
@@ -146,7 +146,7 @@ private fun AppRoute(
         }
 
         AppStartState.Onboarding -> {
-            OnboardingRoute()
+            OnboardingHost()
         }
 
         AppStartState.Pairing -> {

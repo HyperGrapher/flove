@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.hypergrapher.flove.core.common.FloveError
 import com.hypergrapher.flove.core.common.Outcome
 import com.hypergrapher.flove.core.data.DevPartnerRepository
+import com.hypergrapher.flove.core.data.ProfileRepository
 import com.hypergrapher.flove.core.data.PushRepository
 import com.hypergrapher.flove.core.data.SessionRepository
 import com.hypergrapher.flove.core.model.DevPartnerActions
@@ -44,8 +45,11 @@ sealed interface TestPartnerMessage {
 }
 
 data class TestPartnerUiState(
-    /** The server accepted this account as a tester (the screen and its button show only then). */
+    /** A tester: the profile says so, or the server has answered for this account. Only then DevTools opens. */
     val isTester: Boolean = false,
+    /** Why the server could not be asked about the test partner; null when it answered. */
+    val unavailable: FloveError? = null,
+    val signedOut: Boolean = false,
     val status: DevPartnerStatus? = null,
     val busy: Boolean = false,
     val confirmRemove: Boolean = false,
@@ -58,20 +62,33 @@ class TestPartnerViewModel
     constructor(
         private val repository: DevPartnerRepository,
         session: SessionRepository,
+        profiles: ProfileRepository,
         private val push: PushRepository,
     ) : ViewModel() {
+        /** What the profile on the phone says, so DevTools opens without the server (review M2). */
+        private var profileSaysTester = false
         private val _state = MutableStateFlow(TestPartnerUiState())
         val state: StateFlow<TestPartnerUiState> = _state
 
         init {
             viewModelScope.launch {
                 session.state.collectLatest { s ->
-                    if (s is SessionState.SignedIn) refresh() else _state.value = TestPartnerUiState()
+                    if (s is SessionState.SignedIn) {
+                        _state.update { it.copy(signedOut = false) }
+                        refresh()
+                        profiles.observeMe().collect { me ->
+                            profileSaysTester = me?.isTester == true
+                            if (profileSaysTester) _state.update { it.copy(isTester = true) }
+                        }
+                    } else {
+                        profileSaysTester = false
+                        _state.value = TestPartnerUiState(signedOut = s == SessionState.SignedOut)
+                    }
                 }
             }
         }
 
-        /** Asks the server who I am; a refusal means "not a tester" and hides everything. */
+        /** Asks the server who I am; a refusal hides everything from an account whose profile is not a tester's. */
         fun refresh() {
             viewModelScope.launch { load() }
         }
@@ -79,12 +96,18 @@ class TestPartnerViewModel
         private suspend fun load() {
             when (val result = repository.status()) {
                 is Outcome.Success -> {
-                    _state.update { it.copy(isTester = true, status = result.value) }
+                    _state.update { it.copy(isTester = true, status = result.value, unavailable = null) }
                 }
 
                 is Outcome.Failure -> {
-                    // Forbidden: not a tester. Anything else (offline): keep what we knew, try again on the next open.
-                    if (result.error == FloveError.Forbidden) _state.value = TestPartnerUiState()
+                    // Forbidden: the old status no longer holds. Anything else (offline): keep what we knew.
+                    _state.update {
+                        it.copy(
+                            isTester = profileSaysTester || (it.isTester && result.error != FloveError.Forbidden),
+                            status = it.status.takeIf { _ -> result.error != FloveError.Forbidden },
+                            unavailable = result.error,
+                        )
+                    }
                 }
             }
         }
