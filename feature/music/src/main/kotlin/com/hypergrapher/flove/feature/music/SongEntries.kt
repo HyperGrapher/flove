@@ -1,0 +1,28 @@
+package com.hypergrapher.flove.feature.music
+
+import androidx.navigation3.runtime.EntryProviderScope
+import androidx.navigation3.runtime.NavKey
+import com.hypergrapher.flove.core.model.music.SongPlace
+import com.hypergrapher.flove.core.model.nav.ShareSongKey
+import com.hypergrapher.flove.core.model.nav.SongKey
+import com.hypergrapher.flove.core.model.nav.SongsKey
+
+/** Our songs, one song, and the share sheet over whatever was open. */
+fun EntryProviderScope<NavKey>.songEntries(
+    onBack: () -> Unit,
+    onOpenSong: (String) -> Unit,
+    onAddSong: () -> Unit,
+    onSent: (SongPlace) -> Unit,
+) {
+    entry<SongsKey> { OurSongsRoute(onBack = onBack, onOpenSong = onOpenSong, onAddSong = onAddSong) }
+    entry<SongKey> { key -> SongRoute(songId = key.songId, onBack = onBack) }
+    entry<ShareSongKey> { key ->
+        ShareSongRoute(
+            text = key.text,
+            subject = key.subject,
+            moment = key.moment,
+            onBack = onBack,
+            onSent = onSent,
+        )
+    }
+}
