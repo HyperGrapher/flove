@@ -84,7 +84,7 @@ class DevToolsViewModelTest {
         }
 }
 
-private class FakeTokenStatus(
+internal class FakeTokenStatus(
     override val configured: Boolean = true,
     private val token: Boolean = true,
 ) : PushTokenStatus {

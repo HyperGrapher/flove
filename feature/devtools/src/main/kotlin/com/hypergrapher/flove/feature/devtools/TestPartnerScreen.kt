@@ -36,6 +36,7 @@ data class TestPartnerActions(
     val onAskRemove: () -> Unit = {},
     val onConfirmRemove: () -> Unit = {},
     val onCancelRemove: () -> Unit = {},
+    val onRetry: () -> Unit = {},
     val onClose: () -> Unit = {},
 )
 
@@ -68,8 +69,9 @@ fun TestPartnerContent(
                 style = FloveTheme.type.body,
                 color = FloveTheme.colors.text2,
             )
-            StatusCard(state)
-            if (!paired) {
+            val unavailable = state.unavailable.takeIf { status == null }
+            if (unavailable != null) Unavailable(unavailable, actions.onRetry) else StatusCard(state)
+            if (!paired && unavailable == null) {
                 FloveButton(
                     text =
                         stringResource(
@@ -80,13 +82,40 @@ fun TestPartnerContent(
                     loading = state.busy,
                     enabled = status != null,
                 )
-            } else {
+            } else if (paired) {
                 ActionList(state, actions)
             }
             state.message?.let { MessageLine(it) }
             if (status?.exists == true) RemoveSection(state, actions)
         }
     }
+}
+
+/** Review M2: the server could not be asked, and the page says why. */
+@Composable
+private fun Unavailable(
+    error: FloveError,
+    onRetry: () -> Unit,
+) {
+    FloveCard(Modifier.fillMaxWidth()) {
+        Text(
+            stringResource(
+                if (error == FloveError.Forbidden) {
+                    R.string.test_partner_not_allowed
+                } else {
+                    R.string.test_partner_offline
+                },
+            ),
+            style = FloveTheme.type.body,
+            color = FloveTheme.colors.text,
+        )
+    }
+    FloveButton(
+        text = stringResource(DesignR.string.action_retry),
+        onClick = onRetry,
+        modifier = Modifier.fillMaxWidth(),
+        variant = FloveButtonVariant.Tonal,
+    )
 }
 
 @Composable

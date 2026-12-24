@@ -8,6 +8,8 @@
   <string name="test_partner_status_real">Dein Tester-Partner ist mit dir verbunden</string>
   <string name="test_partner_status_unpaired">Testpartner nicht verbunden</string>
   <string name="test_partner_status_checking">Wird geprüft…</string>
+  <string name="test_partner_offline">Der Server ist nicht erreichbar. Prüfe die Verbindung.</string>
+  <string name="test_partner_not_allowed">Der Server erlaubt das für dieses Konto nicht. Siehe Abschnitt E in docs/setup/before-you-start.md.</string>
   <string name="test_partner_create">Testpartner anlegen und verbinden</string>
   <string name="test_partner_pair_again">Testpartner erneut verbinden</string>
   <string name="test_partner_actions">Lass den Partner handeln</string>

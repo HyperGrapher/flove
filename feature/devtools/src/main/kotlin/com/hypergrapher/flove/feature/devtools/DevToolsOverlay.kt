@@ -48,19 +48,27 @@ class DevToolsOverlayEntry
         override fun open() = requests.update { it + 1 }
 
         @Composable
-        override fun Overlay() {
-            val viewModel = hiltViewModel<TestPartnerViewModel>()
+        override fun Overlay() = Overlay(hiltViewModel()) { hiltViewModel() }
+
+        /** [Overlay] with the view models handed in, so a test can show it without Hilt. */
+        @Composable
+        internal fun Overlay(
+            viewModel: TestPartnerViewModel,
+            devToolsViewModel: @Composable () -> DevToolsViewModel,
+        ) {
             val state by viewModel.state.collectAsStateWithLifecycle()
             var open by rememberSaveable { mutableStateOf(false) }
             val asked by requests.collectAsStateWithLifecycle()
             var seen by rememberSaveable { mutableIntStateOf(0) }
             LaunchedEffect(asked) {
-                if (asked > seen) {
+                // A request is answered now or forgotten: DevTools never opens later by itself (review M2).
+                if (asked > seen && state.isTester) {
                     viewModel.refresh()
                     open = true
                 }
                 seen = asked
             }
+            LaunchedEffect(state.signedOut) { if (state.signedOut) open = false }
             if (!state.isTester) return
             if (open) {
                 Dialog(
@@ -69,6 +77,7 @@ class DevToolsOverlayEntry
                 ) {
                     Box(Modifier.fillMaxSize().background(FloveTheme.colors.bg)) {
                         DevToolsHost(
+                            devViewModel = devToolsViewModel(),
                             testPartner = state,
                             testPartnerViewModel = viewModel,
                             onClose = {
@@ -87,11 +96,11 @@ private enum class DevScreen { Main, TestPartner, AppInfo, Logs }
 /** DevTools and the screens under it; Back goes up one level, then closes. */
 @Composable
 private fun DevToolsHost(
+    devViewModel: DevToolsViewModel,
     testPartner: TestPartnerUiState,
     testPartnerViewModel: TestPartnerViewModel,
     onClose: () -> Unit,
 ) {
-    val devViewModel = hiltViewModel<DevToolsViewModel>()
     val dev by devViewModel.state.collectAsStateWithLifecycle()
     var screen by rememberSaveable { mutableStateOf(DevScreen.Main) }
     val context = LocalContext.current
@@ -129,6 +138,7 @@ private fun DevToolsHost(
                         onAskRemove = testPartnerViewModel::askRemove,
                         onConfirmRemove = testPartnerViewModel::remove,
                         onCancelRemove = testPartnerViewModel::cancelRemove,
+                        onRetry = testPartnerViewModel::refresh,
                         onClose = {
                             testPartnerViewModel.dismissMessage()
                             screen = DevScreen.Main

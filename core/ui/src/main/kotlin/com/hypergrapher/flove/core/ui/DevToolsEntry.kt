@@ -8,7 +8,7 @@ import androidx.compose.runtime.Composable
  * the app draws every entry's [Overlay] on top of its screens. A build without the module has an empty set.
  */
 interface DevToolsEntry {
-    /** Drawn over the whole app (a small button, and the screen it opens). Must draw nothing when not allowed. */
+    /** Composed over the whole app; shows the screen [open] asked for. Must draw nothing when not allowed. */
     @Composable
     fun Overlay()
 
