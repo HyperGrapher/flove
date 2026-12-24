@@ -245,7 +245,7 @@ abstract class ExploreScreenshots(
 
     @Test fun learnedFreeEnd() = learned("Learned_Free", GrowFixtures.learnedFree, end = true)
 
-    // review M16 L2: one more week of something we tried. The small phone does not show the experiment without scrolling.
+    // review M16 L2: one more week of something we tried. The small phone shows the experiment only after scrolling.
     @Test fun learnedAgain() {
         assumeTrue(device == FloveDevice.Modern)
         learned(

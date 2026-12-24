@@ -38,7 +38,7 @@ internal fun Project.configureAndroidCommon(android: CommonExtension) {
         checkDependencies = false
         // A forgotten German string is a build error (docs/design/08-i18n.md).
         error += "MissingTranslation"
-        // Lint reads the app's code; test sources are for detekt and the compiler. Two fewer analyses per module (D-341).
+        // Lint reads the app's code; test sources are for detekt and the compiler (D-341).
         ignoreTestSources = true
         // The lint job checks every module, fatal errors included, so the APK build does not repeat it (D-341).
         checkReleaseBuilds = false
