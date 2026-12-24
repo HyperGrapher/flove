@@ -19,6 +19,7 @@ class JvmLibraryConventionPlugin : Plugin<Project> {
                 targetCompatibility = JavaVersion.VERSION_17
             }
             configureKotlinJvmTarget()
+            configureTests()
             limitToJava8Api()
             dependencies {
                 add("testImplementation", libs.lib("junit"))

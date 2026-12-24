@@ -52,12 +52,18 @@ internal fun Project.configureAndroidCommon(android: CommonExtension) {
 }
 
 /**
- * Modules with many screenshots run their test classes in up to four JVMs at once (D-341). Small modules stay with
- * one: starting a JVM with Robolectric costs about as much as twenty screenshots.
+ * How test JVMs run (D-341).
+ *
+ * They live for seconds, so the JVM's quick compiler and its simplest collector are enough: with the optimising
+ * compiler the same tests took twice the processor time, most of it spent compiling.
+ *
+ * Modules with many screenshots run their test classes in up to four JVMs at once. Small modules stay with one:
+ * starting a JVM with Robolectric costs about as much as twenty screenshots.
  */
 internal fun Project.configureTests() {
     val shots = projectDir.resolve("screenshots").list()?.size ?: 0
     tasks.withType<Test>().configureEach {
+        jvmArgs("-XX:TieredStopAtLevel=1", "-XX:+UseSerialGC")
         maxParallelForks = (1 + shots / SHOTS_PER_FORK).coerceAtMost(Runtime.getRuntime().availableProcessors())
     }
 }

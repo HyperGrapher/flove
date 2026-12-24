@@ -6,7 +6,7 @@ After you merged a milestone's PR, start a **new** Claude Code session (same `fl
 
 Continue Flove with milestone **MNN** (`docs/plan/MNN-*.md`).
 
-Read `CLAUDE.md`, `docs/progress/PROGRESS.md` and `docs/progress/decisions.md` first, then the milestone file and everything it lists under "Read first". Pull the latest `master` before you branch. Follow the milestone workflow in `CLAUDE.md`: branch, meaningful commits, draft PR early, look at screenshots, `affectedCheck` before each push (`tests-only` label until the final push, which runs the full `ciCheck` in CI), PR description from `docs/prompts/pr-template.md`, ready for review when CI is green. Don't merge.
+Read `CLAUDE.md`, `docs/progress/PROGRESS.md` and `docs/progress/decisions.md` first, then the milestone file and everything it lists under "Read first". Pull the latest `master` before you branch. Follow the milestone workflow in `CLAUDE.md`: branch, meaningful commits, draft PR early, look at screenshots, `quickCheck` before each push (`tests-only` label until the final push, which runs the full `ciCheck` in CI), PR description from `docs/prompts/pr-template.md`, ready for review when CI is green. Don't merge.
 
 ---
 
