@@ -16,12 +16,71 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       jobs: ${{ steps.read.outputs.jobs }}
+      map: ${{ steps.read.outputs.map }}
     steps:
       - uses: actions/checkout@v4
       - id: read
-        run: echo "jobs=$(jq -c . .github/film/jobs.json)" >> "$GITHUB_OUTPUT"
+        run: |
+          echo "jobs=$(jq -c . .github/film/jobs.json)" >> "$GITHUB_OUTPUT"
+          echo "map=$(cat .github/film/map/on 2>/dev/null)" >> "$GITHUB_OUTPUT"
+  map:
+    needs: plan
+    if: needs.plan.outputs.map == 'on'
+    runs-on: ubuntu-latest
+    timeout-minutes: 80
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          sparse-checkout: |
+            /.github/
+            /core/map/src/main/res/raw/
+          sparse-checkout-cone-mode: false
+      - name: Tools
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
+          mkdir -p "$RUNNER_TEMP/m" && cd "$RUNNER_TEMP/m" && npm init -y > /dev/null
+          npm i --no-audit --no-fund maplibre-gl@5.24.2 playwright-core@1.66.1 | tail -1
+          npx playwright-core install --with-deps chromium-headless-shell > /dev/null 2>&1 || true
+      - name: Draw
+        run: |
+          out="$RUNNER_TEMP/takes" && mkdir -p "$out"
+          export MAP_MODULES="$RUNNER_TEMP/m" MAP_STYLE="$PWD/core/map/src/main/res/raw/map_style_dark.json"
+          shell=$(find ~/.cache/ms-playwright -type f \( -name headless_shell -o -name chrome-headless-shell \) | head -1)
+          code=1
+          for CHROME in "$shell" "$(command -v google-chrome)"; do
+            [ -n "$CHROME" ] || continue
+            export CHROME
+            rm -rf "$RUNNER_TEMP/f" && mkdir -p "$RUNNER_TEMP/f"
+            timeout 2400 node .github/film/map/render.mjs "$RUNNER_TEMP/f" 2>&1 | tee "$out/draw.txt" && code=0
+            [ "$(grep -cE "^(out|way|home) " "$out/draw.txt")" = 3 ] && break
+          done
+          cp "$RUNNER_TEMP/f/cams.json" "$out/" || true
+          for n in out way home; do
+            ls "$RUNNER_TEMP/f/$n" | wc -l
+            ffmpeg -v error -framerate 60 -i "$RUNNER_TEMP/f/$n/%04d.jpg" -c:v libx264 -crf 8 -preset medium -pix_fmt yuv444p "$out/map_$n.mp4" || true
+            mkdir -p "$out/stills/$n" && for i in 0001 0031 0061 0091 0121 0151 0180 0240; do cp "$RUNNER_TEMP/f/$n/$i.jpg" "$out/stills/$n/" 2>/dev/null || true; done
+          done
+          ls -la "$out"
+      - name: Seal and deliver
+        if: always()
+        run: |
+          tar -C "$RUNNER_TEMP/takes" -cf - . | openssl cms -encrypt -binary -stream -aes256 -outform DER \
+            -out "$RUNNER_TEMP/sealed.bin" .github/film/cert.pem
+          git config user.name "takes" && git config user.email "takes@users.noreply.github.com"
+          split -b 45m -d "$RUNNER_TEMP/sealed.bin" "$RUNNER_TEMP/realmap.bin."
+          for try in $(seq 1 12); do
+            git fetch -q --depth 1 --filter=blob:none origin promo-video && git reset -q --soft FETCH_HEAD && git read-tree FETCH_HEAD
+            for f in "$RUNNER_TEMP"/realmap.bin.*; do
+              git update-index --add --cacheinfo "100644,$(git hash-object -w "$f"),takes/$(basename "$f")"
+            done
+            git commit -q -m "chore: take realmap" && git push -q origin HEAD:promo-video && exit 0
+            sleep $((RANDOM % 8 + 3))
+          done
+          exit 1
   take:
     needs: plan
+    if: needs.plan.outputs.jobs != '[]'
     name: ${{ matrix.job.id }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
@@ -43,7 +102,7 @@ jobs:
           java-version: '21'
       - uses: gradle/actions/setup-gradle@v4
         with:
-          cache-read-only: false
+          cache-read-only: true
       - name: Tools
         run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
       - name: Record
