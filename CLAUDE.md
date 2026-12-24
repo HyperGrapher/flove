@@ -23,7 +23,7 @@ Flove is a couples app: two partners answer daily questions, keep a shared feed,
 1. Read this file, `docs/progress/PROGRESS.md`, `docs/progress/decisions.md`.
 2. Read the milestone file and everything under its "Read first", including the mockups it names.
 3. `git fetch origin && git checkout master && git pull`, then branch `mNN-short-name` (names are in each milestone file). If a PR for this milestone already exists, continue on its branch.
-4. Check the build works: `./gradlew assembleDebug`. If the Android SDK or a download host is missing, see `docs/setup/claude-code-environment.md`, and tell Burak exactly which host or step failed. Don't look for other download routes.
+4. Check the build works: `./gradlew assembleDebug`. If the Android SDK or a download host is missing, see `docs/setup/claude-code-environment.md`, and tell Burak exactly which host or step failed. Don't look for other download routes. **One route is approved:** Maven Central artifacts come from Google's mirror, `https://maven-central.storage.googleapis.com/maven2`. Maven Central itself fails in the sandbox (HTTP 429, or 404 for the build's own plugins such as Kotlin). Set it up with the init scripts in `docs/setup/claude-code-environment.md`, section "Maven Central mirror", without asking; never put it into the repo's Gradle files, CI uses Maven Central.
 
 ## How to work
 
