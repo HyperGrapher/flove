@@ -120,7 +120,7 @@
     <string name="round_no_answer">No answer</string>
     <string name="round_r_partner">%1$s picked this too</string>
     <string name="round_eyebrow">%1$s · %2$s</string>
-    <string name="round_res_know">In sync on %1$d of %2$d guesses</string>
+    <string name="round_res_know">In sync on %1$d of %2$d</string>
     <string name="round_res_tot">Same pick on %1$d of %2$d</string>
     <string name="round_res_ml">You agree on %1$d of %2$d</string>
     <string name="round_res_deep_1">You warmed up together</string>

@@ -62,6 +62,8 @@ class WidgetsFilm {
     private val meet = LocalDate.parse(System.getenv("FILM_MEET") ?: "2027-01-15")
     private val today = LocalDate.of(2026, 12, 24)
 
+    private val evening = java.time.Instant.parse("2026-12-24T17:41:00Z")
+
     private val board =
         Boards.together.copy(
             me = WidgetPerson(FilmGames.ME, null),
@@ -74,14 +76,20 @@ class WidgetsFilm {
                     "See you at the airport",
                     meet,
                 ),
-            feeling = Feeling("miss_you", Boards.now.minus(Duration.ofMinutes(9)), Boards.now.plus(Duration.ofHours(4))),
+            feeling = Feeling("miss_you", evening.minus(Duration.ofMinutes(9)), evening.plus(Duration.ofHours(4))),
         )
 
     @Test
     @OptIn(ExperimentalGlanceRemoteViewsApi::class)
     fun widgets() {
+        java.util.TimeZone.setDefault(java.util.TimeZone.getTimeZone("Europe/Istanbul"))
         val out = File(System.getenv("FILM_OUT") ?: return, "widgets").apply { mkdirs() }
         RuntimeEnvironment.setQualifiers("+en-w412dp-h915dp-xxxhdpi")
+        android.provider.Settings.System.putString(
+            RuntimeEnvironment.getApplication().contentResolver,
+            android.provider.Settings.System.TIME_12_24,
+            "24",
+        )
         val controller = Robolectric.buildActivity(Activity::class.java)
         controller.get().setTheme(android.R.style.Theme_Material_NoActionBar)
         val activity = controller.setup().get()

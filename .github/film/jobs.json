@@ -1,14 +1,8 @@
 [
  {
-  "id": "tabs-a",
-  "module": ":app",
-  "tests": "*TabsFilmA*"
- },
- {
-  "id": "games-a-black",
-  "module": ":feature:games",
-  "tests": "*GamesFilmA*",
-  "pass": "Black"
+  "id": "widgets",
+  "module": ":widget",
+  "tests": "*WidgetsFilm*"
  },
  {
   "id": "games-b-black",
@@ -17,28 +11,28 @@
   "pass": "Black"
  },
  {
-  "id": "games-c-black",
-  "module": ":feature:games",
-  "tests": "*GamesFilmC*",
+  "id": "tabs-a-black",
+  "module": ":app",
+  "tests": "*TabsFilmA*",
   "pass": "Black"
  },
  {
-  "id": "games-d-black",
-  "module": ":feature:games",
-  "tests": "*GamesFilmD*",
+  "id": "tabs-b-black",
+  "module": ":app",
+  "tests": "*TabsFilmB*",
   "pass": "Black"
  },
  {
-  "id": "learned-black",
-  "module": ":feature:explore",
-  "tests": "*LearnedFilm*",
+  "id": "tabs-c-black",
+  "module": ":app",
+  "tests": "*TabsFilmC*",
   "pass": "Black"
  },
  {
-  "id": "games-a-white",
-  "module": ":feature:games",
-  "tests": "*GamesFilmA*",
-  "pass": "White"
+  "id": "tabs-d-black",
+  "module": ":app",
+  "tests": "*TabsFilmD*",
+  "pass": "Black"
  },
  {
   "id": "games-b-white",
@@ -47,28 +41,28 @@
   "pass": "White"
  },
  {
-  "id": "games-c-white",
-  "module": ":feature:games",
-  "tests": "*GamesFilmC*",
+  "id": "tabs-a-white",
+  "module": ":app",
+  "tests": "*TabsFilmA*",
   "pass": "White"
  },
  {
-  "id": "games-d-white",
-  "module": ":feature:games",
-  "tests": "*GamesFilmD*",
+  "id": "tabs-b-white",
+  "module": ":app",
+  "tests": "*TabsFilmB*",
   "pass": "White"
  },
  {
-  "id": "learned-white",
-  "module": ":feature:explore",
-  "tests": "*LearnedFilm*",
+  "id": "tabs-c-white",
+  "module": ":app",
+  "tests": "*TabsFilmC*",
   "pass": "White"
  },
  {
-  "id": "games-a-map",
-  "module": ":feature:games",
-  "tests": "*GamesFilmA*",
-  "pass": "Map"
+  "id": "tabs-d-white",
+  "module": ":app",
+  "tests": "*TabsFilmD*",
+  "pass": "White"
  },
  {
   "id": "games-b-map",
@@ -77,21 +71,27 @@
   "pass": "Map"
  },
  {
-  "id": "games-c-map",
-  "module": ":feature:games",
-  "tests": "*GamesFilmC*",
+  "id": "tabs-a-map",
+  "module": ":app",
+  "tests": "*TabsFilmA*",
   "pass": "Map"
  },
  {
-  "id": "games-d-map",
-  "module": ":feature:games",
-  "tests": "*GamesFilmD*",
+  "id": "tabs-b-map",
+  "module": ":app",
+  "tests": "*TabsFilmB*",
   "pass": "Map"
  },
  {
-  "id": "learned-map",
-  "module": ":feature:explore",
-  "tests": "*LearnedFilm*",
+  "id": "tabs-c-map",
+  "module": ":app",
+  "tests": "*TabsFilmC*",
+  "pass": "Map"
+ },
+ {
+  "id": "tabs-d-map",
+  "module": ":app",
+  "tests": "*TabsFilmD*",
   "pass": "Map"
  }
 ]
