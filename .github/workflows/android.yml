@@ -157,6 +157,7 @@ jobs:
       signed: ${{ steps.signing.outputs.signed }}
     env:
       APP_VERSION_NAME: ${{ inputs.version_name }}
+      APP_VERSION_CODE: ${{ github.run_number }}
       # Flove B (docs/plan/M04a-solo-testing.md): Google sign-in there needs its own Android OAuth client; set the
       # repository variable FLOVE_B_GOOGLE to "true" once that exists.
       FLOVE_B_GOOGLE: ${{ vars.FLOVE_B_GOOGLE }}

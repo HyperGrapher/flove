@@ -46,7 +46,7 @@ Claude Code runs `./gradlew quickCheck` before each step push, and the module's 
 4. Every push to the PR replaces the pre-release with a newer APK (same tag). The app updates in place because every build has the same app id and the same signing key.
 5. When the PR is merged, `master` builds `v0.1.n` as a normal release, and the dev pre-release is deleted.
 
-**Version codes:** `versionCode = GITHUB_RUN_NUMBER of release.yml` (always increasing), `versionName = 0.1.n` or `0.0-dev-prN`. A newer master build always installs over an older PR build and the other way round, because Android compares version codes only. Local builds use versionCode 1 and `0.0-local`.
+**Version codes:** `versionCode = run number of release.yml` (always increasing; `APP_VERSION_CODE`, set for the apk jobs only, so the checks of `:app` come from the cache when nothing changed), `versionName = 0.1.n` or `0.0-dev-prN`. A newer master build always installs over an older PR build and the other way round, because Android compares version codes only. Local builds use versionCode 1 and `0.0-local`.
 
 **Signing:** every CI build is a `release` build signed with the release key (R8 on, like the store build), so problems from minification show up early. If signing secrets are missing, CI falls back to a debug-signed APK and the release notes warn that it cannot update a signed install.
 

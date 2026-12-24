@@ -1239,7 +1239,7 @@ Decision: work is not done twice, and what is left runs side by side.
 - **Lint:** the debug variant for every module, main code only. The release variant was the same code compiled and analysed again. detekt has one task per module.
 - **KSP** runs without its own incremental mode: with it, the check before a push failed on every second edit of a module that `:app` uses, until a clean build.
 - **The coding agent** runs `quickCheck` before a push: the changed modules only. The modules that use them, and Android lint, are CI's job.
-- **CI:** no screenshots in the checkouts that don't read them; the dev APKs stay when a push changes nothing in them; a merge publishes at once when the PR's full run passed on exactly the same files; a run deletes the caches it replaced, because the repository was over GitHub's 10 GB and master's caches were the ones dropped.
+- **CI:** no screenshots in the checkouts that don't read them; the version code changes for the APKs only, because it made every run compile, test and lint `:app` again; the dev APKs stay when a push changes nothing in them; a merge publishes at once when the PR's full run passed on exactly the same files; a run deletes the caches it replaced, because the repository was over GitHub's 10 GB and master's caches were the ones dropped.
 What stays: every module, every lint rule and every remaining test still runs before a merge, and R8 still runs on every dev APK (docs/design/11-ci-cd.md §3).
 Accepted: a mistake in a module that uses the changed one shows in CI and no longer on the agent's machine; lint no longer reads test code.
 Why: Burak asked for much shorter test and build times. A full run took 15 to 17 minutes, and the numbers are in the PR.
