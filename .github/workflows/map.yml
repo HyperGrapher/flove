@@ -50,8 +50,9 @@ jobs:
           image="system-images;android-$API;default;x86_64"
           yes | "$sdk/sdkmanager" --install emulator platform-tools "$image" > /dev/null || true
           echo no | "$sdk/avdmanager" create avd -n map -k "$image" -d pixel
+          # OpenGL ES 3.1 as on phones. The emulator's plain software graphics (3.0) leaves out pins and city names.
           "$ANDROID_HOME/emulator/emulator" -avd map -no-window -no-audio -no-boot-anim -no-snapshot \
-            -gpu swiftshader_indirect -memory 3072 > "$RUNNER_TEMP/emulator.log" 2>&1 &
+            -gpu swangle -feature GLESDynamicVersion -memory 3072 > "$RUNNER_TEMP/emulator.log" 2>&1 &
           emulator=$!
           sleep 5
           kill -0 "$emulator" || { cat "$RUNNER_TEMP/emulator.log"; exit 1; }

@@ -1182,4 +1182,4 @@ Why: the app read the accuracy as a whole number, so the first real GPS reading 
 
 ### D-326: The real map is tested on emulators (M20)
 Decision: `core/map` has a small device test that opens the real map with real tiles, looks for both pins and opens and leaves it several times. `.github/workflows/map.yml` runs it on Android 8 and 14 when the map module, the library versions or the workflow change. New test dependency: `androidx.test:runner`.
-Why: every other test draws a sketch in place of the map, so nothing saw the real one before Burak's phone did.
+Why: every other test draws a sketch in place of the map, so nothing saw the real one before Burak's phone did. The emulators run with OpenGL ES 3.1 (`-gpu swangle`), as phones have it: with the plain software graphics (3.0) pins, city names and dashes are not drawn.
