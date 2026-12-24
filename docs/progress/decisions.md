@@ -1240,6 +1240,11 @@ Decision: work is not done twice, and what is left runs side by side.
 - **KSP** runs without its own incremental mode: with it, the check before a push failed on every second edit of a module that `:app` uses, until a clean build.
 - **The coding agent** runs `quickCheck` before a push: the changed modules only. The modules that use them, and Android lint, are CI's job.
 - **CI:** no screenshots in the checkouts that don't read them; the version code changes for the APKs only, because it made every run compile, test and lint `:app` again; the dev APKs stay when a push changes nothing in them; a merge publishes at once when the PR's full run passed on exactly the same files; a run deletes the caches it replaced, because the repository was over GitHub's 10 GB and master's caches were the ones dropped.
-What stays: every module, every lint rule and every remaining test still runs before a merge, and R8 still runs on every dev APK (docs/design/11-ci-cd.md §3).
+What stays: every module, every lint rule and every remaining test still runs before a merge, and R8 still runs on every dev APK (*changed by D-342: on master only*).
 Accepted: a mistake in a module that uses the changed one shows in CI and no longer on the agent's machine; lint no longer reads test code.
 Why: Burak asked for much shorter test and build times. A full run took 15 to 17 minutes, and the numbers are in the PR.
+
+### D-342: Preview APKs are not shrunk (2026-12-24, changes D-341)
+Decision: CI builds the dev APKs of a pull request without R8 (`FLOVE_SHRINK=false`). Every build of master has R8, like the store build. Gradle also keeps trying for about a minute when a library server says "too many requests".
+Accepted: a problem that comes from shrinking shows only after the merge, in the master build or in the release on the phone (docs/design/11-ci-cd.md §3). The previews are about twice as big.
+Why: Burak asked for it, R8 was the longest step of a full run. The first run after #57 started without caches, and Maven Central refused one of its seven jobs.

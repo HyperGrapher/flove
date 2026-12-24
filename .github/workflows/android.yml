@@ -5,7 +5,7 @@ name: android
 #             Flove B variant check, Android lint
 #   test 1-4  ./gradlew ciTest -Pflove.shard=<i>/4 (affectedTest with the label): unit and screenshot tests; Gradle deals
 #             the modules out, so every module runs in exactly one of them
-#   apk       two jobs: the signed release APK and Flove B, each with its own R8 run (skipped with the label)
+#   apk       two jobs: the signed release APK and Flove B, shrunk by R8 on master only (skipped with the label)
 # The Gradle tasks are defined in the root build, so this file does not change when modules or tools are added.
 on:
   workflow_call:
@@ -151,13 +151,15 @@ jobs:
     timeout-minutes: 45
     strategy:
       matrix:
-        # R8 for the two APKs ran one after the other in one Gradle build; two jobs run them at the same time.
+        # One job for each APK, so the second does not wait for the first (on master both also have an R8 run).
         variant: [main, partnerB]
     outputs:
       signed: ${{ steps.signing.outputs.signed }}
     env:
       APP_VERSION_NAME: ${{ inputs.version_name }}
       APP_VERSION_CODE: ${{ github.run_number }}
+      # Previews of a pull request are not shrunk; every build of master is, like the store build (D-342).
+      FLOVE_SHRINK: ${{ github.event_name != 'pull_request' }}
       # Flove B (docs/plan/M04a-solo-testing.md): Google sign-in there needs its own Android OAuth client; set the
       # repository variable FLOVE_B_GOOGLE to "true" once that exists.
       FLOVE_B_GOOGLE: ${{ vars.FLOVE_B_GOOGLE }}

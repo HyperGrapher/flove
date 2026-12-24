@@ -99,8 +99,10 @@ android {
 
     buildTypes {
         release {
-            isMinifyEnabled = true
-            isShrinkResources = true
+            // R8 takes most of the time of an APK build, so CI leaves it out of the previews of a pull request; the
+            // builds of master have it, like the store build (D-342).
+            isMinifyEnabled = System.getenv("FLOVE_SHRINK") != "false"
+            isShrinkResources = isMinifyEnabled
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             // The map brings native code for four kinds of processor. Phones are ARM; x86 is only for emulators, which
             // use the debug build (D-324).
