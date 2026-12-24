@@ -38,10 +38,7 @@ fun ComposeContentTestRule.captureScreen(
     HeroPicture.load(RuntimeEnvironment.getApplication().resources)
     setContent { FloveTheme { content() } }
     if (systemBars) dispatchSystemBars()
-    repeat((settleMillis / SETTLE_STEP_MS).toInt()) {
-        Thread.sleep(SETTLE_STEP_MS)
-        waitForIdle()
-    }
+    repeat((settleMillis / SETTLE_STEP_MS).toInt()) { waitForIdle() }
     if (scrollToEnd) scrollPageToEnd()
     val scale = if (fontScale == 1f) "" else "_fs${(fontScale * PERCENT).toInt()}"
     val end = if (scrollToEnd) "_end" else ""
