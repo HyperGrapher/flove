@@ -42,7 +42,7 @@ select tests.premium(:'cpl', 'test');
 select tests.premium(:'other', 'test');
 
 select tests.authenticate_as(:'a');
-select throws_ok($$select public.set_location_consent(true, 'always')$$, 'P0001', 'FLOVE:INVALID:mode', 'only the two modes');
+select throws_ok($$select public.set_location_consent(true, 'sometimes')$$, 'P0001', 'FLOVE:INVALID:mode', 'only the three modes');
 select throws_ok($$select public.pause_location(true)$$, 'P0001', 'FLOVE:CONFLICT', 'nothing to pause');
 select is(public.set_location_consent(true, 'live') ->> 'active', 'false', 'one yes is not enough');
 select is(public.report_location(52.5, 13.4, 10), false, 'and stores no position');
@@ -85,9 +85,9 @@ select tests.authenticate_anon();
 select throws_ok($$select * from public.live_locations$$, '42501', null, 'nor does a stranger');
 
 -- expired
-select tests.age(:'a', interval '25 hours');
+select tests.age(:'a', interval '8 days');
 select tests.authenticate_as(:'b');
-select is((select count(*)::int from public.live_locations), 0, 'a position from yesterday is hidden');
+select is((select count(*)::int from public.live_locations), 0, 'a position from last week is hidden');
 select tests.cleanup();
 select is(tests.rows(:'a'), 0, 'and soon deleted');
 
@@ -111,9 +111,9 @@ select is(public.pause_location(false) ->> 'active', 'true', 'on again');
 -- on my way
 select is(public.set_location_consent(true, 'on_my_way') #>> '{me,mode}', 'on_my_way', 'Ben shares only trips now');
 select is(public.report_location(52.6, 13.5, 12), false, 'so nothing outside a trip');
-select is(public.start_on_my_way(), now() + interval '2 hours', 'a trip lasts two hours');
+select is(public.start_on_my_way(), now() + interval '8 hours', 'a trip lasts eight hours at most');
 select is(public.report_location(52.6, 13.5, 12, null, now() + interval '9 hours'), true, 'now it is stored');
-select is((select expires_at from public.live_locations where user_id = :'b'), now() + interval '2 hours', 'never longer than the trip');
+select is((select expires_at from public.live_locations where user_id = :'b'), now() + interval '8 hours', 'never longer than the trip');
 select tests.authenticate_as(:'a');
 select isnt(public.location_state() #>> '{partner,trip_until}', null, 'Ada sees the trip');
 select tests.authenticate_as(:'b');
