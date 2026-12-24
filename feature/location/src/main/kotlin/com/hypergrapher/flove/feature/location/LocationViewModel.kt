@@ -10,7 +10,6 @@ import com.hypergrapher.flove.core.data.PremiumRepository
 import com.hypergrapher.flove.core.location.DeviceLocation
 import com.hypergrapher.flove.core.location.LocationAccess
 import com.hypergrapher.flove.core.location.LocationPermission
-import com.hypergrapher.flove.core.location.TripControl
 import com.hypergrapher.flove.core.model.games.GamePeople
 import com.hypergrapher.flove.core.model.location.LocationState
 import com.hypergrapher.flove.core.model.location.Place
@@ -46,6 +45,10 @@ data class LocationUiState(
     /** I said yes, but the phone does not let Flove see where I am. */
     val blind: Boolean get() = location.me.consented && permission.access == LocationAccess.None
 
+    /** I chose "always", and this phone only lets Flove look while it is open. */
+    val alwaysAsleep: Boolean
+        get() = location.me.consented && !blind && !permission.always && location.me.modeAt(now) == ShareMode.Always
+
     /** A place is about me, and this phone cannot watch it. */
     val placesAsleep: Boolean
         get() =
@@ -62,7 +65,6 @@ class LocationViewModel
     constructor(
         private val location: LocationRepository,
         private val device: DeviceLocation,
-        private val trip: TripControl,
         private val clock: Clock,
         premium: PremiumRepository,
         people: GamePeopleSource,
@@ -114,19 +116,21 @@ class LocationViewModel
         fun sayYes() = act { location.setConsent(true) }
 
         /** Not now, or no longer: both delete my position. */
-        fun sayNo() =
-            act {
-                if (trip.running.value) trip.stop()
-                location.setConsent(false)
-            }
+        fun sayNo() = act { location.setConsent(false) }
 
         fun setMode(mode: ShareMode) = act { location.setConsent(true, mode) }
 
-        fun pause(paused: Boolean) =
-            act {
-                if (paused && trip.running.value) trip.stop()
-                location.pause(paused)
+        /** After "Always share" was explained and asked for: only a phone that may do it switches over. */
+        fun onAlwaysAnswer() {
+            device.recheck()
+            if (device.permission.value.always) {
+                setMode(ShareMode.Always)
+            } else {
+                viewModelScope.launch { notes.send(LocationNote.NeedsAllTheTime) }
             }
+        }
+
+        fun pause(paused: Boolean) = act { location.pause(paused) }
 
         fun remind() = act(LocationNote.Asked) { location.ask() }
 

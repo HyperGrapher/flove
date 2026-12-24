@@ -21,7 +21,7 @@ object NotificationChannels {
     /** Arrivals and departures (M20). */
     const val PLACES = "places"
 
-    /** The lasting notification of an "On my way" trip (M20). */
+    /** The lasting notification while a trip runs or I always share (M20). */
     const val TRIP = "trip"
 
     /** The channel a push is shown in: a quiet one (D-207) goes to the silent channel whatever its type. */
@@ -40,6 +40,7 @@ object NotificationChannels {
             PushTypes.CHECKIN_DONE, PushTypes.DATE_IDEA_MATCH -> PARTNER
             PushTypes.LOCATION_CONSENT_CHANGED -> PARTNER
             PushTypes.PLACE_ARRIVE, PushTypes.PLACE_LEAVE -> PLACES
+            PushTypes.TRIP_NEAR, PushTypes.TRIP_ARRIVED -> PARTNER
             PushTypes.EVENT_REMINDER -> REMINDERS
             PushTypes.NUDGE_SENT, PushTypes.GAME_NUDGE -> NUDGES
             PushTypes.NEW_DAY, PushTypes.RITUAL_REMINDER -> REMINDERS

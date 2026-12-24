@@ -33,6 +33,8 @@ object PushTypes {
     const val LOCATION_CONSENT_CHANGED = "location_consent_changed"
     const val PLACE_ARRIVE = "place_arrive"
     const val PLACE_LEAVE = "place_leave"
+    const val TRIP_NEAR = "trip_near"
+    const val TRIP_ARRIVED = "trip_arrived"
 
     /** Sent by the server's ritual reminder job (not a feed type, so no switch: its time is the setting). */
     const val RITUAL_REMINDER = "ritual_reminder"
@@ -65,6 +67,8 @@ object PushTypes {
             LOCATION_CONSENT_CHANGED,
             PLACE_ARRIVE,
             PLACE_LEAVE,
+            TRIP_NEAR,
+            TRIP_ARRIVED,
         )
 }
 

@@ -26,5 +26,13 @@ abstract class LocationModule {
 
     @Binds
     @IntoSet
+    abstract fun sharing(impl: SharingWatch): LocationListener
+
+    @Binds
+    @IntoSet
+    abstract fun sharingGone(impl: SharingWatch): SignOutHook
+
+    @Binds
+    @IntoSet
     abstract fun placesGone(impl: PlacesWatch): SignOutHook
 }

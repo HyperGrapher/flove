@@ -133,7 +133,7 @@ class LocationRepositoryTest {
     fun aTripStartsAndStops() =
         runTest {
             val env = env()
-            env.location.setConsent(true, ShareMode.OnMyWay)
+            env.location.setConsent(true, ShareMode.Always)
             val until = (env.location.startTrip() as Outcome.Success).value
             assertEquals(
                 until,
@@ -141,14 +141,22 @@ class LocationRepositoryTest {
                     .current()!!
                     .me.tripUntil,
             )
+            val me = env.location.current()!!.me
+            assertEquals("the trip switches my mode", ShareMode.OnMyWay to ShareMode.Always, me.mode to me.modeAfter)
             env.location.stopTrip()
+            assertEquals(
+                ShareMode.Always,
+                env.location
+                    .current()!!
+                    .me.mode,
+            )
             assertNull(
                 env.location
                     .current()!!
                     .me.tripUntil,
             )
             assertTrue(
-                env.locationSource.calls.containsAll(listOf("consent true on_my_way", "start trip", "stop trip")),
+                env.locationSource.calls.containsAll(listOf("consent true always", "start trip", "stop trip")),
             )
             env.close()
         }

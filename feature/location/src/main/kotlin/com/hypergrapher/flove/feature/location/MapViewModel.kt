@@ -7,20 +7,29 @@ import com.hypergrapher.flove.core.common.Outcome
 import com.hypergrapher.flove.core.data.GamePeopleSource
 import com.hypergrapher.flove.core.data.LocationRepository
 import com.hypergrapher.flove.core.data.RitualsRepository
+import com.hypergrapher.flove.core.location.DeviceFix
 import com.hypergrapher.flove.core.location.DeviceLocation
+import com.hypergrapher.flove.core.location.FixRequest
 import com.hypergrapher.flove.core.location.LocationPermission
 import com.hypergrapher.flove.core.location.TripControl
 import com.hypergrapher.flove.core.model.games.GamePeople
 import com.hypergrapher.flove.core.model.location.GeoMath
 import com.hypergrapher.flove.core.model.location.LocationState
 import com.hypergrapher.flove.core.model.location.Place
+import com.hypergrapher.flove.core.model.location.ShareMode
+import com.hypergrapher.flove.core.model.location.Together
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -34,14 +43,30 @@ data class MapUiState(
     val permission: LocationPermission = LocationPermission(),
     val now: Instant = Instant.EPOCH,
     val busy: Boolean = false,
+    /** Where this phone is, only for the distance on this screen; nobody is told because of it. */
+    val here: DeviceFix? = null,
 ) {
     /** How far apart we are, once both positions are known. */
     val apartM: Double?
         get() {
-            val mine = location.me.position ?: return null
+            val mine = here?.point ?: location.me.position?.point ?: return null
             val theirs = location.partner.position ?: return null
-            return GeoMath.metres(mine.point, theirs.point)
+            return GeoMath.metres(mine, theirs.point)
         }
+
+    /** Nothing to be on the way to: the button for a trip rests until we are apart again. */
+    val together: Boolean
+        get() {
+            val apart = apartM ?: return false
+            val mine =
+                here?.accuracyM ?: location.me.position
+                    ?.accuracyM
+                    ?.toFloat() ?: 0f
+            return Together.holds(apart, mine, (location.partner.position?.accuracyM ?: 0).toFloat())
+        }
+
+    /** The mode that a trip started now would go back to; null when I share only trips. */
+    val modeAfterTrip: ShareMode? get() = location.me.modeAt(now).takeIf { it != ShareMode.OnMyWay }
 
     /** Where my partner arrived last and still is. */
     val partnerPlace: Place? get() =
@@ -66,6 +91,7 @@ class MapViewModel
         people: GamePeopleSource,
     ) : ViewModel() {
         private val busy = MutableStateFlow(false)
+        private val here = MutableStateFlow<DeviceFix?>(null)
         private val notes = Channel<LocationNote>(Channel.BUFFERED)
         val note: Flow<LocationNote> = notes.receiveAsFlow()
 
@@ -75,26 +101,31 @@ class MapViewModel
                 people.people,
                 device.permission,
                 ticks(clock),
-                busy,
-            ) { where, both, permission, now, isBusy ->
-                MapUiState(where != null, where ?: LocationState(), both, permission, now, isBusy)
+                combine(busy, here, ::Pair),
+            ) { where, both, permission, now, (isBusy, fix) ->
+                MapUiState(where != null, where ?: LocationState(), both, permission, now, isBusy, fix)
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), MapUiState())
 
-        /** Listens to the server for as long as the map is on screen; the caller cancels it. */
-        suspend fun watch() {
-            device.recheck()
-            location.watch()
-        }
+        /** Follows the server and this phone for as long as the map is on screen; the caller cancels it. */
+        @OptIn(ExperimentalCoroutinesApi::class)
+        suspend fun watch() =
+            coroutineScope {
+                device.recheck()
+                launch {
+                    device.permission
+                        .map { it.access }
+                        .distinctUntilChanged()
+                        .flatMapLatest { device.fixes(FixRequest(LOOK_MS, exact = true)) }
+                        .collect { here.value = it }
+                }
+                location.watch()
+            }
 
         fun startTrip() = act { trip.start() }
 
         fun stopTrip() = act { trip.stop() }
 
-        fun pause(paused: Boolean) =
-            act {
-                if (paused && trip.running.value) trip.stop()
-                location.pause(paused)
-            }
+        fun pause(paused: Boolean) = act { location.pause(paused) }
 
         fun nudge() = act(LocationNote.NudgeSent) { rituals.sendNudge() }
 
@@ -115,5 +146,6 @@ class MapViewModel
 
         private companion object {
             const val STOP_TIMEOUT_MS = 5_000L
+            const val LOOK_MS = 10_000L
         }
     }

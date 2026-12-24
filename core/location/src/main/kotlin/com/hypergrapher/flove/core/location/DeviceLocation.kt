@@ -10,7 +10,7 @@ enum class LocationAccess { None, Rough, Precise }
 
 data class LocationPermission(
     val access: LocationAccess = LocationAccess.None,
-    /** "Allow all the time", for places. Before Android 10 there is no such thing, so it follows [access]. */
+    /** "Allow all the time", for places and for always sharing. Before Android 10 it follows [access]. */
     val always: Boolean = false,
 ) {
     /** Places need both: an exact position, also while Flove is closed. */
@@ -27,6 +27,8 @@ data class DeviceFix(
 data class FixRequest(
     val everyMs: Long,
     val exact: Boolean,
+    /** For the service: keeps the processor on long enough to send each reading. */
+    val background: Boolean = false,
 )
 
 /** Lets a reading through every [everyMs], or sooner when I moved [atLeastM]. */

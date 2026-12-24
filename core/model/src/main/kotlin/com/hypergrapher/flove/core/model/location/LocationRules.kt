@@ -1,6 +1,5 @@
 package com.hypergrapher.flove.core.model.location
 
-import java.time.Duration
 import java.time.Instant
 import java.util.Locale
 import kotlin.math.asin
@@ -50,9 +49,6 @@ object DistanceText {
     private const val WHOLE_KM_FROM = 10.0
     private const val STEP_M = 10
 
-    /** Nearer than this the phones cannot tell apart anyway. */
-    const val TOGETHER_M = 50.0
-
     fun of(
         metres: Double,
         locale: Locale,
@@ -67,25 +63,46 @@ object DistanceText {
     }
 }
 
-/** "On my way": one trip, and why it ends (docs/design/06-location.md §3). */
-object TripRules {
-    val LONGEST: Duration = Duration.ofHours(2)
-    const val ARRIVED_M = 150.0
+/**
+ * Together: within 50 metres, or as far as the two phones may be wrong, up to 150. The server ends a trip by the same
+ * rule (`private.location_together`).
+ */
+object Together {
+    const val NEAR_ENOUGH_M = 50.0
+    private const val UNSURE_M = 150.0
 
-    enum class End { Arrived, TimeUp, NotSharing }
+    fun holds(
+        metres: Double,
+        myAccuracyM: Float,
+        theirAccuracyM: Float,
+    ): Boolean = metres <= (myAccuracyM + theirAccuracyM).toDouble().coerceIn(NEAR_ENOUGH_M, UNSURE_M)
+}
 
-    /** Null while the trip goes on. [sharing] is the server's answer to the last report. */
-    fun end(
+/** What this phone does for sharing while Flove may be closed. */
+enum class BackgroundTask {
+    /** On my way: exact, until we are together. */
+    Trip,
+
+    /** Always: every minute. */
+    Always,
+
+    /** Always, but my partner paused: nothing is read until they go on. */
+    Wait,
+}
+
+object BackgroundRules {
+    /** Null when nothing has to run. [allTheTime]: Android lets Flove read the position while it is closed. */
+    fun task(
+        state: LocationState?,
         now: Instant,
-        until: Instant,
-        here: GeoPoint?,
-        partner: GeoPoint?,
-        sharing: Boolean,
-    ): End? =
+        allTheTime: Boolean,
+    ): BackgroundTask? =
         when {
-            !sharing -> End.NotSharing
-            !now.isBefore(until) -> End.TimeUp
-            here != null && partner != null && GeoMath.metres(here, partner) <= ARRIVED_M -> End.Arrived
+            state == null -> null
+            state.active && state.me.onTrip(now) -> BackgroundTask.Trip
+            state.me.modeAt(now) != ShareMode.Always || !allTheTime -> null
+            state.active -> BackgroundTask.Always
+            state.sharing == SharingState.PausedByPartner -> BackgroundTask.Wait
             else -> null
         }
 }
@@ -124,10 +141,13 @@ object GeofenceRules {
         )
 }
 
-/** When the open app tells where I am: it is in front, I share all the time, and the server says that we both do. */
+/** When the open app tells where I am: it is in front, I share more than trips, and the server says that we both do. */
 object LiveRules {
     const val EVERY_MS = 60_000L
     const val AT_LEAST_M = 100f
 
-    fun reports(state: LocationState?): Boolean = state != null && state.active && state.me.mode == ShareMode.Live
+    fun reports(
+        state: LocationState?,
+        now: Instant,
+    ): Boolean = state != null && state.active && state.me.modeAt(now) != ShareMode.OnMyWay
 }

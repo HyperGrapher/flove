@@ -21,6 +21,7 @@ import com.google.android.gms.location.Geofence
 import com.google.android.gms.location.GeofencingEvent
 import com.google.android.gms.location.GeofencingRequest
 import com.google.android.gms.location.LocationServices
+import com.hypergrapher.flove.core.common.Clock
 import com.hypergrapher.flove.core.common.FloveError
 import com.hypergrapher.flove.core.common.FloveLog
 import com.hypergrapher.flove.core.common.Outcome
@@ -178,13 +179,15 @@ class GeofenceReceiver : BroadcastReceiver() {
     }
 }
 
-/** The system forgets every circle on a restart, and Play services may on an update: they are set up again. */
+/** A restart or an update ends the service and the system forgets every circle: both are set up again. */
 class PlacesRestartReceiver : BroadcastReceiver() {
     override fun onReceive(
         context: Context,
         intent: Intent,
     ) {
         if (intent.action != Intent.ACTION_BOOT_COMPLETED && intent.action != Intent.ACTION_MY_PACKAGE_REPLACED) return
+        // right here: these two broadcasts are among the few moments a service may start in the background
+        if (SharingWatch.isNeeded(context)) SharingService.start(context)
         PlacesRestartWorker.enqueue(context)
     }
 }
@@ -267,7 +270,7 @@ class PlacesRestartWorker(
     }
 }
 
-/** Creates the two jobs above; the app's worker configuration delegates to it (see FloveApplication). */
+/** Creates the jobs of this module; the app's worker configuration delegates to it (see FloveApplication). */
 class LocationWorkerFactory
     @Inject
     constructor(
@@ -275,6 +278,9 @@ class LocationWorkerFactory
         private val session: Provider<SessionRepository>,
         private val geofences: Provider<Geofences>,
         private val watch: Provider<PlacesWatch>,
+        private val device: Provider<DeviceLocation>,
+        private val control: Provider<TripControl>,
+        private val clock: Clock,
     ) : WorkerFactory() {
         override fun createWorker(
             appContext: Context,
@@ -293,6 +299,18 @@ class LocationWorkerFactory
                     session.get(),
                     geofences.get(),
                     watch.get(),
+                )
+            }
+
+            SharingWatchWorker::class.java.name -> {
+                SharingWatchWorker(
+                    appContext,
+                    workerParameters,
+                    location.get(),
+                    session.get(),
+                    device.get(),
+                    control.get(),
+                    clock,
                 )
             }
 

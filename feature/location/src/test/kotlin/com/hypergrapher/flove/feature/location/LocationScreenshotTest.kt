@@ -25,6 +25,7 @@ import com.hypergrapher.flove.core.model.location.LocationState
 import com.hypergrapher.flove.core.model.location.Place
 import com.hypergrapher.flove.core.model.location.PlaceFor
 import com.hypergrapher.flove.core.model.location.PlaceIcon
+import com.hypergrapher.flove.core.model.location.ShareMode
 import com.hypergrapher.flove.core.model.location.SharedPosition
 import com.hypergrapher.flove.core.testing.FloveDevice
 import com.hypergrapher.flove.core.testing.FloveLocale
@@ -121,6 +122,18 @@ class LocationScreenshotTest {
     @Test fun both_small_en_large() =
         consent("Location_Both", ui(true, true), FloveDevice.Small, FloveLocale.En, scale = 1.3f)
 
+    @Test fun always_modern_en() = consent("Location_Always", always(), FloveDevice.TallModern, FloveLocale.En)
+
+    @Test fun alwaysAsleep_small_de() =
+        consent(
+            "Location_AlwaysAsleep",
+            always().copy(permission = LocationPermission(LocationAccess.Precise)),
+            FloveDevice.TallSmall,
+            FloveLocale.De,
+        )
+
+    @Test fun onTheWay_small_de() = consent("Location_OnTheWay", onTheWay(), FloveDevice.TallSmall, FloveLocale.De)
+
     @Test fun paused_modern_en() =
         consent("Location_Paused", ui(true, true, mePaused = true), FloveDevice.Modern, FloveLocale.En)
 
@@ -169,6 +182,14 @@ class LocationScreenshotTest {
 
     @Test fun mapTrip_small_de() = map("Map_Trip", trip(), FloveDevice.Small, FloveLocale.De)
 
+    @Test fun mapLastSeen_modern_en() = map("Map_LastSeen", lastSeen(), FloveDevice.Modern, FloveLocale.En)
+
+    @Test fun mapLastSeen_small_de() = map("Map_LastSeen", lastSeen(), FloveDevice.Small, FloveLocale.De)
+
+    @Test fun mapTogether_modern_en() = map("Map_Together", together(), FloveDevice.Modern, FloveLocale.En)
+
+    @Test fun mapTogether_small_de() = map("Map_Together", together(), FloveDevice.Small, FloveLocale.De)
+
     @Test fun mapPaused_small_de() =
         map("Map_Paused", onMap(ui(true, true, partnerPaused = true)), FloveDevice.Small, FloveLocale.De)
 
@@ -215,11 +236,34 @@ class LocationScreenshotTest {
     private fun explainer(
         device: FloveDevice,
         locale: FloveLocale,
-    ) = shoot("Places_Permission", device, locale) {
+    ) = sheet("Places_Permission", device, locale) { PlacesPermissionContent("Deniz", {}, {}) }
+
+    private fun sheet(
+        name: String,
+        device: FloveDevice,
+        locale: FloveLocale,
+        content: @Composable () -> Unit,
+    ) = shoot(name, device, locale) {
         Box(Modifier.fillMaxSize(), Alignment.BottomCenter) {
-            FloveSheetSurface(accent = FloveTheme.colors.sky) { PlacesPermissionContent("Deniz", {}, {}) }
+            FloveSheetSurface(accent = FloveTheme.colors.sky) { content() }
         }
     }
+
+    @Test fun alwaysSheet_modern_en() =
+        sheet("Always_Sheet", FloveDevice.Modern, FloveLocale.En) { AlwaysContent("Deniz", true, {}, {}) }
+
+    @Test fun alwaysSheet_small_de() =
+        sheet("Always_Sheet", FloveDevice.Small, FloveLocale.De) { AlwaysContent("Deniz", true, {}, {}) }
+
+    @Test fun tripSheet_modern_en() =
+        sheet("Trip_Sheet", FloveDevice.Modern, FloveLocale.En) {
+            TripContent("Deniz", partnerKnown = true, after = ShareMode.Always, {}, {})
+        }
+
+    @Test fun tripSheet_small_de() =
+        sheet("Trip_Sheet", FloveDevice.Small, FloveLocale.De) {
+            TripContent("Deniz", partnerKnown = false, after = ShareMode.Live, {}, {})
+        }
 
     /** The map's status for the shot that shows it missing. */
     private object MapStatusHolder {
@@ -280,13 +324,38 @@ class LocationScreenshotTest {
             )
         }
 
+        /** I share always, my partner while their app is open. */
+        fun always(): LocationUiState =
+            ui(true, true).let { ui ->
+                ui.copy(location = ui.location.copy(me = ui.location.me.copy(mode = ShareMode.Always)))
+            }
+
+        fun onTheWay(): LocationUiState = always().copy(location = trip().location)
+
+        /** My partner's app has been closed for a while: the last spot, when that was, and what brings the next. */
+        fun lastSeen(): MapUiState = partnerAt(SharedPosition(WORK.lat, WORK.lng, 15, 64, NOW - Duration.ofHours(3)))
+
+        fun together(): MapUiState =
+            partnerAt(SharedPosition(HOME.lat + 0.0002, HOME.lng, 12, 64, NOW - Duration.ofSeconds(30)))
+
+        private fun partnerAt(position: SharedPosition): MapUiState {
+            val base = onMap()
+            val partner = base.location.partner.copy(position = position, atPlace = null)
+            return base.copy(location = base.location.copy(partner = partner))
+        }
+
         fun trip(): MapUiState {
             val base = onMap()
             val until = NOW + Duration.ofMinutes(95)
             return base.copy(
                 location =
                     base.location.copy(
-                        me = base.location.me.copy(tripUntil = until),
+                        me =
+                            base.location.me.copy(
+                                mode = ShareMode.OnMyWay,
+                                modeAfter = ShareMode.Always,
+                                tripUntil = until,
+                            ),
                         partner = base.location.partner.copy(atPlace = null),
                     ),
             )

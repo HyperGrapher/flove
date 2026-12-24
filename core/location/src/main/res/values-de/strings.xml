@@ -1,7 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="trip_notification_title">Du teilst deinen Weg mit %1$s</string>
-    <string name="trip_notification_body">Endet, wenn du da bist, oder um %1$s.</string>
-    <string name="trip_notification_stop">Beenden</string>
-    <string name="trip_notification_partner">deinem Lieblingsmenschen</string>
+    <string name="trip_notification_body">Endet, wenn ihr zusammen seid, oder um %1$s.</string>
+    <string name="trip_notification_stop">Weg beenden</string>
+    <string name="sharing_notification_title">Du teilst deinen Standort mit %1$s</string>
+    <string name="sharing_notification_body">Immer an, auch wenn Flove zu ist.</string>
+    <string name="sharing_notification_wait_title">%1$s macht Pause</string>
+    <string name="sharing_notification_wait_body">Gerade wird nichts geteilt.</string>
+    <string name="sharing_notification_pause">Pausieren</string>
+    <string name="sharing_notification_partner">deinem Lieblingsmenschen</string>
 </resources>

@@ -3,12 +3,12 @@
 
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
-    <!-- Only for places (docs/design/06-location.md §4); asked for with its own explanation. -->
+    <!-- For places and for always sharing (docs/design/06-location.md §3, §4); each asks with its own explanation. -->
     <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
-    <!-- Only for an "On my way" trip. -->
+    <!-- For an "On my way" trip and for always sharing. -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
-    <!-- The system forgets geofences when the phone restarts. -->
+    <!-- A restart ends the sharing service, and the system forgets the geofences. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
     <uses-feature
@@ -17,7 +17,7 @@
 
     <application>
         <service
-            android:name=".TripService"
+            android:name=".SharingService"
             android:exported="false"
             android:foregroundServiceType="location" />
         <receiver

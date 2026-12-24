@@ -68,15 +68,39 @@ class LocationRulesTest {
     }
 
     @Test
-    fun `a trip ends when I am there, when time is up or when sharing stops`() {
-        val until = now + Duration.ofHours(1)
-        val near = GeoPoint(tower.lat + 0.001, tower.lng)
-        assertNull(TripRules.end(now, until, gate, tower, sharing = true))
-        assertNull(TripRules.end(now, until, gate, null, sharing = true))
-        assertNull(TripRules.end(now, until, null, tower, sharing = true))
-        assertEquals(TripRules.End.Arrived, TripRules.end(now, until, near, tower, sharing = true))
-        assertEquals(TripRules.End.TimeUp, TripRules.end(until, until, gate, tower, sharing = true))
-        assertEquals(TripRules.End.NotSharing, TripRules.end(now, until, near, tower, sharing = false))
+    fun `together is 50 metres, or as far as the phones may be wrong`() {
+        assertTrue(Together.holds(50.0, 5f, 5f))
+        assertFalse(Together.holds(51.0, 5f, 5f))
+        assertTrue(Together.holds(100.0, 60f, 60f))
+        assertTrue(Together.holds(150.0, 2000f, 5f))
+        assertFalse("never more than 150 m", Together.holds(151.0, 2000f, 2000f))
+    }
+
+    @Test
+    fun `the background works for a trip and for always, and rests while my partner pauses`() {
+        val always = LocationSide(consented = true, mode = ShareMode.Always)
+        val partner = LocationSide(consented = true)
+        val state = LocationState(active = true, me = always, partner = partner)
+
+        fun task(
+            state: LocationState?,
+            allTheTime: Boolean = true,
+        ) = BackgroundRules.task(state, now, allTheTime)
+        assertEquals(BackgroundTask.Always, task(state))
+        assertNull("Android has to allow it", task(state, allTheTime = false))
+        val waits = state.copy(active = false, partner = partner.copy(paused = true))
+        assertEquals(BackgroundTask.Wait, task(waits))
+        assertNull(task(state.copy(active = false, me = always.copy(paused = true))))
+        assertNull("premium ended", task(state.copy(active = false)))
+        assertNull(task(state.copy(me = always.copy(mode = ShareMode.Live))))
+        assertNull(task(null))
+
+        val trip =
+            always.copy(mode = ShareMode.OnMyWay, modeAfter = ShareMode.Always, tripUntil = now + Duration.ofHours(1))
+        assertEquals(BackgroundTask.Trip, task(state.copy(me = trip)))
+        assertEquals("a trip needs no more", BackgroundTask.Trip, task(state.copy(me = trip), allTheTime = false))
+        assertEquals("time is up", BackgroundTask.Always, task(state.copy(me = trip.copy(tripUntil = now))))
+        assertNull(task(state.copy(me = trip.copy(tripUntil = now, modeAfter = null))))
     }
 
     private fun place(
@@ -112,19 +136,20 @@ class LocationRulesTest {
     }
 
     @Test
-    fun `the open app reports only in live mode while we both share`() {
+    fun `the open app reports in every mode but only on my way`() {
         val state = LocationState(active = true)
-        assertTrue(LiveRules.reports(state))
-        assertFalse(LiveRules.reports(state.copy(active = false)))
-        assertFalse(LiveRules.reports(state.copy(me = LocationSide(mode = ShareMode.OnMyWay))))
-        assertFalse(LiveRules.reports(null))
+        assertTrue(LiveRules.reports(state, now))
+        assertTrue(LiveRules.reports(state.copy(me = LocationSide(mode = ShareMode.Always)), now))
+        assertFalse(LiveRules.reports(state.copy(active = false), now))
+        assertFalse(LiveRules.reports(state.copy(me = LocationSide(mode = ShareMode.OnMyWay)), now))
+        assertFalse(LiveRules.reports(null, now))
     }
 
     @Test
     fun `the server's state is read, also with things this version does not know`() {
         val text =
             """{"active":true,"places_enabled":true,"asked":false,"new":1,
-            "me":{"consented":true,"mode":"on_my_way","paused":false,"asked_at":null,"trip_started_at":null,
+            "me":{"consented":true,"mode":"on_my_way","mode_after":"always","paused":false,"asked_at":null,"trip_started_at":null,
             "trip_until":"2026-12-23T13:00:00+00:00","position":null,"at_place":null},
             "partner":{"consented":true,"mode":"live","paused":false,"position":{"lat":52.5,"lng":13.4,
             "accuracy_m":1500,"battery":64,"updated_at":"2026-12-23T11:58:00.123456+00:00"},
@@ -133,6 +158,8 @@ class LocationRulesTest {
             "who":"partner"}]}"""
         val state = Json { ignoreUnknownKeys = true }.decodeFromString(LocationState.serializer(), text)
         assertTrue(state.me.onTrip(now))
+        assertEquals(ShareMode.OnMyWay, state.me.modeAt(now))
+        assertEquals(ShareMode.Always, state.me.modeAt(now + Duration.ofHours(2)))
         assertFalse(state.me.onTrip(now + Duration.ofHours(2)))
         assertTrue(state.partner.position!!.rough)
         assertEquals(PlaceIcon.Pin, state.places.single().picture)

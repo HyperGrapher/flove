@@ -26,6 +26,10 @@ internal fun locationText(
                 (if (mine) R.string.feed_place_leave_mine else R.string.feed_place_leave) to place
             }
 
+            FeedTypes.TRIP_ARRIVED -> {
+                (if (mine) R.string.feed_trip_arrived_mine else R.string.feed_trip_arrived) to null
+            }
+
             else -> {
                 consentText(mine, on, both) to null
             }

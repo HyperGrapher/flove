@@ -81,5 +81,6 @@ class FeedEventTextTest {
         assertEquals("Deniz arrived at Home", placed(arrived))
         assertEquals("You arrived at Home", placed(arrived, mine = true))
         assertEquals("Deniz left Home", placed(item(FeedTypes.PLACE_LEAVE, """{"title":"Home"}""")))
+        assertEquals("Deniz made it to you", placed(item(FeedTypes.TRIP_ARRIVED, "{}")))
     }
 }

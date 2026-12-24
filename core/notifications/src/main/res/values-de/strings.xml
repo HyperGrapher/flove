@@ -85,8 +85,6 @@
     <string name="notif_unpaired_body">Euer gemeinsamer Bereich ist beendet. Tippe, um zu sehen, was du jetzt tun kannst.</string>
     <string name="notif_channel_places_name">Orte</string>
     <string name="notif_channel_places_description">Wenn dein Lieblingsmensch an einem eurer Orte ankommt oder losgeht</string>
-    <string name="notif_channel_trip_name">Unterwegs zu dir</string>
-    <string name="notif_channel_trip_description">Zu sehen, solange du einen Weg teilst, mit einem Knopf zum Beenden</string>
     <string name="notif_location_asked_title">%1$s möchte Standorte mit dir teilen</string>
     <string name="notif_location_asked_body">Es geht erst los, wenn ihr beide Ja sagt. Tippe, um zu sehen, wie es funktioniert.</string>
     <string name="notif_location_on_title">Ihr teilt jetzt beide euren Standort</string>
@@ -97,4 +95,10 @@
     <string name="notif_place_arrive_body">Tippe, um die Karte zu sehen.</string>
     <string name="notif_place_leave_title">%1$s ist losgegangen: %2$s</string>
     <string name="notif_place_leave_body">Tippe, um die Karte zu sehen.</string>
+    <string name="notif_channel_trip_name">Standort teilen</string>
+    <string name="notif_channel_trip_description">Zu sehen, solange du unterwegs bist oder immer teilst, mit einem Knopf zum Beenden</string>
+    <string name="notif_trip_near_title">%1$s ist gleich da</string>
+    <string name="notif_trip_near_body">Weniger als einen Kilometer entfernt. Tippe für die Karte.</string>
+    <string name="notif_trip_arrived_title">%1$s ist da</string>
+    <string name="notif_trip_arrived_body">Ihr seid zusammen.</string>
 </resources>

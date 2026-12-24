@@ -130,4 +130,11 @@ class NotificationTextTest {
         val args = mapOf("name" to "Deniz", "title" to "Home")
         assertEquals("Deniz arrived at Home", text.title(message("notif_place_arrive_title", args = args)))
     }
+
+    @Test
+    fun aTripTellsNearAndThere() {
+        val args = mapOf("name" to "Deniz")
+        assertEquals("Deniz is almost there", text.title(message("notif_trip_near_title", args = args)))
+        assertEquals("Deniz has arrived", text.title(message("notif_trip_arrived_title", args = args)))
+    }
 }

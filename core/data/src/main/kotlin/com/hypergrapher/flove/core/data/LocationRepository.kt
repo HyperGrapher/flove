@@ -252,4 +252,14 @@ abstract class LocationSyncModule {
     @IntoMap
     @StringKey("place_leave")
     abstract fun left(impl: LocationSyncAction): SyncAction
+
+    @Binds
+    @IntoMap
+    @StringKey("trip_near")
+    abstract fun tripNear(impl: LocationSyncAction): SyncAction
+
+    @Binds
+    @IntoMap
+    @StringKey("trip_arrived")
+    abstract fun tripArrived(impl: LocationSyncAction): SyncAction
 }

@@ -17,17 +17,28 @@ data class GeoPoint(
     val lng: Double,
 )
 
-/** How I share: as long as we both do, or only on a trip. */
+/** How one of us shares; everybody decides for themself (docs/design/06-location.md §3). */
 @Serializable
 enum class ShareMode {
+    /** Every minute, also while Flove is closed. */
+    @SerialName("always")
+    Always,
+
+    /** While Flove is open; closed, the last spot stays. */
     @SerialName("live")
     Live,
 
+    /** Only on a trip, until we are together. */
     @SerialName("on_my_way")
     OnMyWay,
     ;
 
-    val id: String get() = if (this == Live) "live" else "on_my_way"
+    val id: String get() =
+        when (this) {
+            Always -> "always"
+            Live -> "live"
+            OnMyWay -> "on_my_way"
+        }
 }
 
 /** The latest position of one of us; there is no history. */
@@ -61,6 +72,8 @@ data class AtPlace(
 data class LocationSide(
     val consented: Boolean = false,
     val mode: ShareMode = ShareMode.Live,
+    /** What a running trip goes back to; null when only trips are shared. */
+    @SerialName("mode_after") val modeAfter: ShareMode? = null,
     val paused: Boolean = false,
     @SerialName("asked_at") val askedAt: GameTime? = null,
     @SerialName("trip_started_at") val tripStartedAt: GameTime? = null,
@@ -69,6 +82,9 @@ data class LocationSide(
     @SerialName("at_place") val atPlace: AtPlace? = null,
 ) {
     fun onTrip(now: Instant): Boolean = tripUntil?.isAfter(now) == true
+
+    /** The mode that counts at [now]: a trip whose time is up has gone back to the one before. */
+    fun modeAt(now: Instant): ShareMode = if (onTrip(now)) mode else modeAfter ?: mode
 }
 
 /** Whose arrivals a place tells about. */

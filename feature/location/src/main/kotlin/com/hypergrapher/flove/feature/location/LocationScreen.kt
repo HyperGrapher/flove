@@ -96,7 +96,7 @@ class LocationActions(
 )
 
 /** Which sheet is open. */
-private enum class LocationSheet { None, Places, PlacesThenAdd, Stop }
+private enum class LocationSheet { None, Places, PlacesThenAdd, Always, Stop }
 
 @Suppress("LongMethod") // the wiring of one screen: permissions, actions and its three sheets
 @Composable
@@ -122,7 +122,7 @@ fun LocationRoute(
                 if (granted && !state.location.me.consented) viewModel.sayYes()
             },
             onAlways = {
-                viewModel.onPermissionAnswer()
+                if (sheet == LocationSheet.Always) viewModel.onAlwaysAnswer() else viewModel.onPermissionAnswer()
                 if (sheet == LocationSheet.PlacesThenAdd) onOpenPlace(null)
                 sheet = LocationSheet.None
             },
@@ -142,7 +142,7 @@ fun LocationRoute(
             },
             onRemind = viewModel::remind,
             onPause = viewModel::pause,
-            onMode = viewModel::setMode,
+            onMode = { if (it == ShareMode.Always) sheet = LocationSheet.Always else viewModel.setMode(it) },
             onAllow = ask.position,
             onWakePlaces = { sheet = LocationSheet.Places },
             onAddPlace = {
@@ -172,6 +172,17 @@ fun LocationRoute(
                         sheet = LocationSheet.None
                     },
                     onKeep = { sheet = LocationSheet.None },
+                )
+            }
+        }
+
+        LocationSheet.Always -> {
+            FloveBottomSheet({ sheet = LocationSheet.None }, accent = ActivityType.Location.color) {
+                AlwaysContent(
+                    state.people.partnerName,
+                    asks = !state.permission.always,
+                    onContinue = ask.always,
+                    onLater = { sheet = LocationSheet.None },
                 )
             }
         }
@@ -318,8 +329,6 @@ private fun Intro(state: LocationUiState) {
     }
 }
 
-private const val SHORT_SCREEN_DP = 700
-
 @Composable
 private fun ConsentCard(
     state: LocationUiState,
@@ -449,24 +458,98 @@ private fun ColumnScope.Sharing(
                 trailing = { FloveSwitch(me.paused, actions.onPause, enabled = !state.busy) },
             )
         }
-        SectionHeader(stringResource(R.string.location_mode_title), Modifier.padding(top = FloveTheme.spacing.s3))
-        ChoiceCard(
-            stringResource(R.string.location_mode_live),
-            stringResource(R.string.location_mode_live_hint),
-            me.mode == ShareMode.Live,
-            { if (me.mode != ShareMode.Live) actions.onMode(ShareMode.Live) },
-            icon = FloveIcons.MapPinned,
-        )
-        ChoiceCard(
-            stringResource(R.string.location_mode_trip),
-            stringResource(R.string.location_mode_trip_hint, partner),
-            me.mode == ShareMode.OnMyWay,
-            { if (me.mode != ShareMode.OnMyWay) actions.onMode(ShareMode.OnMyWay) },
-            icon = FloveIcons.Navigation,
-        )
+        Modes(state, actions)
     }
     if (state.location.sharing.bothSaidYes && state.location.placesEnabled) Places(state, actions)
 }
+
+/** How I share. My choice only; what my partner chose is said below, so an old spot on the map has a reason. */
+@Composable
+private fun Modes(
+    state: LocationUiState,
+    actions: LocationActions,
+) {
+    val me = state.location.me
+    val partner = state.people.partnerName
+    val chosen = me.modeAt(state.now)
+    val until = me.tripUntil?.takeIf { me.onTrip(state.now) }
+    Column(Modifier.padding(top = FloveTheme.spacing.s3)) {
+        SectionHeader(stringResource(R.string.location_mode_title))
+        Text(
+            if (state.location.partner.consented) {
+                stringResource(
+                    R.string.location_mode_partner,
+                    partner,
+                    stringResource(
+                        state.location.partner
+                            .modeAt(state.now)
+                            .label(),
+                    ),
+                )
+            } else {
+                stringResource(R.string.location_mode_mine, partner)
+            },
+            style = FloveTheme.type.small,
+            color = FloveTheme.colors.text2,
+        )
+    }
+    ModeCard(ShareMode.Always, chosen, stringResource(R.string.location_mode_always_hint), FloveIcons.Repeat, actions)
+    if (state.alwaysAsleep) {
+        Hint(
+            FloveIcons.LocateFixed,
+            stringResource(R.string.always_asleep_title),
+            stringResource(R.string.always_asleep_body),
+            stringResource(R.string.always_asleep_action),
+            { actions.onMode(ShareMode.Always) },
+        )
+    }
+    ModeCard(
+        ShareMode.Live,
+        chosen,
+        stringResource(R.string.location_mode_live_hint, partner),
+        FloveIcons.MapPinned,
+        actions,
+    )
+    ModeCard(
+        ShareMode.OnMyWay,
+        chosen,
+        when {
+            until == null -> {
+                stringResource(R.string.location_mode_trip_hint, partner)
+            }
+
+            else -> {
+                val after = me.modeAfter
+                if (after == null) {
+                    stringResource(R.string.location_mode_trip_running, clockText(until))
+                } else {
+                    stringResource(
+                        R.string.location_mode_trip_running_after,
+                        clockText(until),
+                        stringResource(after.label()),
+                    )
+                }
+            }
+        },
+        FloveIcons.Navigation,
+        actions,
+    )
+}
+
+@Composable
+private fun ModeCard(
+    mode: ShareMode,
+    chosen: ShareMode,
+    hint: String,
+    icon: ImageVector,
+    actions: LocationActions,
+) = ChoiceCard(
+    stringResource(mode.label()),
+    hint,
+    mode == chosen,
+    { if (mode != chosen) actions.onMode(mode) },
+    icon = icon,
+)
 
 @Composable
 private fun Places(

@@ -162,4 +162,6 @@
     <string name="notif_settings_type_place_leave">Wenn dein Lieblingsmensch einen Ort verlässt</string>
     <string name="settings_widgets">Widgets</string>
     <string name="settings_widgets_hint">Ihr zwei auf deinem Startbildschirm</string>
+    <string name="notif_settings_type_trip_near">Wenn dein Lieblingsmensch gleich bei dir ist</string>
+    <string name="notif_settings_type_trip_arrived">Wenn dein Lieblingsmensch bei dir angekommen ist</string>
 </resources>

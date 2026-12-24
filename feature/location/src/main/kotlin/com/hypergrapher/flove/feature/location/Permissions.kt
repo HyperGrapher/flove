@@ -12,7 +12,6 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
@@ -25,6 +24,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import com.hypergrapher.flove.core.designsystem.FloveButton
@@ -37,6 +39,7 @@ import com.hypergrapher.flove.core.designsystem.Scene
 import com.hypergrapher.flove.core.designsystem.SceneArt
 import com.hypergrapher.flove.core.location.LocationAccess
 import com.hypergrapher.flove.core.location.LocationPermission
+import com.hypergrapher.flove.core.model.location.ShareMode
 
 /** Asks for the position and remembers when the system no longer shows its dialog. */
 class PermissionAsk internal constructor(
@@ -44,7 +47,7 @@ class PermissionAsk internal constructor(
     val blocked: Boolean,
     /** Shows the system's dialog, or opens the settings when it would not appear. */
     val position: () -> Unit,
-    /** "Allow all the time", for places. */
+    /** "Allow all the time", for places and for always sharing. */
     val always: () -> Unit,
 )
 
@@ -108,10 +111,129 @@ private fun appSettings(context: Context) =
 
 /** Why places need "Allow all the time", before the system asks (docs/design/06-location.md §4). */
 @Composable
-internal fun ColumnScope.PlacesPermissionContent(
+internal fun PlacesPermissionContent(
     partner: String,
     onContinue: () -> Unit,
     onLater: () -> Unit,
+) {
+    Explainer(
+        stringResource(R.string.places_permission_title),
+        stringResource(R.string.places_permission_body, partner),
+        listOf(
+            Point(
+                FloveIcons.MapPin,
+                FloveTheme.colors.sky,
+                stringResource(R.string.places_permission_when),
+                stringResource(R.string.places_permission_when_hint),
+            ),
+            Point(
+                FloveIcons.EyeOff,
+                FloveTheme.colors.mint,
+                stringResource(R.string.places_permission_never),
+                stringResource(R.string.places_permission_never_hint, partner),
+            ),
+        ),
+        stringResource(R.string.places_permission_continue) to onContinue,
+        stringResource(R.string.places_permission_later) to onLater,
+    )
+}
+
+/** What "Always share location" means, before it is switched on and the system asks (§3, §5). */
+@Composable
+internal fun AlwaysContent(
+    partner: String,
+    /** The system still has to be asked for "Allow all the time". */
+    asks: Boolean,
+    onContinue: () -> Unit,
+    onLater: () -> Unit,
+) {
+    val c = FloveTheme.colors
+    Explainer(
+        stringResource(R.string.always_title),
+        stringResource(R.string.always_body, partner),
+        listOf(
+            Point(
+                FloveIcons.Bell,
+                c.sky,
+                stringResource(R.string.always_visible),
+                stringResource(R.string.always_visible_hint),
+            ),
+            Point(
+                FloveIcons.BatteryLow,
+                c.amber,
+                stringResource(R.string.always_battery),
+                stringResource(R.string.always_battery_hint),
+            ),
+        ),
+        stringResource(if (asks) R.string.places_permission_continue else R.string.always_confirm) to onContinue,
+        stringResource(R.string.location_not_now) to onLater,
+        note = if (asks) stringResource(R.string.always_permission) else null,
+    )
+}
+
+/** What "On my way" does, before it starts (§3): until when, what my partner hears, and what comes after. */
+@Composable
+internal fun TripContent(
+    partner: String,
+    /** Nobody knows where my partner is, so the trip can't notice that we are together. */
+    partnerKnown: Boolean,
+    after: ShareMode?,
+    onStart: () -> Unit,
+    onLater: () -> Unit,
+) {
+    val c = FloveTheme.colors
+    Explainer(
+        stringResource(R.string.trip_title, partner),
+        stringResource(R.string.trip_body, partner),
+        listOf(
+            Point(
+                FloveIcons.Heart,
+                c.rose,
+                stringResource(R.string.trip_until),
+                if (partnerKnown) {
+                    stringResource(R.string.trip_until_hint)
+                } else {
+                    stringResource(R.string.trip_until_unknown, partner)
+                },
+            ),
+            Point(
+                FloveIcons.BellRing,
+                c.sky,
+                stringResource(R.string.trip_told, partner),
+                stringResource(R.string.trip_told_hint),
+            ),
+            Point(
+                FloveIcons.Repeat,
+                c.mint,
+                stringResource(R.string.trip_after),
+                if (after == null) {
+                    stringResource(R.string.trip_after_nothing)
+                } else {
+                    stringResource(R.string.trip_after_mode, stringResource(after.label()))
+                },
+            ),
+        ),
+        stringResource(R.string.trip_start) to onStart,
+        stringResource(R.string.location_not_now) to onLater,
+    )
+}
+
+private class Point(
+    val icon: ImageVector,
+    val tint: Color,
+    val title: String,
+    val hint: String,
+)
+
+/** A sheet that explains before it does something: a picture, one sentence, a few facts, yes and not now. */
+@Composable
+private fun Explainer(
+    title: String,
+    body: String,
+    points: List<Point>,
+    yes: Pair<String, () -> Unit>,
+    no: Pair<String, () -> Unit>,
+    note: String? = null,
 ) {
     val c = FloveTheme.colors
     val spacing = FloveTheme.spacing
@@ -120,44 +242,21 @@ internal fun ColumnScope.PlacesPermissionContent(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(spacing.s3),
     ) {
-        SceneArt(Scene.Pins, size = FloveTheme.sizes.art)
-        Text(
-            stringResource(R.string.places_permission_title),
-            style = FloveTheme.type.title,
-            color = c.text,
-            textAlign = TextAlign.Center,
-        )
-        Text(
-            stringResource(R.string.places_permission_body, partner),
-            style = FloveTheme.type.body,
-            color = c.text2,
-            textAlign = TextAlign.Center,
-        )
+        val short = LocalConfiguration.current.screenHeightDp < SHORT_SCREEN_DP
+        SceneArt(Scene.Pins, size = if (short) FloveTheme.sizes.sceneCard else FloveTheme.sizes.art)
+        Text(title, style = FloveTheme.type.title, color = c.text, textAlign = TextAlign.Center)
+        Text(body, style = FloveTheme.type.body, color = c.text2, textAlign = TextAlign.Center)
         ListGroup(Modifier.padding(top = spacing.s2)) {
-            ListRow(
-                stringResource(R.string.places_permission_when),
-                icon = FloveIcons.MapPin,
-                tint = c.sky,
-                subtitle = stringResource(R.string.places_permission_when_hint),
-            )
-            ListRow(
-                stringResource(R.string.places_permission_never),
-                icon = FloveIcons.EyeOff,
-                tint = c.mint,
-                subtitle = stringResource(R.string.places_permission_never_hint, partner),
-                divider = false,
-            )
+            points.forEach {
+                ListRow(it.title, icon = it.icon, tint = it.tint, subtitle = it.hint, divider = it != points.last())
+            }
         }
-        FloveButton(
-            stringResource(R.string.places_permission_continue),
-            onContinue,
-            Modifier.fillMaxWidth().padding(top = spacing.s2),
-        )
-        FloveButton(
-            stringResource(R.string.places_permission_later),
-            onLater,
-            Modifier.fillMaxWidth(),
-            FloveButtonVariant.Ghost,
-        )
+        if (note != null) {
+            Text(note, style = FloveTheme.type.small, color = c.text2, textAlign = TextAlign.Center)
+        }
+        FloveButton(yes.first, yes.second, Modifier.fillMaxWidth().padding(top = spacing.s2))
+        FloveButton(no.first, no.second, Modifier.fillMaxWidth(), FloveButtonVariant.Ghost)
     }
 }
+
+internal const val SHORT_SCREEN_DP = 700

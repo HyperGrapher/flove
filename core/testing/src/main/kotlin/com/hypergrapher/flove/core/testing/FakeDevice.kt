@@ -15,7 +15,6 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.onCompletion
 import kotlinx.coroutines.flow.onStart
-import java.time.Instant
 
 /** A phone whose position the test decides. */
 class FakeDeviceLocation : DeviceLocation {
@@ -44,22 +43,19 @@ class FakeDeviceLocation : DeviceLocation {
     override suspend fun nameOf(point: GeoPoint): String? = names[point]
 }
 
-/** A trip without a service. */
+/** The background service without Android: it runs from [start] or [resume] on. */
 class FakeTripControl(
     private val location: LocationRepository,
 ) : TripControl {
     override val running = MutableStateFlow(false)
-    val resumed = mutableListOf<Instant>()
+    var resumed = 0
 
     override suspend fun start(): Outcome<Unit> = location.startTrip().map { running.value = true }
 
-    override suspend fun stop(): Outcome<Unit> {
-        running.value = false
-        return location.stopTrip()
-    }
+    override suspend fun stop(): Outcome<Unit> = location.stopTrip().also { running.value = false }
 
-    override fun resume(until: Instant) {
-        resumed += until
+    override fun resume() {
+        resumed++
         running.value = true
     }
 }

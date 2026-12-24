@@ -50,6 +50,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import com.hypergrapher.flove.core.designsystem.Avatar
 import com.hypergrapher.flove.core.designsystem.AvatarTone
+import com.hypergrapher.flove.core.designsystem.FloveBottomSheet
 import com.hypergrapher.flove.core.designsystem.FloveButton
 import com.hypergrapher.flove.core.designsystem.FloveButtonSize
 import com.hypergrapher.flove.core.designsystem.FloveButtonVariant
@@ -60,6 +61,7 @@ import com.hypergrapher.flove.core.designsystem.FloveTheme
 import com.hypergrapher.flove.core.designsystem.FloveToastHost
 import com.hypergrapher.flove.core.designsystem.GlassSurface
 import com.hypergrapher.flove.core.designsystem.LiveDot
+import com.hypergrapher.flove.core.designsystem.color
 import com.hypergrapher.flove.core.designsystem.rememberAnimationsEnabled
 import com.hypergrapher.flove.core.designsystem.rememberFloveToastState
 import com.hypergrapher.flove.core.designsystem.toAvatarImage
@@ -70,7 +72,9 @@ import com.hypergrapher.flove.core.map.MapCircle
 import com.hypergrapher.flove.core.map.MapContent
 import com.hypergrapher.flove.core.map.MapFace
 import com.hypergrapher.flove.core.map.MapInsets
+import com.hypergrapher.flove.core.model.ActivityType
 import com.hypergrapher.flove.core.model.location.DistanceText
+import com.hypergrapher.flove.core.model.location.ShareMode
 import com.hypergrapher.flove.core.model.location.SharedPosition
 import com.hypergrapher.flove.core.model.location.SharingState
 import java.time.Duration
@@ -100,6 +104,7 @@ fun MapRoute(
     LaunchedEffect(viewModel, lifecycle) { lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { viewModel.watch() } }
     LaunchedEffect(viewModel) { viewModel.note.collect { toast.show(resources.getString(it.text)) } }
     var tripWanted by rememberSaveable { mutableStateOf(false) }
+    var explains by rememberSaveable { mutableStateOf(false) }
     val ask =
         rememberPermissionAsk(
             state.permission,
@@ -114,22 +119,7 @@ fun MapRoute(
         MapActions(
             onBack = onBack,
             onOpenLocation = onOpenLocation,
-            onTrip = { on ->
-                when {
-                    !on -> {
-                        viewModel.stopTrip()
-                    }
-
-                    state.permission.access == LocationAccess.None -> {
-                        tripWanted = true
-                        ask.position()
-                    }
-
-                    else -> {
-                        viewModel.startTrip()
-                    }
-                }
-            },
+            onTrip = { on -> if (on) explains = true else viewModel.stopTrip() },
             onPause = viewModel::pause,
             onNudge = viewModel::nudge,
             onAllow = ask.position,
@@ -137,6 +127,25 @@ fun MapRoute(
     Box(modifier.fillMaxSize()) {
         MapScreenContent(state, actions)
         FloveToastHost(toast, accent = FloveTheme.colors.sky)
+    }
+    if (explains) {
+        FloveBottomSheet({ explains = false }, accent = ActivityType.Location.color) {
+            TripContent(
+                state.people.partnerName,
+                partnerKnown = state.location.partner.position != null,
+                after = state.modeAfterTrip,
+                onStart = {
+                    explains = false
+                    if (state.permission.access == LocationAccess.None) {
+                        tripWanted = true
+                        ask.position()
+                    } else {
+                        viewModel.startTrip()
+                    }
+                },
+                onLater = { explains = false },
+            )
+        }
     }
 }
 
@@ -362,12 +371,17 @@ private fun headline(state: MapUiState): Pair<String, String> {
                 }
 
                 position != null -> {
-                    val hint = if (position.rough) R.string.map_partner_rough else R.string.map_partner_here_hint
-                    partner to stringResource(hint)
+                    partner to lastSeen(position, state)
                 }
 
                 else -> {
-                    partner to stringResource(R.string.map_partner_waiting, partner)
+                    val waiting =
+                        when (state.location.partner.modeAt(state.now)) {
+                            ShareMode.Always -> R.string.map_partner_waiting_always
+                            ShareMode.Live -> R.string.map_partner_waiting
+                            ShareMode.OnMyWay -> R.string.map_partner_waiting_trip
+                        }
+                    partner to stringResource(waiting, partner)
                 }
             }
         }
@@ -378,6 +392,30 @@ private fun headline(state: MapUiState): Pair<String, String> {
     }
 }
 
+/** Where they are, or since when nothing new came and what brings the next spot. */
+@Composable
+private fun lastSeen(
+    position: SharedPosition,
+    state: MapUiState,
+): String =
+    when {
+        position.fresh(state) -> {
+            stringResource(if (position.rough) R.string.map_partner_rough else R.string.map_partner_here_now)
+        }
+
+        state.location.partner.modeAt(state.now) == ShareMode.Live -> {
+            stringResource(
+                R.string.map_partner_seen_live,
+                agoText(position.updatedAt, state.now),
+                state.people.partnerName,
+            )
+        }
+
+        else -> {
+            stringResource(R.string.map_partner_seen, agoText(position.updatedAt, state.now))
+        }
+    }
+
 @Composable
 private fun Stats(state: MapUiState) {
     val position = state.location.partner.position ?: return
@@ -385,11 +423,7 @@ private fun Stats(state: MapUiState) {
     val apart = state.apartM
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(FloveTheme.spacing.s2)) {
         Stat(
-            when {
-                apart == null -> "–"
-                apart < DistanceText.TOGETHER_M -> stringResource(R.string.map_together)
-                else -> DistanceText.of(apart, locale)
-            },
+            if (apart == null) "–" else DistanceText.of(apart, locale),
             stringResource(R.string.map_apart),
             FloveTheme.colors.rose,
             Modifier.weight(1f),
@@ -443,7 +477,8 @@ private fun shortAgo(
     return when {
         past.toMinutes() < 1 -> stringResource(R.string.map_updated_now)
         past.toHours() < 1 -> stringResource(R.string.map_updated_minutes, past.toMinutes().toInt())
-        else -> stringResource(R.string.map_updated_hours, past.toHours().toInt())
+        past.toDays() < 1 -> stringResource(R.string.map_updated_hours, past.toHours().toInt())
+        else -> stringResource(R.string.map_updated_days, past.toDays().toInt())
     }
 }
 
@@ -460,7 +495,7 @@ private fun PanelButtons(
     Column(verticalArrangement = Arrangement.spacedBy(spacing.s2)) {
         if (until != null) {
             Text(
-                stringResource(R.string.map_trip_running, clockText(until)),
+                stringResource(R.string.map_trip_running, state.people.partnerName, clockText(until)),
                 style = FloveTheme.type.small,
                 color = FloveTheme.colors.mintText,
             )
@@ -474,16 +509,7 @@ private fun PanelButtons(
             )
         }
         Row(horizontalArrangement = Arrangement.spacedBy(spacing.s2)) {
-            if (state.location.active) {
-                FloveButton(
-                    stringResource(if (until == null) R.string.map_on_my_way else R.string.map_trip_stop),
-                    { actions.onTrip(until == null) },
-                    Modifier.weight(TRIP_WIDTH),
-                    if (until == null) FloveButtonVariant.Primary else FloveButtonVariant.Danger,
-                    leadingIcon = if (until == null) FloveIcons.Navigation else FloveIcons.X,
-                    enabled = !state.busy,
-                )
-            }
+            if (state.location.active) TripButton(state, actions, Modifier.weight(TRIP_WIDTH))
             FloveButton(
                 stringResource(if (paused) R.string.map_resume else R.string.map_pause),
                 { actions.onPause(!paused) },
@@ -494,6 +520,30 @@ private fun PanelButtons(
             )
         }
     }
+}
+
+/** Sets off, or ends the trip. While we are together there is nothing to do, and it wakes up when we part. */
+@Composable
+private fun TripButton(
+    state: MapUiState,
+    actions: MapActions,
+    modifier: Modifier,
+) {
+    val going = state.myTripUntil != null
+    val (label, icon) =
+        when {
+            state.together -> R.string.map_trip_together to FloveIcons.Heart
+            going -> R.string.map_trip_stop to FloveIcons.X
+            else -> R.string.map_on_my_way to FloveIcons.Navigation
+        }
+    FloveButton(
+        stringResource(label),
+        { actions.onTrip(!going) },
+        modifier,
+        if (going && !state.together) FloveButtonVariant.Danger else FloveButtonVariant.Primary,
+        leadingIcon = icon,
+        enabled = !state.busy && !state.together,
+    )
 }
 
 /** The German label is long, so this button gets more of the row. */

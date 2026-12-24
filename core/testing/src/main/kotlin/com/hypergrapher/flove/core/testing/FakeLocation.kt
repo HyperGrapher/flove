@@ -38,7 +38,10 @@ class FakeLocationDataSource : LocationDataSource {
     private fun settled(next: LocationState): LocationState {
         val both = next.me.consented && next.partner.consented && !next.me.paused && !next.partner.paused
         current = next.copy(active = both)
-        if (!both) current = current.copy(me = current.me.copy(position = null, tripUntil = null))
+        if (!both) {
+            current = current.copy(me = current.me.copy(position = null))
+            endTrip()
+        }
         return current
     }
 
@@ -52,7 +55,15 @@ class FakeLocationDataSource : LocationDataSource {
         mode: ShareMode?,
     ): LocationState {
         record("consent $consented ${mode?.id ?: "-"}")
-        val me = current.me.copy(consented = consented, mode = mode ?: current.me.mode, paused = false)
+        val trip = current.me.tripUntil.takeIf { mode == null || mode == ShareMode.OnMyWay }
+        val me =
+            current.me.copy(
+                consented = consented,
+                mode = mode ?: current.me.mode,
+                modeAfter = current.me.modeAfter.takeIf { mode == null },
+                paused = false,
+                tripUntil = trip,
+            )
         return settled(current.copy(asked = false, me = me))
     }
 
@@ -79,14 +90,34 @@ class FakeLocationDataSource : LocationDataSource {
 
     override suspend fun startTrip(): Instant {
         record("start trip")
-        val started = tripUntil - Duration.ofHours(2)
-        current = current.copy(me = current.me.copy(tripStartedAt = started, tripUntil = tripUntil))
+        val started = tripUntil - LONGEST_TRIP
+        val me = current.me
+        val after = if (me.tripUntil == null) me.mode.takeIf { it != ShareMode.OnMyWay } else me.modeAfter
+        current =
+            current.copy(
+                me =
+                    me.copy(
+                        mode = ShareMode.OnMyWay,
+                        modeAfter = after,
+                        tripStartedAt = started,
+                        tripUntil = tripUntil,
+                    ),
+            )
         return tripUntil
     }
 
     override suspend fun stopTrip() {
         record("stop trip")
-        current = current.copy(me = current.me.copy(tripStartedAt = null, tripUntil = null))
+        endTrip()
+    }
+
+    /** Also what the server does by itself when we are together. */
+    fun endTrip() {
+        val me = current.me
+        current =
+            current.copy(
+                me = me.copy(mode = me.modeAfter ?: me.mode, modeAfter = null, tripStartedAt = null, tripUntil = null),
+            )
     }
 
     private fun PlaceDraft.toPlace(id: String) = Place(id, name, icon.id, point.lat, point.lng, radiusM, active, who)
@@ -122,3 +153,5 @@ class FakeLocationDataSource : LocationDataSource {
 
     override fun signals(coupleId: String): Flow<Unit> = signal.onStart { listening++ }.onCompletion { listening-- }
 }
+
+private val LONGEST_TRIP: Duration = Duration.ofHours(8)

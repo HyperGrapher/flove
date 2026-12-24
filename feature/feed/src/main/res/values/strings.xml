@@ -185,4 +185,6 @@
     <string name="feed_settings_day_at_mine">You changed when your day starts, to %1$s. It counts from the next day.</string>
     <string name="feed_settings_zone_to">%1$s changed the time zone of your day to %2$s</string>
     <string name="feed_settings_zone_to_mine">You changed the time zone of your day to %1$s</string>
+    <string name="feed_trip_arrived">%1$s made it to you</string>
+    <string name="feed_trip_arrived_mine">You arrived, and you\'re together</string>
 </resources>

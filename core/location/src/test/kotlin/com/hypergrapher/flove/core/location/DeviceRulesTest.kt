@@ -2,8 +2,12 @@ package com.hypergrapher.flove.core.location
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
+import androidx.work.WorkerFactory
+import androidx.work.WorkerParameters
+import androidx.work.testing.TestListenableWorkerBuilder
 import com.hypergrapher.flove.core.model.PremiumSource
 import com.hypergrapher.flove.core.model.SessionState
+import com.hypergrapher.flove.core.model.location.BackgroundTask
 import com.hypergrapher.flove.core.model.location.GeoPoint
 import com.hypergrapher.flove.core.model.location.LocationSide
 import com.hypergrapher.flove.core.model.location.LocationState
@@ -11,7 +15,6 @@ import com.hypergrapher.flove.core.model.location.Place
 import com.hypergrapher.flove.core.model.location.PlaceFor
 import com.hypergrapher.flove.core.model.location.ShareMode
 import com.hypergrapher.flove.core.model.location.SharedPosition
-import com.hypergrapher.flove.core.model.location.TripRules
 import com.hypergrapher.flove.core.testing.FakeDeviceLocation
 import com.hypergrapher.flove.core.testing.FakeTripControl
 import com.hypergrapher.flove.core.testing.FeatureEnv
@@ -19,6 +22,7 @@ import com.hypergrapher.flove.core.testing.TEST_COUPLE
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
@@ -33,6 +37,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import java.time.Duration
+import java.util.concurrent.CopyOnWriteArrayList
 
 /** M20: when this phone reads its position, when a trip ends, and which circles the system watches. */
 @RunWith(RobolectricTestRunner::class)
@@ -123,50 +128,82 @@ class DeviceRulesTest {
         }
 
     @Test
-    fun openingFloveGoesOnWithATripThatLostItsService() =
+    fun openingFloveStartsTheServiceThatIsNeededAndMissing() =
         runTest {
             val env = env()
-            val until = env.clock.now() + Duration.ofMinutes(40)
-            env.locationSource.current =
-                both.copy(me = both.me.copy(tripStartedAt = env.clock.now(), tripUntil = until))
             val trip = FakeTripControl(env.location)
             val live = LiveReporter(device, env.location, env.foreground, trip, env.clock, backgroundScope)
-            backgroundScope.launch { live.resumeTrips() }
+            env.foreground.isForeground.value = false
+            backgroundScope.launch { live.keepUp() }
+            env.location.startTrip()
+            repeat(3) {
+                runCurrent()
+                withContext(Dispatchers.IO) { Thread.sleep(WAIT_MS) }
+            }
+            assertEquals("not from the background", 0, trip.resumed)
             env.foreground.isForeground.value = true
-            until("resumed") { trip.resumed == listOf(until) }
+            until("goes on with the trip") { trip.resumed == 1 }
+            trip.running.value = false
+            until("again after the system ended it") { trip.resumed == 2 }
+            // choosing always ends the trip; the service that is asked for finds out by itself
+            env.location.setConsent(true, ShareMode.Always)
+            trip.running.value = false
+            until("always needs it too") { trip.resumed == 3 }
             env.close()
         }
 
-    private suspend fun TestScope.trip(
+    /** Runs the service's work until it returns, and collects what the notification would have said. */
+    private suspend fun TestScope.follow(
         env: FeatureEnv,
-        lasts: Duration = Duration.ofHours(2),
-        during: suspend () -> Unit,
-    ): TripRules.End {
-        val until = env.clock.now() + lasts
-        env.locationSource.tripUntil = until
-        env.location.startTrip()
-        env.location.refresh()
-        // in real time: virtual time runs ahead while the database answers, and the timer would always win
-        val end = async(Dispatchers.Default) { TripRun(device, env.location, env.clock).follow(until) }
-        until("follows") { device.open.isNotEmpty() || end.isCompleted }
-        during()
-        return end.await().also {
-            assertEquals("the server knows", "stop trip", env.locationSource.calls.last())
-            assertTrue("nothing reads any more", device.open.isEmpty())
-        }
+        during: suspend (MutableList<SharingStep>) -> Unit,
+    ) {
+        val steps = CopyOnWriteArrayList<SharingStep>()
+        // in real time: virtual time runs ahead while the database answers, and a timer would always win
+        val work = async(Dispatchers.Default) { SharingRun(device, env.location, env.clock).follow { steps += it } }
+        until("follows") { steps.isNotEmpty() || work.isCompleted }
+        during(steps)
+        work.await()
+        assertTrue("nothing reads any more", device.open.isEmpty())
     }
 
     @Test
-    fun aTripEndsWhenIReachMyPartner() =
+    fun aTripIsExactAndGoesBackToAlwaysWhenWeAreTogether() =
+        runTest {
+            val env = env(both.copy(me = both.me.copy(mode = ShareMode.Always)))
+            env.locationSource.tripUntil = env.clock.now() + Duration.ofHours(8)
+            env.location.startTrip()
+            follow(env) { steps ->
+                until("reads") { device.open.size == 1 }
+                assertTrue(device.open.single().exact)
+                device.readings.emit(DeviceFix(here, 9f))
+                until("told") { env.reports() == 1 }
+                // the server says that we are together as soon as it hears this one
+                env.locationSource.endTrip()
+                device.readings.emit(DeviceFix(GeoPoint(52.5198, 13.41), 9f))
+                until("always again") { steps.last().task == BackgroundTask.Always }
+                until("reads less") { device.open.singleOrNull()?.exact == false }
+                assertEquals(listOf(BackgroundTask.Trip, BackgroundTask.Always), steps.map { it.task })
+                assertFalse("nobody had to stop it", "stop trip" in env.locationSource.calls)
+                env.location.pause(true)
+            }
+            env.close()
+        }
+
+    @Test
+    fun besideMyPartnerEveryReadingIsTold() =
         runTest {
             val env = env()
-            val end =
-                trip(env) {
-                    device.readings.emit(DeviceFix(here, 9f))
-                    until("told") { env.reports() == 1 }
-                    device.readings.emit(DeviceFix(GeoPoint(52.5195, 13.41), 9f))
-                }
-            assertEquals(TripRules.End.Arrived, end)
+            env.locationSource.tripUntil = env.clock.now() + Duration.ofHours(8)
+            env.location.startTrip()
+            follow(env) {
+                until("reads") { device.open.size == 1 }
+                val beside = GeoPoint(52.5198, 13.41)
+                device.readings.emit(DeviceFix(beside, 9f))
+                until("told") { env.reports() == 1 }
+                device.readings.emit(DeviceFix(beside, 9f))
+                until("told again within the minute") { env.reports() == 2 }
+                env.location.stopTrip()
+            }
             env.close()
         }
 
@@ -174,20 +211,78 @@ class DeviceRulesTest {
     fun aTripEndsWhenItsTimeIsUp() =
         runTest {
             val env = env()
-            assertEquals(TripRules.End.TimeUp, trip(env, Duration.ofMillis(300)) {})
+            env.locationSource.tripUntil = env.clock.now() + Duration.ofMillis(300)
+            env.location.startTrip()
+            follow(env) { until("ended") { "stop trip" in env.locationSource.calls } }
             env.close()
         }
 
     @Test
-    fun aTripEndsWhenOneOfUsStopsSharing() =
+    fun alwaysWaitsWhileMyPartnerPausesAndEndsWithTheirNo() =
         runTest {
-            val env = env()
-            val end =
-                trip(env) {
-                    env.locationSource.current = both.copy(active = false)
-                    device.readings.emit(DeviceFix(here, 9f))
+            val env = env(both.copy(me = both.me.copy(mode = ShareMode.Always)))
+            follow(env) { steps ->
+                until("reads") { device.open.size == 1 }
+                val paused = both.partner.copy(paused = true, position = null)
+                env.locationSource.current = env.locationSource.current.copy(active = false, partner = paused)
+                env.location.refresh()
+                until("waits") { steps.last().task == BackgroundTask.Wait && device.open.isEmpty() }
+                env.locationSource.current = env.locationSource.current.copy(active = true, partner = both.partner)
+                env.location.refresh()
+                until("goes on") { steps.last().task == BackgroundTask.Always && device.open.size == 1 }
+                env.locationSource.current =
+                    env.locationSource.current.copy(active = false, partner = LocationSide(consented = false))
+                env.location.refresh()
+            }
+            env.close()
+        }
+
+    private fun watchJob(
+        env: FeatureEnv,
+        control: TripControl,
+    ): SharingWatchWorker {
+        val create =
+            object : WorkerFactory() {
+                override fun createWorker(
+                    appContext: Context,
+                    workerClassName: String,
+                    workerParameters: WorkerParameters,
+                ) = SharingWatchWorker(
+                    appContext,
+                    workerParameters,
+                    env.location,
+                    env.session,
+                    device,
+                    control,
+                    env.clock,
+                )
+            }
+        return TestListenableWorkerBuilder<SharingWatchWorker>(context).setWorkerFactory(create).build()
+    }
+
+    @Test
+    fun theWatchStartsTheServiceOrTellsOnceItself() =
+        runTest {
+            val env = env(both.copy(me = both.me.copy(mode = ShareMode.Always)))
+            device.here = DeviceFix(here, 9f)
+            val control = FakeTripControl(env.location)
+            watchJob(env, control).doWork()
+            assertEquals("the service is back", 1, control.resumed)
+            assertEquals(0, env.reports())
+
+            // Android refused to start it
+            val refused =
+                object : TripControl by control {
+                    override val running = MutableStateFlow(false)
+
+                    override fun resume() = Unit
                 }
-            assertEquals(TripRules.End.NotSharing, end)
+            watchJob(env, refused).doWork()
+            assertEquals("told by the job", 1, env.reports())
+
+            env.location.setConsent(true, ShareMode.Live)
+            watchJob(env, refused).doWork()
+            assertEquals("nothing to do in the background", 1, env.reports())
             env.close()
         }
 

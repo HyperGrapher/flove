@@ -11,6 +11,7 @@ import android.location.Geocoder
 import android.os.BatteryManager
 import android.os.Build
 import android.os.Looper
+import android.os.PowerManager
 import androidx.core.content.ContextCompat
 import com.google.android.gms.location.CurrentLocationRequest
 import com.google.android.gms.location.LocationCallback
@@ -75,9 +76,16 @@ class PlayDeviceLocation
             recheck()
             if (state.value.access == LocationAccess.None) return emptyFlow()
             return callbackFlow {
+                val awake =
+                    context
+                        .getSystemService(PowerManager::class.java)
+                        ?.takeIf { request.background }
+                        ?.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "flove:position")
+                        ?.apply { setReferenceCounted(false) }
                 val callback =
                     object : LocationCallback() {
                         override fun onLocationResult(result: LocationResult) {
+                            awake?.acquire(SEND_MS)
                             result.lastLocation?.let {
                                 trySend(DeviceFix(GeoPoint(it.latitude, it.longitude), it.accuracy))
                             }
@@ -181,6 +189,9 @@ class PlayDeviceLocation
 
         private companion object {
             const val TAG = "location"
+
+            /** Enough to send one reading; the lock ends by itself. */
+            const val SEND_MS = 15_000L
             const val FRESH_MS = 30_000L
             const val WAIT_MS = 12_000L
             const val NAME_WAIT_MS = 5_000L

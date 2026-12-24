@@ -62,9 +62,12 @@ object FeedTypes {
     const val PLACE_ARRIVE = "place_arrive"
     const val PLACE_LEAVE = "place_leave"
 
+    /** A trip ended because we are together; "almost there" is a push without a row. */
+    const val TRIP_ARRIVED = "trip_arrived"
+
     val PLACE_EVENTS = setOf(PLACE_ARRIVE, PLACE_LEAVE)
 
-    val LOCATION_EVENTS = PLACE_EVENTS + LOCATION_CONSENT_CHANGED
+    val LOCATION_EVENTS = PLACE_EVENTS + LOCATION_CONSENT_CHANGED + TRIP_ARRIVED
 
     /** Rows of the bucket list (M16); `extras_changed` is silent. */
     val BUCKET_EVENTS = setOf(BUCKET_ITEM_ADDED, BUCKET_ITEM_DONE)
@@ -311,6 +314,7 @@ object FeedTargets {
             FeedTypes.LOCATION_CONSENT_CHANGED to OpenTarget.Location,
             FeedTypes.PLACE_ARRIVE to OpenTarget.Map,
             FeedTypes.PLACE_LEAVE to OpenTarget.Map,
+            FeedTypes.TRIP_ARRIVED to OpenTarget.Map,
         )
 
     fun of(event: FeedEvent): OpenTarget {

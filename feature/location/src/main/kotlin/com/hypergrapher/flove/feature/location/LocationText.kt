@@ -12,6 +12,7 @@ import com.hypergrapher.flove.core.common.Outcome
 import com.hypergrapher.flove.core.designsystem.FloveIcons
 import com.hypergrapher.flove.core.model.location.PlaceFor
 import com.hypergrapher.flove.core.model.location.PlaceIcon
+import com.hypergrapher.flove.core.model.location.ShareMode
 import com.hypergrapher.flove.core.model.rituals.NudgeRefusal
 import java.time.Duration
 import java.time.Instant
@@ -29,6 +30,7 @@ enum class LocationNote(
     NudgeEnough(R.string.location_note_nudge_enough),
     NoFix(R.string.location_note_no_fix),
     TooManyPlaces(R.string.location_note_places_full),
+    NeedsAllTheTime(R.string.location_note_all_the_time),
     Offline(DesignR.string.error_network),
     Failed(DesignR.string.error_generic),
     ;
@@ -65,6 +67,15 @@ internal fun agoText(
         else -> pluralStringResource(R.plurals.location_ago_days, days, days)
     }
 }
+
+/** What a way to share is called, on its card and wherever a trip goes back to it. */
+@StringRes
+internal fun ShareMode.label(): Int =
+    when (this) {
+        ShareMode.Always -> R.string.location_mode_always
+        ShareMode.Live -> R.string.location_mode_live
+        ShareMode.OnMyWay -> R.string.location_mode_trip
+    }
 
 /** The time of day the way this phone writes it. */
 @Composable

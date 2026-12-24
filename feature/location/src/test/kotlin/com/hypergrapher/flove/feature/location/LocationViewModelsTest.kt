@@ -13,6 +13,7 @@ import com.hypergrapher.flove.core.model.location.LocationState
 import com.hypergrapher.flove.core.model.location.Place
 import com.hypergrapher.flove.core.model.location.PlaceFor
 import com.hypergrapher.flove.core.model.location.PlaceIcon
+import com.hypergrapher.flove.core.model.location.ShareMode
 import com.hypergrapher.flove.core.model.location.SharedPosition
 import com.hypergrapher.flove.core.model.location.SharingState
 import com.hypergrapher.flove.core.testing.FakeDeviceLocation
@@ -25,6 +26,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -34,6 +36,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import java.time.Duration
 
 /** M20: consent, the map and the place editor. */
 @RunWith(RobolectricTestRunner::class)
@@ -63,11 +66,8 @@ class LocationViewModelsTest {
         return env
     }
 
-    private fun TestScope.consent(
-        env: FeatureEnv,
-        trip: FakeTripControl = FakeTripControl(env.location),
-    ): LocationViewModel {
-        val vm = LocationViewModel(env.location, device, trip, env.clock, env.premium, env.gamePeople)
+    private fun TestScope.consent(env: FeatureEnv): LocationViewModel {
+        val vm = LocationViewModel(env.location, device, env.clock, env.premium, env.gamePeople)
         backgroundScope.launch { vm.state.collect {} }
         return vm
     }
@@ -91,16 +91,67 @@ class LocationViewModelsTest {
         }
 
     @Test
-    fun aPauseEndsTheTripFirst() =
+    fun alwaysIsOnlyChosenWhenThePhoneMayDoIt() =
         runTest {
             val env = env(both)
-            val trip = FakeTripControl(env.location).apply { running.value = true }
-            val vm = consent(env, trip)
+            val vm = consent(env)
             vm.state.first { it.location.active }
+            device.permission.value = LocationPermission(LocationAccess.Precise, always = false)
+            vm.onAlwaysAnswer()
+            assertEquals(LocationNote.NeedsAllTheTime, vm.note.first())
+            assertTrue(env.locationSource.calls.isEmpty())
+
+            device.permission.value = LocationPermission(LocationAccess.Precise, always = true)
+            vm.onAlwaysAnswer()
+            val chosen = vm.state.first { it.location.me.mode == ShareMode.Always }
+            assertEquals("my partner's choice is theirs", ShareMode.Live, chosen.location.partner.mode)
+            assertFalse(chosen.alwaysAsleep)
+            // taken away again in the phone's settings
+            device.permission.value = LocationPermission(LocationAccess.Precise, always = false)
+            vm.state.first { it.alwaysAsleep }
+            env.close()
+        }
+
+    @Test
+    fun aTripShowsAsMyModeUntilItEnds() =
+        runTest {
+            val env = env(both.copy(me = both.me.copy(mode = ShareMode.Always)))
+            val vm = consent(env)
+            vm.state.first { it.location.active }
+            env.locationSource.tripUntil = env.clock.now() + Duration.ofHours(8)
+            env.location.startTrip()
+            vm.state.first { it.location.me.modeAt(it.now) == ShareMode.OnMyWay }
             vm.pause(true)
-            vm.state.first { it.location.me.paused }
-            assertFalse(trip.running.value)
-            assertEquals(listOf("stop trip", "pause true"), env.locationSource.calls)
+            val paused = vm.state.first { it.location.me.paused }
+            assertEquals("a pause ends the trip", null, paused.location.me.tripUntil)
+            assertEquals(ShareMode.Always, paused.location.me.mode)
+            env.close()
+        }
+
+    @Test
+    fun theTripButtonRestsWhileWeAreTogether() =
+        runTest {
+            val env = env(both.copy(me = both.me.copy(mode = ShareMode.OnMyWay, position = null)))
+            val vm =
+                MapViewModel(
+                    env.location,
+                    env.rituals,
+                    device,
+                    FakeTripControl(env.location),
+                    env.clock,
+                    env.gamePeople,
+                )
+            backgroundScope.launch { vm.state.collect {} }
+            backgroundScope.launch { vm.watch() }
+            vm.state.first { it.location.active }
+            assertFalse("nobody knows yet", vm.state.value.together)
+            // this phone knows where it is, also while nothing of mine is shared
+            while (device.open.isEmpty()) runCurrent()
+            device.readings.emit(DeviceFix(GeoPoint(52.5201, 13.41), 9f))
+            vm.state.first { it.together }
+            device.readings.emit(DeviceFix(GeoPoint(52.5230, 13.41), 9f))
+            assertEquals(333.0, vm.state.first { !it.together }.apartM!!, 5.0)
+            assertTrue("looking is not telling", env.locationSource.calls.none { it.startsWith("report") })
             env.close()
         }
 

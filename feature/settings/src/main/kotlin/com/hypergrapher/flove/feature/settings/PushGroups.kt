@@ -55,7 +55,13 @@ internal enum class PushGroup(
     ),
     Location(
         R.string.notif_settings_group_location,
-        listOf(PushTypes.LOCATION_CONSENT_CHANGED, PushTypes.PLACE_ARRIVE, PushTypes.PLACE_LEAVE),
+        listOf(
+            PushTypes.LOCATION_CONSENT_CHANGED,
+            PushTypes.TRIP_NEAR,
+            PushTypes.TRIP_ARRIVED,
+            PushTypes.PLACE_ARRIVE,
+            PushTypes.PLACE_LEAVE,
+        ),
     ),
     Couple(
         R.string.notif_settings_group_couple,

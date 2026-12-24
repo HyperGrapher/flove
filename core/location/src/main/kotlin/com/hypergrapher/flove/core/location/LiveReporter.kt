@@ -4,9 +4,11 @@ import com.hypergrapher.flove.core.common.Clock
 import com.hypergrapher.flove.core.data.ApplicationScope
 import com.hypergrapher.flove.core.data.ForegroundState
 import com.hypergrapher.flove.core.data.LocationRepository
+import com.hypergrapher.flove.core.model.location.BackgroundRules
 import com.hypergrapher.flove.core.model.location.LiveRules
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emptyFlow
@@ -19,8 +21,8 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * "While we're both on" (docs/design/06-location.md §3): tells where I am only while Flove is in front, both of us
- * share and no trip runs. In every other moment nothing listens to the phone's position.
+ * While Flove is open (docs/design/06-location.md §3): tells where I am as long as both of us share and the background
+ * service does not already do it, and starts that service when a trip or "always" needs it.
  */
 @Singleton
 class LiveReporter
@@ -39,30 +41,38 @@ class LiveReporter
         fun start() {
             if (started.compareAndSet(false, true)) {
                 scope.launch { run() }
-                scope.launch { resumeTrips() }
+                scope.launch { keepUp() }
             }
         }
 
-        /** Opening Flove goes on with a trip whose service the system ended (§3). */
-        internal suspend fun resumeTrips() {
-            foreground.isForeground.filter { it }.collect {
-                location.refresh()
-                val until = location.current()?.me?.tripUntil ?: return@collect
-                val may = device.permission.value.access != LocationAccess.None
-                if (until.isAfter(clock.now()) && !trip.running.value && may) trip.resume(until)
+        /**
+         * Starts the background service whenever it is needed and not there: after choosing "always", and when Flove is
+         * opened again after the system ended it. From an open app Android always allows that.
+         */
+        internal suspend fun keepUp() =
+            coroutineScope {
+                launch { foreground.isForeground.filter { it }.collect { location.refresh() } }
+                combine(
+                    foreground.isForeground,
+                    location.state,
+                    device.permission,
+                    trip.running,
+                ) { inFront, state, may, running ->
+                    val task = BackgroundRules.task(state, clock.now(), may.always)
+                    inFront && !running && task != null && may.access != LocationAccess.None
+                }.distinctUntilChanged().collect { missing -> if (missing) trip.resume() }
             }
-        }
 
         @OptIn(ExperimentalCoroutinesApi::class)
         internal suspend fun run() {
             val wanted =
                 combine(
                     foreground.isForeground,
-                    location.state.map { LiveRules.reports(it) },
+                    location.state.map { LiveRules.reports(it, clock.now()) },
                     trip.running,
                     device.permission.map { it.access },
-                ) { inFront, sharing, onTrip, access ->
-                    access.takeIf { inFront && sharing && !onTrip && it != LocationAccess.None }
+                ) { inFront, sharing, inService, access ->
+                    access.takeIf { inFront && sharing && !inService && it != LocationAccess.None }
                 }.distinctUntilChanged()
             wanted
                 .flatMapLatest { access ->
