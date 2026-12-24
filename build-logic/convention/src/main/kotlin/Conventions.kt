@@ -43,6 +43,16 @@ internal fun Project.configureAndroidCommon(android: CommonExtension) {
         disable += setOf("GradleDependency", "NewerVersionAvailable", "AndroidGradlePluginVersion")
     }
     configureKotlinJvmTarget()
+    configureTests()
+}
+
+/** Short-lived test JVMs: the quick compiler and the small collector. */
+internal fun Project.configureTests() {
+    tasks.withType<org.gradle.api.tasks.testing.Test>().configureEach {
+        val how = System.getenv("FLOVE_TEST_JVM").orEmpty()
+        if ("c1" in how) jvmArgs("-XX:TieredStopAtLevel=1", "-XX:+UseSerialGC", "-Xshare:auto")
+        if ("fork" in how) maxParallelForks = 4
+    }
 }
 
 internal fun Project.configureKotlinJvmTarget() {
