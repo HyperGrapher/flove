@@ -213,10 +213,9 @@ object FilmDays {
         id: String,
         title: String,
         day: String,
-        first: Int,
-        count: Int,
+        numbers: List<Int>,
     ): Memory {
-        val photos = (0 until count).map { MemoryPhoto("$id-$it", id, path(first + it), 900, 1200, it) }
+        val photos = numbers.mapIndexed { i, n -> MemoryPhoto("$id-$i", id, path(n), 900, 1200, i) }
         return Memory(
             id = id,
             title = title,
@@ -237,9 +236,9 @@ object FilmDays {
 
     val timeline =
         listOf(
-            memory("m1", "The day we didn't want to end", "2026-09-19", 3, 4),
-            memory("m2", "Our long way home", "2026-06-06", 7, 3),
-            memory("m3", "Just us", "2026-03-14", 10, 1),
+            memory("m1", "The day we didn't want to end", "2026-09-19", listOf(3, 4, 5, 6)),
+            memory("m2", "Our long way home", "2026-06-06", listOf(7, 8, 9)),
+            memory("m3", "Just us", "2026-03-14", listOf(10, 12, 13)),
         )
     private val urls =
         (timeline.flatMap { m -> m.photos.flatMap { listOf(it.path, it.smallPath) } } + smallPhotoPath(path(11)))

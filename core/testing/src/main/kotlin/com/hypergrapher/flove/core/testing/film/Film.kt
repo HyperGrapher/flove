@@ -4,6 +4,7 @@ package com.hypergrapher.flove.core.testing.film
 
 import android.app.Activity
 import android.graphics.Bitmap
+import android.provider.Settings
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.SemanticsNode
@@ -56,6 +57,11 @@ fun ComposeContentTestRule.film(
     TimeZone.setDefault(TimeZone.getTimeZone(zone))
     RuntimeEnvironment.setQualifiers("+en-w412dp-h${heightDp}dp-notnight-$dpi")
     RuntimeEnvironment.setFontScale(1f)
+    Settings.System.putString(
+        RuntimeEnvironment.getApplication().contentResolver,
+        Settings.System.TIME_12_24,
+        "24",
+    )
     val activity = (this as AndroidComposeTestRule<*, *>).activity as Activity
     if (bars) WindowCompat.setDecorFitsSystemWindows(activity.window, false)
     HeroPicture.load(RuntimeEnvironment.getApplication().resources)

@@ -1,7 +1,97 @@
 [
-  {"id":"tabs-a","module":":app","tests":"*TabsFilmA*"},
-  {"id":"tabs-b","module":":app","tests":"*TabsFilmB*"},
-  {"id":"tabs-c","module":":app","tests":"*TabsFilmC*"},
-  {"id":"tabs-d","module":":app","tests":"*TabsFilmD*"},
-  {"id":"widgets","module":":widget","tests":"*WidgetsFilm*"}
+ {
+  "id": "tabs-a",
+  "module": ":app",
+  "tests": "*TabsFilmA*"
+ },
+ {
+  "id": "games-a-black",
+  "module": ":feature:games",
+  "tests": "*GamesFilmA*",
+  "pass": "Black"
+ },
+ {
+  "id": "games-b-black",
+  "module": ":feature:games",
+  "tests": "*GamesFilmB*",
+  "pass": "Black"
+ },
+ {
+  "id": "games-c-black",
+  "module": ":feature:games",
+  "tests": "*GamesFilmC*",
+  "pass": "Black"
+ },
+ {
+  "id": "games-d-black",
+  "module": ":feature:games",
+  "tests": "*GamesFilmD*",
+  "pass": "Black"
+ },
+ {
+  "id": "learned-black",
+  "module": ":feature:explore",
+  "tests": "*LearnedFilm*",
+  "pass": "Black"
+ },
+ {
+  "id": "games-a-white",
+  "module": ":feature:games",
+  "tests": "*GamesFilmA*",
+  "pass": "White"
+ },
+ {
+  "id": "games-b-white",
+  "module": ":feature:games",
+  "tests": "*GamesFilmB*",
+  "pass": "White"
+ },
+ {
+  "id": "games-c-white",
+  "module": ":feature:games",
+  "tests": "*GamesFilmC*",
+  "pass": "White"
+ },
+ {
+  "id": "games-d-white",
+  "module": ":feature:games",
+  "tests": "*GamesFilmD*",
+  "pass": "White"
+ },
+ {
+  "id": "learned-white",
+  "module": ":feature:explore",
+  "tests": "*LearnedFilm*",
+  "pass": "White"
+ },
+ {
+  "id": "games-a-map",
+  "module": ":feature:games",
+  "tests": "*GamesFilmA*",
+  "pass": "Map"
+ },
+ {
+  "id": "games-b-map",
+  "module": ":feature:games",
+  "tests": "*GamesFilmB*",
+  "pass": "Map"
+ },
+ {
+  "id": "games-c-map",
+  "module": ":feature:games",
+  "tests": "*GamesFilmC*",
+  "pass": "Map"
+ },
+ {
+  "id": "games-d-map",
+  "module": ":feature:games",
+  "tests": "*GamesFilmD*",
+  "pass": "Map"
+ },
+ {
+  "id": "learned-map",
+  "module": ":feature:explore",
+  "tests": "*LearnedFilm*",
+  "pass": "Map"
+ }
 ]

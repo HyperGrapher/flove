@@ -34,6 +34,9 @@ enum class FilmPass {
     }
 }
 
+/** Everything without a number is the photo in the letter. */
+private const val LETTER_PHOTO = 14
+
 /** The storage path of test photo [n]. */
 fun filmPhoto(
     n: Int,
@@ -72,9 +75,9 @@ fun filmPicture(
     pass: FilmPass,
 ): Bitmap {
         val parts = Regex("film/(\\d+)/(\\d+)x(\\d+)").find(key)?.groupValues
-        val n = parts?.get(1)?.toInt() ?: Math.floorMod(key.hashCode(), 7)
-        val w = parts?.get(2)?.toInt() ?: 900
-        val h = parts?.get(3)?.toInt() ?: 1200
+        val n = parts?.get(1)?.toInt() ?: LETTER_PHOTO
+        val w = parts?.get(2)?.toInt() ?: 1200
+        val h = parts?.get(3)?.toInt() ?: 900
         return when (pass) {
             FilmPass.Plain -> evening(n, w, h)
             FilmPass.Black -> flat(w, h, 0xFF000000.toInt())

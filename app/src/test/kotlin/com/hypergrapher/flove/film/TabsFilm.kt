@@ -75,6 +75,7 @@ private fun Tabs(start: Int) {
         val page: Any = memory ?: if (calendar) "calendar" else tab
         AnimatedContent(
             page,
+            Modifier.background(FloveTheme.colors.bg),
             transitionSpec = {
                 if (targetState is Int && initialState is Int) {
                     fadeIn(tween(220)) togetherWith fadeOut(tween(120))
@@ -177,6 +178,7 @@ private fun Letters() {
     val scope = rememberCoroutineScope()
     AnimatedContent(
         open,
+        Modifier.background(FloveTheme.colors.bg),
         transitionSpec = {
             slideInHorizontally(tween(340)) { it } togetherWith
                 (slideOutHorizontally(tween(340)) { -it / 4 } + fadeOut(tween(340)))
@@ -205,6 +207,7 @@ private fun Letters() {
                         envelopeOpen = opened,
                         opening = opening,
                         body = LetterBody(FilmDays.letters.first().id, FilmDays.LETTER, null).takeIf { text },
+                        photoUrl = "https://film.test/14".takeIf { text },
                         now = FilmGames.now,
                         dueForMe = true,
                     ),
@@ -216,7 +219,6 @@ private fun Letters() {
                                 delay(260)
                                 opening = false
                                 opened = true
-                                delay(700)
                                 text = true
                             }
                         },
@@ -258,7 +260,7 @@ class TabsFilmA : AppTakes() {
             trackText("here", "is here")
             trackText("games", "Know Me")
             hold(500)
-            tap(described("Explore"), press = 112)
+            tap(text("Explore"), press = 112)
             hold(1_500)
             scroll(330f, 900)
             hold(350)
