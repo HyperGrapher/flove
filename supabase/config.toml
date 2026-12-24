@@ -68,3 +68,6 @@ verify_jwt = false
 
 [functions.purge-files]
 verify_jwt = false
+# checks the caller's token itself, like export-data
+[functions.music]
+verify_jwt = false

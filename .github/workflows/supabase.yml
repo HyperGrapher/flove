@@ -98,6 +98,10 @@ jobs:
       SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
       FCM_SERVICE_ACCOUNT: ${{ secrets.FCM_SERVICE_ACCOUNT_JSON }}
       PUSH_HOOK_SECRET: ${{ secrets.PUSH_HOOK_SECRET }}
+      # each optional (M21A): names and covers of songs work without them
+      SPOTIFY_CLIENT_ID: ${{ secrets.SPOTIFY_CLIENT_ID }}
+      SPOTIFY_CLIENT_SECRET: ${{ secrets.SPOTIFY_CLIENT_SECRET }}
+      YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -129,4 +133,7 @@ jobs:
           args=()
           if [ -n "$FCM_SERVICE_ACCOUNT" ]; then printf '%s' "$FCM_SERVICE_ACCOUNT" > "$RUNNER_TEMP/fcm.json"; args+=("FCM_SERVICE_ACCOUNT=$(base64 -w0 "$RUNNER_TEMP/fcm.json")"); fi
           if [ -n "$PUSH_HOOK_SECRET" ]; then args+=("PUSH_HOOK_SECRET=$PUSH_HOOK_SECRET"); fi
+          if [ -n "$SPOTIFY_CLIENT_ID" ]; then args+=("SPOTIFY_CLIENT_ID=$SPOTIFY_CLIENT_ID"); fi
+          if [ -n "$SPOTIFY_CLIENT_SECRET" ]; then args+=("SPOTIFY_CLIENT_SECRET=$SPOTIFY_CLIENT_SECRET"); fi
+          if [ -n "$YOUTUBE_API_KEY" ]; then args+=("YOUTUBE_API_KEY=$YOUTUBE_API_KEY"); fi
           if [ ${#args[@]} -gt 0 ]; then supabase secrets set --project-ref "$SUPABASE_PROJECT_REF" --yes "${args[@]}"; else echo "No function secrets to set."; fi

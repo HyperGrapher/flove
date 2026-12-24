@@ -12,7 +12,7 @@ export const EXPORT_AGAIN_SECONDS = 10 * 60;
 /** More rounds than a night should ever need; the next night goes on. */
 const PURGE_ROUNDS = 20;
 
-function json(body: unknown, status: number): Response {
+export function json(body: unknown, status: number): Response {
   return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
 }
 
@@ -38,7 +38,7 @@ export function signedInAt(token: string): number | null {
 }
 
 /** Runs [work] for the signed-in caller; every failure is a `FLOVE:` code the app knows, and never shows details. */
-async function forCaller(
+export async function forCaller(
   req: Request,
   name: string,
   backend: Backend,
