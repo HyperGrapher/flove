@@ -13,7 +13,9 @@ checked=false
 files=$(git ls-tree -r HEAD -- app core feature widget build-logic gradle build.gradle.kts settings.gradle.kts gradle.properties \
   .github/workflows/android.yml | grep -vE '/(src/test|src/androidTest|screenshots)/' | sha256sum | cut -c1-40)
 
-if [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then
+if [ "${GITHUB_RUN_ATTEMPT:-1}" != 1 ]; then
+  : # "Re-run all jobs" does everything again, for example after a secret or a repository variable changed.
+elif [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then
   release=$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json body,assets \
     --jq 'select(([.assets[].name] | length) == 2) | .body' 2> /dev/null || true)
   if [[ "$release" == *"<!-- apk-files:$files -->"* ]]; then kept=true; fi

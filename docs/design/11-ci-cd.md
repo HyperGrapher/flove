@@ -34,7 +34,7 @@ Claude Code runs `./gradlew quickCheck` before each step push, and the module's 
 
 ### Work that is not repeated (D-341)
 
-- **APKs stay** when a push to a PR changes nothing they are built from (docs, tests, screenshots, database). `meta` compares a fingerprint of the files with the one in the notes of the `dev-pr-N` release.
+- **APKs stay** when a push to a PR changes nothing they are built from (docs, tests, screenshots, database). `meta` compares a fingerprint of the files with the one in the notes of the `dev-pr-N` release. After changing a secret or a repository variable, choose "Re-run all jobs": a re-run always builds them.
 - **A merge publishes at once** when the PR's last full run passed on exactly the merged files: the release waits for its two APKs only. The checks still run beside it (`refresh-caches`), because new PRs start from master's caches. If master had moved on, or the PR's last run was `tests-only`, the release waits for the checks as before.
 - **Caches:** GitHub keeps 10 GB per repository and drops the entries used longest ago. A run removes the entries it replaced, and closing a PR removes the PR's.
 
