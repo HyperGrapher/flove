@@ -85,11 +85,11 @@ private fun Streets(modifier: Modifier) {
     Box(modifier.background(shade))
 }
 
-private const val STREETS_ALPHA = 0.8f
-private const val STREETS_SHADE = 0.75f
+private const val STREETS_ALPHA = 0.5f
+private const val STREETS_SHADE = 0.92f
 
 /** Where the shade under the text has ended, from the start of the card. */
-private const val STREETS_CLEAR = 0.7f
+private const val STREETS_CLEAR = 0.9f
 
 @Composable
 private fun mapCardText(
