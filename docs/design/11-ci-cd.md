@@ -37,18 +37,21 @@ Claude Code runs `./gradlew quickCheck` before each step push, and the module's 
 - **APKs stay** when a push to a PR changes nothing they are built from (docs, tests, screenshots, database). `meta` compares a fingerprint of the files with the one in the notes of the `dev-pr-N` release. After changing a secret or a repository variable, choose "Re-run all jobs": a re-run always builds them.
 - **A merge publishes at once** when the PR's last full run passed on exactly the merged files: the release waits for its two APKs only. The checks still run beside it (`refresh-caches`), because new PRs start from master's caches. If master had moved on, or the PR's last run was `tests-only`, the release waits for the checks as before.
 - **Caches:** GitHub keeps 10 GB per repository and drops the entries used longest ago. A run removes the entries it replaced, and closing a PR removes the PR's.
+- **Downloads are tried for a minute:** without a cache seven jobs load every library at the same time, and Maven Central answers "429 Too Many Requests". Gradle gives up after three seconds by default; `gradle.properties` makes it wait longer (D-342).
 
 ## 3. What Burak gets on his phone
 
 1. Claude Code opens a PR for a milestone.
-2. Within about 10 minutes the PR gets a comment: "✅ Build passed" with a link to the pre-release, plus links to the screenshots changed in the PR (the repo is private, so images cannot be embedded).
+2. Within about 5 minutes the PR gets a comment: "✅ Build passed" with a link to the pre-release, plus links to the screenshots changed in the PR (the repo is private, so images cannot be embedded).
 3. On the phone: open the link, download `Flove-dev-pr-N.apk` (and `Flove-B-dev-pr-N.apk` if you want to be partner B on the same phone, `docs/setup/testing-alone.md`), install (allow "install unknown apps" for the browser once).
 4. Every push to the PR replaces the pre-release with a newer APK (same tag). The app updates in place because every build has the same app id and the same signing key.
 5. When the PR is merged, `master` builds `v0.1.n` as a normal release, and the dev pre-release is deleted.
 
 **Version codes:** `versionCode = run number of release.yml` (always increasing; `APP_VERSION_CODE`, set for the apk jobs only, so the checks of `:app` come from the cache when nothing changed), `versionName = 0.1.n` or `0.0-dev-prN`. A newer master build always installs over an older PR build and the other way round, because Android compares version codes only. Local builds use versionCode 1 and `0.0-local`.
 
-**Signing:** every CI build is a `release` build signed with the release key (R8 on, like the store build), so problems from minification show up early. If signing secrets are missing, CI falls back to a debug-signed APK and the release notes warn that it cannot update a signed install.
+**Shrinking (R8):** the APKs of a pull request are not shrunk (`FLOVE_SHRINK=false`, D-342): they are built much sooner, are about twice as big and run a little slower. Every master build is shrunk, like the store build. So a problem from shrinking (a class that R8 removes or renames although something looks it up by name) shows only after the merge: a rule that R8 rejects fails the `apk` jobs and no release comes out; anything else shows when the release `v0.1.n` runs on the phone. Try that release once after merging a new library, a widget, a notification or anything that is stored or sent as JSON.
+
+**Signing:** every CI build is a `release` build signed with the release key. If signing secrets are missing, CI falls back to a debug-signed APK and the release notes warn that it cannot update a signed install.
 
 ## 4. How Claude Code learns the CI result
 
