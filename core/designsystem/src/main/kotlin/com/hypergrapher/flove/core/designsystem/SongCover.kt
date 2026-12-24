@@ -1,5 +1,6 @@
 package com.hypergrapher.flove.core.designsystem
 
+import android.content.Context
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -115,30 +116,30 @@ fun rememberSongTone(art: SongArt): Color {
     val drawn = drawingOf(art.seed).tone
     val context = LocalContext.current
     var tone by remember(art) { mutableStateOf(tones[art.url] ?: drawn) }
-    LaunchedEffect(art) {
-        val url = art.url ?: return@LaunchedEffect
-        if (tones.containsKey(url)) return@LaunchedEffect
-        val request =
-            ImageRequest
-                .Builder(context)
-                .data(url)
-                .size(TONE_SAMPLE)
-                .allowHardware(false)
-                .build()
-        val image = (SingletonImageLoader.get(context).execute(request) as? SuccessResult)?.image
-        val found =
-            image?.let {
-                withContext(Dispatchers.Default) {
-                    val palette = Palette.from(it.toBitmap()).generate()
-                    (palette.vibrantSwatch ?: palette.lightVibrantSwatch ?: palette.dominantSwatch)?.rgb
-                }
-            }
-        if (found != null) {
-            tones[url] = Color(found)
-            tone = Color(found)
-        }
-    }
+    LaunchedEffect(art) { art.url?.let { url -> loadSongTone(context, url)?.let { tone = it } } }
     return tone
+}
+
+/** The strongest colour of the cover at [url]; null when it can't be loaded. A screenshot loads it before it starts. */
+suspend fun loadSongTone(
+    context: Context,
+    url: String,
+): Color? {
+    tones[url]?.let { return it }
+    val request =
+        ImageRequest
+            .Builder(context)
+            .data(url)
+            .size(TONE_SAMPLE)
+            .allowHardware(false)
+            .build()
+    val image = (SingletonImageLoader.get(context).execute(request) as? SuccessResult)?.image ?: return null
+    val found =
+        withContext(Dispatchers.Default) {
+            val palette = Palette.from(image.toBitmap()).generate()
+            (palette.vibrantSwatch ?: palette.lightVibrantSwatch ?: palette.dominantSwatch)?.rgb
+        }
+    return found?.let { Color(it) }?.also { tones[url] = it }
 }
 
 private const val TONE_SAMPLE = 112

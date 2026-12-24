@@ -4,10 +4,14 @@ import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.test.core.app.ApplicationProvider
 import com.hypergrapher.flove.core.designsystem.FloveTheme
+import com.hypergrapher.flove.core.designsystem.loadSongTone
 import com.hypergrapher.flove.core.model.music.Song
 import com.hypergrapher.flove.core.model.music.SongRules
 import com.hypergrapher.flove.core.model.music.Track
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import org.junit.Rule
 import org.junit.Test
 import java.time.YearMonth
@@ -61,12 +65,16 @@ class OurSongsScreenshotTest : SongScreenshots() {
     @Test fun unnamed_modern_en() = english("Song_Unnamed") { Page(SongFixtures.all[5], installed = false) }
 
     /** A video's cover comes with black bars: they are cut away, and the page glows in its colour. */
-    @Test fun cover_modern_en() =
+    @Test fun cover_modern_en() {
+        val cover = "https://covers.test/a.jpg"
+        // worked out off the main thread in the app; the picture must not depend on when that ends
+        runBlocking { withTimeout(COVER_MS) { loadSongTone(ApplicationProvider.getApplicationContext(), cover) } }
         english("Song_Cover") {
-            Page(
-                SongFixtures.lanterns.copy(
-                    track = Track("Paper Lanterns", "Lale and the Harbour", "https://covers.test/a.jpg", 480, 360),
-                ),
-            )
+            Page(SongFixtures.lanterns.copy(track = Track("Paper Lanterns", "Lale and the Harbour", cover, 480, 360)))
         }
+    }
+
+    private companion object {
+        const val COVER_MS = 10_000L
+    }
 }
