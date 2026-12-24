@@ -89,7 +89,7 @@ private fun ComposeContentTestRule.dispatchBars(activity: Activity) {
     waitForIdle()
 }
 
-private class Camera(
+internal class Camera(
     private val file: File,
 ) {
     private var process: Process? = null
