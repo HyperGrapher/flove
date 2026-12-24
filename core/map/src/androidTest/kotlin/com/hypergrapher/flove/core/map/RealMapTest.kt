@@ -124,7 +124,9 @@ class RealMapTest {
         const val SETTLE_MS = 5_000L
         const val LOOK_MS = 400L
         const val ROUNDS = 8
-        const val TOLERANCE = 12
-        const val PIN_PIXELS = 150
+
+        /** Android 8 gives a test a screenshot that is a little darker than the screen. */
+        const val TOLERANCE = 24
+        const val PIN_PIXELS = 1500
     }
 }
