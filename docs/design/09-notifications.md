@@ -60,12 +60,12 @@ A new "Just me" event also pushes the partner, with `notif_event_added_title` ("
 
 | Channel id | Name (EN) | Importance | Types |
 |---|---|---|---|
-| `partner` | From your partner | High | answers, feelings (and the question how you feel), ratings, appreciations, memories, letters, calendar events, games, check-ins, thread messages |
+| `partner` | From your partner | High | answers, feelings (and the question how you feel), ratings, appreciations, memories, letters, calendar events, games, check-ins, thread messages, `trip_near`, `trip_arrived` |
 | `nudges` | Thinking of you | High, vibration pattern | `nudge_sent` |
 | `reminders` | Reminders | Default | `new_day`, ritual reminder, `event_reminder` |
 | `reminders_quiet` | Quiet reminders | Low, no sound or vibration | `event_reminder` in quiet hours |
 | `places` | Places | Default | `place_arrive`, `place_leave` |
-| `trip` | Trip sharing | Low (ongoing) | On-my-way foreground service |
+| `trip` | Sharing your location | Low (ongoing) | The sharing service: a trip or "always" (M20) |
 | `system` | Account | Default | pairing, `unpaired`, premium, couple settings |
 
 Users can mute channels in system settings; in-app per-type switches are separate (server-side, stop pushes at the source).

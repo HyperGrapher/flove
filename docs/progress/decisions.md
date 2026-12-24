@@ -1155,3 +1155,19 @@ Why: `earlier_couples` has my memories with the name of the place, but knows not
 
 ### D-319: The map follows "Remove animations" too (M20; extends D-278)
 Decision: MapLibre moves its camera itself, so the map asks `rememberAnimationsEnabled()`: with animations off it jumps instead of flying, faces don't glide, and a ring that is on its way disappears. Every other movement of the location screens asks the same switch. The map pins scene is the one M19 drew.
+
+### D-320: "Always share location" (M20, Burak's phone test; changes the design's "no background tracking")
+Decision: a third way to share, chosen by each of us alone. A foreground service with a lasting notification tells the position every minute, also with the app closed. It needs Android's "Allow all the time", explained first; without it the mode can't be chosen. A job every 15 minutes, a restart and opening the app bring a missing service back.
+Why: Burak asked for it. One minute with the app closed is only possible with such a service, and its notification keeps the promise "you always see when you share".
+
+### D-321: A trip borrows my mode and gives it back (M20, Burak's phone test)
+Decision: "On my way" on the map opens a sheet that explains it, then switches my mode to "On my way only". When the trip ends (together, Stop, pause, time up) the mode from before returns by itself. The partner's mode is never touched. The longest trip is 8 hours instead of 2.
+Why: staying in "On my way only" after arriving would silently end the sharing somebody chose before. Two hours would end a train ride before "until we are together".
+
+### D-322: What "together" and "near" mean (M20, Burak's phone test; replaces the 150 m of the design)
+Decision: together is within 50 m, or as far as both phones may be wrong, up to 150 m; near is within 1 km. The server decides with the partner's last known position and pushes "is almost there" once and "has arrived". In quiet hours both come without a sound. Only the arrival has a feed row.
+Why: a plain 50 m is often missed indoors, where phones are unsure by 40 m or more, and the trip would never end. The server knows both positions, so it works while the partner's app is closed.
+
+### D-323: The last position stays for a week (M20, Burak's phone test; changes D-269)
+Decision: a position told by "always" or "while we're both on" stays for 7 days instead of 24 hours, with "Last seen ..." on the map. Pausing, stopping, losing Premium and unpairing still delete it at once, and there is still no history.
+Why: with a partner's app closed the map should show where they were last, and a day without opening Flove is normal.

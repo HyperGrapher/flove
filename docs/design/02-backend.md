@@ -352,7 +352,7 @@ cup_results           id, couple_id, user_id, scores jsonb (seven ways, 0..5 eac
 See `06-location.md`.
 
 ```
-location_consent    couple_id, user_id, consented bool, mode ('live','on_my_way'), paused bool, trip start and end, asked_at, updated_at   -- pk
+location_consent    couple_id, user_id, consented bool, mode ('always','live','on_my_way'), mode_after, paused bool, trip start and end, trip_near, asked_at, updated_at   -- pk
 live_locations      user_id pk, couple_id, lat, lng, accuracy_m, battery int null, updated_at, expires_at
 places              id, couple_id, created_by, name (1..40), icon, lat, lng, radius_m (100..1000), who, active, created_at
 place_events        id, couple_id, user_id, place_id, kind ('arrive','leave'), created_at
@@ -361,7 +361,8 @@ place_events        id, couple_id, user_id, place_id, kind ('arrive','leave'), c
 - `live_locations` keeps only the latest point per user (no history). A partner's row is readable only when: both `consented`, neither `paused`, the row is not expired, and `is_premium(couple)`.
 - Max 5 places per couple. `report_place_event(place_id, kind)` emits `place_arrive`/`place_leave` for the partner (only if both consented).
 - `location_state()` is the one read: both sides, the places and the partner's position when it may be seen. The app never reads the tables.
-- `set_location_consent(consented, mode)`, `ask_location_consent()` (every 12 h, D-271), `pause_location(paused)`, `report_location(...)` (false when nobody may see it), `start_on_my_way()` / `stop_on_my_way()` (2 h), `create_place`, `update_place`, `delete_place`, `report_place_event(place_id, kind, at)`.
+- `set_location_consent(consented, mode)`, `ask_location_consent()` (every 12 h, D-271), `pause_location(paused)`, `report_location(...)` (false when nobody may see it), `start_on_my_way()` / `stop_on_my_way()` (8 h), `create_place`, `update_place`, `delete_place`, `report_place_event(place_id, kind, at)`.
+- A trip sets `mode` to `on_my_way` and keeps the old one in `mode_after`; the trigger `location_consent_closed` puts it back however the trip ends. After each report of a trip `private.trip_progress` emits `trip_near` (once, within 1 km) or ends the trip with `trip_arrived` (D-321, D-322). Positions of `always` and `live` expire after 7 days, a trip's with the trip when nothing else is shared.
 - `memories.lat` / `lng` are set and cleared by the memory functions; both or neither.
 - `app_config.places_enabled` (`false`) switches the places off for everyone without an app update; live sharing goes on.
 - `location-cleanup` (every 15 min) deletes expired `live_locations` and `place_events` older than 30 days.

@@ -18,10 +18,25 @@ Mockups: `16-location.html` (consent) and `17-map.html` (map and places). Built 
 - Turning consent off, pausing or losing premium: the server deletes my `live_locations` row (trigger) and the app stops all location work. The yes itself stays when premium ends, so sharing goes on when it is back (D-270).
 - Consent status is visible to both on the Location screen, the Us tile, and the map pill.
 
-## 3. Modes (simplified)
+## 3. Modes
 
-1. **While we're both sharing** (`live`): the app reports my position **only while the app is in the foreground** (map or app open), every 60 s or 100 m. No background tracking. This avoids `ACCESS_BACKGROUND_LOCATION` for live sharing.
-2. **On my way** (`on_my_way`): a one-trip mode started from the map ("On my way to Deniz, for up to 2 hours"). Runs a **foreground service** (`foregroundServiceType="location"`, persistent notification "Sharing your trip with Deniz · Stop") reporting every 60 s / 150 m, stopping when I arrive within 150 m of the partner, after 2 h, or when I tap Stop. `expires_at` is set so the server hides the row afterwards even if the phone dies. A live position expires after 24 h (D-269). The service is not restarted by the system; opening Flove goes on with a trip that still runs.
+Each of us chooses "How you share" for themself; nothing I do changes my partner's mode, and the Location screen names what they chose. (Extended after Burak's phone test, D-320 to D-323.)
+
+| Mode | When my position is told | What stays afterwards |
+|---|---|---|
+| **Always share location** (`always`) | Every minute, also while Flove is closed | The last position, for a week |
+| **While we're both on** (`live`) | Every 60 s or 100 m while my app is open | The last position, for a week |
+| **"On my way" only** (`on_my_way`) | Only during a trip | Nothing |
+
+- **Last seen:** while a partner's app is closed, the map keeps their pin at the last position with its time ("Last seen 3 h ago. Updates when Deniz opens Flove."). Only the latest position exists, never a history.
+- **On my way** starts from the map's button with a sheet that says until when, what the partner hears and what comes after. It switches **my** mode to `on_my_way` and remembers the one before (`mode_after`); when the trip ends, for whatever reason, that mode is back. Choosing another mode on the Location screen ends the trip.
+  - It ends when we are **together**, when I tap Stop (map or notification), pause, or after 8 hours. The server decides "together" after each report, from the last known position of the partner, so it works while their app is closed.
+  - **Together** is within 50 m, or as far as the two phones may be wrong (the sum of their accuracies), up to 150 m: indoors a phone is often unsure by 40 m or more. The same rule disables the button on the map ("Together"). The map uses this phone's own reading for that, which is not sent, so the button wakes up by itself when we part.
+  - **Pushes:** `trip_near` once within 1 km (not if the trip started closer), `trip_arrived` when together (it replaces the first). Both are high priority, so they arrive with the app closed; in quiet hours they come without a sound.
+  - The state is on the server (`trip_until`), so "Stop trip" is there again after closing and opening the app.
+- **One foreground service** (`SharingService`, `foregroundServiceType="location"`) does both trips and `always`, because Android 12+ does not let an app start a second one from the background when a trip ends. Its notification says which one runs and has "Stop trip" or "Pause". While the partner is paused it reads nothing.
+- **Keeping it alive:** the service is sticky; opening the app starts a missing one; a restart of the phone and an app update start it from their broadcasts; and a WorkManager job (`SharingWatch`) looks every 15 minutes. Where Android refuses to start a service, that job reports the position itself, so the worst case is a position about 15 minutes old.
+- In Android's deep sleep (phone lying still, screen off for long) reports can pause; the phone has not moved then, but "Updated" gets older.
 
 ## 4. Places (the old geofences)
 
@@ -35,7 +50,7 @@ Mockups: `16-location.html` (consent) and `17-map.html` (map and places). Built 
 
 1. Location screen explains, then asks `ACCESS_FINE_LOCATION` (+ coarse) only when the user taps "Share my location".
 2. "Approximate only" chosen: still works for live mode with a note that the pin is rough; places need precise location.
-3. Background location only for places (see above), through the system settings page on Android 11+.
+3. Background location only for places (§4) and for `always` (§3), each with its own explanation first, through the system settings page on Android 11+. Without it `always` can't be chosen; when it is taken away later, a card says that sharing works only while Flove is open. Trips don't need it: they start from the open app.
 4. Notification permission (Android 13+) is asked earlier in M07; the On-my-way foreground service needs it to show its notification.
 5. Denied twice: show a card with "Open settings".
 
@@ -51,12 +66,12 @@ Mockups: `16-location.html` (consent) and `17-map.html` (map and places). Built 
 - Pins are the two avatars as `SymbolLayer` icons (drawn to a bitmap with the design system's colours, re-made only when the avatar or its label changes, D-274). My pin shows my live dot; the partner's shows "2 min ago".
 - Places as dashed `sky` circles with a label (GeoJSON polygon of the radius in a `FillLayer` + dashed `LineLayer`).
 - Always-visible pill: "Both sharing" (mint), "Deniz paused" (amber) or "Only you" (text3).
-- Bottom panel: distance between us, last update, partner battery (if known), buttons **On my way**, **Nudge**, **Pause**.
+- Bottom panel: distance between us, last update, partner battery (if known), buttons **On my way** (or **Stop trip**, or a resting **Together**), **Nudge**, **Pause**.
 - Map is subscribed to `live_locations` realtime **only while the map is on screen**.
 
 ## 7. Battery and old devices
 
-- Fused Location Provider with `PRIORITY_BALANCED_POWER_ACCURACY` for live mode, `PRIORITY_HIGH_ACCURACY` only during On my way.
+- Fused Location Provider with `PRIORITY_BALANCED_POWER_ACCURACY` for live mode and `always`, `PRIORITY_HIGH_ACCURACY` only during On my way and, for the distance, while the map is on screen.
 - No work at all when sharing is not active.
 - On the S7 Edge, test that the foreground service notification shows and can stop the trip.
 - Map on the S7: one `MapView` at a time, created only when the map screen opens and destroyed when it leaves; `MapLibre.getInstance` lazily on first map, not at app start. Limit zoom to 3–17 and skip 3D buildings and hillshade (none in the dark style). Keep the style's layers few; every extra label layer costs frames on the Mali GPU. Update pins by changing the GeoJSON source data, never by rebuilding the style. Check that pan and zoom stay smooth and that memory goes back down after leaving the map.
@@ -65,12 +80,13 @@ Mockups: `16-location.html` (consent) and `17-map.html` (map and places). Built 
 ## 8. Google Play requirements (M23)
 
 - Data safety form: precise location, shared with the partner, not sold, deletable. The map loads tiles from OpenFreeMap, which sees the phone's IP address and which map area is viewed (no account, no positions sent by Flove); mention it in the privacy policy as a map provider.
-- Background location declaration with a short video, needed only because of places. If Play rejects it, Places can be turned off by a remote flag (`app_config` table) while live mode keeps working.
+- Background location declaration with a short video, needed because of places and `always`. If Play rejects it, Places can be turned off by a remote flag (`app_config` table); `always` would have to go in an update (nobody can choose it without the permission), while live mode and trips keep working.
 
 ## 9. Tests
 
 - pgTAP: partner row hidden unless both consented, not paused, not expired, premium; consent off deletes the row; max 5 places; `report_place_event` rejected without consent.
-- Unit: mode state machine, On-my-way stop conditions, geofence registration diff.
+- pgTAP (`144`): `always`, the switch to a trip and back for every way it ends, near and arrived pushes, "together" with unsure phones, quiet hours.
+- Unit: what the background does per state (`BackgroundRules`), the service's run from trip to always, the 15-minute watch, geofence registration diff.
 - Screenshot: consent screen in each state (none, me only, partner only, both, paused), map panel without a real map (MapLibre needs OpenGL, which Robolectric doesn't have, so tests use the placeholder).
 - Unit: the style JSON parses, contains the attribution and points only at `tiles.openfreemap.org`.
 - Manual phone test script in `docs/plan/M20-location.md`.
