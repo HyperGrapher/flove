@@ -31,7 +31,7 @@ Status values: `not started`, `in progress`, `in review` (PR ready, waiting for 
 | M20 | Live location and places | done (merged 2026-12-24) | [#50](https://github.com/HyperGrapher/flove/pull/50) | Branch `m20-location`. Consent, live sharing, On my way, places, map (MapLibre), memories on the map, bot. Room 15. Decisions D-268 to D-275, D-318 to D-335. After Burak's first phone test: "Always share location", trips until you are together with pushes, last seen. After the third: private places about the partner, a push when a trip starts, memories on the map premium. |
 | – | Faster checks, tests and builds | done (merged 2026-12-24) | [#57](https://github.com/HyperGrapher/flove/pull/57) | Branch `build/ten-times-faster`. `quickCheck` for Claude Code, four test shards, 67 tests and 60 reference pictures removed, work of earlier runs reused. Decision D-341. |
 | – | Previews without shrinking | in review | [#58](https://github.com/HyperGrapher/flove/pull/58) | Branch `build/previews-without-shrinking`. No R8 in the dev APKs of a PR, longer tries for downloads. Decision D-342. |
-| M21A | Songs: share, Today's song, Song of the moment, Our songs | not started | | Plan: `docs/plan/M21a-songs.md`, design `docs/design/14-music.md` |
+| M21A | Songs: share, Today's song, Song of the moment, Our songs | in progress | | Branch `m21a-songs`, on top of the plan. Server, app and tests written; not deployed, no phone test yet, Spotify's and YouTube's live answers not tried. Room 16. Decisions D-343 to D-348. |
 | M21B | Spotify as the player | not started | | |
 | M21C | Search, and songs on moments | not started | | |
 | M21D | Hum it | not started | | |

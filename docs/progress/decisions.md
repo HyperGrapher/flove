@@ -1306,3 +1306,30 @@ Instead of: one shared song that both overwrite, where an update would wipe out 
 Decision: M21A reads Spotify's broadcast on the phone ("Device Broadcast Status"), M21B reads the player through App Remote and is the main way from then on; the Web API (M21F) adds songs that play on another device. Always on a tap, never by itself.
 Why: the broadcast needs no key and no dashboard, so the button can be tried in the first milestone. It is off by default, called a beta, and reported missing on some phones, so it can't stay the main way. App Remote needs one yes and no Spotify Premium for reading.
 Instead of: Android's notification access, which sees every notification of the phone.
+
+## M21A decisions (2026-12-24)
+
+### D-343: Google's Maven Central mirror in every session (extends D-16 and D-79)
+Decision: `CLAUDE.md` names the mirror as the one approved route, and `docs/setup/claude-code-environment.md` holds both init scripts. The second one is new: `build-logic` names no plugin repositories, so its Kotlin artifacts still went to Maven Central, which answers 404 in the sandbox.
+Why: Burak asked for it; every new session met the same problem. The repository and CI still use Maven Central.
+
+### D-344: Which place is chosen when I already picked today's song (M21A)
+Decision: "Song of the moment" is chosen, and the first line reads "Make it today's song instead", as `14-music.md` says. Step 4 of the milestone's phone test says "Only to Our songs"; the design wins.
+Why: the design is the source of truth, and a second song on the same day is usually what is playing now.
+
+### D-345: How the phone and the server split the songs (M21A)
+Decision: the phone works out Today's song from its own song list and the couple day; it does not call `today_songs()`, and it does not ask the function's `config` yet. `set_moment_song` takes an optional time, used only by Undo and by a changed line, so a song keeps its own time. Keeping a moment that is already in Our songs under the same person changes nothing and counts as kept.
+Why: Home works offline and changes at the day's start without a request. Undo must not make an old song look new.
+
+### D-346: When a Spotify song counts as playing (M21A)
+Decision: Spotify said it plays, and less time than the song is long has passed since it began. Otherwise the button opens "Spotify is quiet right now" with the last song, or the three set-up steps when Spotify never said anything.
+Why: when Spotify is closed it says nothing more, and an hour-old song would look like the current one.
+Open: nobody has tried yet whether the broadcast reaches Flove on the two phones, and whether the last one arrives when Flove opens later. The phone test answers it. The German name of the setting ("Geräteübertragungsstatus") comes from one web page, so the step also gives the English name.
+
+### D-347: The song screens live in `feature:music`, Home and Us show its cards (M21A)
+Decision: `feature:home` and `feature:us` depend on `feature:music`, like they do on `feature:rituals`.
+Why: one module knows songs; the cards bring their own view model.
+
+### D-348: `androidx.palette` for the page's glow (M21A)
+Decision: one small new dependency of `core:designsystem`. It reads a colour from a cover for the glow behind a song.
+Why: our own average of the pixels gives grey for most covers.
