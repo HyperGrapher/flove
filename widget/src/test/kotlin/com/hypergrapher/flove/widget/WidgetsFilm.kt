@@ -20,6 +20,7 @@ import androidx.glance.appwidget.provideContent
 import com.hypergrapher.flove.core.model.rituals.Feeling
 import com.hypergrapher.flove.core.model.widget.WidgetNext
 import com.hypergrapher.flove.core.model.widget.WidgetPerson
+import com.hypergrapher.flove.core.model.widget.WidgetStyle
 import com.hypergrapher.flove.core.testing.film.FilmGames
 import com.hypergrapher.flove.core.testing.film.FilmPass
 import com.hypergrapher.flove.core.testing.film.filmPhoto

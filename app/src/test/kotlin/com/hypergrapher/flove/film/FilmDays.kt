@@ -150,7 +150,7 @@ object FilmDays {
             on(airport, meet, 14),
         )
     private val next = NextTogether("air", NEXT_TITLE, EventKind.Trip, false, at(meet, 14))
-    private val untilMeet = TogetherCountdown.Days(ChronoUnit.DAYS.between(today, meet).toInt())
+    private val untilMeet = TogetherCountdown.Days(ChronoUnit.DAYS.between(today, meet))
 
     val comingUp =
         ComingUpUiState(
