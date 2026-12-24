@@ -310,17 +310,13 @@ class TabsFilmB : AppTakes() {
 class TabsFilmC : AppTakes() {
     @Test fun memories() =
         tabs("s18_memories", 3) {
-            trackText("first", FilmDays.timeline.first().title)
+            trackText("first", FilmDays.timeline.last().title)
             trackText("mine", FilmDays.SIDE_MINE.take(18))
             trackText("theirs", FilmDays.SIDE_THEIRS.take(18))
-            hold(700)
-            scroll(330f, 1_000)
-            hold(500)
-            scroll(-330f, 800)
-            hold(400)
-            tap(text(FilmDays.timeline.first().title), press = 112)
-            hold(1_300)
-            scroll(360f, 1_100)
+            hold(1_500)
+            tap(text(FilmDays.timeline.last().title), press = 112)
+            hold(1_700)
+            scroll(260f, 1_000)
             hold(1_800)
         }
 

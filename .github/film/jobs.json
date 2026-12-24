@@ -5,12 +5,6 @@
   "tests": "*WidgetsFilm*"
  },
  {
-  "id": "games-b-black",
-  "module": ":feature:games",
-  "tests": "*GamesFilmB*",
-  "pass": "Black"
- },
- {
   "id": "tabs-a-black",
   "module": ":app",
   "tests": "*TabsFilmA*",
@@ -27,18 +21,6 @@
   "module": ":app",
   "tests": "*TabsFilmC*",
   "pass": "Black"
- },
- {
-  "id": "tabs-d-black",
-  "module": ":app",
-  "tests": "*TabsFilmD*",
-  "pass": "Black"
- },
- {
-  "id": "games-b-white",
-  "module": ":feature:games",
-  "tests": "*GamesFilmB*",
-  "pass": "White"
  },
  {
   "id": "tabs-a-white",
@@ -59,18 +41,6 @@
   "pass": "White"
  },
  {
-  "id": "tabs-d-white",
-  "module": ":app",
-  "tests": "*TabsFilmD*",
-  "pass": "White"
- },
- {
-  "id": "games-b-map",
-  "module": ":feature:games",
-  "tests": "*GamesFilmB*",
-  "pass": "Map"
- },
- {
   "id": "tabs-a-map",
   "module": ":app",
   "tests": "*TabsFilmA*",
@@ -86,12 +56,6 @@
   "id": "tabs-c-map",
   "module": ":app",
   "tests": "*TabsFilmC*",
-  "pass": "Map"
- },
- {
-  "id": "tabs-d-map",
-  "module": ":app",
-  "tests": "*TabsFilmD*",
   "pass": "Map"
  }
 ]

@@ -58,8 +58,8 @@ class WidgetsFilm {
         ) = provideContent { WidgetLayer(language, kind, board, WidgetStyle.Love, photos, note) }
     }
 
-    private val since = LocalDate.parse(System.getenv("FILM_SINCE") ?: "2025-10-30")
-    private val meet = LocalDate.parse(System.getenv("FILM_MEET") ?: "2027-01-15")
+    private val since = LocalDate.ofEpochDay(11153)
+    private val meet = LocalDate.of(2027, 6, 21)
     private val today = LocalDate.of(2026, 12, 24)
 
     private val evening = java.time.Instant.parse("2026-12-24T17:41:00Z")
@@ -73,8 +73,9 @@ class WidgetsFilm {
             next =
                 Boards.next(
                     WidgetNext.Countdown.Days(ChronoUnit.DAYS.between(today, meet)),
-                    "See you at the airport",
+                    "Summer together",
                     meet,
+                    allDay = true,
                 ),
             feeling = Feeling("miss_you", evening.minus(Duration.ofMinutes(9)), evening.plus(Duration.ofHours(4))),
         )

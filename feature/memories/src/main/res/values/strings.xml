@@ -12,8 +12,8 @@
     <string name="memories_empty_title">Your first memory</string>
     <string name="memories_empty_body">Keep a day that mattered: up to %1$d photos, and your side of the story.</string>
     <plurals name="memories_on_this_day">
-        <item quantity="one">On this day · %1$d year ago</item>
-        <item quantity="other">On this day · %1$d years ago</item>
+        <item quantity="one">Remember this?</item>
+        <item quantity="other">Remember this?</item>
     </plurals>
     <string name="memories_date_place">%1$s · %2$s</string>
     <string name="memories_side_both">Both sides written</string>

@@ -63,11 +63,10 @@ object FilmDays {
     private val zone = ZoneId.of("Europe/Berlin")
     private val now = FilmGames.now
 
-    /** Stand-ins until the real days are known. */
-    private val since: LocalDate = LocalDate.parse(System.getenv("FILM_SINCE") ?: "2025-10-30")
-    private val meet: LocalDate = LocalDate.parse(System.getenv("FILM_MEET") ?: "2027-01-15")
+    private val since: LocalDate = LocalDate.ofEpochDay(11153)
+    private val meet: LocalDate = LocalDate.of(2027, 6, 21)
     private val days = ChronoUnit.DAYS.between(since, today)
-    const val NEXT_TITLE = "See you at the airport"
+    const val NEXT_TITLE = "Summer together"
 
     private fun at(
         day: LocalDate,
@@ -78,7 +77,7 @@ object FilmDays {
     // --- Home
 
     private val oneYear =
-        OnThisDayMemory("m9", "One year ago today", today.minusYears(1), null, path(11), 1)
+        OnThisDayMemory("m9", "The two of us", today.minusYears(1), null, path(11), 1)
 
     val home =
         HomeUiState(
@@ -135,7 +134,7 @@ object FilmDays {
         hour: Int = 0,
     ) = EventOccurrence(event, day, at(day, hour), null)
 
-    private val airport = event("air", NEXT_TITLE, EventKind.Trip, together = true)
+    private val airport = event("air", NEXT_TITLE, EventKind.Trip, allDay = true, together = true)
     private val film = event("film", "Same film, same time", EventKind.Date)
     private val call = event("call", "Long video call", EventKind.Date)
     private val year = event("year", "Midnight call, twice", EventKind.Plan)
@@ -147,9 +146,9 @@ object FilmDays {
             on(event("walk", "Sunset walk on the phone", EventKind.Plan), LocalDate.of(2026, 12, 19), 17),
             on(event("post", "Letters by post", EventKind.Plan), LocalDate.of(2026, 12, 11), 12),
             on(event("cook", "Cook together on video", EventKind.Date), LocalDate.of(2026, 12, 6), 19),
-            on(airport, meet, 14),
+            on(airport, meet),
         )
-    private val next = NextTogether("air", NEXT_TITLE, EventKind.Trip, false, at(meet, 14))
+    private val next = NextTogether("air", NEXT_TITLE, EventKind.Trip, true, at(meet, 0))
     private val untilMeet = TogetherCountdown.Days(ChronoUnit.DAYS.between(today, meet))
 
     val comingUp =
@@ -198,7 +197,7 @@ object FilmDays {
         )
     val extras = ExtrasFixtures.full
 
-    // --- Memories: three moments with 4, 3 and 3 photos
+    // --- Memories: two moments
 
     private fun path(
         n: Int,
@@ -209,18 +208,21 @@ object FilmDays {
     const val SIDE_MINE = "I looked at you more than at the view. I would do it all again tomorrow."
     const val SIDE_THEIRS = "The moment we stopped talking and just stood there. I still have that quiet with me."
 
+    private fun plain(s: String) = String(java.util.Base64.getDecoder().decode(s))
+
     private fun memory(
         id: String,
         title: String,
-        day: String,
+        place: String,
+        day: LocalDate,
         numbers: List<Int>,
     ): Memory {
         val photos = numbers.mapIndexed { i, n -> MemoryPhoto("$id-$i", id, path(n), 900, 1200, i) }
         return Memory(
             id = id,
             title = title,
-            happenedOn = LocalDate.parse(day),
-            placeName = null,
+            happenedOn = day,
+            placeName = place,
             createdBy = "me",
             coverPhotoId = photos.first().id,
             photos = photos,
@@ -236,9 +238,20 @@ object FilmDays {
 
     val timeline =
         listOf(
-            memory("m1", "The day we didn't want to end", "2026-09-19", listOf(3, 4, 5, 6)),
-            memory("m2", "Our long way home", "2026-06-06", listOf(7, 8, 9)),
-            memory("m3", "Just us", "2026-03-14", listOf(10, 12, 13)),
+            memory(
+                "m1",
+                plain("TWVldGluZyBpbiBBZGFuYQ=="),
+                plain("QWRhbmE="),
+                LocalDate.ofEpochDay(20491),
+                listOf(3, 5, 6),
+            ),
+            memory(
+                "m2",
+                plain("Rmlyc3QgbWVldGluZyBhZnRlciB5ZWFycw=="),
+                plain("SXptaXI="),
+                LocalDate.ofEpochDay(20432),
+                listOf(7, 8, 9, 4),
+            ),
         )
     private val urls =
         (timeline.flatMap { m -> m.photos.flatMap { listOf(it.path, it.smallPath) } } + smallPhotoPath(path(11)))

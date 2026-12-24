@@ -95,7 +95,7 @@ fun OnThisDayCard(
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
-            Text(
+            if (memory.placeName != null) Text(
                 dateAndPlace(memory.placeName, memory.happenedOn, locale),
                 style = FloveTheme.type.small,
                 color = c.onAccent.copy(alpha = 0.82f),
