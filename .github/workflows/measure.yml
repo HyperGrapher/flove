@@ -1,7 +1,7 @@
 name: measure
 on:
   push:
-    branches: [measure/build-times]
+    branches: ['measure/**']
 permissions:
   contents: read
 concurrency:
@@ -11,29 +11,17 @@ env:
   FLOVE_DEV_TOOLS: "true"
   GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx6g -XX:+UseParallelGC -Dfile.encoding=UTF-8"
 jobs:
-  cold:
+  apk:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
-        task: [ciTest, ciLint, ':app:assembleRelease']
+        how: [today, both, noopt]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with: {distribution: temurin, java-version: '21'}
       - uses: gradle/actions/setup-gradle@v4
         with: {cache-read-only: true}
-      - run: ./gradlew ${{ matrix.task }} --no-build-cache --profile --continue > log.txt 2>&1 || (grep -E "FAILED|went wrong" log.txt | head -30); tail -5 log.txt
-      - if: always()
-        run: python3 .github/measure/profile.py; python3 .github/measure/junit.py .
-  loops:
-    runs-on: ubuntu-latest
-    timeout-minutes: 90
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
-        with: {distribution: temurin, java-version: '21'}
-      - uses: gradle/actions/setup-gradle@v4
-        with: {cache-read-only: true}
-      - run: bash .github/measure/loops.sh
+      - run: bash .github/measure/apk.sh ${{ matrix.how }}
