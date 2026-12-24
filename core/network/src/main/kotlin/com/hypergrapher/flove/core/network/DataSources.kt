@@ -35,6 +35,12 @@ import com.hypergrapher.flove.core.model.letters.LetterBody
 import com.hypergrapher.flove.core.model.location.GeoPoint
 import com.hypergrapher.flove.core.model.memories.Memory
 import com.hypergrapher.flove.core.model.memories.OnThisDayMemory
+import com.hypergrapher.flove.core.model.music.MomentSong
+import com.hypergrapher.flove.core.model.music.MomentSource
+import com.hypergrapher.flove.core.model.music.ResolvedSong
+import com.hypergrapher.flove.core.model.music.Song
+import com.hypergrapher.flove.core.model.music.SongReaction
+import com.hypergrapher.flove.core.model.music.SongRef
 import com.hypergrapher.flove.core.model.rituals.Appreciation
 import com.hypergrapher.flove.core.model.rituals.FeelingsState
 import com.hypergrapher.flove.core.model.rituals.NudgeResult
@@ -257,6 +263,68 @@ interface MemoriesDataSource {
     /** `on_this_day`: memories from earlier years on today's month and day. */
     suspend fun onThisDay(): List<OnThisDayMemory>
 }
+
+/** Our songs and the Songs of the moment (docs/design/02-backend.md 4.13). Writes are functions. */
+interface SongsDataSource {
+    /** `song_list`: newest first, before [before], at most [limit]. */
+    suspend fun list(
+        before: Instant? = null,
+        limit: Int = SONG_PAGE_SIZE,
+    ): List<Song>
+
+    /** `moment_songs`: at most one per person. */
+    suspend fun moments(): List<MomentSong>
+
+    /** The Edge Function `music`: what [text] points at. Fails with `INVALID:link` when it is no song. */
+    suspend fun resolve(text: String): ResolvedSong
+
+    /** `share_song`: into Our songs, and with [today] as my pick of the day. Returns its id. */
+    suspend fun share(
+        song: SongDraft,
+        today: Boolean,
+    ): String
+
+    /** `edit_song`: the sharer only. */
+    suspend fun edit(
+        songId: String,
+        title: String?,
+        artist: String?,
+        note: String?,
+    )
+
+    /** `delete_song`: the sharer only. */
+    suspend fun delete(songId: String)
+
+    /** `react_song`: my partner's song only; null takes it back. */
+    suspend fun react(
+        songId: String,
+        reaction: SongReaction?,
+    )
+
+    /** `set_moment_song`: replaces mine. [setAt] puts an earlier one back with its time (Undo). */
+    suspend fun setMoment(
+        song: SongDraft,
+        source: MomentSource,
+        setAt: Instant? = null,
+    )
+
+    suspend fun clearMoment()
+
+    /** `keep_moment_song`: puts [userId]'s Song of the moment into Our songs under their name, once. */
+    suspend fun keepMoment(userId: String)
+
+    companion object {
+        const val SONG_PAGE_SIZE = 200
+    }
+}
+
+/** A song on its way to the server; the names are own words, null where the service's are used. */
+data class SongDraft(
+    val ref: SongRef,
+    val title: String? = null,
+    val artist: String? = null,
+    val note: String? = null,
+)
 
 interface CoupleDataSource {
     /** My active couple and my partner's profile in one call (`get_my_couple`), or null while I am not paired. */

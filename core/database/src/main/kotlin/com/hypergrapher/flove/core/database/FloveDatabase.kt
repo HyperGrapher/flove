@@ -128,7 +128,7 @@ val MIGRATION_8_9 =
     }
 
 /** The Room schema version; the migration test upgrades to this one (review M09 L6). */
-const val FLOVE_DB_VERSION = 15
+const val FLOVE_DB_VERSION = 16
 
 /**
  * Room is the screens' source of truth (docs/design/01-architecture.md §4.1). Every schema change needs a
@@ -208,6 +208,33 @@ val MIGRATION_14_15 =
         }
     }
 
+/** M21A: our songs, their reactions, what the services say about them, and the two Songs of the moment. */
+val MIGRATION_15_16 =
+    object : androidx.room.migration.Migration(15, 16) {
+        override fun migrate(connection: androidx.sqlite.SQLiteConnection) {
+            connection.execSQL(
+                "CREATE TABLE IF NOT EXISTS `songs` (`id` TEXT NOT NULL, `trackKey` TEXT NOT NULL, " +
+                    "`sharedBy` TEXT NOT NULL, `ownTitle` TEXT, `ownArtist` TEXT, `note` TEXT, `day` TEXT, " +
+                    "`createdAt` INTEGER NOT NULL, PRIMARY KEY(`id`))",
+            )
+            connection.execSQL("CREATE INDEX IF NOT EXISTS `index_songs_trackKey` ON `songs` (`trackKey`)")
+            connection.execSQL(
+                "CREATE TABLE IF NOT EXISTS `song_reactions` (`songId` TEXT NOT NULL, `userId` TEXT NOT NULL, " +
+                    "`reaction` TEXT NOT NULL, PRIMARY KEY(`songId`, `userId`))",
+            )
+            connection.execSQL(
+                "CREATE TABLE IF NOT EXISTS `music_tracks` (`trackKey` TEXT NOT NULL, `title` TEXT NOT NULL, " +
+                    "`artist` TEXT, `coverUrl` TEXT, `coverWidth` INTEGER, `coverHeight` INTEGER, " +
+                    "`durationMs` INTEGER, `fetchedAt` INTEGER NOT NULL, PRIMARY KEY(`trackKey`))",
+            )
+            connection.execSQL(
+                "CREATE TABLE IF NOT EXISTS `moment_songs` (`userId` TEXT NOT NULL, `trackKey` TEXT NOT NULL, " +
+                    "`ownTitle` TEXT, `ownArtist` TEXT, `note` TEXT, `source` TEXT NOT NULL, " +
+                    "`setAt` INTEGER NOT NULL, `kept` INTEGER NOT NULL, PRIMARY KEY(`userId`))",
+            )
+        }
+    }
+
 @Database(
     entities = [
         ProfileEntity::class,
@@ -228,6 +255,10 @@ val MIGRATION_14_15 =
         GameQueueEntity::class,
         PartnerFeelingEntity::class,
         NextTogetherEntity::class,
+        SongEntity::class,
+        SongReactionEntity::class,
+        MusicTrackEntity::class,
+        MomentSongEntity::class,
     ],
     version = FLOVE_DB_VERSION,
     exportSchema = true,
@@ -255,6 +286,8 @@ abstract class FloveDatabase : RoomDatabase() {
 
     abstract fun widgetDao(): WidgetDao
 
+    abstract fun songsDao(): SongsDao
+
     /** Deletes every row (sign-out). `clearAllTables` must not run on the main thread. */
     suspend fun wipe() = withContext(Dispatchers.IO) { clearAllTables() }
 
@@ -278,6 +311,7 @@ abstract class FloveDatabase : RoomDatabase() {
                 MIGRATION_12_13,
                 MIGRATION_13_14,
                 MIGRATION_14_15,
+                MIGRATION_15_16,
             )
     }
 }
@@ -328,4 +362,7 @@ object DatabaseModule {
 
     @Provides
     fun provideWidgetDao(db: FloveDatabase): WidgetDao = db.widgetDao()
+
+    @Provides
+    fun provideSongsDao(db: FloveDatabase): SongsDao = db.songsDao()
 }

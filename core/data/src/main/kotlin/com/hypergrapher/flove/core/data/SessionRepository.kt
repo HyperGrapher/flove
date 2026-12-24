@@ -98,12 +98,14 @@ class SessionRepository
             }
         }
 
-        /** Wipes the user's data but keeps an invite link that was tapped while signed out. */
+        /** Wipes the user's data but keeps an invite link that was tapped, or a song that was shared, while signed out. */
         private suspend fun wipeForOtherUser() {
             val invite = preferences.pendingInviteCode.first()
+            val song = preferences.pendingSong.first()
             runHooks()
             cache.clear()
             if (invite != null) preferences.setPendingInviteCode(invite)
+            if (song != null) preferences.setPendingSong(song)
         }
 
         private suspend fun runHooks() {

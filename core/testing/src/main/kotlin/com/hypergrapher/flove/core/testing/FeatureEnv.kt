@@ -28,6 +28,7 @@ import com.hypergrapher.flove.core.data.QuestionsRepository
 import com.hypergrapher.flove.core.data.RitualsRepository
 import com.hypergrapher.flove.core.data.SessionRepository
 import com.hypergrapher.flove.core.data.SignedUrls
+import com.hypergrapher.flove.core.data.SongsRepository
 import com.hypergrapher.flove.core.data.WidgetDataRepository
 import com.hypergrapher.flove.core.model.Couple
 import com.hypergrapher.flove.core.model.CoupleSnapshot
@@ -138,6 +139,8 @@ class FeatureEnv(
 
     private fun coupleGone(): Set<CoupleGoneHook> = setOf(location)
 
+    val songsSource = FakeSongsDataSource(me.id)
+    val songs = SongsRepository(songsSource, db.songsDao(), session, preferences, clock, scope)
     val gamesLive = GamesLive(gamesRoom, games, session, couples, foreground, scope)
     val feed =
         FeedRepository(
@@ -152,6 +155,7 @@ class FeatureEnv(
             games,
             extras,
             location,
+            songs,
             session,
             couples,
             clock,

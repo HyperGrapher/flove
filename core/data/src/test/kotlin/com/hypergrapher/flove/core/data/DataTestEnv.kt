@@ -28,6 +28,7 @@ import com.hypergrapher.flove.core.testing.FakeProfileDataSource
 import com.hypergrapher.flove.core.testing.FakeQuestionsDataSource
 import com.hypergrapher.flove.core.testing.FakeRealtimeDataSource
 import com.hypergrapher.flove.core.testing.FakeRitualsDataSource
+import com.hypergrapher.flove.core.testing.FakeSongsDataSource
 import com.hypergrapher.flove.core.testing.FakeStorageDataSource
 import com.hypergrapher.flove.core.testing.FakeStreakDataSource
 import com.hypergrapher.flove.core.testing.FakeUserPreferences
@@ -139,6 +140,8 @@ class DataTestEnv(
 
     private fun coupleGone(): Set<CoupleGoneHook> = setOf(location)
 
+    val songsSource = FakeSongsDataSource(ME.id)
+    val songs = SongsRepository(songsSource, db.songsDao(), session, preferences, clock, scope)
     val gamesLive = GamesLive(gamesRoom, games, session, couples, foreground, scope)
     val feed =
         FeedRepository(
@@ -153,6 +156,7 @@ class DataTestEnv(
             games,
             extras,
             location,
+            songs,
             session,
             couples,
             clock,

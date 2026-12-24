@@ -1,0 +1,155 @@
+package com.hypergrapher.flove.core.data
+
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.content.pm.PackageManager
+import androidx.core.content.ContextCompat
+import com.hypergrapher.flove.core.model.music.CurrentSong
+import com.hypergrapher.flove.core.model.music.SongRef
+import com.hypergrapher.flove.core.model.music.SongService
+import dagger.Binds
+import dagger.Module
+import dagger.hilt.InstallIn
+import dagger.hilt.android.qualifiers.ApplicationContext
+import dagger.hilt.components.SingletonComponent
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.callbackFlow
+import java.time.Instant
+import javax.inject.Inject
+import javax.inject.Singleton
+
+/** What Spotify on this phone told Flove (docs/design/14-music.md 5.7). */
+data class SpotifySignal(
+    /** The Spotify app is on this phone. */
+    val installed: Boolean = false,
+    /** The song it named last; null until it says something, and for podcasts, adverts and own files. */
+    val song: HeardSong? = null,
+    /** It said something at all, so "Device Broadcast Status" is on. */
+    val heard: Boolean = false,
+) {
+    fun current(now: Instant): CurrentSong? = song?.let { CurrentSong(it.ref, it.title, it.artist, it.playingAt(now)) }
+}
+
+/** A song as the broadcast names it. [startedAt] is when it began, moved by a pause or a jump. */
+data class HeardSong(
+    val ref: SongRef,
+    val title: String,
+    val artist: String?,
+    val lengthMs: Long,
+    val startedAt: Instant,
+    /** False once Spotify said that it stopped. */
+    val going: Boolean = true,
+) {
+    /** A last word that is older than the song is long says nothing about now (Spotify was closed, for example). */
+    fun playingAt(now: Instant): Boolean = going && now.isBefore(startedAt.plusMillis(lengthMs))
+}
+
+/**
+ * The song Spotify plays on this phone. It is only listened for while somebody collects this, stays on the phone, and
+ * is neither stored nor logged.
+ */
+interface CurrentSongSource {
+    val signals: Flow<SpotifySignal>
+}
+
+/**
+ * Spotify's own broadcast, which the person turns on in Spotify ("Device Broadcast Status"). Android 8 and later hand
+ * it only to receivers registered in code. Any app could send it, so only an id of the right shape counts, and the
+ * server looks the song up.
+ */
+@Singleton
+class SpotifyBroadcast
+    @Inject
+    constructor(
+        @ApplicationContext private val context: Context,
+    ) : CurrentSongSource {
+        override val signals: Flow<SpotifySignal> =
+            callbackFlow {
+                var state = SpotifySignal(installed = installed())
+                trySend(state)
+                val receiver =
+                    object : BroadcastReceiver() {
+                        override fun onReceive(
+                            context: Context,
+                            intent: Intent,
+                        ) {
+                            state = state.after(intent)
+                            trySend(state)
+                        }
+                    }
+                val filter =
+                    IntentFilter().apply {
+                        addAction(METADATA)
+                        addAction(PLAYBACK)
+                    }
+                ContextCompat.registerReceiver(context, receiver, filter, ContextCompat.RECEIVER_EXPORTED)
+                awaitClose { context.unregisterReceiver(receiver) }
+            }
+
+        private fun installed(): Boolean =
+            try {
+                context.packageManager.getPackageInfo(SPOTIFY_PACKAGE, 0)
+                true
+            } catch (_: PackageManager.NameNotFoundException) {
+                false
+            }
+    }
+
+internal const val METADATA = "com.spotify.music.metadatachanged"
+internal const val PLAYBACK = "com.spotify.music.playbackstatechanged"
+private const val SPOTIFY_PACKAGE = "com.spotify.music"
+private const val TRACK_PREFIX = "spotify:track:"
+
+/** The state after one broadcast. Both kinds carry the time they were sent, so a late one is judged by its own time. */
+internal fun SpotifySignal.after(intent: Intent): SpotifySignal =
+    when (intent.action) {
+        METADATA -> {
+            copy(installed = true, heard = true, song = heardSong(intent, going = song?.going ?: true))
+        }
+
+        PLAYBACK -> {
+            val playing = intent.getBooleanExtra("playing", false)
+            val position = intent.getIntExtra("playbackPosition", 0).coerceAtLeast(0)
+            // Spotify's page lists the song's fields for the other broadcast only; when they are here they count
+            val named = if (intent.hasExtra("id")) heardSong(intent, playing) else song
+            copy(
+                installed = true,
+                heard = true,
+                song = named?.copy(going = playing, startedAt = sentAt(intent).minusMillis(position.toLong())),
+            )
+        }
+
+        else -> {
+            this
+        }
+    }
+
+private fun heardSong(
+    intent: Intent,
+    going: Boolean,
+): HeardSong? {
+    val id = intent.getStringExtra("id")?.takeIf { it.startsWith(TRACK_PREFIX) }?.removePrefix(TRACK_PREFIX)
+    val title = intent.getStringExtra("track")?.trim()?.takeIf { it.isNotEmpty() }
+    if (id == null || title == null) return null
+    val ref = SongRef(SongService.Spotify, id).takeIf { it.valid } ?: return null
+    return HeardSong(
+        ref = ref,
+        title = title,
+        artist = intent.getStringExtra("artist")?.trim()?.takeIf { it.isNotEmpty() },
+        lengthMs = intent.getIntExtra("length", 0).coerceAtLeast(0).toLong(),
+        startedAt = sentAt(intent),
+        going = going,
+    )
+}
+
+private fun sentAt(intent: Intent): Instant = Instant.ofEpochMilli(intent.getLongExtra("timeSent", 0L))
+
+@Module
+@InstallIn(SingletonComponent::class)
+abstract class CurrentSongModule {
+    @Binds
+    abstract fun currentSong(impl: SpotifyBroadcast): CurrentSongSource
+}

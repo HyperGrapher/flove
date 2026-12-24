@@ -77,6 +77,7 @@ class FeedRepository
         private val games: GamesRepository,
         private val extras: ExtrasRepository,
         private val location: LocationRepository,
+        private val songs: SongsRepository,
         private val session: SessionRepository,
         private val couples: CoupleRepository,
         private val clock: Clock,
@@ -110,11 +111,11 @@ class FeedRepository
                     memories.observeFeedInfo(key.me),
                     letters.observeDeliveredToIds(key.me),
                     calendar.observeAnswerStates(),
-                    combine(games.explore, extras.state, location.state) { explore, state, location ->
-                        Triple(explore, state, location?.asked == true)
+                    combine(games.explore, extras.state, location.state, songs.feedInfo) { explore, state, where, songs ->
+                        LaterSide(explore, state, where?.asked == true, songs)
                     },
-                ) { days, info, opened, eventStates, (explore, state, asked) ->
-                    FeedSide(days, info, opened, eventStates, explore, state, asked)
+                ) { days, info, opened, eventStates, later ->
+                    FeedSide(days, info, opened, eventStates, later)
                 },
             ) { events, reads, infos, today, side ->
                 FeedSnapshot(
@@ -139,10 +140,12 @@ class FeedRepository
                                             key.me,
                                             clock.now(),
                                         ),
-                                    explore = side.explore,
+                                    explore = side.later.explore,
                                 ).copy(
-                                    checkInIds = waitingCheckIns(side.extras),
-                                    locationAsked = side.locationAsked,
+                                    checkInIds = waitingCheckIns(side.later.extras),
+                                    locationAsked = side.later.locationAsked,
+                                    songs = side.later.songs.songs,
+                                    songsComplete = side.later.songs.complete,
                                 ),
                         ),
                 )
@@ -163,9 +166,14 @@ class FeedRepository
             val memoryInfo: MemoriesFeedInfo,
             val deliveredLetters: Set<String>,
             val eventStates: List<EventAnswerState>,
+            val later: LaterSide,
+        )
+
+        private data class LaterSide(
             val explore: ExploreState?,
             val extras: ExtrasState?,
             val locationAsked: Boolean,
+            val songs: SongsFeedInfo,
         )
 
         private fun waitingCheckIns(state: ExtrasState?): Set<String> =
