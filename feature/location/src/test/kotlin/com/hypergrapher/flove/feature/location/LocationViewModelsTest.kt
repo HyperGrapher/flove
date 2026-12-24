@@ -265,6 +265,8 @@ class LocationViewModelsTest {
             assertEquals(2_300.0, apart!!, 50.0)
             vm.startTrip()
             trip.running.first { it }
+            // a tap while the call is still on its way does nothing
+            vm.state.first { it.location.me.tripUntil != null && !it.busy }
             vm.stopTrip()
             trip.running.first { !it }
             assertEquals(listOf("start trip", "stop trip"), env.locationSource.calls)

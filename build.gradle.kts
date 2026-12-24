@@ -63,6 +63,12 @@ subprojects {
             setSource(module.files("src"))
             include("**/*.kt")
             basePath = rootDir.path
+            // Without a report the task has no output, and Gradle would run it every time.
+            reports {
+                txt.required.set(true)
+                txt.outputLocation.set(module.layout.buildDirectory.file("reports/detekt/detekt.txt"))
+                listOf(html, xml, sarif, md).forEach { it.required.set(false) }
+            }
         }
     rootProject.tasks.named("detekt") { dependsOn(check) }
 }
