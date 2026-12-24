@@ -149,6 +149,10 @@ All of them are in the component gallery under "Games". Every loop and burst sto
 - **Playing:** `GameTopBar`, `SegmentProgress`, `PartnerPill`, `PromptCard`, `ChoiceTiles`, `ScaleHearts`, `TwoWayPick` with `TimerRing`, `WhoPicker`, `RungLadder`, `WaitingOrbit`, `SealedStack`.
 - **Reveal and results:** `FlipCard` with `RevealFront` and `RevealBack`, `VerdictPill`, `ReactionBar`, `RevealDots`, `AnswerBubble`, `ResultHero`, `SyncRing`, `ResultHeading`, `LearnedCard`, `AreaSyncBar`, `DebateRow`, `SharedChip`, `QuoteCard`, `ExchangeCard`.
 
+### Music (M21A, M21D): `core/designsystem`
+
+`SongCover(seed)`: eight drawn covers in our gradients, the only cover art in lists and on Home. `SongRow`: one song per full row. `Turntable`: the turning record of Our songs. `Waveform`: bars of a hum. Rules for service artwork and logos: `14-music.md` §5.3.
+
 ### Inputs
 
 `FloveTextField`: 54 dp, `bg2` fill, `line2` border, radius `lg`, label above in `small` 600 `text2`. Focus: violet border and a 4 dp violet 18% ring. Error: `error` border and message below. Password field with show/hide icon. `FloveTextArea`: min 110 dp, grows to 6 lines, counter at bottom right when a limit exists. `OtpField`: six 48 × 56 dp boxes, numeric keyboard, paste support, auto-advance.

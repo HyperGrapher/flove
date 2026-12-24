@@ -48,6 +48,7 @@ flove/
 │  ├─ notifications/         FCM service, channels, notification builders, deep link mapping
 │  ├─ map/                   The one map (MapLibre + OpenFreeMap), pins, picker (M20)
 │  ├─ location/              Position of the phone, trip service, geofences (M20)
+│  ├─ spotify/               Spotify's App Remote kit, linked only in builds with dev tools (M21C)
 │  ├─ premium/               Entitlements repository, PremiumGate composable, paywall entry
 │  └─ testing/               Fakes, test rules, Roborazzi helpers, device configs, sample data
 ├─ feature/
@@ -64,6 +65,8 @@ flove/
 │  ├─ calendar/              Shared calendar
 │  ├─ us/                    Us tab, streak, appreciation jar
 │  ├─ location/              Consent, map, places (premium)
+│  ├─ music/                 Share sheet, Our songs, song page, search, Settings → Music (M21A to M21C)
+│  ├─ hum/                   Hum it (M21D)
 │  ├─ premium/               Paywall screen (billing in M24)
 │  ├─ settings/              Settings, profile edit, notifications, account
 │  └─ devtools/              Tester-only tools (premium switch, component gallery, diagnostics)
@@ -142,7 +145,7 @@ The app keeps **one Realtime channel per couple** while in the foreground:
 
 ## 7. Images and storage
 
-- One private bucket `couple-media`. Paths: `{couple_id}/{kind}/{uuid}.webp` (kinds: `avatars`, `memories`, `letters`).
+- One private bucket `couple-media` (from M21D also `couple-audio` for hums, `14-music.md` §6.2). Paths: `{couple_id}/{kind}/{uuid}.webp` (kinds: `avatars`, `memories`, `letters`).
 - Before upload: decode with downsampling, max 2048 px long edge (avatars 512), WebP quality 80, strip EXIF (removes GPS).
 - Display through Coil with a signed URL (1 hour) and a stable cache key (the path), so the image cache survives URL changes.
 

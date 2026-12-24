@@ -1248,3 +1248,42 @@ Why: Burak asked for much shorter test and build times. A full run took 15 to 17
 Decision: CI builds the dev APKs of a pull request without R8 (`FLOVE_SHRINK=false`). Every build of master has R8, like the store build. Gradle also keeps trying for about a minute when a library server says "too many requests".
 Accepted: a problem that comes from shrinking shows only after the merge, in the master build or in the release on the phone (docs/design/11-ci-cd.md §3). The previews are about twice as big.
 Why: Burak asked for it, R8 was the longest step of a full run. The first run after #57 started without caches, and Maven Central refused one of its seven jobs.
+
+## Music (planning, 2026-12-24)
+
+### D-S01: Music is four milestones, no longer optional
+Decision: M21A share links, Today's song and Our songs; M21B search and songs on moments; M21C playing in Flove; M21D Hum it. All before M22.
+Why: Burak wants all of it soon. The first part is the most useful one, needs no key and carries the other three.
+Instead of: one optional milestone with Spotify search.
+
+### D-S02: A song is kept in our own words
+Decision: `songs` holds the link and what the person typed. What Spotify or YouTube answered lives in `song_meta`, expires, and is copied nowhere. A song is complete without it.
+Why: neither service allows keeping its data for good, and Our songs should still be there when a key or a service is gone.
+Instead of: title and artwork address on the song, as in the old app, which also took them from the phone unchecked.
+
+### D-S03: Spotify's own parts stay in test builds
+Decision: Spotify lookup, search and playing work on flove-dev only; the App Remote kit is not linked into the Play build. In the release a Spotify song is a link with own words, a Flove cover and "Open Spotify".
+Why: personal keys are non-commercial and for five users, and Spotify does not let a streaming app be sold.
+Instead of: leaving Spotify out, or releasing with a personal key.
+
+### D-S04: Flove draws the covers; one song is one full row
+Decision: eight drawn covers in lists, on Home and on moments. A service's artwork shows only on the song's own page, with its logo. No grid and no mixed search results. No music service appears in Hum it.
+Why: Spotify forbids seating its content next to similar services, integrating it with them, and using it in games; YouTube forbids mixing its search results.
+Open: whether separate rows satisfy Spotify's rule on other services. It matters only where its lookup is on.
+
+### D-S05: Nothing plays by itself
+Decision: sound only after a tap, on the song's page or in the music app. Not with photos, letters or animations. A song in a sealed letter stays secret until the letter is delivered.
+Why: Spotify forbids tying recordings to visual media, and a surprise should stay one.
+
+### D-S06: YouTube Music through YouTube's API and player
+Decision: title and artwork come from a shared link through the YouTube Data API, search is limited (100 a day for the whole app) and off in the release until Google grants more, playing uses the visible official player.
+Why: YouTube Music has no API of its own. Playing sound without the picture or in the background is not allowed.
+
+### D-S07: Songs are free, Hum it has a weekly limit (proposal)
+Decision: everything that touches Spotify or YouTube is free for everybody. Hum it: 3 hums a week per person free, no limit with Flove Premium; guessing is always free.
+Why: both services forbid selling access to their parts. Hum it is entirely ours and may carry a limit.
+Status: the limit is Burak's to change until M21D is built.
+
+### D-S08: The numbers are M21A to M21D
+Decision: letters after M21, like M04A. The old `M21-soundtrack-optional.md` is replaced.
+Why: M22, M23 and M24 are named all over the docs, reviews and code; moving them a second time would make those references wrong.

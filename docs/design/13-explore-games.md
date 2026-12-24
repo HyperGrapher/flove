@@ -144,6 +144,8 @@ Free couples can start a check-up once per calendar month (couple time zone); pr
 
 ### 4.8 Later, not in M14–M16
 
+Hum it (M21D) is a small game without decks under Beyond games: `14-music.md` §6.
+
 Timed live rounds ("Play now"), make-your-own questions, Memory Lane, Time Capsule, Try-it challenges, the opt-in 18+ deck (D-G06), AI insights and private AI chat. Don't build them early; the data model is ready for insights (§16).
 
 ## 5. The Explore tab (M14, extended in M15 and M16)

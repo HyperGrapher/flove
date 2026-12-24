@@ -25,6 +25,7 @@ Splash (system splash API, no custom screen)
                                              ├► Calendar ─► Event(id) / EventEditor
                                              ├► Jar (appreciations)
                                              ├► Location ─► Map ─► PlaceEditor
+                                             ├► Our songs ─► Song(id) (M21A), also from Home
                                              ├► Premium (paywall)
                                              └► Settings ─► Profile, Notifications, DayStart,
                                                            Language, Account (unpair, delete, export),
@@ -81,7 +82,8 @@ Top to bottom:
 4. **Thinking of you** row: one-tap nudge.
 5. **On this day** memory (M11), shown only when one exists.
 6. **Our map** (M20, D-336): opens the map once both said yes (Back leads to the Location page), else the Location page; it says how far apart we are when both spots are from today.
-7. **Coming up** (M13, D-208), after the feeling and Tonight cards: the next time together as the main card with its countdown; birthdays and the anniversary within three months in their own warm cards; then the next three events (date, title, time, who). Each opens its occurrence, the header opens the calendar. With nothing ahead, one card opens the editor.
+7. **Today's song** (M21A): stands between Tonight and Thinking of you; both picks as full rows, reactions, or "Pick a song" (`14-music.md` §5.2).
+8. **Coming up** (M13, D-208), after the feeling and Tonight cards: the next time together as the main card with its countdown; birthdays and the anniversary within three months in their own warm cards; then the next three events (date, title, time, who). Each opens its occurrence, the header opens the calendar. With nothing ahead, one card opens the editor.
 
 Before a feature's milestone lands, its card is simply absent (not a placeholder). The top bar shows the couple day ("Today · resets at 00:00").
 
@@ -147,7 +149,7 @@ Full-bleed cover with extra photos as thumbnails over it (tap to view full scree
 - Couple header: both avatars, names, "Together since 3 March 2024".
 - Shared streak card in the `warm` gradient: count, this week's 7 days (done, frozen in `sky`, missed), "1 freeze left this week".
 - Stats you did together (answers revealed, memories, letters, dates).
-- Tiles: Letters (M12), Calendar (M13), Jar (M09 data, screen M10), Location (M20, with Premium tag and consent status), Premium, Settings. Tiles for features not built yet are absent.
+- Tiles: Letters (M12), Calendar (M13), Jar (M09 data, screen M10), Location (M20, with Premium tag and consent status), Our songs (M21A), Premium, Settings. Tiles for features not built yet are absent.
 
 ### Letters — `13-letters.html` — M12
 
@@ -177,6 +179,10 @@ Full spec in `06-location.md`.
 - **Map:** the map is the screen; a pill on top says who shares, the panel at the bottom has the partner, three numbers (apart, updated, battery) and On my way, Nudge, Pause. A dotted trail joins the two pins, a moving pin glides, a trip ripples.
 - **Place editor:** the pin stands still, the map moves under it, the circle grows with the slider. Picture, name (the street is offered), size, whose arrivals.
 - **Us tile:** says who shares; with a crown while there is no Premium.
+
+### Music — `music/` — M21A to M21D
+
+Share sheet, Our songs, the song's page, search, songs on moments, Settings → Music, playing and Hum it are specified in `14-music.md`, with the mockups in `docs/mockups/music/`. The soundtrack row in `08-feed.html` is replaced.
 
 ### Premium — `18-premium.html` — M06 (screen), M24 (purchase)
 

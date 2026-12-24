@@ -2,7 +2,7 @@
 
 **Goal:** the app is fast on the Galaxy S7 Edge, accessible, resilient to bad networks and process death, and reviewed for security before going to Play.
 
-**Depends on:** M21 (or M20 if M21 was skipped). **Branch:** `m22-hardening`.
+**Depends on:** M21D (or the last of M21A to M21D that Burak wants before the release). **Branch:** `m22-hardening`.
 
 **Read first:** `01-architecture.md` §6, §8, §9; `03-design-system.md` §9; `10-testing.md`.
 

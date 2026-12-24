@@ -11,7 +11,7 @@ supabase/
 │  ├─ send-push/
 │  ├─ delete-account/
 │  ├─ export-data/
-│  ├─ spotify-search/     (optional, M21)
+│  ├─ music/              song links, search, refresh of service data (M21A, M21B)
 │  └─ play-billing/       (M24)
 ├─ tests/database/        pgTAP tests (*.test.sql), run with `supabase test db`
 └─ seed.sql               local-only seed (fake users, sample content) for tests and local runs
@@ -378,6 +378,21 @@ place_events        id, couple_id, user_id, place_id, kind ('arrive','leave'), c
 - `delete-account` Edge Function: needs a sign-in of the last 10 minutes, read from the token (`FLOVE:REAUTH_REQUIRED`, D-256). It unpairs, deletes the user's own files and rows, then `auth.admin.deleteUser`. A couple that nobody belongs to any more is deleted together with its storage folder, at once or by the nightly purge (D-257).
 - `export-data` Edge Function: builds a JSON file (profile, couple, answers, ratings, memories with sides, letters written or opened, events, the caller's own game answers with the prompt texts shown and the shared round results; never the partner's `consent` or `area_rating` answers) with photo links valid 7 days. `export_my_data()` runs as the caller, so the row policies of the app also guard the file. It is stored in the private bucket `exports` at `{user_id}/{timestamp}.json`, which no client can read, and answered as a signed link. Files are deleted after 7 days (D-255). It also holds my own Grow Together wishes, event answers, reactions, sent nudges and game settings, and `earlier_couples`: for each couple I left, only what I wrote there (answers with the question, ratings, feelings, appreciations sent, my memories and my photos, my sides on the partner's memories with their title, my letters, messages, game and check-in answers and the list above; D-286). Asked again within 10 minutes, the last export's link is answered, unless the caller unpaired or paired since (`membership_stamp()`, D-288); the file is `{timestamp}-{stamp}.json`. M20 wraps the function (`private.export_my_data()` holds the part before it) and adds `location`, `places`, `my_place_events`, `memory_places` and `earlier_memory_places` (D-318).
 
+### 4.13 Music (M21A to M21D)
+
+Tables, functions, row policies and the reasons are in `14-music.md` §4 and §6. In short:
+
+```
+songs, song_reactions      the couple's songs, in their own words; Today's song is the row with a day
+song_meta                  what Spotify or YouTube answered; expires, written by the Edge Function only
+memories.song_id, letter_bodies.song_id, songs.letter_id, couples.our_song_id      M21B
+hums, hum_secrets          Hum it; the title stays hidden until the guess, like letter_bodies      M21D
+```
+
+- `music_config()` says which parts are on; Spotify's parts and YouTube search are on only where `private.settings` has `environment = 'dev'`.
+- Service data never goes into another table, a payload, the export or a log.
+- Bucket `couple-audio` (M21D): private, `audio/mp4`, 1 MB, `{couple}/hums/{hum_id}.m4a`. Every function that lists or deletes files of a person or couple has to know it.
+
 ## 5. Realtime
 
 - Enable the Realtime publication for: `feed_events`, `thread_messages`, `couples`, `live_locations`.
@@ -392,7 +407,7 @@ place_events        id, couple_id, user_id, place_id, kind ('arrive','leave'), c
 | `delete-account` | User JWT | service role (built in) | Account deletion cascade. |
 | `export-data` | User JWT | service role | Data export. |
 | `purge-files` | Shared hook secret header (called by Postgres) | service role | Nightly: old exports and the files of deleted couples. |
-| `spotify-search` | User JWT | `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET` | Optional M21. |
+| `music` | User JWT; `refresh` with the shared hook secret | `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET`, `YOUTUBE_API_KEY` (each optional) | M21A: reads a shared song link and looks it up. M21B: search. Nightly refresh of `song_meta` (`14-music.md` §4.4). |
 | `play-billing` | User JWT + Pub/Sub push | `PLAY_SERVICE_ACCOUNT` | M24 purchase verification and real-time notifications. |
 
 Functions are TypeScript for Deno, use `npm:`/`jsr:` imports pinned to exact versions, and have unit tests run with `deno test` in CI where practical.
@@ -408,6 +423,8 @@ Functions are TypeScript for Deno, use `npm:`/`jsr:` imports pinned to exact ver
 | `event-reminders` | 5 min | M13 |
 | `ritual-reminder` (per user `ritual_reminder` time, skip if already rated) | 15 min | M09 |
 | `location-cleanup` (expired positions, trips that are over, place events older than 30 days) | 15 min | M20 |
+| `song-meta-refresh` (service data that expires) | daily 03:30 UTC | M21A |
+| `hum-cleanup` (recordings nobody saved) | daily | M21D |
 | `cleanup` (expired invites, old outbox, old feed, ended couples) | daily 03:00 UTC | M07, extended later |
 
 ## 8. Testing the backend

@@ -18,7 +18,7 @@ Rules for all secrets:
 | [F](#f-firebase-push) | Firebase push + 3 secrets + 2 Vault secrets | M07 |
 | [G](#g-art-images) | Explore and games backgrounds (any time from M14, optional), then the other generated images | M14–M16, M19 |
 | [H](#h-maps-nothing-to-do) | Maps: nothing to do (no key) | — |
-| [I](#i-spotify-optional) | Spotify app (optional) | M21 |
+| [I](#i-music-spotify-and-youtube) | Spotify keys and dashboard, YouTube key, logo files | M21B (M21A works without), M21C |
 | [J](#j-play-console-and-production) | Play Console + production Supabase | M23 |
 | [K](#k-play-billing) | Subscription products + service account | M24 |
 
@@ -183,9 +183,42 @@ Testing on one phone: see `docs/setup/testing-alone.md` (Flove B, the test partn
 
 The map in M20 uses MapLibre with free OpenFreeMap tiles: no Google Cloud project, no billing account, no API key, no secret. Location and places use Play services on the phone, also free and keyless. If you created a `MAPS_API_KEY` repository secret earlier, you can delete it; nothing reads it after M20 (decision D-268).
 
-## I. Spotify (optional)
+## I. Music: Spotify and YouTube
 
-**Only if you want M21** (share a song). developer.spotify.com → Dashboard → Create app ("Flove", Web API). Repository secrets `SPOTIFY_CLIENT_ID` and `SPOTIFY_CLIENT_SECRET`. Skip M21 entirely if you don't care about it.
+**M21A works without any of this**: every song then asks for its name. The keys make names fill in, and M21B (search) and M21C (playing) need them. Hum it (M21D) needs nothing.
+
+### I1. Spotify
+
+You already have a client id and a client secret. Spotify allows one such app per developer, so use that one.
+
+**For M21A and M21B:**
+1. Repository secrets `SPOTIFY_CLIENT_ID` and `SPOTIFY_CLIENT_SECRET`. If they are only in the old app's settings (Convex), copy them over from the Spotify dashboard. Never paste them into a chat, an issue or a PR.
+2. The Spotify account that owns the dashboard app needs **Spotify Premium**. Without it Spotify may refuse the requests.
+3. After adding the secrets, re-run the latest **Supabase** workflow on the open PR (Actions → Supabase → Re-run), or choose Run workflow once the milestone is on `master`. It hands them to the server function.
+
+**For M21C (playing), in developer.spotify.com → Dashboard → your app → Settings:**
+4. If the page lists APIs or SDKs to tick, tick **Android** too (next to Web API).
+5. Android packages: add `com.hypergrapher.flove` with the SHA-1 of section A step 6. For Flove B add `com.hypergrapher.flove.b` with the same SHA-1.
+6. Redirect URIs: add `flove://spotify`.
+7. **User Management:** add the name and the Spotify email address of each person who will connect Spotify in Flove (yours too if it isn't the owner's). Up to five people.
+
+These keys are for our own testing only. Spotify calls them personal and non-commercial, so the Play release runs without them (`docs/design/14-music.md` §3). More would need a registered business and Spotify's approval.
+
+### I2. YouTube
+
+1. console.cloud.google.com, project `flove` → **APIs & Services → Library** → "YouTube Data API v3" → Enable. Google shows its terms there; accepting them is yours to do. The free amounts below are enough.
+2. **Credentials → Create credentials → API key.** Name it `flove-youtube`. Under **API restrictions** choose "Restrict key" and tick only YouTube Data API v3. Leave Application restrictions at "None": the key is used by our server, never by the app.
+3. Repository secret `YOUTUBE_API_KEY`, then run the workflow **Supabase** once, as above.
+
+The free daily amount is 10,000 lookups and 100 searches for the whole app.
+
+### I3. Official logos (before artwork is shown)
+
+Spotify and YouTube want their own logo next to their artwork, in the original file. Download Spotify's logo from its design guidelines page and YouTube's from its branding guidelines page (both linked in `docs/design/14-music.md` §9), read the conditions there, and put the files in `art/brand/`. Until then Flove shows its own drawn covers everywhere.
+
+### I4. Check once
+
+The test features ask the database whether it is the dev project. The SQL for it is in section E ("Also once, on the dev project only"). If the Test partner works for you, it is done.
 
 ## J. Play Console and production
 

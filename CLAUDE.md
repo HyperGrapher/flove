@@ -7,9 +7,9 @@ Flove is a couples app: two partners answer daily questions, keep a shared feed,
 | Path | What |
 |---|---|
 | `docs/design/` | The design: overview, architecture, backend, design system, screens, feed, location, premium, i18n, notifications, testing, CI/CD, content. **The source of truth.** |
-| `docs/plan/` | One file per milestone (M00–M24) and `README.md` with the order and the per-milestone workflow. |
+| `docs/plan/` | One file per milestone (M00–M24, with M04A and M21A–M21D) and `README.md` with the order and the per-milestone workflow. |
 | `docs/progress/` | `PROGRESS.md` (status per milestone) and `decisions.md` (every deviation, with its reason). |
-| `docs/mockups/` | HTML mockups of the key screens (open `index.html`); Explore and games in `explore-games/` (M14–M16); tokens in `assets/css/flove.css`. Visual reference, not code to copy. |
+| `docs/mockups/` | HTML mockups of the key screens (open `index.html`); Explore and games in `explore-games/` (M14–M16), music in `music/` (M21A–M21D); tokens in `assets/css/flove.css`. Visual reference, not code to copy. |
 | `docs/setup/` | What Burak sets up (secrets, Supabase, Google, Firebase) and the Claude Code environment. |
 | `docs/prompts/` | Prompts Burak pastes, and the PR template. |
 | `docs/reviews/` | Code reviews; each has a fix prompt in `docs/prompts/`. Naming rule in `docs/reviews/README.md`. |
