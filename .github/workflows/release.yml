@@ -290,6 +290,8 @@ jobs:
             gh api -X DELETE "repos/$GITHUB_REPOSITORY/actions/caches/$id" --silent || true
             echo "removed cache $id"
           done
+          gh api "repos/$GITHUB_REPOSITORY/actions/cache/usage" \
+            --jq '"\(.active_caches_count) caches, \(.active_caches_size_in_bytes / 1e9 * 10 | round / 10) GB of 10"'
 
   cleanup:
     if: github.event_name == 'pull_request' && github.event.action == 'closed' && github.event.pull_request.head.repo.full_name == github.repository

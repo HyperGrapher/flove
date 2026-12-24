@@ -1231,3 +1231,14 @@ Why: Burak asked for all of it. The map was three taps away.
 ### D-340: DevTools opens from Settings only (phone test 2026-12-23, replaces the button of D-49 and D-60)
 Decision: the floating "Dev" button is gone. A tester opens DevTools from Settings → Developer. After an unpairing, Settings opens from the gear on the Pairing screen. An account that never paired stands in set-up, not on the Pairing screen, so set-up's Pair step has the same gear, for everybody: they can also sign out, change the language or delete the account there (review phone test H1). The first three set-up steps have none.
 Why: Burak asked for it. D-49's reason for a global button (an unpaired tester never sees Home) is met by the two gears.
+
+### D-341: Faster checks, tests and builds (2026-12-24, extends D-210)
+Decision: work is not done twice, and what is left runs side by side.
+- **Tests:** screenshots wait on the test's own clock instead of sleeping; test JVMs use the quick compiler; big screenshot modules use several JVMs; `core:testing` sets API 35, so a module starts one simulated Android and not two. CI deals the modules out over four machines (`-Pflove.shard=<i>/4`).
+- **Tests removed:** 65 tests and 60 reference pictures that showed what another test shows, repeated a constant or covered tester-only pages. The rules for new ones are in `docs/design/10-testing.md` §7.
+- **Lint:** the debug variant for every module, main code only. The release variant was the same code compiled and analysed again. detekt has one task per module.
+- **The coding agent** runs `quickCheck` before a push: the changed modules only. The modules that use them, and Android lint, are CI's job.
+- **CI:** no screenshots in the checkouts that don't read them; the dev APKs stay when a push changes nothing in them; a merge publishes at once when the PR's full run passed on exactly the same files; a run deletes the caches it replaced, because the repository was over GitHub's 10 GB and master's caches were the ones dropped.
+What stays: every module, every lint rule and every remaining test still runs before a merge, and R8 still runs on every dev APK (docs/design/11-ci-cd.md §3).
+Accepted: a mistake in a module that uses the changed one shows in CI and no longer on the agent's machine; lint no longer reads test code.
+Why: Burak asked for much shorter test and build times. A full run took 15 to 17 minutes, and the numbers are in the PR.
