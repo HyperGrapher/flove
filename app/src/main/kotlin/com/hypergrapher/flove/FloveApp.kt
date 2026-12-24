@@ -41,10 +41,13 @@ import com.hypergrapher.flove.core.model.nav.JarKey
 import com.hypergrapher.flove.core.model.nav.LetterKey
 import com.hypergrapher.flove.core.model.nav.LetterWriterKey
 import com.hypergrapher.flove.core.model.nav.LettersKey
+import com.hypergrapher.flove.core.model.nav.LocationKey
+import com.hypergrapher.flove.core.model.nav.LocationMapKey
 import com.hypergrapher.flove.core.model.nav.MemoriesKey
 import com.hypergrapher.flove.core.model.nav.MemoryEditorKey
 import com.hypergrapher.flove.core.model.nav.MemoryKey
 import com.hypergrapher.flove.core.model.nav.MemoryPhotosKey
+import com.hypergrapher.flove.core.model.nav.PlaceEditorKey
 import com.hypergrapher.flove.core.model.nav.PremiumKey
 import com.hypergrapher.flove.core.model.nav.QuestionHistoryKey
 import com.hypergrapher.flove.core.model.nav.QuestionsKey
@@ -72,6 +75,7 @@ import com.hypergrapher.flove.feature.games.gamesEntries
 import com.hypergrapher.flove.feature.home.ComingUpActions
 import com.hypergrapher.flove.feature.home.homeEntry
 import com.hypergrapher.flove.feature.letters.letterEntries
+import com.hypergrapher.flove.feature.location.locationEntries
 import com.hypergrapher.flove.feature.memories.memoriesEntry
 import com.hypergrapher.flove.feature.memories.memoryEntries
 import com.hypergrapher.flove.feature.premium.premiumEntry
@@ -207,15 +211,7 @@ internal fun MainTabs(
                 ),
             entryProvider =
                 entryProvider {
-                    homeEntry(
-                        onOpenQuestions = { navigator.push(QuestionsKey) },
-                        onOpenPremium = { navigator.push(PremiumKey()) },
-                        onOpenTonight = { navigator.push(TonightKey) },
-                        onOpenUs = { navigator.select(TopLevelKeys.indexOf(UsKey)) },
-                        onOpenMemory = { navigator.push(MemoryKey(it)) },
-                        comingUpActions = navigator.comingUpActions(),
-                    )
-                    tonightEntry(onBack = { navigator.back() })
+                    homeTabScreens(navigator)
                     settingsEntries(onBack = { navigator.back() }, onOpen = { navigator.push(it) })
                     widgetsEntry(onBack = { navigator.back() })
                     questionsEntries(
@@ -232,12 +228,13 @@ internal fun MainTabs(
                     memoriesEntry(
                         onOpenMemory = { navigator.push(MemoryKey(it)) },
                         onAddMemory = { navigator.push(MemoryEditorKey()) },
+                        onOpenPremium = { navigator.push(PremiumKey(it.id)) },
                     )
                     memoryEntries(
                         onBack = { navigator.back() },
                         onEdit = { navigator.push(MemoryEditorKey(memoryId = it)) },
                         onOpenPhoto = { memoryId, index -> navigator.push(MemoryPhotosKey(memoryId, index)) },
-                        onOpenPremium = { navigator.push(PremiumKey()) },
+                        onOpenPremium = { navigator.push(PremiumKey(it.id)) },
                     )
                     calendarEntries(
                         onBack = { navigator.back() },
@@ -248,6 +245,20 @@ internal fun MainTabs(
                 },
         )
     }
+}
+
+/** The Home tab and Tonight. */
+private fun EntryProviderScope<NavKey>.homeTabScreens(navigator: TabNavigator) {
+    homeEntry(
+        onOpenQuestions = { navigator.push(QuestionsKey) },
+        onOpenPremium = { navigator.push(PremiumKey()) },
+        onOpenTonight = { navigator.push(TonightKey) },
+        onOpenUs = { navigator.select(TopLevelKeys.indexOf(UsKey)) },
+        onOpenMemory = { navigator.push(MemoryKey(it)) },
+        onOpenLocation = { map -> navigator.openLocation(map) },
+        comingUpActions = navigator.comingUpActions(),
+    )
+    tonightEntry(onBack = { navigator.back() })
 }
 
 /** The Explore tab, the rounds and what goes beyond games. */
@@ -296,6 +307,12 @@ private fun TabNavigator.roundRoutes() =
         onRepairGuide = { push(RepairGuideKey) },
     )
 
+/** The [map] stands on the Location page, so Back leads to its settings. */
+private fun TabNavigator.openLocation(map: Boolean) {
+    push(LocationKey)
+    if (map) push(LocationMapKey)
+}
+
 /** Where Home's "Coming up" leads: the calendar, one day of an event, or the editor. */
 private fun TabNavigator.comingUpActions() =
     ComingUpActions(
@@ -313,6 +330,15 @@ private fun EntryProviderScope<NavKey>.usTabScreens(navigator: TabNavigator) {
         onOpenSettings = { navigator.push(SettingsKey) },
         onOpenCalendar = { navigator.push(CalendarKey) },
         onOpenCup = { navigator.push(CupKey) },
+        onOpenLocation = { navigator.push(LocationKey) },
+    )
+    locationEntries(
+        onBack = { navigator.back() },
+        // the map always stands on the location screen
+        onOpenLocation = { navigator.back() },
+        onOpenMap = { navigator.push(LocationMapKey) },
+        onOpenPlace = { navigator.push(PlaceEditorKey(it)) },
+        onOpenPremium = { navigator.push(PremiumKey()) },
     )
     jarEntry(
         onBack = { navigator.back() },
@@ -327,6 +353,7 @@ private fun EntryProviderScope<NavKey>.usTabScreens(navigator: TabNavigator) {
 }
 
 /** Pushes the screen a target names on the selected tab; Home just selects the Home tab. */
+@Suppress("CyclomaticComplexMethod", "LongMethod") // a table: one entry per target
 private fun TabNavigator.openTarget(
     target: OpenTarget,
     pendingOpen: PendingOpen,
@@ -382,6 +409,16 @@ private fun TabNavigator.openTarget(
             push(LetterKey(target.letterId))
         }
 
+        OpenTarget.Location -> {
+            select(TopLevelKeys.indexOf(UsKey))
+            push(LocationKey)
+        }
+
+        OpenTarget.Map -> {
+            select(TopLevelKeys.indexOf(UsKey))
+            openLocation(map = true)
+        }
+
         OpenTarget.Calendar -> {
             select(TopLevelKeys.indexOf(HomeKey))
             push(CalendarKey)
@@ -420,6 +457,7 @@ private fun TabNavigator.openTarget(
 }
 
 /** The visible screen for a notification target; null for screens a push never points at. */
+@Suppress("CyclomaticComplexMethod") // a table: one line per screen
 private fun NavKey?.toOpenTarget(): OpenTarget? =
     when (this) {
         HomeKey -> OpenTarget.Home
@@ -432,6 +470,8 @@ private fun NavKey?.toOpenTarget(): OpenTarget? =
         LettersKey -> OpenTarget.Letters
         is LetterKey -> OpenTarget.Letter(letterId)
         CalendarKey -> OpenTarget.Calendar
+        LocationKey -> OpenTarget.Location
+        LocationMapKey -> OpenTarget.Map
         ExploreKey -> OpenTarget.Explore
         is RoundKey -> OpenTarget.Round(roundId, promptId)
         is CheckInKey -> OpenTarget.CheckIn(checkInId, cardId)

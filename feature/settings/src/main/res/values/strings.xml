@@ -115,6 +115,8 @@
     <string name="legal_body">Flove is still being tested. The privacy policy and the terms will be here before it is in the Play Store.</string>
     <string name="licences_title">Open-source licences</string>
     <string name="licences_body">Flove is built with the work of many people who share it freely. Thank you.</string>
+    <string name="licences_map">Map data</string>
+    <string name="licences_map_credit" translatable="false">© OpenMapTiles © OpenStreetMap contributors</string>
     <string name="licences_read">Read the licence</string>
     <string name="notif_settings_title">Notifications</string>
     <string name="notif_settings_denied">Notifications are off for Flove. Turn them on in the system settings.</string>
@@ -156,6 +158,13 @@
     <string name="notif_settings_group_times">Times</string>
     <string name="notif_settings_type_checkin_done">When your partner did the weekly check-in</string>
     <string name="notif_settings_type_date_idea_match">When you both like a date idea</string>
+    <string name="notif_settings_group_location">Location</string>
+    <string name="notif_settings_type_location_consent">When your partner wants to share locations</string>
+    <string name="notif_settings_type_place_arrive">When your partner arrives at a place</string>
+    <string name="notif_settings_type_place_leave">When your partner leaves a place</string>
     <string name="settings_widgets">Widgets</string>
     <string name="settings_widgets_hint">You two on your home screen</string>
+    <string name="notif_settings_type_trip_started">When your partner is on the way to you</string>
+    <string name="notif_settings_type_trip_near">When your partner is almost with you</string>
+    <string name="notif_settings_type_trip_arrived">When your partner has reached you</string>
 </resources>

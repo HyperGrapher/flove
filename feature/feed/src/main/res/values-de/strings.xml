@@ -170,8 +170,19 @@
     <string name="feed_settings_day_mine">Du hast geändert, wann euer Tag beginnt. Das gilt ab dem nächsten Tag.</string>
     <string name="feed_settings_zone">%1$s hat die Zeitzone eures Tages geändert</string>
     <string name="feed_settings_zone_mine">Du hast die Zeitzone eures Tages geändert</string>
+    <string name="feed_place_gone">ein Ort</string>
+    <string name="feed_place_arrive">%1$s ist angekommen: %2$s</string>
+    <string name="feed_place_leave">%1$s ist losgegangen: %2$s</string>
+    <string name="feed_location_asked">%1$s möchte Standorte mit dir teilen</string>
+    <string name="feed_location_asked_mine">Du hast Ja zum Standort-Teilen gesagt</string>
+    <string name="feed_location_both">%1$s hat Ja gesagt: Ihr teilt jetzt beide euren Standort</string>
+    <string name="feed_location_both_mine">Du hast Ja gesagt: Ihr teilt jetzt beide euren Standort</string>
+    <string name="feed_location_off">%1$s hat das Standort-Teilen beendet</string>
+    <string name="feed_location_off_mine">Du hast das Standort-Teilen beendet</string>
     <string name="feed_settings_day_at">%1$s hat geändert, wann euer Tag beginnt: um %2$s. Das gilt ab dem nächsten Tag.</string>
     <string name="feed_settings_day_at_mine">Du hast geändert, wann euer Tag beginnt: um %1$s. Das gilt ab dem nächsten Tag.</string>
     <string name="feed_settings_zone_to">%1$s hat die Zeitzone eures Tages auf %2$s geändert</string>
     <string name="feed_settings_zone_to_mine">Du hast die Zeitzone eures Tages auf %1$s geändert</string>
+    <string name="feed_trip_arrived">%1$s ist bei dir angekommen</string>
+    <string name="feed_trip_arrived_mine">Du bist angekommen, ihr seid zusammen</string>
 </resources>

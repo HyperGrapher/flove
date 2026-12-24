@@ -11,16 +11,19 @@ import com.hypergrapher.flove.core.model.SessionState
 import com.hypergrapher.flove.core.testing.FakeAuthDataSource
 import com.hypergrapher.flove.core.testing.FakeCalendarDataSource
 import com.hypergrapher.flove.core.testing.FakeCoupleDataSource
+import com.hypergrapher.flove.core.testing.FakeDevPartnerDataSource
 import com.hypergrapher.flove.core.testing.FakeExtrasDataSource
 import com.hypergrapher.flove.core.testing.FakeFeedDataSource
 import com.hypergrapher.flove.core.testing.FakeGamesDataSource
 import com.hypergrapher.flove.core.testing.FakeGamesRoomDataSource
 import com.hypergrapher.flove.core.testing.FakeLettersDataSource
+import com.hypergrapher.flove.core.testing.FakeLocationDataSource
 import com.hypergrapher.flove.core.testing.FakeMemoriesDataSource
 import com.hypergrapher.flove.core.testing.FakeMemoryFileCleanup
 import com.hypergrapher.flove.core.testing.FakeMemoryUploadQueue
 import com.hypergrapher.flove.core.testing.FakePairingDataSource
 import com.hypergrapher.flove.core.testing.FakePhotoEncoder
+import com.hypergrapher.flove.core.testing.FakePremiumDataSource
 import com.hypergrapher.flove.core.testing.FakeProfileDataSource
 import com.hypergrapher.flove.core.testing.FakeQuestionsDataSource
 import com.hypergrapher.flove.core.testing.FakeRealtimeDataSource
@@ -87,7 +90,8 @@ class DataTestEnv(
     val foreground = FakeForeground()
 
     val session = SessionRepository(auth, cache, preferences, scope)
-    val couples = CoupleRepository(session, db.coupleDao(), db.profileDao(), coupleSource, profileSource)
+    val couples =
+        CoupleRepository(session, db.coupleDao(), db.profileDao(), coupleSource, profileSource) { coupleGone() }
     val profiles = ProfileRepository(session, couples, db.profileDao(), profileSource)
     val questionsSource = FakeQuestionsDataSource(ME.id, PARTNER.id)
     val questions = QuestionsRepository(db.questionsDao(), questionsSource, session, preferences)
@@ -119,6 +123,22 @@ class DataTestEnv(
     var gameRetries = 0
     val games = GamesRepository(gamesSource, db.gamesDao(), session, couples, clock) { gameRetries++ }
     val extras = ExtrasRepository(extrasSource, db.gamesDao(), session, games, clock)
+    val devPartner = DevPartnerRepository(session, couples, profiles, FakeDevPartnerDataSource(), storageSource)
+    val premium = PremiumRepository(couples, FakePremiumDataSource(), devPartner, clock)
+    val locationSource = FakeLocationDataSource()
+
+    /** What the phone does with every answer about location; empty unless a test adds to it. */
+    val locationListeners = mutableSetOf<LocationListener>()
+
+    /** How often a stop asked to be sent once online. */
+    var wishRetries = 0
+    val location =
+        LocationRepository(locationSource, db.gamesDao(), session, couples, premium, clock, { locationListeners }) {
+            wishRetries++
+        }
+
+    private fun coupleGone(): Set<CoupleGoneHook> = setOf(location)
+
     val gamesLive = GamesLive(gamesRoom, games, session, couples, foreground, scope)
     val feed =
         FeedRepository(
@@ -132,6 +152,7 @@ class DataTestEnv(
             calendar,
             games,
             extras,
+            location,
             session,
             couples,
             clock,

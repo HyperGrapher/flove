@@ -83,4 +83,16 @@
         <item quantity="other">%1$d photos didn\'t fit (limit %2$d)</item>
     </plurals>
     <string name="memory_remove_failed">The photo couldn\'t be removed. Try again.</string>
+    <string name="memories_view_places">Places</string>
+    <string name="memories_places_empty">Put your memories on the map</string>
+    <string name="memories_places_empty_hint">Open a memory, tap Edit and choose where it happened.</string>
+    <string name="memory_spot">On the map</string>
+    <string name="memory_spot_hint">Choose where it happened</string>
+    <string name="memory_spot_set">Placed. Tap to move it</string>
+    <string name="memory_spot_premium">Premium</string>
+    <string name="memory_spot_remove">Take off the map</string>
+    <string name="memory_spot_title">Where was it?</string>
+    <string name="memory_spot_here">Where I am now</string>
+    <string name="memory_spot_move">Move the map until the pin stands on the spot.</string>
+    <string name="memory_spot_pick">Put it here</string>
 </resources>

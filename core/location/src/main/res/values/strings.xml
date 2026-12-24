@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="trip_notification_title">Sharing your trip with %1$s</string>
+    <string name="trip_notification_body">Stops when you\'re together, or at %1$s.</string>
+    <string name="trip_notification_stop">Stop trip</string>
+    <string name="sharing_notification_title">Sharing your location with %1$s</string>
+    <string name="sharing_notification_body">Always on, also while Flove is closed.</string>
+    <string name="sharing_notification_wait_title">%1$s is paused</string>
+    <string name="sharing_notification_wait_body">Nothing is shared right now.</string>
+    <string name="sharing_notification_pause">Pause</string>
+    <string name="sharing_notification_partner">your partner</string>
+</resources>

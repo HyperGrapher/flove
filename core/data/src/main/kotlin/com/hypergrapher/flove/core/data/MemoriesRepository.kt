@@ -7,6 +7,7 @@ import com.hypergrapher.flove.core.database.MemoriesDao
 import com.hypergrapher.flove.core.database.toEntity
 import com.hypergrapher.flove.core.database.toModel
 import com.hypergrapher.flove.core.model.SessionState
+import com.hypergrapher.flove.core.model.location.GeoPoint
 import com.hypergrapher.flove.core.model.memories.Memory
 import com.hypergrapher.flove.core.model.memories.OnThisDayMemory
 import com.hypergrapher.flove.core.model.memories.smallPhotoPath
@@ -178,8 +179,9 @@ class MemoriesRepository
             happenedOn: LocalDate?,
             placeName: String?,
             side: String?,
+            position: GeoPoint? = null,
         ): Outcome<String> {
-            val result = runCatchingFlove { source.create(title, happenedOn, placeName, side) }
+            val result = runCatchingFlove { source.create(title, happenedOn, placeName, side, position) }
             if (result is Outcome.Success) refresh()
             return result
         }
@@ -190,8 +192,9 @@ class MemoriesRepository
             title: String,
             happenedOn: LocalDate,
             placeName: String?,
+            position: GeoPoint? = null,
         ): Outcome<Unit> {
-            val result = runCatchingFlove { source.update(memoryId, title, happenedOn, placeName) }
+            val result = runCatchingFlove { source.update(memoryId, title, happenedOn, placeName, position) }
             if (result is Outcome.Success) refresh()
             return result
         }

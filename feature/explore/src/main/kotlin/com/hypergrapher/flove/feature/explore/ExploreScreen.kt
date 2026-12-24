@@ -37,6 +37,7 @@ import com.hypergrapher.flove.core.designsystem.FloveToastHost
 import com.hypergrapher.flove.core.designsystem.Scene
 import com.hypergrapher.flove.core.designsystem.SceneArt
 import com.hypergrapher.flove.core.designsystem.SkeletonBox
+import com.hypergrapher.flove.core.designsystem.headerGlow
 import com.hypergrapher.flove.core.designsystem.rememberFloveToastState
 import com.hypergrapher.flove.core.model.games.ExploreState
 import com.hypergrapher.flove.core.model.games.GameDeck
@@ -202,6 +203,7 @@ fun ExploreContent(
             .fillMaxSize()
             .background(FloveTheme.colors.bg)
             .verticalScroll(rememberScrollState())
+            .headerGlow(FloveTheme.colors.indigo, FloveTheme.colors.peach)
             .statusBarsPadding()
             .padding(bottom = FloveTabBarDefaults.contentBottomPadding),
         verticalArrangement = Arrangement.spacedBy(FloveTheme.spacing.s5),

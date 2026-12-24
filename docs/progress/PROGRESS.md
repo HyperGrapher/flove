@@ -26,9 +26,9 @@ Status values: `not started`, `in progress`, `in review` (PR ready, waiting for 
 | – | Design polish outside Explore | done (merged 2026-12-22) | [#34](https://github.com/HyperGrapher/flove/pull/34) | Branch `design-polish`. Home hero with live presence, lit cards, drawn scenes, Memories timeline, Us, Jar, Letters, grouped notification settings; old card images removed. Plan: `docs/plan/design-polish.md`. Decisions D-231, D-232. |
 | M16 | Explore extras | done (merged 2026-12-23) | [#39](https://github.com/HyperGrapher/flove/pull/39) | Branch `m16-explore-extras`. Weekly check-in, date ideas, What fills your cup, bucket list, repair guide, Beyond games on Explore, cups on Us, Test partner. Decisions D-241 to D-251. The fixes of the review of 2026-12-23 are in (see Review M16 2026-12-23). |
 | M17 | Settings and account | done | [#44](https://github.com/HyperGrapher/flove/pull/44) | Branch `m17-settings`. `feature:settings` with profile, couple settings, language, export, unpair, account deletion, hidden events and licences; three Edge Functions; Settings from Pairing. Decisions D-254 to D-261. Phone test 2026-12-23: the day dial crashed for a day start after noon; fixed, with `DayDialTest`. |
-| M18 | Widgets | in review | [#47](https://github.com/HyperGrapher/flove/pull/47) | Branch `m18-widgets`. Four Glance widgets with three styles, a style page, a Widgets page in Settings, silent refresh pushes. Decisions D-305 to D-314. |
-| M19 | Art and motion | in review | [#45](https://github.com/HyperGrapher/flove/pull/45) | Branch `m19-art-motion`. New Today card, questions and reveal pages; all art drawn in code; adaptive and themed icon; loops rest off screen and with animations off. Decisions D-262 to D-267; review fixes D-278 to D-281. |
-| M20 | Live location and places | not started | | |
+| M18 | Widgets | done (merged 2026-12-23) | [#47](https://github.com/HyperGrapher/flove/pull/47) | Branch `m18-widgets`. Four Glance widgets with three styles, a style page, a Widgets page in Settings, silent refresh pushes. Decisions D-305 to D-314. |
+| M19 | Art and motion | done (merged 2026-12-23) | [#45](https://github.com/HyperGrapher/flove/pull/45) | Branch `m19-art-motion`. New Today card, questions and reveal pages; all art drawn in code; adaptive and themed icon; loops rest off screen and with animations off. Decisions D-262 to D-267; review fixes D-278 to D-281. |
+| M20 | Live location and places | in review | [#50](https://github.com/HyperGrapher/flove/pull/50) | Branch `m20-location`. Consent, live sharing, On my way, places, map (MapLibre), memories on the map, bot. Room 15. Decisions D-268 to D-275, D-318 to D-335. After Burak's first phone test: "Always share location", trips until you are together with pushes, last seen. After the third: private places about the partner, a push when a trip starts, memories on the map premium. |
 | M21 | Soundtrack (optional) | not started | | |
 | M22 | Hardening | not started | | |
 | M23 | Release preparation | not started | | |
@@ -198,7 +198,7 @@ Share your feeling (`docs/reviews/review-M09-2026-12-19.md`, H1 to H3; decisions
 - **Android:** new module `widget` on Glance 1.2.0; the faces are drawn in `core/designsystem/widgets`. `WidgetDataRepository`, Room 13 to 14.
 - **Not verified:** a phone. A launcher's own behaviour (adding, resizing, replaying the animations) can't be tested here.
 - Decisions D-305 to D-314.
-- M18 and M20 both used Room version 14 while they were built. Clear Flove's storage (or uninstall) before installing this APK over a `dev-pr-50` build, and the other way round. M20 moves to version 15 after PR #47 is merged (prompt in `docs/reviews/review-M18-2026-12-23.md` §6).
+- M18 and M20 both used Room version 14 while they were built. Clear Flove's storage (or uninstall) before installing this APK over a `dev-pr-50` build, and the other way round. M20 is at version 15 since it took over master, so it installs over an M18 build; only the first `dev-pr-50` builds (version 14) have to be removed.
 
 ### Review M18 2026-12-23
 Fixed in PR #47: H1 (Room stays at 14, see M18 above), M1 to M5 and L1 to L7 of `docs/reviews/review-M18-2026-12-23.md` (decisions D-315 to D-317; D-305 and D-308 updated; M4 is the renumbering). L8 needed no change. Migration `20261231220000_widget_review_m18.sql`, pgTAP `142_widget_review`. Nothing is left for a later milestone.
@@ -234,9 +234,12 @@ Fixed in PR #45: M1 to M4 and L1 to L14 of `docs/reviews/review-M19-2026-12-23.m
 Fixed in the branch `fix-review-M17-2026-12-23`: H1, M1 to M3 and L1 to L11 of `docs/reviews/review-M17-2026-12-23.md` (decisions D-285 to D-289). Nothing is left for a later milestone. Migrations `20261231230000_settings_review_m17.sql` and `20261231230100_export_membership_stamp.sql`, pgTAP `131_settings_review`.
 - **Not verified:** a phone, the deployed Edge Functions (Deno tests run against fakes).
 
+### Review M20 2026-12-24
+Fixed in PR #50: H1, H2, M1 to M6, L1, L2 and L4 to L13 of `docs/reviews/review-M20-2026-12-24.md` (decisions D-331 to D-335). M1 the other way round, as Burak decided: places go on in "On my way only", and the texts say so (D-333). L3 (two decisions numbered D-320) is solved: M20 keeps D-320, and PR #54 took D-340. Nothing is left for a later milestone.
+
 ### Phone test 2026-12-23
 - A picked profile photo was always rejected ("This photo can't be read"): the size-only decode returns no bitmap on a phone and was read as a failure. Fixed, with a test that decodes as a phone does.
 - The floating "Dev" button is removed; testers use Settings → Developer (D-340).
 - Review of these fixes (`docs/reviews/review-phone-test-2026-12-24.md`), all fixed: set-up's Pair step leads to Settings; DevTools opens without the server; a photo upload can be repeated; a refused photo is logged; guides updated (D-340).
-- **Don't install `dev-pr-54` or a new `v0.1.n` over a `dev-pr-50` build:** the phone's database there is version 15, on `master` and here it is 14. After #54 is merged, `master` goes into `m20-location`, and both are tested on the next `dev-pr-50`, which installs over the one on the phone.
+- **Don't install `dev-pr-54` or a new `v0.1.n` over a `dev-pr-50` build:** the phone's database there is version 15, on `master` it is 14. #54 is merged and `master` is in `m20-location`, so both are tested on the newest `dev-pr-50`, which installs over the one on the phone.
 - Still to do after M20 (#50) is merged: the couple's day starts at 04:00 by default, for new and existing couples.

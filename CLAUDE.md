@@ -16,7 +16,7 @@ Flove is a couples app: two partners answer daily questions, keep a shared feed,
 | `art/` | Image sources and the list of images to generate. |
 | `content/` | Question bank, games, date ideas (YAML, EN + DE), turned into migrations by `tools/content/`. |
 | `supabase/` | Migrations, pgTAP tests, Edge Functions, `config.toml`. |
-| `.github/workflows/` | `release.yml` (per PR: build, dev APK pre-release, PR comment), `android.yml` (lint, tests and the two APKs as parallel jobs), `supabase.yml` (DB tests, deploy to flove-dev). |
+| `.github/workflows/` | `release.yml` (per PR: build, dev APK pre-release, PR comment), `android.yml` (lint, tests and the two APKs as parallel jobs), `supabase.yml` (DB tests, deploy to flove-dev), `map.yml` (the real map on emulators, only when the map changes). |
 
 ## Start of every session
 

@@ -1021,6 +1021,36 @@ Why: nobody clears the view models of a test. They called Main from database thr
 Decision: `CupUiState.rating` also holds while a save is running.
 Why: the saved cup could show before the save had ended, and its end then closed a sheet opened again in that moment. This is what made `ExtrasViewModelsTest` time out now and then since M16; its limit is back to 30 s.
 
+### D-268: The map is MapLibre with OpenFreeMap tiles, no Google Maps (M20)
+Decision: M20's map uses MapLibre Native for Android (OpenGL ES build, `org.maplibre.gl:android-sdk-opengl`) with OpenFreeMap vector tiles and our own dark style made from OpenFreeMap's `dark` style. No Google Maps SDK, no Maps Compose, no `MAPS_API_KEY`; M20 removes the key wiring M00 added. Location stays on Play services (fused location, geofencing). No address search in M20; names for places may come from Android's `Geocoder`, never from the public Nominatim API. Attribution stays visible on every map.
+Why: Burak (2026-12-23) wants location to cost nothing and need no billing account. Google Maps needs a Cloud billing account and a key; MapLibre and OpenFreeMap need neither, allow commercial use and run on Android 8. The OpenGL build is chosen because the default artifact is Vulkan-only and the S7 Edge's Vulkan drivers are old.
+
+### D-269: How long a position lives (M20)
+Decision: a live position expires 24 hours after it was told, a trip's with the trip. Pausing deletes it like switching off does. On the phone positions exist only in memory: the copy in Room has the consent and the places, never a position.
+Why: §1 promises the latest spot only. Without an end, a phone that is switched off would show a week-old spot.
+
+### D-270: What a yes survives (M20)
+Decision: losing Premium keeps both answers and deletes the positions; unpairing deletes everything about location. "Not now" is a no at the server, so the question leaves the partner's "Needs you".
+
+### D-271: Quiet about pauses, twelve hours between reminders (M20)
+Decision: pausing and stopping never ring the partner's phone; the screens just update, and stopping has a feed row. "Remind" works every 12 hours. Starting a trip sends no push.
+Why: a push "Deniz paused" would ask for the reason that §1 says nobody asks for.
+
+### D-272: Places have a picture, a side and a switch (M20)
+Decision: a place has an icon (home, work, uni, gym, café, pin), says whose arrivals it tells about, and can be switched off without deleting it. Both may edit every place. Arriving counts after two minutes inside, nothing is told when a place is made while standing in it, the same event twice is one, and events older than six hours are dropped.
+
+### D-273: "Places" in Memories is free (M20)
+Decision: memories on the map, and choosing where one happened, need no Premium. Burak can change this in the PR.
+Why: it shares nobody's position; it is a place somebody picked, like the place name that was always free.
+
+### D-274: `core:map` and `core:location` (M20)
+Decision: the map is a module of its own that hides MapLibre behind `FloveMap`; what the phone does (position, trip service, geofences) is `core:location` behind interfaces. `feature:location` and `feature:memories` use both. Pins are drawn on a canvas in the design system's colours instead of capturing composables, and the credits are a line of text next to MapLibre's button. Tests put a drawn sketch in place of the map (`LocalMapSurface`).
+Why: Memories needs the map without the consent screens. A captured composable is a hardware bitmap on Android 8, which MapLibre cannot read.
+
+### D-275: No "By car" (M20)
+Decision: the map's third number is when the spot was updated, not the mockup's driving time.
+Why: driving times need a routing service, which costs money or sends both positions to somebody else.
+
 ### D-278: "Remove animations" is followed live (review M19 M3)
 Decision: `MainActivity` provides `LocalAnimationsEnabled` from an `AnimationsSetting` (a `ContentObserver`, registered while the activity is started). `rememberAnimationsEnabled()` reads it and keeps the one-off read for previews and screenshot tests. `rememberLoop`, which every endless loop goes through, checks it itself and goes back to its resting picture. The games' pick timer keeps counting: it is a rule of the game, not an animation.
 Why: Flove stays in memory on the S7, so a value read once per screen kept the pictures moving.
@@ -1124,6 +1154,79 @@ Why: the hero sent people to answers they had read.
 ### D-299: Small choices of the design polish review (L4, L6, L8)
 Decision: without a start date the streak number on the hero opens Us (no second pill). The month on a date leaf uses the light tint of the event's colour. `FloveCard` keeps its press scale of 0.985 and the design system says so; `cardClick` tiles stay at 0.97. `GameColors` mirrors the default theme colours and says so.
 Why: 0.985 is what Burak has on his phone; a second theme does not exist.
+
+### D-318: The export keeps the spots of my earlier memories (M20 on top of review M17; extends D-286)
+Decision: next to `memory_places` (the memories of the couple I am in) the export has `earlier_memory_places`: title, day and spot of memories I made in couples I left, read by a SECURITY DEFINER helper that filters on the caller. Positions and our places are deleted with the unpair (D-270), so there is nothing of them to export then.
+Why: `earlier_couples` has my memories with the name of the place, but knows nothing of the spot; the row policies hide it after an unpair.
+
+### D-319: The map follows "Remove animations" too (M20; extends D-278)
+Decision: MapLibre moves its camera itself, so the map asks `rememberAnimationsEnabled()`: with animations off it jumps instead of flying, faces don't glide, and a ring that is on its way disappears. Every other movement of the location screens asks the same switch. The map pins scene is the one M19 drew.
+
+### D-320: "Always share location" (M20, Burak's phone test; changes the design's "no background tracking")
+Decision: a third way to share, chosen by each of us alone. A foreground service with a lasting notification tells the position every minute, also with the app closed. It needs Android's "Allow all the time", explained first; without it the mode can't be chosen. A job every 15 minutes, a restart and opening the app bring a missing service back.
+Why: Burak asked for it. One minute with the app closed is only possible with such a service, and its notification keeps the promise "you always see when you share".
+
+### D-321: A trip borrows my mode and gives it back (M20, Burak's phone test)
+Decision: "On my way" on the map opens a sheet that explains it, then switches my mode to "On my way only". When the trip ends (together, Stop, pause, time up) the mode from before returns by itself. The partner's mode is never touched. The longest trip is 8 hours instead of 2.
+Why: staying in "On my way only" after arriving would silently end the sharing somebody chose before. Two hours would end a train ride before "until we are together".
+
+### D-322: What "together" and "near" mean (M20, Burak's phone test; replaces the 150 m of the design)
+Decision: together is within 50 m, or as far as both phones may be wrong, up to 150 m; near is within 1 km. The server decides with the partner's last known position and pushes "is almost there" once and "has arrived". In quiet hours both come without a sound. Only the arrival has a feed row.
+Why: a plain 50 m is often missed indoors, where phones are unsure by 40 m or more, and the trip would never end. The server knows both positions, so it works while the partner's app is closed.
+
+### D-323: The last position stays for a week (M20, Burak's phone test; changes D-269)
+Decision: a position told by "always" or "while we're both on" stays for 7 days instead of 24 hours, with "Last seen ..." on the map. Pausing, stopping, losing Premium and unpairing still delete it at once, and there is still no history.
+Why: with a partner's app closed the map should show where they were last, and a day without opening Flove is normal.
+
+### D-324: The dev APK carries only phone processors, compressed (M20, Burak's phone test)
+Decision: release and Flove B builds pack the map's native code for ARM only (64 and 32 bit), and it is compressed in the APK. The debug build keeps x86 for emulators. The APK is about 15 MB instead of 50.
+Why: MapLibre brings about 11 MB of native code for each of four processors, stored uncompressed by default. Phones use one of them; the two for emulators never. Dropping 32-bit ARM would save another 3 MB but shut out cheap phones that still use it.
+
+### D-325: A position is read with decimals, and the sharing service never starts where it may not run (M20, Burak's phone test)
+Decision: `accuracy_m` is a decimal number in the app, as it is on the server; test positions have decimals too. The service is not started without a location permission, nor on Android 14 from the background without "all the time", and it doesn't end while a new start is on its way.
+Why: the app read the accuracy as a whole number, so the first real GPS reading (14.7 m) made every answer about location unreadable: "Couldn't load this", and a map without pins. The tests only used whole numbers. Android ends an app whose service is started and gone before it shows its notification.
+
+### D-326: The real map is tested on emulators (M20)
+Decision: `core/map` has a small device test that opens the real map with real tiles, looks for both pins and opens and leaves it several times. `.github/workflows/map.yml` runs it on Android 8 and 14 when the map module, the library versions or the workflow change. New test dependency: `androidx.test:runner`.
+Why: every other test draws a sketch in place of the map, so nothing saw the real one before Burak's phone did. The emulators run with OpenGL ES 3.1 (`-gpu swangle`), as phones have it: with the plain software graphics (3.0) pins, city names and dashes are not drawn.
+
+### D-327: Places are private and always about the partner (M20, Burak's phone test; replaces the "whose arrivals" of D-272)
+Decision: a place belongs to its maker, who alone sees it and is told when the partner arrives or leaves. The choice "Both of us / Only me / Partner" is gone; each of us has up to 5. The feed row is only for the maker. The partner's phone needs the circle to notice an arrival, so it gets the position and size, never the name, and the app shows nothing of it. The partner still learns that places exist: one line in "The promise" says so for both, and their Location screen asks for "Allow all the time" when a place needs it, without saying which.
+Why: Burak wants to mark places for the other without them being seen. Android gives the needed permission only on the phone that is watched, and nobody should be followed without knowing that it can happen.
+Existing places: "Both of us" and "Partner" stay with their maker, "Only me" goes to the partner, who was the one told.
+
+### D-328: Starting a trip tells the partner (M20, Burak's answer; changes D-271)
+Decision: "Deniz is on the way" as a push that opens the map, once per trip and not when we are already together. No feed row; "almost there" and "has arrived" replace it. In quiet hours it comes without a sound.
+
+### D-329: "Places" in Memories needs Premium (M20, Burak's answer; replaces D-273)
+Decision: the map of memories and choosing where one happened are premium, checked on the server. Free couples see what it is and a way to Premium. A spot chosen before stays when premium ends, survives edits and can be taken off.
+
+### D-330: Leaving "Always" ends the background service at once (M20, Burak's phone test)
+Finding: after switching from "Always" to "While we're both on", Android's sharing notification stayed. It did not happen on an emulator, but two ways to it were in the code: a slower, older answer of the server could overwrite the new choice on the phone, and a service that started during the switch kept its notification for up to ten seconds while it waited for work. The first one fits what Burak saw, but is not proven to be it.
+Decision: the phone ignores answers older than the last change; the service stops as soon as my own choice needs no background, is told so directly, and takes its notification away before it ends. "Nothing read yet" is not such a choice, so a restart by the system still works.
+
+### D-331: A pause or a stop is kept on the phone until the server knows (review M20 H1)
+Finding: without a connection a pause failed, the notification came back within 15 minutes, and a later connection went on sharing.
+Decision: the phone keeps the wish (pause, stop trip, or no longer sharing) with the user's and the couple's id and treats it as true at once: the service, the live reports, the places and the 15-minute job all stop. A job with a network constraint and growing waits tells the server; a definite refusal, a sign-out and an unpair remove it. "Go on" takes back a pause nobody heard of, also offline. A new yes or a new trip goes to the server after the wish, never before it. The screens say that the partner hears about it later.
+
+### D-332: How old a position may be for "together" (review M20 H2; extends D-322)
+Decision: 10 minutes for the button, for a start and for a trip that has not been apart yet; 24 hours for ending any trip or telling "almost there". Between the two, a trip that was apart still ends at the partner's last position, so arriving at somebody whose Flove is closed works. My running trip always shows "Stop trip", so an unsure "together" never hides the way out.
+
+### D-333: Places go on in "On my way only" (review M20 M1, Burak's decision)
+Finding: "On my way only" said that nothing is shared until the next trip, but places still told arrivals and departures.
+Decision (Burak, 2026-12-24): places keep working in every mode. The two texts say so instead. A pause and "Stop sharing" still stop them.
+
+### D-334: A pause closes an open arrival (review M20 M2)
+Finding: whoever paused at home and went on somewhere else stayed "at Home" on the map, and the next arrival there was dropped as "the same thing twice".
+Decision: a pause, a no and the end of premium set `location_consent.places_closed_at`; switching a place off sets `places.closed_at`. Arrivals before that no longer count. Nobody is told a departure for it, and the events stay for the export. Going on while still at the place tells the arrival when Android reports the circle again. On the phone, a departure missed during a restart or while location was off is told when the circles are set up again and the phone is clearly outside.
+
+### D-335: The mode is called "While Flove is open" (review M20 L4)
+Decision: "While we're both on" said more than it does: one of us is enough. EN "While Flove is open", DE "Solange Flove offen ist".
+
+### D-336: A map card on Home, and light on two more headers (M20, Burak's phone test)
+Decision: Home has a card "Our map" before "Coming up". Once both said yes (also while paused) it opens the map, with the Location page under it, so Back leads to the settings of sharing; before that, or without Premium, it opens the Location page. The Location page (sky and violet) and the Explore tab (indigo and peach) have the soft light of the Us header. "Your battery level goes along" is gone from "The promise"; the battery is still shared and shown on the map.
+The card shows real streets behind its text (Burak asked for a crop of the map): a neutral city in our dark style, made a little lighter, without names. Its OpenStreetMap credit stands with the open-source licences.
+Why: Burak asked for all of it. The map was three taps away.
 
 ### D-340: DevTools opens from Settings only (phone test 2026-12-23, replaces the button of D-49 and D-60)
 Decision: the floating "Dev" button is gone. A tester opens DevTools from Settings → Developer. After an unpairing, Settings opens from the gear on the Pairing screen. An account that never paired stands in set-up, not on the Pairing screen, so set-up's Pair step has the same gear, for everybody: they can also sign out, change the language or delete the account there (review phone test H1). The first three set-up steps have none.

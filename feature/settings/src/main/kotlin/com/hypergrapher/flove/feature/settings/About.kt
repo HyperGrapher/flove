@@ -52,6 +52,8 @@ data class Licences(
     val groups: List<LicenceGroup>,
 )
 
+private const val MAP_CREDIT_URL = "https://www.openstreetmap.org/copyright"
+
 /** Libraries under one licence. [text] names a file in res/raw with the whole text, [url] is where it is online. */
 @Serializable
 data class LicenceGroup(
@@ -90,6 +92,15 @@ fun LicencesContent(
             style = FloveTheme.type.body,
             color = FloveTheme.colors.text2,
         )
+        // the picture on Home's map card has no room for the credit the licence asks for
+        SectionHeader(stringResource(R.string.licences_map))
+        ListGroup {
+            ListRow(
+                title = stringResource(R.string.licences_map_credit),
+                onClick = { openWebPage(context, MAP_CREDIT_URL) },
+                divider = false,
+            )
+        }
         licences?.groups?.forEach { group ->
             SectionHeader(group.name)
             ListGroup {

@@ -76,6 +76,7 @@ class FeedRepository
         private val calendar: CalendarRepository,
         private val games: GamesRepository,
         private val extras: ExtrasRepository,
+        private val location: LocationRepository,
         private val session: SessionRepository,
         private val couples: CoupleRepository,
         private val clock: Clock,
@@ -109,9 +110,11 @@ class FeedRepository
                     memories.observeFeedInfo(key.me),
                     letters.observeDeliveredToIds(key.me),
                     calendar.observeAnswerStates(),
-                    combine(games.explore, extras.state) { explore, state -> explore to state },
-                ) { days, info, opened, eventStates, (explore, state) ->
-                    FeedSide(days, info, opened, eventStates, explore, state)
+                    combine(games.explore, extras.state, location.state) { explore, state, location ->
+                        Triple(explore, state, location?.asked == true)
+                    },
+                ) { days, info, opened, eventStates, (explore, state, asked) ->
+                    FeedSide(days, info, opened, eventStates, explore, state, asked)
                 },
             ) { events, reads, infos, today, side ->
                 FeedSnapshot(
@@ -137,7 +140,10 @@ class FeedRepository
                                             clock.now(),
                                         ),
                                     explore = side.explore,
-                                ).copy(checkInIds = waitingCheckIns(side.extras)),
+                                ).copy(
+                                    checkInIds = waitingCheckIns(side.extras),
+                                    locationAsked = side.locationAsked,
+                                ),
                         ),
                 )
             }
@@ -159,6 +165,7 @@ class FeedRepository
             val eventStates: List<EventAnswerState>,
             val explore: ExploreState?,
             val extras: ExtrasState?,
+            val locationAsked: Boolean,
         )
 
         private fun waitingCheckIns(state: ExtrasState?): Set<String> =

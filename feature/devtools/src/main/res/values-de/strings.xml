@@ -93,4 +93,9 @@
     <string name="crash_copy">Kopieren</string>
     <string name="crash_share">Teilen</string>
     <string name="crash_copied">Kopiert</string>
+    <string name="test_partner_action_share_location">Standort teilen</string>
+    <string name="test_partner_action_pause_location">Standort pausieren</string>
+    <string name="test_partner_action_stop_location">Standort nicht mehr teilen</string>
+    <string name="test_partner_action_on_my_way">Vorbeikommen (bin unterwegs)</string>
+    <string name="test_partner_action_place_event">An einem Ort ankommen oder gehen</string>
 </resources>

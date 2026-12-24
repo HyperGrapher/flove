@@ -62,4 +62,11 @@
     <string name="us_cups_empty">Seven ways of feeling loved, rated in 3 minutes. Find out what matters most to you two lately.</string>
     <string name="us_cups_waiting">Not filled in yet</string>
     <string name="us_cups_none">Nothing stands out</string>
+    <string name="us_tile_location">Location</string>
+    <string name="us_tile_location_premium">With Premium</string>
+    <string name="us_tile_location_off">Both say yes</string>
+    <string name="us_tile_location_waiting">Waiting</string>
+    <string name="us_tile_location_asked">%1$s asks</string>
+    <string name="us_tile_location_on">Both sharing</string>
+    <string name="us_tile_location_paused">Paused</string>
 </resources>

@@ -6,6 +6,7 @@ import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
 import androidx.room.Relation
+import com.hypergrapher.flove.core.model.location.GeoPoint
 import com.hypergrapher.flove.core.model.memories.Memory
 import com.hypergrapher.flove.core.model.memories.MemoryPhoto
 import com.hypergrapher.flove.core.model.memories.MemorySide
@@ -27,6 +28,9 @@ data class MemoryEntity(
     /** Epoch microseconds, like the feed (the server's precision). */
     val createdAt: Long,
     val updatedAt: Long,
+    /** M20: where it was, for the map; both or neither. */
+    val lat: Double? = null,
+    val lng: Double? = null,
 )
 
 @Entity(
@@ -88,6 +92,8 @@ fun Memory.toEntity() =
         coverPhotoId = coverPhotoId,
         createdAt = createdAt.toEpochMicros(),
         updatedAt = updatedAt.toEpochMicros(),
+        lat = position?.lat,
+        lng = position?.lng,
     )
 
 fun MemoryPhoto.toEntity() = MemoryPhotoEntity(id, memoryId, path, width, height, position)
@@ -109,4 +115,5 @@ fun MemoryWithParts.toModel() =
         sides = sides.map { MemorySide(it.memoryId, it.userId, it.body, instantOfEpochMicros(it.updatedAt)) },
         createdAt = instantOfEpochMicros(memory.createdAt),
         updatedAt = instantOfEpochMicros(memory.updatedAt),
+        position = memory.lat?.let { lat -> memory.lng?.let { GeoPoint(lat, it) } },
     )

@@ -49,6 +49,7 @@ object SupabaseModule {
 
 @Module
 @InstallIn(SingletonComponent::class)
+@Suppress("TooManyFunctions") // one per data source
 abstract class DataSourceBindingsModule {
     @dagger.Binds
     abstract fun auth(impl: SupabaseAuthDataSource): AuthDataSource
@@ -97,6 +98,9 @@ abstract class DataSourceBindingsModule {
 
     @dagger.Binds
     abstract fun extras(impl: SupabaseExtrasDataSource): ExtrasDataSource
+
+    @dagger.Binds
+    abstract fun location(impl: SupabaseLocationDataSource): LocationDataSource
 
     @dagger.Binds
     abstract fun gamesRoom(impl: SupabaseGamesRoomDataSource): GamesRoomDataSource

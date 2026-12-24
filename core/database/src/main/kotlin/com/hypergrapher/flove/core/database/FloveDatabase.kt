@@ -128,7 +128,7 @@ val MIGRATION_8_9 =
     }
 
 /** The Room schema version; the migration test upgrades to this one (review M09 L6). */
-const val FLOVE_DB_VERSION = 14
+const val FLOVE_DB_VERSION = 15
 
 /**
  * Room is the screens' source of truth (docs/design/01-architecture.md §4.1). Every schema change needs a
@@ -196,6 +196,15 @@ val MIGRATION_13_14 =
                     "`title` TEXT NOT NULL, `kind` TEXT NOT NULL, `allDay` INTEGER NOT NULL, " +
                     "`startsAt` INTEGER NOT NULL, `endsAt` INTEGER, PRIMARY KEY(`ownerId`))",
             )
+        }
+    }
+
+/** M20: where a memory was. */
+val MIGRATION_14_15 =
+    object : androidx.room.migration.Migration(14, 15) {
+        override fun migrate(connection: androidx.sqlite.SQLiteConnection) {
+            connection.execSQL("ALTER TABLE `memories` ADD COLUMN `lat` REAL")
+            connection.execSQL("ALTER TABLE `memories` ADD COLUMN `lng` REAL")
         }
     }
 
@@ -268,6 +277,7 @@ abstract class FloveDatabase : RoomDatabase() {
                 MIGRATION_11_12,
                 MIGRATION_12_13,
                 MIGRATION_13_14,
+                MIGRATION_14_15,
             )
     }
 }

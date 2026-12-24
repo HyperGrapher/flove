@@ -7,6 +7,8 @@ import androidx.test.core.app.ApplicationProvider
 import com.hypergrapher.flove.core.model.Couple
 import com.hypergrapher.flove.core.model.CoupleSnapshot
 import com.hypergrapher.flove.core.model.PremiumSource
+import com.hypergrapher.flove.core.model.location.GeoPoint
+import com.hypergrapher.flove.core.testing.FakeDeviceLocation
 import com.hypergrapher.flove.core.testing.FeatureEnv
 import com.hypergrapher.flove.core.testing.MainDispatcherRule
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -29,6 +31,7 @@ import kotlin.time.Duration.Companion.seconds
 class MemoryEditorViewModelTest {
     @get:Rule val main = MainDispatcherRule()
 
+    private val device = FakeDeviceLocation()
     private val context: Context = ApplicationProvider.getApplicationContext()
 
     // Los Angeles, 21:00 on Dec 20: the couple's day is Dec 20 while the UTC calendar already says Dec 21.
@@ -52,6 +55,7 @@ class MemoryEditorViewModelTest {
             env.profiles,
             env.couples,
             env.clock,
+            device,
             env.premium,
             env.signedUrls,
         ).also { it.open(null, null) }
@@ -183,5 +187,26 @@ class MemoryEditorViewModelTest {
             } finally {
                 second.viewModelScope.cancel()
             }
+        }
+
+    @Test
+    fun aSpotNamesAnEmptyPlaceAndSurvivesTheAppBeingStopped() =
+        runTest {
+            val env = FeatureEnv(context, backgroundScope)
+            val handle = SavedStateHandle()
+            val spot = GeoPoint(52.49, 13.39)
+            device.names = mapOf(spot to "Bergmannstraße 12")
+            val first = newEditor(env, handle)
+            first.setPosition(spot)
+            assertEquals("Bergmannstraße 12", first.state.first { it.place.isNotEmpty() }.place)
+            first.viewModelScope.cancel()
+
+            val second = newEditor(env, handle)
+            assertEquals(spot, settled(second).position)
+            // a name somebody typed stays
+            second.setPlace("Our bench")
+            second.setPosition(GeoPoint(52.5, 13.4))
+            assertEquals("Our bench", second.state.first { it.place == "Our bench" }.place)
+            second.viewModelScope.cancel()
         }
 }

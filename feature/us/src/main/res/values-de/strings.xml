@@ -62,4 +62,11 @@
     <string name="us_cups_empty">Sieben Arten, sich geliebt zu fühlen, in 3 Minuten bewertet. Findet heraus, was euch gerade am meisten bedeutet.</string>
     <string name="us_cups_waiting">Noch nicht ausgefüllt</string>
     <string name="us_cups_none">Nichts sticht heraus</string>
+    <string name="us_tile_location">Standort</string>
+    <string name="us_tile_location_premium">Mit Premium</string>
+    <string name="us_tile_location_off">Beide sagen Ja</string>
+    <string name="us_tile_location_waiting">Wartet</string>
+    <string name="us_tile_location_asked">%1$s fragt</string>
+    <string name="us_tile_location_on">Ihr teilt beide</string>
+    <string name="us_tile_location_paused">Pausiert</string>
 </resources>

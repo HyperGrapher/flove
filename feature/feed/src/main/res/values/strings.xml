@@ -170,8 +170,19 @@
     <string name="feed_settings_day_mine">You changed when your day starts. It counts from the next day.</string>
     <string name="feed_settings_zone">%1$s changed the time zone of your day</string>
     <string name="feed_settings_zone_mine">You changed the time zone of your day</string>
+    <string name="feed_place_gone">a place</string>
+    <string name="feed_place_arrive">%1$s arrived at %2$s</string>
+    <string name="feed_place_leave">%1$s left %2$s</string>
+    <string name="feed_location_asked">%1$s would like to share locations with you</string>
+    <string name="feed_location_asked_mine">You said yes to sharing locations</string>
+    <string name="feed_location_both">%1$s said yes: you both share your location now</string>
+    <string name="feed_location_both_mine">You said yes: you both share your location now</string>
+    <string name="feed_location_off">%1$s turned location sharing off</string>
+    <string name="feed_location_off_mine">You turned location sharing off</string>
     <string name="feed_settings_day_at">%1$s changed when your day starts, to %2$s. It counts from the next day.</string>
     <string name="feed_settings_day_at_mine">You changed when your day starts, to %1$s. It counts from the next day.</string>
     <string name="feed_settings_zone_to">%1$s changed the time zone of your day to %2$s</string>
     <string name="feed_settings_zone_to_mine">You changed the time zone of your day to %1$s</string>
+    <string name="feed_trip_arrived">%1$s made it to you</string>
+    <string name="feed_trip_arrived_mine">You arrived, and you\'re together</string>
 </resources>

@@ -352,15 +352,23 @@ cup_results           id, couple_id, user_id, scores jsonb (seven ways, 0..5 eac
 See `06-location.md`.
 
 ```
-location_consent    couple_id, user_id, consented bool, mode ('live','on_my_way'), paused bool, updated_at   -- pk
-live_locations      user_id pk, couple_id, lat, lng, accuracy_m, battery int null, updated_at, expires_at null
-places              id, couple_id, created_by, name (1..40), lat, lng, radius_m (100..1000), notify ('both','me','partner'), created_at
+location_consent    couple_id, user_id, consented bool, mode ('always','live','on_my_way'), mode_after, paused bool, trip start and end, trip_near, places_closed_at, asked_at, updated_at   -- pk
+live_locations      user_id pk, couple_id, lat, lng, accuracy_m, battery int null, updated_at, expires_at
+places              id, couple_id, created_by, name (1..40), icon, lat, lng, radius_m (100..1000), for_user (always the partner of created_by), active, closed_at, created_at
 place_events        id, couple_id, user_id, place_id, kind ('arrive','leave'), created_at
 ```
 
 - `live_locations` keeps only the latest point per user (no history). A partner's row is readable only when: both `consented`, neither `paused`, the row is not expired, and `is_premium(couple)`.
-- Max 5 places per couple. `report_place_event(place_id, kind)` emits `place_arrive`/`place_leave` for the partner (only if both consented).
-- A nightly job deletes expired `live_locations` and `place_events` older than 30 days.
+- Max 5 places per person. RLS shows a place only to its maker; the partner's phone gets `watch` (id, lat, lng, radius) from `location_state()`. `report_place_event(place_id, kind)` runs on the phone the place is about and writes `place_arrive`/`place_leave` with `only_for` = the maker (only if both consented).
+- `feed_events.only_for` (null: both of us) hides a row from the other one, in RLS, realtime and pushes (D-327).
+- `location_state()` is the one read: both sides, the places and the partner's position when it may be seen. The app never reads the tables.
+- `set_location_consent(consented, mode)`, `ask_location_consent()` (every 12 h, D-271), `pause_location(paused)`, `report_location(...)` (false when nobody may see it), `start_on_my_way()` / `stop_on_my_way()` (8 h), `create_place`, `update_place`, `delete_place`, `report_place_event(place_id, kind, at)`.
+- A trip sets `mode` to `on_my_way` and keeps the old one in `mode_after`; the trigger `location_consent_closed` puts it back however the trip ends. A start emits `trip_started` (D-328). After each report of a trip `private.trip_progress` emits `trip_near` (once, within 1 km) or ends the trip with `trip_arrived` (D-321, D-322). Positions of `always` and `live` expire after 7 days, a trip's with the trip when nothing else is shared.
+- `private.location_fresh`: a position of the last 10 minutes. Only then does `start_on_my_way` find us "together", and only then may a trip that was never apart end (D-332). One `trip_started` push per 10 minutes; a start within that time is a silent `location_changed`.
+- `private.places_closed_at(couple)`: arrivals before the last pause, no or end of premium no longer count for `at_place` and for "the same thing twice" (D-334). `update_place` keeps the stored point when the new one is within 5 m.
+- `memories.lat` / `lng` are set and cleared by the memory functions; both or neither. A new or moved spot needs premium (`PREMIUM_REQUIRED`); one from before stays and can be taken off (D-329).
+- `app_config.places_enabled` (`false`) switches the places off for everyone without an app update; live sharing goes on.
+- `location-cleanup` (every 15 min) deletes expired `live_locations` and `place_events` older than 30 days.
 
 ### 4.12 Account (M17)
 
@@ -368,7 +376,7 @@ place_events        id, couple_id, user_id, place_id, kind ('arrive','leave'), c
 - `hidden_events()` lists the hidden birthdays and anniversary with their first day.
 - `unpair()` tells the partner with the push `unpaired`; in their quiet hours it is shown quietly, never dropped (D-287). A changed name or photo sends a silent `profile_changed`.
 - `delete-account` Edge Function: needs a sign-in of the last 10 minutes, read from the token (`FLOVE:REAUTH_REQUIRED`, D-256). It unpairs, deletes the user's own files and rows, then `auth.admin.deleteUser`. A couple that nobody belongs to any more is deleted together with its storage folder, at once or by the nightly purge (D-257).
-- `export-data` Edge Function: builds a JSON file (profile, couple, answers, ratings, memories with sides, letters written or opened, events, the caller's own game answers with the prompt texts shown and the shared round results; never the partner's `consent` or `area_rating` answers) with photo links valid 7 days. `export_my_data()` runs as the caller, so the row policies of the app also guard the file. It is stored in the private bucket `exports` at `{user_id}/{timestamp}.json`, which no client can read, and answered as a signed link. Files are deleted after 7 days (D-255). It also holds my own Grow Together wishes, event answers, reactions, sent nudges and game settings, and `earlier_couples`: for each couple I left, only what I wrote there (answers with the question, ratings, feelings, appreciations sent, my memories and my photos, my sides on the partner's memories with their title, my letters, messages, game and check-in answers and the list above; D-286). Asked again within 10 minutes, the last export's link is answered, unless the caller unpaired or paired since (`membership_stamp()`, D-288); the file is `{timestamp}-{stamp}.json`.
+- `export-data` Edge Function: builds a JSON file (profile, couple, answers, ratings, memories with sides, letters written or opened, events, the caller's own game answers with the prompt texts shown and the shared round results; never the partner's `consent` or `area_rating` answers) with photo links valid 7 days. `export_my_data()` runs as the caller, so the row policies of the app also guard the file. It is stored in the private bucket `exports` at `{user_id}/{timestamp}.json`, which no client can read, and answered as a signed link. Files are deleted after 7 days (D-255). It also holds my own Grow Together wishes, event answers, reactions, sent nudges and game settings, and `earlier_couples`: for each couple I left, only what I wrote there (answers with the question, ratings, feelings, appreciations sent, my memories and my photos, my sides on the partner's memories with their title, my letters, messages, game and check-in answers and the list above; D-286). Asked again within 10 minutes, the last export's link is answered, unless the caller unpaired or paired since (`membership_stamp()`, D-288); the file is `{timestamp}-{stamp}.json`. M20 wraps the function (`private.export_my_data()` holds the part before it) and adds `location`, `places`, `my_place_events`, `memory_places` and `earlier_memory_places` (D-318).
 
 ## 5. Realtime
 
@@ -399,7 +407,8 @@ Functions are TypeScript for Deno, use `npm:`/`jsr:` imports pinned to exact ver
 | `deliver-letters` | 5 min | M12 |
 | `event-reminders` | 5 min | M13 |
 | `ritual-reminder` (per user `ritual_reminder` time, skip if already rated) | 15 min | M09 |
-| `cleanup` (expired invites, old outbox, old feed, expired locations, ended couples) | daily 03:00 UTC | M07, extended later |
+| `location-cleanup` (expired positions, trips that are over, place events older than 30 days) | 15 min | M20 |
+| `cleanup` (expired invites, old outbox, old feed, ended couples) | daily 03:00 UTC | M07, extended later |
 
 ## 8. Testing the backend
 

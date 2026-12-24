@@ -12,6 +12,7 @@ import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import com.hypergrapher.flove.core.designsystem.AnimationsSetting
 import com.hypergrapher.flove.core.designsystem.FloveTheme
 import com.hypergrapher.flove.core.designsystem.LocalAnimationsEnabled
+import com.hypergrapher.flove.core.location.LiveReporter
 import com.hypergrapher.flove.core.model.InviteCodes
 import com.hypergrapher.flove.core.notifications.NotificationChannels
 import com.hypergrapher.flove.core.notifications.PendingOpen
@@ -40,12 +41,15 @@ class MainActivity : AppCompatActivity() {
 
     @Inject lateinit var pushRegistrar: dagger.Lazy<PushTokenRegistrar>
 
+    @Inject lateinit var liveReporter: dagger.Lazy<LiveReporter>
+
     @Inject lateinit var widgets: dagger.Lazy<WidgetRefresher>
 
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen().setKeepOnScreenCondition { startViewModel.state.value is AppStartState.Loading }
         super.onCreate(savedInstanceState)
         pushRegistrar.get().start()
+        liveReporter.get().start()
         widgets.get().start()
         // the names of the channels follow the language setting, which creates this activity again
         NotificationChannels.create(this)

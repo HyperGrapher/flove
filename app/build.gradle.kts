@@ -27,7 +27,6 @@ fun buildValue(
 val supabaseUrl = buildValue("FLOVE_SUPABASE_URL", "SUPABASE_URL")
 val supabasePublishableKey = buildValue("FLOVE_SUPABASE_PUBLISHABLE_KEY", "SUPABASE_PUBLISHABLE_KEY")
 val googleWebClientId = buildValue("FLOVE_GOOGLE_WEB_CLIENT_ID", "GOOGLE_WEB_CLIENT_ID")
-val mapsApiKey = buildValue("FLOVE_MAPS_API_KEY", "MAPS_API_KEY")
 
 // Flove B (docs/plan/M04a-solo-testing.md): Google sign-in needs its own Android OAuth client for the .b package,
 // so it stays off in that build until the repository variable FLOVE_B_GOOGLE is "true".
@@ -78,7 +77,6 @@ android {
         buildConfigField("String", "FCM_API_KEY", "\"${mainFirebase[1]}\"")
         buildConfigField("String", "FCM_PROJECT_ID", "\"${mainFirebase[2]}\"")
         buildConfigField("String", "FCM_SENDER_ID", "\"${mainFirebase[3]}\"")
-        manifestPlaceholders["MAPS_API_KEY"] = mapsApiKey
         manifestPlaceholders["galleryLabel"] = "Flove Gallery"
     }
 
@@ -102,6 +100,9 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            // The map brings native code for four kinds of processor. Phones are ARM; x86 is only for emulators, which
+            // use the debug build (D-324).
+            ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
             // Without the signing secrets (local builds, fork PRs) fall back to the debug key so the
             // release build still assembles and installs.
             signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
@@ -129,6 +130,8 @@ android {
 
     packaging {
         resources.excludes += "/META-INF/{AL2.0,LGPL2.1}"
+        // The dev APK is downloaded by hand, so the map's native code is compressed in it (D-324).
+        jniLibs.useLegacyPackaging = true
     }
 }
 
@@ -156,6 +159,8 @@ dependencies {
     implementation(project(":feature:letters"))
     implementation(project(":feature:calendar"))
     implementation(project(":feature:us"))
+    implementation(project(":core:location"))
+    implementation(project(":feature:location"))
     implementation(project(":feature:settings"))
     implementation(project(":widget"))
     // Debug builds get a second launcher icon with the component gallery. CI dev APKs are release builds,
@@ -180,6 +185,7 @@ dependencies {
     implementation(libs.hilt.navigation.compose)
     implementation(libs.kotlinx.serialization.json)
 
+    testImplementation(project(":core:map"))
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.serialization.json)
 }
@@ -247,6 +253,11 @@ val licenceKinds =
             group == "io.github.jan-tennert.supabase"
         },
         LicenceKind("MIT License (SLF4J)", "licence_slf4j", "") { group, _ -> group == "org.slf4j" },
+        LicenceKind(
+            "BSD 2-Clause (MapLibre)",
+            "",
+            "https://github.com/maplibre/maplibre-native/blob/main/LICENSE.md",
+        ) { group, _ -> group.startsWith("org.maplibre") },
         LicenceKind(
             "BSD 3-Clause (Protocol Buffers, as bundled by Jetpack DataStore)",
             "licence_protobuf",
@@ -336,6 +347,12 @@ tasks.register("updateLicences") {
                     "text" to "licence_plus_jakarta_sans",
                     "url" to "",
                     "libraries" to listOf("Plus Jakarta Sans"),
+                ),
+                mapOf(
+                    "name" to "Open Database License (map data)",
+                    "text" to "",
+                    "url" to "https://www.openstreetmap.org/copyright",
+                    "libraries" to listOf("OpenStreetMap contributors", "OpenMapTiles", "OpenFreeMap"),
                 ),
             )
         val json = groovy.json.JsonOutput.toJson(mapOf("groups" to listed + drawn))

@@ -31,6 +31,12 @@ enum class PremiumFeature(
     Games("games", FloveIcons.Gamepad2, R.string.premium_feature_games_title, R.string.premium_feature_games_body),
     Letters("letters", FloveIcons.Mail, R.string.premium_feature_letters_title, R.string.premium_feature_letters_body),
     Photos("photos", FloveIcons.Images, R.string.premium_feature_photos_title, R.string.premium_feature_photos_body),
+    MemoryPlaces(
+        "memory_places",
+        FloveIcons.MapPinned,
+        R.string.premium_feature_memory_places_title,
+        R.string.premium_feature_memory_places_body,
+    ),
     Location(
         "location",
         FloveIcons.MapPin,

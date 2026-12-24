@@ -29,7 +29,7 @@ Read first: `CLAUDE.md` (how to work), `docs/design/00-overview.md` (what and wh
 | M17 | `M17-settings-and-account.md` | Settings, profile edit, day start, language, unpair, delete account, data export | — |
 | M18 | `M18-widgets.md` | Four Glance widgets, push refresh, premium styles | — |
 | M19 | `M19-art-and-motion.md` | Generated images in, final icon, celebrations, empty states, motion polish | Generate the remaining images (or approve Claude's) |
-| M20 | `M20-location.md` | Two-partner consent, live sharing, On my way, places (geofences), map | Maps API key |
+| M20 | `M20-location.md` | Two-partner consent, live sharing, On my way, places (geofences), map | — (free map, no key) |
 | M21 | `M21-soundtrack-optional.md` | Optional: share a song (Spotify search), "our songs" list | Spotify app (only if wanted) |
 | M22 | `M22-hardening.md` | Performance on the S7 Edge, baseline profile, accessibility, error handling, security review | — |
 | M23 | `M23-release-prep.md` | flove-prod, Play Console internal testing, privacy policy, data safety, store listing | Play Console account, prod project |

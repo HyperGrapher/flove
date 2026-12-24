@@ -39,4 +39,27 @@ class MigrationTest {
         }
         db.close()
     }
+
+    /** M18 made version 14 and M20 version 15: a phone at 13 gets both, and its memories stay, without a spot. */
+    @Test
+    fun version13GetsTheWidgetTablesAndTheSpotOfAMemory() {
+        helper.createDatabase("migration-test-13", 13).apply {
+            execSQL(
+                "INSERT INTO memories (id, title, happenedOn, createdBy, createdAt, updatedAt) " +
+                    "VALUES ('m1', 'Lake', '2026-07-01', 'u1', 1, 1)",
+            )
+            close()
+        }
+        val db = helper.runMigrationsAndValidate("migration-test-13", 15, true, *FloveDatabase.MIGRATIONS)
+        db.query("SELECT title, lat, lng FROM memories").use {
+            it.moveToFirst()
+            org.junit.Assert.assertEquals("Lake", it.getString(0))
+            org.junit.Assert.assertTrue(it.isNull(1) && it.isNull(2))
+        }
+        db.query("SELECT (SELECT COUNT(*) FROM partner_feelings) + (SELECT COUNT(*) FROM next_together)").use {
+            it.moveToFirst()
+            org.junit.Assert.assertEquals(0, it.getInt(0))
+        }
+        db.close()
+    }
 }

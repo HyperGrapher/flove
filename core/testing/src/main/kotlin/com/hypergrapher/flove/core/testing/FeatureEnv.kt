@@ -3,6 +3,7 @@ package com.hypergrapher.flove.core.testing
 import android.content.Context
 import com.hypergrapher.flove.core.data.AccountRepository
 import com.hypergrapher.flove.core.data.CalendarRepository
+import com.hypergrapher.flove.core.data.CoupleGoneHook
 import com.hypergrapher.flove.core.data.CoupleRepository
 import com.hypergrapher.flove.core.data.CoupleSettings
 import com.hypergrapher.flove.core.data.DevPartnerRepository
@@ -14,6 +15,8 @@ import com.hypergrapher.flove.core.data.GamesLive
 import com.hypergrapher.flove.core.data.GamesRepository
 import com.hypergrapher.flove.core.data.LettersRepository
 import com.hypergrapher.flove.core.data.LocalCache
+import com.hypergrapher.flove.core.data.LocationListener
+import com.hypergrapher.flove.core.data.LocationRepository
 import com.hypergrapher.flove.core.data.MemoriesRepository
 import com.hypergrapher.flove.core.data.MemoryUploads
 import com.hypergrapher.flove.core.data.PairingCelebration
@@ -75,7 +78,8 @@ class FeatureEnv(
         }
 
     val session = SessionRepository(auth, cache, preferences, scope)
-    val couples = CoupleRepository(session, db.coupleDao(), db.profileDao(), coupleSource, profileSource)
+    val couples =
+        CoupleRepository(session, db.coupleDao(), db.profileDao(), coupleSource, profileSource) { coupleGone() }
     val profiles = ProfileRepository(session, couples, db.profileDao(), profileSource)
     val celebration = PairingCelebration()
     val pairing = PairingRepository(session, couples, profiles, pairingSource, realtimeSource, preferences, celebration)
@@ -120,6 +124,20 @@ class FeatureEnv(
     val extras = ExtrasRepository(extrasSource, db.gamesDao(), session, games, clock)
     val gamePeople = GamePeopleSource(profiles, signedUrls, couples, clock)
     val foreground = FakeForeground()
+    val locationSource = FakeLocationDataSource()
+
+    /** What the phone does with every answer about location; empty unless a test adds to it. */
+    val locationListeners = mutableSetOf<LocationListener>()
+
+    /** How often a stop asked to be sent once online. */
+    var wishRetries = 0
+    val location =
+        LocationRepository(locationSource, db.gamesDao(), session, couples, premium, clock, { locationListeners }) {
+            wishRetries++
+        }
+
+    private fun coupleGone(): Set<CoupleGoneHook> = setOf(location)
+
     val gamesLive = GamesLive(gamesRoom, games, session, couples, foreground, scope)
     val feed =
         FeedRepository(
@@ -133,6 +151,7 @@ class FeatureEnv(
             calendar,
             games,
             extras,
+            location,
             session,
             couples,
             clock,

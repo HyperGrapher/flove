@@ -62,6 +62,7 @@ import com.hypergrapher.flove.core.designsystem.rememberCountUp
 import com.hypergrapher.flove.core.designsystem.rememberFloveToastState
 import com.hypergrapher.flove.core.designsystem.toAvatarImage
 import com.hypergrapher.flove.core.model.ActivityType
+import com.hypergrapher.flove.core.model.location.SharingState
 import com.hypergrapher.flove.core.model.nav.UsKey
 import com.hypergrapher.flove.core.model.streak.CoupleStats
 import com.hypergrapher.flove.core.model.streak.StreakState
@@ -78,6 +79,7 @@ fun UsRoute(
     onOpenPremium: () -> Unit,
     onOpenSettings: () -> Unit,
     onOpenCalendar: () -> Unit = {},
+    onOpenLocation: () -> Unit = {},
     onOpenCup: () -> Unit = {},
     modifier: Modifier = Modifier,
     viewModel: UsViewModel = hiltViewModel(),
@@ -96,6 +98,7 @@ fun UsRoute(
             onOpenPremium = onOpenPremium,
             onOpenSettings = onOpenSettings,
             onOpenCalendar = onOpenCalendar,
+            onOpenLocation = onOpenLocation,
             onOpenCup = onOpenCup,
             onAppreciate = { appreciating = true },
         )
@@ -123,6 +126,7 @@ fun UsContent(
     onOpenPremium: () -> Unit = {},
     onOpenSettings: () -> Unit = {},
     onOpenCalendar: () -> Unit = {},
+    onOpenLocation: () -> Unit = {},
     onOpenCup: () -> Unit = {},
     onAppreciate: () -> Unit = {},
 ) {
@@ -148,7 +152,15 @@ fun UsContent(
                 verticalArrangement = Arrangement.spacedBy(spacing.s3),
             ) {
                 state.streak?.let { streak -> StreakCard(streak, state.partnerName, Modifier.cardIn(FIRST_CARD)) }
-                SpaceSection(state, onOpenLetters, onOpenJar, onOpenPremium, onOpenSettings, onOpenCalendar)
+                SpaceSection(
+                    state,
+                    onOpenLetters,
+                    onOpenJar,
+                    onOpenPremium,
+                    onOpenSettings,
+                    onOpenCalendar,
+                    onOpenLocation,
+                )
                 SectionHeader(
                     title = stringResource(R.string.us_jar_title),
                     actionText = stringResource(R.string.us_jar_open),
@@ -191,6 +203,7 @@ private fun SpaceSection(
     onOpenPremium: () -> Unit,
     onOpenSettings: () -> Unit,
     onOpenCalendar: () -> Unit,
+    onOpenLocation: () -> Unit,
 ) {
     val colors = FloveTheme.colors
     val notes = state.stats?.notesInJar ?: 0
@@ -242,6 +255,14 @@ private fun SpaceSection(
                 onClick = onOpenCalendar,
             )
             SpaceTile(
+                icon = FloveIcons.MapPin,
+                tint = ActivityType.Location.color,
+                title = stringResource(R.string.us_tile_location),
+                subtitle = sharingSubtitle(state),
+                modifier = Modifier.weight(1f).fillMaxHeight(),
+                onClick = onOpenLocation,
+            )
+            SpaceTile(
                 icon = FloveIcons.Settings,
                 tint = colors.indigo,
                 title = stringResource(R.string.us_tile_settings),
@@ -252,6 +273,41 @@ private fun SpaceSection(
         }
     }
 }
+
+/** The Location tile's line: who shares, in two words. */
+@Composable
+private fun sharingSubtitle(state: UsUiState): String =
+    when {
+        !state.premium -> {
+            stringResource(R.string.us_tile_location_premium)
+        }
+
+        else -> {
+            when (state.sharing) {
+                SharingState.Off -> {
+                    stringResource(R.string.us_tile_location_off)
+                }
+
+                SharingState.OnlyMe -> {
+                    stringResource(R.string.us_tile_location_waiting)
+                }
+
+                SharingState.OnlyPartner -> {
+                    stringResource(R.string.us_tile_location_asked, state.partnerName)
+                }
+
+                SharingState.Both -> {
+                    stringResource(R.string.us_tile_location_on)
+                }
+
+                SharingState.PausedByMe, SharingState.PausedByPartner -> {
+                    stringResource(
+                        R.string.us_tile_location_paused,
+                    )
+                }
+            }
+        }
+    }
 
 /** The Letters tile's line: how many are ready to open for me, else how many are still sealed, else an invitation. */
 @Composable
@@ -407,6 +463,7 @@ fun EntryProviderScope<NavKey>.usEntry(
     onOpenPremium: () -> Unit = {},
     onOpenSettings: () -> Unit = {},
     onOpenCalendar: () -> Unit = {},
+    onOpenLocation: () -> Unit = {},
     onOpenCup: () -> Unit = {},
 ) {
     entry<UsKey> {
@@ -416,6 +473,7 @@ fun EntryProviderScope<NavKey>.usEntry(
             onOpenPremium = onOpenPremium,
             onOpenSettings = onOpenSettings,
             onOpenCalendar = onOpenCalendar,
+            onOpenLocation = onOpenLocation,
             onOpenCup = onOpenCup,
         )
     }

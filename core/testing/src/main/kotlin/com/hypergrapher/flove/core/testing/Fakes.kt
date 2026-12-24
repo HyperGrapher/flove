@@ -36,6 +36,7 @@ import com.hypergrapher.flove.core.model.letters.LetterBody
 import com.hypergrapher.flove.core.model.letters.LetterOccasion
 import com.hypergrapher.flove.core.model.letters.LetterStatus
 import com.hypergrapher.flove.core.model.letters.LetterTrigger
+import com.hypergrapher.flove.core.model.location.GeoPoint
 import com.hypergrapher.flove.core.model.memories.Memory
 import com.hypergrapher.flove.core.model.memories.MemoryPhoto
 import com.hypergrapher.flove.core.model.memories.MemorySide
@@ -409,6 +410,7 @@ class FakeMemoriesDataSource(
         happenedOn: LocalDate?,
         placeName: String?,
         side: String?,
+        position: GeoPoint?,
     ): String {
         failIfSet()
         createdOn += happenedOn
@@ -425,6 +427,7 @@ class FakeMemoriesDataSource(
                 sides = side?.let { listOf(MemorySide(id, me, it, now)) } ?: emptyList(),
                 createdAt = now,
                 updatedAt = now,
+                position = position,
             )
         return id
     }
@@ -434,10 +437,12 @@ class FakeMemoriesDataSource(
         title: String,
         happenedOn: LocalDate,
         placeName: String?,
+        position: GeoPoint?,
     ) {
         failIfSet()
         val index = memories.indexOfFirst { it.id == memoryId }
-        memories[index] = memories[index].copy(title = title, happenedOn = happenedOn, placeName = placeName)
+        memories[index] =
+            memories[index].copy(title = title, happenedOn = happenedOn, placeName = placeName, position = position)
     }
 
     override suspend fun setSide(

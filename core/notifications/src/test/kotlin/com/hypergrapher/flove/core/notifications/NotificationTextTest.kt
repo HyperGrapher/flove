@@ -124,4 +124,18 @@ class NotificationTextTest {
         val added = message("notif_event_added_title", args = mapOf("name" to "Deniz", "title" to "Dentist"))
         assertEquals("Deniz added Dentist to the calendar", text.title(added))
     }
+
+    @Test
+    fun anArrivalNamesThePlace() {
+        val args = mapOf("name" to "Deniz", "title" to "Home")
+        assertEquals("Deniz arrived at Home", text.title(message("notif_place_arrive_title", args = args)))
+    }
+
+    @Test
+    fun aTripTellsStartNearAndThere() {
+        val args = mapOf("name" to "Deniz")
+        assertEquals("Deniz is on the way", text.title(message("notif_trip_started_title", args = args)))
+        assertEquals("Deniz is almost there", text.title(message("notif_trip_near_title", args = args)))
+        assertEquals("Deniz has arrived", text.title(message("notif_trip_arrived_title", args = args)))
+    }
 }

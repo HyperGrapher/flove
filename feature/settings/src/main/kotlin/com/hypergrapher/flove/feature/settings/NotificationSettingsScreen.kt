@@ -313,6 +313,12 @@ private fun typeLabel(type: String): Int =
         PushTypes.GAME_NUDGE -> R.string.notif_settings_type_game_nudge
         PushTypes.CHECKIN_DONE -> R.string.notif_settings_type_checkin_done
         PushTypes.DATE_IDEA_MATCH -> R.string.notif_settings_type_date_idea_match
+        PushTypes.LOCATION_CONSENT_CHANGED -> R.string.notif_settings_type_location_consent
+        PushTypes.PLACE_ARRIVE -> R.string.notif_settings_type_place_arrive
+        PushTypes.PLACE_LEAVE -> R.string.notif_settings_type_place_leave
+        PushTypes.TRIP_STARTED -> R.string.notif_settings_type_trip_started
+        PushTypes.TRIP_NEAR -> R.string.notif_settings_type_trip_near
+        PushTypes.TRIP_ARRIVED -> R.string.notif_settings_type_trip_arrived
         else -> R.string.notif_settings_type_premium_changed
     }
 

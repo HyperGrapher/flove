@@ -48,8 +48,12 @@ Streak rows: `streak_milestone` (payload `{days}`) opens Us; the row reads "Your
 | `bucket_item_added` / `bucket_item_done` | memory | yes | no | no | BucketList | M16 |
 | `extras_changed` (silent) | game | no (refresh only; the app does not show it) | no | no | none | M16 |
 | `couple_settings_changed` (day start, start date, time zone) | nudge | yes | no | no | Settings | M17 |
-| `location_consent_changed` | location | yes | yes | yes, if partner asked and I have not answered | Location | M20 |
-| `place_arrive` / `place_leave` | location | yes | yes | no | Map | M20 |
+| `location_consent_changed` | location | yes | a yes and a reminder; a no is silent (D-271) | yes, the newest one while my partner said yes and I have not answered | Location | M20 |
+| `place_arrive` / `place_leave` | location | only for the one who chose the place (`only_for`, D-327) | yes | no | Map | M20 |
+| `trip_arrived` | location | yes | yes | no | Map | M20 |
+| `trip_started` | location | no (push only) | yes, once per trip, not when we are together (D-328) | no | Map | M20 |
+| `trip_near` | location | no (push only) | yes, once per trip | no | Map | M20 |
+| `location_changed` (silent: a pause, a trip, a place) | location | no (refresh only) | no | no | none | M20 |
 | `song_shared` | music | yes | yes | no | Song | M21 (optional) |
 | `premium_changed` | nudge | yes ("Your Premium plan changed") | yes | no | Premium | M06 / M24 |
 

@@ -149,4 +149,8 @@ class GalleryScreenshotTest {
     @Test fun extrasCalm_modern_en() = capture(GallerySection.ExtrasCalm, FloveDevice.TallModern, FloveLocale.En)
 
     @Test fun extrasCalm_small_de() = capture(GallerySection.ExtrasCalm, FloveDevice.TallSmall, FloveLocale.De)
+
+    @Test fun location_modern_en() = capture(GallerySection.Location, FloveDevice.TallModern, FloveLocale.En)
+
+    @Test fun location_small_de() = capture(GallerySection.Location, FloveDevice.TallSmall, FloveLocale.De)
 }

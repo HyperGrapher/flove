@@ -6,6 +6,7 @@ import com.hypergrapher.flove.core.common.Clock
 import com.hypergrapher.flove.core.data.CoupleRepository
 import com.hypergrapher.flove.core.data.ExtrasRepository
 import com.hypergrapher.flove.core.data.LettersRepository
+import com.hypergrapher.flove.core.data.LocationRepository
 import com.hypergrapher.flove.core.data.PremiumRepository
 import com.hypergrapher.flove.core.data.ProfileRepository
 import com.hypergrapher.flove.core.data.RitualsRepository
@@ -14,6 +15,7 @@ import com.hypergrapher.flove.core.data.StreakRepository
 import com.hypergrapher.flove.core.data.coupleToday
 import com.hypergrapher.flove.core.model.AvatarLink
 import com.hypergrapher.flove.core.model.games.ExtrasState
+import com.hypergrapher.flove.core.model.location.SharingState
 import com.hypergrapher.flove.core.model.rituals.Appreciation
 import com.hypergrapher.flove.core.model.streak.CoupleStats
 import com.hypergrapher.flove.core.model.streak.StreakState
@@ -55,6 +57,8 @@ data class UsUiState(
     val lettersReady: Int = 0,
     /** Letters to me still sealed (the Letters tile when none is ready). */
     val lettersSealed: Int = 0,
+    /** Where we both stand with sharing locations (the Location tile, M20). */
+    val sharing: SharingState = SharingState.Off,
 )
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -70,6 +74,7 @@ class UsViewModel
         private val letters: LettersRepository,
         private val extras: ExtrasRepository,
         premium: PremiumRepository,
+        private val location: LocationRepository,
         private val clock: Clock,
     ) : ViewModel() {
         /** Avatar links change when a path changes; the signed URL is looked up (and cached) per path. */
@@ -131,14 +136,15 @@ class UsViewModel
                 streak.streak,
                 streak.stats,
                 rituals.jar,
-                combine(premium.state, extras.state, ::Pair),
-            ) { base, streakState, stats, jar, (prem, more) ->
+                combine(premium.state, extras.state, location.state, ::Triple),
+            ) { base, streakState, stats, jar, (prem, more, where) ->
                 base.copy(
                     streak = streakState,
                     stats = stats,
                     latestNote = jar?.firstOrNull { it.toUser == base.myId },
                     premium = prem.isPremium,
                     extras = more,
+                    sharing = where?.sharing ?: SharingState.Off,
                 )
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), UsUiState())
 
@@ -149,6 +155,7 @@ class UsViewModel
                 rituals.refreshJar()
                 letters.refresh()
                 extras.refresh()
+                location.refresh()
             }
         }
 

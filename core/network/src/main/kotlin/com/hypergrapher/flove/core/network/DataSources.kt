@@ -32,6 +32,7 @@ import com.hypergrapher.flove.core.model.games.GrowthWish
 import com.hypergrapher.flove.core.model.games.LearnedSummary
 import com.hypergrapher.flove.core.model.letters.Letter
 import com.hypergrapher.flove.core.model.letters.LetterBody
+import com.hypergrapher.flove.core.model.location.GeoPoint
 import com.hypergrapher.flove.core.model.memories.Memory
 import com.hypergrapher.flove.core.model.memories.OnThisDayMemory
 import com.hypergrapher.flove.core.model.rituals.Appreciation
@@ -215,6 +216,7 @@ interface MemoriesDataSource {
         happenedOn: LocalDate?,
         placeName: String?,
         side: String?,
+        position: GeoPoint? = null,
     ): String
 
     /** `update_memory`: the creator only. */
@@ -223,6 +225,7 @@ interface MemoriesDataSource {
         title: String,
         happenedOn: LocalDate,
         placeName: String?,
+        position: GeoPoint? = null,
     )
 
     /** `set_memory_side`: writes or replaces my side. */

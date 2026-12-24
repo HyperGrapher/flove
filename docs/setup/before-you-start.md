@@ -17,7 +17,7 @@ Rules for all secrets:
 | [E](#e-mark-both-accounts-as-testers) | Mark both accounts as testers | M04A (after you signed up) |
 | [F](#f-firebase-push) | Firebase push + 3 secrets + 2 Vault secrets | M07 |
 | [G](#g-art-images) | Explore and games backgrounds (any time from M14, optional), then the other generated images | M14–M16, M19 |
-| [H](#h-google-maps-key) | Google Maps API key | M20 |
+| [H](#h-maps-nothing-to-do) | Maps: nothing to do (no key) | — |
 | [I](#i-spotify-optional) | Spotify app (optional) | M21 |
 | [J](#j-play-console-and-production) | Play Console + production Supabase | M23 |
 | [K](#k-play-billing) | Subscription products + service account | M24 |
@@ -179,16 +179,9 @@ Testing on one phone: see `docs/setup/testing-alone.md` (Flove B, the test partn
 
 **Needed for M19** (earlier milestones use placeholders). `art/README.md` lists the remaining images with a prompt and a file name each. Generate them with any image tool you like, save the PNGs in `art/generated/` with those names, and commit them (or attach them to the M19 PR and ask Claude Code to add them). If you'd rather not, say so in the M19 prompt and Claude Code keeps the clean vector placeholders.
 
-## H. Google Maps key
+## H. Maps: nothing to do
 
-**Needed before M20** (live location and places). Maps needs a Google Cloud **billing account**; the monthly free usage is far above what two people use, but adding billing is your decision.
-
-1. Google Cloud project `flove` → Billing → link a billing account.
-2. APIs & Services → Library → enable **Maps SDK for Android**.
-3. Credentials → Create credentials → **API key**. Restrict it: Application restrictions → Android apps → package `com.hypergrapher.flove` + SHA-1 (section A); API restrictions → Maps SDK for Android only.
-4. Repository secret `MAPS_API_KEY` = the key.
-
-Without this key the app still works; the map view shows a plain list instead.
+The map in M20 uses MapLibre with free OpenFreeMap tiles: no Google Cloud project, no billing account, no API key, no secret. Location and places use Play services on the phone, also free and keyless. If you created a `MAPS_API_KEY` repository secret earlier, you can delete it; nothing reads it after M20 (decision D-268).
 
 ## I. Spotify (optional)
 

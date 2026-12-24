@@ -1,5 +1,6 @@
 package com.hypergrapher.flove.core.network
 
+import com.hypergrapher.flove.core.model.location.GeoPoint
 import com.hypergrapher.flove.core.model.memories.Memory
 import com.hypergrapher.flove.core.model.memories.MemoryPhoto
 import com.hypergrapher.flove.core.model.memories.MemorySide
@@ -30,6 +31,7 @@ class SupabaseMemoriesDataSource
             happenedOn: LocalDate?,
             placeName: String?,
             side: String?,
+            position: GeoPoint?,
         ): String =
             postgrest
                 .rpc(
@@ -39,6 +41,8 @@ class SupabaseMemoriesDataSource
                         put("p_happened_on", happenedOn?.toString()?.let(::JsonPrimitive) ?: JsonNull)
                         put("p_place_name", placeName?.let(::JsonPrimitive) ?: JsonNull)
                         put("p_side_body", side?.let(::JsonPrimitive) ?: JsonNull)
+                        put("p_lat", position?.lat?.let(::JsonPrimitive) ?: JsonNull)
+                        put("p_lng", position?.lng?.let(::JsonPrimitive) ?: JsonNull)
                     },
                 ).decodeAs<String>()
 
@@ -47,6 +51,7 @@ class SupabaseMemoriesDataSource
             title: String,
             happenedOn: LocalDate,
             placeName: String?,
+            position: GeoPoint?,
         ) {
             postgrest.rpc(
                 "update_memory",
@@ -55,6 +60,8 @@ class SupabaseMemoriesDataSource
                     put("p_title", title)
                     put("p_happened_on", happenedOn.toString())
                     put("p_place_name", placeName?.let(::JsonPrimitive) ?: JsonNull)
+                    put("p_lat", position?.lat?.let(::JsonPrimitive) ?: JsonNull)
+                    put("p_lng", position?.lng?.let(::JsonPrimitive) ?: JsonNull)
                 },
             )
         }
@@ -120,6 +127,8 @@ private data class MemoryDto(
     @SerialName("updated_at") val updatedAt: String,
     val photos: List<PhotoDto> = emptyList(),
     val sides: List<SideDto> = emptyList(),
+    val lat: Double? = null,
+    val lng: Double? = null,
 ) {
     fun toModel() =
         Memory(
@@ -133,6 +142,7 @@ private data class MemoryDto(
             sides = sides.map { it.toModel(id) },
             createdAt = parseInstant(createdAt),
             updatedAt = parseInstant(updatedAt),
+            position = lat?.let { la -> lng?.let { GeoPoint(la, it) } },
         )
 }
 

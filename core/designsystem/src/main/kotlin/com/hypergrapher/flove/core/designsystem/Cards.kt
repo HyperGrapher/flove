@@ -55,6 +55,8 @@ fun FloveCard(
     stars: Boolean = false,
     /** A background image by its name in `art/README.md`, once it exists; until then the card is light only. */
     art: String? = null,
+    /** Drawn over the card's light and under everything else, to its edges. */
+    background: (@Composable BoxScope.() -> Unit)? = null,
     padding: Dp = if (variant == FloveCardVariant.Large) FloveTheme.spacing.s5 else FloveTheme.spacing.s4,
     scene: (@Composable BoxScope.() -> Unit)? = null,
     content: @Composable BoxScope.() -> Unit,
@@ -86,6 +88,7 @@ fun FloveCard(
         propagateMinConstraints = true,
     ) {
         if (hasArt(art)) ArtBackground(art, light ?: c.violet2, Modifier.matchParentSize(), ArtScrim.Start)
+        background?.invoke(this)
         Box(Modifier.padding(padding)) {
             content()
             if (scene != null && !hasArt(art)) {

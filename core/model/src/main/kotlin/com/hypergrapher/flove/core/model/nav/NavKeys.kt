@@ -212,3 +212,17 @@ data class MemoryPhotosKey(
     val memoryId: String,
     val index: Int,
 ) : NavKey
+
+/** Who shares their location, how, and our places (M20). */
+@Serializable
+data object LocationKey : NavKey
+
+/** Both of us on the map (M20), once we both said yes. */
+@Serializable
+data object LocationMapKey : NavKey
+
+/** A new place, or the place [placeId] being edited (M20). */
+@Serializable
+data class PlaceEditorKey(
+    val placeId: String? = null,
+) : NavKey
