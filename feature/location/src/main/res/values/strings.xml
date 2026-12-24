@@ -65,8 +65,6 @@
     <string name="promise_history_body">Only the latest spot is kept. Places only note arriving and leaving.</string>
     <string name="promise_pause">Pausing is private</string>
     <string name="promise_pause_body">%1$s sees “Paused”, never a reason.</string>
-    <string name="promise_battery">Your battery level goes along</string>
-    <string name="promise_battery_body">So you know why a phone goes quiet. It is deleted with your spot.</string>
     <string name="places_title">Places</string>
     <string name="places_row" translatable="false">%1$d m</string>
     <string name="places_add">Add a place</string>

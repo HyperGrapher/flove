@@ -211,15 +211,7 @@ internal fun MainTabs(
                 ),
             entryProvider =
                 entryProvider {
-                    homeEntry(
-                        onOpenQuestions = { navigator.push(QuestionsKey) },
-                        onOpenPremium = { navigator.push(PremiumKey()) },
-                        onOpenTonight = { navigator.push(TonightKey) },
-                        onOpenUs = { navigator.select(TopLevelKeys.indexOf(UsKey)) },
-                        onOpenMemory = { navigator.push(MemoryKey(it)) },
-                        comingUpActions = navigator.comingUpActions(),
-                    )
-                    tonightEntry(onBack = { navigator.back() })
+                    homeTabScreens(navigator)
                     settingsEntries(onBack = { navigator.back() }, onOpen = { navigator.push(it) })
                     widgetsEntry(onBack = { navigator.back() })
                     questionsEntries(
@@ -253,6 +245,20 @@ internal fun MainTabs(
                 },
         )
     }
+}
+
+/** The Home tab and Tonight. */
+private fun EntryProviderScope<NavKey>.homeTabScreens(navigator: TabNavigator) {
+    homeEntry(
+        onOpenQuestions = { navigator.push(QuestionsKey) },
+        onOpenPremium = { navigator.push(PremiumKey()) },
+        onOpenTonight = { navigator.push(TonightKey) },
+        onOpenUs = { navigator.select(TopLevelKeys.indexOf(UsKey)) },
+        onOpenMemory = { navigator.push(MemoryKey(it)) },
+        onOpenLocation = { map -> navigator.openLocation(map) },
+        comingUpActions = navigator.comingUpActions(),
+    )
+    tonightEntry(onBack = { navigator.back() })
 }
 
 /** The Explore tab, the rounds and what goes beyond games. */
@@ -300,6 +306,12 @@ private fun TabNavigator.roundRoutes() =
         onPlan = { push(EventEditorKey(presetKind = "plan", presetTitle = it)) },
         onRepairGuide = { push(RepairGuideKey) },
     )
+
+/** The [map] stands on the Location page, so Back leads to its settings. */
+private fun TabNavigator.openLocation(map: Boolean) {
+    push(LocationKey)
+    if (map) push(LocationMapKey)
+}
 
 /** Where Home's "Coming up" leads: the calendar, one day of an event, or the editor. */
 private fun TabNavigator.comingUpActions() =
@@ -404,8 +416,7 @@ private fun TabNavigator.openTarget(
 
         OpenTarget.Map -> {
             select(TopLevelKeys.indexOf(UsKey))
-            push(LocationKey)
-            push(LocationMapKey)
+            openLocation(map = true)
         }
 
         OpenTarget.Calendar -> {

@@ -66,6 +66,7 @@ import com.hypergrapher.flove.core.designsystem.SceneArt
 import com.hypergrapher.flove.core.designsystem.SectionHeader
 import com.hypergrapher.flove.core.designsystem.cardIn
 import com.hypergrapher.flove.core.designsystem.color
+import com.hypergrapher.flove.core.designsystem.headerGlow
 import com.hypergrapher.flove.core.designsystem.isScrolledPastTopBarThreshold
 import com.hypergrapher.flove.core.designsystem.rememberAnimationsEnabled
 import com.hypergrapher.flove.core.designsystem.rememberFloveToastState
@@ -221,7 +222,13 @@ fun LocationContent(
     scroll: ScrollState = rememberScrollState(),
 ) {
     val spacing = FloveTheme.spacing
-    Column(modifier.fillMaxSize().background(FloveTheme.colors.bg).statusBarsPadding()) {
+    Column(
+        modifier
+            .fillMaxSize()
+            .background(FloveTheme.colors.bg)
+            .headerGlow(FloveTheme.colors.sky, FloveTheme.colors.violet) { scroll.value }
+            .statusBarsPadding(),
+    ) {
         FloveTopBar(
             stringResource(R.string.location_title),
             scrolled = scroll.isScrolledPastTopBarThreshold(),
@@ -687,12 +694,6 @@ private fun Promise(partner: String) {
                 c.rose,
                 stringResource(R.string.promise_pause),
                 stringResource(R.string.promise_pause_body, partner),
-            )
-            Rule(
-                FloveIcons.BatteryLow,
-                c.amber,
-                stringResource(R.string.promise_battery),
-                stringResource(R.string.promise_battery_body),
             )
         }
     }

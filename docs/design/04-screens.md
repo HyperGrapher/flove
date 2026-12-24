@@ -80,7 +80,8 @@ Top to bottom:
 3. **Partner feeling**, then **Tonight**, one card per row.
 4. **Thinking of you** row: one-tap nudge.
 5. **On this day** memory (M11), shown only when one exists.
-6. **Coming up** (M13, D-208), after the feeling and Tonight cards: the next time together as the main card with its countdown; birthdays and the anniversary within three months in their own warm cards; then the next three events (date, title, time, who). Each opens its occurrence, the header opens the calendar. With nothing ahead, one card opens the editor.
+6. **Our map** (M20, D-336): opens the map once both said yes (Back leads to the Location page), else the Location page; it says how far apart we are when both spots are from today.
+7. **Coming up** (M13, D-208), after the feeling and Tonight cards: the next time together as the main card with its countdown; birthdays and the anniversary within three months in their own warm cards; then the next three events (date, title, time, who). Each opens its occurrence, the header opens the calendar. With nothing ahead, one card opens the editor.
 
 Before a feature's milestone lands, its card is simply absent (not a placeholder). The top bar shows the couple day ("Today · resets at 00:00").
 

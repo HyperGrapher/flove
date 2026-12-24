@@ -86,6 +86,8 @@ fun HomeContent(
     onOpenTonight: () -> Unit = {},
     onOpenUs: () -> Unit = {},
     onOpenMemory: (String) -> Unit = {},
+    onOpenLocation: (map: Boolean) -> Unit = {},
+    map: MapCardUi? = null,
     comingUp: ComingUpUiState = ComingUpUiState(),
     comingUpActions: ComingUpActions = ComingUpActions(),
     onNudge: () -> Unit = {},
@@ -132,6 +134,7 @@ fun HomeContent(
                     modifier = Modifier.cardIn(FIRST_CARD + 1),
                     animate = animate,
                 )
+                map?.let { MapCard(it, state.partnerName, { onOpenLocation(it.opensMap) }) }
                 ComingUpSection(comingUp, state.partnerName, comingUpActions)
                 if (showNotificationPrompt) {
                     NotificationPromptCard(
@@ -188,6 +191,7 @@ fun HomeRoute(
     onOpenTonight: () -> Unit = {},
     onOpenUs: () -> Unit = {},
     onOpenMemory: (String) -> Unit = {},
+    onOpenLocation: (map: Boolean) -> Unit = {},
     comingUpActions: ComingUpActions = ComingUpActions(),
     modifier: Modifier = Modifier,
     viewModel: HomeViewModel = hiltViewModel(),
@@ -241,6 +245,8 @@ fun HomeRoute(
             onOpenTonight = onOpenTonight,
             onOpenUs = onOpenUs,
             onOpenMemory = onOpenMemory,
+            onOpenLocation = onOpenLocation,
+            map = rememberMapCard(),
             comingUp = rememberComingUp(),
             comingUpActions = comingUpActions,
             onNudge = viewModel::sendNudge,
@@ -344,6 +350,7 @@ fun EntryProviderScope<NavKey>.homeEntry(
     onOpenTonight: () -> Unit = {},
     onOpenUs: () -> Unit = {},
     onOpenMemory: (String) -> Unit = {},
+    onOpenLocation: (map: Boolean) -> Unit = {},
     comingUpActions: ComingUpActions = ComingUpActions(),
 ) {
     entry<HomeKey> {
@@ -353,6 +360,7 @@ fun EntryProviderScope<NavKey>.homeEntry(
             onOpenTonight = onOpenTonight,
             onOpenUs = onOpenUs,
             onOpenMemory = onOpenMemory,
+            onOpenLocation = onOpenLocation,
             comingUpActions = comingUpActions,
         )
     }

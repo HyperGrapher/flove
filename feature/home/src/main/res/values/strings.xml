@@ -120,4 +120,14 @@
     <item quantity="one">Only one card left</item>
     <item quantity="other">%1$d cards left to answer</item>
   </plurals>
+  <string name="map_card_eyebrow">Our map</string>
+  <string name="map_card_off">See where you both are</string>
+  <string name="map_card_premium_hint">With Premium, once you both say yes.</string>
+  <string name="map_card_off_hint">It starts when you both say yes.</string>
+  <string name="map_card_waiting_hint">Waiting for %1$s to say yes.</string>
+  <string name="map_card_asked_hint">%1$s said yes. Now it\'s your turn.</string>
+  <string name="map_card_apart">%1$s apart</string>
+  <string name="map_card_both">You\'re both sharing</string>
+  <string name="map_card_paused">Sharing is paused</string>
+  <string name="map_card_open_hint">Open the map</string>
 </resources>

@@ -65,8 +65,6 @@
     <string name="promise_history_body">Nur der letzte Punkt wird behalten. Orte merken nur Ankommen und Gehen.</string>
     <string name="promise_pause">Pausieren ist privat</string>
     <string name="promise_pause_body">%1$s sieht „Pausiert“, nie einen Grund.</string>
-    <string name="promise_battery">Dein Akkustand ist dabei</string>
-    <string name="promise_battery_body">Damit ihr wisst, warum ein Handy still wird. Er wird mit deinem Standort gelöscht.</string>
     <string name="places_title">Orte</string>
     <string name="places_add">Ort hinzufügen</string>
     <string name="places_add_first">Zuhause, Arbeit, Gym: erfahre, wenn %1$s dort ankommt</string>

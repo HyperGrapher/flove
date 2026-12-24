@@ -120,4 +120,14 @@
     <item quantity="one">Nur noch eine Karte</item>
     <item quantity="other">Noch %1$d Karten für dich</item>
   </plurals>
+  <string name="map_card_eyebrow">Unsere Karte</string>
+  <string name="map_card_off">Seht, wo ihr beide seid</string>
+  <string name="map_card_premium_hint">Mit Premium, sobald ihr beide Ja sagt.</string>
+  <string name="map_card_off_hint">Es beginnt, wenn ihr beide Ja sagt.</string>
+  <string name="map_card_waiting_hint">%1$s hat noch nicht Ja gesagt.</string>
+  <string name="map_card_asked_hint">%1$s hat Ja gesagt. Jetzt bist du dran.</string>
+  <string name="map_card_apart">%1$s entfernt</string>
+  <string name="map_card_both">Ihr teilt beide</string>
+  <string name="map_card_paused">Das Teilen ist pausiert</string>
+  <string name="map_card_open_hint">Zur Karte</string>
 </resources>

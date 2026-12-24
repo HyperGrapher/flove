@@ -1223,6 +1223,10 @@ Decision: a pause, a no and the end of premium set `location_consent.places_clos
 ### D-335: The mode is called "While Flove is open" (review M20 L4)
 Decision: "While we're both on" said more than it does: one of us is enough. EN "While Flove is open", DE "Solange Flove offen ist".
 
+### D-336: A map card on Home, and light on two more headers (M20, Burak's phone test)
+Decision: Home has a card "Our map" before "Coming up". Once both said yes (also while paused) it opens the map, with the Location page under it, so Back leads to the settings of sharing; before that, or without Premium, it opens the Location page. The Location page (sky and violet) and the Explore tab (indigo and peach) have the soft light of the Us header. "Your battery level goes along" is gone from "The promise"; the battery is still shared and shown on the map.
+Why: Burak asked for all of it. The map was three taps away.
+
 ### D-340: DevTools opens from Settings only (phone test 2026-12-23, replaces the button of D-49 and D-60)
 Decision: the floating "Dev" button is gone. A tester opens DevTools from Settings → Developer. After an unpairing, Settings opens from the gear on the Pairing screen. An account that never paired stands in set-up, not on the Pairing screen, so set-up's Pair step has the same gear, for everybody: they can also sign out, change the language or delete the account there (review phone test H1). The first three set-up steps have none.
 Why: Burak asked for it. D-49's reason for a global button (an unpaired tester never sees Home) is met by the two gears.
