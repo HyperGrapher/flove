@@ -13,6 +13,10 @@ The app never loads these PNGs directly. Claude Code converts them to WebP (qual
 | `flove-app-icon.png` | launcher icon source (adaptive icon foreground + monochrome derived in M00/M19) | App icon |
 | `notification-heart.png` | reference for `ic_notification` (rebuilt as a white vector, notification icons must be single-colour) | Status bar |
 
+## From the map
+
+`feature/home/src/main/res/drawable-nodpi/map_streets.webp`: central Paris in our dark map style behind the map card on Home, without names. Taken by `tools/art/map_card.js` from OpenFreeMap tiles and made lighter by `tools/art/map_card.py`. © OpenMapTiles © OpenStreetMap contributors; the credit is in Settings → Open-source licences.
+
 ## Style for every generated image
 
 Use this sentence at the start of each prompt so they all match:

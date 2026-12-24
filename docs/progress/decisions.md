@@ -1225,6 +1225,7 @@ Decision: "While we're both on" said more than it does: one of us is enough. EN 
 
 ### D-336: A map card on Home, and light on two more headers (M20, Burak's phone test)
 Decision: Home has a card "Our map" before "Coming up". Once both said yes (also while paused) it opens the map, with the Location page under it, so Back leads to the settings of sharing; before that, or without Premium, it opens the Location page. The Location page (sky and violet) and the Explore tab (indigo and peach) have the soft light of the Us header. "Your battery level goes along" is gone from "The promise"; the battery is still shared and shown on the map.
+The card shows real streets behind its text (Burak asked for a crop of the map): a neutral city in our dark style, made a little lighter, without names. Its OpenStreetMap credit stands with the open-source licences.
 Why: Burak asked for all of it. The map was three taps away.
 
 ### D-340: DevTools opens from Settings only (phone test 2026-12-23, replaces the button of D-49 and D-60)

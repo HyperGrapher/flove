@@ -1,6 +1,9 @@
 package com.hypergrapher.flove.feature.home
 
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -8,7 +11,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
@@ -46,6 +52,7 @@ internal fun MapCard(
         modifier.fillMaxWidth(),
         onClick = onOpen,
         accent = ActivityType.Location.color,
+        background = { Streets(Modifier.matchParentSize()) },
         scene = { SceneArt(Scene.Pins, size = scene) },
     ) {
         Column(
@@ -62,6 +69,27 @@ internal fun MapCard(
         }
     }
 }
+
+/** Streets and a river behind the card, fading out under the text (`tools/art/map_card.js`). */
+@Composable
+private fun Streets(modifier: Modifier) {
+    val card = FloveTheme.colors.card
+    val shade = Brush.horizontalGradient(0f to card.copy(alpha = STREETS_SHADE), STREETS_CLEAR to card.copy(alpha = 0f))
+    Image(
+        painterResource(R.drawable.map_streets),
+        contentDescription = null,
+        contentScale = ContentScale.Crop,
+        alpha = STREETS_ALPHA,
+        modifier = modifier,
+    )
+    Box(modifier.background(shade))
+}
+
+private const val STREETS_ALPHA = 0.8f
+private const val STREETS_SHADE = 0.75f
+
+/** Where the shade under the text has ended, from the start of the card. */
+private const val STREETS_CLEAR = 0.7f
 
 @Composable
 private fun mapCardText(

@@ -115,6 +115,8 @@
     <string name="legal_body">Flove is still being tested. The privacy policy and the terms will be here before it is in the Play Store.</string>
     <string name="licences_title">Open-source licences</string>
     <string name="licences_body">Flove is built with the work of many people who share it freely. Thank you.</string>
+    <string name="licences_map">Map data</string>
+    <string name="licences_map_credit" translatable="false">© OpenMapTiles © OpenStreetMap contributors</string>
     <string name="licences_read">Read the licence</string>
     <string name="notif_settings_title">Notifications</string>
     <string name="notif_settings_denied">Notifications are off for Flove. Turn them on in the system settings.</string>
