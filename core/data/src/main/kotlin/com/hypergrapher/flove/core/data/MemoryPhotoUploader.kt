@@ -141,7 +141,7 @@ class MemoryPhotoUploader
                 }
             if (!journal.uploaded) {
                 val bytes = webp.readBytes()
-                when (val uploaded = runCatchingFlove { storage.uploadMemoryPhoto(path, bytes) }) {
+                when (val uploaded = runCatchingFlove { storage.uploadMemoryPhoto(path, bytes, overwrite = true) }) {
                     is Outcome.Failure -> {
                         return Outcome.Failure(uploaded.error)
                     }
@@ -155,7 +155,7 @@ class MemoryPhotoUploader
             // The small version goes up before the photo is registered, so a photo the app shows always has one.
             if (!journal.smallUploaded) {
                 val bytes = small.readBytes()
-                when (val uploaded = runCatchingFlove { storage.uploadMemoryPhoto(smallPhotoPath(path), bytes) }) {
+                when (val uploaded = runCatchingFlove { storage.uploadMemoryPhoto(smallPhotoPath(path), bytes, overwrite = true) }) {
                     is Outcome.Failure -> {
                         return Outcome.Failure(uploaded.error)
                     }

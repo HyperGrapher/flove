@@ -81,15 +81,14 @@ class AvatarImageProcessor
                 }
             val decoded =
                 resolver.openInputStream(uri)?.use { decode(it, options) } ?: return null
+            // A rotation that cannot be read is no reason to refuse the photo (as for memories).
             val orientation =
-                resolver
-                    .openInputStream(uri)
-                    ?.use {
-                        ExifInterface(
-                            it,
-                        ).getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL)
+                runCatching {
+                    resolver.openInputStream(uri)?.use {
+                        ExifInterface(it)
+                            .getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL)
                     }
-                    ?: ExifInterface.ORIENTATION_NORMAL
+                }.getOrNull() ?: ExifInterface.ORIENTATION_NORMAL
             val upright = decoded.rotated(orientation)
             val (left, top, side) = AvatarGeometry.centreSquare(upright.width, upright.height)
             val square = Bitmap.createBitmap(upright, left, top, side, side)
