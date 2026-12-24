@@ -3,6 +3,7 @@ package com.hypergrapher.flove.core.model.feed
 import com.hypergrapher.flove.core.model.ActivityType
 import com.hypergrapher.flove.core.model.FeedEvent
 import com.hypergrapher.flove.core.model.OpenTarget
+import com.hypergrapher.flove.core.model.music.Song
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
@@ -65,6 +66,15 @@ object FeedTypes {
     /** A trip ended because we are together; "almost there" is a push without a row. */
     const val TRIP_ARRIVED = "trip_arrived"
 
+    const val SONG_SHARED = "song_shared"
+    const val SONG_REACTED = "song_reacted"
+
+    /** Changed without a feed row: a song edited or removed, or a Song of the moment (M21A). Never shown. */
+    const val SONGS_CHANGED = "songs_changed"
+
+    /** Every song row; their subject is the song, and a row whose song is gone is not shown (M21A). */
+    val SONG_EVENTS = setOf(SONG_SHARED, SONG_REACTED)
+
     val PLACE_EVENTS = setOf(PLACE_ARRIVE, PLACE_LEAVE)
 
     val LOCATION_EVENTS = PLACE_EVENTS + LOCATION_CONSENT_CHANGED + TRIP_ARRIVED
@@ -108,6 +118,7 @@ object FeedActivity {
             in FeedTypes.GAME_EVENTS, FeedTypes.DATE_IDEA_MATCH -> ActivityType.Game
             in FeedTypes.BUCKET_EVENTS -> ActivityType.Memory
             in FeedTypes.LOCATION_EVENTS -> ActivityType.Location
+            in FeedTypes.SONG_EVENTS -> ActivityType.Music
             else -> ActivityType.Nudge
         }
 
@@ -185,6 +196,10 @@ data class FeedContext(
     val checkInIds: Set<String> = emptySet(),
     /** My partner said yes to sharing locations and I have not answered (M20); only the newest such row asks. */
     val locationAsked: Boolean = false,
+    /** The songs the phone has, by id: a song row shows name and cover from here, never from the event. */
+    val songs: Map<String, Song> = emptyMap(),
+    /** The phone's song list is complete, so a song that is not in it was removed (like [memoriesComplete]). */
+    val songsComplete: Boolean = false,
 )
 
 /** A feed event with its computed state. Needs you and unread are never stored (they can never go stale). */
@@ -204,6 +219,8 @@ data class FeedItem(
     val mood: String? = null,
     /** A calendar row about an event its actor added for themselves only (D-206). */
     val justMe: Boolean = false,
+    /** The song of a song row, once the phone has it. */
+    val song: Song? = null,
 )
 
 /** Rows the list shows: one event, or consecutive thread messages on one subject collapsed into one row. */
@@ -349,6 +366,10 @@ object FeedTargets {
 
             event.type in FeedTypes.EVENT_EVENTS && subject != null -> {
                 OpenTarget.Event(subject)
+            }
+
+            event.type in FeedTypes.SONG_EVENTS && subject != null -> {
+                OpenTarget.Song(subject)
             }
 
             else -> {
@@ -555,6 +576,12 @@ private fun isDeletedMemory(
     context: FeedContext,
 ): Boolean = context.memoriesComplete && event.type in FeedTypes.MEMORY_EVENTS && event.subjectId !in context.memoryIds
 
+/** A song row for a song that its sharer removed. */
+private fun isRemovedSong(
+    event: FeedEvent,
+    context: FeedContext,
+): Boolean = context.songsComplete && event.type in FeedTypes.SONG_EVENTS && event.subjectId !in context.songs
+
 /** Where I arrived is news for the one who chose the place, and private to them: my own phone never lists it. */
 private fun isAboutMe(
     event: FeedEvent,
@@ -598,7 +625,7 @@ object FeedBuilder {
                 .maxByOrNull { it.createdAt }
                 ?.id
         return events
-            .filterNot { it.silent || isDeletedMemory(it, ctx) || isAboutMe(it, ctx) }
+            .filterNot { it.silent || isDeletedMemory(it, ctx) || isRemovedSong(it, ctx) || isAboutMe(it, ctx) }
             .map { event ->
                 FeedItem(
                     event = event,
@@ -614,6 +641,7 @@ object FeedBuilder {
                         event.subjectId?.let { ctx.titles[it] }
                             ?: event.takeIf(::carriesTitle)?.let { NeedsYouRules.payloadField(it, "title") },
                     body = if (event.type == FeedTypes.APPRECIATION_SENT) NeedsYouRules.bodyOf(event) else null,
+                    song = if (event.type in FeedTypes.SONG_EVENTS) ctx.songs[event.subjectId] else null,
                     hearted = event.type == FeedTypes.APPRECIATION_SENT && event.subjectId in hearted,
                     mood = if (event.type == FeedTypes.MOOD_SET) NeedsYouRules.moodOf(event) else null,
                     justMe =

@@ -226,3 +226,24 @@ data object LocationMapKey : NavKey
 data class PlaceEditorKey(
     val placeId: String? = null,
 ) : NavKey
+
+/** Our songs (M21A): everything we shared, by month. */
+@Serializable
+data object SongsKey : NavKey
+
+/** One song's page (M21A). */
+@Serializable
+data class SongKey(
+    val songId: String,
+) : NavKey
+
+/**
+ * The share sheet (M21A). [text] is what a music app shared, or null to pick a song; [subject] is the name some apps
+ * send along; with [moment] the song goes to Song of the moment unless I choose otherwise.
+ */
+@Serializable
+data class ShareSongKey(
+    val text: String? = null,
+    val subject: String? = null,
+    val moment: Boolean = false,
+) : NavKey

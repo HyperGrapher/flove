@@ -36,6 +36,7 @@ object PushTypes {
     const val TRIP_STARTED = "trip_started"
     const val TRIP_NEAR = "trip_near"
     const val TRIP_ARRIVED = "trip_arrived"
+    const val SONG_SHARED = "song_shared"
 
     /** Sent by the server's ritual reminder job (not a feed type, so no switch: its time is the setting). */
     const val RITUAL_REMINDER = "ritual_reminder"
@@ -71,6 +72,7 @@ object PushTypes {
             TRIP_STARTED,
             TRIP_NEAR,
             TRIP_ARRIVED,
+            SONG_SHARED,
         )
 }
 
@@ -164,6 +166,14 @@ sealed interface OpenTarget {
     /** Both of us on the map (M20). */
     data object Map : OpenTarget
 
+    /** Our songs (M21A). */
+    data object Songs : OpenTarget
+
+    /** One song (its id), from a push or a feed row (M21A). */
+    data class Song(
+        val songId: String,
+    ) : OpenTarget
+
     /** Settings (M17). */
     data object Settings : OpenTarget
 
@@ -200,6 +210,8 @@ object OpenLinks {
             "location" -> OpenTarget.Location
             "map" -> OpenTarget.Map
             "settings" -> OpenTarget.Settings
+            "songs" -> OpenTarget.Songs
+            "song" -> parts.getOrNull(1)?.let(OpenTarget::Song) ?: OpenTarget.Songs
             "round" -> parts.getOrNull(1)?.let { OpenTarget.Round(it, parts.getOrNull(2)) } ?: OpenTarget.Explore
             else -> null
         }
