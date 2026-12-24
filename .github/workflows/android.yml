@@ -77,6 +77,9 @@ jobs:
           cache-read-only: false
           # Tidying up starts Gradle once more; only master does it, for the caches every new PR starts from.
           cache-cleanup: ${{ github.event_name == 'pull_request' && 'never' || 'on-success' }}
+          # Unpacked libraries: 730 MB for each job, against GitHub's 10 GB for the repository. Unpacking them again
+          # takes as long as downloading and saving them.
+          gradle-home-cache-excludes: caches/*/transforms
 
       # No secrets in this job: Gradle runs the PR's code here (review M23).
       - name: Checks (${{ matrix.part }}, ${{ inputs.scope }})
@@ -179,6 +182,7 @@ jobs:
         with:
           cache-read-only: false
           cache-cleanup: ${{ github.event_name == 'pull_request' && 'never' || 'on-success' }}
+          gradle-home-cache-excludes: caches/*/transforms
 
       - name: Write google-services.json (only when the secret exists, from M07)
         run: |
