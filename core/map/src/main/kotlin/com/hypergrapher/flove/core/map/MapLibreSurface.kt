@@ -124,7 +124,7 @@ private fun Ripples(
 ) {
     val partner = faces.firstOrNull { it.tone == AvatarTone.Partner } ?: return
     val ring = remember(drawing) { Animatable(0f) }
-    LaunchedEffect(drawing, partner.label, partner.live, animate) {
+    LaunchedEffect(drawing, partner.told, animate) {
         if (!animate) {
             // a ring on its way is gone at once
             drawing.ripple(1f)
@@ -225,7 +225,7 @@ private class MapHolder(
             }
             map.addOnCameraMoveStartedListener { reason ->
                 state.moving = true
-                if (reason == MapLibreMap.OnCameraMoveStartedListener.REASON_API_GESTURE) state.touched = true
+                if (reason == MapLibreMap.OnCameraMoveStartedListener.REASON_API_GESTURE) state.grab()
             }
             map.addOnCameraMoveListener { read(map) }
             map.addOnCameraIdleListener {
@@ -281,6 +281,20 @@ private class MapHolder(
     }
 }
 
+/** What each source of the map shows: while a face glides, our places need not be drawn sixty times a second (L9). */
+internal class DrawnOnce {
+    private val last = mutableMapOf<String, Any?>()
+
+    fun isNew(
+        source: String,
+        data: Any?,
+    ): Boolean {
+        if (source in last && last[source] == data) return false
+        last[source] = data
+        return true
+    }
+}
+
 /** Our own layers on the style, changed only through their data. */
 internal class MapDrawing(
     private val map: MapLibreMap,
@@ -289,6 +303,7 @@ internal class MapDrawing(
     private val density: Density,
 ) {
     private val painted = mutableMapOf<String, Any>()
+    private val drawn = DrawnOnce()
     private var insets = MapInsets()
     private var partner: GeoPoint? = null
 
@@ -369,16 +384,19 @@ internal class MapDrawing(
                 painted[id] = bitmap
             }
         }
-        set(CIRCLES, content.circles.map { it.ring() })
+        set(CIRCLES, content.circles) { content.circles.map { it.ring() } }
         // the name hangs on the lower edge of its circle, where no pin stands
-        set(NAMES, content.circles.filter { it.id in images }.map { pin(it.id, it.foot()) })
-        set(PHOTOS, content.photos.filter { it.id in images }.map { pin(it.id, it.point) })
+        val names = content.circles.filter { it.id in images }
+        set(NAMES, names) { names.map { pin(it.id, it.foot()) } }
+        val photos = content.photos.filter { it.id in images }.map { it.id to it.point }
+        set(PHOTOS, photos) { photos.map { (id, point) -> pin(id, point) } }
         // my partner is drawn last, on top of me
         val faces = content.faces.sortedBy { it.tone == AvatarTone.Partner }
-        set(FACES, faces.filter { it.id in images }.map { pin(it.id, it.point) })
+        val pins = faces.filter { it.id in images }.map { it.id to it.point }
+        set(FACES, pins) { pins.map { (id, point) -> pin(id, point) } }
         partner = faces.firstOrNull { it.tone == AvatarTone.Partner }?.point
-        set(RIPPLE, listOfNotNull(partner?.let { Feature.fromGeometry(it.point()) }))
-        set(TRAIL, trail(content.faces, zoom))
+        set(RIPPLE, partner) { listOfNotNull(partner?.let { Feature.fromGeometry(it.point()) }) }
+        set(TRAIL, faces.map { it.id to it.point } to zoom) { trail(faces, zoom) }
     }
 
     private fun trail(
@@ -463,9 +481,12 @@ internal class MapDrawing(
 
     private fun set(
         source: String,
-        features: List<Feature>,
+        /** What the features are made of; the same again draws nothing. */
+        data: Any?,
+        features: () -> List<Feature>,
     ) {
-        style.getSourceAs<GeoJsonSource>(source)?.setGeoJson(FeatureCollection.fromFeatures(features))
+        if (!drawn.isNew(source, data)) return
+        style.getSourceAs<GeoJsonSource>(source)?.setGeoJson(FeatureCollection.fromFeatures(features()))
     }
 
     private fun pin(

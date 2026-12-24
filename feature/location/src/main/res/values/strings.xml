@@ -28,7 +28,7 @@
     <string name="location_pause">Pause sharing</string>
     <string name="location_pause_hint">%1$s sees “Paused”, never why.</string>
     <string name="location_mode_title">How you share</string>
-    <string name="location_mode_live">While we\'re both on</string>
+    <string name="location_mode_live">While Flove is open</string>
     <string name="location_mode_trip">“On my way” only</string>
     <string name="location_denied_title">Flove can\'t see where you are</string>
     <string name="location_denied_body">Your phone has to allow it before you can share.</string>
@@ -141,7 +141,7 @@
     <string name="location_mode_always">Always share location</string>
     <string name="location_mode_always_hint">Every minute, also while Flove is closed.</string>
     <string name="location_mode_live_hint">Updates while you have Flove open. After that, %1$s sees your last spot and its time.</string>
-    <string name="location_mode_trip_hint">Share one trip at a time, until you\'re with %1$s. You start it on the map.</string>
+    <string name="location_mode_trip_hint">Share one trip at a time, until you\'re with %1$s. You start it on the map. Places still tell when you arrive or leave.</string>
     <string name="location_mode_trip_running">On the way now, until %1$s at the latest.</string>
     <string name="location_mode_trip_running_after">On the way now, until %1$s at the latest. Then it\'s “%2$s” again.</string>
     <string name="location_mode_mine">This is only about you. %1$s chooses for themself.</string>
@@ -162,12 +162,12 @@
     <string name="trip_body">%1$s sees you coming closer on the map, also while your Flove is closed.</string>
     <string name="trip_until">Until you\'re together</string>
     <string name="trip_until_hint">Then it ends by itself, after 8 hours at the latest. You can stop any time.</string>
-    <string name="trip_until_unknown">%1$s has no spot on the map yet. Until then, stop it yourself when you\'re there. It ends after 8 hours at the latest.</string>
+    <string name="trip_until_unknown">Flove doesn\'t know where %1$s is right now. Stop it yourself when you\'re there. It ends after 8 hours at the latest.</string>
     <string name="trip_told">%1$s hears from you</string>
     <string name="trip_told_hint">A notification when you start, when you\'re almost there and when you\'ve arrived.</string>
     <string name="trip_after">Afterwards</string>
     <string name="trip_after_mode">You share as before: “%1$s”.</string>
-    <string name="trip_after_nothing">Nothing is shared until your next trip.</string>
+    <string name="trip_after_nothing">Your position isn\'t shared until your next trip. Places still tell when you arrive or leave.</string>
     <string name="trip_start">I\'m on my way</string>
     <string name="map_trip_running">%1$s sees you coming. It ends when you\'re together, or at %2$s.</string>
     <string name="map_trip_together">Together</string>
@@ -182,4 +182,13 @@
     <string name="place_private">You hear when %1$s arrives and leaves. Only you see this place.</string>
     <string name="promise_places">Places are private</string>
     <string name="promise_places_body">You can each choose places and hear when the other arrives or leaves. %1$s doesn\'t see yours, and you don\'t see theirs.</string>
+    <string name="map_partner_since_yesterday">Since yesterday, %1$s</string>
+    <string name="map_partner_since_day">Since %1$s, %2$s</string>
+    <string name="location_waiting_pause">Paused on this phone. %1$s hears about it when you\'re online.</string>
+    <string name="location_waiting_trip">Trip ended on this phone. %1$s hears about it when you\'re online.</string>
+    <string name="location_waiting_no">Stopped on this phone. %1$s hears about it when you\'re online.</string>
+    <string name="always_unseen_title">You can\'t see that you\'re sharing</string>
+    <string name="always_unseen_body">Notifications are off for Flove, so the one with the pause button doesn\'t show.</string>
+    <string name="always_unseen_action">Turn on</string>
+    <string name="place_point_missing">Move the map to your spot first.</string>
 </resources>

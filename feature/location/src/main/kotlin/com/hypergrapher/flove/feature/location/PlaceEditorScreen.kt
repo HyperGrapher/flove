@@ -46,6 +46,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -103,10 +104,10 @@ fun PlaceEditorRoute(
     var sheet by rememberSaveable { mutableStateOf(PlaceSheet.None) }
     val names = PlaceIcon.entries.associateWith { stringResource(it.label()) }
     LaunchedEffect(viewModel) { viewModel.note.collect { toast.show(resources.getString(it.text)) } }
-    var placed by remember { mutableStateOf(false) }
-    LaunchedEffect(map.moving, map.centre) {
-        if (!placed) return@LaunchedEffect
-        if (map.moving) viewModel.onMoved() else viewModel.onRest(map.centre)
+    LaunchedEffect(map.byFinger, map.centre) { if (map.byFinger) viewModel.onDragged(map.centre) }
+    LaunchedEffect(map.moving, state.point) {
+        val point = state.point
+        if (!map.moving && point != null) viewModel.onRest(point)
     }
     val back = { if (state.dirty) sheet = PlaceSheet.Discard else onBack() }
     BackHandler(state.dirty && sheet == PlaceSheet.None, back)
@@ -120,13 +121,10 @@ fun PlaceEditorRoute(
                 onIcon = { viewModel.setIcon(it, names) },
                 onRadius = viewModel::setRadius,
                 onHere = viewModel::useWhereIAm,
-                onSave = { viewModel.save(map.centre, onBack) },
+                onSave = { viewModel.save(onBack) },
                 onDelete = { sheet = PlaceSheet.Delete },
             ),
-            onJumped = {
-                placed = true
-                viewModel.jumped()
-            },
+            onJumped = viewModel::jumped,
         )
         FloveToastHost(toast, accent = FloveTheme.colors.sky)
     }
@@ -207,6 +205,15 @@ fun PlaceEditorContent(
                     .padding(horizontal = spacing.screen, vertical = spacing.s4),
                 verticalArrangement = Arrangement.spacedBy(spacing.s4),
             ) { PlaceForm(state, actions) }
+            if (state.loaded && state.point == null) {
+                Text(
+                    stringResource(R.string.place_point_missing),
+                    Modifier.fillMaxWidth().padding(horizontal = spacing.screen),
+                    style = FloveTheme.type.small,
+                    color = FloveTheme.colors.text2,
+                    textAlign = TextAlign.Center,
+                )
+            }
             FloveButton(
                 stringResource(R.string.place_save),
                 actions.onSave,
@@ -216,7 +223,7 @@ fun PlaceEditorContent(
                     .padding(horizontal = spacing.screen, vertical = spacing.s3),
                 size = FloveButtonSize.Large,
                 loading = state.busy,
-                enabled = state.loaded && !state.busy,
+                enabled = state.loaded && state.point != null && !state.busy,
             )
         }
     }
@@ -233,6 +240,8 @@ private fun PlaceMap(
     side: Dp,
 ) {
     fun zoomed(at: GeoPoint) = MapScale.zoomFor(state.radiusM * CIRCLE_ROOM, side.value.toDouble(), at.lat)
+    // a new map (the screen was turned) starts at the spot I already chose
+    LaunchedEffect(Unit) { if (state.jumpTo == null) state.point?.let { map.moveTo(it, zoomed(it), animate = false) } }
     LaunchedEffect(state.jumpTo) {
         state.jumpTo?.let {
             map.moveTo(it, zoomed(it), animate = map.zoom > FloveMapState.FAR + 1)
@@ -242,7 +251,10 @@ private fun PlaceMap(
     // a bigger circle asks for a wider look
     var drawn by remember { mutableStateOf(state.radiusM) }
     LaunchedEffect(state.radiusM) {
-        if (drawn != state.radiusM && map.zoom > FloveMapState.FAR + 1) map.moveTo(map.centre, zoomed(map.centre))
+        if (drawn != state.radiusM && map.zoom > FloveMapState.FAR + 1) {
+            val at = state.point ?: map.centre
+            map.moveTo(at, zoomed(at))
+        }
         drawn = state.radiusM
     }
     Box(Modifier.fillMaxWidth().height(height)) {

@@ -15,6 +15,7 @@ import com.hypergrapher.flove.core.location.TripControl
 import com.hypergrapher.flove.core.model.games.GamePeople
 import com.hypergrapher.flove.core.model.location.GeoMath
 import com.hypergrapher.flove.core.model.location.LocationState
+import com.hypergrapher.flove.core.model.location.LocationWish
 import com.hypergrapher.flove.core.model.location.Place
 import com.hypergrapher.flove.core.model.location.ShareMode
 import com.hypergrapher.flove.core.model.location.Together
@@ -33,7 +34,9 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import java.time.Duration
 import java.time.Instant
+import java.time.temporal.ChronoUnit
 import javax.inject.Inject
 
 data class MapUiState(
@@ -54,10 +57,22 @@ data class MapUiState(
             return GeoMath.metres(mine, theirs.point)
         }
 
+    private fun partnerAge(): Duration =
+        location.partner.position
+            ?.let { Duration.between(it.updatedAt, now) } ?: ChronoUnit.FOREVER.duration
+
+    /** Recent enough for a trip to notice that we are together. */
+    val partnerKnown: Boolean get() = partnerAge() <= Together.KNOWN
+
+    /** What I stopped and the server has not heard yet; not while the call is still on its way. */
+    val waiting: LocationWish.Kind? get() = location.waiting.takeIf { !busy }
+
     /** Nothing to be on the way to: the button for a trip rests until we are apart again. */
     val together: Boolean
         get() {
             val apart = apartM ?: return false
+            // an old spot says nothing about now: the server sets off just the same (review M20 H2)
+            if (partnerAge() > Together.FRESH) return false
             val mine = here?.accuracyM ?: location.me.position?.accuracyM ?: 0f
             return Together.holds(apart, mine, location.partner.position?.accuracyM ?: 0f)
         }

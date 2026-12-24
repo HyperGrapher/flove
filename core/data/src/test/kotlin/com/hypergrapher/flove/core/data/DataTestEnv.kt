@@ -90,7 +90,8 @@ class DataTestEnv(
     val foreground = FakeForeground()
 
     val session = SessionRepository(auth, cache, preferences, scope)
-    val couples = CoupleRepository(session, db.coupleDao(), db.profileDao(), coupleSource, profileSource)
+    val couples =
+        CoupleRepository(session, db.coupleDao(), db.profileDao(), coupleSource, profileSource) { coupleGone() }
     val profiles = ProfileRepository(session, couples, db.profileDao(), profileSource)
     val questionsSource = FakeQuestionsDataSource(ME.id, PARTNER.id)
     val questions = QuestionsRepository(db.questionsDao(), questionsSource, session, preferences)
@@ -125,7 +126,19 @@ class DataTestEnv(
     val devPartner = DevPartnerRepository(session, couples, profiles, FakeDevPartnerDataSource(), storageSource)
     val premium = PremiumRepository(couples, FakePremiumDataSource(), devPartner, clock)
     val locationSource = FakeLocationDataSource()
-    val location = LocationRepository(locationSource, db.gamesDao(), session, couples, premium, clock)
+
+    /** What the phone does with every answer about location; empty unless a test adds to it. */
+    val locationListeners = mutableSetOf<LocationListener>()
+
+    /** How often a stop asked to be sent once online. */
+    var wishRetries = 0
+    val location =
+        LocationRepository(locationSource, db.gamesDao(), session, couples, premium, clock, { locationListeners }) {
+            wishRetries++
+        }
+
+    private fun coupleGone(): Set<CoupleGoneHook> = setOf(location)
+
     val gamesLive = GamesLive(gamesRoom, games, session, couples, foreground, scope)
     val feed =
         FeedRepository(

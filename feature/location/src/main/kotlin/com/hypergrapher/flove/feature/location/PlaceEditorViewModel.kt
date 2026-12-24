@@ -34,6 +34,8 @@ data class PlaceEditorUiState(
     val icon: PlaceIcon = PlaceIcon.Home,
     val radiusM: Int = Place.DEFAULT_RADIUS_M,
     val active: Boolean = true,
+    /** Where the place is: exact, and changed only by a finger or "Where I am now" (review M20 M6). */
+    val point: GeoPoint? = null,
     /** Where the pin starts, or where "Use where I am now" sends it; the map takes it from there. */
     val jumpTo: GeoPoint? = null,
     /** The street under the pin, offered as a name. */
@@ -67,6 +69,9 @@ class PlaceEditorViewModel
         private var naming: Job? = null
         private var named: GeoPoint? = null
 
+        /** I chose the spot myself, so a late answer of the phone does not move it. */
+        private var placed = false
+
         init {
             viewModelScope.launch {
                 people.people.collect { both -> mutable.update { it.copy(partnerName = both.partnerName) } }
@@ -85,15 +90,18 @@ class PlaceEditorViewModel
                         icon = place.picture,
                         radiusM = place.radiusM,
                         active = place.active,
+                        point = place.point,
                         jumpTo = place.point,
                     )
                 }
                 return
             }
             val start = known?.me?.position ?: known?.partner?.position
-            mutable.update { it.copy(loaded = true, jumpTo = start?.point) }
+            mutable.update { it.copy(loaded = true, point = start?.point, jumpTo = start?.point) }
             // most places are added while standing in them
-            device.current()?.let { fix -> if (!state.value.dirty) mutable.update { it.copy(jumpTo = fix.point) } }
+            val fix = device.current() ?: return
+            // a name typed meanwhile stays; only a spot chosen meanwhile does too
+            if (!placed) mutable.update { it.copy(point = fix.point, jumpTo = fix.point) }
         }
 
         fun setName(name: String) =
@@ -124,29 +132,33 @@ class PlaceEditorViewModel
                 }
         }
 
-        /** A finger moved the map. */
-        fun onMoved() = mutable.update { it.copy(dirty = true) }
+        /** A finger moved the map; its own flights are not a change. */
+        fun onDragged(to: GeoPoint) {
+            placed = true
+            mutable.update { it.copy(point = to, dirty = true) }
+        }
 
         fun useWhereIAm() {
             if (state.value.locating) return
             mutable.update { it.copy(locating = true) }
             viewModelScope.launch {
                 val fix = device.current()
-                mutable.update {
-                    it.copy(locating = false, jumpTo = fix?.point ?: it.jumpTo, dirty = it.dirty || fix != null)
+                mutable.update { it.copy(locating = false) }
+                if (fix == null) {
+                    notes.send(LocationNote.NoFix)
+                } else {
+                    placed = true
+                    mutable.update { it.copy(point = fix.point, jumpTo = fix.point, dirty = true) }
                 }
-                if (fix == null) notes.send(LocationNote.NoFix)
             }
         }
 
         /** The map went there. */
         fun jumped() = mutable.update { it.copy(jumpTo = null) }
 
-        fun save(
-            point: GeoPoint,
-            onDone: () -> Unit,
-        ) {
+        fun save(onDone: () -> Unit) {
             val form = state.value
+            val point = form.point ?: return
             val name = form.name.trim()
             if (name.isEmpty()) {
                 mutable.update { it.copy(nameMissing = true) }

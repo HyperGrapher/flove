@@ -46,6 +46,8 @@ class SharingWatch
             if (BackgroundRules.over(state, clock.now())) control.get().end()
         }
 
+        override suspend fun onGone() = onUserGone()
+
         override suspend fun onUserGone() {
             keep(false)
             control.get().end()
@@ -90,16 +92,26 @@ class SharingWatchWorker(
 ) : CoroutineWorker(context, params) {
     @Suppress("ReturnCount") // each early return is one reason to be done
     override suspend fun doWork(): Result {
-        if (session.state.first { it != SessionState.Unknown } !is SessionState.SignedIn) return Result.success()
-        if (control.running.value) return Result.success()
+        when (session.awaitSession()) {
+            is SessionState.SignedIn -> Unit
+            SessionState.SignedOut -> return Result.success()
+            SessionState.Unknown -> return Result.retry()
+        }
+        if (control.running.value) {
+            // it waits for my partner to go on, and the push that says so may be lost (review M20 L11)
+            if (task() == BackgroundTask.Wait) location.refresh()
+            return Result.success()
+        }
         location.refresh()
-        val task = BackgroundRules.task(location.current(), clock.now(), device.permission.value.always)
+        val task = task()
         if (task == null || task == BackgroundTask.Wait) return Result.success()
         control.resume()
         if (withTimeoutOrNull(START_MS) { control.running.first { it } } == true) return Result.success()
         device.current()?.let { location.report(it.point, it.accuracyM, device.battery()) }
         return Result.success()
     }
+
+    private suspend fun task() = BackgroundRules.task(location.current(), clock.now(), device.permission.value.always)
 
     private companion object {
         const val START_MS = 3_000L

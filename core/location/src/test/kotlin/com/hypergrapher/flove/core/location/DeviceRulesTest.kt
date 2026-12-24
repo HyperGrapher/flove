@@ -2,6 +2,7 @@ package com.hypergrapher.flove.core.location
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
+import androidx.work.ListenableWorker
 import androidx.work.WorkerFactory
 import androidx.work.WorkerParameters
 import androidx.work.testing.TestListenableWorkerBuilder
@@ -20,6 +21,7 @@ import com.hypergrapher.flove.core.testing.FakeDeviceLocation
 import com.hypergrapher.flove.core.testing.FakeTripControl
 import com.hypergrapher.flove.core.testing.FeatureEnv
 import com.hypergrapher.flove.core.testing.TEST_COUPLE
+import com.hypergrapher.flove.core.testing.TestClock
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
@@ -347,13 +349,29 @@ class DeviceRulesTest {
         override suspend fun remove(ids: List<String>) = ids.forEach { circles.remove(it) }
 
         override fun forget() = circles.clear()
+
+        val within = mutableSetOf<String>()
+
+        override fun inside(): Set<String> = within.toSet()
+
+        override fun setInside(
+            id: String,
+            inside: Boolean,
+        ) {
+            if (inside) within += id else within -= id
+        }
     }
+
+    private val told = mutableListOf<String>()
+
+    private fun placesWatch(fences: Geofences) =
+        PlacesWatch(fences, device, { id, arrived, _ -> told += "$id $arrived" }, TestClock())
 
     @Test
     fun theSystemWatchesOurPlacesOnlyWhileWeBothShare() =
         runTest {
             val fences = FakeGeofences()
-            val watch = PlacesWatch(fences, device)
+            val watch = placesWatch(fences)
             val mine = Place("work", "Work", "work", 52.5, 13.4)
             val state = both.copy(places = listOf(mine), watch = listOf(home))
             watch.onState(state)
@@ -373,8 +391,117 @@ class DeviceRulesTest {
         runTest {
             val fences = FakeGeofences()
             device.permission.value = LocationPermission(LocationAccess.Precise, always = false)
-            PlacesWatch(fences, device).onState(both.copy(watch = listOf(home)))
+            placesWatch(fences).onState(both.copy(watch = listOf(home)))
             assertTrue(fences.circles.isEmpty())
+        }
+
+    @Test
+    fun aDepartureNobodyNoticedIsToldWhenTheCirclesAreSetUpAgain() =
+        runTest {
+            // M2: the phone restarted, or location was off, while I went away
+            val fences = FakeGeofences()
+            val watch = placesWatch(fences)
+            val state = both.copy(watch = listOf(home))
+            fences.setInside(home.id, true)
+            device.here = DeviceFix(GeoPoint(home.lat, home.lng), 9f)
+            assertTrue(watch.setUpAgain(state))
+            assertTrue("still there", told.isEmpty())
+            device.here = DeviceFix(GeoPoint(home.lat + 0.003, home.lng), 400f)
+            watch.setUpAgain(state)
+            assertTrue("334 m away, give or take 400", told.isEmpty())
+            device.here = DeviceFix(GeoPoint(home.lat + 0.1, home.lng), 9f)
+            watch.setUpAgain(state)
+            watch.setUpAgain(state)
+            assertEquals("once", listOf("${home.id} false"), told)
+        }
+
+    @Test
+    fun circlesTheSystemDoesNotTakeYetAreTriedAgain() =
+        runTest {
+            // M3
+            val fences = FakeGeofences()
+            val state = both.copy(watch = listOf(home))
+            val off =
+                object : Geofences by fences {
+                    override suspend fun add(places: List<WatchedCircle>) = false
+                }
+            assertFalse(placesWatch(off).setUpAgain(state))
+            assertTrue(placesWatch(fences).setUpAgain(state))
+            assertEquals(setOf(home.id), fences.circles.keys)
+        }
+
+    @Test
+    fun anUnpairLeavesNoCircleAndNoService() =
+        runTest {
+            // M5
+            WorkManagerTestInitHelper.initializeTestWorkManager(context)
+            val env = env()
+            val fences = FakeGeofences()
+            val control = FakeTripControl(env.location)
+            env.locationListeners += placesWatch(fences)
+            env.locationListeners += SharingWatch(context, device, env.clock) { control }
+            env.locationSource.current = both.copy(watch = listOf(home))
+            env.location.refresh()
+            assertEquals(1, fences.circles.size)
+            control.resume()
+            env.coupleSource.snapshot = null
+            env.couples.refresh()
+            assertTrue(fences.circles.isEmpty())
+            assertFalse(control.running.value)
+            env.close()
+        }
+
+    @Test
+    fun aPauseWithoutAConnectionEndsTheService() =
+        runTest {
+            // H1
+            val env = env(both.copy(me = both.me.copy(mode = ShareMode.Always)))
+            var steps = 0
+            val run = backgroundScope.launch { follow(env) { steps++ } }
+            until("shares") { steps > 0 }
+            env.locationSource.error = java.io.IOException("offline")
+            env.location.pause(true)
+            until("ends") { run.isCompleted }
+            env.close()
+        }
+
+    @Test
+    fun theProcessorStaysOnOnlyWhileAReadingIsHandled() =
+        runTest {
+            // M4
+            val lock =
+                context
+                    .getSystemService(android.os.PowerManager::class.java)
+                    .newWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "test")
+            kotlinx.coroutines.flow.flowOf(1, 2).keepingAwake(lock).collect {
+                assertTrue(lock.isHeld)
+            }
+            assertFalse(lock.isHeld)
+        }
+
+    @Test
+    fun aWaitingServiceStillHearsThatThePartnerWentOn() =
+        runTest {
+            // L11: the push was lost
+            val always = both.copy(me = both.me.copy(mode = ShareMode.Always))
+            val env = env(always.copy(active = false, partner = both.partner.copy(paused = true)))
+            val control = FakeTripControl(env.location)
+            control.resume()
+            env.locationSource.current = always
+            watchJob(env, control).doWork()
+            assertTrue(env.location.current()!!.active)
+            env.close()
+        }
+
+    @Test
+    fun aJobThatDoesNotKnowTheSessionYetComesBack() =
+        runTest {
+            // L10
+            val env = FeatureEnv(context, backgroundScope)
+            env.auth.state.value = SessionState.Unknown
+            val result = watchJob(env, FakeTripControl(env.location)).doWork()
+            assertEquals(ListenableWorker.Result.retry(), result)
+            env.close()
         }
 
     @Test

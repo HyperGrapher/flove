@@ -24,6 +24,11 @@ import java.time.LocalDate
 import javax.inject.Inject
 import javax.inject.Singleton
 
+/** Told when my couple is over (or another one) on this phone, whoever ended it; what is outside Room goes then. */
+fun interface CoupleGoneHook {
+    suspend fun onCoupleGone()
+}
+
 @Singleton
 class CoupleRepository
     @Inject
@@ -33,6 +38,7 @@ class CoupleRepository
         private val profileDao: ProfileDao,
         private val coupleSource: CoupleDataSource,
         private val profileSource: ProfileDataSource,
+        private val gone: dagger.Lazy<Set<@JvmSuppressWildcards CoupleGoneHook>> = dagger.Lazy { emptySet() },
     ) : CurrentCouple {
         private val current: Flow<CoupleEntity?> =
             combine(coupleDao.observeAll(), session.state) { rows, state ->
@@ -72,7 +78,8 @@ class CoupleRepository
                     .currentFor(userId)
                     ?.id
             // M8: another couple (or none any more) means the old couple's data must not stay on the phone
-            if (cachedId != null && cachedId != snapshot?.couple?.id) coupleDao.clearCoupleScoped(userId)
+            val over = cachedId != null && cachedId != snapshot?.couple?.id
+            if (over) coupleDao.clearCoupleScoped(userId)
             if (snapshot == null) {
                 coupleDao.clear()
             } else {
@@ -82,6 +89,7 @@ class CoupleRepository
                 partner?.let { profileDao.upsert(it.toEntity()) }
                 coupleDao.replace(snapshot.toEntity())
             }
+            if (over) gone.get().forEach { it.onCoupleGone() }
             return snapshot
         }
 

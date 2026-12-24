@@ -30,6 +30,8 @@ dependencies {
     implementation(libs.roborazzi)
     implementation(libs.roborazzi.compose)
     implementation(libs.androidx.core.ktx)
+    // the repositories take their listeners as dagger.Lazy
+    implementation(libs.hilt.android)
     implementation(libs.junit)
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.kotlinx.coroutines.test)

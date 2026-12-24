@@ -11,6 +11,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import com.hypergrapher.flove.core.designsystem.AvatarImage
 import com.hypergrapher.flove.core.designsystem.AvatarTone
 import com.hypergrapher.flove.core.model.location.GeoPoint
+import java.time.Instant
 import kotlin.math.cos
 import kotlin.math.pow
 
@@ -26,6 +27,8 @@ data class MapFace(
     val label: String? = null,
     /** Here right now: a mint dot on the pin. */
     val live: Boolean = false,
+    /** When this spot was told: a new time sends out a ring. */
+    val told: Instant? = null,
 )
 
 /** One of our places: a dashed circle with its name. */
@@ -107,6 +110,22 @@ class FloveMapState(
     var touched by mutableStateOf(false)
         internal set
 
+    /** Where the map was sent, until a finger takes over: exact, also while the map still flies there. */
+    var aim by mutableStateOf<GeoPoint?>(null)
+        internal set
+
+    /** The spot under the pin of a picker, or the one it is on its way to (review M20 M6). */
+    val spot: GeoPoint get() = aim ?: centre
+
+    /** The map is where a finger moved it, not where it was sent. */
+    val byFinger: Boolean get() = touched && aim == null
+
+    /** A finger takes the map. */
+    internal fun grab() {
+        touched = true
+        aim = null
+    }
+
     /** The last move asked for; the map takes it as soon as it is there. */
     internal var move by mutableStateOf<MapMove?>(null)
 
@@ -123,6 +142,7 @@ class FloveMapState(
         zoom: Double = NEAR,
         animate: Boolean = true,
     ) {
+        aim = point
         move = MapMove.To(point, zoom, animate)
     }
 

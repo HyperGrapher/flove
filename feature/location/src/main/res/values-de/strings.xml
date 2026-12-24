@@ -28,7 +28,7 @@
     <string name="location_pause">Teilen pausieren</string>
     <string name="location_pause_hint">%1$s sieht „Pausiert“, nie den Grund.</string>
     <string name="location_mode_title">Wie du teilst</string>
-    <string name="location_mode_live">Solange wir beide teilen</string>
+    <string name="location_mode_live">Solange Flove offen ist</string>
     <string name="location_mode_trip">Nur „Bin unterwegs“</string>
     <string name="location_denied_title">Flove sieht deinen Standort nicht</string>
     <string name="location_denied_body">Dein Handy muss es erlauben, bevor du teilen kannst.</string>
@@ -140,7 +140,7 @@
     <string name="location_mode_always">Standort immer teilen</string>
     <string name="location_mode_always_hint">Jede Minute, auch wenn Flove zu ist.</string>
     <string name="location_mode_live_hint">Wird aktualisiert, solange du Flove offen hast. Danach sieht %1$s deinen letzten Ort mit Uhrzeit.</string>
-    <string name="location_mode_trip_hint">Immer nur einen Weg teilen, bis du bei %1$s bist. Du startest ihn auf der Karte.</string>
+    <string name="location_mode_trip_hint">Immer nur einen Weg teilen, bis du bei %1$s bist. Du startest ihn auf der Karte. Orte melden weiter, wenn du ankommst oder gehst.</string>
     <string name="location_mode_trip_running">Gerade unterwegs, längstens bis %1$s.</string>
     <string name="location_mode_trip_running_after">Gerade unterwegs, längstens bis %1$s. Danach gilt wieder „%2$s“.</string>
     <string name="location_mode_mine">Das gilt nur für dich. %1$s entscheidet selbst.</string>
@@ -161,12 +161,12 @@
     <string name="trip_body">%1$s sieht auf der Karte, wie du näher kommst, auch wenn dein Flove zu ist.</string>
     <string name="trip_until">Bis ihr zusammen seid</string>
     <string name="trip_until_hint">Dann endet es von selbst, spätestens nach 8 Stunden. Beenden kannst du jederzeit.</string>
-    <string name="trip_until_unknown">%1$s ist noch nicht auf der Karte. Beende es bis dahin selbst, wenn du da bist. Es endet spätestens nach 8 Stunden.</string>
+    <string name="trip_until_unknown">Flove weiß gerade nicht, wo %1$s ist. Beende es selbst, wenn du da bist. Es endet spätestens nach 8 Stunden.</string>
     <string name="trip_told">%1$s bekommt Bescheid</string>
     <string name="trip_told_hint">Eine Benachrichtigung, wenn du losgehst, wenn du gleich da bist und wenn du da bist.</string>
     <string name="trip_after">Danach</string>
     <string name="trip_after_mode">Du teilst wie vorher: „%1$s“.</string>
-    <string name="trip_after_nothing">Bis zum nächsten Weg wird nichts geteilt.</string>
+    <string name="trip_after_nothing">Dein Standort wird bis zum nächsten Weg nicht geteilt. Orte melden weiter, wenn du ankommst oder gehst.</string>
     <string name="trip_start">Ich bin unterwegs</string>
     <string name="map_trip_running">%1$s sieht dich kommen. Endet, wenn ihr zusammen seid, oder um %2$s.</string>
     <string name="map_trip_together">Zusammen</string>
@@ -181,4 +181,13 @@
     <string name="place_private">Du erfährst, wenn %1$s ankommt und geht. Nur du siehst diesen Ort.</string>
     <string name="promise_places">Orte sind privat</string>
     <string name="promise_places_body">Ihr könnt beide Orte wählen und erfahrt, wenn der andere ankommt oder geht. Deine sieht %1$s nicht, und umgekehrt.</string>
+    <string name="map_partner_since_yesterday">Seit gestern, %1$s</string>
+    <string name="map_partner_since_day">Seit %1$s, %2$s</string>
+    <string name="location_waiting_pause">Auf diesem Handy pausiert. %1$s erfährt es, sobald du online bist.</string>
+    <string name="location_waiting_trip">Weg auf diesem Handy beendet. %1$s erfährt es, sobald du online bist.</string>
+    <string name="location_waiting_no">Auf diesem Handy beendet. %1$s erfährt es, sobald du online bist.</string>
+    <string name="always_unseen_title">Du siehst nicht, dass du teilst</string>
+    <string name="always_unseen_body">Benachrichtigungen sind für Flove aus. Darum fehlt die mit dem Knopf zum Pausieren.</string>
+    <string name="always_unseen_action">Einschalten</string>
+    <string name="place_point_missing">Schieb zuerst die Karte an deinen Ort.</string>
 </resources>

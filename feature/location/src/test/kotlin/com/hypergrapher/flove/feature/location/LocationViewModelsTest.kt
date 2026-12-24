@@ -37,6 +37,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import java.time.Duration
+import java.time.Instant
 
 /** M20: consent, the map and the place editor. */
 @RunWith(RobolectricTestRunner::class)
@@ -132,6 +133,9 @@ class LocationViewModelsTest {
     fun theTripButtonRestsWhileWeAreTogether() =
         runTest {
             val env = env(both.copy(me = both.me.copy(mode = ShareMode.OnMyWay, position = null)))
+            val seen = both.partner.position!!.copy(updatedAt = env.clock.now())
+            env.locationSource.current =
+                env.locationSource.current.copy(partner = both.partner.copy(position = seen))
             val vm =
                 MapViewModel(
                     env.location,
@@ -152,6 +156,83 @@ class LocationViewModelsTest {
             device.readings.emit(DeviceFix(GeoPoint(52.5230, 13.41), 9f))
             assertEquals(333.0, vm.state.first { !it.together }.apartM!!, 5.0)
             assertTrue("looking is not telling", env.locationSource.calls.none { it.startsWith("report") })
+            env.close()
+        }
+
+    @Test
+    fun anOldPositionDoesNotSayThatWeAreTogether() {
+        // H2
+        val now = Instant.parse("2026-12-24T18:00:00Z")
+
+        fun ui(age: Duration) =
+            MapUiState(
+                location =
+                    both.copy(partner = both.partner.copy(position = SharedPosition(52.5, 13.4, 9f, 80, now - age))),
+                now = now,
+            )
+        assertTrue(ui(Duration.ofMinutes(9)).together)
+        assertFalse(ui(Duration.ofMinutes(11)).together)
+        assertTrue("last seen this morning", ui(Duration.ofHours(23)).partnerKnown)
+        assertFalse("last seen days ago", ui(Duration.ofDays(3)).partnerKnown)
+        assertFalse("never seen", MapUiState(location = LocationState(), now = now).partnerKnown)
+    }
+
+    @Test
+    fun aPauseThatWaitsIsSaid() =
+        runTest {
+            // H1
+            val env = env(both)
+            val vm = consent(env)
+            vm.state.first { it.location.active }
+            env.locationSource.error = java.io.IOException("offline")
+            vm.pause(true)
+            val state = vm.state.first { it.waiting != null }
+            assertEquals(SharingState.PausedByMe, state.location.sharing)
+            env.close()
+        }
+
+    @Test
+    fun aRenamedPlaceKeepsItsExactSpot() =
+        runTest {
+            // M6
+            val env = env(both)
+            env.location.refresh()
+            device.here = DeviceFix(GeoPoint(48.1, 11.5), 8f)
+            val vm = PlaceEditorViewModel("home", env.location, device, env.gamePeople)
+            vm.state.first { it.loaded }
+            vm.jumped()
+            assertFalse("nothing to lose yet", vm.state.value.dirty)
+            vm.setName("Our home")
+            val done = CompletableDeferred<Unit>()
+            vm.save { done.complete(Unit) }
+            done.await()
+            val saved =
+                env.locationSource.current.places
+                    .single()
+            assertEquals(home.copy(name = "Our home"), saved)
+            env.close()
+        }
+
+    @Test
+    fun aPlaceNeedsASpotAndWhereIAmNowIsItAtOnce() =
+        runTest {
+            // M6
+            val nowhere = both.copy(places = emptyList(), me = LocationSide(true), partner = LocationSide(true))
+            val env = env(nowhere)
+            env.location.refresh()
+            val vm = PlaceEditorViewModel(null, env.location, device, env.gamePeople)
+            assertEquals(null, vm.state.first { it.loaded }.point)
+            vm.setName("Somewhere")
+            vm.save { throw AssertionError("saved nowhere") }
+            assertTrue(env.locationSource.calls.isEmpty())
+
+            val spot = GeoPoint(52.51, 13.45)
+            device.here = DeviceFix(spot, 8f)
+            vm.useWhereIAm()
+            assertEquals(spot, vm.state.first { it.point != null }.point)
+            val dragged = GeoPoint(52.52, 13.46)
+            vm.onDragged(dragged)
+            assertEquals(dragged, vm.state.value.point)
             env.close()
         }
 
@@ -199,7 +280,7 @@ class LocationViewModelsTest {
             val vm = PlaceEditorViewModel(null, env.location, device, env.gamePeople)
             vm.state.first { it.jumpTo == spot }
 
-            vm.save(spot) {}
+            vm.save {}
             assertTrue("a place needs a name", vm.state.value.nameMissing)
             val names = mapOf(PlaceIcon.Home to "Home", PlaceIcon.Work to "Work")
             vm.setIcon(PlaceIcon.Work, names)
@@ -209,7 +290,7 @@ class LocationViewModelsTest {
             assertEquals("a typed name stays", "The lab", vm.state.value.name)
 
             val done = CompletableDeferred<Unit>()
-            vm.save(spot) { done.complete(Unit) }
+            vm.save { done.complete(Unit) }
             done.await()
             assertEquals(
                 spot,

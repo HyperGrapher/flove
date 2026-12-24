@@ -1,8 +1,17 @@
 package com.hypergrapher.flove.feature.location
 
 import android.text.format.DateFormat
+import android.text.format.DateUtils
 import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
@@ -10,11 +19,14 @@ import androidx.compose.ui.res.stringResource
 import com.hypergrapher.flove.core.common.FloveError
 import com.hypergrapher.flove.core.common.Outcome
 import com.hypergrapher.flove.core.designsystem.FloveIcons
+import com.hypergrapher.flove.core.designsystem.FloveTheme
+import com.hypergrapher.flove.core.model.location.LocationWish
 import com.hypergrapher.flove.core.model.location.PlaceIcon
 import com.hypergrapher.flove.core.model.location.ShareMode
 import com.hypergrapher.flove.core.model.rituals.NudgeRefusal
 import java.time.Duration
 import java.time.Instant
+import java.time.ZoneId
 import java.util.Date
 import com.hypergrapher.flove.core.designsystem.R as DesignR
 
@@ -75,6 +87,56 @@ internal fun ShareMode.label(): Int =
         ShareMode.Live -> R.string.location_mode_live
         ShareMode.OnMyWay -> R.string.location_mode_trip
     }
+
+/** Since when somebody is there, with the day when it was not today (review M20 L7). */
+@Composable
+internal fun sinceText(
+    at: Instant,
+    now: Instant,
+    zone: ZoneId = ZoneId.systemDefault(),
+): String {
+    val day = at.atZone(zone).toLocalDate()
+    val today = now.atZone(zone).toLocalDate()
+    return when (day) {
+        today -> {
+            stringResource(R.string.map_partner_since, clockText(at))
+        }
+
+        today.minusDays(1) -> {
+            stringResource(R.string.map_partner_since_yesterday, clockText(at))
+        }
+
+        else -> {
+            val style = DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_ABBREV_MONTH or DateUtils.FORMAT_NO_YEAR
+            val date = DateUtils.formatDateTime(LocalContext.current, at.toEpochMilli(), style)
+            stringResource(R.string.map_partner_since_day, date, clockText(at))
+        }
+    }
+}
+
+/** What I stopped counts on this phone already; my partner hears of it once we are online (review M20 H1). */
+@Composable
+internal fun WaitingLine(
+    kind: LocationWish.Kind?,
+    partner: String,
+    modifier: Modifier = Modifier,
+) {
+    val text =
+        when (kind) {
+            LocationWish.Kind.Pause -> R.string.location_waiting_pause
+            LocationWish.Kind.StopTrip -> R.string.location_waiting_trip
+            LocationWish.Kind.No -> R.string.location_waiting_no
+            null -> return
+        }
+    Row(
+        modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(FloveTheme.spacing.s2),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(FloveIcons.Hourglass, null, Modifier.size(FloveTheme.spacing.s4), tint = FloveTheme.colors.amberText)
+        Text(stringResource(text, partner), style = FloveTheme.type.small, color = FloveTheme.colors.amberText)
+    }
+}
 
 /** The time of day the way this phone writes it. */
 @Composable

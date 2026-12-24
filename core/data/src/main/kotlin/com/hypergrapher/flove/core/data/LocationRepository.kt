@@ -9,8 +9,10 @@ import com.hypergrapher.flove.core.database.GamesDao
 import com.hypergrapher.flove.core.model.SessionState
 import com.hypergrapher.flove.core.model.location.GeoPoint
 import com.hypergrapher.flove.core.model.location.LocationState
+import com.hypergrapher.flove.core.model.location.LocationWish
 import com.hypergrapher.flove.core.model.location.ShareMode
 import com.hypergrapher.flove.core.model.location.SharedPosition
+import com.hypergrapher.flove.core.model.location.wishing
 import com.hypergrapher.flove.core.network.LocationDataSource
 import com.hypergrapher.flove.core.network.PlaceDraft
 import com.hypergrapher.flove.core.network.runCatchingFlove
@@ -19,9 +21,11 @@ import dagger.Module
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import dagger.multibindings.IntoMap
+import dagger.multibindings.IntoSet
 import dagger.multibindings.Multibinds
 import dagger.multibindings.StringKey
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -34,6 +38,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import java.time.Instant
 import java.util.concurrent.atomic.AtomicLong
@@ -46,6 +51,14 @@ import javax.inject.Singleton
  */
 fun interface LocationListener {
     suspend fun onState(state: LocationState?)
+
+    /** There is no couple any more, which is not the same as "not read yet" (review M20 M5). */
+    suspend fun onGone() = onState(null)
+}
+
+/** Sends what waits as soon as the phone is online, also when the app is closed by then. */
+fun interface LocationSendLater {
+    fun whenOnline()
 }
 
 /**
@@ -64,7 +77,8 @@ class LocationRepository
         private val premium: PremiumRepository,
         private val clock: Clock,
         private val listeners: dagger.Lazy<Set<@JvmSuppressWildcards LocationListener>> = dagger.Lazy { emptySet() },
-    ) {
+        private val sendLater: LocationSendLater = LocationSendLater { },
+    ) : CoupleGoneHook {
         internal var backoff = Backoff()
         private val json = Json { ignoreUnknownKeys = true }
 
@@ -81,6 +95,9 @@ class LocationRepository
         private val writing = Mutex()
         private var newest = 0L
 
+        /** One wish on its way to the server at a time. */
+        private val sending = Mutex()
+
         private fun me(): String? = (session.state.value as? SessionState.SignedIn)?.userId
 
         /**
@@ -89,29 +106,49 @@ class LocationRepository
          */
         val state: Flow<LocationState?> =
             combine(
-                dao.observeDocument(KEY).distinctUntilChanged().map { decode(it) },
+                combine(dao.observeDocument(KEY), dao.observeDocument(WISH), ::Pair).distinctUntilChanged(),
                 positions,
                 premium.state.map { it.isPremium }.distinctUntilChanged(),
                 couple.coupleId.distinctUntilChanged(),
-            ) { cached, where, isPremium, coupleId ->
+            ) { (document, wish), where, isPremium, coupleId ->
+                val cached = decode(document)
                 if (cached == null || coupleId == null) return@combine null
                 val shared = isPremium && cached.active && where.coupleId == coupleId
-                cached.copy(
-                    active = cached.active && isPremium,
-                    me = cached.me.copy(position = where.mine.takeIf { shared }),
-                    partner = cached.partner.copy(position = where.partner.takeIf { shared }),
-                )
+                cached
+                    .copy(
+                        active = cached.active && isPremium,
+                        me = cached.me.copy(position = where.mine.takeIf { shared }),
+                        partner = cached.partner.copy(position = where.partner.takeIf { shared }),
+                    ).wishing(wishOf(wish, coupleId)?.kind)
             }.distinctUntilChanged()
 
-        suspend fun refresh(): Outcome<Unit> = keep(looks = true) { source.state() }
+        suspend fun refresh(): Outcome<Unit> {
+            sendWaiting()
+            return look()
+        }
 
-        /** My yes or no. A no deletes my position on the server. */
+        private suspend fun look(): Outcome<Unit> = keep(looks = true) { source.state() }
+
+        /** My yes or no. A no deletes my position on the server, and counts at once, also offline. */
         suspend fun setConsent(
             consented: Boolean,
             mode: ShareMode? = null,
-        ): Outcome<Unit> = keep { source.setConsent(consented, mode) }
+        ): Outcome<Unit> {
+            if (!consented) return wish(LocationWish.Kind.No)
+            takeBack(LocationWish.Kind.No)
+            return afterWaiting { keep { source.setConsent(true, mode) } }
+        }
 
-        suspend fun pause(paused: Boolean): Outcome<Unit> = keep { source.pause(paused) }
+        /** A pause counts at once, also offline; the server hears of it as soon as it can. */
+        suspend fun pause(paused: Boolean): Outcome<Unit> {
+            if (paused) return wish(LocationWish.Kind.Pause)
+            val unsent = takeBack(LocationWish.Kind.Pause)
+            val result = keep { source.pause(false) }
+            if (!unsent || result.error() != FloveError.Network) return result
+            // the server never heard of the pause, so there is nothing to undo
+            tell()
+            return Outcome.Success(Unit)
+        }
 
         /** "Remind Deniz". */
         suspend fun ask(): Outcome<Unit> = runCatchingFlove { source.ask() }.alsoRefresh()
@@ -123,6 +160,7 @@ class LocationRepository
             battery: Int?,
             expiresAt: Instant? = null,
         ): Outcome<Boolean> {
+            if (waiting() != null) return Outcome.Success(false)
             val result = runCatchingFlove { source.report(point, accuracyM, battery, expiresAt) }
             if (result is Outcome.Success) {
                 if (result.value) {
@@ -132,12 +170,15 @@ class LocationRepository
                     refresh()
                 }
             }
+            if (result.error() == FloveError.NotPaired) onCoupleGone()
             return result
         }
 
-        suspend fun startTrip(): Outcome<Instant> = runCatchingFlove { source.startTrip() }.alsoRefresh()
+        suspend fun startTrip(): Outcome<Instant> =
+            afterWaiting { runCatchingFlove { source.startTrip() }.alsoRefresh() }
 
-        suspend fun stopTrip(): Outcome<Unit> = runCatchingFlove { source.stopTrip() }.alsoRefresh()
+        /** Counts at once, also offline. */
+        suspend fun stopTrip(): Outcome<Unit> = wish(LocationWish.Kind.StopTrip)
 
         suspend fun savePlace(
             id: String?,
@@ -153,7 +194,109 @@ class LocationRepository
             placeId: String,
             arrived: Boolean,
             at: Instant,
-        ): Outcome<Boolean> = runCatchingFlove { source.reportPlaceEvent(placeId, arrived, at) }.alsoRefresh()
+        ): Outcome<Boolean> {
+            // what the phone noticed before a pause it could not send yet is nobody's news any more
+            if (waiting()?.kind in QUIET) return Outcome.Success(false)
+            return runCatchingFlove { source.reportPlaceEvent(placeId, arrived, at) }.alsoRefresh()
+        }
+
+        // --- What I stopped and the server does not know yet (H1) ---
+
+        private fun wishOf(
+            text: String?,
+            coupleId: String,
+        ): LocationWish? =
+            text
+                ?.let { runCatching { json.decodeFromString(LocationWish.serializer(), it) }.getOrNull() }
+                ?.takeIf { it.couple == coupleId && it.user == me() }
+
+        private suspend fun waiting(): LocationWish? {
+            val text = dao.document(WISH) ?: return null
+            return couple.coupleId.first()?.let { wishOf(text, it) }
+        }
+
+        /**
+         * Keeps the wish, tells this phone, then the server. The caller may be a service that ends because of it, so
+         * none of this stops half way.
+         */
+        private suspend fun wish(kind: LocationWish.Kind): Outcome<Unit> =
+            withContext(NonCancellable) {
+                val user = me() ?: return@withContext Outcome.Failure(FloveError.Unauthorized)
+                val coupleId = couple.coupleId.first() ?: return@withContext Outcome.Failure(FloveError.NotPaired)
+                val text = json.encodeToString(LocationWish.serializer(), LocationWish(kind, user, coupleId))
+                sending.withLock {
+                    dao.putIf({ me() == user }, GameDocumentEntity(WISH, text, clock.now().toEpochMilli()))
+                }
+                sendLater.whenOnline()
+                tell()
+                val sent = send()
+                if (sent is Outcome.Failure && sent.error !in REFUSALS) Outcome.Success(Unit) else sent
+            }
+
+        /** True when nothing waits (any more). */
+        suspend fun sendWaiting(): Boolean {
+            send()
+            return waiting() == null
+        }
+
+        private suspend fun send(): Outcome<Unit> {
+            val sent =
+                sending.withLock {
+                    val kind = waiting()?.kind ?: return Outcome.Success(Unit)
+                    val result =
+                        runCatchingFlove {
+                            when (kind) {
+                                LocationWish.Kind.Pause -> source.pause(true)
+                                LocationWish.Kind.No -> source.setConsent(false, null)
+                                LocationWish.Kind.StopTrip -> source.stopTrip()
+                            }
+                        }.map { }
+                    if (result is Outcome.Success) {
+                        settle(kind)
+                    } else if (result.error() in REFUSALS) {
+                        dao.remove(WISH)
+                    }
+                    result
+                }
+            if (sent is Outcome.Success || sent.error() in REFUSALS) look()
+            return sent
+        }
+
+        /** The server knows: what counted here becomes what it said last, so nothing in between shows the old state. */
+        private suspend fun settle(kind: LocationWish.Kind) =
+            writing.withLock {
+                newest = order.incrementAndGet()
+                decode(dao.document(KEY))?.let {
+                    val text = json.encodeToString(LocationState.serializer(), it.wishing(kind))
+                    dao.put(GameDocumentEntity(KEY, text, clock.now().toEpochMilli()))
+                }
+                dao.remove(WISH)
+            }
+
+        private suspend fun takeBack(kind: LocationWish.Kind): Boolean =
+            sending.withLock {
+                (waiting()?.kind == kind).also { if (it) dao.remove(WISH) }
+            }
+
+        /** A change comes after what waits, or not at all: the server must hear them in this order. */
+        private suspend fun <T> afterWaiting(call: suspend () -> Outcome<T>): Outcome<T> =
+            if (sendWaiting()) call() else Outcome.Failure(FloveError.Network)
+
+        private suspend fun tell() {
+            val now = current()
+            listeners.get().forEach { it.onState(now) }
+        }
+
+        /** Unpaired, by me or by my partner: nothing of it stays, neither here nor in the system's lists (M5). */
+        override suspend fun onCoupleGone() {
+            writing.withLock {
+                newest = order.incrementAndGet()
+                dao.remove(KEY)
+                dao.remove(WISH)
+                positions.value = Positions()
+            }
+            listeners.get().forEach { it.onGone() }
+        }
 
         /**
          * Keeps everything fresh while the map is on screen: a realtime channel of its own, and a look once a minute,
@@ -205,7 +348,10 @@ class LocationRepository
             // a look is as old as its question, a change as new as its answer
             val asked = order.incrementAndGet()
             val fetched = runCatchingFlove { fetch() }
-            if (fetched !is Outcome.Success) return fetched as Outcome.Failure
+            if (fetched !is Outcome.Success) {
+                if (fetched.error() == FloveError.NotPaired) onCoupleGone()
+                return fetched as Outcome.Failure
+            }
             val turn = if (looks) asked else order.incrementAndGet()
             val state = fetched.value
             val bare = state.copy(me = state.me.copy(position = null), partner = state.partner.copy(position = null))
@@ -218,7 +364,7 @@ class LocationRepository
                 newest = turn
                 positions.value = Positions(coupleId, state.me.position, state.partner.position)
             }
-            listeners.get().forEach { it.onState(current()) }
+            tell()
             return Outcome.Success(Unit)
         }
 
@@ -227,10 +373,17 @@ class LocationRepository
 
         private companion object {
             const val KEY = "location"
+            const val WISH = "location-wish"
             const val LOOK_AGAIN_MS = 60_000L
 
             /** The other phone was faster; what I see is old. */
-            val STALE = setOf(FloveError.NotFound, FloveError.Conflict, FloveError.PremiumRequired)
+            val STALE =
+                setOf(FloveError.NotFound, FloveError.Conflict, FloveError.PremiumRequired, FloveError.NotPaired)
+
+            /** An answer, not an accident: trying again would not change it. */
+            val REFUSALS = STALE + FloveError.Forbidden
+
+            val QUIET = setOf(LocationWish.Kind.Pause, LocationWish.Kind.No)
         }
     }
 
@@ -251,6 +404,10 @@ class LocationSyncAction
 abstract class LocationSyncModule {
     @Multibinds
     abstract fun listeners(): Set<@JvmSuppressWildcards LocationListener>
+
+    @Binds
+    @IntoSet
+    abstract fun coupleGone(impl: LocationRepository): CoupleGoneHook
 
     @Binds
     @IntoMap

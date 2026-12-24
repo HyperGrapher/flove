@@ -1,5 +1,6 @@
 package com.hypergrapher.flove.core.model.location
 
+import java.time.Duration
 import java.time.Instant
 import java.util.Locale
 import kotlin.math.asin
@@ -69,6 +70,12 @@ object DistanceText {
  */
 object Together {
     const val NEAR_ENOUGH_M = 50.0
+
+    /** An older position does not say where somebody is now (`private.location_fresh` on the server). */
+    val FRESH: Duration = Duration.ofMinutes(10)
+
+    /** An older one says nothing about today: no trip ends there. */
+    val KNOWN: Duration = Duration.ofHours(24)
     private const val UNSURE_M = 150.0
 
     fun holds(
@@ -134,6 +141,13 @@ object GeofenceRules {
             ?.takeIf { it.active && it.placesEnabled }
             ?.watch
             .orEmpty()
+
+    /** Clearly not in it: also when the reading is as wrong as the phone says it may be. */
+    fun outside(
+        place: WatchedCircle,
+        at: GeoPoint,
+        accuracyM: Float,
+    ): Boolean = GeoMath.metres(at, GeoPoint(place.lat, place.lng)) > place.radiusM + accuracyM
 
     /**
      * What makes a circle a different one for the system. The same circle is never registered again, or the

@@ -1,11 +1,13 @@
 package com.hypergrapher.flove.core.data
 
 import com.hypergrapher.flove.core.common.Outcome
+import com.hypergrapher.flove.core.database.GameDocumentEntity
 import com.hypergrapher.flove.core.model.PremiumSource
 import com.hypergrapher.flove.core.model.SessionState
 import com.hypergrapher.flove.core.model.location.GeoPoint
 import com.hypergrapher.flove.core.model.location.LocationSide
 import com.hypergrapher.flove.core.model.location.LocationState
+import com.hypergrapher.flove.core.model.location.LocationWish
 import com.hypergrapher.flove.core.model.location.ShareMode
 import com.hypergrapher.flove.core.model.location.SharedPosition
 import com.hypergrapher.flove.core.model.location.SharingState
@@ -188,6 +190,156 @@ class LocationRepositoryTest {
             assertTrue(
                 env.locationSource.calls.containsAll(listOf("consent true always", "start trip", "stop trip")),
             )
+            env.close()
+        }
+
+    private suspend fun DataTestEnv.now() = location.current()!!
+
+    @Test
+    fun aPauseWithoutAConnectionCountsAtOnceAndIsSentLater() =
+        runTest {
+            // H1
+            val env = env(both.copy(me = both.me.copy(mode = ShareMode.Always)))
+            env.location.report(here, 8f, 50)
+            val told = mutableListOf<LocationState?>()
+            env.locationListeners += LocationListener { told += it }
+            env.locationSource.error = java.io.IOException("offline")
+            assertEquals(Outcome.Success(Unit), env.location.pause(true))
+            assertEquals(SharingState.PausedByMe, env.now().sharing)
+            assertEquals(LocationWish.Kind.Pause, env.now().waiting)
+            assertNull(env.now().me.position)
+            assertEquals("the phone hears it at once", SharingState.PausedByMe, told.first()!!.sharing)
+            assertEquals("and a job sends it", 1, env.wishRetries)
+
+            // back online, but not sent yet: no position leaves the phone, and no answer brings the old state back
+            env.locationSource.error = null
+            env.locationSource.calls.clear()
+            assertEquals(Outcome.Success(false), env.location.report(here, 8f, 50))
+            assertEquals(Outcome.Success(false), env.location.reportPlaceEvent("home", true, env.clock.now()))
+            assertTrue(env.locationSource.calls.toString(), env.locationSource.calls.isEmpty())
+            assertEquals(SharingState.PausedByMe, env.now().sharing)
+
+            assertTrue(env.location.sendWaiting())
+            assertEquals(listOf("pause true"), env.locationSource.calls.toList())
+            assertNull(env.now().waiting)
+            assertEquals(SharingState.PausedByMe, env.now().sharing)
+            env.close()
+        }
+
+    @Test
+    fun aTripAndTheYesStopWithoutAConnectionToo() =
+        runTest {
+            // H1
+            val env = env(both.copy(me = both.me.copy(mode = ShareMode.Always)))
+            env.location.startTrip()
+            env.locationSource.error = java.io.IOException("offline")
+            env.location.stopTrip()
+            assertNull(env.now().me.tripUntil)
+            assertEquals("back to what I chose", ShareMode.Always, env.now().me.mode)
+            assertTrue("we still share", env.now().active)
+            env.location.setConsent(false)
+            assertFalse(env.now().me.consented)
+            assertEquals("the later wish replaces the earlier", LocationWish.Kind.No, env.now().waiting)
+            env.locationSource.error = null
+            env.location.refresh()
+            assertTrue("consent false -" in env.locationSource.calls)
+            assertFalse(env.now().me.consented)
+            assertNull(env.now().waiting)
+            env.close()
+        }
+
+    @Test
+    fun goingOnTakesBackAPauseNobodyHeardOf() =
+        runTest {
+            // H1
+            val env = env()
+            env.locationSource.error = java.io.IOException("offline")
+            env.location.pause(true)
+            assertEquals(Outcome.Success(Unit), env.location.pause(false))
+            assertEquals(SharingState.Both, env.now().sharing)
+            assertNull(env.now().waiting)
+            env.locationSource.error = null
+            env.locationSource.calls.clear()
+            env.location.refresh()
+            assertFalse("pause true" in env.locationSource.calls)
+            env.close()
+        }
+
+    @Test
+    fun aNewTripComesAfterTheStopThatWaits() =
+        runTest {
+            // H1: the stop sent late would end the new trip
+            val env = env()
+            env.location.startTrip()
+            env.locationSource.error = java.io.IOException("offline")
+            env.location.stopTrip()
+            env.locationSource.error = null
+            env.locationSource.calls.clear()
+            env.location.startTrip()
+            assertEquals(listOf("stop trip", "start trip"), env.locationSource.calls.toList())
+            assertNotNull(env.now().me.tripUntil)
+            env.close()
+        }
+
+    @Test
+    fun aRefusalEndsTheWish() =
+        runTest {
+            // H1
+            val env = env()
+            env.locationSource.error = IllegalStateException("FLOVE:FORBIDDEN")
+            assertTrue(env.location.pause(true) is Outcome.Failure)
+            assertNull(env.db.gamesDao().document("location-wish"))
+            assertNull(env.now().waiting)
+            env.close()
+        }
+
+    @Test
+    fun aWishOfAnotherCoupleIsNotShownOrSent() =
+        runTest {
+            // H1
+            val env = env()
+            val other = """{"kind":"pause","user":"me","couple":"before"}"""
+            env.db.gamesDao().put(GameDocumentEntity("location-wish", other, 0))
+            assertNull(env.now().waiting)
+            assertTrue(env.location.sendWaiting())
+            assertFalse("pause true" in env.locationSource.calls)
+            env.close()
+        }
+
+    @Test
+    fun anUnpairLeavesNothingOnThisPhone() =
+        runTest {
+            // M5
+            val env = env()
+            var gone = 0
+            env.locationListeners +=
+                object : LocationListener {
+                    override suspend fun onState(state: LocationState?) = Unit
+
+                    override suspend fun onGone() {
+                        gone++
+                    }
+                }
+            env.location.report(here, 8f, 50)
+            env.locationSource.error = java.io.IOException("offline")
+            env.location.pause(true)
+            env.coupleSource.snapshot = null
+            env.couples.refresh()
+            assertEquals(1, gone)
+            assertNull(env.db.gamesDao().document("location"))
+            assertNull(env.db.gamesDao().document("location-wish"))
+            assertNull(env.location.current())
+            env.close()
+        }
+
+    @Test
+    fun anAnswerThatWeAreNoCoupleEndsItToo() =
+        runTest {
+            // M5
+            val env = env()
+            env.locationSource.error = IllegalStateException("FLOVE:NOT_PAIRED")
+            env.location.report(here, 8f, 50)
+            assertNull(env.db.gamesDao().document("location"))
             env.close()
         }
 }

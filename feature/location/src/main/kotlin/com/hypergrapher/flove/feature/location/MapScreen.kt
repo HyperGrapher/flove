@@ -116,6 +116,17 @@ fun MapRoute(
             },
             onAlways = viewModel::onPermissionAnswer,
         )
+
+    fun setOff() {
+        if (state.permission.access == LocationAccess.None) {
+            tripWanted = true
+            ask.position()
+        } else {
+            viewModel.startTrip()
+        }
+    }
+    // the trip's own notification is what ends it from outside, so Android 13 is asked first (review M20 L5)
+    val notifications = rememberNotificationAsk(::setOff)
     val actions =
         MapActions(
             onBack = onBack,
@@ -133,16 +144,11 @@ fun MapRoute(
         FloveBottomSheet({ explains = false }, accent = ActivityType.Location.color) {
             TripContent(
                 state.people.partnerName,
-                partnerKnown = state.location.partner.position != null,
+                partnerKnown = state.partnerKnown,
                 after = state.modeAfterTrip,
                 onStart = {
                     explains = false
-                    if (state.permission.access == LocationAccess.None) {
-                        tripWanted = true
-                        ask.position()
-                    } else {
-                        viewModel.startTrip()
-                    }
+                    notifications.first()
                 },
                 onLater = { explains = false },
             )
@@ -234,6 +240,7 @@ private fun mapContent(state: MapUiState): MapContent {
                     people.partnerAvatar.toAvatarImage(),
                     label = agoText(it.updatedAt, state.now),
                     live = it.fresh(state),
+                    told = it.updatedAt,
                 )
             },
         )
@@ -344,6 +351,7 @@ private fun Panel(
                 enter = if (animate) fadeIn() + expandVertically() else EnterTransition.None,
                 exit = if (animate) fadeOut() + shrinkVertically() else ExitTransition.None,
             ) { Stats(state) }
+            WaitingLine(state.waiting, state.people.partnerName)
             if (sharing.bothSaidYes) PanelButtons(state, actions) else ToConsent(actions)
         }
     }
@@ -373,7 +381,7 @@ private fun headline(state: MapUiState): Pair<String, String> {
                 place != null -> {
                     val since = checkNotNull(state.location.partner.atPlace).since
                     stringResource(R.string.map_partner_at, partner, place.name) to
-                        stringResource(R.string.map_partner_since, clockText(since))
+                        sinceText(since, state.now)
                 }
 
                 position != null -> {
@@ -528,7 +536,7 @@ private fun PanelButtons(
     }
 }
 
-/** Sets off, or ends the trip. While we are together there is nothing to do, and it wakes up when we part. */
+/** Ends the trip that runs, always; else sets off. Together there is nothing to do, and it wakes up when we part. */
 @Composable
 private fun TripButton(
     state: MapUiState,
@@ -538,17 +546,17 @@ private fun TripButton(
     val going = state.myTripUntil != null
     val (label, icon) =
         when {
-            state.together -> R.string.map_trip_together to FloveIcons.Heart
             going -> R.string.map_trip_stop to FloveIcons.X
+            state.together -> R.string.map_trip_together to FloveIcons.Heart
             else -> R.string.map_on_my_way to FloveIcons.Navigation
         }
     FloveButton(
         stringResource(label),
         { actions.onTrip(!going) },
         modifier,
-        if (going && !state.together) FloveButtonVariant.Danger else FloveButtonVariant.Primary,
+        if (going) FloveButtonVariant.Danger else FloveButtonVariant.Primary,
         leadingIcon = icon,
-        enabled = !state.busy && !state.together,
+        enabled = !state.busy && (going || !state.together),
     )
 }
 

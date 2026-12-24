@@ -84,7 +84,7 @@
     <string name="notif_unpaired_title">Du und %1$s seid nicht mehr verbunden</string>
     <string name="notif_unpaired_body">Euer gemeinsamer Bereich ist beendet. Tippe, um zu sehen, was du jetzt tun kannst.</string>
     <string name="notif_channel_places_name">Orte</string>
-    <string name="notif_channel_places_description">Wenn dein Lieblingsmensch an einem eurer Orte ankommt oder losgeht</string>
+    <string name="notif_channel_places_description">Wenn dein Lieblingsmensch an einem deiner Orte ankommt oder losgeht</string>
     <string name="notif_location_asked_title">%1$s möchte Standorte mit dir teilen</string>
     <string name="notif_location_asked_body">Es geht erst los, wenn ihr beide Ja sagt. Tippe, um zu sehen, wie es funktioniert.</string>
     <string name="notif_location_on_title">Ihr teilt jetzt beide euren Standort</string>

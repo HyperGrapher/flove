@@ -22,10 +22,12 @@ import com.hypergrapher.flove.core.model.location.AtPlace
 import com.hypergrapher.flove.core.model.location.GeoPoint
 import com.hypergrapher.flove.core.model.location.LocationSide
 import com.hypergrapher.flove.core.model.location.LocationState
+import com.hypergrapher.flove.core.model.location.LocationWish
 import com.hypergrapher.flove.core.model.location.Place
 import com.hypergrapher.flove.core.model.location.PlaceIcon
 import com.hypergrapher.flove.core.model.location.ShareMode
 import com.hypergrapher.flove.core.model.location.SharedPosition
+import com.hypergrapher.flove.core.model.location.wishing
 import com.hypergrapher.flove.core.testing.FloveDevice
 import com.hypergrapher.flove.core.testing.FloveLocale
 import com.hypergrapher.flove.core.testing.captureScreen
@@ -73,10 +75,10 @@ class LocationScreenshotTest {
         device: FloveDevice,
         locale: FloveLocale,
         end: Boolean = false,
-        blocked: Boolean = false,
+        limits: PhoneLimits = PhoneLimits(),
         scale: Float = 1f,
     ) = shoot(name, device, locale, end, scale) {
-        LocationContent(state.copy(location = state.location.named(locale)), LocationActions(), blocked = blocked)
+        LocationContent(state.copy(location = state.location.named(locale)), LocationActions(), limits = limits)
     }
 
     @Test fun off_modern_en() = consent("Location_Off", ui(false, false), FloveDevice.Modern, FloveLocale.En)
@@ -129,9 +131,29 @@ class LocationScreenshotTest {
             always().copy(permission = LocationPermission(LocationAccess.Precise)),
             FloveDevice.TallSmall,
             FloveLocale.De,
+            limits = PhoneLimits(alwaysBlocked = true),
         )
 
     @Test fun onTheWay_small_de() = consent("Location_OnTheWay", onTheWay(), FloveDevice.TallSmall, FloveLocale.De)
+
+    @Test fun alwaysUnseen_small_de() =
+        consent(
+            "Location_AlwaysUnseen",
+            always(),
+            FloveDevice.TallSmall,
+            FloveLocale.De,
+            limits = PhoneLimits(notificationsOff = true),
+        )
+
+    private fun LocationUiState.waits(kind: LocationWish.Kind) = copy(location = location.wishing(kind))
+
+    @Test fun pausedOffline_small_de() =
+        consent(
+            "Location_PausedOffline",
+            ui(true, true).waits(LocationWish.Kind.Pause),
+            FloveDevice.Small,
+            FloveLocale.De,
+        )
 
     @Test fun paused_modern_en() =
         consent("Location_Paused", ui(true, true, mePaused = true), FloveDevice.Modern, FloveLocale.En)
@@ -145,7 +167,7 @@ class LocationScreenshotTest {
             ui(true, true).copy(permission = LocationPermission()),
             FloveDevice.TallSmall,
             FloveLocale.De,
-            blocked = true,
+            limits = PhoneLimits(blocked = true),
         )
 
     @Test fun rough_modern_en() =
@@ -189,6 +211,14 @@ class LocationScreenshotTest {
 
     @Test fun mapTogether_small_de() = map("Map_Together", together(), FloveDevice.Small, FloveLocale.De)
 
+    @Test fun mapPausedOffline_small_de() =
+        map(
+            "Map_PausedOffline",
+            onMap(ui(true, true).waits(LocationWish.Kind.Pause)),
+            FloveDevice.Small,
+            FloveLocale.De,
+        )
+
     @Test fun mapPaused_small_de() =
         map("Map_Paused", onMap(ui(true, true, partnerPaused = true)), FloveDevice.Small, FloveLocale.De)
 
@@ -213,7 +243,7 @@ class LocationScreenshotTest {
     @Test fun placeNew_modern_en() =
         shoot("Place_New", FloveDevice.Modern, FloveLocale.En) {
             PlaceEditorContent(
-                PlaceEditorUiState(true, suggestion = "Bergmannstraße 12", partnerName = "Deniz"),
+                PlaceEditorUiState(true, point = HOME, suggestion = "Bergmannstraße 12", partnerName = "Deniz"),
                 remember { FloveMapState(HOME, PLACE_ZOOM) },
                 PlaceEditorActions(),
             )
@@ -222,7 +252,7 @@ class LocationScreenshotTest {
     @Test fun placeEdit_small_de() =
         shoot("Place_Edit", FloveDevice.Small, FloveLocale.De) {
             PlaceEditorContent(
-                PlaceEditorUiState(true, true, "Zuhause", radiusM = 300, partnerName = "Deniz"),
+                PlaceEditorUiState(true, true, "Zuhause", point = HOME, radiusM = 300, partnerName = "Deniz"),
                 remember { FloveMapState(HOME, PLACE_ZOOM) },
                 PlaceEditorActions(),
             )
@@ -241,8 +271,9 @@ class LocationScreenshotTest {
         name: String,
         device: FloveDevice,
         locale: FloveLocale,
+        scale: Float = 1f,
         content: @Composable () -> Unit,
-    ) = shoot(name, device, locale) {
+    ) = shoot(name, device, locale, scale = scale) {
         Box(Modifier.fillMaxSize(), Alignment.BottomCenter) {
             FloveSheetSurface(accent = FloveTheme.colors.sky) { content() }
         }
@@ -262,6 +293,17 @@ class LocationScreenshotTest {
     @Test fun tripSheet_small_de() =
         sheet("Trip_Sheet", FloveDevice.Small, FloveLocale.De) {
             TripContent("Deniz", partnerKnown = false, after = ShareMode.Live, {}, {})
+        }
+
+    @Test fun placeNowhere_small_de() =
+        shoot("Place_Nowhere", FloveDevice.Small, FloveLocale.De) {
+            PlaceEditorContent(PlaceEditorUiState(true), remember { FloveMapState() }, PlaceEditorActions())
+        }
+
+    /** L1: the buttons stay in reach with a large font. */
+    @Test fun tripSheet_small_de_large() =
+        sheet("Trip_Sheet", FloveDevice.Small, FloveLocale.De, scale = 1.3f) {
+            TripContent("Deniz", partnerKnown = false, after = null, {}, {})
         }
 
     /** The map's status for the shot that shows it missing. */

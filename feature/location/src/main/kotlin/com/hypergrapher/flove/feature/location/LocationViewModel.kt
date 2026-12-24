@@ -12,6 +12,7 @@ import com.hypergrapher.flove.core.location.LocationAccess
 import com.hypergrapher.flove.core.location.LocationPermission
 import com.hypergrapher.flove.core.model.games.GamePeople
 import com.hypergrapher.flove.core.model.location.LocationState
+import com.hypergrapher.flove.core.model.location.LocationWish
 import com.hypergrapher.flove.core.model.location.Place
 import com.hypergrapher.flove.core.model.location.ShareMode
 import com.hypergrapher.flove.core.network.PlaceDraft
@@ -42,6 +43,9 @@ data class LocationUiState(
     val now: Instant = Instant.EPOCH,
     val busy: Boolean = false,
 ) {
+    /** What I stopped and the server has not heard yet; not while the call is still on its way. */
+    val waiting: LocationWish.Kind? get() = location.waiting.takeIf { !busy }
+
     /** I said yes, but the phone does not let Flove see where I am. */
     val blind: Boolean get() = location.me.consented && permission.access == LocationAccess.None
 

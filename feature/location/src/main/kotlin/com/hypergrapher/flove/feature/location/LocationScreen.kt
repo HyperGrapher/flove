@@ -87,12 +87,23 @@ class LocationActions(
     val onMode: (ShareMode) -> Unit = {},
     val onAllow: () -> Unit = {},
     val onWakePlaces: () -> Unit = {},
+    val onNotifications: () -> Unit = {},
     val onAddPlace: () -> Unit = {},
     val onPlace: (String) -> Unit = {},
     val onSwitchPlace: (Place, Boolean) -> Unit = { _, _ -> },
     val onOpenMap: () -> Unit = {},
     val onOpenPremium: () -> Unit = {},
     val onRetry: () -> Unit = {},
+)
+
+/** What this phone does not let Flove do, and what the buttons for it can still reach. */
+data class PhoneLimits(
+    /** Location was refused for good: only the settings help. */
+    val blocked: Boolean = false,
+    /** "Allow all the time" was. */
+    val alwaysBlocked: Boolean = false,
+    /** Always sharing goes on, but its notification cannot be seen. */
+    val notificationsOff: Boolean = false,
 )
 
 /** Which sheet is open. */
@@ -126,6 +137,8 @@ fun LocationRoute(
                 sheet = LocationSheet.None
             },
         )
+    // always sharing shows a notification, so Android 13 is asked first (review M20 L5)
+    val notifications = rememberNotificationAsk(ask.always)
     val actions =
         LocationActions(
             onBack = onBack,
@@ -143,7 +156,9 @@ fun LocationRoute(
             onPause = viewModel::pause,
             onMode = { if (it == ShareMode.Always) sheet = LocationSheet.Always else viewModel.setMode(it) },
             onAllow = ask.position,
-            onWakePlaces = { sheet = LocationSheet.Places },
+            // refused for good: the button leads to the settings, not around in a circle (review M20 L6)
+            onWakePlaces = { if (ask.alwaysBlocked) ask.always() else sheet = LocationSheet.Places },
+            onNotifications = notifications.turnOn,
             onAddPlace = { onOpenPlace(null) },
             onPlace = onOpenPlace,
             onSwitchPlace = viewModel::switchPlace,
@@ -152,7 +167,7 @@ fun LocationRoute(
             onRetry = viewModel::refresh,
         )
     Box(modifier.fillMaxSize()) {
-        LocationContent(state, actions, blocked = ask.blocked)
+        LocationContent(state, actions, limits = PhoneLimits(ask.blocked, ask.alwaysBlocked, notifications.off))
         FloveToastHost(toast, accent = ActivityType.Location.color)
     }
     when (sheet) {
@@ -178,7 +193,7 @@ fun LocationRoute(
                 AlwaysContent(
                     state.people.partnerName,
                     asks = !state.permission.always,
-                    onContinue = ask.always,
+                    onContinue = notifications.first,
                     onLater = { sheet = LocationSheet.None },
                 )
             }
@@ -202,7 +217,7 @@ fun LocationContent(
     state: LocationUiState,
     actions: LocationActions,
     modifier: Modifier = Modifier,
-    blocked: Boolean = false,
+    limits: PhoneLimits = PhoneLimits(),
     scroll: ScrollState = rememberScrollState(),
 ) {
     val spacing = FloveTheme.spacing
@@ -240,7 +255,8 @@ fun LocationContent(
                 ) {
                     Intro(state)
                     ConsentCard(state, actions)
-                    if (state.premium) Sharing(state, actions, blocked)
+                    WaitingLine(state.waiting, state.people.partnerName)
+                    if (state.premium) Sharing(state, actions, limits)
                     Promise(state.people.partnerName)
                     if (state.premium && state.location.me.consented) {
                         FloveButton(
@@ -419,8 +435,9 @@ private fun status(
 private fun ColumnScope.Sharing(
     state: LocationUiState,
     actions: LocationActions,
-    blocked: Boolean,
+    limits: PhoneLimits,
 ) {
+    val blocked = limits.blocked
     val me = state.location.me
     val partner = state.people.partnerName
     if (state.blind || blocked) {
@@ -452,14 +469,16 @@ private fun ColumnScope.Sharing(
                 trailing = { FloveSwitch(me.paused, actions.onPause, enabled = !state.busy) },
             )
         }
-        Modes(state, actions)
+        Modes(state, actions, limits)
     }
     if (state.placesAsleep) {
         Hint(
             FloveIcons.MapPin,
             stringResource(R.string.places_asleep_title, partner),
             stringResource(R.string.places_asleep_body, partner),
-            stringResource(R.string.places_asleep_action),
+            stringResource(
+                if (limits.alwaysBlocked) R.string.location_open_settings else R.string.places_asleep_action,
+            ),
             actions.onWakePlaces,
         )
     }
@@ -471,6 +490,7 @@ private fun ColumnScope.Sharing(
 private fun Modes(
     state: LocationUiState,
     actions: LocationActions,
+    limits: PhoneLimits,
 ) {
     val me = state.location.me
     val partner = state.people.partnerName
@@ -502,8 +522,18 @@ private fun Modes(
             FloveIcons.LocateFixed,
             stringResource(R.string.always_asleep_title),
             stringResource(R.string.always_asleep_body),
-            stringResource(R.string.always_asleep_action),
+            stringResource(
+                if (limits.alwaysBlocked) R.string.location_open_settings else R.string.always_asleep_action,
+            ),
             { actions.onMode(ShareMode.Always) },
+        )
+    } else if (limits.notificationsOff && chosen == ShareMode.Always) {
+        Hint(
+            FloveIcons.Bell,
+            stringResource(R.string.always_unseen_title),
+            stringResource(R.string.always_unseen_body),
+            stringResource(R.string.always_unseen_action),
+            actions.onNotifications,
         )
     }
     ModeCard(

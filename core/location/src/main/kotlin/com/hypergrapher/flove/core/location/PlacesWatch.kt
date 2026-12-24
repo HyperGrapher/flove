@@ -18,6 +18,7 @@ import androidx.work.WorkerFactory
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
 import com.google.android.gms.location.Geofence
+import com.google.android.gms.location.GeofenceStatusCodes
 import com.google.android.gms.location.GeofencingEvent
 import com.google.android.gms.location.GeofencingRequest
 import com.google.android.gms.location.LocationServices
@@ -33,8 +34,8 @@ import com.hypergrapher.flove.core.model.SessionState
 import com.hypergrapher.flove.core.model.location.GeofenceRules
 import com.hypergrapher.flove.core.model.location.LocationState
 import com.hypergrapher.flove.core.model.location.WatchedCircle
+import dagger.hilt.android.AndroidEntryPoint
 import dagger.hilt.android.qualifiers.ApplicationContext
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -54,8 +55,16 @@ interface Geofences {
 
     suspend fun remove(ids: List<String>)
 
-    /** The system has dropped them all (a restart). */
+    /** The system has dropped them all (a restart, or location was switched off). What I was [inside] stays known. */
     fun forget()
+
+    /** The circles I arrived in and have not left. */
+    fun inside(): Set<String>
+
+    fun setInside(
+        id: String,
+        inside: Boolean,
+    )
 }
 
 /**
@@ -68,18 +77,42 @@ class PlacesWatch
     constructor(
         private val geofences: Geofences,
         private val device: DeviceLocation,
+        private val events: PlaceEvents,
+        private val clock: Clock,
     ) : LocationListener,
         SignOutHook {
         private val lock = Mutex()
 
-        override suspend fun onState(state: LocationState?) =
+        override suspend fun onState(state: LocationState?) {
+            sync(state)
+        }
+
+        /** True when the system watches everything it should. */
+        private suspend fun sync(state: LocationState?): Boolean =
             lock.withLock {
                 device.recheck()
                 val wanted = if (device.permission.value.placesWork) GeofenceRules.wanted(state) else emptyList()
                 val diff = GeofenceRules.diff(geofences.registered(), wanted)
                 if (diff.remove.isNotEmpty()) geofences.remove(diff.remove)
-                if (diff.add.isNotEmpty()) geofences.add(diff.add)
+                diff.add.isEmpty() || geofences.add(diff.add)
             }
+
+        /**
+         * After the system lost the circles. Nobody noticed a departure meanwhile, so where I am now decides: clearly
+         * outside of a circle I was in is a departure (review M20 M2). False: not everything is watched yet.
+         */
+        internal suspend fun setUpAgain(state: LocationState?): Boolean {
+            val watched = sync(state)
+            val left = GeofenceRules.wanted(state).filter { it.id in geofences.inside() }
+            val fix = (if (left.isEmpty()) null else device.current()) ?: return watched
+            left.filter { GeofenceRules.outside(it, fix.point, fix.accuracyM) }.forEach {
+                geofences.setInside(it.id, false)
+                events.report(it.id, arrived = false, clock.now().toEpochMilli())
+            }
+            return watched
+        }
+
+        override suspend fun onGone() = onUserGone()
 
         override suspend fun onUserGone() = lock.withLock { geofences.remove(geofences.registered().keys.toList()) }
     }
@@ -93,6 +126,7 @@ class PlayGeofences
     ) : Geofences {
         private val client by lazy { LocationServices.getGeofencingClient(context) }
         private val prefs by lazy { context.getSharedPreferences("geofences", Context.MODE_PRIVATE) }
+        private val insidePrefs by lazy { context.getSharedPreferences("geofences-inside", Context.MODE_PRIVATE) }
 
         private val pending: PendingIntent
             get() {
@@ -122,9 +156,17 @@ class PlayGeofences
             if (ids.isEmpty()) return
             done { client.removeGeofences(ids) }
             prefs.edit { ids.forEach(::remove) }
+            insidePrefs.edit { ids.forEach(::remove) }
         }
 
         override fun forget() = prefs.edit { clear() }
+
+        override fun inside(): Set<String> = insidePrefs.all.keys.toSet()
+
+        override fun setInside(
+            id: String,
+            inside: Boolean,
+        ) = insidePrefs.edit { if (inside) putBoolean(id, true) else remove(id) }
 
         private fun circle(place: WatchedCircle): Geofence =
             Geofence
@@ -157,8 +199,32 @@ class PlayGeofences
         }
     }
 
+/** Tells the server about arrivals and departures, in order. */
+fun interface PlaceEvents {
+    fun report(
+        placeId: String,
+        arrived: Boolean,
+        at: Long,
+    )
+}
+
+class WorkPlaceEvents
+    @Inject
+    constructor(
+        @ApplicationContext private val context: Context,
+    ) : PlaceEvents {
+        override fun report(
+            placeId: String,
+            arrived: Boolean,
+            at: Long,
+        ) = PlaceEventWorker.enqueue(context, placeId, arrived, at)
+    }
+
 /** The system saw me arrive or leave; the network part is a job, because a receiver has only seconds. */
+@AndroidEntryPoint
 class GeofenceReceiver : BroadcastReceiver() {
+    @Inject lateinit var geofences: Geofences
+
     override fun onReceive(
         context: Context,
         intent: Intent,
@@ -166,6 +232,8 @@ class GeofenceReceiver : BroadcastReceiver() {
         val event = GeofencingEvent.fromIntent(intent) ?: return
         if (event.hasError()) {
             FloveLog.w("places", "event error ${event.errorCode}")
+            // location was switched off, and with it every circle is gone: they are set up again (review M20 M3)
+            if (event.errorCode == GeofenceStatusCodes.GEOFENCE_NOT_AVAILABLE) PlacesRestartWorker.enqueue(context)
             return
         }
         val arrived =
@@ -175,7 +243,10 @@ class GeofenceReceiver : BroadcastReceiver() {
                 else -> return
             }
         val at = event.triggeringLocation?.time ?: System.currentTimeMillis()
-        event.triggeringGeofences.orEmpty().forEach { PlaceEventWorker.enqueue(context, it.requestId, arrived, at) }
+        event.triggeringGeofences.orEmpty().forEach {
+            geofences.setInside(it.requestId, arrived)
+            PlaceEventWorker.enqueue(context, it.requestId, arrived, at)
+        }
     }
 }
 
@@ -203,7 +274,11 @@ class PlaceEventWorker(
     override suspend fun doWork(): Result {
         val place = inputData.getString(PLACE) ?: return Result.success()
         // the job may be what started the process: the session is still being read
-        if (session.state.first { it != SessionState.Unknown } !is SessionState.SignedIn) return Result.success()
+        when (session.awaitSession()) {
+            is SessionState.SignedIn -> Unit
+            SessionState.SignedOut -> return Result.success()
+            SessionState.Unknown -> return Result.retry()
+        }
         val at = Instant.ofEpochMilli(inputData.getLong(AT, 0))
         val result = location.reportPlaceEvent(place, inputData.getBoolean(ARRIVED, true), at)
         val error = (result as? Outcome.Failure)?.error ?: return Result.success()
@@ -248,13 +323,16 @@ class PlacesRestartWorker(
     private val watch: PlacesWatch,
 ) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
-        geofences.forget()
-        if (session.state.first { it != SessionState.Unknown } is SessionState.SignedIn) {
-            watch.onState(
-                location.current(),
-            )
+        // another try only adds what is still missing
+        if (runAttemptCount == 0) geofences.forget()
+        return when (session.awaitSession()) {
+            // while location is off the system takes no circle; it is tried again, later and later
+            is SessionState.SignedIn -> if (watch.setUpAgain(location.current())) Result.success() else Result.retry()
+
+            SessionState.SignedOut -> Result.success()
+
+            SessionState.Unknown -> Result.retry()
         }
-        return Result.success()
     }
 
     companion object {
@@ -264,7 +342,9 @@ class PlacesRestartWorker(
                 .enqueueUniqueWork(
                     "places-restart",
                     ExistingWorkPolicy.REPLACE,
-                    OneTimeWorkRequestBuilder<PlacesRestartWorker>().build(),
+                    OneTimeWorkRequestBuilder<PlacesRestartWorker>()
+                        .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 1, TimeUnit.MINUTES)
+                        .build(),
                 )
         }
     }
@@ -300,6 +380,10 @@ class LocationWorkerFactory
                     geofences.get(),
                     watch.get(),
                 )
+            }
+
+            WishWorker::class.java.name -> {
+                WishWorker(appContext, workerParameters, location.get(), session.get())
             }
 
             SharingWatchWorker::class.java.name -> {

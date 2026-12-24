@@ -116,7 +116,7 @@ internal fun SpotPickerRoute(
                 arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION),
             )
         },
-        onPick = { onPicked(map.centre) },
+        onPick = { onPicked(map.spot) },
         onBack = onBack,
     )
 }

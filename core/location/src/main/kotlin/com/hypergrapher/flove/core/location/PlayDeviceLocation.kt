@@ -30,6 +30,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
@@ -38,6 +39,26 @@ import java.util.Locale
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.coroutines.resume
+
+/** Enough to send one reading; the lock ends by itself. */
+internal const val SEND_MS = 15_000L
+
+/** Keeps the processor on only until the collector is done with a reading, sent or dropped (review M20 M4). */
+internal fun <T> Flow<T>.keepingAwake(lock: PowerManager.WakeLock?): Flow<T> =
+    if (lock == null) {
+        this
+    } else {
+        flow {
+            collect { reading ->
+                lock.acquire(SEND_MS)
+                try {
+                    emit(reading)
+                } finally {
+                    if (lock.isHeld) lock.release()
+                }
+            }
+        }
+    }
 
 /** [DeviceLocation] with the fused provider of Play services. */
 @Singleton
@@ -75,13 +96,13 @@ class PlayDeviceLocation
         override fun fixes(request: FixRequest): Flow<DeviceFix> {
             recheck()
             if (state.value.access == LocationAccess.None) return emptyFlow()
+            val awake =
+                context
+                    .getSystemService(PowerManager::class.java)
+                    ?.takeIf { request.background }
+                    ?.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "flove:position")
+                    ?.apply { setReferenceCounted(false) }
             return callbackFlow {
-                val awake =
-                    context
-                        .getSystemService(PowerManager::class.java)
-                        ?.takeIf { request.background }
-                        ?.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "flove:position")
-                        ?.apply { setReferenceCounted(false) }
                 val callback =
                     object : LocationCallback() {
                         override fun onLocationResult(result: LocationResult) {
@@ -105,7 +126,7 @@ class PlayDeviceLocation
                     close()
                 }
                 awaitClose { client.removeLocationUpdates(callback) }
-            }
+            }.keepingAwake(awake)
         }
 
         override suspend fun current(): DeviceFix? {
@@ -190,8 +211,6 @@ class PlayDeviceLocation
         private companion object {
             const val TAG = "location"
 
-            /** Enough to send one reading; the lock ends by itself. */
-            const val SEND_MS = 15_000L
             const val FRESH_MS = 30_000L
             const val WAIT_MS = 12_000L
             const val NAME_WAIT_MS = 5_000L

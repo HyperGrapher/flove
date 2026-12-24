@@ -3,6 +3,7 @@ package com.hypergrapher.flove.core.model.location
 import com.hypergrapher.flove.core.model.games.GameTime
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.Transient
 import java.time.Instant
 
 /*
@@ -152,6 +153,8 @@ data class LocationState(
     val places: List<Place> = emptyList(),
     /** What this phone looks out for, for my partner. */
     val watch: List<WatchedCircle> = emptyList(),
+    /** Already true on this phone, and the server does not know yet. */
+    @Transient val waiting: LocationWish.Kind? = null,
 ) {
     val sharing: SharingState get() = SharingState.of(me, partner)
 }

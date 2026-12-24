@@ -1,6 +1,7 @@
 package com.hypergrapher.flove.core.location
 
 import com.hypergrapher.flove.core.data.LocationListener
+import com.hypergrapher.flove.core.data.LocationSendLater
 import com.hypergrapher.flove.core.data.SignOutHook
 import dagger.Binds
 import dagger.Module
@@ -16,6 +17,12 @@ abstract class LocationModule {
 
     @Binds
     abstract fun trip(impl: ServiceTripControl): TripControl
+
+    @Binds
+    abstract fun sendLater(impl: WorkLocationSendLater): LocationSendLater
+
+    @Binds
+    abstract fun placeEvents(impl: WorkPlaceEvents): PlaceEvents
 
     @Binds
     abstract fun geofences(impl: PlayGeofences): Geofences
