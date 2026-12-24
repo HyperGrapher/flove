@@ -1,0 +1,46 @@
+name: measure
+on:
+  push:
+    branches: ['measure/r8']
+permissions:
+  contents: read
+concurrency:
+  group: measure-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  FLOVE_DEV_TOOLS: "true"
+jobs:
+  r8:
+    name: r8 ${{ matrix.jvm }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {jvm: today, args: "-Xmx6g -XX:+UseParallelGC", k: "-Xmx2g"}
+          - {jvm: heap9, args: "-Xmx9g -XX:+UseParallelGC", k: "-Xmx2g"}
+          - {jvm: c1, args: "-Xmx6g -XX:+UseParallelGC -XX:TieredStopAtLevel=1", k: "-Xmx2g -XX:TieredStopAtLevel=1"}
+          - {jvm: kotlinC1, args: "-Xmx6g -XX:+UseParallelGC", k: "-Xmx3g -XX:+UseParallelGC -XX:TieredStopAtLevel=1"}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/*/screenshots/
+            !/*/*/screenshots/
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '21'}
+      - uses: gradle/actions/setup-gradle@v4
+        with: {cache-read-only: true}
+      - env:
+          GRADLE_OPTS: "-Dorg.gradle.jvmargs='${{ matrix.args }} -Dfile.encoding=UTF-8' -Dkotlin.daemon.jvm.options="
+        run: |
+          mkdir -p ~/.gradle; printf 'org.gradle.jvmargs=%s -Dfile.encoding=UTF-8\nkotlin.daemon.jvmargs=%s\n' "${{ matrix.args }}" "${{ matrix.k }}" >> ~/.gradle/gradle.properties
+          unset GRADLE_OPTS
+          t() { s=$(date +%s); "$@" > log.txt 2>&1; echo "R8 ${{ matrix.jvm }} rc=$? $(( $(date +%s)-s ))s ${*:2}"; }
+          t ./gradlew :app:compileReleaseKotlin --no-build-cache
+          t ./gradlew :app:assembleRelease --no-build-cache
+          ./gradlew --stop
+          t ./gradlew :app:minifyReleaseWithR8 --rerun --no-build-cache
