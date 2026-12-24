@@ -1,0 +1,4 @@
+[
+  {"id":"games-a","module":":feature:games","tests":"*GamesFilmA*","only":""},
+  {"id":"games-sw","module":":feature:games","tests":"*GamesFilmA*","only":"s13","render":"software","dpi":"xxhdpi"}
+]

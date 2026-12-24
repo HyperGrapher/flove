@@ -30,6 +30,7 @@ dependencies {
     implementation(libs.roborazzi)
     implementation(libs.roborazzi.compose)
     implementation(libs.androidx.core.ktx)
+    implementation(libs.coil.compose)
     implementation(libs.junit)
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.kotlinx.coroutines.test)

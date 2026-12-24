@@ -1,0 +1,75 @@
+name: takes
+# Records takes of the screens from the tests. Runs only on this branch, publishes nothing readable:
+# the clips leave encrypted for one key.
+on:
+  push:
+    branches: [promo-video]
+
+permissions:
+  contents: read
+
+env:
+  GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx3g -Dfile.encoding=UTF-8"
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      jobs: ${{ steps.read.outputs.jobs }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: read
+        run: echo "jobs=$(jq -c . .github/film/jobs.json)" >> "$GITHUB_OUTPUT"
+  take:
+    needs: plan
+    name: ${{ matrix.job.id }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        job: ${{ fromJson(needs.plan.outputs.jobs) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: false
+      - name: Tools
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
+      - name: Record
+        env:
+          FILM_OUT: ${{ runner.temp }}/takes
+          FILM_ONLY: ${{ matrix.job.only }}
+          FILM_PASS: ${{ matrix.job.pass }}
+          FILM_DPI: ${{ matrix.job.dpi || 'xxxhdpi' }}
+          FILM_RENDER: ${{ matrix.job.render || 'hardware' }}
+          MODULE: ${{ matrix.job.module }}
+          TESTS: ${{ matrix.job.tests }}
+        run: |
+          mkdir -p "$FILM_OUT"
+          code=0
+          ./gradlew -I .github/film.init.gradle.kts "$MODULE:testDebugUnitTest" --tests "$TESTS" --continue \
+            > "$FILM_OUT/gradle.txt" 2>&1 || code=$?
+          grep -E "^e: |BUILD|FAILED" "$FILM_OUT/gradle.txt" | cut -c1-300 | head -40 || true
+          exit $code
+      - name: Seal
+        if: always()
+        env:
+          OUT: ${{ runner.temp }}/takes
+          MODULE: ${{ matrix.job.module }}
+        run: |
+          cp -r "$(echo "${MODULE#:}" | tr ':' '/')/build/test-results" "$OUT/results" 2>/dev/null || true
+          tar -C "$OUT" -cf - . | openssl cms -encrypt -binary -stream -aes256 -outform DER \
+            -out "$RUNNER_TEMP/sealed.bin" .github/film/cert.pem
+          ls -la "$RUNNER_TEMP/sealed.bin"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sealed-${{ matrix.job.id }}
+          path: ${{ runner.temp }}/sealed.bin
+          compression-level: 0
+          retention-days: 2
