@@ -1,3 +1,5 @@
+@file:Suppress("TooManyFunctions") // the one place that knows where every screen leads
+
 package com.hypergrapher.flove
 
 import androidx.activity.ComponentActivity
@@ -49,6 +51,8 @@ import com.hypergrapher.flove.core.model.nav.JarKey
 import com.hypergrapher.flove.core.model.nav.LetterKey
 import com.hypergrapher.flove.core.model.nav.LetterWriterKey
 import com.hypergrapher.flove.core.model.nav.LettersKey
+import com.hypergrapher.flove.core.model.nav.ListenKey
+import com.hypergrapher.flove.core.model.nav.ListenQueueKey
 import com.hypergrapher.flove.core.model.nav.LocationKey
 import com.hypergrapher.flove.core.model.nav.LocationMapKey
 import com.hypergrapher.flove.core.model.nav.MemoriesKey
@@ -95,6 +99,10 @@ import com.hypergrapher.flove.feature.location.locationEntries
 import com.hypergrapher.flove.feature.memories.memoriesEntry
 import com.hypergrapher.flove.feature.memories.memoryEntries
 import com.hypergrapher.flove.feature.music.HomeSongsRoutes
+import com.hypergrapher.flove.feature.music.ListenBanner
+import com.hypergrapher.flove.feature.music.ListenHost
+import com.hypergrapher.flove.feature.music.ListenMiniBar
+import com.hypergrapher.flove.feature.music.LocalListen
 import com.hypergrapher.flove.feature.music.SongPlayerHost
 import com.hypergrapher.flove.feature.music.songEntries
 import com.hypergrapher.flove.feature.premium.premiumEntry
@@ -220,6 +228,21 @@ internal fun MainTabs(
 
     val feedBadge by hiltViewModel<FeedBadgeViewModel>().needsYouCount.collectAsStateWithLifecycle()
     SongPlayerHost {
+        ListenHost(onOpen = navigator::openListening) {
+            MainScreens(navigator, pendingOpen, feedBadge)
+        }
+    }
+}
+
+/** The tabs, with what Spotify plays above the bar and my partner's invitation over all of them. */
+@Composable
+private fun MainScreens(
+    navigator: TabNavigator,
+    pendingOpen: PendingOpen,
+    feedBadge: Int,
+) {
+    val listeningPage = navigator.currentStack.any { it == ListenKey }
+    Box(Modifier.fillMaxSize()) {
         MainShell(
             selectedIndex = navigator.selectedIndex,
             onTabSelected = navigator::select,
@@ -272,14 +295,21 @@ internal fun MainTabs(
                     },
             )
         }
+        ListenBanner(visible = !listeningPage, onOpen = navigator::openListening)
     }
 }
 
 /** The song that Flove started, while Spotify plays it; null puts the bar away. */
 @Composable
 private fun miniPlayer(navigator: TabNavigator): (@Composable () -> Unit)? {
+    if (LocalListen.current.running) return { ListenMiniBar(onOpen = navigator::openListening) }
     if (!LocalSongPlayer.current.playback.barVisible) return null
     return { SongMiniPlayer(onOpen = { id -> navigator.push(if (id != null) SongKey(id) else SongsKey) }) }
+}
+
+/** The page of "Listen together" is there once, however one gets to it. */
+private fun TabNavigator.openListening() {
+    if (currentStack.lastOrNull() != ListenKey) push(ListenKey)
 }
 
 /** A song shared from a music app opens the share sheet over whatever is open. */
@@ -304,6 +334,7 @@ private fun EntryProviderScope<NavKey>.songScreens(navigator: TabNavigator) {
         onHum = { navigator.push(HumRecordKey()) },
         onOpenAccount = { navigator.push(YourSpotifyKey) },
         onOpenCommon = { navigator.push(CommonSongsKey) },
+        onOpenQueue = { navigator.push(ListenQueueKey) },
         onSent = { place ->
             navigator.back()
             when {
@@ -546,6 +577,10 @@ private fun TabNavigator.openTarget(
             push(RoundKey(target.roundId, target.promptId))
         }
 
+        OpenTarget.Listen -> {
+            openListening()
+        }
+
         is OpenTarget.Guess -> {
             select(TopLevelKeys.indexOf(ExploreKey))
             push(GuessKey(target.roundId))
@@ -594,6 +629,7 @@ private fun NavKey?.toOpenTarget(): OpenTarget? =
         LettersKey -> OpenTarget.Letters
         is LetterKey -> OpenTarget.Letter(letterId)
         SongsKey -> OpenTarget.Songs
+        ListenKey, ListenQueueKey -> OpenTarget.Listen
         is SongKey -> OpenTarget.Song(songId)
         CalendarKey -> OpenTarget.Calendar
         LocationKey -> OpenTarget.Location

@@ -112,4 +112,9 @@
     <string name="test_partner_action_toggle_can_play">Has Spotify Premium, or not</string>
     <string name="test_partner_action_song_letter">Send a letter with a song</string>
     <string name="test_partner_action_our_song">Pick our song</string>
+  <string name="test_partner_action_listen_invite">Invite to listen together</string>
+  <string name="test_partner_action_listen_join">Join my invitation to listen</string>
+  <string name="test_partner_action_listen_pause">Pause or play the shared song</string>
+  <string name="test_partner_action_listen_next">Next shared song</string>
+  <string name="test_partner_action_listen_leave">Leave listening together</string>
 </resources>

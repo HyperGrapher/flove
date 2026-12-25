@@ -240,6 +240,11 @@ private fun actionLabel(action: DevPartnerActions): Int =
         DevPartnerActions.PlayWho -> R.string.test_partner_action_play_who
         DevPartnerActions.SpotifyPlay -> R.string.test_partner_action_spotify_play
         DevPartnerActions.ShareTopSongs -> R.string.test_partner_action_top_songs
+        DevPartnerActions.ListenInvite -> R.string.test_partner_action_listen_invite
+        DevPartnerActions.ListenJoin -> R.string.test_partner_action_listen_join
+        DevPartnerActions.ListenPause -> R.string.test_partner_action_listen_pause
+        DevPartnerActions.ListenNext -> R.string.test_partner_action_listen_next
+        DevPartnerActions.ListenLeave -> R.string.test_partner_action_listen_leave
         DevPartnerActions.ToggleCanPlay -> R.string.test_partner_action_toggle_can_play
     }
 

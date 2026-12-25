@@ -4,6 +4,8 @@ import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import com.hypergrapher.flove.core.model.music.SongPlace
 import com.hypergrapher.flove.core.model.nav.CommonSongsKey
+import com.hypergrapher.flove.core.model.nav.ListenKey
+import com.hypergrapher.flove.core.model.nav.ListenQueueKey
 import com.hypergrapher.flove.core.model.nav.MusicSettingsKey
 import com.hypergrapher.flove.core.model.nav.ShareSongKey
 import com.hypergrapher.flove.core.model.nav.SongKey
@@ -19,6 +21,7 @@ fun EntryProviderScope<NavKey>.songEntries(
     onSent: (SongPlace) -> Unit,
     onOpenAccount: () -> Unit,
     onOpenCommon: () -> Unit,
+    onOpenQueue: () -> Unit,
 ) {
     entry<SongsKey> {
         OurSongsRoute(
@@ -29,6 +32,8 @@ fun EntryProviderScope<NavKey>.songEntries(
             onOpenCommon = onOpenCommon,
         )
     }
+    entry<ListenKey> { ListenRoute(onBack, onQueue = onOpenQueue) }
+    entry<ListenQueueKey> { ListenQueueRoute(onBack) }
     entry<CommonSongsKey> { CommonSongsRoute(onBack) }
     entry<YourSpotifyKey> { YourSpotifyRoute(onBack) }
     entry<SongKey> { key -> SongRoute(songId = key.songId, onBack = onBack) }
