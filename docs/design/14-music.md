@@ -137,6 +137,8 @@ The phone reads the id with the same rules (`SongLink` in `core:model`) to show 
 | `round_sent` (payload `kind`) | yes | yes | Round | M21D |
 | `round_guessed` (payload `kind`) | yes | yes | Round | M21D |
 | `round_judged` (payload `kind`, `verdict`) | yes | yes | Round | M21D |
+| `who_started` (payload `round_id`) | yes | yes | Who sent it? | M21E |
+| `who_answered` (payload `round_id`) | yes | yes | Who sent it? | M21E |
 | `listen_invite` | yes | yes | Listen together | M21G |
 
 Payloads never hold a title, like every hidden value in the feed. The row reads title and cover from Room. Push texts: "Deniz picked today's song" / "Tap to see which one"; for a hum "Deniz hummed something for you" / "Can you guess it?"; for an invite "Deniz wants to listen with you" / "Tap to join". A row of a deleted song disappears like a row of a deleted memory. Channel `partner`.
@@ -300,6 +302,7 @@ who_rounds     id, couple_id, started_by, song_ids uuid[5], created_at;  who_ans
 - `guess_secrets` is readable by the sender always and by the guesser only after the guess (like `letter_bodies`). The hint comes from `open_hint(id)` alone, which records that it was used.
 - The guesser can't read `spotify_id` from the table before the guess; `play_clip(id)` returns it for one play and counts it.
 - Functions: `create_round`, `send_round`, `open_hint`, `play_clip` (M21E), `guess_round(id, guess or null)`, `judge_round(id, verdict)`, `save_round(id)`, `delete_round(id)`, `round_list()`.
+- M21E: `send_clip(id, spotify_id, title, artist, start_ms, clip_ms, hint)`, `more_seconds(id)` (`LIMIT_REACHED:seconds` after two), `who_list()`, `start_who_round()` (`NOT_ENOUGH:songs`, `LIMIT_REACHED:who`), `answer_who_round(id, answers)`. `round_list()` also says whether the partner's Spotify can start songs, and gives a settled round its cover (`card`). The three months of a question are drawn with the round and stored, so both choose from the same.
 - `save_round` by either partner puts it in Our songs: a hum as `service = 'hum'` with `round_id`, titled with the hummer's words; a clip as the real song.
 
 ### 6.4 Recordings and privacy
