@@ -50,7 +50,13 @@ class SongClipsTest {
         assertEquals(1, round.people("m"))
         assertEquals(1, round.months("m"))
         assertEquals("nothing is known about the partner's", 0, round.people("p"))
-        assertEquals("Spotify plays its own version", "AAAAAAAAAAAAAAAAAAAAAA", round.questions[0].card.spotifyRef?.id)
+        assertEquals(
+            "Spotify plays its own version",
+            "AAAAAAAAAAAAAAAAAAAAAA",
+            round.questions[0]
+                .card.spotifyRef
+                ?.id,
+        )
         assertNull("Spotify doesn't have it", round.questions[1].card.spotifyRef)
     }
 }

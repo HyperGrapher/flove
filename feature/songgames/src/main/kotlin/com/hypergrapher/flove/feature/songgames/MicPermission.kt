@@ -19,6 +19,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
+import com.hypergrapher.flove.core.ui.songs.packageName
+import kotlinx.coroutines.launch
 
 /** The microphone's permission (docs/design/14-music.md 6.4): asked for by the first tap on Record. */
 internal data class MicPermission(

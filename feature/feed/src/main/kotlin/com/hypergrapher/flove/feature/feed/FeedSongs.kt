@@ -64,7 +64,10 @@ internal fun songText(
         }
     }
 
-/** The guessing games: who hummed or picked a song, who guessed and what was said about it. The title is never here, it could be read too early. */
+/**
+ * The guessing games: who hummed or picked a song, who guessed and what was said about it. The title is never here, it
+ * could be read too early.
+ */
 internal fun guessText(
     context: Context,
     mine: Boolean,
@@ -84,7 +87,6 @@ internal fun guessText(
 
             FeedTypes.ROUND_GUESSED -> {
                 if (clip) clipGuessed(mine, verdict) else humGuessed(mine, verdict)
-            }
             }
 
             else -> {

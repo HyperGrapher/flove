@@ -61,8 +61,12 @@ object ClipRules {
     /** The bar moves in whole seconds. */
     const val STEP_MS = 1_000L
 
-    /** How far a tap on "earlier" or "later" goes. */
-    const val JUMP_MS = 5_000L
+    /** How far a tap on "earlier" or "later" goes while the song's length isn't known. */
+    const val JUMP_MS = 10_000L
+
+    /** What "Who sent it?" plays of each song: ten seconds from behind its beginning. */
+    const val WHO_START_MS = 30_000L
+    const val WHO_MS = 10_000L
 
     /** The last place a clip of [windowMs] can start in a song of [songMs]; null: the song's length isn't known. */
     fun start(

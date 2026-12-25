@@ -3,6 +3,7 @@ package com.hypergrapher.flove.core.testing
 import android.content.Context
 import com.hypergrapher.flove.core.data.AccountRepository
 import com.hypergrapher.flove.core.data.CalendarRepository
+import com.hypergrapher.flove.core.data.ClipPlayer
 import com.hypergrapher.flove.core.data.CoupleGoneHook
 import com.hypergrapher.flove.core.data.CoupleRepository
 import com.hypergrapher.flove.core.data.CoupleSettings
@@ -11,7 +12,6 @@ import com.hypergrapher.flove.core.data.ExtrasRepository
 import com.hypergrapher.flove.core.data.Farewell
 import com.hypergrapher.flove.core.data.FeedRepository
 import com.hypergrapher.flove.core.data.GamePeopleSource
-import com.hypergrapher.flove.core.data.ClipPlayer
 import com.hypergrapher.flove.core.data.GamesLive
 import com.hypergrapher.flove.core.data.GamesRepository
 import com.hypergrapher.flove.core.data.HumPlayer

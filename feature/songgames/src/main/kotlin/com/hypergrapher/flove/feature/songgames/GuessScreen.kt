@@ -31,6 +31,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.hypergrapher.flove.core.data.PlayResult
 import com.hypergrapher.flove.core.designsystem.AvatarSize
 import com.hypergrapher.flove.core.designsystem.EmptyState
 import com.hypergrapher.flove.core.designsystem.FloveBottomSheet
@@ -45,14 +46,17 @@ import com.hypergrapher.flove.core.designsystem.Scene
 import com.hypergrapher.flove.core.designsystem.SceneArt
 import com.hypergrapher.flove.core.designsystem.Waveform
 import com.hypergrapher.flove.core.designsystem.cardIn
+import com.hypergrapher.flove.core.designsystem.games.HintLine
 import com.hypergrapher.flove.core.designsystem.games.KindNote
 import com.hypergrapher.flove.core.designsystem.games.PartnerFace
 import com.hypergrapher.flove.core.model.music.GuessRound
 import com.hypergrapher.flove.core.model.music.RoundStage
 import com.hypergrapher.flove.core.model.music.RoundVerdict
+import com.hypergrapher.flove.core.model.music.playable
 import com.hypergrapher.flove.core.ui.games.faces
 import com.hypergrapher.flove.core.ui.games.partner
 import com.hypergrapher.flove.core.ui.songs.HumButton
+import com.hypergrapher.flove.core.ui.songs.LocalSongPlayer
 import com.hypergrapher.flove.core.ui.songs.rememberHeard
 
 data class GuessActions(
@@ -65,6 +69,9 @@ data class GuessActions(
     val onJudge: (RoundVerdict) -> Unit = {},
     val onKeep: () -> Unit = {},
     val onSwap: () -> Unit = {},
+    /** 5 more seconds of a clip. */
+    val onMore: () -> Unit = {},
+    val onPlayWhole: () -> Unit = {},
     val onDelete: () -> Unit = {},
 )
 
@@ -79,6 +86,12 @@ internal fun GuessRoute(
     var deleting by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(roundId) { viewModel.start(roundId) }
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) { viewModel.onStop() }
+    val player = LocalSongPlayer.current
+    LaunchedEffect(state.problem) {
+        if (state.problem == PlayResult.ConnectFirst) player.actions.onOfferConnect(null)
+    }
+    // from before the first tap on Play until the guess is out, so nothing of Spotify's shows a title
+    FullScreen(state.round?.isClip == true && state.stage == RoundStage.Guess)
     GuessContent(
         state,
         GuessActions(
@@ -90,15 +103,21 @@ internal fun GuessRoute(
             onGiveUp = viewModel::giveUp,
             onJudge = viewModel::judge,
             onKeep = viewModel::save,
-            onSwap = { routes.onRecord(null, null) },
+            onSwap = { if (state.round?.isClip == true) routes.onClip() else routes.onRecord(null, null) },
+            onMore = viewModel::more,
+            onPlayWhole = {
+                viewModel.onStop()
+                state.round?.card?.let { player.actions.onPlay(it.playable()) }
+            },
             onDelete = { deleting = true },
         ),
     )
     if (deleting) {
+        val clip = state.round?.isClip == true
         FloveBottomSheet(onDismiss = { if (state.busy == null) deleting = false }) {
             AskFirst(
-                stringResource(R.string.guess_delete_title),
-                stringResource(R.string.guess_delete_body),
+                stringResource(if (clip) R.string.clip_delete_title else R.string.guess_delete_title),
+                stringResource(if (clip) R.string.clip_delete_body else R.string.guess_delete_body),
                 yes = stringResource(R.string.guess_delete_yes),
                 no = stringResource(R.string.record_leave_no),
                 onYes = {
@@ -123,7 +142,7 @@ fun GuessContent(
     val round = state.round
     when (round?.let { state.stage }) {
         RoundStage.Guess -> {
-            GuessPage(state, round, actions)
+            if (round.isClip) ClipGuessPage(state, round, actions) else GuessPage(state, round, actions)
         }
 
         RoundStage.Wait -> {
@@ -139,7 +158,7 @@ fun GuessContent(
         }
 
         null -> {
-            SongGamePage(stringResource(R.string.hum_title), actions.onBack) {
+            SongGamePage("", actions.onBack) {
                 if (state.gone) {
                     EmptyState(
                         stringResource(R.string.guess_gone_title),
@@ -171,6 +190,15 @@ private fun GuessPage(
 ) = SongGamePage(stringResource(R.string.round_from_partner, state.people.partner), actions.onBack) {
     ListenCard(state, round, actions.onListen)
     HintLine(state, round, actions.onHint)
+    GuessForm(state, actions)
+}
+
+/** One guess, or the way out. */
+@Composable
+internal fun GuessForm(
+    state: GuessUi,
+    actions: GuessActions,
+) {
     FloveTextField(
         state.guess,
         actions.onType,
@@ -250,22 +278,29 @@ private fun ColumnScope.HintLine(
     onHint: () -> Unit,
 ) {
     if (!round.hasHint) return
-    val hint = round.hint
-    if (hint == null) {
-        FloveButton(
-            stringResource(R.string.guess_show_hint),
-            onHint,
-            variant = FloveButtonVariant.Tonal,
-            size = FloveButtonSize.Small,
-            leadingIcon = FloveIcons.Lightbulb,
-            loading = state.busy == GuessBusy.Hint,
-        )
-    }
-    AnimatedVisibility(hint != null, enter = fadeIn() + expandVertically()) {
+    if (round.hint == null) HintButton(state, onHint)
+    OpenHint(round)
+}
+
+@Composable
+internal fun HintButton(
+    state: GuessUi,
+    onHint: () -> Unit,
+) = FloveButton(
+    stringResource(R.string.guess_show_hint),
+    onHint,
+    variant = FloveButtonVariant.Tonal,
+    size = FloveButtonSize.Small,
+    leadingIcon = FloveIcons.Lightbulb,
+    loading = state.busy == GuessBusy.Hint,
+)
+
+@Composable
+internal fun ColumnScope.OpenHint(round: GuessRound) =
+    AnimatedVisibility(round.hint != null, enter = fadeIn() + expandVertically()) {
         KindNote(
-            AnnotatedString(stringResource(R.string.guess_hint, hint.orEmpty())),
+            AnnotatedString(stringResource(R.string.guess_hint, round.hint.orEmpty())),
             FloveIcons.Lightbulb,
             Modifier.semantics { liveRegion = LiveRegionMode.Polite },
         )
     }
-}

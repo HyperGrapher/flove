@@ -54,7 +54,11 @@ class ClipPlayerTest {
             env.clipPlayer.toggle("r1") { clip }
             assertEquals(listOf(song), env.spotify.played)
             assertEquals("silent only for the jump", listOf(0, 9), env.mediaSound.volumes)
-            assertEquals(72_000L, env.spotify.player.value?.positionMs)
+            assertEquals(
+                72_000L,
+                env.spotify.player.value
+                    ?.positionMs,
+            )
             pass(env, 5_000)
             assertEquals(0.5f, env.clipPlayer.state.value.progress, 0.02f)
             assertTrue(checkNotNull(env.spotify.player.value).playing)
@@ -68,7 +72,10 @@ class ClipPlayerTest {
         clips { env ->
             env.clipPlayer.toggle("r1") { clip.copy(startMs = 0) }
             assertTrue(env.mediaSound.volumes.isEmpty())
-            assertTrue(env.clipPlayer.state.value.isOn("r1"))
+            assertTrue(
+                env.clipPlayer.state.value
+                    .isOn("r1"),
+            )
         }
 
     @Test
@@ -104,9 +111,15 @@ class ClipPlayerTest {
             assertFalse(env.playback.state.value.barVisible)
             val current = SpotifyCurrentSong(env.spotify, SpotifyBroadcast(env.context), env.secretSongs)
             assertNull(current.signals.first().song)
-            env.secretSongs.reveal()
+            env.secretSongs.reveal("r1")
             assertNotNull(env.playback.state.value.player)
-            assertEquals(song, current.signals.first().song?.let(HeardSong::ref))
+            assertEquals(
+                song,
+                current.signals
+                    .first()
+                    .song
+                    ?.let(HeardSong::ref),
+            )
         }
 
     @Test

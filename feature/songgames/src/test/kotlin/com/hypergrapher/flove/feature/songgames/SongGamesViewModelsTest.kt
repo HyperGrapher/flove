@@ -77,7 +77,7 @@ class SongGamesViewModelsTest {
         round: GuessRound,
     ): GuessViewModel {
         env.roundsSource.rounds += round
-        val vm = GuessViewModel(env.rounds, env.humPlayer, env.gamePeople)
+        val vm = GuessViewModel(env.rounds, env.humPlayer, env.clipPlayer, env.secretSongs, env.gamePeople)
         watch(vm.state)
         vm.start(round.id)
         vm.state.first { it.round != null && it.people.myId.isNotEmpty() }

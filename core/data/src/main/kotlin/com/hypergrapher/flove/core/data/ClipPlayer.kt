@@ -18,10 +18,13 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -40,15 +43,16 @@ import javax.inject.Singleton
 class SecretSongs
     @Inject
     constructor() {
-        private val _refs = MutableStateFlow<Set<SongRef>>(emptySet())
-        val refs: StateFlow<Set<SongRef>> = _refs.asStateFlow()
+        private val byRound = MutableStateFlow<Map<String, Set<SongRef>>>(emptyMap())
+        val refs: Flow<Set<SongRef>> = byRound.map { it.values.flatten().toSet() }.distinctUntilChanged()
 
-        fun hide(ref: SongRef) = _refs.update { it + ref }
+        fun hide(
+            roundId: String,
+            ref: SongRef,
+        ) = byRound.update { it + (roundId to it[roundId].orEmpty() + ref) }
 
-        /** The title is out. */
-        fun reveal() {
-            _refs.value = emptySet()
-        }
+        /** The title of this round is out. */
+        fun reveal(roundId: String) = byRound.update { it - roundId }
     }
 
 /** The phone's media volume, for the moment between the start of a song and the start of its clip. */
@@ -95,7 +99,8 @@ data class ClipPlayback(
 
 /**
  * Plays some seconds of a song in Spotify (docs/design/14-music.md 6.2): start, jump, and pause when Spotify's own
- * position reaches the end. Until the jump is done the phone is silent, so the beginning of the song gives nothing away.
+ * position reaches the end. Until the jump is done the phone is silent, so the beginning of the song gives nothing
+ * away.
  */
 @Singleton
 class ClipPlayer
@@ -154,10 +159,10 @@ class ClipPlayer
                 return
             }
             controller.letGo()
-            if (secret) secrets.hide(clip.ref)
+            if (secret) secrets.hide(id, clip.ref)
             var started = false
             try {
-                val from = begin(clip, secret)
+                val from = begin(id, clip, secret)
                 if (from == null) {
                     show(ClipPlayback(id, problem = NOT_FOUND))
                     return
@@ -173,6 +178,7 @@ class ClipPlayer
 
         /** Starts the song at its clip. Answers with the moment the clip began, or null when Spotify didn't. */
         private suspend fun begin(
+            id: String,
             clip: SongClip,
             secret: Boolean,
         ): Instant? {
@@ -187,7 +193,7 @@ class ClipPlayer
                         // Spotify may play another release of the same song, under another id
                         wait(START_MS) { it.playing && !it.at.isBefore(asked) && (it.ref == clip.ref || it.ref != old) }
                     }
-                if (secret) playing?.ref?.let(secrets::hide)
+                if (secret) playing?.ref?.let { secrets.hide(id, it) }
                 when {
                     playing == null -> null
                     clip.startMs == 0L -> clock.now().minusMillis(playing.positionAt(clock.now()))
@@ -223,7 +229,8 @@ class ClipPlayer
                 val player = remote.player.value
                 val gone = Duration.between(from, clock.now()).toMillis()
                 val share = gone.toFloat() / clip.lengthMs
-                if (share >= 1f || player == null || !player.playing || player.ref != song) return
+                val stillOurs = player != null && player.playing && player.ref == song
+                if (share >= 1f || !stillOurs) return
                 show(ClipPlayback(id, progress = share.coerceIn(0f, 1f)))
                 delay(STEP_MS)
             }

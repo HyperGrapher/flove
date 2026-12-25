@@ -9,6 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -29,6 +30,8 @@ import com.hypergrapher.flove.core.model.music.SongPlace
 import com.hypergrapher.flove.core.model.nav.BucketListKey
 import com.hypergrapher.flove.core.model.nav.CalendarKey
 import com.hypergrapher.flove.core.model.nav.CheckInKey
+import com.hypergrapher.flove.core.model.nav.ClipKey
+import com.hypergrapher.flove.core.model.nav.ClipsKey
 import com.hypergrapher.flove.core.model.nav.CupKey
 import com.hypergrapher.flove.core.model.nav.DateIdeasKey
 import com.hypergrapher.flove.core.model.nav.EventEditorKey
@@ -66,6 +69,8 @@ import com.hypergrapher.flove.core.model.nav.SongsKey
 import com.hypergrapher.flove.core.model.nav.TonightKey
 import com.hypergrapher.flove.core.model.nav.TopLevelKeys
 import com.hypergrapher.flove.core.model.nav.UsKey
+import com.hypergrapher.flove.core.model.nav.WhoKey
+import com.hypergrapher.flove.core.model.nav.WhoRoundKey
 import com.hypergrapher.flove.core.notifications.PendingOpen
 import com.hypergrapher.flove.core.notifications.VisibleScreens
 import com.hypergrapher.flove.core.ui.DevToolsEntry
@@ -107,6 +112,7 @@ import com.hypergrapher.flove.start.AppStartState
 import com.hypergrapher.flove.start.AppStartViewModel
 import com.hypergrapher.flove.start.BackendNotConfiguredScreen
 import com.hypergrapher.flove.start.LoadFailedScreen
+import com.hypergrapher.flove.widget.WidgetState.Companion.show
 import com.hypergrapher.flove.widget.widgetsEntry
 
 /** Root of the app UI: sign-in, set-up and pairing, then the five tabs. */
@@ -348,6 +354,8 @@ private fun TabNavigator.exploreRoutes() =
         onBucketList = { push(BucketListKey) },
         onRepair = { push(RepairGuideKey) },
         onHum = { push(HumKey) },
+        onClips = { push(ClipsKey) },
+        onWho = { push(WhoKey) },
     )
 
 /** The check-in, date ideas, cups, bucket list and repair guide (M16). */
@@ -361,20 +369,27 @@ private fun TabNavigator.extrasRoutes() =
         onPremium = { push(PremiumKey()) },
     )
 
-/** Hum it (M21D). A sent hum leads to its page, which shows it on its way. */
+/** The song games. What was sent leads to the page of its game, which shows it on its way. */
 private fun TabNavigator.songGameRoutes() =
     SongGameRoutes(
         onBack = { back() },
         onRecord = { title, artist -> push(HumRecordKey(title, artist)) },
-        onSent = {
-            back()
-            // "Your turn to hum" came from a round, whose page is done with
-            if (currentStack.lastOrNull() is GuessKey) back()
-            if (currentStack.lastOrNull() != HumKey) push(HumKey)
-        },
+        onSent = { sentTo(HumKey) },
+        onClipSent = { sentTo(ClipsKey) },
+        onClip = { push(ClipKey) },
+        onWho = { push(WhoKey) },
+        onWhoRound = { push(WhoRoundKey(it)) },
+        onAddSong = { push(ShareSongKey()) },
         onRound = { push(GuessKey(it)) },
         onPremium = { push(PremiumKey()) },
     )
+
+private fun TabNavigator.sentTo(game: NavKey) {
+    back()
+    // "Your turn" came from a round, and "Hum this one instead" from the picker: both are done with
+    while (currentStack.lastOrNull().let { it is GuessKey || it == ClipKey }) back()
+    if (currentStack.lastOrNull() != game) push(game)
+}
 
 private fun TabNavigator.roundRoutes() =
     RoundRoutes(
@@ -528,8 +543,13 @@ private fun TabNavigator.openTarget(
 
         is OpenTarget.Guess -> {
             select(TopLevelKeys.indexOf(ExploreKey))
-            push(HumKey)
             push(GuessKey(target.roundId))
+        }
+
+        is OpenTarget.Who -> {
+            select(TopLevelKeys.indexOf(ExploreKey))
+            push(WhoKey)
+            push(WhoRoundKey(target.roundId))
         }
 
         is OpenTarget.CheckIn -> {
@@ -576,6 +596,7 @@ private fun NavKey?.toOpenTarget(): OpenTarget? =
         ExploreKey -> OpenTarget.Explore
         is RoundKey -> OpenTarget.Round(roundId, promptId)
         is GuessKey -> OpenTarget.Guess(roundId)
+        is WhoRoundKey -> OpenTarget.Who(roundId)
         is CheckInKey -> OpenTarget.CheckIn(checkInId, cardId)
         is DateIdeasKey -> OpenTarget.DateIdeas
         BucketListKey -> OpenTarget.BucketList

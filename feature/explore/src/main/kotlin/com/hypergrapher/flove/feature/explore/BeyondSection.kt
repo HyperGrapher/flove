@@ -9,15 +9,19 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.hypergrapher.flove.core.designsystem.FloveTheme
 import com.hypergrapher.flove.core.designsystem.Scene
 import com.hypergrapher.flove.core.designsystem.SectionHeader
+import com.hypergrapher.flove.core.designsystem.color
 import com.hypergrapher.flove.core.designsystem.games.AnsweredFaces
 import com.hypergrapher.flove.core.designsystem.games.BeyondLook
 import com.hypergrapher.flove.core.designsystem.games.BeyondTile
+import com.hypergrapher.flove.core.designsystem.games.BeyondWideTile
 import com.hypergrapher.flove.core.designsystem.games.CheckInCard
+import com.hypergrapher.flove.core.model.ActivityType
 import com.hypergrapher.flove.core.model.games.CheckIn
 import com.hypergrapher.flove.core.model.games.CheckInRules
 import com.hypergrapher.flove.core.model.games.CheckInStage
@@ -51,18 +55,7 @@ internal fun BeyondSection(
     Column(modifier, verticalArrangement = Arrangement.spacedBy(FloveTheme.spacing.s3)) {
         SectionHeader(stringResource(R.string.beyond_title))
         if (!state.checkInFirst) CheckInTile(state, routes)
-        BeyondTile(
-            BeyondLook(
-                stringResource(R.string.beyond_hum),
-                humLine(state),
-                Scene.Hum,
-                c.rose,
-                "hum",
-                if (state.humWaits) stringResource(R.string.beyond_new) else null,
-            ),
-            routes.onHum,
-            Modifier.fillMaxWidth(),
-        )
+        SongGameTiles(state, routes)
         TwoTiles(
             {
                 BeyondTile(
@@ -227,13 +220,70 @@ private fun cupLine(
     }
 }
 
+/** Hum it, Guess the song and Who sent it? (M21D, M21E). A badge says that my partner waits for me. */
 @Composable
-private fun humLine(state: ExploreUiState): String =
-    if (state.humWaits) {
-        stringResource(R.string.beyond_hum_waiting, state.people.partner)
-    } else {
-        stringResource(R.string.beyond_hum_line)
-    }
+private fun SongGameTiles(
+    state: ExploreUiState,
+    routes: ExploreRoutes,
+) {
+    val c = FloveTheme.colors
+    val partner = state.people.partner
+    val waits = state.songGames
+    val new = stringResource(R.string.beyond_new)
+    TwoTiles(
+        {
+            BeyondTile(
+                BeyondLook(
+                    stringResource(R.string.beyond_hum),
+                    if (waits.hum) {
+                        stringResource(R.string.beyond_hum_waiting, partner)
+                    } else {
+                        stringResource(R.string.beyond_hum_line)
+                    },
+                    Scene.Hum,
+                    c.rose,
+                    "hum",
+                    new.takeIf { waits.hum },
+                ),
+                routes.onHum,
+                it,
+            )
+        },
+        {
+            BeyondTile(
+                BeyondLook(
+                    stringResource(R.string.beyond_clip),
+                    if (waits.clip) {
+                        stringResource(R.string.beyond_clip_waiting, partner)
+                    } else {
+                        stringResource(R.string.beyond_clip_line)
+                    },
+                    Scene.Record,
+                    ActivityType.Music.color,
+                    "guess-song",
+                    new.takeIf { waits.clip },
+                ),
+                routes.onClips,
+                it,
+            )
+        },
+    )
+    BeyondWideTile(
+        BeyondLook(
+            stringResource(R.string.beyond_who),
+            if (waits.who) {
+                stringResource(R.string.beyond_who_waiting)
+            } else {
+                stringResource(R.string.beyond_who_line, partner)
+            },
+            Scene.WhoSent,
+            c.mint,
+            "who-sent",
+            new.takeIf { waits.who },
+        ),
+        routes.onWho,
+    )
+}
 
 @Composable
 private fun bucketLine(extras: ExtrasState): String {

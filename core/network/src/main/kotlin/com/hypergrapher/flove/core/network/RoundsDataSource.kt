@@ -22,7 +22,10 @@ import kotlinx.serialization.json.putJsonArray
 import kotlinx.serialization.json.putJsonObject
 import javax.inject.Inject
 
-/** The guessing rounds of "Hum it" and "Guess the song", and "Who sent it?" (docs/design/02-backend.md 4.13). Everything is a function. */
+/**
+ * The guessing rounds of "Hum it" and "Guess the song", and "Who sent it?" (docs/design/02-backend.md 4.13). Everything
+ * is a function.
+ */
 @Suppress("TooManyFunctions") // one per function of the server
 interface RoundsDataSource {
     /** `round_list`: the newest 200 and how many hums are left this week. */

@@ -20,10 +20,10 @@ import com.hypergrapher.flove.core.testing.FakeHumQueue
 import com.hypergrapher.flove.core.testing.FakeHumSpeaker
 import com.hypergrapher.flove.core.testing.FakeLettersDataSource
 import com.hypergrapher.flove.core.testing.FakeLocationDataSource
+import com.hypergrapher.flove.core.testing.FakeMediaSound
 import com.hypergrapher.flove.core.testing.FakeMemoriesDataSource
 import com.hypergrapher.flove.core.testing.FakeMemoryFileCleanup
 import com.hypergrapher.flove.core.testing.FakeMemoryUploadQueue
-import com.hypergrapher.flove.core.testing.FakeMediaSound
 import com.hypergrapher.flove.core.testing.FakeMicrophone
 import com.hypergrapher.flove.core.testing.FakePairingDataSource
 import com.hypergrapher.flove.core.testing.FakePhotoEncoder
@@ -164,7 +164,17 @@ class DataTestEnv(
     val humPlayer by lazy { HumPlayer(humSpeaker, signedUrls, scope) }
     val spotify = FakeSpotifyRemote(clock = clock)
     val playback by lazy {
-        PlaybackController(spotify, spotifyApp, preferences, songs, { soundAllowed }, secretSongs, foreground, clock, scope)
+        PlaybackController(
+            spotify,
+            spotifyApp,
+            preferences,
+            songs,
+            { soundAllowed },
+            secretSongs,
+            foreground,
+            clock,
+            scope,
+        )
     }
     var spotifyApp = SpotifyApp("client", "flove-spotify://callback")
     val gamesLive = GamesLive(gamesRoom, games, session, couples, foreground, scope)
