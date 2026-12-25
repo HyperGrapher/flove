@@ -1,6 +1,8 @@
 package com.hypergrapher.flove.core.testing
 
+import com.hypergrapher.flove.core.common.Clock
 import com.hypergrapher.flove.core.data.CurrentSongSource
+import com.hypergrapher.flove.core.data.SpotifyRemote
 import com.hypergrapher.flove.core.data.SpotifySignal
 import com.hypergrapher.flove.core.model.music.MomentSong
 import com.hypergrapher.flove.core.model.music.MomentSource
@@ -10,6 +12,9 @@ import com.hypergrapher.flove.core.model.music.SongLink
 import com.hypergrapher.flove.core.model.music.SongLookup
 import com.hypergrapher.flove.core.model.music.SongReaction
 import com.hypergrapher.flove.core.model.music.SongRef
+import com.hypergrapher.flove.core.model.music.SpotifyLink
+import com.hypergrapher.flove.core.model.music.SpotifyPlayer
+import com.hypergrapher.flove.core.model.music.SpotifyProblem
 import com.hypergrapher.flove.core.model.music.Track
 import com.hypergrapher.flove.core.network.SongDraft
 import com.hypergrapher.flove.core.network.SongsDataSource
@@ -140,6 +145,14 @@ class FakeSongsDataSource(
         moments.remove(me)
     }
 
+    /** What this phone said about its Spotify, in order. */
+    val abilities = mutableListOf<Boolean?>()
+
+    override suspend fun setMusicAbility(canPlay: Boolean?) {
+        failIfSet()
+        abilities += canPlay
+    }
+
     override suspend fun keepMoment(userId: String) {
         failIfSet()
         val moment = moments.getValue(userId)
@@ -154,6 +167,95 @@ class FakeSongsDataSource(
                 note = moment.note,
                 createdAt = now.plusSeconds(counter.toLong()),
             )
+    }
+}
+
+/** The Spotify app of a test: it does what it is told, and a test can press its buttons too. */
+class FakeSpotifyRemote(
+    override var installed: Boolean = true,
+    var canPlay: Boolean = true,
+    private val clock: Clock = FixedClock,
+) : SpotifyRemote {
+    override val link = MutableStateFlow<SpotifyLink>(SpotifyLink.Off)
+    override val player = MutableStateFlow<SpotifyPlayer?>(null)
+
+    /** Every connection asked for: true when Spotify may have shown its page. */
+    val asked = mutableListOf<Boolean>()
+    val queue = mutableListOf<SongRef>()
+    val played = mutableListOf<SongRef>()
+    var problem: SpotifyProblem? = null
+    var works = true
+
+    /** What Spotify calls a song. */
+    var names: (SongRef) -> Track = { Track(it.id) }
+
+    override suspend fun connect(ask: Boolean): SpotifyProblem? {
+        asked += ask
+        problem?.let { return it }
+        link.value = SpotifyLink.Connected(canPlay)
+        return null
+    }
+
+    override fun disconnect() {
+        link.value = SpotifyLink.Off
+        player.value = null
+    }
+
+    /** Spotify goes on to [song], from here or from Spotify itself. */
+    fun nowPlaying(
+        song: SongRef,
+        playing: Boolean = true,
+        positionMs: Long = 0,
+    ) {
+        val track = names(song)
+        player.value =
+            SpotifyPlayer(
+                song,
+                track.title,
+                track.artist,
+                track.durationMs ?: SONG_MS,
+                positionMs,
+                clock.now(),
+                playing,
+            )
+    }
+
+    override suspend fun play(song: SongRef): Boolean {
+        if (works) {
+            played += song
+            nowPlaying(song)
+        }
+        return works
+    }
+
+    override suspend fun resume() = change { it.copy(playing = true, at = clock.now()) }
+
+    override suspend fun pause() =
+        change {
+            it.copy(playing = false, positionMs = it.positionAt(clock.now()), at = clock.now())
+        }
+
+    override suspend fun seekTo(positionMs: Long) = change { it.copy(positionMs = positionMs, at = clock.now()) }
+
+    override suspend fun next(): Boolean {
+        if (works) queue.removeFirstOrNull()?.let(::nowPlaying)
+        return works
+    }
+
+    override suspend fun previous() = seekTo(0)
+
+    override suspend fun queue(song: SongRef): Boolean {
+        if (works) queue += song
+        return works
+    }
+
+    private fun change(how: (SpotifyPlayer) -> SpotifyPlayer): Boolean {
+        if (works) player.value = player.value?.let(how)
+        return works
+    }
+
+    private companion object {
+        const val SONG_MS = 200_000L
     }
 }
 

@@ -29,6 +29,7 @@ import com.hypergrapher.flove.core.testing.FakeQuestionsDataSource
 import com.hypergrapher.flove.core.testing.FakeRealtimeDataSource
 import com.hypergrapher.flove.core.testing.FakeRitualsDataSource
 import com.hypergrapher.flove.core.testing.FakeSongsDataSource
+import com.hypergrapher.flove.core.testing.FakeSpotifyRemote
 import com.hypergrapher.flove.core.testing.FakeStorageDataSource
 import com.hypergrapher.flove.core.testing.FakeStreakDataSource
 import com.hypergrapher.flove.core.testing.FakeUserPreferences
@@ -142,6 +143,11 @@ class DataTestEnv(
 
     val songsSource = FakeSongsDataSource(ME.id)
     val songs = SongsRepository(songsSource, db.songsDao(), session, preferences, clock, scope)
+    val spotify = FakeSpotifyRemote(clock = clock)
+    val playback by lazy {
+        PlaybackController(spotify, spotifyApp, preferences, songs, foreground, clock, scope)
+    }
+    var spotifyApp = SpotifyApp("client", "flove-spotify://callback")
     val gamesLive = GamesLive(gamesRoom, games, session, couples, foreground, scope)
     val feed =
         FeedRepository(

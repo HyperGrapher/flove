@@ -93,6 +93,11 @@ interface UserPreferences {
 
     suspend fun setSongsAsCovers(covers: Boolean)
 
+    /** "Connect Spotify" is on (M21B): Flove may talk to the Spotify app on this phone. */
+    val spotifyConnected: Flow<Boolean>
+
+    suspend fun setSpotifyConnected(connected: Boolean)
+
     /** Removes everything that belongs to the signed-in user, keeps device-level flags like [introSeen]. */
     suspend fun clearUserData()
 }
@@ -107,6 +112,7 @@ internal object PreferenceKeys {
     val pendingSongText = stringPreferencesKey("pending_song_text")
     val pendingSongSubject = stringPreferencesKey("pending_song_subject")
     val songsAsCovers = booleanPreferencesKey("songs_as_covers")
+    val spotifyConnected = booleanPreferencesKey("spotify_connected")
     val lastSeenVersionCode = intPreferencesKey("last_seen_version_code")
     val introSeen = booleanPreferencesKey("intro_seen")
     val pendingInviteCode = stringPreferencesKey("pending_invite_code")
@@ -229,11 +235,18 @@ class DataStoreUserPreferences(
         store.edit { it[PreferenceKeys.songsAsCovers] = covers }
     }
 
+    override val spotifyConnected: Flow<Boolean> = data.map { it[PreferenceKeys.spotifyConnected] ?: false }
+
+    override suspend fun setSpotifyConnected(connected: Boolean) {
+        store.edit { it[PreferenceKeys.spotifyConnected] = connected }
+    }
+
     override suspend fun clearUserData() {
         store.edit {
             it.remove(PreferenceKeys.pendingSongText)
             it.remove(PreferenceKeys.pendingSongSubject)
             it.remove(PreferenceKeys.songsAsCovers)
+            it.remove(PreferenceKeys.spotifyConnected)
             it.remove(PreferenceKeys.feedFilters)
             it.remove(PreferenceKeys.celebratedReveals)
             it.remove(PreferenceKeys.celebratedStreakEvent)

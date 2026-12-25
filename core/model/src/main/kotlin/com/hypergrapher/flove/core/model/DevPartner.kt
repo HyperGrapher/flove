@@ -56,4 +56,5 @@ enum class DevPartnerActions(
     ShareSong("share_song", "M21A", true),
     SetMomentSong("set_moment_song", "M21A", true),
     ReactSong("react_song", "M21A", true),
+    ToggleCanPlay("toggle_can_play", "M21B", true),
 }

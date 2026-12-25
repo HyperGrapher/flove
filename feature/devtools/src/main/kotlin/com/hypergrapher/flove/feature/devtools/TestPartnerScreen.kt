@@ -230,6 +230,7 @@ private fun actionLabel(action: DevPartnerActions): Int =
         DevPartnerActions.ShareSong -> R.string.test_partner_action_share_song
         DevPartnerActions.SetMomentSong -> R.string.test_partner_action_set_moment_song
         DevPartnerActions.ReactSong -> R.string.test_partner_action_react_song
+        DevPartnerActions.ToggleCanPlay -> R.string.test_partner_action_toggle_can_play
     }
 
 @Composable

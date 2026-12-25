@@ -265,6 +265,7 @@ interface MemoriesDataSource {
 }
 
 /** Our songs and the Songs of the moment (docs/design/02-backend.md 4.13). Writes are functions. */
+@Suppress("TooManyFunctions") // one per server function
 interface SongsDataSource {
     /** `song_list`: newest first, before [before], at most [limit]. */
     suspend fun list(
@@ -312,6 +313,9 @@ interface SongsDataSource {
 
     /** `keep_moment_song`: puts [userId]'s Song of the moment into Our songs under their name, once. */
     suspend fun keepMoment(userId: String)
+
+    /** `set_music_ability`: whether my Spotify can start a chosen song; null once it is disconnected. */
+    suspend fun setMusicAbility(canPlay: Boolean?)
 
     companion object {
         const val SONG_PAGE_SIZE = 200

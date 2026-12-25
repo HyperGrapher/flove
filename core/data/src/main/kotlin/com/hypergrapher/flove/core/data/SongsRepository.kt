@@ -237,6 +237,10 @@ class SongsRepository
 
         suspend fun keepMoment(userId: String): Outcome<Unit> = write { source.keepMoment(userId) }
 
+        /** Tells the couple whether my Spotify can start a chosen song; null when it is disconnected. */
+        suspend fun setMusicAbility(canPlay: Boolean?): Outcome<Unit> =
+            runCatchingFlove { source.setMusicAbility(canPlay) }
+
         suspend fun setAsCovers(covers: Boolean) = preferences.setSongsAsCovers(covers)
 
         suspend fun setPending(song: PendingSong?) = preferences.setPendingSong(song)
