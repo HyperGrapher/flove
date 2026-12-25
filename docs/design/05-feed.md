@@ -64,6 +64,8 @@ Streak rows: `streak_milestone` (payload `{days}`) opens Us; the row reads "Your
 | `who_started` (payload `round_id`) | music | yes | yes | no (Explore shows a badge) | Who sent it? | M21E |
 | `who_answered` (payload `round_id`) | music | yes | yes | no | Who sent it? | M21E |
 | `listen_invite` | music | yes | yes, once in 15 minutes | yes, for 15 minutes | Listen together | M21G |
+| `listen_joined` | music | yes | yes | no | Listen together | M21G |
+| `listen_changed` (silent: "read the session again") | none | no | no | no | none | M21G |
 | `premium_changed` | nudge | yes ("Your Premium plan changed") | yes | no | Premium | M06 / M24 |
 
 A "Just me" event's rows carry `just_me` in the payload. The partner reads "Deniz added Dentist (just for Deniz)" with an Open button, never Respond or Needs you (D-206).

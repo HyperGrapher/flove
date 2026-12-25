@@ -139,7 +139,9 @@ The phone reads the id with the same rules (`SongLink` in `core:model`) to show 
 | `round_judged` (payload `kind`, `verdict`) | yes | yes | Round | M21D |
 | `who_started` (payload `round_id`) | yes | yes | Who sent it? | M21E |
 | `who_answered` (payload `round_id`) | yes | yes | Who sent it? | M21E |
-| `listen_invite` | yes | yes | Listen together | M21G |
+| `listen_invite` | yes | yes, one per 15 minutes | Listen together | M21G |
+| `listen_joined` | yes | yes | Listen together | M21G |
+| `listen_changed` (silent; the session or its list changed) | no | no | none | M21G |
 
 Payloads never hold a title, like every hidden value in the feed. The row reads title and cover from Room. Push texts: "Deniz picked today's song" / "Tap to see which one"; for a hum "Deniz hummed something for you" / "Can you guess it?"; for an invite "Deniz wants to listen with you" / "Tap to join". A row of a deleted song disappears like a row of a deleted memory. Channel `partner`.
 
@@ -349,8 +351,11 @@ Both hear the same song at the same moment, each from their own Spotify. Flove s
 3. **In step:** the server keeps the track, the position and the server time of the last change (`listen_sessions`). Each phone measures its clock against the server (five calls, the fastest counts), works out where the song should be, tells its Spotify `seekTo`, and corrects when it is more than 1.5 seconds off, at most every 10 seconds.
 4. Either can pause, seek, choose the next song or leave, in Flove or in Spotify itself: the kit reports it, and the other side follows. The last change wins.
 5. Changes travel on a private Realtime channel per couple (`listen:<couple_id>`), with the same policy as `games:<couple_id>` (`13-explore-games.md`). After a lost connection the phone reads the row again.
-6. Both phones need Flove open. Leaving Flove leaves the session after a minute; Spotify plays on.
+6. Both phones need Flove open; the page keeps the screen on. Closing the page (X) stays in the session, and the small bar over the tabs leads back. Leaving Flove leaves the session after a minute. Whoever leaves ends it for both, and so does a phone that says nothing for 90 seconds. Spotify plays on everywhere.
 7. **Without Spotify Premium** on one side (known before the invitation): that person sees the song, the bar and the hearts, and "Open Spotify" to put it on by hand. The page says that it isn't in step, and the other side plays as always.
+8. A call or another app that takes the sound holds only my side. Afterwards my phone joins at the right place.
+
+**How it is built.** `ListenTogether` (core:data) holds the session, `ServerClock` the time, `InStep` steers Spotify. A new song starts one second ahead of the server's time, so both phones have loaded it by then. The server says who is there from the phones' own reports every 30 seconds (`private.listen_people`), which only the functions read. A change sends `again` on the channel, and the other phone reads `my_listen_session()`; the silent feed event `listen_changed` does the same for a phone that isn't in the channel.
 
 ## 9. What the APIs can do
 
