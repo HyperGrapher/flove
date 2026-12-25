@@ -47,9 +47,9 @@ import com.hypergrapher.flove.core.model.CoupleSnapshot
 import com.hypergrapher.flove.core.model.PremiumSource
 import com.hypergrapher.flove.core.model.Profile
 import com.hypergrapher.flove.core.model.SessionState
-import java.time.LocalDate
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.cancel
+import java.time.LocalDate
 
 /** Me and my partner as the feature tests know them. */
 val TEST_ME = Profile(id = "me", displayName = "Ada")
@@ -230,6 +230,7 @@ class FeatureEnv(
             songs,
             rounds,
             who,
+            listen,
             session,
             couples,
             clock,

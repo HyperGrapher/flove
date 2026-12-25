@@ -43,6 +43,8 @@ internal enum class PushGroup(
             PushTypes.LETTER_DELIVERED,
             PushTypes.SONG_SHARED,
             PushTypes.OUR_SONG_SET,
+            PushTypes.LISTEN_INVITE,
+            PushTypes.LISTEN_JOINED,
         ),
     ),
     Games(
@@ -136,6 +138,10 @@ internal fun typeLook(type: String): PushLook =
                 FloveIcons.Ear,
                 ActivityType.Music.color,
             )
+        }
+
+        PushTypes.LISTEN_INVITE, PushTypes.LISTEN_JOINED -> {
+            PushLook(FloveIcons.Headphones, ActivityType.Music.color)
         }
 
         PushTypes.WHO_STARTED, PushTypes.WHO_ANSWERED -> {

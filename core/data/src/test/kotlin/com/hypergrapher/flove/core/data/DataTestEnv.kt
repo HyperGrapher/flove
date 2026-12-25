@@ -45,10 +45,10 @@ import com.hypergrapher.flove.core.testing.FakeTune
 import com.hypergrapher.flove.core.testing.FakeUserPreferences
 import com.hypergrapher.flove.core.testing.TestClock
 import com.hypergrapher.flove.core.testing.inMemoryFloveDatabase
-import java.time.LocalDate
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
+import java.time.LocalDate
 
 class FakeLocalCache(
     private val database: FloveDatabase,
@@ -199,6 +199,7 @@ class DataTestEnv(
     val listenSource = FakeListenDataSource(ME.id, clock)
     val listenRoom = FakeListenRoomDataSource()
     val serverClock = ServerClock(clock)
+
     /** A test with virtual time gives it here, because Room answers in real time. */
     var listenCouple: CurrentCouple = couples
     val listen by lazy {
@@ -222,7 +223,7 @@ class DataTestEnv(
         )
     }
     val gamesLive = GamesLive(gamesRoom, games, session, couples, foreground, scope)
-    val feed =
+    val feed by lazy {
         FeedRepository(
             db.feedEventDao(),
             db.feedStateDao(),
@@ -238,14 +239,16 @@ class DataTestEnv(
             songs,
             rounds,
             who,
+            listen,
             session,
             couples,
             clock,
             scope,
         )
+    }
     val streakSource = FakeStreakDataSource()
     val streak = StreakRepository(streakSource, session, couples, db.feedEventDao(), preferences, scope)
-    val dispatcher = SyncDispatcher(emptyMap(), couples, feed)
+    val dispatcher by lazy { SyncDispatcher(emptyMap(), couples, feed) }
     val celebration = PairingCelebration()
     val pairing = PairingRepository(session, couples, profiles, pairingSource, realtimeSource, preferences, celebration)
     val signedUrls = SignedUrls(storageSource, clock)

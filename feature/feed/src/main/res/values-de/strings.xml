@@ -223,4 +223,8 @@
   <string name="feed_who_started_mine">Du hast Wer hat’s geschickt? gestartet</string>
   <string name="feed_who_answered">%1$s hat Wer hat’s geschickt? auch gespielt</string>
   <string name="feed_who_answered_mine">Du hast Wer hat’s geschickt? auch gespielt</string>
+  <string name="feed_listen_invite">%1$s wollte mit dir hören</string>
+  <string name="feed_listen_invite_mine">Du hast %1$s zum Hören eingeladen</string>
+  <string name="feed_listen_joined">%1$s hat mit dir gehört</string>
+  <string name="feed_listen_joined_mine">Du hast mit %1$s gehört</string>
 </resources>

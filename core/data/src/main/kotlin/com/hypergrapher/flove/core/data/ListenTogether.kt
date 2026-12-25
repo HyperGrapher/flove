@@ -17,14 +17,13 @@ import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import dagger.multibindings.IntoMap
 import dagger.multibindings.StringKey
-import javax.inject.Inject
-import javax.inject.Singleton
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -37,10 +36,15 @@ import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.time.Duration
+import javax.inject.Inject
+import javax.inject.Singleton
 
 /**
  * The session of both of us (docs/design/14-music.md 8): the invitation, who is there, the list, and the room in which
@@ -86,10 +90,31 @@ class ListenTogether
 
         /** My phone takes part: both said yes, and I have been on the page. */
         val listening: StateFlow<Boolean> =
-            combine(state, session.state) { it, signedIn -> it != null && it.joined && signedIn.user() in it.here }
+            combine(state, session.state) { now, signedIn -> now != null && now.joined && signedIn.user() in now.here }
                 .stateIn(scope, SharingStarted.Eagerly, false)
 
+        /** The invitation that waits for my answer, until it runs out: a feed row is "needs you" that long. */
+        @OptIn(ExperimentalCoroutinesApi::class)
+        val asksMe: Flow<String?> =
+            state
+                .flatMapLatest { now ->
+                    flow {
+                        val asks = now != null && now.invites(me, time.now())
+                        emit(now?.id?.takeIf { asks })
+                        if (now != null && asks) {
+                            delay(Duration.between(time.now(), now.createdAt + ListenSession.INVITATION).toMillis())
+                            emit(null)
+                        }
+                    }
+                }.distinctUntilChanged()
+
         init {
+            // an invitation may have come while Flove was closed
+            scope.launch {
+                combine(currentCouple.coupleId, foreground.isForeground) { couple, front -> couple != null && front }
+                    .distinctUntilChanged()
+                    .collectLatest { on -> if (on) refresh() }
+            }
             @OptIn(ExperimentalCoroutinesApi::class)
             scope.launch {
                 combine(
@@ -102,12 +127,14 @@ class ListenTogether
                     .collectLatest { couple -> if (couple != null) stayInRoom(couple) }
             }
             scope.launch {
-                combine(foreground.isForeground, listening, ::Pair).distinctUntilChanged().collectLatest { (front, on) ->
-                    if (!front && on) {
-                        delay(AWAY_MS)
-                        leave()
+                combine(foreground.isForeground, listening) { front, on -> on && !front }
+                    .distinctUntilChanged()
+                    .collectLatest { away ->
+                        if (away) {
+                            delay(AWAY_MS)
+                            leave()
+                        }
                     }
-                }
             }
         }
 
@@ -211,7 +238,8 @@ class ListenTogether
         }
 
         /** [seq]: the state I saw, so both of us pressing Next at once is one song further. */
-        suspend fun next(seq: Int? = state.value?.seq): Outcome<Unit> = tell { source.set(ListenAction.Next, seq = seq) }
+        suspend fun next(seq: Int? = state.value?.seq): Outcome<Unit> =
+            tell { source.set(ListenAction.Next, seq = seq) }
 
         suspend fun ready(seq: Int): Outcome<Unit> = tell { source.set(ListenAction.Ready, seq = seq) }
 

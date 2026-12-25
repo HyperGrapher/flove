@@ -175,4 +175,6 @@
     <string name="settings_music">Musik</string>
     <string name="settings_music_hint">Eure Songs mit Spotify abspielen</string>
     <string name="notif_settings_type_our_song_set">Unser Song</string>
+    <string name="notif_settings_type_listen_invite">Einladung zum Zusammen hören</string>
+    <string name="notif_settings_type_listen_joined">Beim Zusammen hören dabei</string>
 </resources>

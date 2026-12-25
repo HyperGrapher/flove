@@ -158,7 +158,8 @@ object StepRules {
         before: SpotifyPlayer?,
         player: SpotifyPlayer,
     ): SpotifyDid? {
-        val jump = before?.takeIf { it.ref == player.ref }?.let { abs(player.positionMs - it.positionAt(player.at)) } ?: 0
+        val jump =
+            before?.takeIf { it.ref == player.ref }?.let { abs(player.positionMs - it.positionAt(player.at)) } ?: 0
         return when {
             !PlaybackRules.same(session.song.playable, player) -> SpotifyDid.OtherSong
             player.playing && !session.playing -> SpotifyDid.Played(player.positionMs)

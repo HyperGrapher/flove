@@ -80,6 +80,7 @@ class FeedRepository
         private val songs: SongsRepository,
         private val rounds: RoundsRepository,
         private val who: WhoRepository,
+        private val listen: ListenTogether,
         private val session: SessionRepository,
         private val couples: CoupleRepository,
         private val clock: Clock,
@@ -118,7 +119,10 @@ class FeedRepository
                         extras.state,
                         location.state,
                         songs.feedInfo,
-                        combine(rounds.feedInfo, who.feedInfo, RoundsFeedInfo::plus),
+                        combine(rounds.feedInfo, who.feedInfo, listen.asksMe) { rounds, who, asked ->
+                            val waiting = rounds + who
+                            waiting.copy(mine = waiting.mine + setOfNotNull(asked))
+                        },
                     ) { explore, state, where, songs, rounds ->
                         LaterSide(explore, state, where?.asked == true, songs, rounds)
                     },

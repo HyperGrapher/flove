@@ -1,6 +1,5 @@
 package com.hypergrapher.flove.core.data
 
-import kotlinx.coroutines.flow.flowOf
 import com.hypergrapher.flove.core.model.music.ListenSession
 import com.hypergrapher.flove.core.model.music.ListenState
 import com.hypergrapher.flove.core.model.music.PlayableSong
@@ -10,14 +9,10 @@ import com.hypergrapher.flove.core.model.music.Track
 import com.hypergrapher.flove.core.network.ListenSignal
 import com.hypergrapher.flove.core.testing.TestClock
 import com.hypergrapher.flove.core.testing.listenSong
-import java.io.IOException
-import java.time.Duration
-import java.time.Instant
-import java.util.ArrayDeque
-import kotlin.coroutines.resume
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -32,6 +27,11 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import java.io.IOException
+import java.time.Duration
+import java.time.Instant
+import java.util.ArrayDeque
+import kotlin.coroutines.resume
 
 /** M21G: two phones, one song (docs/design/14-music.md 8). The other phone is the pretended server. */
 @RunWith(RobolectricTestRunner::class)
@@ -201,7 +201,12 @@ class ListenTogetherTest {
             pass(env, 1_000)
             env.spotify.nowPlaying(bus.ref)
             pass(env, 3_000)
-            assertEquals("with an empty list the chosen song is ours", bus.ref, env.listenSource.session!!.song.card.ref)
+            assertEquals(
+                "with an empty list the chosen song is ours",
+                bus.ref,
+                env.listenSource.session!!
+                    .song.card.ref,
+            )
             assertEquals(bus.ref, env.player.ref)
         }
 
@@ -212,7 +217,11 @@ class ListenTogetherTest {
             pass(env, 5_000)
             env.playback.play(bus)
             pass(env, 3_000)
-            assertEquals(bus.ref, env.listenSource.session!!.song.card.ref)
+            assertEquals(
+                bus.ref,
+                env.listenSource.session!!
+                    .song.card.ref,
+            )
             assertNull("the ordinary mini player stays away", env.playback.state.value.song)
         }
 
@@ -272,7 +281,11 @@ class ListenTogetherTest {
             env.listen.startAnyway()
             env.listen.seekTo(199_000)
             pass(env, 2_000)
-            assertEquals(sunday.ref, env.listenSource.session!!.song.card.ref)
+            assertEquals(
+                sunday.ref,
+                env.listenSource.session!!
+                    .song.card.ref,
+            )
         }
 
     @Test
@@ -316,7 +329,33 @@ class ListenTogetherTest {
             page.cancel()
             pass(env, 100)
             assertEquals(0, env.listenRoom.open)
-            assertEquals("the invitation waits on", ListenState.Invited, env.listen.state.value!!.state)
+            assertEquals(
+                "the invitation waits on",
+                ListenState.Invited,
+                env.listen.state.value!!
+                    .state,
+            )
+        }
+
+    @Test
+    fun `an invitation asks for me until it runs out`() =
+        together { env ->
+            val asks = mutableListOf<String?>()
+            backgroundScope.launch { env.listen.asksMe.collect { asks += it } }
+            env.listenSource.session =
+                ListenSession(
+                    "s1",
+                    ListenState.Invited,
+                    PARTNER.id,
+                    env.listenSource.now(),
+                    listenSong(ferry, PARTNER.id),
+                    changedAt = env.listenSource.now(),
+                )
+            env.listen.refresh()
+            pass(env, 1_000)
+            assertEquals("s1", asks.last())
+            pass(env, Duration.ofMinutes(16).toMillis())
+            assertEquals(null, asks.last())
         }
 
     @Test

@@ -39,7 +39,7 @@ object NotificationChannels {
             PushTypes.MEMORY_CREATED, PushTypes.MEMORY_SIDE_ADDED, PushTypes.MEMORY_SIDE_ASKED -> PARTNER
 
             PushTypes.LETTER_SEALED, PushTypes.LETTER_DELIVERED, PushTypes.SONG_SHARED,
-            PushTypes.OUR_SONG_SET,
+            PushTypes.OUR_SONG_SET, PushTypes.LISTEN_INVITE, PushTypes.LISTEN_JOINED,
             -> PARTNER
 
             PushTypes.EVENT_CREATED, PushTypes.EVENT_UPDATED -> PARTNER

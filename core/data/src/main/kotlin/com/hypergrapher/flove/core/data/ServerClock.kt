@@ -3,12 +3,12 @@ package com.hypergrapher.flove.core.data
 import com.hypergrapher.flove.core.common.Clock
 import com.hypergrapher.flove.core.common.Outcome
 import com.hypergrapher.flove.core.network.runCatchingFlove
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.plus
 import java.time.Duration
 import java.time.Instant
 import javax.inject.Inject
 import javax.inject.Singleton
-import kotlinx.coroutines.flow.filterNotNull
-import kotlinx.coroutines.plus
 
 /**
  * The server's time, as well as this phone can know it (docs/design/14-music.md 8). Two phones agree on a moment only

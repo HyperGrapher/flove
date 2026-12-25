@@ -1,6 +1,5 @@
 package com.hypergrapher.flove.core.network
 
-import kotlinx.serialization.json.decodeFromJsonElement
 import com.hypergrapher.flove.core.model.music.ListenSession
 import com.hypergrapher.flove.core.model.music.ListenSong
 import com.hypergrapher.flove.core.model.music.ListenState
@@ -13,9 +12,6 @@ import io.github.jan.supabase.realtime.broadcast
 import io.github.jan.supabase.realtime.broadcastFlow
 import io.github.jan.supabase.realtime.channel
 import io.github.jan.supabase.realtime.realtime
-import java.time.Instant
-import javax.inject.Inject
-import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.cancel
@@ -34,7 +30,11 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonObjectBuilder
 import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.put
+import java.time.Instant
+import javax.inject.Inject
+import kotlin.time.Duration.Companion.seconds
 
 /** What a phone wants of a session that runs (`set_listen_state`). */
 enum class ListenAction(
@@ -121,7 +121,8 @@ class SupabaseListenDataSource
             words: JsonObjectBuilder.() -> Unit = {},
         ): String = postgrest.rpc(function, buildJsonObject(words)).data
 
-        override suspend fun serverTime(): Instant = parseInstant(lenientJson.decodeFromString<String>(ask("server_time")))
+        override suspend fun serverTime(): Instant =
+            parseInstant(lenientJson.decodeFromString<String>(ask("server_time")))
 
         override suspend fun session(here: Boolean): ListenSession? =
             listenSession(ask("my_listen_session") { put("p_here", here) })

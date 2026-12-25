@@ -20,11 +20,6 @@ import dagger.Module
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
-import java.time.Duration
-import java.time.Instant
-import javax.inject.Inject
-import javax.inject.Singleton
-import kotlin.coroutines.resume
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.coroutineScope
@@ -40,6 +35,11 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
+import java.time.Duration
+import java.time.Instant
+import javax.inject.Inject
+import javax.inject.Singleton
+import kotlin.coroutines.resume
 
 /** Whether something else on this phone needs the ears right now, like a call. */
 fun interface OtherSound {
@@ -52,6 +52,7 @@ class DeviceOtherSound
     constructor(
         @ApplicationContext private val context: Context,
     ) : OtherSound {
+        @Suppress("ReturnCount") // every look may already know
         override suspend fun tookOver(): Boolean {
             val audio = context.getSystemService(AudioManager::class.java) ?: return false
             if (audio.mode != AudioManager.MODE_NORMAL) return true
@@ -269,11 +270,17 @@ class InStep
             player: SpotifyPlayer,
         ): Boolean {
             when (val did = StepRules.noticed(session, before, player)) {
-                null -> return false
+                null -> {
+                    return false
+                }
 
-                is SpotifyDid.Played -> together.play(did.positionMs)
+                is SpotifyDid.Played -> {
+                    together.play(did.positionMs)
+                }
 
-                is SpotifyDid.Jumped -> together.seekTo(did.positionMs)
+                is SpotifyDid.Jumped -> {
+                    together.seekTo(did.positionMs)
+                }
 
                 is SpotifyDid.Paused -> {
                     if (others.tookOver()) {
@@ -283,7 +290,9 @@ class InStep
                     }
                 }
 
-                SpotifyDid.OtherSong -> otherSong(session, player)
+                SpotifyDid.OtherSong -> {
+                    otherSong(session, player)
+                }
             }
             return true
         }
