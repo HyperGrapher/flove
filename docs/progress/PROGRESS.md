@@ -34,7 +34,7 @@ Status values: `not started`, `in progress`, `in review` (PR ready, waiting for 
 | M21A | Songs: share, Today's song, Song of the moment, Our songs | in review | | Branch `m21a-songs`, on top of the plan. Server, app and tests written; deployed to flove-dev, no phone test yet, Spotify's and YouTube's live answers not tried. Room 16. Decisions D-343 to D-348. |
 | M21B | Spotify as the player | in review | | Branch `m21b-spotify`, on top of `m21a-songs` (D-349). Player, connect, mini player and Play all written and tested against a pretended Spotify; the real Spotify app was not tried. Needs section I1. Decisions D-349 to D-353. |
 | M21C | Search, and songs on moments | in review | | Branch `m21c-search-moments`, on top of `m21b-spotify`. Search and matching were tested against pretended answers of Spotify and YouTube; the real ones need the keys (sections I1 and I2). Room 17. Decisions D-354 to D-359. |
-| M21D | Hum it | not started | | |
+| M21D | Hum it | in review | | Branch `m21d-hum-it`, on top of `m21c-search-moments`. Recording and playing sound were only tested with a pretended microphone and speaker. Room 18. Decisions D-360 to D-366. |
 | M21E | Guess the song | not started | | |
 | M21F | Spotify account: listening now, recently played, playlist | not started | | |
 | M21G | Listen together | not started | | |

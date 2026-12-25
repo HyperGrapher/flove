@@ -1379,3 +1379,31 @@ Why: it belongs to both; the plan lets either partner set it.
 ### D-359: The pgTAP file is 157 (M21C)
 Decision: `157_song_moments.test.sql` instead of the plan's 151.
 Why: 151 was taken.
+
+### D-360: The phone makes a round's id, and sending is safe to repeat (M21D)
+Decision: a hum is kept in the app's own folder with its words, and a worker sends it: draft, upload, send. The id is made on the phone, so each step can run again. The page closes at once and "Hum it" shows the hum as on its way.
+Why: an answer that gets lost must not make a second round or use up a second hum of the week.
+
+### D-361: Taking a hum back doesn't give it back (M21D)
+Decision: the three hums a week are counted when they are sent, in a counter of their own. A round that is taken back or deleted still counts.
+Why: otherwise the limit could be avoided, and the count would change on its own.
+
+### D-362: A hum is kept only after the guess, and only as itself (M21D)
+Decision: "Keep it in Our songs" works for both once the title is out. A kept hum can't be Today's song, Our song or the song of a memory or letter, and isn't part of "Play all".
+Why: keeping it earlier would show the title. It is a voice, not something Spotify can start.
+
+### D-363: The guesser's phone never gets the title early (M21D)
+Decision: `round_list` leaves out title, artist and hint until the guess, and errors, feed and pushes never name them. The rounds are kept on the phone as one document, like the games.
+Why: the plan asks for it, also for somebody who looks at the traffic.
+
+### D-364: Hum it is one wide tile for now (M21D)
+Decision: on Explore the tile spans both columns.
+Why: Guess the song (M21E) becomes its neighbour; a gap until then looks unfinished.
+
+### D-365: Finding the song and recording again stand side by side (M21D)
+Decision: under the recording there is "Find the song", which opens the picker of M21C and fills in title and artist. The mockup has only "Record again".
+Why: the plan wants the title from the search; typing by hand stays possible.
+
+### D-366: Leaving with a recording asks first (M21D)
+Decision: Back on the page with a finished recording asks "Leave without sending?". The recording is thrown away with the page.
+Why: a hum is quickly made, but nobody wants to lose the good one by a slip.
