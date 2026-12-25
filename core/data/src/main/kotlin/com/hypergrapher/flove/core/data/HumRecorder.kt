@@ -168,7 +168,9 @@ class HumRecorder
         private var ticks: Job? = null
         private var file: File? = null
         private var startedAt = 0L
-        private val levels = mutableListOf<Int>()
+
+        /** Never changed in place: [stop] may read it while another moment arrives. */
+        @Volatile private var levels = emptyList<Int>()
 
         fun start(scope: CoroutineScope) {
             if (_state.value is HumRecording.Running) return
@@ -187,9 +189,9 @@ class HumRecorder
                     while (true) {
                         delay(TICK_MS)
                         val elapsed = (now() - startedAt).toInt()
-                        levels += HumRules.level(microphone.amplitude())
+                        levels = levels + HumRules.level(microphone.amplitude())
                         if (elapsed >= HumRules.MAX_MS) break
-                        _state.value = HumRecording.Running(elapsed, levels.toList())
+                        _state.value = HumRecording.Running(elapsed, levels)
                     }
                     ticks = null
                     stop()
@@ -220,7 +222,7 @@ class HumRecorder
             ticks = null
             file?.delete()
             file = null
-            levels.clear()
+            levels = emptyList()
             _state.value = HumRecording.Idle
         }
     }
