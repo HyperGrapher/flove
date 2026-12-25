@@ -174,6 +174,8 @@ data class CurrentSong(
     val title: String,
     val artist: String?,
     val playing: Boolean,
+    /** On a computer or another phone, as the connected account says (M21F). */
+    val elsewhere: Boolean = false,
 )
 
 /** A song that a search found. */

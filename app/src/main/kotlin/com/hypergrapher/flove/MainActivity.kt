@@ -9,6 +9,7 @@ import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import com.hypergrapher.flove.core.data.SpotifyAccountRepository
 import com.hypergrapher.flove.core.designsystem.AnimationsSetting
 import com.hypergrapher.flove.core.designsystem.FloveTheme
 import com.hypergrapher.flove.core.designsystem.LocalAnimationsEnabled
@@ -45,6 +46,8 @@ class MainActivity : AppCompatActivity() {
 
     @Inject lateinit var liveReporter: dagger.Lazy<LiveReporter>
 
+    @Inject lateinit var spotifyAccount: dagger.Lazy<SpotifyAccountRepository>
+
     @Inject lateinit var widgets: dagger.Lazy<WidgetRefresher>
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -65,6 +68,7 @@ class MainActivity : AppCompatActivity() {
             handleInviteLink(intent)
             handleOpenLink(intent)
             handleSharedSong(intent)
+            handleSpotifyAnswer(intent)
         }
         setContent {
             // review M19 M3: "Remove animations" turned on or off while Flove is open takes effect at once
@@ -93,11 +97,22 @@ class MainActivity : AppCompatActivity() {
         handleInviteLink(intent)
         handleOpenLink(intent)
         handleSharedSong(intent)
+        handleSpotifyAnswer(intent)
     }
 
     /** From [ShareSongActivity]: kept until there is a partner to send it to. */
     private fun handleSharedSong(intent: Intent?) {
         SharedSong.read(intent)?.let(sharedSong::remember)
+    }
+
+    /** From [SpotifyAnswerActivity]: the repository knows whether this phone asked for it. */
+    private fun handleSpotifyAnswer(intent: Intent?) {
+        if (intent?.action != SpotifyAnswerActivity.ACTION) return
+        spotifyAccount.get().answer(
+            state = intent.getStringExtra(SpotifyAnswerActivity.STATE),
+            code = intent.getStringExtra(SpotifyAnswerActivity.CODE),
+            error = intent.getStringExtra(SpotifyAnswerActivity.ERROR),
+        )
     }
 
     /** A tapped notification: the target is opened by the app's navigation once it is on the main screens. */

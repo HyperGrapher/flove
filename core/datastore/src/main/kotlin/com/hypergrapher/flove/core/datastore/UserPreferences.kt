@@ -111,6 +111,11 @@ interface UserPreferences {
         same: Boolean,
     )
 
+    /** The question to Spotify that is open in the browser (M21F); it survives the end of the process. */
+    val spotifyAsk: Flow<SpotifyAsk?>
+
+    suspend fun setSpotifyAsk(ask: SpotifyAsk?)
+
     /** Removes everything that belongs to the signed-in user, keeps device-level flags like [introSeen]. */
     suspend fun clearUserData()
 }
@@ -121,13 +126,23 @@ data class PendingSong(
     val subject: String? = null,
 )
 
+/** [state] comes back with Spotify's answer, [verifier] proves that this phone asked, [part] is what it was for. */
+data class SpotifyAsk(
+    val state: String,
+    val verifier: String,
+    val part: String?,
+    val atMs: Long,
+)
+
 private const val YES = '+'
 private const val NO = '-'
+private const val ASK_WORDS = 4
 
 internal object PreferenceKeys {
     val pendingSongText = stringPreferencesKey("pending_song_text")
     val pendingSongSubject = stringPreferencesKey("pending_song_subject")
     val songsAsCovers = booleanPreferencesKey("songs_as_covers")
+    val spotifyAsk = stringPreferencesKey("spotify_ask")
     val spotifyConnected = booleanPreferencesKey("spotify_connected")
     val songsWithMoments = booleanPreferencesKey("songs_with_moments")
     val sameSongs =
@@ -282,8 +297,30 @@ class DataStoreUserPreferences(
         store.edit { it[PreferenceKeys.spotifyConnected] = connected }
     }
 
+    override val spotifyAsk: Flow<SpotifyAsk?> =
+        data.map { stored ->
+            // neither of the four can hold a space
+            val words = stored[PreferenceKeys.spotifyAsk]?.split(' ').orEmpty()
+            if (words.size == ASK_WORDS) {
+                SpotifyAsk(words[0], words[1], words[2].takeIf { it != "-" }, words[ASK_WORDS - 1].toLong())
+            } else {
+                null
+            }
+        }
+
+    override suspend fun setSpotifyAsk(ask: SpotifyAsk?) {
+        store.edit {
+            if (ask == null) {
+                it.remove(PreferenceKeys.spotifyAsk)
+            } else {
+                it[PreferenceKeys.spotifyAsk] = "${ask.state} ${ask.verifier} ${ask.part ?: "-"} ${ask.atMs}"
+            }
+        }
+    }
+
     override suspend fun clearUserData() {
         store.edit {
+            it.remove(PreferenceKeys.spotifyAsk)
             it.remove(PreferenceKeys.pendingSongText)
             it.remove(PreferenceKeys.pendingSongSubject)
             it.remove(PreferenceKeys.songsAsCovers)

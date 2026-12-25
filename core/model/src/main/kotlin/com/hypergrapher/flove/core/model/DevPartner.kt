@@ -67,6 +67,8 @@ enum class DevPartnerActions(
     JudgeGuess("judge_guess", "M21D", true),
     SendClip("send_clip", "M21E", true),
     PlayWho("play_who", "M21E", true),
+    SpotifyPlay("spotify_play", "M21F", true),
+    ShareTopSongs("share_top_songs", "M21F", true),
     SetMomentSong("set_moment_song", "M21A", true),
     ReactSong("react_song", "M21A", true),
     ToggleCanPlay("toggle_can_play", "M21B", true),

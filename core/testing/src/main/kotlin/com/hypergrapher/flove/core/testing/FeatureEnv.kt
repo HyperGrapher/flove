@@ -35,6 +35,7 @@ import com.hypergrapher.flove.core.data.SecretSongs
 import com.hypergrapher.flove.core.data.SessionRepository
 import com.hypergrapher.flove.core.data.SignedUrls
 import com.hypergrapher.flove.core.data.SongsRepository
+import com.hypergrapher.flove.core.data.SpotifyAccountRepository
 import com.hypergrapher.flove.core.data.SpotifyApp
 import com.hypergrapher.flove.core.data.WhoRepository
 import com.hypergrapher.flove.core.data.WidgetDataRepository
@@ -153,6 +154,19 @@ class FeatureEnv(
     val rounds = RoundsRepository(roundsSource, storageSource, db.gamesDao(), session, games, songs, clock)
     val who = WhoRepository(roundsSource, db.gamesDao(), session, games, clock)
     val secretSongs = SecretSongs()
+    val musicAccounts = FakeMusicAccountDataSource()
+    val spotifyAccount =
+        SpotifyAccountRepository(
+            musicAccounts,
+            songs,
+            SpotifyApp("client", "flove-spotify://callback"),
+            preferences,
+            session,
+            FakeDeviceSettings(),
+            secretSongs,
+            clock,
+            scope,
+        )
     val mediaSound = FakeMediaSound()
     val clipPlayer by lazy { ClipPlayer(spotify, playback, secretSongs, mediaSound, clock, scope) }
     val humQueue = FakeHumQueue()

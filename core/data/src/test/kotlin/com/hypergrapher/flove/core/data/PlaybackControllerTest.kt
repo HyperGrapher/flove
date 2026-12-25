@@ -1,5 +1,7 @@
 package com.hypergrapher.flove.core.data
 
+import com.hypergrapher.flove.core.model.music.FoundSong
+import com.hypergrapher.flove.core.model.music.Listening
 import com.hypergrapher.flove.core.model.music.PlayWay
 import com.hypergrapher.flove.core.model.music.PlayableSong
 import com.hypergrapher.flove.core.model.music.PlaybackRules
@@ -62,6 +64,18 @@ class PlaybackControllerTest {
             assertEquals(listOf<Boolean?>(true), songsSource.abilities)
             assertEquals(PlayResult.Started, playback.play(tune('a')))
             assertEquals("still connected", listOf(true), spotify.asked)
+        }
+
+    @Test
+    fun `listening along starts where the song is for my partner, unless it is over`() =
+        player {
+            val song = tune('a').track!!.copy(durationMs = 200_000)
+            val listening = Listening(FoundSong(tune('a').ref, song), true, 60_000, clock.now().minusSeconds(10))
+            assertEquals(PlayResult.Started, playback.join(listening))
+            assertEquals(tune('a').ref, spotify.played.last())
+            assertEquals(70_000, spotify.player.value!!.positionMs)
+            playback.join(listening.copy(at = clock.now().minusSeconds(600)))
+            assertEquals("from the start", 0, spotify.player.value!!.positionMs)
         }
 
     @Test

@@ -91,6 +91,9 @@ abstract class DataSourceBindingsModule {
     abstract fun songs(impl: SupabaseSongsDataSource): SongsDataSource
 
     @dagger.Binds
+    abstract fun musicAccount(impl: SupabaseMusicAccountDataSource): MusicAccountDataSource
+
+    @dagger.Binds
     abstract fun rounds(impl: SupabaseRoundsDataSource): RoundsDataSource
 
     @dagger.Binds

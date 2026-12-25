@@ -231,6 +231,14 @@ data class PlaceEditorKey(
 @Serializable
 data object MusicSettingsKey : NavKey
 
+/** Settings, Music, "Your Spotify" (M21F): what the connected account is used for. */
+@Serializable
+data object YourSpotifyKey : NavKey
+
+/** Songs we both play (M21F). */
+@Serializable
+data object CommonSongsKey : NavKey
+
 /** Our songs (M21A): everything we shared, by month. */
 @Serializable
 data object SongsKey : NavKey

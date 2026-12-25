@@ -12,6 +12,7 @@ import com.hypergrapher.flove.core.testing.FakeAuthDataSource
 import com.hypergrapher.flove.core.testing.FakeCalendarDataSource
 import com.hypergrapher.flove.core.testing.FakeCoupleDataSource
 import com.hypergrapher.flove.core.testing.FakeDevPartnerDataSource
+import com.hypergrapher.flove.core.testing.FakeDeviceSettings
 import com.hypergrapher.flove.core.testing.FakeExtrasDataSource
 import com.hypergrapher.flove.core.testing.FakeFeedDataSource
 import com.hypergrapher.flove.core.testing.FakeGamesDataSource
@@ -25,6 +26,7 @@ import com.hypergrapher.flove.core.testing.FakeMemoriesDataSource
 import com.hypergrapher.flove.core.testing.FakeMemoryFileCleanup
 import com.hypergrapher.flove.core.testing.FakeMemoryUploadQueue
 import com.hypergrapher.flove.core.testing.FakeMicrophone
+import com.hypergrapher.flove.core.testing.FakeMusicAccountDataSource
 import com.hypergrapher.flove.core.testing.FakePairingDataSource
 import com.hypergrapher.flove.core.testing.FakePhotoEncoder
 import com.hypergrapher.flove.core.testing.FakePremiumDataSource
@@ -177,6 +179,20 @@ class DataTestEnv(
         )
     }
     var spotifyApp = SpotifyApp("client", "flove-spotify://callback")
+    val musicAccounts = FakeMusicAccountDataSource()
+    val spotifyAccount by lazy {
+        SpotifyAccountRepository(
+            musicAccounts,
+            songs,
+            spotifyApp,
+            preferences,
+            session,
+            FakeDeviceSettings(),
+            secretSongs,
+            clock,
+            scope,
+        )
+    }
     val gamesLive = GamesLive(gamesRoom, games, session, couples, foreground, scope)
     val feed =
         FeedRepository(

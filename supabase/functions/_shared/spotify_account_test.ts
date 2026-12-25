@@ -106,10 +106,14 @@ Deno.test('listening now: one answer for twenty seconds, and nothing when nobody
     },
     playing: true,
     position_ms: 61_000,
-    at: new Date(1_000_000).toISOString(),
+    age_ms: 0,
   });
   w.clock.now += 19_000;
-  assert.deepEqual(await w.call({ action: 'now' }), first, 'the same place at the same time');
+  assert.deepEqual(
+    (await w.call({ action: 'now' }))?.body,
+    { ...first?.body, age_ms: 19_000 },
+    'the same place, and how long ago that was',
+  );
   assert.equal(w.asked.length, 2);
   w.clock.now += 2_000;
   await w.call({ action: 'now' });

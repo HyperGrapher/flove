@@ -70,6 +70,10 @@ export class SpotifyAccounts {
     return { refresh: answer.refresh, scopes: answer.scopes };
   }
 
+  age(listening: Listening): number {
+    return this.now() - listening.at;
+  }
+
   forget(user: string): void {
     this.tokens.delete(user);
     this.listening.delete(user);
@@ -348,7 +352,8 @@ export async function accountAction(
         song: row(listening.song),
         playing: listening.playing,
         position_ms: listening.positionMs,
-        at: new Date(listening.at).toISOString(),
+        // the phone counts back from its own clock
+        age_ms: Math.max(0, accounts.age(listening)),
       });
     }
     case 'recent': {

@@ -69,6 +69,24 @@
             </intent-filter>
         </activity>
 
+        <!-- The way back from Spotify's sign-in page (docs/design/14-music.md 7). -->
+        <activity
+            android:name=".SpotifyAnswerActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.NoDisplay">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:host="account"
+                    android:scheme="${spotifyScheme}" />
+            </intent-filter>
+        </activity>
+
         <!-- WorkManager starts on demand with our worker factory (see FloveApplication). -->
         <provider
             android:name="androidx.startup.InitializationProvider"
