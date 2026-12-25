@@ -1355,3 +1355,27 @@ Why: on glass two texts lay over each other. On other pages the bar would cover 
 ### D-353: What counts as "the song Flove started" (M21B)
 Decision: Flove's own list goes on for as long as Spotify plays one of its songs, compared by id or by title, because Spotify may play another release of the same song. Any other song takes the mini player away. For eight seconds after the start the old song is still allowed.
 Why: Spotify's player names the old song for a moment after a start.
+
+### D-354: The song picker lies above all screens (M21C)
+Decision: `core:ui` holds only the interface (`SongPicker`, `LocalSongPicker`); `feature:music` implements it, and `SongPlayerHost` draws it above every tab. The menu and "Paste a link" are a sheet, the search and Our songs are full pages.
+Why: `core:ui` may not read data, and the memory editor, the letter writer and the share sheet need the same picker. The search needs the height above the keyboard.
+
+### D-355: A picked song is looked up at once (M21C)
+Decision: a tap on a result calls `resolve` before the song is handed over; when that fails, its title and artist go along as own words. Sharing from the search uses the same way as a shared link.
+Why: the `music_tracks` row then exists before the memory or letter that shows it, on both phones. The server keeps the search's cached answer but writes no row for songs nobody chose.
+
+### D-356: YouTube Music songs look for their Spotify version on the sender's phone (M21C)
+Decision: `match` runs right after sharing, and for older songs on the first play where Spotify can start songs. "Is this the same song?" is asked once per phone and song.
+Why: the two of us may answer differently, and the answer concerns only what this phone plays.
+
+### D-357: When a memory's or letter's song starts by itself (M21C)
+Decision: only with the switch on (off by default), with Spotify Premium and "Connect Spotify" on, and not on silent or vibrate, not while any app plays music, and not with TalkBack's touch exploration. It pauses on leaving only if that song is still the one playing. My own letters never start by themselves.
+Why: a sound nobody tapped for must never surprise anyone.
+
+### D-358: "Our song" may be changed by both, also a partner's song (M21C)
+Decision: the menu of a song's page now also shows for my partner's songs, with that one entry. "Our song" has its own switch in the notification settings.
+Why: it belongs to both; the plan lets either partner set it.
+
+### D-359: The pgTAP file is 157 (M21C)
+Decision: `157_song_moments.test.sql` instead of the plan's 151.
+Why: 151 was taken.
