@@ -13,9 +13,10 @@ fun EntryProviderScope<NavKey>.songEntries(
     onBack: () -> Unit,
     onOpenSong: (String) -> Unit,
     onAddSong: () -> Unit,
+    onHum: () -> Unit,
     onSent: (SongPlace) -> Unit,
 ) {
-    entry<SongsKey> { OurSongsRoute(onBack = onBack, onOpenSong = onOpenSong, onAddSong = onAddSong) }
+    entry<SongsKey> { OurSongsRoute(onBack = onBack, onOpenSong = onOpenSong, onAddSong = onAddSong, onHum = onHum) }
     entry<SongKey> { key -> SongRoute(songId = key.songId, onBack = onBack) }
     musicSettingsEntry(onBack)
     entry<ShareSongKey> { key ->

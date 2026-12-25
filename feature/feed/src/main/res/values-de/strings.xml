@@ -197,4 +197,18 @@
   <string name="feed_song_fire_mine">Du bist Feuer und Flamme für den Song von %1$s</string>
   <string name="feed_our_song">%1$s hat unseren Song ausgesucht</string>
   <string name="feed_our_song_mine">Du hast unseren Song ausgesucht</string>
+  <string name="feed_hum_sent">%1$s hat dir etwas vorgesummt</string>
+  <string name="feed_hum_sent_mine">Du hast %1$s etwas vorgesummt</string>
+  <string name="feed_hum_right">%1$s hat dein Summen erkannt</string>
+  <string name="feed_hum_right_mine">Du hast das Summen von %1$s erkannt</string>
+  <string name="feed_hum_shown">%1$s hatte bei deinem Summen keine Ahnung</string>
+  <string name="feed_hum_shown_mine">Du hattest keine Ahnung, was %1$s summt</string>
+  <string name="feed_hum_guessed">%1$s hat geraten, was du summst</string>
+  <string name="feed_hum_guessed_mine">Du hast geraten, was %1$s summt</string>
+  <string name="feed_hum_counts">%1$s findet, dein Tipp zählt</string>
+  <string name="feed_hum_counts_mine">Du lässt den Tipp von %1$s zählen</string>
+  <string name="feed_hum_close">%1$s findet, du warst ganz knapp dran</string>
+  <string name="feed_hum_close_mine">Du findest, %1$s war ganz knapp dran</string>
+  <string name="feed_hum_not">%1$s sagt: diesmal nicht</string>
+  <string name="feed_hum_not_mine">Du sagst: diesmal nicht</string>
 </resources>

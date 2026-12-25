@@ -193,7 +193,7 @@ class SongViewModelsTest {
     fun aReactionShowsAndARemovedSongClosesItsPage() =
         test { env ->
             env.songsSource.songs += SongFixtures.song(Tune.Kitchen, TEST_PARTNER.id, "2026-12-16T08:00:00Z")
-            val vm = SongViewModel(env.songs, SongPeopleSource(env.profiles, env.signedUrls), env.clock)
+            val vm = SongViewModel(env.songs, SongPeopleSource(env.profiles, env.signedUrls), env.clock, env.humPlayer)
             watch(vm.state)
             vm.start(Tune.Kitchen.name)
             vm.state.first { it.song != null }

@@ -400,6 +400,10 @@ private fun singleText(
             songText(context, mine, name, item)
         }
 
+        in FeedTypes.GUESS_EVENTS -> {
+            guessText(context, mine, name, item)
+        }
+
         in FeedTypes.GAME_EVENTS -> {
             gameText(context, mine, name, quoted, item)
         }

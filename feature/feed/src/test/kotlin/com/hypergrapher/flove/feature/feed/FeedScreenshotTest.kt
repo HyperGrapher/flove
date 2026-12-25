@@ -207,6 +207,24 @@ class FeedScreenshotTest {
             song("later", FeedTypes.SONG_SHARED, "unknown", """{"today":false}""", minutesAgo = 120),
         )
 
+    // M21D: a hum to guess, and what became of other rounds
+    private fun humRows(): List<FeedEvent> =
+        listOf(
+            hum("sent", FeedTypes.ROUND_SENT, "{}", minutesAgo = 2),
+            hum("guessed", FeedTypes.ROUND_GUESSED, "{}", minutesAgo = 8),
+            hum("right", FeedTypes.ROUND_GUESSED, """{"verdict":"yes"}""", minutesAgo = 25, actor = me),
+            hum("shown", FeedTypes.ROUND_GUESSED, """{"verdict":"gave_up"}""", minutesAgo = 70),
+            hum("judged", FeedTypes.ROUND_JUDGED, """{"verdict":"close"}""", minutesAgo = 95),
+        )
+
+    private fun hum(
+        id: String,
+        type: String,
+        payload: String,
+        minutesAgo: Long,
+        actor: String = partner,
+    ) = event(id, type, actor, subjectType = "guess", subjectId = "r-$id", payload = payload, minutesAgo = minutesAgo)
+
     private fun song(
         id: String,
         type: String,
@@ -238,6 +256,7 @@ class FeedScreenshotTest {
                 openItemIds = setOf("item-dream", "item-old"),
                 titles = titles,
                 songs = songs,
+                guessIds = setOf("r-sent", "r-guessed"),
                 now = now,
             )
         val items = FeedBuilder.items(events, context)
@@ -397,4 +416,8 @@ class FeedScreenshotTest {
     @Test fun songs_modern_en() = shoot("Feed_Songs", FloveDevice.Modern, FloveLocale.En, state(songRows()))
 
     @Test fun songs_small_de() = shoot("Feed_Songs", FloveDevice.Small, FloveLocale.De, state(songRows()))
+
+    @Test fun hums_modern_en() = shoot("Feed_Hums", FloveDevice.Modern, FloveLocale.En, state(humRows()))
+
+    @Test fun hums_small_de() = shoot("Feed_Hums", FloveDevice.Small, FloveLocale.De, state(humRows()))
 }

@@ -167,6 +167,9 @@
     <string name="notif_settings_type_trip_near">Wenn dein Lieblingsmensch gleich bei dir ist</string>
     <string name="notif_settings_type_trip_arrived">Wenn dein Lieblingsmensch bei dir angekommen ist</string>
     <string name="notif_settings_type_song_shared">Songs</string>
+    <string name="notif_settings_type_round_sent">Ein Song zum Raten</string>
+    <string name="notif_settings_type_round_guessed">Dein Song wurde geraten</string>
+    <string name="notif_settings_type_round_judged">Dein Tipp wurde angesehen</string>
     <string name="settings_music">Musik</string>
     <string name="settings_music_hint">Eure Songs mit Spotify abspielen</string>
     <string name="notif_settings_type_our_song_set">Unser Song</string>

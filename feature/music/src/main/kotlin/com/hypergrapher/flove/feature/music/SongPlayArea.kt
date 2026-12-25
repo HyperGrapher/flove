@@ -34,6 +34,7 @@ import com.hypergrapher.flove.core.ui.songs.canStart
 import com.hypergrapher.flove.core.ui.songs.label
 import com.hypergrapher.flove.core.ui.songs.rememberSongPosition
 import com.hypergrapher.flove.core.ui.songs.share
+import com.hypergrapher.flove.core.ui.songs.timeText
 import com.hypergrapher.flove.core.ui.R as UiR
 
 /** Under the title on a song's page: the player, "Play", or the way to the song's own app (mockups `play…`). */
@@ -160,13 +161,4 @@ private fun Player(
             )
         }
     }
-}
-
-private const val SECOND_MS = 1000L
-private const val MINUTE_S = 60
-
-/** "1:24". */
-internal fun timeText(ms: Long): String {
-    val seconds = ms / SECOND_MS
-    return "${seconds / MINUTE_S}:${(seconds % MINUTE_S).toString().padStart(2, '0')}"
 }
