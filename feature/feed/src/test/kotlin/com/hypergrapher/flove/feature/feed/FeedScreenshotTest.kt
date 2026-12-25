@@ -215,6 +215,10 @@ class FeedScreenshotTest {
             hum("right", FeedTypes.ROUND_GUESSED, """{"verdict":"yes"}""", minutesAgo = 25, actor = me),
             hum("shown", FeedTypes.ROUND_GUESSED, """{"verdict":"gave_up"}""", minutesAgo = 70),
             hum("judged", FeedTypes.ROUND_JUDGED, """{"verdict":"close"}""", minutesAgo = 95),
+            hum("clip", FeedTypes.ROUND_SENT, """{"kind":"clip"}""", minutesAgo = 120),
+            hum("clip2", FeedTypes.ROUND_GUESSED, """{"kind":"clip","verdict":"yes"}""", minutesAgo = 130),
+            hum("who", FeedTypes.WHO_STARTED, "{}", minutesAgo = 150),
+            hum("who2", FeedTypes.WHO_ANSWERED, "{}", minutesAgo = 170),
         )
 
     private fun hum(

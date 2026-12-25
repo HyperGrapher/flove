@@ -2,8 +2,10 @@ package com.hypergrapher.flove.core.designsystem
 
 import android.content.Context
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
@@ -39,6 +41,7 @@ import coil3.request.SuccessResult
 import coil3.request.allowHardware
 import coil3.request.crossfade
 import coil3.toBitmap
+import com.hypergrapher.flove.core.model.ActivityType
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -122,6 +125,44 @@ fun rememberSongTone(art: SongArt): Color {
     LaunchedEffect(art) { art.url?.let { url -> loadSongTone(context, url)?.let { tone = it } } }
     return tone
 }
+
+/**
+ * Up to five covers in a fan (M21E). [turned]: they are still a question, so the front one lies crooked and a green
+ * line runs around it.
+ */
+@Composable
+fun CoverStack(
+    covers: List<SongArt>,
+    modifier: Modifier = Modifier,
+    turned: Boolean = false,
+    size: Dp = FloveTheme.sizes.songCoverRow,
+) {
+    val shown = covers.take(STACK)
+    val shift = size * STACK_SHIFT
+    val shape = RoundedCornerShape(size * COVER_RADIUS)
+    Box(modifier.size(size + shift * (shown.size - 1).coerceAtLeast(0), size)) {
+        shown.asReversed().forEachIndexed { i, art ->
+            val at = shown.lastIndex - i
+            val asks = turned && at == 0
+            SongCover(
+                art,
+                Modifier
+                    .offset(x = shift * at)
+                    .graphicsLayer {
+                        val scale = 1f - STACK_SHRINK * at
+                        scaleX = scale
+                        scaleY = scale
+                        rotationZ = if (asks) -5f else 0f
+                    }.then(if (asks) Modifier.border(1.5.dp, ActivityType.Music.color, shape) else Modifier),
+                size,
+            )
+        }
+    }
+}
+
+private const val STACK = 5
+private const val STACK_SHIFT = 0.2f
+private const val STACK_SHRINK = 0.09f
 
 /** The strongest colour of the cover at [url]; null when it can't be loaded. A screenshot loads it before it starts. */
 suspend fun loadSongTone(

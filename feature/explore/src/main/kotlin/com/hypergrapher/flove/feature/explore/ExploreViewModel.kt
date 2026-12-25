@@ -1,5 +1,6 @@
 package com.hypergrapher.flove.feature.explore
 
+import androidx.compose.runtime.key
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.hypergrapher.flove.core.common.Clock
@@ -11,6 +12,7 @@ import com.hypergrapher.flove.core.data.GamesLive
 import com.hypergrapher.flove.core.data.GamesRepository
 import com.hypergrapher.flove.core.data.PartnerPlace
 import com.hypergrapher.flove.core.data.RoundsRepository
+import com.hypergrapher.flove.core.data.WhoRepository
 import com.hypergrapher.flove.core.datastore.UserPreferences
 import com.hypergrapher.flove.core.model.games.CheckInRules
 import com.hypergrapher.flove.core.model.games.CheckInValue
@@ -20,7 +22,9 @@ import com.hypergrapher.flove.core.model.games.ExploreState
 import com.hypergrapher.flove.core.model.games.ExtrasState
 import com.hypergrapher.flove.core.model.games.GameDeck
 import com.hypergrapher.flove.core.model.games.GamePeople
+import com.hypergrapher.flove.core.model.music.RoundList
 import com.hypergrapher.flove.core.model.music.RoundStage
+import com.hypergrapher.flove.core.model.music.WhoList
 import com.hypergrapher.flove.core.ui.games.partner
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -36,6 +40,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -59,6 +64,26 @@ sealed interface ExploreSheet {
     ) : ExploreSheet
 }
 
+/** What my partner sent in the song games that I haven't answered yet. */
+data class SongGamesWaiting(
+    val hum: Boolean = false,
+    val clip: Boolean = false,
+    val who: Boolean = false,
+)
+
+private fun songGamesWaiting(
+    rounds: RoundList?,
+    who: WhoList?,
+    me: String,
+): SongGamesWaiting {
+    val toGuess = rounds?.rounds.orEmpty().filter { it.stage(me) == RoundStage.Guess }
+    return SongGamesWaiting(
+        hum = toGuess.any { !it.isClip },
+        clip = toGuess.any { it.isClip },
+        who = who?.rounds.orEmpty().any { it.waitsFor(me) },
+    )
+}
+
 /** What went wrong with the last tap. */
 enum class ExploreNotice { Offline, OfflineChange, DeckEmpty, Failed }
 
@@ -70,8 +95,7 @@ data class ExploreUiState(
     /** What I answered of this week's check-in on this phone. */
     val checkInDraft: Map<String, CheckInValue> = emptyMap(),
     val people: GamePeople = GamePeople(),
-    /** My partner hummed something and I haven't guessed yet (M21D). */
-    val humWaits: Boolean = false,
+    val songGames: SongGamesWaiting = SongGamesWaiting(),
     val partnerHere: PartnerPlace? = null,
     val now: Instant = Instant.EPOCH,
     val sheet: ExploreSheet? = null,
@@ -105,6 +129,7 @@ class ExploreViewModel
         people: GamePeopleSource,
         private val clock: Clock,
         private val rounds: RoundsRepository,
+        private val who: WhoRepository,
         private val preferences: UserPreferences,
     ) : ViewModel() {
         private data class Page(
@@ -138,24 +163,22 @@ class ExploreViewModel
             combine(
                 combine(
                     games.explore,
-                    combine(beyond, rounds.list) { (known, draft), list -> Triple(known, draft, list) },
+                    combine(beyond, combine(rounds.list, who.list, ::Pair)) { (known, draft), games ->
+                        Triple(known, draft, games)
+                    },
                     ::Pair,
                 ),
                 people.people,
                 live.partner,
                 page,
                 minutes,
-            ) { (explore, more), who, here, p, now ->
+            ) { (explore, more), us, here, p, now ->
                 ExploreUiState(
                     explore = explore,
                     extras = more.first,
                     checkInDraft = more.second,
-                    people = who,
-                    humWaits =
-                        more.third
-                            ?.rounds
-                            .orEmpty()
-                            .any { it.stage(who.myId) == RoundStage.Guess },
+                    people = us,
+                    songGames = songGamesWaiting(more.third.first, more.third.second, us.myId),
                     partnerHere = here,
                     now = now,
                     sheet = p.sheet,
@@ -177,6 +200,7 @@ class ExploreViewModel
                 page.update { it.copy(failed = false) }
                 launch { extras.refresh() }
                 launch { rounds.refresh() }
+                launch { who.refresh() }
                 val result = games.refreshExplore()
                 // over a cached Explore a toast says that it is old (review M14 L8)
                 val stale = result is Outcome.Failure && games.explore.first() != null

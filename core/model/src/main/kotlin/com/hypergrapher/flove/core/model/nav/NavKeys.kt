@@ -263,6 +263,24 @@ data class HumRecordKey(
     val artist: String? = null,
 ) : NavKey
 
+/** Guess the song (M21E): how a round goes, and every round so far. */
+@Serializable
+data object ClipsKey : NavKey
+
+/** Pick a song and the seconds of it. */
+@Serializable
+data object ClipKey : NavKey
+
+/** "Who sent it?" (M21E): what waits and every round so far. */
+@Serializable
+data object WhoKey : NavKey
+
+/** One round of "Who sent it?": five questions, or how it went. */
+@Serializable
+data class WhoRoundKey(
+    val roundId: String,
+) : NavKey
+
 /** One guessing round, whatever it asks of me: listen and guess, wait, say whether it counts, or look at it again. */
 @Serializable
 data class GuessKey(

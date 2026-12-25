@@ -52,15 +52,18 @@ internal fun WaitPage(
     state: GuessUi,
     round: GuessRound,
     actions: GuessActions,
-) = SongGamePage(stringResource(R.string.hum_title), actions.onBack, glow = FloveTheme.colors.violet) {
+) = SongGamePage(round.gameTitle(), actions.onBack, glow = FloveTheme.colors.violet) {
     val partner = state.people.partner
-    SceneArt(Scene.Hum, size = FloveTheme.sizes.sceneCard)
+    SceneArt(if (round.isClip) Scene.Record else Scene.Hum, size = FloveTheme.sizes.sceneCard)
     Centered(stringResource(R.string.guess_wait_title, partner), FloveTheme.type.title)
     Quiet(stringResource(R.string.guess_wait_body))
-    Named(stringResource(R.string.guess_you_hummed), round, small = true)
+    Named(stringResource(round.youMade()), round, small = true)
     Sound(state, round, actions.onListen)
     if (round.hintUsed) {
         FlovePill(stringResource(R.string.guess_hint_seen, partner), icon = FloveIcons.Lightbulb)
+    }
+    if (round.extraUsed > 0) {
+        FlovePill(stringResource(R.string.clip_more_seen, partner, round.extraSeconds), icon = FloveIcons.Clock)
     }
     TakeBack(R.string.guess_take_back, actions.onDelete)
 }
@@ -76,7 +79,8 @@ internal fun JudgePage(
     actions.onBack,
     glow = FloveTheme.colors.rose,
 ) {
-    Named(stringResource(R.string.guess_you_hummed), round)
+    if (round.isClip) RoundCover(state, round, small = true)
+    Named(stringResource(round.youMade()), round, small = round.isClip)
     Guess(state, round)
     Sound(state, round, actions.onListen)
     Centered(stringResource(R.string.guess_count_q), FloveTheme.type.heading, FloveTheme.spacing.s4)
@@ -123,9 +127,9 @@ internal fun ResultPage(
         }
     }
     Box {
-        SongGamePage(stringResource(R.string.hum_title), actions.onBack, glow = if (right) c.mint else c.rose) {
+        SongGamePage(round.gameTitle(), actions.onBack, glow = if (right) c.mint else c.rose) {
             if (right) GotIt(state, round, burst) else Revealed(state, round)
-            Sound(state, round, actions.onListen)
+            if (!round.isClip) Sound(state, round, actions.onListen)
             state.notice?.let { ProblemText(it.text()) }
             AfterRound(state, round, actions)
         }
@@ -141,7 +145,7 @@ private fun ColumnScope.GotIt(
     burst: Int,
 ) {
     Box(contentAlignment = Alignment.Center) {
-        SceneArt(Scene.Hum, size = FloveTheme.sizes.songScene)
+        if (round.isClip) RoundCover(state, round) else SceneArt(Scene.Hum, size = FloveTheme.sizes.songScene)
         HeartBurst(burst, Modifier.matchParentSize())
     }
     GradientText(
@@ -166,7 +170,8 @@ private fun ColumnScope.Revealed(
 ) {
     val partner = state.people.partner
     val asked = round.stage(state.people.myId) == RoundStage.Asked
-    Named(stringResource(if (state.mine) R.string.guess_you_hummed else R.string.guess_it_was), round)
+    if (round.isClip) RoundCover(state, round)
+    Named(stringResource(if (state.mine) round.youMade() else R.string.guess_it_was), round)
     Guess(state, round)
     Centered(
         when {
@@ -191,11 +196,20 @@ private fun ColumnScope.AfterRound(
     // whoever listened hums next; the hummer waits for that
     if (!state.mine) {
         FloveButton(
-            stringResource(R.string.guess_turn),
+            stringResource(if (round.isClip) R.string.clip_turn else R.string.guess_turn),
             actions.onSwap,
             Modifier.fillMaxWidth().padding(top = FloveTheme.spacing.s2),
             size = FloveButtonSize.Large,
-            leadingIcon = FloveIcons.Mic,
+            leadingIcon = if (round.isClip) FloveIcons.Music else FloveIcons.Mic,
+        )
+    }
+    if (round.isClip) {
+        FloveButton(
+            stringResource(R.string.clip_whole),
+            actions.onPlayWhole,
+            Modifier.fillMaxWidth(),
+            variant = FloveButtonVariant.Tonal,
+            leadingIcon = FloveIcons.Play,
         )
     }
     if (round.saved) {
@@ -210,7 +224,7 @@ private fun ColumnScope.AfterRound(
             loading = state.busy == GuessBusy.Save,
         )
     }
-    if (state.mine) TakeBack(R.string.guess_delete_voice, actions.onDelete)
+    if (state.mine) TakeBack(if (round.isClip) R.string.clip_delete else R.string.guess_delete_voice, actions.onDelete)
 }
 
 @Composable
@@ -249,31 +263,46 @@ private fun Guess(
     round: GuessRound,
 ) {
     val guess = round.guess ?: return
-    val hint = round.hintUsed
     SaidCard(
         state.people,
         mine = !state.mine,
-        label =
-            if (state.mine) {
-                stringResource(
-                    if (hint) R.string.guess_theirs_hint else R.string.guess_theirs,
-                    state.people.partner,
-                )
-            } else {
-                stringResource(if (hint) R.string.guess_yours_hint else R.string.guess_yours)
-            },
+        label = guessLabel(state, round),
         text = guess,
         modifier = Modifier.padding(top = FloveTheme.spacing.s3).cardIn(2),
     )
 }
 
-/** The hum once more, for as long as there is a recording. */
+/** Whose guess it is, and what help it had. */
+@Composable
+private fun guessLabel(
+    state: GuessUi,
+    round: GuessRound,
+): String {
+    val who = state.people.partner
+    val more = round.extraSeconds
+    return when {
+        state.mine && round.hintUsed && more > 0 -> stringResource(R.string.guess_theirs_hint_more, who, more)
+        state.mine && round.hintUsed -> stringResource(R.string.guess_theirs_hint, who)
+        state.mine && more > 0 -> stringResource(R.string.guess_theirs_more, who, more)
+        state.mine -> stringResource(R.string.guess_theirs, who)
+        round.hintUsed && more > 0 -> stringResource(R.string.guess_yours_hint_more, more)
+        round.hintUsed -> stringResource(R.string.guess_yours_hint)
+        more > 0 -> stringResource(R.string.guess_yours_more, more)
+        else -> stringResource(R.string.guess_yours)
+    }
+}
+
+/** What was heard, once more: the hum for as long as there is a recording, or the seconds of the song. */
 @Composable
 private fun Sound(
     state: GuessUi,
     round: GuessRound,
     onListen: () -> Unit,
 ) {
+    if (round.isClip) {
+        ClipAgain(state, round, onListen)
+        return
+    }
     val sound = round.sound
     if (sound == null) {
         VoiceGone()

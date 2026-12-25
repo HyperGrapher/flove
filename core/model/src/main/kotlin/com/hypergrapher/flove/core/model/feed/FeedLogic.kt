@@ -73,9 +73,12 @@ object FeedTypes {
     const val ROUND_SENT = "round_sent"
     const val ROUND_GUESSED = "round_guessed"
     const val ROUND_JUDGED = "round_judged"
+    const val WHO_STARTED = "who_started"
+    const val WHO_ANSWERED = "who_answered"
 
     /** Rows of a guessing round (M21D); their subject is the round. What was hummed or guessed is never in them. */
     val GUESS_EVENTS = setOf(ROUND_SENT, ROUND_GUESSED, ROUND_JUDGED)
+    val WHO_EVENTS = setOf(WHO_STARTED, WHO_ANSWERED)
 
     /** Changed without a feed row: a song edited or removed, or a Song of the moment (M21A). Never shown. */
     const val SONGS_CHANGED = "songs_changed"
@@ -126,7 +129,7 @@ object FeedActivity {
             in FeedTypes.GAME_EVENTS, FeedTypes.DATE_IDEA_MATCH -> ActivityType.Game
             in FeedTypes.BUCKET_EVENTS -> ActivityType.Memory
             in FeedTypes.LOCATION_EVENTS -> ActivityType.Location
-            in FeedTypes.SONG_EVENTS, in FeedTypes.GUESS_EVENTS -> ActivityType.Music
+            in FeedTypes.SONG_EVENTS, in FeedTypes.GUESS_EVENTS, in FeedTypes.WHO_EVENTS -> ActivityType.Music
             else -> ActivityType.Nudge
         }
 
@@ -208,7 +211,7 @@ data class FeedContext(
     val songs: Map<String, Song> = emptyMap(),
     /** The phone's song list is complete, so a song that is not in it was removed (like [memoriesComplete]). */
     val songsComplete: Boolean = false,
-    /** Guessing rounds that wait for me: to guess, or to say whether the guess counts (M21D). */
+    /** Guessing rounds that wait for me: to guess, to say whether the guess counts, or to play "Who sent it?". */
     val guessIds: Set<String> = emptySet(),
     /** Every guessing round the phone knows; null while that isn't the whole list. */
     val roundIds: Set<String>? = null,
@@ -356,6 +359,7 @@ object FeedTargets {
             in FeedTypes.EVENT_EVENTS -> OpenTarget.Event(id)
             in FeedTypes.SONG_EVENTS -> OpenTarget.Song(id)
             in FeedTypes.GUESS_EVENTS -> OpenTarget.Guess(id)
+            in FeedTypes.WHO_EVENTS -> OpenTarget.Who(id)
             else -> null
         }
 
@@ -515,7 +519,7 @@ object NeedsYouRules {
                 item.subjectId in context.gameRevealIds
             }
 
-            FeedTypes.ROUND_SENT, FeedTypes.ROUND_GUESSED -> {
+            FeedTypes.ROUND_SENT, FeedTypes.ROUND_GUESSED, FeedTypes.WHO_STARTED -> {
                 item.subjectId in context.guessIds
             }
 

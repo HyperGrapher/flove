@@ -66,10 +66,21 @@ data class GuessRound(
     @SerialName("gave_up") val gaveUp: Boolean = false,
     val verdict: RoundVerdict? = null,
     val saved: Boolean = false,
+    /** A clip: where it starts, how long it is, and how often "5 more seconds" was used (M21E). */
+    @SerialName("start_ms") val startMs: Long = 0,
+    @SerialName("clip_ms") val clipMs: Long = 0,
+    @SerialName("extra_used") val extraUsed: Int = 0,
+    /** The song of a clip, once I may know it. */
+    val card: SongCard? = null,
     @SerialName("sent_at") val sentAt: GameTime,
 ) {
     val sound: HumSound?
         get() = path?.let { HumSound(it, durationMs ?: 0, peaks.orEmpty()) }
+
+    val isClip: Boolean get() = kind == KIND_CLIP
+
+    /** How long the clip is by now. */
+    val clipLengthMs: Long get() = clipMs + extraUsed * ClipRules.EXTRA_MS
 
     val hintUsed: Boolean get() = hintOpenedAt != null
 
@@ -86,6 +97,7 @@ data class GuessRound(
 
     companion object {
         const val KIND_HUM = "hum"
+        const val KIND_CLIP = "clip"
     }
 }
 
@@ -117,6 +129,8 @@ data class HumWeek(
 @Serializable
 data class RoundList(
     val week: HumWeek,
+    /** My partner's Spotify can start songs, so a clip can be heard there. */
+    @SerialName("partner_can_play") val partnerCanPlay: Boolean = false,
     val rounds: List<GuessRound> = emptyList(),
 )
 

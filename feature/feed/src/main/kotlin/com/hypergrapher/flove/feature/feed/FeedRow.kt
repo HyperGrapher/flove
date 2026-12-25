@@ -404,6 +404,10 @@ private fun singleText(
             guessText(context, mine, name, item)
         }
 
+        in FeedTypes.WHO_EVENTS -> {
+            whoText(context, mine, name, type)
+        }
+
         in FeedTypes.GAME_EVENTS -> {
             gameText(context, mine, name, quoted, item)
         }

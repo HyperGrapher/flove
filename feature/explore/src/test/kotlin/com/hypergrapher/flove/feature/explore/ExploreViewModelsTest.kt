@@ -49,6 +49,7 @@ class ExploreViewModelsTest {
                 env.gamePeople,
                 env.clock,
                 env.rounds,
+                env.who,
                 env.preferences,
             )
         backgroundScope.launch { vm.state.collect {} }

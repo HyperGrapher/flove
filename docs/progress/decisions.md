@@ -1407,3 +1407,35 @@ Why: the plan wants the title from the search; typing by hand stays possible.
 ### D-366: Leaving with a recording asks first (M21D)
 Decision: Back on the page with a finished recording asks "Leave without sending?". The recording is thrown away with the page.
 Why: a hum is quickly made, but nobody wants to lose the good one by a slip.
+
+### D-367: Sending a clip is one call (M21E)
+Decision: `send_clip` makes the round and sends it. There is no draft on the server, unlike a hum, which waits for its recording.
+Why: a clip is an id and two numbers, there is nothing to upload.
+
+### D-368: "(feat. …)" and "Remastered" don't have to be guessed (M21E)
+Decision: a guess counts at once when it equals the title without what stands in brackets or after a dash.
+Why: Spotify's titles carry extras nobody says. Everything else is still up to the person who picked the song.
+
+### D-369: Before the guess a clip is only kept by the one who picked it (M21E)
+Decision: the guesser's list, the export and the table hold no title and no Spotify id before the guess. The id from `play_clip` stays in memory, and the mini player and "Add current Spotify song" are silent about that song until the round is solved.
+Why: Flove itself must not give the song away.
+
+### D-370: "Who sent it?" leaves hums out (M21E)
+Decision: only songs of a service are drawn, and none that is sealed in a letter. 12 of them are needed.
+Why: a hum always tells who sent it.
+
+### D-371: A young list borrows months (M21E)
+Decision: when Our songs has fewer than three different months, the question fills up with the months before.
+Why: a couple that starts in one month still gets a question with three choices.
+
+### D-372: At most three open rounds of "Who sent it?" (M21E)
+Decision: a new round needs one of three open ones to be played by the partner. Starting while one waits for me opens that one.
+Why: the partner shouldn't come back to a pile.
+
+### D-373: The whole song as a bar only when its length is known (M21E)
+Decision: the length comes from the song's data or from Spotify once it has played it. Without it, the page shows minute and second with steps of 1 and 10 seconds, and says that one listen brings the bar.
+Why: Spotify's public data doesn't always name the length, and the plan asks for a way without it.
+
+### D-374: Listening before sending is offered, not forced (M21E)
+Decision: "Send" works without listening first. "Who sent it?" plays 10 seconds from 0:30.
+Why: whoever knows the song knows the second. Half a minute in, most songs have started.

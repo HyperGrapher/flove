@@ -41,6 +41,8 @@ object PushTypes {
     const val ROUND_SENT = "round_sent"
     const val ROUND_GUESSED = "round_guessed"
     const val ROUND_JUDGED = "round_judged"
+    const val WHO_STARTED = "who_started"
+    const val WHO_ANSWERED = "who_answered"
 
     /** Sent by the server's ritual reminder job (not a feed type, so no switch: its time is the setting). */
     const val RITUAL_REMINDER = "ritual_reminder"
@@ -81,6 +83,8 @@ object PushTypes {
             ROUND_SENT,
             ROUND_GUESSED,
             ROUND_JUDGED,
+            WHO_STARTED,
+            WHO_ANSWERED,
         )
 }
 
@@ -187,6 +191,11 @@ sealed interface OpenTarget {
         val roundId: String,
     ) : OpenTarget
 
+    /** One round of "Who sent it?" (its id), from a push or a feed row (M21E). */
+    data class Who(
+        val roundId: String,
+    ) : OpenTarget
+
     /** Settings (M17). */
     data object Settings : OpenTarget
 
@@ -225,6 +234,7 @@ object OpenLinks {
             "settings" -> OpenTarget.Settings
             "songs" -> OpenTarget.Songs
             "guess" -> parts.getOrNull(1)?.let(OpenTarget::Guess) ?: OpenTarget.Explore
+            "who" -> parts.getOrNull(1)?.let(OpenTarget::Who) ?: OpenTarget.Explore
             "song" -> parts.getOrNull(1)?.let(OpenTarget::Song) ?: OpenTarget.Songs
             "round" -> parts.getOrNull(1)?.let { OpenTarget.Round(it, parts.getOrNull(2)) } ?: OpenTarget.Explore
             else -> null

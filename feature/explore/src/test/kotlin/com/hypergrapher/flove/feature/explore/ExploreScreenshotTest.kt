@@ -27,6 +27,7 @@ import com.hypergrapher.flove.core.testing.captureScreen
 import com.hypergrapher.flove.core.ui.games.ComfortSheet
 import com.hypergrapher.flove.core.ui.games.ExperimentActions
 import com.hypergrapher.flove.core.ui.games.GamePremiumSheet
+import kotlinx.coroutines.flow.drop
 import org.junit.Assume.assumeTrue
 import org.junit.Rule
 import org.junit.Test
@@ -100,7 +101,7 @@ abstract class ExploreScreenshots(
     @Test fun beyondGames() =
         shoot("Explore_Beyond", scrollToEnd = true) {
             ExploreContent(
-                playing.copy(extras = ExtrasFixtures.full, humWaits = true),
+                playing.copy(extras = ExtrasFixtures.full, songGames = SongGamesWaiting(clip = true, who = true)),
                 ExploreRoutes(),
                 ExploreActions(),
             )

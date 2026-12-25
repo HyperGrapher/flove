@@ -59,6 +59,16 @@ class HumViewModel
                 )
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), HumUi())
 
+        /** The same for "Guess the song" (M21E), which has no limit and nothing to upload. */
+        val clips: StateFlow<HumUi> =
+            combine(rounds.list, people.people, offline) { list, who, failed ->
+                HumUi(
+                    people = who,
+                    rounds = list?.rounds.orEmpty().filter { it.isClip },
+                    offline = failed && list == null,
+                )
+            }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), HumUi())
+
         fun onStart() {
             viewModelScope.launch { offline.value = rounds.refresh() is Outcome.Failure }
         }

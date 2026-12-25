@@ -103,6 +103,11 @@ data class FloveSizes(
     val recordButton: Dp = 104.dp,
     val waveform: Dp = 320.dp,
     val recordRings: Dp = 196.dp,
+    /** The bar on which the seconds of a clip are chosen (M21E). */
+    val clipBar: Dp = 60.dp,
+    /** The turning record of a round, and the cover of a question of "Who sent it?". */
+    val recordPlayer: Dp = 236.dp,
+    val questionCover: Dp = 200.dp,
 )
 
 val LocalFloveSizes = staticCompositionLocalOf { FloveSizes() }

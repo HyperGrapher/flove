@@ -213,6 +213,12 @@
     <string name="beyond_hum">Summ was vor</string>
     <string name="beyond_hum_line">Zehn Sekunden von dir, einmal raten</string>
     <string name="beyond_hum_waiting">%1$s hat dir etwas vorgesummt</string>
+    <string name="beyond_clip">Errate den Song</string>
+    <string name="beyond_clip_line">Ein paar Sekunden, einmal raten</string>
+    <string name="beyond_clip_waiting">%1$s hat dir einen ausgesucht</string>
+    <string name="beyond_who">Wer hat’s geschickt?</string>
+    <string name="beyond_who_line">Fünf eurer Songs: du oder %1$s, und wann?</string>
+    <string name="beyond_who_waiting">Fünf Songs warten auf dich</string>
     <string name="beyond_new">Neu</string>
     <string name="beyond_checkin">Wochen-Check-in</string>
     <string name="beyond_checkin_start">Wie war unsere Woche?</string>
