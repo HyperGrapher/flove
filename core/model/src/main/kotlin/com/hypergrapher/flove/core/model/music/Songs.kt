@@ -16,10 +16,16 @@ enum class SongService(
 ) {
     Spotify("spotify", "[A-Za-z0-9]{22}"),
     YouTube("youtube", "[A-Za-z0-9_-]{11}"),
+
+    /** One of us hummed it (M21D). Its id is the round's; it plays from Flove and can't be shared as a link. */
+    Hum("hum", "[0-9a-f-]{36}"),
     ;
 
     companion object {
         fun of(key: String): SongService? = entries.firstOrNull { it.key == key }
+
+        /** The services a link can come from. */
+        val linked = listOf(Spotify, YouTube)
     }
 }
 
@@ -37,6 +43,7 @@ data class SongRef(
             when (service) {
                 SongService.Spotify -> "https://open.spotify.com/track/$id"
                 SongService.YouTube -> "https://music.youtube.com/watch?v=$id"
+                SongService.Hum -> ""
             }
 
     /** Picks the drawn cover: the same on both phones and after a new install. */
@@ -119,6 +126,8 @@ data class Song(
     val reactions: Map<String, SongReaction> = emptyMap(),
     /** My closed letter it waits in; nobody else knows of it yet. */
     val letterId: String? = null,
+    /** The voice of a kept hum; null for every other song and once the hummer took the hum back. */
+    val hum: HumSound? = null,
 ) : NamedSong
 
 /** A person's Song of the moment: one each, replaced as often as they like. */

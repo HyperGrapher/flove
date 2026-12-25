@@ -366,11 +366,14 @@ class SongsAndCoupleSyncAction
     @Inject
     constructor(
         private val songs: SongsRepository,
+        private val rounds: RoundsRepository,
         private val couples: CoupleRepository,
     ) : SyncAction {
         override suspend fun refresh(coupleId: String) {
             couples.refresh()
             songs.refresh()
+            // a hum that was taken back says it with this event too
+            rounds.refresh()
         }
     }
 

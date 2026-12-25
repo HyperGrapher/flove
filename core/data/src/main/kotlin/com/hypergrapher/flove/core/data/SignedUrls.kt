@@ -49,6 +49,9 @@ class SignedUrls
         /** A signed URL for a letter's photo in `couple-media`, or null when it cannot be fetched (M12). */
         suspend fun letterPhoto(path: String): String? = signed(path) { storage.signedLetterPhotoUrl(it) }
 
+        /** A signed URL for a hum in `couple-audio`, or null when it cannot be fetched (M21D). */
+        suspend fun hum(path: String): String? = signed(path) { storage.signedHumUrl(it) }
+
         private suspend fun signed(
             path: String,
             fetch: suspend (String) -> String,

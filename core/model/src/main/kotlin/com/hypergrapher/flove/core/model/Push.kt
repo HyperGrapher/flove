@@ -38,6 +38,9 @@ object PushTypes {
     const val TRIP_ARRIVED = "trip_arrived"
     const val SONG_SHARED = "song_shared"
     const val OUR_SONG_SET = "our_song_set"
+    const val ROUND_SENT = "round_sent"
+    const val ROUND_GUESSED = "round_guessed"
+    const val ROUND_JUDGED = "round_judged"
 
     /** Sent by the server's ritual reminder job (not a feed type, so no switch: its time is the setting). */
     const val RITUAL_REMINDER = "ritual_reminder"
@@ -75,6 +78,9 @@ object PushTypes {
             TRIP_ARRIVED,
             SONG_SHARED,
             OUR_SONG_SET,
+            ROUND_SENT,
+            ROUND_GUESSED,
+            ROUND_JUDGED,
         )
 }
 
@@ -176,6 +182,11 @@ sealed interface OpenTarget {
         val songId: String,
     ) : OpenTarget
 
+    /** One guessing round (its id), from a push or a feed row (M21D). */
+    data class Guess(
+        val roundId: String,
+    ) : OpenTarget
+
     /** Settings (M17). */
     data object Settings : OpenTarget
 
@@ -213,6 +224,7 @@ object OpenLinks {
             "map" -> OpenTarget.Map
             "settings" -> OpenTarget.Settings
             "songs" -> OpenTarget.Songs
+            "guess" -> parts.getOrNull(1)?.let(OpenTarget::Guess) ?: OpenTarget.Explore
             "song" -> parts.getOrNull(1)?.let(OpenTarget::Song) ?: OpenTarget.Songs
             "round" -> parts.getOrNull(1)?.let { OpenTarget.Round(it, parts.getOrNull(2)) } ?: OpenTarget.Explore
             else -> null

@@ -9,13 +9,17 @@ import com.hypergrapher.flove.core.network.DevPartnerDataSource
 import com.hypergrapher.flove.core.network.FloveServerException
 import com.hypergrapher.flove.core.network.StorageDataSource
 import com.hypergrapher.flove.core.network.runCatchingFlove
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withContext
 import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton
 
 private const val ACTION_ADD_MEMORY = "add_memory"
 private const val ACTION_ADD_MEMORY_PHOTO = "add_memory_photo"
+private const val ACTION_HUM_DRAFT = "hum_draft"
+private const val ACTION_HUM_SEND = "hum_send"
 
 /**
  * The test partner bot (dev builds only, docs/plan/M04a-solo-testing.md). The server refuses everybody who is not
@@ -30,6 +34,7 @@ class DevPartnerRepository
         private val profiles: ProfileRepository,
         private val source: DevPartnerDataSource,
         private val storage: StorageDataSource,
+        private val tune: DevTune,
     ) {
         /** Whether the signed-in account is a tester; false when signed out, offline or not allowed. */
         suspend fun isTester(): Boolean = session.state.value is SessionState.SignedIn && status() is Outcome.Success
@@ -68,6 +73,17 @@ class DevPartnerRepository
                 source.act(ACTION_ADD_MEMORY_PHOTO, args)
                 DevActionResult(ACTION_ADD_MEMORY, "ok", memoryId)
             }.also { if (it is Outcome.Success) refreshAll() }
+
+        /** The bot hums: this phone makes the tune and uploads it for the bot, between its draft and sending it. */
+        suspend fun hum(): Outcome<DevActionResult> =
+            runCatchingFlove {
+                val made = withContext(Dispatchers.Default) { tune.make() }
+                val draft =
+                    source.act(ACTION_HUM_DRAFT, """{"duration_ms":${made.durationMs},"peaks":${made.peaks}}""")
+                val roundId = draft.roundId ?: throw FloveServerException("INVALID:round")
+                storage.uploadHum(draft.path ?: throw FloveServerException("INVALID:round"), made.bytes)
+                source.act(ACTION_HUM_SEND, """{"round_id":"$roundId"}""")
+            }
 
         private suspend fun <T> Outcome<T>.alsoRefresh(): Outcome<T> {
             if (this is Outcome.Success) refreshAll()

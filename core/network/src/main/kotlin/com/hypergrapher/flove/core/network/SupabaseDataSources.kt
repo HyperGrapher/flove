@@ -34,6 +34,7 @@ import io.github.jan.supabase.realtime.channel
 import io.github.jan.supabase.realtime.postgresChangeFlow
 import io.github.jan.supabase.realtime.realtime
 import io.github.jan.supabase.storage.storage
+import io.ktor.http.ContentType
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.NonCancellable
@@ -66,7 +67,7 @@ import kotlin.time.Duration.Companion.seconds
 
 private val SUBSCRIBE_TIMEOUT = 15.seconds
 
-private fun FloveSupabase.requireClient(): SupabaseClient = checkNotNull(client) { "Backend not configured" }
+internal fun FloveSupabase.requireClient(): SupabaseClient = checkNotNull(client) { "Backend not configured" }
 
 @Singleton
 class SupabaseAuthDataSource
@@ -409,9 +410,28 @@ class SupabaseStorageDataSource
                 .from(COUPLE_MEDIA)
                 .createSignedUrl(path, SIGNED_URL_LIFETIME)
 
+        override suspend fun uploadHum(
+            path: String,
+            bytes: ByteArray,
+        ) {
+            audio().upload(path, bytes) {
+                upsert = false
+                contentType = ContentType.Audio.MP4
+            }
+        }
+
+        override suspend fun deleteHums(paths: List<String>) {
+            if (paths.isNotEmpty()) audio().delete(paths)
+        }
+
+        override suspend fun signedHumUrl(path: String): String = audio().createSignedUrl(path, SIGNED_URL_LIFETIME)
+
+        private fun audio() = supabase.requireClient().storage.from(COUPLE_AUDIO)
+
         private companion object {
             const val AVATARS = "avatars"
             const val COUPLE_MEDIA = "couple-media"
+            const val COUPLE_AUDIO = "couple-audio"
             val SIGNED_URL_LIFETIME = 1.hours
         }
     }
@@ -622,7 +642,7 @@ class SupabaseDevPartnerDataSource
                     put("args", Json.parseToJsonElement(args))
                 }
             val dto = postgrest.rpc("dev_partner_act", body).decodeAs<DevActionDto>()
-            return DevActionResult(dto.action, dto.result, dto.memoryId)
+            return DevActionResult(dto.action, dto.result, dto.memoryId, dto.roundId, dto.path)
         }
 
         override suspend fun doEverything(): List<DevActionResult> =
