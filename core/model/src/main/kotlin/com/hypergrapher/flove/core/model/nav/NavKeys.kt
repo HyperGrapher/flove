@@ -251,3 +251,20 @@ data class ShareSongKey(
     val subject: String? = null,
     val moment: Boolean = false,
 ) : NavKey
+
+/** Hum it (M21D): how a round goes, and every round so far. */
+@Serializable
+data object HumKey : NavKey
+
+/** Record a hum and send it. [title] and [artist] are filled in when the song is known already. */
+@Serializable
+data class HumRecordKey(
+    val title: String? = null,
+    val artist: String? = null,
+) : NavKey
+
+/** One guessing round, whatever it asks of me: listen and guess, wait, say whether it counts, or look at it again. */
+@Serializable
+data class GuessKey(
+    val roundId: String,
+) : NavKey

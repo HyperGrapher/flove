@@ -62,3 +62,36 @@ internal fun songText(
             else -> context.getString(R.string.feed_song_shared, name)
         }
     }
+
+/** Hum it: who hummed, who guessed and what was said about it. The title is never here, it could be read too early. */
+internal fun guessText(
+    context: Context,
+    mine: Boolean,
+    name: String,
+    item: FeedItem,
+): String {
+    val verdict = NeedsYouRules.payloadField(item.event, "verdict")
+    val text =
+        when (item.event.type) {
+            FeedTypes.ROUND_SENT -> {
+                if (mine) R.string.feed_hum_sent_mine else R.string.feed_hum_sent
+            }
+
+            FeedTypes.ROUND_GUESSED -> {
+                when (verdict) {
+                    "yes" -> if (mine) R.string.feed_hum_right_mine else R.string.feed_hum_right
+                    "gave_up" -> if (mine) R.string.feed_hum_shown_mine else R.string.feed_hum_shown
+                    else -> if (mine) R.string.feed_hum_guessed_mine else R.string.feed_hum_guessed
+                }
+            }
+
+            else -> {
+                when (verdict) {
+                    "yes" -> if (mine) R.string.feed_hum_counts_mine else R.string.feed_hum_counts
+                    "close" -> if (mine) R.string.feed_hum_close_mine else R.string.feed_hum_close
+                    else -> if (mine) R.string.feed_hum_not_mine else R.string.feed_hum_not
+                }
+            }
+        }
+    return context.getString(text, name)
+}

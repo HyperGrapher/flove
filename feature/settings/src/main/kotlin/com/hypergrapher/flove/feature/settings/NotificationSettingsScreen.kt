@@ -315,6 +315,9 @@ private fun typeLabel(type: String): Int =
         PushTypes.GAME_NUDGE -> R.string.notif_settings_type_game_nudge
         PushTypes.CHECKIN_DONE -> R.string.notif_settings_type_checkin_done
         PushTypes.DATE_IDEA_MATCH -> R.string.notif_settings_type_date_idea_match
+        PushTypes.ROUND_SENT -> R.string.notif_settings_type_round_sent
+        PushTypes.ROUND_GUESSED -> R.string.notif_settings_type_round_guessed
+        PushTypes.ROUND_JUDGED -> R.string.notif_settings_type_round_judged
         PushTypes.LOCATION_CONSENT_CHANGED -> R.string.notif_settings_type_location_consent
         PushTypes.PLACE_ARRIVE -> R.string.notif_settings_type_place_arrive
         PushTypes.PLACE_LEAVE -> R.string.notif_settings_type_place_leave

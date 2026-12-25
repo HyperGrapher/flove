@@ -4,9 +4,12 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.hypergrapher.flove.core.common.Clock
 import com.hypergrapher.flove.core.common.Outcome
+import com.hypergrapher.flove.core.data.HumPlayback
+import com.hypergrapher.flove.core.data.HumPlayer
 import com.hypergrapher.flove.core.data.SongsRepository
 import com.hypergrapher.flove.core.model.music.Song
 import com.hypergrapher.flove.core.model.music.SongReaction
+import com.hypergrapher.flove.core.model.music.SongService
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -30,7 +33,10 @@ data class SongUi(
     val busy: Boolean = false,
     val error: ShareError? = null,
     val now: Instant = Instant.EPOCH,
+    val humming: HumPlayback = HumPlayback(),
 ) {
+    val isHum: Boolean get() = song?.ref?.service == SongService.Hum
+
     val mine: Boolean get() = song != null && song.sharedBy == people.myId
 
     /** My partner's reaction to my song. */
@@ -60,6 +66,7 @@ class SongViewModel
         private val songs: SongsRepository,
         people: SongPeopleSource,
         private val clock: Clock,
+        private val hums: HumPlayer,
     ) : ViewModel() {
         private data class Doing(
             val busy: Boolean = false,
@@ -75,7 +82,7 @@ class SongViewModel
             id
                 .filterNotNull()
                 .flatMapLatest { songId ->
-                    combine(songs.songs, people.people, doing) { all, who, now ->
+                    combine(songs.songs, people.people, doing, hums.state) { all, who, now, humming ->
                         val song = all.firstOrNull { it.id == songId }
                         SongUi(
                             people = who,
@@ -84,6 +91,7 @@ class SongViewModel
                             busy = now.busy,
                             error = now.error,
                             now = clock.now(),
+                            humming = humming,
                         )
                     }
                 }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), SongUi())
@@ -98,6 +106,14 @@ class SongViewModel
                 state.value.song?.let { songs.freshen(it) }
             }
         }
+
+        /** Plays or stops the voice of a kept hum. */
+        fun listen() {
+            val song = state.value.song ?: return
+            song.hum?.let { hums.toggle(song.id, it.path) }
+        }
+
+        fun onStop() = hums.stop()
 
         fun react(reaction: SongReaction?) = act { songs.react(it.id, reaction) }
 

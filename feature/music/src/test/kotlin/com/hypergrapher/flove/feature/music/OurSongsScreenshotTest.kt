@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.test.core.app.ApplicationProvider
+import com.hypergrapher.flove.core.data.HumPlayback
 import com.hypergrapher.flove.core.designsystem.FloveTheme
 import com.hypergrapher.flove.core.designsystem.loadSongTone
 import com.hypergrapher.flove.core.model.music.Song
@@ -30,6 +31,14 @@ class OurSongsScreenshotTest : SongScreenshots() {
             now = SongFixtures.now,
         )
     private val covered = list.copy(asCovers = true)
+    private val withHum = listOf(SongFixtures.lanterns, SongFixtures.hum, SongFixtures.ferry)
+    private val hums =
+        list.copy(
+            hasHums = true,
+            count = withHum.size,
+            months = SongRules.byMonth(withHum, ZoneOffset.UTC),
+            humming = HumPlayback(SongFixtures.hum.id, progress = 0.4f),
+        )
     private val empty = OurSongsUi(loaded = true, people = SongFixtures.people, now = SongFixtures.now)
 
     @Test fun list_modern_en() = english("OurSongs_List") { OurSongsContent(list, OurSongsActions()) }
@@ -43,6 +52,17 @@ class OurSongsScreenshotTest : SongScreenshots() {
     @Test fun empty_modern_en() = english("OurSongs_Empty") { OurSongsContent(empty, OurSongsActions()) }
 
     @Test fun empty_small_de() = german("OurSongs_Empty") { OurSongsContent(empty, OurSongsActions()) }
+
+    @Test fun hums_modern_en() = english("OurSongs_Hums") { OurSongsContent(hums, OurSongsActions()) }
+
+    @Test fun hums_small_de() =
+        german(
+            "OurSongs_Hums",
+        ) { OurSongsContent(hums.copy(asCovers = true), OurSongsActions()) }
+
+    @Test fun hum_modern_en() = english("Song_Hum") { Page(SongFixtures.hum) }
+
+    @Test fun humGone_small_de() = german("Song_HumGone") { Page(SongFixtures.hum.copy(hum = null)) }
 
     @Composable
     private fun BoxScope.Card() = OurSongsCardContent(list, {}, Modifier.padding(FloveTheme.spacing.screen))

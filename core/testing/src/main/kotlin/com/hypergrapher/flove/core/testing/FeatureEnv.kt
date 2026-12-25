@@ -13,6 +13,8 @@ import com.hypergrapher.flove.core.data.FeedRepository
 import com.hypergrapher.flove.core.data.GamePeopleSource
 import com.hypergrapher.flove.core.data.GamesLive
 import com.hypergrapher.flove.core.data.GamesRepository
+import com.hypergrapher.flove.core.data.HumPlayer
+import com.hypergrapher.flove.core.data.HumUploads
 import com.hypergrapher.flove.core.data.LettersRepository
 import com.hypergrapher.flove.core.data.LocalCache
 import com.hypergrapher.flove.core.data.LocationListener
@@ -27,6 +29,7 @@ import com.hypergrapher.flove.core.data.ProfileRepository
 import com.hypergrapher.flove.core.data.PushRepository
 import com.hypergrapher.flove.core.data.QuestionsRepository
 import com.hypergrapher.flove.core.data.RitualsRepository
+import com.hypergrapher.flove.core.data.RoundsRepository
 import com.hypergrapher.flove.core.data.SessionRepository
 import com.hypergrapher.flove.core.data.SignedUrls
 import com.hypergrapher.flove.core.data.SongsRepository
@@ -90,7 +93,7 @@ class FeatureEnv(
     val farewell = Farewell()
     val account = AccountRepository(auth, accountSource, session, farewell)
     val signedUrls = SignedUrls(storageSource, clock)
-    val devPartner = DevPartnerRepository(session, couples, profiles, devPartnerSource, storageSource)
+    val devPartner = DevPartnerRepository(session, couples, profiles, devPartnerSource, storageSource, FakeTune)
     val premium = PremiumRepository(couples, premiumSource, devPartner, clock)
     val push = PushRepository(pushSource)
     val questions = QuestionsRepository(db.questionsDao(), questionsSource, session, preferences)
@@ -143,6 +146,13 @@ class FeatureEnv(
 
     val songsSource = FakeSongsDataSource(me.id)
     val songs = SongsRepository(songsSource, db.songsDao(), session, preferences, clock, couples, scope)
+    val roundsSource = FakeRoundsDataSource(me.id, TEST_PARTNER.id, clock)
+    val rounds = RoundsRepository(roundsSource, storageSource, db.gamesDao(), session, games, songs, clock)
+    val humQueue = FakeHumQueue()
+    val humUploads = HumUploads(context, humQueue, roundsSource, storageSource, rounds, session, clock)
+    val microphone = FakeMicrophone()
+    val humSpeaker = FakeHumSpeaker()
+    val humPlayer by lazy { HumPlayer(humSpeaker, signedUrls, scope) }
     val spotify = FakeSpotifyRemote(clock = clock)
 
     /** Made on the first use, so tests without music don't watch for it. */
@@ -173,6 +183,7 @@ class FeatureEnv(
             extras,
             location,
             songs,
+            rounds,
             session,
             couples,
             clock,

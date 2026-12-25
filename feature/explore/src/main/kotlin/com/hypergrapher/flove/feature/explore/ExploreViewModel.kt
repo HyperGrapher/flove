@@ -10,6 +10,7 @@ import com.hypergrapher.flove.core.data.GamePeopleSource
 import com.hypergrapher.flove.core.data.GamesLive
 import com.hypergrapher.flove.core.data.GamesRepository
 import com.hypergrapher.flove.core.data.PartnerPlace
+import com.hypergrapher.flove.core.data.RoundsRepository
 import com.hypergrapher.flove.core.datastore.UserPreferences
 import com.hypergrapher.flove.core.model.games.CheckInRules
 import com.hypergrapher.flove.core.model.games.CheckInValue
@@ -19,6 +20,7 @@ import com.hypergrapher.flove.core.model.games.ExploreState
 import com.hypergrapher.flove.core.model.games.ExtrasState
 import com.hypergrapher.flove.core.model.games.GameDeck
 import com.hypergrapher.flove.core.model.games.GamePeople
+import com.hypergrapher.flove.core.model.music.RoundStage
 import com.hypergrapher.flove.core.ui.games.partner
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -68,6 +70,8 @@ data class ExploreUiState(
     /** What I answered of this week's check-in on this phone. */
     val checkInDraft: Map<String, CheckInValue> = emptyMap(),
     val people: GamePeople = GamePeople(),
+    /** My partner hummed something and I haven't guessed yet (M21D). */
+    val humWaits: Boolean = false,
     val partnerHere: PartnerPlace? = null,
     val now: Instant = Instant.EPOCH,
     val sheet: ExploreSheet? = null,
@@ -100,6 +104,7 @@ class ExploreViewModel
         private val live: GamesLive,
         people: GamePeopleSource,
         private val clock: Clock,
+        private val rounds: RoundsRepository,
         private val preferences: UserPreferences,
     ) : ViewModel() {
         private data class Page(
@@ -131,7 +136,11 @@ class ExploreViewModel
 
         val state: StateFlow<ExploreUiState> =
             combine(
-                combine(games.explore, beyond, ::Pair),
+                combine(
+                    games.explore,
+                    combine(beyond, rounds.list) { (known, draft), list -> Triple(known, draft, list) },
+                    ::Pair,
+                ),
                 people.people,
                 live.partner,
                 page,
@@ -142,6 +151,11 @@ class ExploreViewModel
                     extras = more.first,
                     checkInDraft = more.second,
                     people = who,
+                    humWaits =
+                        more.third
+                            ?.rounds
+                            .orEmpty()
+                            .any { it.stage(who.myId) == RoundStage.Guess },
                     partnerHere = here,
                     now = now,
                     sheet = p.sheet,
@@ -162,6 +176,7 @@ class ExploreViewModel
             viewModelScope.launch {
                 page.update { it.copy(failed = false) }
                 launch { extras.refresh() }
+                launch { rounds.refresh() }
                 val result = games.refreshExplore()
                 // over a cached Explore a toast says that it is old (review M14 L8)
                 val stale = result is Outcome.Failure && games.explore.first() != null

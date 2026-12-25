@@ -210,6 +210,10 @@
     </plurals>
     <string name="beyond_repair">Repair guide</string>
     <string name="beyond_repair_line">After a rough moment</string>
+    <string name="beyond_hum">Hum it</string>
+    <string name="beyond_hum_line">Ten seconds of you, one guess</string>
+    <string name="beyond_hum_waiting">%1$s hummed one for you</string>
+    <string name="beyond_new">New</string>
     <string name="beyond_checkin">Weekly check-in</string>
     <string name="beyond_checkin_start">How was our week?</string>
     <string name="beyond_checkin_start_line">Six short questions, opened together</string>

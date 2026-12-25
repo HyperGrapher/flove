@@ -188,6 +188,7 @@ class FloveWorkerFactory
         private val storage: Provider<StorageDataSource>,
         private val session: Provider<SessionRepository>,
         private val widgets: Provider<Set<@JvmSuppressWildcards WidgetUpdater>>,
+        private val hums: Provider<HumUploads>,
     ) : WorkerFactory() {
         override fun createWorker(
             appContext: Context,
@@ -208,6 +209,10 @@ class FloveWorkerFactory
 
             CleanupMemoryFilesWorker::class.java.name -> {
                 CleanupMemoryFilesWorker(appContext, workerParameters, storage.get())
+            }
+
+            HumUploadWorker::class.java.name -> {
+                HumUploadWorker(appContext, workerParameters, hums.get())
             }
 
             else -> {

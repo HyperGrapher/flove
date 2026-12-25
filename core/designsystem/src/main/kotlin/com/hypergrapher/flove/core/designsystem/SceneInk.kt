@@ -48,6 +48,7 @@ internal class SceneInk(
 
     val questionInk by lazy { QuestionSceneInk(this) }
     val pinInk by lazy { PinSceneInk(this) }
+    val humInk by lazy { HumSceneInk(this) }
 
     /** 16 x 14 heart. */
     private val heart: Path =
@@ -364,6 +365,7 @@ internal class SceneInk(
             Scene.Guess, Scene.PickOne, Scene.YesNo, Scene.Write -> questionScene(this@SceneInk, scene, p)
             Scene.Crown -> crown(this@SceneInk, p)
             Scene.Pins -> pins(this@SceneInk, p)
+            Scene.Hum -> hum(this@SceneInk, p)
             else -> cloud(p)
         }
     }

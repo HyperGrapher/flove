@@ -91,6 +91,9 @@ enum class Scene {
 
     /** Two map pins leaning together, joined by a dotted heart. Location and places (M20). */
     Pins,
+
+    /** A speech bubble that hums. Hum it (M21D). */
+    Hum,
 }
 
 /** The scene of a daily question's kind. */

@@ -53,6 +53,9 @@ internal enum class PushGroup(
             PushTypes.GAME_NUDGE,
             PushTypes.CHECKIN_DONE,
             PushTypes.DATE_IDEA_MATCH,
+            PushTypes.ROUND_SENT,
+            PushTypes.ROUND_GUESSED,
+            PushTypes.ROUND_JUDGED,
         ),
     ),
     Location(
@@ -82,23 +85,86 @@ internal class PushLook(
 @Composable
 internal fun typeLook(type: String): PushLook =
     when (type) {
-        PushTypes.NEW_DAY -> PushLook(FloveIcons.Sparkles, ActivityType.Question.color)
-        PushTypes.QUESTION_ANSWERED -> PushLook(FloveIcons.MessageCircleQuestion, ActivityType.Question.color)
-        PushTypes.QUESTIONS_COMPLETED -> PushLook(FloveIcons.Eye, ActivityType.Question.color)
-        PushTypes.THREAD_MESSAGE -> PushLook(FloveIcons.MessageCircleHeart, ActivityType.Question.color)
-        PushTypes.MOOD_SET, PushTypes.FEELING_ASKED -> PushLook(FloveIcons.Smile, ActivityType.Mood.color)
-        PushTypes.DAY_RATED -> PushLook(FloveIcons.Moon, ActivityType.Ritual.color)
-        PushTypes.APPRECIATION_SENT -> PushLook(FloveIcons.Gift, ActivityType.Appreciation.color)
-        PushTypes.NUDGE_SENT -> PushLook(FloveIcons.Heart, ActivityType.Nudge.color)
-        PushTypes.LETTER_SEALED -> PushLook(FloveIcons.Mail, ActivityType.Letter.color)
-        PushTypes.LETTER_DELIVERED -> PushLook(FloveIcons.MailOpen, ActivityType.Letter.color)
-        PushTypes.SONG_SHARED, PushTypes.OUR_SONG_SET -> PushLook(FloveIcons.Music, ActivityType.Music.color)
-        PushTypes.STREAK_MILESTONE -> PushLook(FloveIcons.Flame, ActivityType.Streak.color)
-        PushTypes.PAIRED -> PushLook(FloveIcons.HeartHandshake, FloveTheme.colors.rose)
-        PushTypes.PREMIUM_CHANGED -> PushLook(FloveIcons.Crown, FloveTheme.colors.amber)
-        PushTypes.CHECKIN_DONE -> PushLook(FloveIcons.CalendarHeart, ActivityType.Ritual.color)
-        PushTypes.DATE_IDEA_MATCH -> PushLook(FloveIcons.Sparkles, ActivityType.Game.color)
-        in PushGroup.Location.types -> PushLook(FloveIcons.MapPin, ActivityType.Location.color)
-        in PushGroup.Memories.types -> PushLook(FloveIcons.Images, ActivityType.Memory.color)
-        else -> PushLook(FloveIcons.PartyPopper, ActivityType.Game.color)
+        PushTypes.NEW_DAY -> {
+            PushLook(FloveIcons.Sparkles, ActivityType.Question.color)
+        }
+
+        PushTypes.QUESTION_ANSWERED -> {
+            PushLook(FloveIcons.MessageCircleQuestion, ActivityType.Question.color)
+        }
+
+        PushTypes.QUESTIONS_COMPLETED -> {
+            PushLook(FloveIcons.Eye, ActivityType.Question.color)
+        }
+
+        PushTypes.THREAD_MESSAGE -> {
+            PushLook(FloveIcons.MessageCircleHeart, ActivityType.Question.color)
+        }
+
+        PushTypes.MOOD_SET, PushTypes.FEELING_ASKED -> {
+            PushLook(FloveIcons.Smile, ActivityType.Mood.color)
+        }
+
+        PushTypes.DAY_RATED -> {
+            PushLook(FloveIcons.Moon, ActivityType.Ritual.color)
+        }
+
+        PushTypes.APPRECIATION_SENT -> {
+            PushLook(FloveIcons.Gift, ActivityType.Appreciation.color)
+        }
+
+        PushTypes.NUDGE_SENT -> {
+            PushLook(FloveIcons.Heart, ActivityType.Nudge.color)
+        }
+
+        PushTypes.LETTER_SEALED -> {
+            PushLook(FloveIcons.Mail, ActivityType.Letter.color)
+        }
+
+        PushTypes.LETTER_DELIVERED -> {
+            PushLook(FloveIcons.MailOpen, ActivityType.Letter.color)
+        }
+
+        PushTypes.SONG_SHARED, PushTypes.OUR_SONG_SET -> {
+            PushLook(FloveIcons.Music, ActivityType.Music.color)
+        }
+
+        PushTypes.ROUND_SENT, PushTypes.ROUND_GUESSED, PushTypes.ROUND_JUDGED -> {
+            PushLook(
+                FloveIcons.Ear,
+                ActivityType.Music.color,
+            )
+        }
+
+        PushTypes.STREAK_MILESTONE -> {
+            PushLook(FloveIcons.Flame, ActivityType.Streak.color)
+        }
+
+        PushTypes.PAIRED -> {
+            PushLook(FloveIcons.HeartHandshake, FloveTheme.colors.rose)
+        }
+
+        PushTypes.PREMIUM_CHANGED -> {
+            PushLook(FloveIcons.Crown, FloveTheme.colors.amber)
+        }
+
+        PushTypes.CHECKIN_DONE -> {
+            PushLook(FloveIcons.CalendarHeart, ActivityType.Ritual.color)
+        }
+
+        PushTypes.DATE_IDEA_MATCH -> {
+            PushLook(FloveIcons.Sparkles, ActivityType.Game.color)
+        }
+
+        in PushGroup.Location.types -> {
+            PushLook(FloveIcons.MapPin, ActivityType.Location.color)
+        }
+
+        in PushGroup.Memories.types -> {
+            PushLook(FloveIcons.Images, ActivityType.Memory.color)
+        }
+
+        else -> {
+            PushLook(FloveIcons.PartyPopper, ActivityType.Game.color)
+        }
     }

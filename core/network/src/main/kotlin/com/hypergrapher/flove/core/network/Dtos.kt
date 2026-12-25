@@ -172,6 +172,8 @@ internal data class DevActionDto(
     val action: String = "",
     val result: String = "",
     @SerialName("memory_id") val memoryId: String? = null,
+    @SerialName("round_id") val roundId: String? = null,
+    val path: String? = null,
 )
 
 @Serializable

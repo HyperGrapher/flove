@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Hum it (M21D). %1$s is the partner's name unless a note says otherwise. -->
+    <string name="hum_title">Hum it</string>
+    <string name="hum_eyebrow">Your own voice</string>
+    <string name="hum_line">Ten seconds, one hint. Wrong notes make it better.</string>
+    <string name="hum_pill_time">1 min</string>
+    <string name="hum_pill_any">Any time</string>
+    <string name="hum_how">How a round goes</string>
+    <string name="hum_step1">Hum a song</string>
+    <string name="hum_step1_text">Up to 10 seconds. Listen before you send.</string>
+    <string name="hum_step2">%1$s guesses once</string>
+    <string name="hum_step2_text">As many listens as it takes, and one hint.</string>
+    <string name="hum_step3">Swap</string>
+    <string name="hum_step3_text">Then %1$s hums one for you.</string>
+    <string name="hum_private">Only you two can hear it. If nobody keeps it, it is deleted 30 days after the guess.</string>
+    <string name="hum_start">Hum a song</string>
+    <string name="hum_waiting">Waiting for you</string>
+    <string name="hum_rounds">Your rounds</string>
+    <string name="hum_offline">You\'re offline. Your rounds show up when you\'re back.</string>
+    <!-- %1$s: a day such as "December 28" -->
+    <string name="hum_full">You\'ve used your hums for this week. The next ones are there on Monday, %1$s.</string>
+    <string name="hum_no_limit">No limit with Flove Premium</string>
+    <string name="hum_sending">On its way to %1$s</string>
+    <string name="hum_pending_limit">Still on your phone: this week\'s hums are used up</string>
+    <string name="hum_pending_failed">It didn\'t go out. It\'s still on your phone.</string>
+    <string name="hum_retry">Try again</string>
+    <string name="hum_discard">Throw away</string>
+
+    <string name="round_from_partner">%1$s hummed something</string>
+    <string name="round_line_guess">Listen and guess</string>
+    <string name="round_line_judge">%1$s guessed. Does it count?</string>
+    <string name="round_line_wait">%1$s hasn\'t guessed yet</string>
+    <string name="round_line_asked">%1$s decides if it counts</string>
+    <string name="round_line_you_got_it">You got it</string>
+    <string name="round_line_they_got_it">%1$s got it</string>
+    <string name="round_line_close">So close</string>
+    <string name="round_line_known">Now you know it</string>
+    <string name="round_line_they_know">Now %1$s knows it</string>
+
+    <string name="record_of">of 10 seconds</string>
+    <string name="record_start">Tap to start. Hum, whistle or la-la-la.</string>
+    <string name="record_stop">Tap to stop. Hum, whistle or la-la-la.</string>
+    <string name="record_start_cd">Start recording</string>
+    <string name="record_stop_cd">Stop recording</string>
+    <plurals name="record_running_cd">
+        <item quantity="one">Recording, %1$d second</item>
+        <item quantity="other">Recording, %1$d seconds</item>
+    </plurals>
+    <plurals name="record_done_cd">
+        <item quantity="one">Recorded, %1$d second</item>
+        <item quantity="other">Recorded, %1$d seconds</item>
+    </plurals>
+    <string name="record_why">Flove needs the microphone for this. It listens only while you record.</string>
+    <string name="record_denied">Flove may not use the microphone. You can allow it in the settings. Guessing works without it.</string>
+    <string name="record_open_settings">Open settings</string>
+    <string name="record_short">That was very short. Once more?</string>
+    <string name="record_failed">The microphone didn\'t start. Maybe another app is using it.</string>
+    <string name="record_almost">Almost there</string>
+    <string name="record_again">Record again</string>
+    <string name="record_find">Find the song</string>
+    <string name="record_song">What song is it?</string>
+    <string name="record_artist">Artist (optional)</string>
+    <string name="record_hint">One hint, if %1$s gets stuck (optional)</string>
+    <string name="record_send">Send to %1$s</string>
+    <!-- %1$d of %2$d hums -->
+    <string name="record_count">%1$d of %2$d this week · no limit with Flove Premium</string>
+    <string name="record_not_kept">Your phone couldn\'t keep the recording. Is the storage full?</string>
+    <string name="record_leave_title">Leave without sending?</string>
+    <string name="record_leave_body">Your recording is thrown away.</string>
+    <string name="record_leave_yes">Throw it away</string>
+    <string name="record_leave_no">Keep going</string>
+
+    <string name="guess_listen">Listen as often as you like</string>
+    <string name="guess_listen_failed">That didn\'t play. Tap to try again.</string>
+    <string name="guess_show_hint">Show the hint</string>
+    <!-- %1$s: the hint -->
+    <string name="guess_hint">Hint: %1$s</string>
+    <string name="guess_field">Your guess</string>
+    <string name="guess_send">That\'s my guess</string>
+    <string name="guess_no_idea">I have no idea, show me</string>
+    <string name="guess_you_hummed">You hummed</string>
+    <string name="guess_wait_title">Now it\'s %1$s\'s turn</string>
+    <string name="guess_wait_body">You get a note when there\'s a guess.</string>
+    <string name="guess_hint_seen">%1$s opened your hint</string>
+    <string name="guess_it_was">It was</string>
+    <string name="guess_yours">Your guess</string>
+    <string name="guess_yours_hint">Your guess, with the hint</string>
+    <string name="guess_theirs">%1$s says</string>
+    <string name="guess_theirs_hint">%1$s says, with the hint</string>
+    <string name="guess_close_q">So close?</string>
+    <string name="guess_close_body">%1$s decides if it counts. You get a note.</string>
+    <string name="guess_turn">Your turn to hum</string>
+    <string name="guess_keep">Keep it in Our songs</string>
+    <string name="guess_kept">In Our songs</string>
+    <string name="guess_got_it">You got it</string>
+    <string name="guess_they_got_it">%1$s got it</string>
+    <string name="guess_so_close">So close</string>
+    <string name="guess_now_you_know">Now you know</string>
+    <string name="guess_now_they_know">Now %1$s knows</string>
+    <string name="guess_judge_title">%1$s guessed</string>
+    <string name="guess_count_q">Does it count?</string>
+    <string name="guess_yes">Yes, that counts</string>
+    <string name="guess_close">So close</string>
+    <string name="guess_no">Not this time</string>
+    <string name="guess_voice_gone">The recording is deleted. The round stays.</string>
+    <string name="guess_take_back">Take it back</string>
+    <string name="guess_delete_voice">Delete this round and my recording</string>
+    <string name="guess_delete_title">Delete your recording?</string>
+    <string name="guess_delete_body">It is gone for you both, at once. A song you kept in Our songs stays, without the sound.</string>
+    <string name="guess_delete_yes">Delete</string>
+    <string name="guess_gone_title">This round is gone</string>
+    <string name="guess_gone_body">It was taken back.</string>
+    <string name="guess_offline">You\'re offline. Try again when you\'re back.</string>
+    <string name="guess_failed">That didn\'t work. Please try again.</string>
+</resources>

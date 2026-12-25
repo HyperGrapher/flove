@@ -79,6 +79,33 @@ data class HeroPill(
     val text: String,
 )
 
+/** The big picture of a game's page: its light, what it is drawn with, and its background's name in `art/README.md`. */
+class HeroMark(
+    val color: Color,
+    val art: String?,
+    val draw: @Composable () -> Unit,
+)
+
+/** The hero of one of the seven game types. */
+@Composable
+fun GameHero(
+    type: GameType,
+    eyebrow: String,
+    title: String,
+    line: String,
+    pills: List<HeroPill>,
+    modifier: Modifier = Modifier,
+    content: @Composable ColumnScope.() -> Unit = {},
+) = GameHero(
+    HeroMark(type.color, heroArt(type)) { TypeMark(type, size = 114.dp) },
+    eyebrow,
+    title,
+    line,
+    pills,
+    modifier,
+    content,
+)
+
 /**
  * The top of a type page and of a round's intro (mockup `.ihero`): the big mark on a slow dashed orbit, in the type's
  * light. It fills the top of the screen; [content] follows below the pills.
@@ -86,7 +113,7 @@ data class HeroPill(
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun GameHero(
-    type: GameType,
+    mark: HeroMark,
     eyebrow: String,
     title: String,
     line: String,
@@ -99,24 +126,24 @@ fun GameHero(
     val phase = rememberLoop(HERO_ORBIT, visible && rememberAnimationsEnabled(), rest = 0.08f)
     Box(modifier.fillMaxWidth().onVisible { visible = it }) {
         ArtBackground(
-            heroArt(type),
-            type.color,
+            mark.art,
+            mark.color,
             Modifier.matchParentSize().fadeBottom(c.bg),
         )
         Column(
             Modifier
                 .fillMaxWidth()
-                .drawBehind { orbit(phase.floatValue, type.color, c.rose, 44.dp.toPx() + OrbitSize.toPx() / 2) }
+                .drawBehind { orbit(phase.floatValue, mark.color, c.rose, 44.dp.toPx() + OrbitSize.toPx() / 2) }
                 .padding(top = 64.dp, start = 20.dp, end = 20.dp, bottom = 16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(
                 eyebrow.uppercase(),
                 style = FloveTheme.type.eyebrow,
-                color = type.color.mix(0.75f, Color.White),
+                color = mark.color.mix(0.75f, Color.White),
                 textAlign = TextAlign.Center,
             )
-            Box(Modifier.height(124.dp), contentAlignment = Alignment.Center) { TypeMark(type, size = 114.dp) }
+            Box(Modifier.height(124.dp), contentAlignment = Alignment.Center) { mark.draw() }
             Text(
                 title,
                 Modifier.semantics { heading() },

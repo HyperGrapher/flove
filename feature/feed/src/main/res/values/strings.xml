@@ -197,4 +197,18 @@
   <string name="feed_song_fire_mine">You\'re on fire for %1$s\'s song</string>
   <string name="feed_our_song">%1$s picked our song</string>
   <string name="feed_our_song_mine">You picked our song</string>
+  <string name="feed_hum_sent">%1$s hummed something for you</string>
+  <string name="feed_hum_sent_mine">You hummed something for %1$s</string>
+  <string name="feed_hum_right">%1$s recognised your hum</string>
+  <string name="feed_hum_right_mine">You recognised %1$s\'s hum</string>
+  <string name="feed_hum_shown">%1$s had no idea what you hummed</string>
+  <string name="feed_hum_shown_mine">You had no idea what %1$s hummed</string>
+  <string name="feed_hum_guessed">%1$s guessed what you hummed</string>
+  <string name="feed_hum_guessed_mine">You guessed what %1$s hummed</string>
+  <string name="feed_hum_counts">%1$s says your guess counts</string>
+  <string name="feed_hum_counts_mine">You said %1$s\'s guess counts</string>
+  <string name="feed_hum_close">%1$s says you were so close</string>
+  <string name="feed_hum_close_mine">You said %1$s was so close</string>
+  <string name="feed_hum_not">%1$s says not this time</string>
+  <string name="feed_hum_not_mine">You said not this time</string>
 </resources>

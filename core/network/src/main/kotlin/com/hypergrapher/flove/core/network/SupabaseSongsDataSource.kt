@@ -1,6 +1,7 @@
 package com.hypergrapher.flove.core.network
 
 import com.hypergrapher.flove.core.model.music.FoundSong
+import com.hypergrapher.flove.core.model.music.HumSound
 import com.hypergrapher.flove.core.model.music.MomentSong
 import com.hypergrapher.flove.core.model.music.MomentSource
 import com.hypergrapher.flove.core.model.music.ResolvedSong
@@ -324,6 +325,7 @@ internal data class SongDto(
     val track: TrackDto? = null,
     val reactions: List<SongReactionDto> = emptyList(),
     @SerialName("letter_id") val letterId: String? = null,
+    val hum: HumSound? = null,
 ) {
     /** Null for a service this version doesn't know yet. */
     fun toModel(): Song? =
@@ -343,6 +345,7 @@ internal data class SongDto(
                         .mapNotNull { row -> SongReaction.of(row.reaction)?.let { kind -> row.userId to kind } }
                         .toMap(),
                 letterId = letterId,
+                hum = hum,
             )
         }
 }

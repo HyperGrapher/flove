@@ -168,6 +168,9 @@
     <string name="notif_settings_type_trip_near">When your partner is almost with you</string>
     <string name="notif_settings_type_trip_arrived">When your partner has reached you</string>
     <string name="notif_settings_type_song_shared">Songs</string>
+    <string name="notif_settings_type_round_sent">A song to guess</string>
+    <string name="notif_settings_type_round_guessed">Your song was guessed</string>
+    <string name="notif_settings_type_round_judged">Your guess was looked at</string>
     <string name="settings_music">Music</string>
     <string name="settings_music_hint">Play your songs with Spotify</string>
     <string name="notif_settings_type_our_song_set">Our song</string>

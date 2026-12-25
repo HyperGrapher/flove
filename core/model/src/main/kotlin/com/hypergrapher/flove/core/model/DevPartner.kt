@@ -19,6 +19,9 @@ data class DevActionResult(
     val action: String,
     val result: String,
     val memoryId: String? = null,
+    /** `hum_draft`: where the tune of the bot goes. */
+    val roundId: String? = null,
+    val path: String? = null,
 )
 
 /** The actions the Test partner screen offers. [ready] flips to true in the milestone that adds the server side. */
@@ -56,6 +59,12 @@ enum class DevPartnerActions(
     ShareSong("share_song", "M21A", true),
     SendSongLetter("send_song_letter", "M21C", true),
     SetOurSong("set_our_song", "M21C", true),
+
+    /** The app makes a tune and uploads it for the bot, so this one is not a single call. */
+    HumSomething("hum_draft", "M21D", true),
+    GuessHum("guess_hum", "M21D", true),
+    GuessHumRight("guess_hum_right", "M21D", true),
+    JudgeGuess("judge_guess", "M21D", true),
     SetMomentSong("set_moment_song", "M21A", true),
     ReactSong("react_song", "M21A", true),
     ToggleCanPlay("toggle_can_play", "M21B", true),

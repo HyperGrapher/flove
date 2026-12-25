@@ -101,6 +101,10 @@
     <string name="test_partner_action_share_song">Einen Song teilen</string>
     <string name="test_partner_action_set_moment_song">Song des Moments wechseln</string>
     <string name="test_partner_action_react_song">Auf meinen Song reagieren</string>
+  <string name="test_partner_action_hum">Mir etwas vorsummen</string>
+  <string name="test_partner_action_guess_hum">Mein Summen fast richtig raten</string>
+  <string name="test_partner_action_guess_hum_right">Mein Summen richtig raten</string>
+  <string name="test_partner_action_judge_guess">Sagen, ob mein Tipp zählt</string>
     <string name="test_partner_action_toggle_can_play">Hat Spotify Premium oder nicht</string>
     <string name="test_partner_action_song_letter">Einen Brief mit Song schicken</string>
     <string name="test_partner_action_our_song">Unseren Song aussuchen</string>

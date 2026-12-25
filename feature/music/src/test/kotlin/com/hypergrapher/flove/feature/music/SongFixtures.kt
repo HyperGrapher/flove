@@ -2,6 +2,7 @@ package com.hypergrapher.flove.feature.music
 
 import com.hypergrapher.flove.core.data.HeardSong
 import com.hypergrapher.flove.core.data.SpotifySignal
+import com.hypergrapher.flove.core.model.music.HumSound
 import com.hypergrapher.flove.core.model.music.MomentSong
 import com.hypergrapher.flove.core.model.music.Song
 import com.hypergrapher.flove.core.model.music.SongReaction
@@ -88,6 +89,23 @@ internal object SongFixtures {
             song(Tune.Sunday, PARTNER, "2026-11-29T10:00:00Z", reaction = SongReaction.Feels),
             song(Tune.Orange, ME, "2026-11-12T10:00:00Z", named = false),
             song(Tune.Tides, PARTNER, "2026-11-02T10:00:00Z"),
+        )
+
+    /** Kept from a round of Hum it. */
+    val hum =
+        Song(
+            id = "hummed",
+            sharedBy = PARTNER,
+            ref = SongRef(SongService.Hum, "0f8fad5b-d9cb-469f-a165-70867728950e"),
+            ownTitle = "Second Sunday",
+            ownArtist = "Northlight",
+            createdAt = Instant.parse("2026-12-23T20:10:00Z"),
+            hum =
+                HumSound(
+                    "c/hums/r.m4a",
+                    9_100,
+                    listOf(18, 46, 52, 30, 14, 48, 66, 58, 20, 74, 100, 92, 44, 62, 26, 34),
+                ),
         )
 
     fun moment(

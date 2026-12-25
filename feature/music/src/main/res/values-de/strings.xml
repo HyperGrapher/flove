@@ -6,11 +6,16 @@
     <string name="songs_filter_all">Alle</string>
     <string name="songs_filter_partner">Von %1$s</string>
     <string name="songs_filter_me">Von mir</string>
+    <string name="songs_filter_hums">Gesummt</string>
+    <string name="songs_none_hums">Noch nichts Gesummtes hier. Behaltet etwas nach einer Runde.</string>
+    <string name="songs_hum">Summen</string>
+    <string name="song_hum_gone">Die Stimme wurde zurückgenommen. Der Song bleibt.</string>
+    <string name="song_hum_failed">Das ließ sich nicht abspielen. Tipp nochmal drauf.</string>
     <string name="songs_none_partner">Noch kein Song von %1$s.</string>
     <string name="songs_none_me">Du hast noch keinen Song geschickt.</string>
     <string name="songs_as_list_cd">Als Liste zeigen</string>
     <string name="songs_as_covers_cd">Als Cover zeigen</string>
-    <string name="songs_add">Song hinzufügen</string>
+    <string name="songs_add">Hinzufügen</string>
     <string name="songs_empty_title">Noch keine Songs</string>
     <string name="songs_empty_body">Schick den, der dich an %1$s denken lässt. Jeder Song, den ihr teilt, landet hier.</string>
     <string name="songs_card_none">Jeder Song, den ihr teilt, landet hier.</string>

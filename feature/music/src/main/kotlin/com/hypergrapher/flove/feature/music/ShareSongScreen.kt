@@ -197,7 +197,7 @@ private fun PickSong(actions: ShareSongActions) {
         ),
     )
     Row(horizontalArrangement = Arrangement.spacedBy(spacing.s2)) {
-        SongService.entries.forEach { service ->
+        SongService.linked.forEach { service ->
             FloveButton(
                 service.label(),
                 { actions.onOpenApp(service) },

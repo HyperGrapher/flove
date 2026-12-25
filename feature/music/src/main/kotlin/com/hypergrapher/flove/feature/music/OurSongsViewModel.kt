@@ -4,9 +4,12 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.hypergrapher.flove.core.common.Clock
 import com.hypergrapher.flove.core.common.Outcome
+import com.hypergrapher.flove.core.data.HumPlayback
+import com.hypergrapher.flove.core.data.HumPlayer
 import com.hypergrapher.flove.core.data.SongsRepository
 import com.hypergrapher.flove.core.model.music.Song
 import com.hypergrapher.flove.core.model.music.SongRules
+import com.hypergrapher.flove.core.model.music.SongService
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -19,7 +22,7 @@ import java.time.YearMonth
 import java.time.ZoneId
 import javax.inject.Inject
 
-enum class SongFilter { All, Partner, Me }
+enum class SongFilter { All, Partner, Me, Hums }
 
 data class OurSongsUi(
     /** False until the list was fetched once, so nothing says "no songs" too early. */
@@ -32,6 +35,9 @@ data class OurSongsUi(
     val since: YearMonth? = null,
     val months: List<Pair<YearMonth, List<Song>>> = emptyList(),
     val now: Instant = Instant.EPOCH,
+    /** There is a hum among them, so the chip has something to show. */
+    val hasHums: Boolean = false,
+    val humming: HumPlayback = HumPlayback(),
 ) {
     val empty: Boolean get() = loaded && count == 0
 }
@@ -43,6 +49,7 @@ class OurSongsViewModel
         private val songs: SongsRepository,
         people: SongPeopleSource,
         private val clock: Clock,
+        private val hums: HumPlayer,
     ) : ViewModel() {
         private val filter = MutableStateFlow(SongFilter.All)
         private val offline = MutableStateFlow(false)
@@ -53,14 +60,15 @@ class OurSongsViewModel
                 people.people,
                 filter,
                 songs.asCovers,
-                combine(songs.loaded, offline, ::Pair),
-            ) { all, who, shown, covers, (loaded, failed) ->
+                combine(songs.loaded, offline, hums.state, ::Triple),
+            ) { all, who, shown, covers, (loaded, failed, humming) ->
                 val zone = ZoneId.systemDefault()
                 val some =
                     when (shown) {
                         SongFilter.All -> all
                         SongFilter.Partner -> all.filter { it.sharedBy != who.myId }
                         SongFilter.Me -> all.filter { it.sharedBy == who.myId }
+                        SongFilter.Hums -> all.filter { it.ref.service == SongService.Hum }
                     }
                 OurSongsUi(
                     loaded = loaded || all.isNotEmpty(),
@@ -72,6 +80,8 @@ class OurSongsViewModel
                     since = all.minOfOrNull { it.createdAt }?.let { YearMonth.from(it.atZone(zone)) },
                     months = SongRules.byMonth(some, zone),
                     now = clock.now(),
+                    hasHums = all.any { it.ref.service == SongService.Hum },
+                    humming = humming,
                 )
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), OurSongsUi())
 
@@ -82,6 +92,13 @@ class OurSongsViewModel
         fun show(shown: SongFilter) {
             filter.value = shown
         }
+
+        /** Plays or stops the voice of a kept hum. */
+        fun listen(song: Song) {
+            song.hum?.let { hums.toggle(song.id, it.path) }
+        }
+
+        fun onStop() = hums.stop()
 
         fun switchView() {
             viewModelScope.launch { songs.setAsCovers(!state.value.asCovers) }

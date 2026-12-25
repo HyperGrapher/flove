@@ -44,6 +44,8 @@ object NotificationChannels {
 
             PushTypes.EVENT_CREATED, PushTypes.EVENT_UPDATED -> PARTNER
 
+            PushTypes.ROUND_SENT, PushTypes.ROUND_GUESSED, PushTypes.ROUND_JUDGED -> PARTNER
+
             PushTypes.GAME_TURN, PushTypes.GAME_FINISHED -> PARTNER
 
             PushTypes.CHECKIN_DONE, PushTypes.DATE_IDEA_MATCH -> PARTNER

@@ -78,6 +78,7 @@ class FeedRepository
         private val extras: ExtrasRepository,
         private val location: LocationRepository,
         private val songs: SongsRepository,
+        private val rounds: RoundsRepository,
         private val session: SessionRepository,
         private val couples: CoupleRepository,
         private val clock: Clock,
@@ -116,8 +117,9 @@ class FeedRepository
                         extras.state,
                         location.state,
                         songs.feedInfo,
-                    ) { rounds, state, where, songs ->
-                        LaterSide(rounds, state, where?.asked == true, songs)
+                        rounds.feedInfo,
+                    ) { explore, state, where, songs, rounds ->
+                        LaterSide(explore, state, where?.asked == true, songs, rounds)
                     },
                 ) { days, info, opened, eventStates, later ->
                     FeedSide(days, info, opened, eventStates, later)
@@ -151,6 +153,8 @@ class FeedRepository
                                     locationAsked = side.later.locationAsked,
                                     songs = side.later.songs.songs,
                                     songsComplete = side.later.songs.complete,
+                                    guessIds = side.later.rounds.mine,
+                                    roundIds = side.later.rounds.all,
                                 ),
                         ),
                 )
@@ -179,6 +183,7 @@ class FeedRepository
             val extras: ExtrasState?,
             val locationAsked: Boolean,
             val songs: SongsFeedInfo,
+            val rounds: RoundsFeedInfo,
         )
 
         private fun waitingCheckIns(state: ExtrasState?): Set<String> =

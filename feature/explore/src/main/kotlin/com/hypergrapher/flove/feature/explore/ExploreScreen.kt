@@ -61,6 +61,7 @@ data class ExploreRoutes(
     val onDates: () -> Unit = {},
     val onBucketList: () -> Unit = {},
     val onRepair: () -> Unit = {},
+    val onHum: () -> Unit = {},
 )
 
 /** The taps on Explore and the type page. */

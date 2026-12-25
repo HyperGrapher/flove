@@ -30,6 +30,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.hypergrapher.flove.core.designsystem.EmptyState
 import com.hypergrapher.flove.core.designsystem.FloveBottomSheet
@@ -78,6 +80,8 @@ data class SongActions(
     val onRename: () -> Unit = {},
     val onOpen: () -> Unit = {},
     val onReact: (SongReaction?) -> Unit = {},
+    /** Plays the voice of a kept hum. */
+    val onListen: () -> Unit = {},
 )
 
 private enum class SongSheet { Menu, Rename, Remove }
@@ -93,6 +97,7 @@ fun SongRoute(
     val context = LocalContext.current
     var sheet by rememberSaveable { mutableStateOf<SongSheet?>(null) }
     LaunchedEffect(songId) { viewModel.start(songId) }
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { viewModel.onStop() }
     val installed = state.song?.let { SongApps.installed(context, it.ref.service) } ?: true
     SongContent(
         state,
@@ -103,6 +108,7 @@ fun SongRoute(
             onRename = { sheet = SongSheet.Rename },
             onOpen = { state.song?.let { SongApps.open(context, it.ref) } },
             onReact = viewModel::react,
+            onListen = viewModel::listen,
         ),
     )
     val song = state.song ?: return
@@ -112,7 +118,8 @@ fun SongRoute(
             FloveBottomSheet(onDismiss = { sheet = null }) {
                 SongMenu(
                     state.mine,
-                    ours,
+                    // your own voice is no song of the couple
+                    ours.takeUnless { state.isHum },
                     onOurs = { viewModel.makeOurs(!ours) { sheet = null } },
                     onRename = { sheet = SongSheet.Rename },
                     onRemove = { sheet = SongSheet.Remove },
@@ -164,7 +171,8 @@ fun SongContent(
             onBack = actions.onBack,
             scrolled = scroll.value > 0,
             actions = {
-                if (song != null) {
+                // of a hum that my partner kept there is nothing to change
+                if (song != null && (state.mine || !state.isHum)) {
                     FloveIconButton(FloveIcons.MoreVertical, stringResource(DesignR.string.cd_more), actions.onMenu)
                 }
             },
@@ -206,7 +214,8 @@ private fun OneSong(
     val spacing = FloveTheme.spacing
     val c = FloveTheme.colors
     val player = LocalSongPlayer.current
-    PlayingCover(song.art, player.playback.isPlaying(song), rememberSongTone(song.art))
+    val sounds = player.playback.isPlaying(song) || state.humming.of(song.id).on
+    PlayingCover(song.art, sounds, rememberSongTone(song.art))
     Text(
         song.titleText(),
         Modifier.padding(top = spacing.s5),
@@ -236,7 +245,11 @@ private fun OneSong(
             size = FloveButtonSize.Small,
         )
     }
-    SongPlayArea(song.playable(), installed, actions.onOpen)
+    if (state.isHum) {
+        HumPlayArea(song, state.humming, actions.onListen)
+    } else {
+        SongPlayArea(song.playable(), installed, actions.onOpen)
+    }
     FloveCard(
         Modifier.fillMaxWidth().padding(top = spacing.s4),
         accent = if (state.mine) c.violet2 else c.rose,
@@ -304,18 +317,21 @@ private fun FromLine(
 @Composable
 internal fun SongMenu(
     mine: Boolean,
-    ours: Boolean,
+    /** Null when it can't be our song. */
+    ours: Boolean?,
     onOurs: () -> Unit,
     onRename: () -> Unit,
     onRemove: () -> Unit,
 ) = ListGroup {
-    ListRow(
-        stringResource(if (ours) R.string.our_song_not else R.string.our_song_make),
-        icon = FloveIcons.HeartHandshake,
-        tint = ActivityType.Music.color,
-        divider = mine,
-        onClick = onOurs,
-    )
+    if (ours != null) {
+        ListRow(
+            stringResource(if (ours) R.string.our_song_not else R.string.our_song_make),
+            icon = FloveIcons.HeartHandshake,
+            tint = ActivityType.Music.color,
+            divider = mine,
+            onClick = onOurs,
+        )
+    }
     if (!mine) return@ListGroup
     ListRow(stringResource(R.string.song_name_it), icon = FloveIcons.Pencil, onClick = onRename)
     ListRow(

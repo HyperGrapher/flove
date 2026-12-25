@@ -128,7 +128,7 @@ val MIGRATION_8_9 =
     }
 
 /** The Room schema version; the migration test upgrades to this one (review M09 L6). */
-const val FLOVE_DB_VERSION = 17
+const val FLOVE_DB_VERSION = 18
 
 /**
  * Room is the screens' source of truth (docs/design/01-architecture.md §4.1). Every schema change needs a
@@ -248,6 +248,15 @@ val MIGRATION_16_17 =
         }
     }
 
+/** M21D: the recording of a kept hum. The rounds themselves are a document in `game_documents`. */
+val MIGRATION_17_18 =
+    object : androidx.room.migration.Migration(17, 18) {
+        override fun migrate(connection: androidx.sqlite.SQLiteConnection) {
+            listOf("path TEXT", "durationMs INTEGER", "peaks TEXT")
+                .forEach { connection.execSQL("ALTER TABLE `songs` ADD COLUMN hum_$it") }
+        }
+    }
+
 @Database(
     entities = [
         ProfileEntity::class,
@@ -326,6 +335,7 @@ abstract class FloveDatabase : RoomDatabase() {
                 MIGRATION_14_15,
                 MIGRATION_15_16,
                 MIGRATION_16_17,
+                MIGRATION_17_18,
             )
     }
 }

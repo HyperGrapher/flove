@@ -42,6 +42,7 @@ import com.hypergrapher.flove.core.ui.songs.SongPlayer
 import com.hypergrapher.flove.core.ui.songs.SongPlayerActions
 import com.hypergrapher.flove.core.ui.songs.art
 import com.hypergrapher.flove.core.ui.songs.songArt
+import com.hypergrapher.flove.core.ui.songs.timeText
 import com.hypergrapher.flove.core.ui.songs.titleText
 
 /** Gives every screen inside [content] the player, and shows its sheets over them. */

@@ -16,11 +16,14 @@ import com.hypergrapher.flove.core.testing.FakeExtrasDataSource
 import com.hypergrapher.flove.core.testing.FakeFeedDataSource
 import com.hypergrapher.flove.core.testing.FakeGamesDataSource
 import com.hypergrapher.flove.core.testing.FakeGamesRoomDataSource
+import com.hypergrapher.flove.core.testing.FakeHumQueue
+import com.hypergrapher.flove.core.testing.FakeHumSpeaker
 import com.hypergrapher.flove.core.testing.FakeLettersDataSource
 import com.hypergrapher.flove.core.testing.FakeLocationDataSource
 import com.hypergrapher.flove.core.testing.FakeMemoriesDataSource
 import com.hypergrapher.flove.core.testing.FakeMemoryFileCleanup
 import com.hypergrapher.flove.core.testing.FakeMemoryUploadQueue
+import com.hypergrapher.flove.core.testing.FakeMicrophone
 import com.hypergrapher.flove.core.testing.FakePairingDataSource
 import com.hypergrapher.flove.core.testing.FakePhotoEncoder
 import com.hypergrapher.flove.core.testing.FakePremiumDataSource
@@ -28,10 +31,12 @@ import com.hypergrapher.flove.core.testing.FakeProfileDataSource
 import com.hypergrapher.flove.core.testing.FakeQuestionsDataSource
 import com.hypergrapher.flove.core.testing.FakeRealtimeDataSource
 import com.hypergrapher.flove.core.testing.FakeRitualsDataSource
+import com.hypergrapher.flove.core.testing.FakeRoundsDataSource
 import com.hypergrapher.flove.core.testing.FakeSongsDataSource
 import com.hypergrapher.flove.core.testing.FakeSpotifyRemote
 import com.hypergrapher.flove.core.testing.FakeStorageDataSource
 import com.hypergrapher.flove.core.testing.FakeStreakDataSource
+import com.hypergrapher.flove.core.testing.FakeTune
 import com.hypergrapher.flove.core.testing.FakeUserPreferences
 import com.hypergrapher.flove.core.testing.TestClock
 import com.hypergrapher.flove.core.testing.inMemoryFloveDatabase
@@ -125,7 +130,8 @@ class DataTestEnv(
     var gameRetries = 0
     val games = GamesRepository(gamesSource, db.gamesDao(), session, couples, clock) { gameRetries++ }
     val extras = ExtrasRepository(extrasSource, db.gamesDao(), session, games, clock)
-    val devPartner = DevPartnerRepository(session, couples, profiles, FakeDevPartnerDataSource(), storageSource)
+    val devPartner =
+        DevPartnerRepository(session, couples, profiles, FakeDevPartnerDataSource(), storageSource, FakeTune)
     val premium = PremiumRepository(couples, FakePremiumDataSource(), devPartner, clock)
     val locationSource = FakeLocationDataSource()
 
@@ -144,6 +150,13 @@ class DataTestEnv(
     var soundAllowed = true
     val songsSource = FakeSongsDataSource(ME.id)
     val songs = SongsRepository(songsSource, db.songsDao(), session, preferences, clock, couples, scope)
+    val roundsSource = FakeRoundsDataSource(ME.id, PARTNER.id, clock)
+    val rounds = RoundsRepository(roundsSource, storageSource, db.gamesDao(), session, games, songs, clock)
+    val humQueue = FakeHumQueue()
+    val humUploads = HumUploads(context, humQueue, roundsSource, storageSource, rounds, session, clock)
+    val microphone = FakeMicrophone()
+    val humSpeaker = FakeHumSpeaker()
+    val humPlayer by lazy { HumPlayer(humSpeaker, signedUrls, scope) }
     val spotify = FakeSpotifyRemote(clock = clock)
     val playback by lazy {
         PlaybackController(spotify, spotifyApp, preferences, songs, { soundAllowed }, foreground, clock, scope)
@@ -164,6 +177,7 @@ class DataTestEnv(
             extras,
             location,
             songs,
+            rounds,
             session,
             couples,
             clock,

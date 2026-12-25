@@ -8,6 +8,7 @@ import com.hypergrapher.flove.core.data.AuthRepository
 import com.hypergrapher.flove.core.data.CalendarRepository
 import com.hypergrapher.flove.core.data.CoupleRepository
 import com.hypergrapher.flove.core.data.DeviceSettingsSync
+import com.hypergrapher.flove.core.data.HumUploads
 import com.hypergrapher.flove.core.data.MemoryUploads
 import com.hypergrapher.flove.core.data.PairingRepository
 import com.hypergrapher.flove.core.data.ProfileRepository
@@ -135,6 +136,7 @@ class AppStartViewModel
         private val questions: QuestionsRepository,
         private val clock: com.hypergrapher.flove.core.common.Clock,
         private val memoryUploads: dagger.Lazy<MemoryUploads>,
+        private val humUploads: dagger.Lazy<HumUploads>,
         private val calendar: CalendarRepository,
         realtime: RealtimeManager,
     ) : ViewModel() {
@@ -211,6 +213,7 @@ class AppStartViewModel
                         pairing.forgetInviteCode()
                         // Photos of a memory whose upload ended for good are queued again (review M11 M1).
                         launch { runCatching { memoryUploads.get().recover() } }
+                        launch { runCatching { humUploads.get().recover() } }
                     }
                 }
             }

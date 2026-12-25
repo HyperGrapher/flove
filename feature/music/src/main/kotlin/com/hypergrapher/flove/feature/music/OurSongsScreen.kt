@@ -54,7 +54,9 @@ import com.hypergrapher.flove.core.designsystem.color
 import com.hypergrapher.flove.core.designsystem.headerGlow
 import com.hypergrapher.flove.core.model.ActivityType
 import com.hypergrapher.flove.core.model.music.Song
+import com.hypergrapher.flove.core.model.music.SongService
 import com.hypergrapher.flove.core.model.music.playable
+import com.hypergrapher.flove.core.ui.songs.HumButton
 import com.hypergrapher.flove.core.ui.songs.LocalSongBook
 import com.hypergrapher.flove.core.ui.songs.LocalSongPlayer
 import com.hypergrapher.flove.core.ui.songs.MomentSongCard
@@ -75,6 +77,9 @@ data class OurSongsActions(
     val onBack: () -> Unit = {},
     val onOpen: (Song) -> Unit = {},
     val onAdd: () -> Unit = {},
+    val onHum: () -> Unit = {},
+    /** Plays the voice of a kept hum. */
+    val onListen: (Song) -> Unit = {},
     val onFilter: (SongFilter) -> Unit = {},
     val onSwitchView: () -> Unit = {},
     /** The song in the mini player: its page, when it is one of ours. */
@@ -87,16 +92,20 @@ fun OurSongsRoute(
     onBack: () -> Unit,
     onOpenSong: (String) -> Unit,
     onAddSong: () -> Unit,
+    onHum: () -> Unit,
     viewModel: OurSongsViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     LifecycleEventEffect(Lifecycle.Event.ON_START) { viewModel.onStart() }
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { viewModel.onStop() }
     OurSongsContent(
         state,
         OurSongsActions(
             onBack = onBack,
             onOpen = { onOpenSong(it.id) },
             onAdd = onAddSong,
+            onHum = onHum,
+            onListen = viewModel::listen,
             onFilter = viewModel::show,
             onSwitchView = viewModel::switchView,
             onOpenPlaying = { if (it != null) onOpenSong(it) },
@@ -148,7 +157,7 @@ fun OurSongsContent(
                     item(key = "head") { SongsHead(state, actions.onFilter) }
                     if (ourSong != null) item(key = "ours") { OurSongOnTop(ourSong, actions.onOpen) }
                     if (state.months.isEmpty()) item(key = "none") { NoneOfThese(state) }
-                    songMonths(state, actions.onOpen)
+                    songMonths(state, actions)
                 }
 
                 state.empty -> {
@@ -172,19 +181,35 @@ fun OurSongsContent(
                 Modifier.padding(horizontal = spacing.s3).padding(bottom = spacing.s3),
             )
         }
+        AddOrHum(actions)
+    }
+}
+
+@Composable
+private fun AddOrHum(actions: OurSongsActions) =
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .navigationBarsPadding()
+            .padding(horizontal = FloveTheme.spacing.screen)
+            .padding(bottom = FloveTheme.spacing.s5),
+        horizontalArrangement = Arrangement.spacedBy(FloveTheme.spacing.s2),
+    ) {
         FloveButton(
             stringResource(R.string.songs_add),
             actions.onAdd,
-            Modifier
-                .fillMaxWidth()
-                .navigationBarsPadding()
-                .padding(horizontal = spacing.screen)
-                .padding(bottom = spacing.s5),
+            Modifier.weight(1f),
             size = FloveButtonSize.Large,
             leadingIcon = FloveIcons.Music,
         )
+        FloveButton(
+            stringResource(R.string.songs_hum),
+            actions.onHum,
+            size = FloveButtonSize.Large,
+            variant = FloveButtonVariant.Tonal,
+            leadingIcon = FloveIcons.Mic,
+        )
     }
-}
 
 @Composable
 private fun OurSongOnTop(
@@ -227,7 +252,7 @@ private fun SongsHead(
             Modifier.horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(FloveTheme.spacing.s2),
         ) {
-            SongFilter.entries.forEach { filter ->
+            SongFilter.entries.filter { it != SongFilter.Hums || state.hasHums }.forEach { filter ->
                 FloveChip(filter.text(state.people.partnerName), filter == state.filter, { onFilter(filter) })
             }
         }
@@ -238,7 +263,8 @@ private fun SongsHead(
 @Composable
 private fun PlayAll(state: OurSongsUi) {
     val player = LocalSongPlayer.current
-    val all = state.months.flatMap { it.second }
+    // hums play from Flove, one at a time
+    val all = state.months.flatMap { it.second }.filter { it.ref.service != SongService.Hum }
     val able = all.map { it.playable() }.filter { player.playback.canStart(it) && it.spotifyRef != null }
     if (able.size < 2) return
     Column(verticalArrangement = Arrangement.spacedBy(FloveTheme.spacing.s2)) {
@@ -275,6 +301,7 @@ private fun SongFilter.text(partner: String): String =
         SongFilter.All -> stringResource(R.string.songs_filter_all)
         SongFilter.Partner -> stringResource(R.string.songs_filter_partner, partner)
         SongFilter.Me -> stringResource(R.string.songs_filter_me)
+        SongFilter.Hums -> stringResource(R.string.songs_filter_hums)
     }
 
 /** The month's name, with its year when that isn't the current one. */
@@ -290,10 +317,10 @@ private fun monthText(
 @Composable
 private fun NoneOfThese(state: OurSongsUi) =
     Text(
-        if (state.filter == SongFilter.Partner) {
-            stringResource(R.string.songs_none_partner, state.people.partnerName)
-        } else {
-            stringResource(R.string.songs_none_me)
+        when (state.filter) {
+            SongFilter.Partner -> stringResource(R.string.songs_none_partner, state.people.partnerName)
+            SongFilter.Hums -> stringResource(R.string.songs_none_hums)
+            else -> stringResource(R.string.songs_none_me)
         },
         style = FloveTheme.type.body,
         color = FloveTheme.colors.text2,
@@ -302,7 +329,7 @@ private fun NoneOfThese(state: OurSongsUi) =
 
 private fun LazyListScope.songMonths(
     state: OurSongsUi,
-    onOpen: (Song) -> Unit,
+    actions: OurSongsActions,
 ) = state.months.forEach { (month, songs) ->
     item(key = month.toString()) {
         Text(
@@ -313,9 +340,9 @@ private fun LazyListScope.songMonths(
         )
     }
     if (state.asCovers) {
-        items(songs.chunked(COVERS_PER_ROW), key = { it.first().id }) { row -> CoverRow(state, row, onOpen) }
+        items(songs.chunked(COVERS_PER_ROW), key = { it.first().id }) { row -> CoverRow(state, row, actions.onOpen) }
     } else {
-        items(songs, key = { it.id }) { song -> ListedSong(state, song) { onOpen(song) } }
+        items(songs, key = { it.id }) { song -> ListedSong(state, song, actions) }
     }
 }
 
@@ -323,7 +350,7 @@ private fun LazyListScope.songMonths(
 private fun ListedSong(
     state: OurSongsUi,
     song: Song,
-    onOpen: () -> Unit,
+    actions: OurSongsActions,
 ) {
     val mine = song.sharedBy == state.people.myId
     val service = song.ref.service.label()
@@ -342,8 +369,13 @@ private fun ListedSong(
         by = byLine(state.people, mine, dayText(song.createdAt, state.now)),
         face = { SongFace(state.people, mine) },
         edge = if (mine) FloveTheme.colors.violet2 else FloveTheme.colors.rose,
-        onClick = onOpen,
-        end = if (playback.canStart(song)) ({ PlaySongButton(song.playable()) }) else null,
+        onClick = { actions.onOpen(song) },
+        end =
+            when {
+                song.hum != null -> ({ HumButton(state.humming.of(song.id), { actions.onListen(song) }) })
+                playback.canStart(song) -> ({ PlaySongButton(song.playable()) })
+                else -> null
+            },
     )
 }
 

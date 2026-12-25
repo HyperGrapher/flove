@@ -3,6 +3,7 @@ package com.hypergrapher.flove.core.data
 import com.hypergrapher.flove.core.common.Outcome
 import com.hypergrapher.flove.core.model.memories.smallPhotoPath
 import com.hypergrapher.flove.core.testing.FakeDevPartnerDataSource
+import com.hypergrapher.flove.core.testing.FakeTune
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -23,7 +24,7 @@ class DevPartnerRepositoryTest {
     private fun TestScope.env() = DataTestEnv(backgroundScope)
 
     private fun DataTestEnv.devPartner(source: FakeDevPartnerDataSource) =
-        DevPartnerRepository(session, couples, profiles, source, storageSource)
+        DevPartnerRepository(session, couples, profiles, source, storageSource, FakeTune)
 
     @Test
     fun addMemoryCreatesItUploadsTheSamplePhotoIntoItsFolderAndAttachesIt() =

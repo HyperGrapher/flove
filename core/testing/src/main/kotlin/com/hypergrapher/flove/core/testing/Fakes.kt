@@ -320,6 +320,21 @@ class FakeStorageDataSource : StorageDataSource {
 
     override suspend fun signedLetterPhotoUrl(path: String): String = "https://example.test/letter/$path"
 
+    override suspend fun uploadHum(
+        path: String,
+        bytes: ByteArray,
+    ) {
+        uploadError?.let { throw it }
+        refuseExisting(path, overwrite = false)
+        uploaded[path] = bytes
+        answer()
+    }
+
+    override suspend fun deleteHums(paths: List<String>) = deleteMemoryPhotos(paths)
+
+    override suspend fun signedHumUrl(path: String): String =
+        if (path in uploaded) "https://example.test/hum/$path" else error("not found")
+
     override suspend fun deleteMemoryPhotos(paths: List<String>) {
         deleted += paths
         paths.forEach { uploaded.remove(it) }
@@ -721,6 +736,14 @@ class FakeDevPartnerDataSource : DevPartnerDataSource {
         if (!paired) throw FloveServerException("NOT_FOUND")
         return when (action) {
             "ping", "add_memory_photo", "react_memory" -> {
+                DevActionResult(action, "ok")
+            }
+
+            "hum_draft" -> {
+                DevActionResult(action, "ok", roundId = "bot-hum", path = "couple1/hums/bot-hum.m4a")
+            }
+
+            "hum_send" -> {
                 DevActionResult(action, "ok")
             }
 

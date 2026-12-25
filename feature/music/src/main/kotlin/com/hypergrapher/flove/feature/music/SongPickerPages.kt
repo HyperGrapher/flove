@@ -73,6 +73,7 @@ import com.hypergrapher.flove.core.ui.songs.canStart
 import com.hypergrapher.flove.core.ui.songs.clockText
 import com.hypergrapher.flove.core.ui.songs.label
 import com.hypergrapher.flove.core.ui.songs.songArt
+import com.hypergrapher.flove.core.ui.songs.timeText
 import com.hypergrapher.flove.core.ui.songs.titleText
 import com.hypergrapher.flove.core.ui.songs.unnamed
 import kotlinx.coroutines.android.awaitFrame

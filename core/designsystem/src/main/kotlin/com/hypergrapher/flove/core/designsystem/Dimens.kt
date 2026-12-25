@@ -53,6 +53,8 @@ data class FloveSizes(
     val art: Dp = 112.dp,
     /** A drawn scene beside the text of a card, on a tile, and at the top of an empty page. */
     val sceneCard: Dp = 104.dp,
+    val sceneHero: Dp = 118.dp,
+    val chevron: Dp = 18.dp,
     val sceneSmall: Dp = 76.dp,
     val sceneEmpty: Dp = 144.dp,
     /** The heart between the two on the Home hero. */
@@ -98,6 +100,9 @@ data class FloveSizes(
     val playButton: Dp = 68.dp,
     /** The record player on an empty "Our songs". */
     val songScene: Dp = 190.dp,
+    val recordButton: Dp = 104.dp,
+    val waveform: Dp = 320.dp,
+    val recordRings: Dp = 196.dp,
 )
 
 val LocalFloveSizes = staticCompositionLocalOf { FloveSizes() }

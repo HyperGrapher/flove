@@ -232,6 +232,10 @@ private fun actionLabel(action: DevPartnerActions): Int =
         DevPartnerActions.SetOurSong -> R.string.test_partner_action_our_song
         DevPartnerActions.SetMomentSong -> R.string.test_partner_action_set_moment_song
         DevPartnerActions.ReactSong -> R.string.test_partner_action_react_song
+        DevPartnerActions.HumSomething -> R.string.test_partner_action_hum
+        DevPartnerActions.GuessHum -> R.string.test_partner_action_guess_hum
+        DevPartnerActions.GuessHumRight -> R.string.test_partner_action_guess_hum_right
+        DevPartnerActions.JudgeGuess -> R.string.test_partner_action_judge_guess
         DevPartnerActions.ToggleCanPlay -> R.string.test_partner_action_toggle_can_play
     }
 

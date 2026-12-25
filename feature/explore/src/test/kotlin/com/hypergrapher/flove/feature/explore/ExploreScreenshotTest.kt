@@ -99,7 +99,11 @@ abstract class ExploreScreenshots(
 
     @Test fun beyondGames() =
         shoot("Explore_Beyond", scrollToEnd = true) {
-            ExploreContent(playing.copy(extras = ExtrasFixtures.full), ExploreRoutes(), ExploreActions())
+            ExploreContent(
+                playing.copy(extras = ExtrasFixtures.full, humWaits = true),
+                ExploreRoutes(),
+                ExploreActions(),
+            )
         }
 
     @Test fun beyondGamesNew() =

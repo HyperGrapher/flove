@@ -70,6 +70,13 @@ object FeedTypes {
     const val SONG_REACTED = "song_reacted"
     const val OUR_SONG_SET = "our_song_set"
 
+    const val ROUND_SENT = "round_sent"
+    const val ROUND_GUESSED = "round_guessed"
+    const val ROUND_JUDGED = "round_judged"
+
+    /** Rows of a guessing round (M21D); their subject is the round. What was hummed or guessed is never in them. */
+    val GUESS_EVENTS = setOf(ROUND_SENT, ROUND_GUESSED, ROUND_JUDGED)
+
     /** Changed without a feed row: a song edited or removed, or a Song of the moment (M21A). Never shown. */
     const val SONGS_CHANGED = "songs_changed"
 
@@ -119,7 +126,7 @@ object FeedActivity {
             in FeedTypes.GAME_EVENTS, FeedTypes.DATE_IDEA_MATCH -> ActivityType.Game
             in FeedTypes.BUCKET_EVENTS -> ActivityType.Memory
             in FeedTypes.LOCATION_EVENTS -> ActivityType.Location
-            in FeedTypes.SONG_EVENTS -> ActivityType.Music
+            in FeedTypes.SONG_EVENTS, in FeedTypes.GUESS_EVENTS -> ActivityType.Music
             else -> ActivityType.Nudge
         }
 
@@ -201,6 +208,10 @@ data class FeedContext(
     val songs: Map<String, Song> = emptyMap(),
     /** The phone's song list is complete, so a song that is not in it was removed (like [memoriesComplete]). */
     val songsComplete: Boolean = false,
+    /** Guessing rounds that wait for me: to guess, or to say whether the guess counts (M21D). */
+    val guessIds: Set<String> = emptySet(),
+    /** Every guessing round the phone knows; null while that isn't the whole list. */
+    val roundIds: Set<String>? = null,
 )
 
 /** A feed event with its computed state. Needs you and unread are never stored (they can never go stale). */
@@ -344,6 +355,7 @@ object FeedTargets {
             in FeedTypes.MEMORY_EVENTS -> OpenTarget.Memory(id)
             in FeedTypes.EVENT_EVENTS -> OpenTarget.Event(id)
             in FeedTypes.SONG_EVENTS -> OpenTarget.Song(id)
+            in FeedTypes.GUESS_EVENTS -> OpenTarget.Guess(id)
             else -> null
         }
 
@@ -503,6 +515,10 @@ object NeedsYouRules {
                 item.subjectId in context.gameRevealIds
             }
 
+            FeedTypes.ROUND_SENT, FeedTypes.ROUND_GUESSED -> {
+                item.subjectId in context.guessIds
+            }
+
             FeedTypes.CHECKIN_DONE -> {
                 item.subjectId in context.checkInIds
             }
@@ -583,10 +599,16 @@ private fun isRemovedSong(
     context: FeedContext,
 ): Boolean = context.songsComplete && event.type in FeedTypes.SONG_EVENTS && event.subjectId !in context.songs
 
+/** A guessing round that its sender took back. */
+private fun isTakenBack(
+    event: FeedEvent,
+    context: FeedContext,
+): Boolean = event.type in FeedTypes.GUESS_EVENTS && context.roundIds?.let { event.subjectId !in it } == true
+
 private fun isGone(
     event: FeedEvent,
     context: FeedContext,
-): Boolean = isDeletedMemory(event, context) || isRemovedSong(event, context)
+): Boolean = isDeletedMemory(event, context) || isRemovedSong(event, context) || isTakenBack(event, context)
 
 private fun songOf(
     event: FeedEvent,

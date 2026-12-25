@@ -86,12 +86,14 @@ class SongPickerViewModel
 
         val state: StateFlow<SongPickerUi> =
             combine(doing, songs.songs, songs.parts, current.signals) { now, all, parts, signal ->
+                // a hum is a voice, not a song that can stand on a moment
+                val songs = all.filter { it.ref.service != SongService.Hum }
                 now.copy(
                     canSearch = SongsRepository.SPOTIFY_SEARCH in parts,
                     canSearchYouTube = SongsRepository.YOUTUBE_SEARCH in parts,
                     current = signal.current(clock.now())?.takeIf { it.playing },
-                    ours = all.filter { it.fits(now.oursQuery) },
-                    oursCount = all.size,
+                    ours = songs.filter { it.fits(now.oursQuery) },
+                    oursCount = songs.size,
                 )
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), SongPickerUi())
 

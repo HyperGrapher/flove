@@ -6,6 +6,7 @@ import androidx.compose.ui.res.stringResource
 import com.hypergrapher.flove.core.designsystem.FloveIcons
 import com.hypergrapher.flove.core.designsystem.SongArt
 import com.hypergrapher.flove.core.model.music.NamedSong
+import com.hypergrapher.flove.core.model.music.Song
 import com.hypergrapher.flove.core.model.music.SongReaction
 import com.hypergrapher.flove.core.model.music.SongRef
 import com.hypergrapher.flove.core.model.music.SongService
@@ -30,7 +31,14 @@ fun songArt(
     return SongArt(ref.seed, track?.coverUrl, barred = wide)
 }
 
-val NamedSong.art: SongArt get() = songArt(ref, track)
+val NamedSong.art: SongArt
+    get() =
+        songArt(ref, track).let { art ->
+            // a hum that was taken back keeps a quiet picture of its own
+            if (ref.service == SongService.Hum) art.copy(sound = (this as? Song)?.hum?.peaks ?: QuietHum) else art
+        }
+
+private val QuietHum = listOf(10, 24, 16, 30, 18, 24, 10)
 
 @Composable
 fun SongService.label(): String =
@@ -38,6 +46,7 @@ fun SongService.label(): String =
         when (this) {
             SongService.Spotify -> R.string.song_service_spotify
             SongService.YouTube -> R.string.song_service_youtube
+            SongService.Hum -> R.string.song_service_hum
         },
     )
 

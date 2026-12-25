@@ -166,6 +166,7 @@ interface PairingDataSource {
     suspend fun unpair()
 }
 
+@Suppress("TooManyFunctions") // one line per bucket and direction
 interface StorageDataSource {
     /** Uploads [bytes] to the private `avatars` bucket at [path] (`{userId}/{uuid}.webp`). */
     suspend fun uploadAvatar(
@@ -211,6 +212,18 @@ interface StorageDataSource {
 
     /** A signed URL for a letter photo, valid for about an hour. */
     suspend fun signedLetterPhotoUrl(path: String): String
+
+    /** Uploads a hum to the private `couple-audio` bucket at the path `create_round` answered with. Never replaces. */
+    suspend fun uploadHum(
+        path: String,
+        bytes: ByteArray,
+    )
+
+    /** Only the hummer's own recordings. */
+    suspend fun deleteHums(paths: List<String>)
+
+    /** A signed URL for a hum, valid for about an hour. */
+    suspend fun signedHumUrl(path: String): String
 }
 
 /**

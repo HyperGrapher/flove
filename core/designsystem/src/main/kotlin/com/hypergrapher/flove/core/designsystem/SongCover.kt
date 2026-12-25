@@ -49,6 +49,8 @@ data class SongArt(
     val url: String? = null,
     /** A 4:3 picture that holds a wider one between black bars (YouTube): the middle is enlarged past them. */
     val barred: Boolean = false,
+    /** A hum has no cover: its own recording is the picture (M21D). */
+    val sound: List<Int>? = null,
 )
 
 private const val PAST_THE_BARS = 4f / 3f
@@ -79,8 +81,9 @@ fun SongCoverBox(
     radius: Dp,
 ) {
     val drawing = drawingOf(art.seed)
+    val bars = remember(art.sound) { art.sound?.let { barsOf(it, HUM_BARS) } }
     Box(modifier.clip(RoundedCornerShape(radius)), propagateMinConstraints = true) {
-        Canvas(Modifier.fillMaxSize()) { with(drawing) { draw() } }
+        Canvas(Modifier.fillMaxSize()) { if (bars == null) with(drawing) { draw() } else hum(bars) }
         if (art.url != null) {
             val context = LocalContext.current
             val request =
@@ -113,7 +116,7 @@ fun SongCoverBox(
  */
 @Composable
 fun rememberSongTone(art: SongArt): Color {
-    val drawn = drawingOf(art.seed).tone
+    val drawn = if (art.sound == null) drawingOf(art.seed).tone else HumTop
     val context = LocalContext.current
     var tone by remember(art) { mutableStateOf(tones[art.url] ?: drawn) }
     LaunchedEffect(art) { art.url?.let { url -> loadSongTone(context, url)?.let { tone = it } } }
@@ -150,6 +153,33 @@ private val tones =
     object : LinkedHashMap<String?, Color>() {
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String?, Color>): Boolean = size > TONES_KEPT
     }
+
+private const val HUM_BARS = 7
+private val HumTop = Color(0xFFF472B6)
+private val HumDeep = Color(0xFF4C1D95)
+
+/** The cover of a hum: seven bars of its own sound on the night of the mockups. */
+private fun DrawScope.hum(bars: List<Int>) {
+    drawRect(Brush.linearGradient(listOf(HumTop, HumDeep), Offset.Zero, Offset(size.width / 2, size.height)))
+    val step = size.width * HUM_WIDE / bars.size
+    val left = size.width * (1 - HUM_WIDE) / 2
+    bars.forEachIndexed { i, level ->
+        val half = size.height * (HUM_LOW + HUM_HIGH * level / 100f) / 2
+        val x = left + step * (i + 0.5f)
+        val middle = size.height / 2
+        drawLine(
+            Color.White,
+            Offset(x, middle - half),
+            Offset(x, middle + half),
+            strokeWidth = step * 0.46f,
+            cap = StrokeCap.Round,
+        )
+    }
+}
+
+private const val HUM_WIDE = 0.72f
+private const val HUM_LOW = 0.08f
+private const val HUM_HIGH = 0.5f
 
 /** How many drawn covers there are; every seed picks one of them. */
 val SongCoverDrawings: Int get() = drawings.size

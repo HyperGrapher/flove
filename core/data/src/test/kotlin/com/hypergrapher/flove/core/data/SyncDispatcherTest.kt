@@ -155,5 +155,6 @@ class SyncDispatcherTest {
                 .FakeDevPartnerDataSource(),
             com.hypergrapher.flove.core.testing
                 .FakeStorageDataSource(),
+            com.hypergrapher.flove.core.testing.FakeTune,
         )
 }

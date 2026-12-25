@@ -5,6 +5,7 @@ import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
 import androidx.room.Relation
+import com.hypergrapher.flove.core.model.music.HumSound
 import com.hypergrapher.flove.core.model.music.MomentSong
 import com.hypergrapher.flove.core.model.music.MomentSource
 import com.hypergrapher.flove.core.model.music.Song
@@ -33,6 +34,15 @@ data class SongEntity(
     val createdAt: Long,
     /** M21C: my closed letter it waits in. */
     val letterId: String? = null,
+    /** M21D: the recording of a kept hum. */
+    @Embedded(prefix = "hum_") val hum: HumColumns? = null,
+)
+
+data class HumColumns(
+    val path: String,
+    val durationMs: Int,
+    /** The bars, separated by commas. */
+    val peaks: String,
 )
 
 @Entity(tableName = "song_reactions", primaryKeys = ["songId", "userId"])
@@ -101,7 +111,22 @@ private fun refOf(key: String): SongRef? =
     SongService.of(key.substringBefore(':'))?.let { SongRef(it, key.substringAfter(':')) }
 
 fun Song.toEntity() =
-    SongEntity(id, ref.key, sharedBy, ownTitle, ownArtist, note, day?.toString(), createdAt.toEpochMicros(), letterId)
+    SongEntity(
+        id,
+        ref.key,
+        sharedBy,
+        ownTitle,
+        ownArtist,
+        note,
+        day?.toString(),
+        createdAt.toEpochMicros(),
+        letterId,
+        hum?.toColumns(),
+    )
+
+private fun HumSound.toColumns() = HumColumns(path, durationMs, peaks.joinToString(","))
+
+private fun HumColumns.toModel() = HumSound(path, durationMs, peaks.split(',').mapNotNull(String::toIntOrNull))
 
 fun Song.reactionEntities() = reactions.map { (user, reaction) -> SongReactionEntity(id, user, reaction.key) }
 
@@ -152,6 +177,7 @@ fun SongWithParts.toModel(): Song? =
                     .mapNotNull { row -> SongReaction.of(row.reaction)?.let { row.userId to it } }
                     .toMap(),
             letterId = song.letterId,
+            hum = song.hum?.toModel(),
         )
     }
 
