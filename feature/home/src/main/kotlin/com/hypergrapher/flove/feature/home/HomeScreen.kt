@@ -258,7 +258,7 @@ fun HomeRoute(
             onAppreciate = { appreciating = true },
             onShareFeeling = { feeling = true },
             onAskHow = viewModel::askFeeling,
-            songs = { HomeSongs(songRoutes, onMessage = say) },
+            songs = { HomeSongs(songRoutes.copy(onHeart = viewModel::sendNudge), onMessage = say) },
         )
         if (feeling) {
             ShareFeeling(state.partnerName, onClose = { feeling = false }, say)

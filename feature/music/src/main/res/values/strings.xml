@@ -190,4 +190,66 @@
     <string name="music_moments_title">Play songs with memories and letters</string>
     <string name="music_moments_text">Spotify starts a memory\'s or letter\'s song when you open it, and pauses when you leave. Never over other music or on silent.</string>
     <string name="music_moments_needs">Needs Spotify Premium and “Connect Spotify”.</string>
+    <!-- The Spotify account (M21F) -->
+    <string name="account_title">Your Spotify</string>
+    <string name="account_row_text">What you and %1$s see of it</string>
+    <string name="account_now">Show %1$s what I’m listening to</string>
+    <string name="account_now_text">Only the song that plays now. Nothing is stored.</string>
+    <string name="account_recent">My recently played</string>
+    <string name="account_recent_text">For picking a song. Only you see it.</string>
+    <string name="account_taste">Songs we both play</string>
+    <string name="account_taste_text">%1$s sees what is on both lists, and three tips.</string>
+    <string name="account_playlist_heading">Our songs in Spotify</string>
+    <string name="account_playlist_title">Take your songs along</string>
+    <string name="account_playlist_text">A private playlist in your Spotify that follows Our songs.</string>
+    <string name="account_playlist_create">Create it</string>
+    <plurals name="account_playlist_count">
+        <item quantity="one">%1$d of %2$d song</item>
+        <item quantity="other">%1$d of %2$d songs</item>
+    </plurals>
+    <string name="account_playlist_done">up to date</string>
+    <string name="account_playlist_waits">updating soon</string>
+    <string name="account_playlist_follows">New songs follow by themselves.</string>
+    <plurals name="account_playlist_left_out">
+        <item quantity="one">%1$d is only in YouTube Music.</item>
+        <item quantity="other">%1$d are only in YouTube Music.</item>
+    </plurals>
+    <string name="account_disconnect">Disconnect my Spotify</string>
+    <string name="account_again">Connect Spotify again</string>
+    <string name="account_again_text">Spotify asks for this twice a year. Your choices stay.</string>
+    <string name="account_connect">Connect</string>
+    <string name="account_problem_said_no">You didn’t allow it in Spotify, so nothing changed.</string>
+    <string name="account_problem_again">That took too long. Try it once more.</string>
+    <string name="account_problem_failed">Spotify didn’t answer. Try again in a moment.</string>
+    <string name="live_line">%1$s is listening to</string>
+    <string name="live_now">listening now</string>
+    <string name="live_join">Listen too</string>
+    <string name="live_heart">Send a heart</string>
+    <string name="live_they_see">%1$s can see what you’re listening to</string>
+    <string name="live_position_cd">%1$s of %2$s</string>
+    <string name="moment_playing_elsewhere">Playing on another device</string>
+    <string name="pick_recent">Recently played</string>
+    <string name="pick_recent_text">From your Spotify. Only you see it.</string>
+    <string name="pick_twice_today">Twice today</string>
+    <string name="pick_times_today">%1$d times today</string>
+    <string name="pick_twice_week">Twice this week</string>
+    <string name="pick_times_week">%1$d times this week</string>
+    <string name="pick_today">Today</string>
+    <string name="pick_yesterday">Yesterday</string>
+    <string name="songs_play_playlist">Play all in Spotify</string>
+    <string name="common_title">Songs you both play</string>
+    <plurals name="common_count">
+        <item quantity="one">%1$d song you share</item>
+        <item quantity="other">%1$d songs you share</item>
+    </plurals>
+    <string name="common_text">On both your Spotify lists</string>
+    <string name="common_none">Nothing in common yet</string>
+    <string name="common_none_text">Send each other a song. That’s how it starts.</string>
+    <string name="common_failed">Spotify didn’t answer. Try again in a moment.</string>
+    <string name="common_tips">%1$s plays these a lot</string>
+    <string name="common_tip">You don’t know it yet</string>
+    <string name="common_year">Both all year</string>
+    <string name="common_half">Both for half a year</string>
+    <string name="common_month">Both this month</string>
+    <string name="common_apart">At different times</string>
 </resources>

@@ -7,9 +7,11 @@ import com.hypergrapher.flove.core.common.Outcome
 import com.hypergrapher.flove.core.data.CoupleRepository
 import com.hypergrapher.flove.core.data.CurrentSongSource
 import com.hypergrapher.flove.core.data.SongsRepository
+import com.hypergrapher.flove.core.data.SpotifyAccountRepository
 import com.hypergrapher.flove.core.data.SpotifySignal
 import com.hypergrapher.flove.core.model.feed.CoupleDay
 import com.hypergrapher.flove.core.model.music.CurrentSong
+import com.hypergrapher.flove.core.model.music.Listening
 import com.hypergrapher.flove.core.model.music.MomentSong
 import com.hypergrapher.flove.core.model.music.Song
 import com.hypergrapher.flove.core.model.music.SongReaction
@@ -60,6 +62,10 @@ data class HomeSongsUi(
     val busy: Boolean = false,
     val todayError: ShareError? = null,
     val momentError: ShareError? = null,
+    /** What my partner listens to, if they show it. */
+    val listening: Listening? = null,
+    /** My partner sees what I listen to. */
+    val iShow: Boolean = false,
     val now: Instant = Instant.EPOCH,
 ) {
     /** What Spotify on this phone plays, or played last. */
@@ -68,6 +74,13 @@ data class HomeSongsUi(
     /** My partner changed their song within the last minute. */
     val fresh: Boolean
         get() = theirMoment != null && Duration.between(theirMoment.setAt, now) < FRESH
+
+    /** What my partner listens to is their Song of the moment, so there is one row for both. */
+    val sameSong: Boolean
+        get() {
+            val playing = listening?.song?.ref ?: return false
+            return theirMoment != null && (theirMoment.ref == playing || theirMoment.spotifyRef == playing)
+        }
 
     /** The playing song is already up. */
     val currentIsUp: Boolean get() = current != null && current?.ref == myMoment?.ref
@@ -86,6 +99,7 @@ class HomeSongsViewModel
         couples: CoupleRepository,
         people: SongPeopleSource,
         spotify: CurrentSongSource,
+        private val accounts: SpotifyAccountRepository,
         private val clock: Clock,
     ) : ViewModel() {
         private data class Doing(
@@ -120,15 +134,26 @@ class HomeSongsViewModel
 
         private val ours = combine(songs.songs, songs.moments, songs.loaded, ::Ours)
 
+        private data class Heard(
+            val here: SpotifySignal,
+            val listening: Listening?,
+            val iShow: Boolean,
+        )
+
+        private val heard =
+            combine(spotify.signals, accounts.partnerNow, accounts.account) { here, theirs, account ->
+                Heard(here, theirs, account?.showNow == true && account.works)
+            }
+
         /** Null until the phone knows something, so the cards don't say "nobody" while Home opens. */
         val state: StateFlow<HomeSongsUi?> =
             combine(
                 combine(ours, couples.observe(), ::Pair),
                 people.people,
-                spotify.signals,
+                heard,
                 doing,
                 ticks,
-            ) { (ours, couple), who, signal, now, _ ->
+            ) { (ours, couple), who, heard, now, _ ->
                 val me = who.myId
                 val rule = couple?.couple?.dayRule
                 val known = ours.loaded || now.asked || ours.songs.isNotEmpty() || ours.moments.isNotEmpty()
@@ -142,7 +167,9 @@ class HomeSongsViewModel
                     nextPick = Duration.between(at, CoupleDay.nextStart(at, rule)),
                     theirMoment = ours.moments.firstOrNull { it.userId != me },
                     myMoment = ours.moments.firstOrNull { it.userId == me },
-                    spotify = signal,
+                    spotify = heard.here,
+                    listening = heard.listening?.takeIf { it.shows(at) },
+                    iShow = heard.iShow,
                     hint = now.hint,
                     added = now.added,
                     busy = now.busy,
@@ -157,6 +184,7 @@ class HomeSongsViewModel
                 songs.refresh()
                 doing.update { it.copy(asked = true) }
             }
+            viewModelScope.launch { accounts.refresh() }
         }
 
         fun react(reaction: SongReaction?) {

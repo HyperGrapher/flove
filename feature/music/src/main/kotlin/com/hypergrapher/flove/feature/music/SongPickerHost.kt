@@ -89,14 +89,18 @@ internal class HostedSongPicker : SongPicker {
                     onName = { title, artist -> asked?.let { viewModel.nameLink(title, artist, it.onPick) } },
                 )
             }
-        val page = state.step == PickerStep.Search || state.step == PickerStep.Ours
+        val page = state.step != PickerStep.Menu && state.step != PickerStep.Link
         AnimatedVisibility(
             asked != null && page,
             enter = fadeIn() + slideInVertically { it / SLIDE_PART },
             exit = fadeOut() + slideOutVertically { it / SLIDE_PART },
         ) {
             BackHandler { back() }
-            if (state.step == PickerStep.Ours) PickFromOurs(state, actions) else FindSong(state, actions)
+            when (state.step) {
+                PickerStep.Ours -> PickFromOurs(state, actions)
+                PickerStep.Recent -> PickFromRecent(state, actions)
+                else -> FindSong(state, actions)
+            }
         }
         if (asked != null && !page) {
             FloveBottomSheet(onDismiss = asked.onDismiss, accent = ActivityType.Music.color) {

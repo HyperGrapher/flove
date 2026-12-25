@@ -32,6 +32,7 @@ import com.hypergrapher.flove.core.model.nav.CalendarKey
 import com.hypergrapher.flove.core.model.nav.CheckInKey
 import com.hypergrapher.flove.core.model.nav.ClipKey
 import com.hypergrapher.flove.core.model.nav.ClipsKey
+import com.hypergrapher.flove.core.model.nav.CommonSongsKey
 import com.hypergrapher.flove.core.model.nav.CupKey
 import com.hypergrapher.flove.core.model.nav.DateIdeasKey
 import com.hypergrapher.flove.core.model.nav.EventEditorKey
@@ -71,6 +72,7 @@ import com.hypergrapher.flove.core.model.nav.TopLevelKeys
 import com.hypergrapher.flove.core.model.nav.UsKey
 import com.hypergrapher.flove.core.model.nav.WhoKey
 import com.hypergrapher.flove.core.model.nav.WhoRoundKey
+import com.hypergrapher.flove.core.model.nav.YourSpotifyKey
 import com.hypergrapher.flove.core.notifications.PendingOpen
 import com.hypergrapher.flove.core.notifications.VisibleScreens
 import com.hypergrapher.flove.core.ui.DevToolsEntry
@@ -300,6 +302,8 @@ private fun EntryProviderScope<NavKey>.songScreens(navigator: TabNavigator) {
         onOpenSong = { navigator.push(SongKey(it)) },
         onAddSong = { navigator.push(ShareSongKey()) },
         onHum = { navigator.push(HumRecordKey()) },
+        onOpenAccount = { navigator.push(YourSpotifyKey) },
+        onOpenCommon = { navigator.push(CommonSongsKey) },
         onSent = { place ->
             navigator.back()
             when {
@@ -325,6 +329,7 @@ private fun EntryProviderScope<NavKey>.homeTabScreens(navigator: TabNavigator) {
                 onOpenSongs = { navigator.push(SongsKey) },
                 onOpenSong = { navigator.push(SongKey(it)) },
                 onPick = { moment -> navigator.push(ShareSongKey(moment = moment)) },
+                onSharing = { navigator.push(YourSpotifyKey) },
             ),
     )
     tonightEntry(onBack = { navigator.back() })

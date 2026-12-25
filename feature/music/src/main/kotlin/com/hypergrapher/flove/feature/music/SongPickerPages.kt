@@ -36,6 +36,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.pluralStringResource
@@ -53,6 +54,7 @@ import com.hypergrapher.flove.core.designsystem.FloveTheme
 import com.hypergrapher.flove.core.designsystem.FloveTopBar
 import com.hypergrapher.flove.core.designsystem.ListGroup
 import com.hypergrapher.flove.core.designsystem.ListRow
+import com.hypergrapher.flove.core.designsystem.SectionHeader
 import com.hypergrapher.flove.core.designsystem.SongRow
 import com.hypergrapher.flove.core.designsystem.SoundBars
 import com.hypergrapher.flove.core.designsystem.Turntable
@@ -63,6 +65,8 @@ import com.hypergrapher.flove.core.model.ActivityType
 import com.hypergrapher.flove.core.model.music.CurrentSong
 import com.hypergrapher.flove.core.model.music.FoundSong
 import com.hypergrapher.flove.core.model.music.PlayableSong
+import com.hypergrapher.flove.core.model.music.Plays
+import com.hypergrapher.flove.core.model.music.RecentSong
 import com.hypergrapher.flove.core.model.music.Song
 import com.hypergrapher.flove.core.model.music.SongRules
 import com.hypergrapher.flove.core.model.music.SongSearchState
@@ -72,11 +76,17 @@ import com.hypergrapher.flove.core.ui.songs.art
 import com.hypergrapher.flove.core.ui.songs.canStart
 import com.hypergrapher.flove.core.ui.songs.clockText
 import com.hypergrapher.flove.core.ui.songs.label
+import com.hypergrapher.flove.core.ui.songs.shortDayText
 import com.hypergrapher.flove.core.ui.songs.songArt
 import com.hypergrapher.flove.core.ui.songs.timeText
 import com.hypergrapher.flove.core.ui.songs.titleText
 import com.hypergrapher.flove.core.ui.songs.unnamed
 import kotlinx.coroutines.android.awaitFrame
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.time.temporal.ChronoUnit
 
 data class PickerActions(
     val onBack: () -> Unit = {},
@@ -126,6 +136,15 @@ fun PickerMenu(
     }
     val green = ActivityType.Music.color
     ListGroup {
+        if (state.recent.isNotEmpty()) {
+            ListRow(
+                stringResource(R.string.pick_recent),
+                icon = FloveIcons.History,
+                tint = green,
+                subtitle = stringResource(R.string.pick_recent_text),
+                onClick = { actions.onGo(PickerStep.Recent) },
+            )
+        }
         if (state.canSearch) {
             ListRow(
                 stringResource(R.string.pick_search),
@@ -284,11 +303,17 @@ fun FindSong(
         state.query,
         actions.onType,
         actions.onBack,
-        focus = true,
+        // the last plays are the quicker way, so they are not hidden behind the keyboard
+        focus = state.recent.isEmpty(),
         onEnd = actions.onMore,
     ) {
         val spotify = state.spotify
         when {
+            short && state.recent.isNotEmpty() -> {
+                item(key = "recent") { SectionHeader(stringResource(R.string.pick_recent)) }
+                recentRows(state.recent, state, actions)
+            }
+
             short -> {
                 item(key = "hint") { SearchHint() }
             }
@@ -501,3 +526,83 @@ fun PickFromOurs(
     }
     if (state.ours.isEmpty()) item(key = "nothing") { NothingFound(state.oursQuery.trim()) }
 }
+
+/** My last plays, each song once (mockup `recent`). */
+@Composable
+fun PickFromRecent(
+    state: SongPickerUi,
+    actions: PickerActions,
+) {
+    val shown = state.recent.filter { row -> row.song.fits(state.oursQuery) }
+    SearchPage(
+        stringResource(R.string.pick_recent),
+        stringResource(R.string.search_hint),
+        state.oursQuery,
+        actions.onFilterOurs,
+        actions.onBack,
+        focus = false,
+    ) {
+        recentRows(shown, state, actions)
+        if (shown.isEmpty()) item(key = "nothing") { NothingFound(state.oursQuery.trim()) }
+    }
+}
+
+private fun LazyListScope.recentRows(
+    rows: List<RecentSong>,
+    state: SongPickerUi,
+    actions: PickerActions,
+) = itemsIndexed(rows, key = { _, row -> "recent ${row.song.ref.id}" }) { i, row ->
+    SongRow(
+        row.song.art,
+        row.song.titleText(),
+        Modifier.animateItem().cardIn(i),
+        artist = row.song.artist,
+        source = playsText(row, state.now),
+        onClick = { actions.onFound(row.song) },
+        end = { if (state.taking == row.song.ref) SoundBars() },
+    )
+}
+
+@Composable
+private fun playsText(
+    row: RecentSong,
+    now: Instant,
+): String =
+    when (val plays = row.plays(now, ZoneId.systemDefault())) {
+        is Plays.Today -> {
+            if (plays.count == 2) {
+                stringResource(R.string.pick_twice_today)
+            } else {
+                stringResource(R.string.pick_times_today, plays.count)
+            }
+        }
+
+        is Plays.Week -> {
+            if (plays.count == 2) {
+                stringResource(R.string.pick_twice_week)
+            } else {
+                stringResource(R.string.pick_times_week, plays.count)
+            }
+        }
+
+        is Plays.Once -> {
+            playedOn(plays.day, now.atZone(ZoneId.systemDefault()).toLocalDate())
+        }
+    }
+
+/** "Today", "Yesterday", "Monday", and after a week the date. */
+@Composable
+private fun playedOn(
+    day: LocalDate,
+    today: LocalDate,
+): String {
+    val locale = LocalConfiguration.current.locales[0]
+    return when (ChronoUnit.DAYS.between(day, today)) {
+        0L -> stringResource(R.string.pick_today)
+        1L -> stringResource(R.string.pick_yesterday)
+        in 2L..WEEKDAYS -> DateTimeFormatter.ofPattern("EEEE", locale).format(day)
+        else -> shortDayText(day)
+    }
+}
+
+private const val WEEKDAYS = 6L

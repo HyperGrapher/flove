@@ -7,6 +7,10 @@ import com.hypergrapher.flove.core.common.Outcome
 import com.hypergrapher.flove.core.data.HumPlayback
 import com.hypergrapher.flove.core.data.HumPlayer
 import com.hypergrapher.flove.core.data.SongsRepository
+import com.hypergrapher.flove.core.data.SpotifyAccountRepository
+import com.hypergrapher.flove.core.model.music.CommonSongs
+import com.hypergrapher.flove.core.model.music.MusicAccount
+import com.hypergrapher.flove.core.model.music.OurPlaylist
 import com.hypergrapher.flove.core.model.music.Song
 import com.hypergrapher.flove.core.model.music.SongRules
 import com.hypergrapher.flove.core.model.music.SongService
@@ -38,6 +42,10 @@ data class OurSongsUi(
     /** There is a hum among them, so the chip has something to show. */
     val hasHums: Boolean = false,
     val humming: HumPlayback = HumPlayback(),
+    /** What we both play in Spotify, when both of us share it (M21F). */
+    val common: CommonSongs? = null,
+    /** Our songs in my own Spotify. */
+    val playlist: OurPlaylist? = null,
 ) {
     val empty: Boolean get() = loaded && count == 0
 }
@@ -50,7 +58,16 @@ class OurSongsViewModel
         people: SongPeopleSource,
         private val clock: Clock,
         private val hums: HumPlayer,
+        private val accounts: SpotifyAccountRepository,
     ) : ViewModel() {
+        private data class Around(
+            val loaded: Boolean,
+            val offline: Boolean,
+            val humming: HumPlayback,
+            val common: CommonSongs?,
+            val account: MusicAccount?,
+        )
+
         private val filter = MutableStateFlow(SongFilter.All)
         private val offline = MutableStateFlow(false)
 
@@ -60,8 +77,8 @@ class OurSongsViewModel
                 people.people,
                 filter,
                 songs.asCovers,
-                combine(songs.loaded, offline, hums.state, ::Triple),
-            ) { all, who, shown, covers, (loaded, failed, humming) ->
+                combine(songs.loaded, offline, hums.state, accounts.common, accounts.account, ::Around),
+            ) { all, who, shown, covers, around ->
                 val zone = ZoneId.systemDefault()
                 val some =
                     when (shown) {
@@ -71,8 +88,8 @@ class OurSongsViewModel
                         SongFilter.Hums -> all.filter { it.ref.service == SongService.Hum }
                     }
                 OurSongsUi(
-                    loaded = loaded || all.isNotEmpty(),
-                    offline = failed,
+                    loaded = around.loaded || all.isNotEmpty(),
+                    offline = around.offline,
                     people = who,
                     filter = shown,
                     asCovers = covers,
@@ -81,12 +98,18 @@ class OurSongsViewModel
                     months = SongRules.byMonth(some, zone),
                     now = clock.now(),
                     hasHums = all.any { it.ref.service == SongService.Hum },
-                    humming = humming,
+                    humming = around.humming,
+                    common = around.common?.takeIf { !it.empty },
+                    playlist = around.account?.playlist,
                 )
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), OurSongsUi())
 
         fun onStart() {
             viewModelScope.launch { offline.value = songs.refresh() is Outcome.Failure }
+            viewModelScope.launch {
+                accounts.refresh()
+                accounts.refreshCommon()
+            }
         }
 
         fun show(shown: SongFilter) {

@@ -46,6 +46,7 @@ class HomeViewModelTest {
                     env.streak,
                     env.memories,
                     env.gamesLive,
+                    env.spotifyAccount,
                 )
             val state =
                 vm.state.first {
@@ -79,6 +80,7 @@ class HomeViewModelTest {
                     env.streak,
                     env.memories,
                     env.gamesLive,
+                    env.spotifyAccount,
                 )
             val today = vm.state.first { it.today != null }.today!!
             assertEquals(com.hypergrapher.flove.core.model.TodayCardState.Start, today.state)
@@ -124,6 +126,7 @@ class HomeViewModelTest {
                     env.streak,
                     env.memories,
                     env.gamesLive,
+                    env.spotifyAccount,
                 )
             backgroundScope.launch { vm.state.collect {} }
             delay(30_000)
@@ -154,6 +157,7 @@ class HomeViewModelTest {
                     env.streak,
                     env.memories,
                     env.gamesLive,
+                    env.spotifyAccount,
                 )
             val before = env.ritualsSource.tonightCalls
             vm.onStart()
@@ -214,6 +218,7 @@ class HomeViewModelTest {
         env.streak,
         env.memories,
         env.gamesLive,
+        env.spotifyAccount,
     )
 
     // review 2026-12-19: Ask how they are is its own question, not the nudge

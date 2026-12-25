@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.hypergrapher.flove.core.data.PlayResult
 import com.hypergrapher.flove.core.data.PlaybackController
+import com.hypergrapher.flove.core.model.music.Listening
 import com.hypergrapher.flove.core.model.music.PlayableSong
 import com.hypergrapher.flove.core.model.music.Playback
 import com.hypergrapher.flove.core.model.music.SongRef
@@ -66,6 +67,9 @@ class SongPlayerViewModel
         fun play(song: PlayableSong) = start(listOf(song)) { controller.play(song) }
 
         fun playAll(songs: List<PlayableSong>) = start(songs) { controller.playAll(songs) }
+
+        fun join(listening: Listening) =
+            start(listOf(PlayableSong(listening.song.ref, track = listening.song.track))) { controller.join(listening) }
 
         /** "Is this the same song?" */
         fun answerSame(

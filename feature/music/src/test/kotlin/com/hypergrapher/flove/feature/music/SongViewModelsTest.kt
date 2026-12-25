@@ -62,7 +62,7 @@ class SongViewModelsTest {
 
     private suspend fun TestScope.home(env: FeatureEnv): HomeSongsViewModel {
         val people = SongPeopleSource(env.profiles, env.signedUrls)
-        val vm = HomeSongsViewModel(env.songs, env.couples, people, spotify, env.clock)
+        val vm = HomeSongsViewModel(env.songs, env.couples, people, spotify, env.spotifyAccount, env.clock)
         watch(vm.state)
         vm.onStart()
         vm.state.first { it != null }
