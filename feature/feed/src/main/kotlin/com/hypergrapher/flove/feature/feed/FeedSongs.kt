@@ -9,6 +9,7 @@ import com.hypergrapher.flove.core.designsystem.SongRow
 import com.hypergrapher.flove.core.model.feed.FeedItem
 import com.hypergrapher.flove.core.model.feed.FeedTypes
 import com.hypergrapher.flove.core.model.feed.NeedsYouRules
+import com.hypergrapher.flove.core.model.music.GuessRound
 import com.hypergrapher.flove.core.model.music.Song
 import com.hypergrapher.flove.core.model.music.SongReaction
 import com.hypergrapher.flove.core.ui.songs.art
@@ -63,7 +64,7 @@ internal fun songText(
         }
     }
 
-/** Hum it: who hummed, who guessed and what was said about it. The title is never here, it could be read too early. */
+/** The guessing games: who hummed or picked a song, who guessed and what was said about it. The title is never here, it could be read too early. */
 internal fun guessText(
     context: Context,
     mine: Boolean,
@@ -71,18 +72,19 @@ internal fun guessText(
     item: FeedItem,
 ): String {
     val verdict = NeedsYouRules.payloadField(item.event, "verdict")
+    val clip = NeedsYouRules.payloadField(item.event, "kind") == GuessRound.KIND_CLIP
     val text =
         when (item.event.type) {
             FeedTypes.ROUND_SENT -> {
-                if (mine) R.string.feed_hum_sent_mine else R.string.feed_hum_sent
+                when {
+                    clip -> if (mine) R.string.feed_clip_sent_mine else R.string.feed_clip_sent
+                    else -> if (mine) R.string.feed_hum_sent_mine else R.string.feed_hum_sent
+                }
             }
 
             FeedTypes.ROUND_GUESSED -> {
-                when (verdict) {
-                    "yes" -> if (mine) R.string.feed_hum_right_mine else R.string.feed_hum_right
-                    "gave_up" -> if (mine) R.string.feed_hum_shown_mine else R.string.feed_hum_shown
-                    else -> if (mine) R.string.feed_hum_guessed_mine else R.string.feed_hum_guessed
-                }
+                if (clip) clipGuessed(mine, verdict) else humGuessed(mine, verdict)
+            }
             }
 
             else -> {
@@ -94,4 +96,40 @@ internal fun guessText(
             }
         }
     return context.getString(text, name)
+}
+
+private fun humGuessed(
+    mine: Boolean,
+    verdict: String?,
+): Int =
+    when (verdict) {
+        "yes" -> if (mine) R.string.feed_hum_right_mine else R.string.feed_hum_right
+        "gave_up" -> if (mine) R.string.feed_hum_shown_mine else R.string.feed_hum_shown
+        else -> if (mine) R.string.feed_hum_guessed_mine else R.string.feed_hum_guessed
+    }
+
+private fun clipGuessed(
+    mine: Boolean,
+    verdict: String?,
+): Int =
+    when (verdict) {
+        "yes" -> if (mine) R.string.feed_clip_right_mine else R.string.feed_clip_right
+        "gave_up" -> if (mine) R.string.feed_clip_shown_mine else R.string.feed_clip_shown
+        else -> if (mine) R.string.feed_clip_guessed_mine else R.string.feed_clip_guessed
+    }
+
+internal fun whoText(
+    context: Context,
+    mine: Boolean,
+    name: String,
+    type: String,
+): String {
+    val started = type == FeedTypes.WHO_STARTED
+    return context.getString(
+        when {
+            started -> if (mine) R.string.feed_who_started_mine else R.string.feed_who_started
+            else -> if (mine) R.string.feed_who_answered_mine else R.string.feed_who_answered
+        },
+        name,
+    )
 }

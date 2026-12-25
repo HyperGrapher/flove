@@ -6,9 +6,11 @@ import com.hypergrapher.flove.core.common.Outcome
 import com.hypergrapher.flove.core.database.GameDocumentEntity
 import com.hypergrapher.flove.core.database.GamesDao
 import com.hypergrapher.flove.core.model.SessionState
+import com.hypergrapher.flove.core.model.music.ClipDraft
 import com.hypergrapher.flove.core.model.music.GuessRound
 import com.hypergrapher.flove.core.model.music.RoundList
 import com.hypergrapher.flove.core.model.music.RoundVerdict
+import com.hypergrapher.flove.core.model.music.SongClip
 import com.hypergrapher.flove.core.network.RoundsDataSource
 import com.hypergrapher.flove.core.network.StorageDataSource
 import com.hypergrapher.flove.core.network.runCatchingFlove
@@ -34,7 +36,11 @@ data class RoundsFeedInfo(
     val mine: Set<String> = emptySet(),
     /** Every round; null while the phone doesn't have the whole list. */
     val all: Set<String>? = null,
-)
+) {
+    /** Both kinds of round in one; the whole list only when both are known. */
+    operator fun plus(other: RoundsFeedInfo) =
+        RoundsFeedInfo(mine + other.mine, all?.let { mine -> other.all?.let { mine + it } })
+}
 
 /** `round_list` answers with the newest rounds only; a full page may not be all of them. */
 private const val WHOLE_LIST = 200
@@ -44,6 +50,7 @@ private const val WHOLE_LIST = 200
  * once. The titles in it are those the server showed me. Titles and guesses are never logged.
  */
 @Singleton
+@Suppress("TooManyFunctions") // one per button of a round
 class RoundsRepository
     @Inject
     constructor(
@@ -108,6 +115,14 @@ class RoundsRepository
                     keep(user, list.copy(rounds = list.rounds.map { if (it.id == round.id) round else it }))
                 }
             }
+
+        /** A clip of a real song (M21E). */
+        suspend fun sendClip(draft: ClipDraft): Outcome<Unit> = write { source.sendClip(draft) }
+
+        /** What Spotify needs for one play; asked for each time, and never kept. */
+        suspend fun clip(id: String): Outcome<SongClip> = runCatchingFlove { source.playClip(id) }
+
+        suspend fun moreSeconds(id: String): Outcome<Unit> = write { source.moreSeconds(id) }
 
         /** The hint, once; the sender sees that it was used. */
         suspend fun openHint(id: String): Outcome<String?> = write { source.openHint(id) }

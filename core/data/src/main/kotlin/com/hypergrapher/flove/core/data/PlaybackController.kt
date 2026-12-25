@@ -62,6 +62,7 @@ class PlaybackController
         private val preferences: UserPreferences,
         private val songs: SongsRepository,
         private val quiet: QuietPhone,
+        private val secrets: SecretSongs,
         foreground: ForegroundState,
         private val clock: Clock,
         @ApplicationScope private val scope: CoroutineScope,
@@ -92,8 +93,14 @@ class PlaybackController
         @Volatile private var asking = false
 
         val state: StateFlow<Playback> =
-            combine(preferences.spotifyConnected, remote.link, remote.player, mine) { wanted, link, player, my ->
-                playback(wanted, link, player, my)
+            combine(
+                preferences.spotifyConnected,
+                remote.link,
+                remote.player,
+                mine,
+                secrets.refs,
+            ) { wanted, link, player, my, hidden ->
+                playback(wanted, link, player?.takeIf { it.ref !in hidden }, my)
             }.stateIn(scope, SharingStarted.Eagerly, playback(false, SpotifyLink.Off, null, Mine()))
 
         init {
@@ -228,22 +235,18 @@ class PlaybackController
         suspend fun playAll(list: List<PlayableSong>): PlayResult = start(list.filter { it.spotifyRef != null })
 
         private suspend fun start(list: List<PlayableSong>): PlayResult {
-            val first = list.firstOrNull()
-            val way = waitedWay()
-            return when {
-                first?.spotifyRef == null -> {
-                    PlayResult.OpenIt
-                }
+            if (list.firstOrNull()?.spotifyRef == null) return PlayResult.OpenIt
+            return whyNot() ?: begin(list)
+        }
 
-                way == PlayWay.Connect -> {
+        /** Connects if it has to. Null when Spotify can start a song from here now. */
+        internal suspend fun whyNot(): PlayResult? =
+            when (waitedWay()) {
+                PlayWay.Connect -> {
                     PlayResult.ConnectFirst
                 }
 
-                way != PlayWay.Here -> {
-                    PlayResult.OpenIt
-                }
-
-                else -> {
+                PlayWay.Here -> {
                     val problem = reach(ask = false)
                     when {
                         problem != null -> PlayResult.Failed(problem)
@@ -251,10 +254,18 @@ class PlaybackController
                         // only now it turned out that this account can't
                         remote.link.value == SpotifyLink.Connected(canPlay = false) -> PlayResult.OpenIt
 
-                        else -> begin(list)
+                        else -> null
                     }
                 }
+
+                else -> {
+                    PlayResult.OpenIt
+                }
             }
+
+        /** A clip plays next: what Flove started before is over, and the mini player goes. */
+        internal fun letGo() {
+            mine.value = Mine()
         }
 
         /** The stored switch is read once more: right after the start of the app the state may not know it yet. */

@@ -20,6 +20,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
@@ -163,6 +164,7 @@ class SpotifyCurrentSong
     constructor(
         private val remote: SpotifyRemote,
         private val broadcast: SpotifyBroadcast,
+        private val secrets: SecretSongs,
     ) : CurrentSongSource {
         @OptIn(ExperimentalCoroutinesApi::class)
         override val signals: Flow<SpotifySignal> =
@@ -170,6 +172,10 @@ class SpotifyCurrentSong
                 .map { it is SpotifyLink.Connected }
                 .distinctUntilChanged()
                 .flatMapLatest { connected -> if (connected) remote.player.map { it.signal() } else broadcast.signals }
+                // the song of a round is not named before the guess, although it plays
+                .combine(secrets.refs) { signal, hidden ->
+                    if (signal.song?.ref in hidden) signal.copy(song = null) else signal
+                }
     }
 
 internal fun SpotifyPlayer?.signal(): SpotifySignal {

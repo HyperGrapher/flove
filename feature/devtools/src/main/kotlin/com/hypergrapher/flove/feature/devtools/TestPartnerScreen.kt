@@ -236,6 +236,8 @@ private fun actionLabel(action: DevPartnerActions): Int =
         DevPartnerActions.GuessHum -> R.string.test_partner_action_guess_hum
         DevPartnerActions.GuessHumRight -> R.string.test_partner_action_guess_hum_right
         DevPartnerActions.JudgeGuess -> R.string.test_partner_action_judge_guess
+        DevPartnerActions.SendClip -> R.string.test_partner_action_send_clip
+        DevPartnerActions.PlayWho -> R.string.test_partner_action_play_who
         DevPartnerActions.ToggleCanPlay -> R.string.test_partner_action_toggle_can_play
     }
 

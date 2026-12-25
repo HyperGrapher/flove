@@ -11,6 +11,7 @@ import com.hypergrapher.flove.core.data.ExtrasRepository
 import com.hypergrapher.flove.core.data.Farewell
 import com.hypergrapher.flove.core.data.FeedRepository
 import com.hypergrapher.flove.core.data.GamePeopleSource
+import com.hypergrapher.flove.core.data.ClipPlayer
 import com.hypergrapher.flove.core.data.GamesLive
 import com.hypergrapher.flove.core.data.GamesRepository
 import com.hypergrapher.flove.core.data.HumPlayer
@@ -30,10 +31,12 @@ import com.hypergrapher.flove.core.data.PushRepository
 import com.hypergrapher.flove.core.data.QuestionsRepository
 import com.hypergrapher.flove.core.data.RitualsRepository
 import com.hypergrapher.flove.core.data.RoundsRepository
+import com.hypergrapher.flove.core.data.SecretSongs
 import com.hypergrapher.flove.core.data.SessionRepository
 import com.hypergrapher.flove.core.data.SignedUrls
 import com.hypergrapher.flove.core.data.SongsRepository
 import com.hypergrapher.flove.core.data.SpotifyApp
+import com.hypergrapher.flove.core.data.WhoRepository
 import com.hypergrapher.flove.core.data.WidgetDataRepository
 import com.hypergrapher.flove.core.model.Couple
 import com.hypergrapher.flove.core.model.CoupleSnapshot
@@ -148,6 +151,10 @@ class FeatureEnv(
     val songs = SongsRepository(songsSource, db.songsDao(), session, preferences, clock, couples, scope)
     val roundsSource = FakeRoundsDataSource(me.id, TEST_PARTNER.id, clock)
     val rounds = RoundsRepository(roundsSource, storageSource, db.gamesDao(), session, games, songs, clock)
+    val who = WhoRepository(roundsSource, db.gamesDao(), session, games, clock)
+    val secretSongs = SecretSongs()
+    val mediaSound = FakeMediaSound()
+    val clipPlayer by lazy { ClipPlayer(spotify, playback, secretSongs, mediaSound, clock, scope) }
     val humQueue = FakeHumQueue()
     val humUploads = HumUploads(context, humQueue, roundsSource, storageSource, rounds, session, clock)
     val microphone = FakeMicrophone()
@@ -163,6 +170,7 @@ class FeatureEnv(
             preferences,
             songs,
             { true },
+            secretSongs,
             foreground,
             clock,
             scope,
@@ -184,6 +192,7 @@ class FeatureEnv(
             location,
             songs,
             rounds,
+            who,
             session,
             couples,
             clock,

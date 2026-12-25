@@ -118,4 +118,12 @@
     <string name="notif_round_judged_yes_body">Er zählt!</string>
     <string name="notif_round_judged_close_body">Ganz knapp</string>
     <string name="notif_round_judged_no_body">Diesmal nicht</string>
+    <string name="notif_round_sent_clip_title">%1$s hat einen Song für dich ausgesucht</string>
+    <string name="notif_round_sent_clip_body">Ein paar Sekunden davon. Erkennst du ihn?</string>
+    <string name="notif_round_guessed_clip_title">%1$s hat deinen Song geraten</string>
+    <string name="notif_round_guessed_clip_body">Zählt das? Du entscheidest.</string>
+    <string name="notif_who_started_title">%1$s spielt Wer hat’s geschickt?</string>
+    <string name="notif_who_started_body">Fünf eurer Songs. Spiel dieselben.</string>
+    <string name="notif_who_answered_title">%1$s hat Wer hat’s geschickt? auch gespielt</string>
+    <string name="notif_who_answered_body">Schau, wie ihr wart</string>
 </resources>

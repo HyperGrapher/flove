@@ -23,6 +23,7 @@ import com.hypergrapher.flove.core.testing.FakeLocationDataSource
 import com.hypergrapher.flove.core.testing.FakeMemoriesDataSource
 import com.hypergrapher.flove.core.testing.FakeMemoryFileCleanup
 import com.hypergrapher.flove.core.testing.FakeMemoryUploadQueue
+import com.hypergrapher.flove.core.testing.FakeMediaSound
 import com.hypergrapher.flove.core.testing.FakeMicrophone
 import com.hypergrapher.flove.core.testing.FakePairingDataSource
 import com.hypergrapher.flove.core.testing.FakePhotoEncoder
@@ -152,6 +153,10 @@ class DataTestEnv(
     val songs = SongsRepository(songsSource, db.songsDao(), session, preferences, clock, couples, scope)
     val roundsSource = FakeRoundsDataSource(ME.id, PARTNER.id, clock)
     val rounds = RoundsRepository(roundsSource, storageSource, db.gamesDao(), session, games, songs, clock)
+    val who = WhoRepository(roundsSource, db.gamesDao(), session, games, clock)
+    val secretSongs = SecretSongs()
+    val mediaSound = FakeMediaSound()
+    val clipPlayer by lazy { ClipPlayer(spotify, playback, secretSongs, mediaSound, clock, scope) }
     val humQueue = FakeHumQueue()
     val humUploads = HumUploads(context, humQueue, roundsSource, storageSource, rounds, session, clock)
     val microphone = FakeMicrophone()
@@ -159,7 +164,7 @@ class DataTestEnv(
     val humPlayer by lazy { HumPlayer(humSpeaker, signedUrls, scope) }
     val spotify = FakeSpotifyRemote(clock = clock)
     val playback by lazy {
-        PlaybackController(spotify, spotifyApp, preferences, songs, { soundAllowed }, foreground, clock, scope)
+        PlaybackController(spotify, spotifyApp, preferences, songs, { soundAllowed }, secretSongs, foreground, clock, scope)
     }
     var spotifyApp = SpotifyApp("client", "flove-spotify://callback")
     val gamesLive = GamesLive(gamesRoom, games, session, couples, foreground, scope)
@@ -178,6 +183,7 @@ class DataTestEnv(
             location,
             songs,
             rounds,
+            who,
             session,
             couples,
             clock,

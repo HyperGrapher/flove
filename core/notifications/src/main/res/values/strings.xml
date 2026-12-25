@@ -119,4 +119,12 @@
     <string name="notif_round_judged_yes_body">It counts!</string>
     <string name="notif_round_judged_close_body">So close</string>
     <string name="notif_round_judged_no_body">Not this time</string>
+    <string name="notif_round_sent_clip_title">%1$s picked a song for you</string>
+    <string name="notif_round_sent_clip_body">A few seconds of it. Can you guess it?</string>
+    <string name="notif_round_guessed_clip_title">%1$s guessed your song</string>
+    <string name="notif_round_guessed_clip_body">Does it count? You decide.</string>
+    <string name="notif_who_started_title">%1$s is playing Who sent it?</string>
+    <string name="notif_who_started_body">Five of your songs. Play the same ones.</string>
+    <string name="notif_who_answered_title">%1$s played Who sent it? too</string>
+    <string name="notif_who_answered_body">See how you two did</string>
 </resources>

@@ -1,6 +1,6 @@
 -- M21E: Guess the song and Who sent it? (docs/design/14-music.md 6.2, 6.3).
 begin;
-select plan(74);
+select plan(75);
 select tests.create_user('clip-a@example.test', 'Ada') as a \gset
 select tests.create_user('clip-b@example.test', 'Ben') as b \gset
 select tests.create_user('clip-c@example.test', 'Cem') as c \gset
@@ -50,7 +50,8 @@ select public.send_clip(:'r1', :'t1', 'Second Sunday - Remastered 2011', 72000, 
 select lives_ok(format($$select public.send_clip(%L, %L, 'x', 0, 5000)$$, :'r1', :'t1'), 'the same id again');
 select is(jsonb_array_length(public.round_list() -> 'rounds'), 1, 'is the same round');
 select is(public.round_list() #>> '{week,used}', '0', 'a clip is no hum of the week');
-select is(tests.round(:'r1') ->> 'spotify_id', :'t1', 'the sender sees the song');
+select is(tests.round(:'r1') #>> '{card,spotify_id}', :'t1', 'the sender sees the song');
+select is(public.round_list() ->> 'partner_can_play', 'false', 'the partner''s Spotify is not connected');
 select is(tests.streak_kinds(:'a'), array['game'], 'a clip counts for the streak');
 select throws_ok(format('select public.more_seconds(%L)', :'r1'), 'FLOVE:FORBIDDEN', 'the sender needs no more seconds');
 
@@ -76,8 +77,8 @@ select throws_ok(format('select public.more_seconds(%L)', :'r1'), 'FLOVE:NOT_FOU
 -- The guess
 select tests.authenticate_as(:'b');
 select public.guess_round(:'r1', 'sunday morning?') as g \gset
-select is(:'g'::jsonb ->> 'spotify_id', :'t1', 'the answer has the song');
-select is(:'g'::jsonb #>> '{track,artist}', 'Northlight', 'with its track');
+select is(:'g'::jsonb #>> '{card,spotify_id}', :'t1', 'the answer has the song');
+select is(:'g'::jsonb #>> '{card,artist}', 'Northlight', 'with its artist');
 select is(:'g'::jsonb ->> 'extra_used', '2', 'and the seconds it took');
 select throws_ok(format('select public.more_seconds(%L)', :'r1'), 'FLOVE:CONFLICT', 'no seconds after the guess');
 select lives_ok(format('select public.play_clip(%L)', :'r1'), 'but it still plays');
@@ -144,7 +145,7 @@ select is(tests.closed_drawn(), '1 closed, 0 drawn', 'a closed letter''s song is
 select ok(public.export_my_data()::text ~ 'my_song_clips' and public.export_my_data()::text ~ 'my_who_sent_it', 'the export knows both games');
 select tests.authenticate_as(:'b');
 select public.delete_song(s.id) from public.songs s where s.shared_by = :'b' and s.letter_id is null;
-select ok((select bool_and(q #>> '{song,shared_by}' = :'a') from jsonb_path_query(public.who_list(), '$.rounds[*].questions[*]') q), 'deleted songs are left out');
+select ok((select bool_and(q #>> '{shared_by}' = :'a') from jsonb_path_query(public.who_list(), '$.rounds[*].questions[*]') q), 'deleted songs are left out');
 select tests.authenticate_as(:'a');
 select public.unpair();
 select is((select count(*)::int from public.who_rounds), 0, 'after an unpair no round is left to see');

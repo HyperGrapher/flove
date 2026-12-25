@@ -79,6 +79,7 @@ class FeedRepository
         private val location: LocationRepository,
         private val songs: SongsRepository,
         private val rounds: RoundsRepository,
+        private val who: WhoRepository,
         private val session: SessionRepository,
         private val couples: CoupleRepository,
         private val clock: Clock,
@@ -117,7 +118,7 @@ class FeedRepository
                         extras.state,
                         location.state,
                         songs.feedInfo,
-                        rounds.feedInfo,
+                        combine(rounds.feedInfo, who.feedInfo, RoundsFeedInfo::plus),
                     ) { explore, state, where, songs, rounds ->
                         LaterSide(explore, state, where?.asked == true, songs, rounds)
                     },

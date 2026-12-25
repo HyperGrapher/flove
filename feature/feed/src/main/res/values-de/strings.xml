@@ -211,4 +211,16 @@
   <string name="feed_hum_close_mine">Du findest, %1$s war ganz knapp dran</string>
   <string name="feed_hum_not">%1$s sagt: diesmal nicht</string>
   <string name="feed_hum_not_mine">Du sagst: diesmal nicht</string>
+  <string name="feed_clip_sent">%1$s hat dir einen Song zum Raten ausgesucht</string>
+  <string name="feed_clip_sent_mine">Du hast %1$s einen Song zum Raten ausgesucht</string>
+  <string name="feed_clip_right">%1$s hat deinen Song erkannt</string>
+  <string name="feed_clip_right_mine">Du hast den Song von %1$s erkannt</string>
+  <string name="feed_clip_shown">%1$s hatte bei deinem Song keine Ahnung</string>
+  <string name="feed_clip_shown_mine">Du hattest beim Song von %1$s keine Ahnung</string>
+  <string name="feed_clip_guessed">%1$s hat deinen Song geraten</string>
+  <string name="feed_clip_guessed_mine">Du hast den Song von %1$s geraten</string>
+  <string name="feed_who_started">%1$s hat Wer hat’s geschickt? gestartet</string>
+  <string name="feed_who_started_mine">Du hast Wer hat’s geschickt? gestartet</string>
+  <string name="feed_who_answered">%1$s hat Wer hat’s geschickt? auch gespielt</string>
+  <string name="feed_who_answered_mine">Du hast Wer hat’s geschickt? auch gespielt</string>
 </resources>

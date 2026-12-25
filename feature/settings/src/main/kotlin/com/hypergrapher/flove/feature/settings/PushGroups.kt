@@ -56,6 +56,8 @@ internal enum class PushGroup(
             PushTypes.ROUND_SENT,
             PushTypes.ROUND_GUESSED,
             PushTypes.ROUND_JUDGED,
+            PushTypes.WHO_STARTED,
+            PushTypes.WHO_ANSWERED,
         ),
     ),
     Location(
@@ -134,6 +136,10 @@ internal fun typeLook(type: String): PushLook =
                 FloveIcons.Ear,
                 ActivityType.Music.color,
             )
+        }
+
+        PushTypes.WHO_STARTED, PushTypes.WHO_ANSWERED -> {
+            PushLook(FloveIcons.Users, ActivityType.Music.color)
         }
 
         PushTypes.STREAK_MILESTONE -> {

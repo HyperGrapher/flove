@@ -170,6 +170,8 @@
     <string name="notif_settings_type_round_sent">Ein Song zum Raten</string>
     <string name="notif_settings_type_round_guessed">Dein Song wurde geraten</string>
     <string name="notif_settings_type_round_judged">Dein Tipp wurde angesehen</string>
+    <string name="notif_settings_type_who_started">Wer hat’s geschickt? gestartet</string>
+    <string name="notif_settings_type_who_answered">Wer hat’s geschickt? ist fertig</string>
     <string name="settings_music">Musik</string>
     <string name="settings_music_hint">Eure Songs mit Spotify abspielen</string>
     <string name="notif_settings_type_our_song_set">Unser Song</string>

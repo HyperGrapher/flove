@@ -37,6 +37,16 @@ as $$
   order by s.created_at limit 1
 $$;
 
+-- A song as the games show it: its name (own words first), its cover, and what Spotify has to play.
+create function private.song_card(p_service text, p_external_id text, p_title text, p_artist text) returns jsonb
+language sql stable security definer set search_path = ''
+as $$
+  select jsonb_build_object('service', p_service, 'external_id', p_external_id, 'title', coalesce(p_title, t.title),
+    'artist', coalesce(p_artist, t.artist), 'cover_url', t.cover_url, 'cover_w', t.cover_w, 'cover_h', t.cover_h,
+    'spotify_id', case when p_service = 'spotify' then p_external_id when t.spotify_sure then t.spotify_id end)
+  from (select 1) one left join public.music_tracks t on t.service = p_service and t.external_id = p_external_id
+$$;
+
 -- As before, with the song of a clip once it is known. `saved` too: before the guess it would say that it is in our list.
 create or replace function private.round_json(p_round public.guess_rounds, p_reader uuid) returns jsonb
 language sql stable security definer set search_path = ''
@@ -49,10 +59,26 @@ as $$
     'hint', case when k.known or p_round.hint_opened_at is not null then x.hint end,
     'title', case when k.known then x.title end,
     'artist', case when k.known then x.artist end,
-    'spotify_id', case when k.known then x.spotify_id end,
-    'track', case when k.known then private.track_json('spotify', x.spotify_id) end)
+    'card', case when k.known and x.spotify_id is not null then private.song_card('spotify', x.spotify_id, x.title, x.artist) end)
   from public.guess_secrets x, (select p_reader = p_round.sender or p_round.status in ('guessed', 'done') as known) k
   where x.round_id = p_round.id
+$$;
+
+-- As before, with whether my partner's Spotify can start songs: only then a clip makes sense.
+create or replace function public.round_list() returns jsonb
+language plpgsql stable security definer set search_path = ''
+as $$
+declare
+  v_me uuid := private.require_user();
+  v_couple uuid := private.require_couple();
+begin
+  return jsonb_build_object('week', private.hum_week(v_couple, v_me),
+    'partner_can_play', coalesce((select m.can_play from public.music_people m where m.user_id = private.partner_id(v_couple)), false),
+    'rounds', coalesce((
+      select jsonb_agg(private.round_json(r, v_me) order by r.sent_at desc)
+      from (select g.* from public.guess_rounds g where g.couple_id = v_couple and g.status <> 'draft'
+            order by g.sent_at desc limit 200) r), '[]'::jsonb));
+end
 $$;
 
 -- One call, because nothing has to be uploaded. The phone chooses the id: the same clip twice is one round.
@@ -285,7 +311,8 @@ as $$
     'answers', coalesce((select jsonb_object_agg(w.user_id, w.answers) from public.who_answers w
       where w.round_id = p_round.id and (w.user_id = p_reader or private.answered_who(p_round.id, p_reader))), '{}'::jsonb))
   -- a song that somebody deleted since is left out, for both of us
-  from (select jsonb_agg(jsonb_build_object('song', private.song_json(s), 'month', private.song_month(p_round.couple_id, s.created_at),
+  from (select jsonb_agg(jsonb_build_object('song_id', s.id, 'shared_by', s.shared_by, 'note', s.note,
+      'card', private.song_card(s.service, s.external_id, s.own_title, s.own_artist), 'month', private.song_month(p_round.couple_id, s.created_at),
       'months', p_round.months -> s.id::text) order by array_position(p_round.song_ids, s.id)) as list
     from public.songs s where s.id = any(p_round.song_ids) and s.letter_id is null) q
 $$;
@@ -464,7 +491,8 @@ grant execute on function
   public.send_clip(uuid, text, text, int, int, text, text), public.play_clip(uuid), public.more_seconds(uuid),
   public.who_list(), public.start_who_round(), public.answer_who_round(uuid, jsonb) to authenticated;
 revoke execute on function
-  private.plain_title(text), private.title_matches(text, text), private.kept_track(uuid, text), private.song_month(uuid, timestamptz),
+  private.plain_title(text), private.title_matches(text, text), private.kept_track(uuid, text), private.song_card(text, text, text, text),
+  private.song_month(uuid, timestamptz),
   private.who_songs(uuid), private.who_months(uuid, date), private.who_json(public.who_rounds, uuid),
   private.export_own_extras_m21d(uuid), private.dev_run_action(uuid, uuid, text, jsonb), private.dev_pending_actions(uuid, uuid)
   from public, anon, authenticated;

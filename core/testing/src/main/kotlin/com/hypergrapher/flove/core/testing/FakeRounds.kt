@@ -13,10 +13,18 @@ import com.hypergrapher.flove.core.model.music.RoundStatus
 import com.hypergrapher.flove.core.model.music.RoundVerdict
 import com.hypergrapher.flove.core.network.FloveServerException
 import com.hypergrapher.flove.core.network.RoundsDataSource
+import com.hypergrapher.flove.core.data.MediaSound
+import com.hypergrapher.flove.core.model.music.ClipDraft
+import com.hypergrapher.flove.core.model.music.ClipRules
+import com.hypergrapher.flove.core.model.music.SongCard
+import com.hypergrapher.flove.core.model.music.SongClip
+import com.hypergrapher.flove.core.model.music.WhoAnswer
+import com.hypergrapher.flove.core.model.music.WhoList
+import com.hypergrapher.flove.core.model.music.WhoRound
 import java.io.File
 import java.time.LocalDate
 
-/** The server's part of "Hum it", in memory. The guesser gets no title before the guess, as on the server. */
+/** The server's part of the song games, in memory. The guesser gets no title before the guess, as on the server. */
 class FakeRoundsDataSource(
     private val me: String = "me",
     private val partner: String = "partner",
@@ -40,6 +48,7 @@ class FakeRoundsDataSource(
     private fun seen(round: GuessRound): GuessRound {
         val known = round.sender == me || round.status != RoundStatus.Sent
         return round.copy(
+            card = round.card.takeIf { known },
             title = round.title.takeIf { known },
             artist = round.artist.takeIf { known },
             hint = round.hint.takeIf { known || round.hintUsed },
@@ -60,7 +69,7 @@ class FakeRoundsDataSource(
 
     override suspend fun list(): RoundList {
         failIfSet()
-        return RoundList(week, rounds.map(::seen).sortedByDescending { it.sentAt })
+        return RoundList(week, partnerCanPlay, rounds.map(::seen).sortedByDescending { it.sentAt })
     }
 
     override suspend fun create(draft: HumDraft): String {
@@ -133,6 +142,97 @@ class FakeRoundsDataSource(
         val path = change(id) { it }.path
         rounds.removeAll { it.id == id }
         return path
+    }
+
+    /** What every clip plays. */
+    var clip = SongClip("a".repeat(22), startMs = 72_000, lengthMs = 10_000)
+    var partnerCanPlay = true
+    val clips = mutableListOf<ClipDraft>()
+    var plays = 0
+
+    override suspend fun sendClip(draft: ClipDraft) {
+        failIfSet()
+        clips += draft
+        rounds +=
+            GuessRound(
+                id = draft.id,
+                kind = GuessRound.KIND_CLIP,
+                sender = me,
+                guesser = partner,
+                status = RoundStatus.Sent,
+                startMs = draft.startMs,
+                clipMs = draft.lengthMs,
+                hint = draft.hint,
+                title = draft.title,
+                artist = draft.artist,
+                card = SongCard("spotify", draft.spotifyId, draft.title, draft.artist, spotifyId = draft.spotifyId),
+                sentAt = clock.now(),
+            )
+    }
+
+    override suspend fun playClip(id: String): SongClip {
+        val round = change(id) { it }
+        plays++
+        return clip.copy(startMs = round.startMs, lengthMs = round.clipLengthMs)
+    }
+
+    override suspend fun moreSeconds(id: String) {
+        change(id) {
+            if (it.extraUsed >= ClipRules.EXTRA_MAX) throw FloveServerException("LIMIT_REACHED:seconds")
+            it.copy(extraUsed = it.extraUsed + 1)
+        }
+    }
+
+    var who = WhoList(songs = 14, needed = 12)
+
+    /** The round that `start_who_round` draws. */
+    var drawn: WhoRound? = null
+
+    /** What my partner answered, once I may see it. */
+    var partnersAnswers: Map<String, WhoAnswer>? = null
+
+    override suspend fun whoList(): WhoList {
+        failIfSet()
+        return who
+    }
+
+    override suspend fun startWho(): String {
+        failIfSet()
+        who.rounds.firstOrNull { it.waitsFor(me) }?.let { return it.id }
+        val round = drawn ?: throw FloveServerException("NOT_ENOUGH:songs")
+        who = who.copy(rounds = listOf(round) + who.rounds)
+        return round.id
+    }
+
+    override suspend fun answerWho(
+        id: String,
+        answers: Map<String, WhoAnswer>,
+    ): WhoRound {
+        failIfSet()
+        val round = who.rounds.firstOrNull { it.id == id } ?: throw FloveServerException("NOT_FOUND")
+        val theirs = partnersAnswers?.let { mapOf(partner to it) }.orEmpty()
+        val played = round.copy(answered = round.answered + me, answers = theirs + (me to answers))
+        who = who.copy(rounds = who.rounds.map { if (it.id == id) played else it })
+        return played
+    }
+}
+
+/** A media volume that only counts. */
+class FakeMediaSound : MediaSound {
+    var volume = 9
+    val volumes = mutableListOf<Int>()
+
+    override fun mute(): Int {
+        val before = volume
+        change(0)
+        return before
+    }
+
+    override fun restore(volume: Int) = change(volume)
+
+    private fun change(to: Int) {
+        volume = to
+        volumes += to
     }
 }
 

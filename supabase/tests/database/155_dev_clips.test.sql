@@ -18,7 +18,7 @@ select is(public.dev_partner_act('play_who', '{}') ->> 'result', 'ok', 'the bot 
 select public.start_who_round() as w \gset
 select is(jsonb_array_length(public.who_list() #> '{rounds,0,answered}'), 1, 'which waits for me');
 select ok(not public.dev_partner_status() -> 'pending' ? 'play_who', 'not for the bot');
-select public.answer_who_round(:'w', (select jsonb_object_agg(q #>> '{song,id}', jsonb_build_object('who', :'e', 'month', q -> 'months' -> 0))
+select public.answer_who_round(:'w', (select jsonb_object_agg(q ->> 'song_id', jsonb_build_object('who', :'e', 'month', q -> 'months' -> 0))
   from jsonb_array_elements(public.who_list() #> '{rounds,0,questions}') q));
 select is((select count(*)::int from jsonb_object_keys(public.who_list() #> '{rounds,0,answers}')), 2, 'both answers are there');
 select public.start_who_round();
