@@ -394,10 +394,12 @@ who_rounds, who_answers        Who sent it?      M21E
 private.music_accounts         the Spotify account's switches; its token is in Vault      M21F
 private.music_common           what both of us play, kept for a day      M21F
 listen_sessions, listen_queue  Listen together      M21G
+private.listen_people          which phone was there last, and whether its song is loaded      M21G
 ```
 
 - A part is on when its key exists and `app_config` has no `music_<name>` = false (`private.music_on`).
 - The Spotify account (M21F): the app calls `my_music_account()`, `set_music_sharing(p_now, p_taste, p_recent)` and `disconnect_music()`. The Edge Function `music` has the actions `connect`, `now`, `recent`, `common` and `playlist_create`; `music_access` tells it whose token it may use for what, and answers nobody for a switch that is off. `renew_music_token` replaces a token only if it is still the one that was used.
+- Listen together (M21G): the app calls `invite_listen`, `join_listen`, `my_listen_session(p_here)`, `set_listen_state(p_action, p_position_ms, p_seq)`, `queue_listen`, `drop_listen`, `fill_listen` (more of Our songs), `keep_listened` (what we heard goes to Our songs), `leave_listen` and `server_time()`. Every one answers with the whole session. `seq` counts the changes, so two people who press Next at once skip one song, not two.
 - Titles never go into a feed payload, a push or a log.
 - Bucket `couple-audio` (M21D): private, `audio/mp4`, 1 MB, `{couple}/hums/{round_id}.m4a`. Every function that lists or deletes files of a person or couple has to know it.
 
@@ -405,6 +407,7 @@ listen_sessions, listen_queue  Listen together      M21G
 
 - Enable the Realtime publication for: `feed_events`, `thread_messages`, `couples`, `live_locations`.
 - Games (M14): a private Realtime channel per couple, `games:<couple_id>`, for presence and `flip` broadcasts, authorised by an RLS policy on `realtime.messages` that allows members of that couple only (`13-explore-games.md` §8). No game table is in the publication; the app re-fetches `get_round` after a broadcast or a feed event.
+- Listen together (M21G): the private channel `listen:<couple_id>` with the same kind of policy, for `again` ("read the session again") and hearts. Neither table is in the publication.
 - Clients subscribe with filters (`couple_id=eq.<id>`); RLS decides what each client receives.
 
 ## 6. Edge Functions

@@ -91,6 +91,10 @@ data class FloveSizes(
     val deckHero: Dp = 200.dp,
     /** The cover on a song's page, and beside the partner's Song of the moment (M21A). */
     val songCover: Dp = 280.dp,
+    /** On the page of "Listen together": while the song plays, and before it does. */
+    val songCoverShared: Dp = 256.dp,
+    val songCoverWaiting: Dp = 200.dp,
+    val songCoverWaitingSmall: Dp = 148.dp,
     val songCoverCard: Dp = 84.dp,
     /** The cover under a feed row. */
     val songCoverRow: Dp = 48.dp,

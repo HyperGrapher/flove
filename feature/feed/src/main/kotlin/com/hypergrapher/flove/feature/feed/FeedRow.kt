@@ -408,6 +408,10 @@ private fun singleText(
             whoText(context, mine, name, type)
         }
 
+        in FeedTypes.LISTEN_EVENTS -> {
+            listenText(context, mine, name, type)
+        }
+
         in FeedTypes.GAME_EVENTS -> {
             gameText(context, mine, name, quoted, item)
         }

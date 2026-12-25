@@ -135,3 +135,20 @@ internal fun whoText(
         name,
     )
 }
+
+/** "Listen together": who asked and who said yes. The song is on the page. */
+internal fun listenText(
+    context: Context,
+    mine: Boolean,
+    name: String,
+    type: String,
+): String {
+    val asked = type == FeedTypes.LISTEN_INVITE
+    return context.getString(
+        when {
+            asked -> if (mine) R.string.feed_listen_invite_mine else R.string.feed_listen_invite
+            else -> if (mine) R.string.feed_listen_joined_mine else R.string.feed_listen_joined
+        },
+        name,
+    )
+}

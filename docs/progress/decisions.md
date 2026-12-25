@@ -1471,3 +1471,35 @@ Why: the queue keeps the filter, the order, "Shuffle" and the mini player. The p
 ### D-382: The sign-in tab without a new library (M21F)
 Decision: Spotify's page opens as a browser tab over Flove through the one extra that asks for it, without `androidx.browser`. `SpotifyAnswerActivity` takes the answer, brings Flove's task to the front, which closes the tab, and hands it on. Only the answer to a question this phone asked in the last 15 minutes counts, once.
 Why: the library would only be used for this one call. A browser that doesn't know the extra opens a normal page, and the way back is the same.
+
+### D-383: One session per couple, and the phones report themselves (M21G)
+Decision: `listen_sessions` holds one row per couple, the songs are rows of `listen_queue`, and `private.listen_people` knows when a phone was last there and whether its song is loaded. The pgTAP files are 160 and 161, because 155 was taken.
+Why: a second session at the same time makes no sense. The report every 30 seconds needs its own table, or each one would look like a change of the song.
+
+### D-384: A song starts a second ahead, and waits for both phones (M21G)
+Decision: the first song waits until both phones have loaded it ("Deniz is almost there"), 8 seconds at most. A start is set one second into the future of the server's clock.
+Why: a phone that hears of a start needs time to tell Spotify. Starting late and jumping would be heard.
+
+### D-385: Whoever leaves ends it for both; the music plays on (M21G)
+Decision: "Leave", a minute behind other apps, or 90 seconds without a word end the session for both. The other phone's Spotify is left alone, the page says how long it was and offers the songs for Our songs.
+Why: alone it is no listening together, and the acceptance criteria say leaving never stops the other person's music.
+
+### D-386: The X closes the page and stays in; "Leave" ends it (M21G)
+Decision: the X and Back keep the session, and the small bar over the tabs shows it. The page keeps the screen on.
+Why: looking at a memory together while a song plays is the point. A dark screen would put Flove in the background and end the evening after a minute.
+
+### D-387: One push per 15 minutes, and a quiet event for everything else (M21G)
+Decision: a second invitation within 15 minutes and every change travel as `listen_changed`, which has no push and no row. `listen_joined` has a push of its own.
+Why: `private.enqueue_push` pushes every type that has a text, also silent ones. A phone outside the channel still has to hear about a change.
+
+### D-388: What is chosen in Flove or Spotify during a session is for both (M21G)
+Decision: pause, next, a jump or another song counts for both, whether it was done on the page, elsewhere in Flove or in Spotify. A call or another app that takes the sound holds only my own side.
+Why: the plan asks for it, and one rule is easier to keep in mind than one per place. The person on a call didn't choose anything.
+
+### D-389: A button for the next song on the page (M21G)
+Decision: the row "Next: ..." has a skip button, which the mockup doesn't show. The "Up next" page can fill the list up from Our songs.
+Why: the plan wants "next" from both sides, and the mockup had no place for it.
+
+### D-390: No table on the phone (M21G)
+Decision: the session lives in memory and is read from the server when Flove opens. Room stays at version 18.
+Why: without a connection there is no listening together, so nothing would be worth keeping.

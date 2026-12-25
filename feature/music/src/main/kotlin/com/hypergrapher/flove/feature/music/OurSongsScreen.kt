@@ -310,6 +310,15 @@ private fun PlayAll(
                 enabled = player.starting == null,
             )
         }
+        val listen = LocalListen.current
+        FloveButton(
+            stringResource(R.string.listen_ours),
+            { able.random().let { listen.onInvite(it, 0, true) } },
+            Modifier.fillMaxWidth(),
+            variant = FloveButtonVariant.Ghost,
+            leadingIcon = FloveIcons.Headphones,
+            loading = listen.ui.busy,
+        )
         if (able.size < all.size) {
             Text(
                 stringResource(R.string.songs_play_some, able.size, all.size),

@@ -40,6 +40,7 @@ import com.hypergrapher.flove.core.designsystem.ProgressBar
 import com.hypergrapher.flove.core.designsystem.SoundBars
 import com.hypergrapher.flove.core.designsystem.color
 import com.hypergrapher.flove.core.model.music.Listening
+import com.hypergrapher.flove.core.model.music.PlayableSong
 import com.hypergrapher.flove.core.ui.songs.LocalSongPlayer
 import com.hypergrapher.flove.core.ui.songs.timeText
 import com.hypergrapher.flove.core.ui.songs.titleText
@@ -61,20 +62,23 @@ internal fun LiveLine(
     AnimatedVisibility(live != null, enter = expandVertically() + fadeIn(), exit = shrinkVertically() + fadeOut()) {
         val shown = last ?: return@AnimatedVisibility
         val player = LocalSongPlayer.current
-        SongStrip(
-            stringResource(R.string.live_line, state.people.partnerName),
-            shown.song.titleText(),
-            artist = null,
-            start = { SoundBars(animate = moving) },
-        ) {
-            FloveButton(
-                stringResource(R.string.live_join),
-                { player.actions.onJoin(shown) },
-                variant = FloveButtonVariant.Tonal,
-                size = FloveButtonSize.Small,
-                leadingIcon = FloveIcons.Headphones,
-                loading = player.starting == shown.song.ref,
-            )
+        Column(verticalArrangement = Arrangement.spacedBy(FloveTheme.spacing.s2)) {
+            SongStrip(
+                stringResource(R.string.live_line, state.people.partnerName),
+                shown.song.titleText(),
+                artist = null,
+                start = { SoundBars(animate = moving) },
+            ) {
+                FloveButton(
+                    stringResource(R.string.live_join),
+                    { player.actions.onJoin(shown) },
+                    variant = FloveButtonVariant.Tonal,
+                    size = FloveButtonSize.Small,
+                    leadingIcon = FloveIcons.Headphones,
+                    loading = player.starting == shown.song.ref,
+                )
+            }
+            HearItTogether(shown)
         }
     }
 }
@@ -112,6 +116,25 @@ internal fun LiveBar(
     }
 }
 
+/** Not only the same song, but in step, pause and next included: my partner is asked first. */
+@Composable
+private fun HearItTogether(live: Listening) {
+    val listen = LocalListen.current
+    val now = LocalSongPlayer.current.now
+    if (listen.running) return
+    FloveButton(
+        stringResource(R.string.listen_title),
+        {
+            val song = PlayableSong(live.song.ref, track = live.song.track)
+            listen.onInvite(song, live.positionAt(now()), false)
+        },
+        variant = FloveButtonVariant.Tonal,
+        size = FloveButtonSize.Small,
+        leadingIcon = FloveIcons.HeartHandshake,
+        loading = listen.ui.busy,
+    )
+}
+
 /** Their chosen song is the one that plays: listen along, or let them know (mockup `now-same`). */
 @Composable
 internal fun JoinThem(
@@ -130,6 +153,7 @@ internal fun JoinThem(
             leadingIcon = FloveIcons.Headphones,
             loading = player.starting == live.song.ref,
         )
+        HearItTogether(live)
         FloveButton(
             stringResource(R.string.live_heart),
             onHeart,

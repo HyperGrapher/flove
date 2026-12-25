@@ -16,7 +16,9 @@ import com.hypergrapher.flove.core.data.GamesLive
 import com.hypergrapher.flove.core.data.GamesRepository
 import com.hypergrapher.flove.core.data.HumPlayer
 import com.hypergrapher.flove.core.data.HumUploads
+import com.hypergrapher.flove.core.data.InStep
 import com.hypergrapher.flove.core.data.LettersRepository
+import com.hypergrapher.flove.core.data.ListenTogether
 import com.hypergrapher.flove.core.data.LocalCache
 import com.hypergrapher.flove.core.data.LocationListener
 import com.hypergrapher.flove.core.data.LocationRepository
@@ -32,6 +34,7 @@ import com.hypergrapher.flove.core.data.QuestionsRepository
 import com.hypergrapher.flove.core.data.RitualsRepository
 import com.hypergrapher.flove.core.data.RoundsRepository
 import com.hypergrapher.flove.core.data.SecretSongs
+import com.hypergrapher.flove.core.data.ServerClock
 import com.hypergrapher.flove.core.data.SessionRepository
 import com.hypergrapher.flove.core.data.SignedUrls
 import com.hypergrapher.flove.core.data.SongsRepository
@@ -45,6 +48,7 @@ import com.hypergrapher.flove.core.model.PremiumSource
 import com.hypergrapher.flove.core.model.Profile
 import com.hypergrapher.flove.core.model.SessionState
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.cancel
 import java.time.LocalDate
 
 /** Me and my partner as the feature tests know them. */
@@ -190,6 +194,25 @@ class FeatureEnv(
             scope,
         )
     }
+    val listenSource = FakeListenDataSource(me.id, clock)
+    val listenRoom = FakeListenRoomDataSource()
+    val listen by lazy {
+        ListenTogether(listenSource, listenRoom, ServerClock(clock), session, couples, foreground, scope)
+    }
+    val inStep by lazy {
+        InStep(
+            listen,
+            spotify,
+            playback,
+            ClipPlayer(spotify, playback, secretSongs, FakeMediaSound(), clock, scope),
+            FakeMediaSound(),
+            { false },
+            ServerClock(clock),
+            clock,
+            foreground,
+            scope,
+        )
+    }
     val gamesLive = GamesLive(gamesRoom, games, session, couples, foreground, scope)
     val feed =
         FeedRepository(
@@ -207,6 +230,7 @@ class FeatureEnv(
             songs,
             rounds,
             who,
+            listen,
             session,
             couples,
             clock,

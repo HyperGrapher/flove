@@ -37,6 +37,34 @@ import com.hypergrapher.flove.core.ui.songs.share
 import com.hypergrapher.flove.core.ui.songs.timeText
 import com.hypergrapher.flove.core.ui.R as UiR
 
+/** Asks my partner to hear this with me; while we listen, it plays for both (docs/design/14-music.md 8). */
+@Composable
+internal fun TogetherButton(
+    song: PlayableSong,
+    modifier: Modifier = Modifier,
+) {
+    val listen = LocalListen.current
+    val player = LocalSongPlayer.current
+    // Spotify has to know the song, or may well
+    if (song.spotifyRef == null && song.track?.matchedAt != null) return
+    val joined = listen.ui.session?.joined == true
+    FloveButton(
+        stringResource(if (joined) R.string.listen_for_both else R.string.listen_title),
+        {
+            // it goes on where I am, so nobody has to start over
+            val at =
+                player.playback.player
+                    ?.takeIf { player.playback.isPlaying(song) }
+                    ?.positionAt(player.now())
+            listen.onInvite(song, at ?: 0, false)
+        },
+        modifier,
+        variant = FloveButtonVariant.Tonal,
+        leadingIcon = FloveIcons.Headphones,
+        loading = listen.ui.busy,
+    )
+}
+
 /** Under the title on a song's page: the player, "Play", or the way to the song's own app (mockups `play…`). */
 @Composable
 internal fun SongPlayArea(

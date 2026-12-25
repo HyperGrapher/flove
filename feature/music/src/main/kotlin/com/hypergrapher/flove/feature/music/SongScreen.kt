@@ -249,6 +249,7 @@ private fun OneSong(
         HumPlayArea(song, state.humming, actions.onListen)
     } else {
         SongPlayArea(song.playable(), installed, actions.onOpen)
+        TogetherButton(song.playable(), Modifier.fillMaxWidth().padding(top = spacing.s3))
     }
     FloveCard(
         Modifier.fillMaxWidth().padding(top = spacing.s4),

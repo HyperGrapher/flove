@@ -126,4 +126,8 @@
     <string name="notif_who_started_body">Fünf eurer Songs. Spiel dieselben.</string>
     <string name="notif_who_answered_title">%1$s hat Wer hat’s geschickt? auch gespielt</string>
     <string name="notif_who_answered_body">Schau, wie ihr wart</string>
+    <string name="notif_listen_invite_title">%1$s möchte mit dir hören</string>
+    <string name="notif_listen_invite_body">Mach mit, dann hört ihr beide denselben Song.</string>
+    <string name="notif_listen_joined_title">%1$s ist da</string>
+    <string name="notif_listen_joined_body">Komm zurück und hört zusammen.</string>
 </resources>

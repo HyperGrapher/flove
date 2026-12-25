@@ -271,6 +271,14 @@ data class HumRecordKey(
     val artist: String? = null,
 ) : NavKey
 
+/** "Listen together" (M21G). */
+@Serializable
+data object ListenKey : NavKey
+
+/** What comes after the song we hear together. */
+@Serializable
+data object ListenQueueKey : NavKey
+
 /** Guess the song (M21E): how a round goes, and every round so far. */
 @Serializable
 data object ClipsKey : NavKey
