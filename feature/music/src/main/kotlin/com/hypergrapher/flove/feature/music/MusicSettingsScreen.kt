@@ -11,11 +11,14 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.hypergrapher.flove.core.designsystem.FloveButton
 import com.hypergrapher.flove.core.designsystem.FloveButtonSize
 import com.hypergrapher.flove.core.designsystem.FloveButtonVariant
@@ -39,12 +42,18 @@ import com.hypergrapher.flove.core.ui.songs.label
 
 /** Settings, Music: Spotify as the player (mockups `connect…`). */
 @Composable
-fun MusicSettingsRoute(onBack: () -> Unit) {
+fun MusicSettingsRoute(
+    onBack: () -> Unit,
+    viewModel: MusicSettingsViewModel = hiltViewModel(),
+) {
     val context = LocalContext.current
+    val moments by viewModel.moments.collectAsStateWithLifecycle()
     MusicSettingsContent(
         LocalSongPlayer.current,
         onBack,
         onGetSpotify = { SongApps.install(context, SongService.Spotify) },
+        moments = moments,
+        onMoments = viewModel::playWithMoments,
     )
 }
 
@@ -55,6 +64,8 @@ fun MusicSettingsContent(
     onGetSpotify: () -> Unit,
     modifier: Modifier = Modifier,
     animate: Boolean = true,
+    moments: Boolean = false,
+    onMoments: (Boolean) -> Unit = {},
 ) {
     val c = FloveTheme.colors
     val spacing = FloveTheme.spacing
@@ -111,6 +122,7 @@ fun MusicSettingsContent(
             playback.problem?.let {
                 Text(stringResource(it.text()), style = FloveTheme.type.small, color = c.error)
             }
+            if (playback.installed && playback.configured) SongsWithMoments(playback, moments, onMoments)
             ListGroup {
                 ListRow(
                     SongService.YouTube.label(),
@@ -121,6 +133,26 @@ fun MusicSettingsContent(
                 )
             }
         }
+    }
+}
+
+/** "Play songs with memories and letters"; it waits for Spotify Premium and a connection. */
+@Composable
+private fun SongsWithMoments(
+    playback: Playback,
+    on: Boolean,
+    onChange: (Boolean) -> Unit,
+) {
+    val able = playback.wanted && playback.link != SpotifyLink.Connected(canPlay = false)
+    ListGroup {
+        ListRow(
+            stringResource(R.string.music_moments_title),
+            icon = FloveIcons.BookHeart,
+            tint = ActivityType.Music.color,
+            subtitle = stringResource(if (able) R.string.music_moments_text else R.string.music_moments_needs),
+            divider = false,
+            trailing = { FloveSwitch(on && able, onChange, enabled = able) },
+        )
     }
 }
 

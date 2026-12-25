@@ -114,4 +114,12 @@
     <string name="letters_done">Fertig</string>
     <string name="letters_writer_opens">Öffnet sich</string>
     <string name="letters_error_photo">Das Foto konnte nicht gelesen werden. Probier ein anderes.</string>
+
+    <!-- A song in a letter (M21C) -->
+    <string name="letters_add_song">Song hinzufügen</string>
+    <string name="letters_change_song">Song wechseln</string>
+    <string name="letters_remove_song">Song herausnehmen</string>
+    <string name="letters_song_sealed">Mit dem Brief versiegelt</string>
+    <string name="letters_view_song">%1$s hat einen Song in diesen Brief gelegt</string>
+    <string name="letters_view_song_mine">DEIN SONG IN DIESEM BRIEF</string>
 </resources>

@@ -2,6 +2,7 @@ package com.hypergrapher.flove.core.designsystem
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -32,6 +33,8 @@ fun CoupleHeader(
     subtitle: String? = null,
     myImage: AvatarImage? = null,
     partnerImage: AvatarImage? = null,
+    /** Something small under the names, such as our song. */
+    below: (@Composable () -> Unit)? = null,
 ) {
     val c = FloveTheme.colors
     val names =
@@ -67,8 +70,10 @@ fun CoupleHeader(
                 textAlign = TextAlign.Center,
             )
         }
+        below?.let { Box(Modifier.cardIn(BELOW)) { it() } }
     }
 }
 
+private const val BELOW = 3
 private const val ROSE_GLOW_ALPHA = 0.28f
 private const val VIOLET_GLOW_ALPHA = 0.25f

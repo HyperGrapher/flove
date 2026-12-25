@@ -13,6 +13,7 @@ import androidx.compose.ui.res.stringResource
 import com.hypergrapher.flove.core.designsystem.MiniPlayer
 import com.hypergrapher.flove.core.designsystem.MiniPlayerLabels
 import com.hypergrapher.flove.core.designsystem.PlayButton
+import com.hypergrapher.flove.core.model.music.NamedSong
 import com.hypergrapher.flove.core.model.music.PlayWay
 import com.hypergrapher.flove.core.model.music.PlayableSong
 import com.hypergrapher.flove.core.model.music.Playback
@@ -68,9 +69,11 @@ fun rememberSongPosition(
 
 fun SpotifyPlayer.share(positionMs: Long): Float = if (lengthMs > 0) positionMs / lengthMs.toFloat() else 0f
 
-/** Spotify can start this song from here, now or once it is connected. */
-fun Playback.canStart(song: SongRef): Boolean =
-    song.service == SongService.Spotify && (way == PlayWay.Here || way == PlayWay.Connect)
+/** Spotify can start this song from here, now or once it is connected: it is Spotify's, or may well have it. */
+fun Playback.canStart(song: NamedSong): Boolean {
+    val may = song.ref.service == SongService.Spotify || song.track?.spotify != null || song.track?.matchedAt == null
+    return may && (way == PlayWay.Here || way == PlayWay.Connect)
+}
 
 /** The round button beside a song: plays and pauses it in Spotify, or opens it where Flove can't (5.8). */
 @Composable
@@ -80,15 +83,15 @@ fun PlaySongButton(
 ) {
     val player = LocalSongPlayer.current
     val playback = player.playback
-    if (!playback.canStart(song.ref)) {
+    if (!playback.canStart(song)) {
         OpenSongButton(song.ref, modifier)
         return
     }
-    val playing = playback.isPlaying(song.ref)
+    val playing = playback.isPlaying(song)
     PlayButton(
         playing = playing,
         contentDescription = stringResource(if (playing) R.string.player_pause else R.string.player_play),
-        onClick = { if (playback.isOn(song.ref)) player.actions.onToggle() else player.actions.onPlay(song) },
+        onClick = { if (playback.isOn(song)) player.actions.onToggle() else player.actions.onPlay(song) },
         modifier = modifier,
         loading = player.starting == song.ref,
     )

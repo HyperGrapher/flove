@@ -7,7 +7,9 @@ import com.hypergrapher.flove.core.model.music.SongRef
 import com.hypergrapher.flove.core.model.music.SongService
 import com.hypergrapher.flove.core.model.music.SpotifyLink
 import com.hypergrapher.flove.core.model.music.SpotifyProblem
+import com.hypergrapher.flove.core.model.music.SpotifyVersion
 import com.hypergrapher.flove.core.model.music.Track
+import com.hypergrapher.flove.core.testing.FixedClock
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -27,6 +29,10 @@ private fun tune(
 ) = SongRef(service, letter.toString().repeat(if (service == SongService.Spotify) 22 else 11)).let {
     PlayableSong(it, track = Track(it.id), songId = letter.toString())
 }
+
+/** Somebody asked already: Spotify doesn't have it. */
+private val videoWithoutMatch =
+    tune('y', SongService.YouTube).let { it.copy(track = it.track?.copy(matchedAt = FixedClock.instant)) }
 
 /** M21B: Spotify as the player, with a remote that only pretends (docs/design/14-music.md 5.6 and 5.8). */
 @RunWith(RobolectricTestRunner::class)
@@ -90,7 +96,7 @@ class PlaybackControllerTest {
     fun `each kind of phone plays its own way`() =
         player {
             assertEquals(PlayWay.Here, playback.state.value.way)
-            assertEquals(PlayResult.OpenIt, playback.play(tune('y', SongService.YouTube)))
+            assertEquals(PlayResult.OpenIt, playback.play(videoWithoutMatch))
             // no Spotify Premium
             foreground.state.value = false
             spotify.canPlay = false
@@ -169,5 +175,72 @@ class PlaybackControllerTest {
             val current = checkNotNull(signal.current(clock.now()))
             assertTrue(current.playing)
             assertEquals(tune('a').ref, current.ref)
+        }
+
+    @Test
+    fun `a song of YouTube Music plays in Spotify when Spotify has it`() =
+        player {
+            val video = tune('y', SongService.YouTube)
+            val version = SpotifyVersion("S".repeat(22), sure = true, title = "Harbour")
+            songsSource.versions[video.ref.id] = version
+            assertEquals(PlayResult.Started, playback.play(video))
+            assertEquals(listOf(version.ref), spotify.played)
+            playback.state.first { it.isPlaying(video.ref) }
+        }
+
+    @Test
+    fun `an unsure version is asked about once, and my answer stays`() =
+        player {
+            val video = tune('y', SongService.YouTube)
+            val version = SpotifyVersion("S".repeat(22), sure = false, title = "Harbour - Live")
+            songsSource.versions[video.ref.id] = version
+            val asked = playback.play(video) as PlayResult.AskSame
+            assertEquals(version, asked.song.track?.spotify)
+            assertTrue(spotify.played.isEmpty())
+            songs.setSame(asked.song, false)
+            assertEquals(PlayResult.OpenIt, playback.play(video))
+            songs.setSame(asked.song, true)
+            assertEquals(PlayResult.Started, playback.play(video))
+        }
+
+    @Test
+    fun `Spotify is not asked for a version where it could not play it`() =
+        player {
+            foreground.state.value = false
+            spotify.canPlay = false
+            foreground.state.value = true
+            assertEquals(PlayResult.OpenIt, playback.play(tune('y', SongService.YouTube)))
+            assertTrue(songsSource.matched.isEmpty())
+        }
+
+    @Test
+    fun `my answer to the question plays Spotify's song or opens the other app`() =
+        player {
+            val video = tune('y', SongService.YouTube)
+            val version = SpotifyVersion("S".repeat(22), sure = false, title = "Harbour - Live")
+            songsSource.versions[video.ref.id] = version
+            val asked = playback.play(video) as PlayResult.AskSame
+            assertEquals(PlayResult.OpenIt, playback.answerSame(asked.song, false))
+            assertTrue(spotify.played.isEmpty())
+            assertEquals(PlayResult.Started, playback.answerSame(asked.song, true))
+            assertEquals(listOf(version.ref), spotify.played)
+        }
+
+    @Test
+    fun `a letter's song starts by itself only where that was asked for, and never over anything`() =
+        player {
+            val song = tune('l')
+            assertFalse("off by default", playback.startWithMoment(song))
+            songs.setPlayWithMoments(true)
+            soundAllowed = false
+            assertFalse("on silent, over music, with TalkBack", playback.startWithMoment(song))
+            soundAllowed = true
+            assertTrue(playback.startWithMoment(song))
+            playback.state.first { it.isPlaying(song.ref) }
+            assertFalse("something plays already", playback.startWithMoment(tune('m')))
+            playback.endWithMoment(tune('m'))
+            assertTrue("another page's song goes on", spotify.player.value?.playing == true)
+            playback.endWithMoment(song)
+            assertFalse(spotify.player.value?.playing == true)
         }
 }

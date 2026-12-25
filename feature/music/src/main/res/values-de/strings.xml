@@ -148,4 +148,41 @@
     <string name="songs_shuffle">Mischen</string>
     <string name="songs_play_some">%1$d von %2$d Songs lassen sich in Spotify abspielen</string>
     <string name="songs_playing_now">Läuft gerade</string>
+
+    <!-- Search and songs on moments (M21C) -->
+    <string name="pick_title">Welcher Song?</string>
+    <string name="pick_text">Er kommt auch in „Unsere Songs“.</string>
+    <string name="pick_playing_now">Läuft gerade in Spotify</string>
+    <string name="pick_search">Suchen</string>
+    <string name="pick_search_both">Spotify und YouTube Music</string>
+    <string name="pick_search_spotify">Spotify</string>
+    <string name="pick_link">Link einfügen</string>
+    <string name="pick_link_text">Von Spotify oder YouTube Music</string>
+    <string name="pick_link_help">In der Musik-App: Teilen, dann den Link kopieren.</string>
+    <string name="pick_name_text">Den Namen kennt hier niemand. Wie heißt er?</string>
+    <string name="pick_take">Diesen Song nehmen</string>
+    <string name="search_title">Song finden</string>
+    <string name="search_hint">Titel oder Künstler</string>
+    <string name="search_ours_hint">In „Unsere Songs“ suchen</string>
+    <string name="search_clear">Leeren</string>
+    <string name="search_start">Tipp einen Titel, einen Namen oder beides ein.</string>
+    <string name="search_failed">Die Suche antwortet nicht. Bist du online?</string>
+    <string name="search_nothing_title">Nichts gefunden</string>
+    <string name="search_nothing">Kein Song für „%1$s“. Versuch es mit weniger Wörtern.</string>
+    <string name="search_youtube">Nicht dabei? In YouTube Music suchen</string>
+    <string name="search_youtube_again">YouTube Music antwortet nicht. Noch einmal</string>
+    <string name="search_used_up">Die YouTube-Suche ist um %1$s zurück. Einen Song aus YouTube Music teilen geht immer.</string>
+    <string name="search_used_up_later">Die YouTube-Suche ist morgen zurück. Einen Song aus YouTube Music teilen geht immer.</string>
+    <string name="same_title">Ist das derselbe Song?</string>
+    <string name="same_text">Er kam aus YouTube Music, und Spotify hat einen, der so aussieht.</string>
+    <string name="same_from_youtube">AUS YOUTUBE MUSIC</string>
+    <string name="same_in_spotify">IN SPOTIFY</string>
+    <string name="same_yes">Ja, in Spotify abspielen</string>
+    <string name="same_no">Nein, YouTube Music öffnen</string>
+    <string name="our_song_make">Zu unserem Song machen</string>
+    <string name="our_song_not">Nicht mehr unser Song</string>
+    <string name="our_song_heading">UNSER SONG</string>
+    <string name="music_moments_title">Songs zu Erinnerungen und Briefen abspielen</string>
+    <string name="music_moments_text">Spotify startet den Song einer Erinnerung oder eines Briefs, wenn du sie öffnest, und pausiert, wenn du gehst. Nie über anderer Musik und nie auf lautlos.</string>
+    <string name="music_moments_needs">Braucht Spotify Premium und „Spotify verbinden“.</string>
 </resources>

@@ -200,6 +200,7 @@ class FeedScreenshotTest {
 
     private fun songRows(): List<FeedEvent> =
         listOf(
+            song("ours", FeedTypes.OUR_SONG_SET, "ferry", "{}", minutesAgo = 2),
             song("reacted", FeedTypes.SONG_REACTED, "lanterns", """{"reaction":"fire"}""", minutesAgo = 6),
             song("today", FeedTypes.SONG_SHARED, "ferry", """{"today":true}""", minutesAgo = 30),
             song("mine", FeedTypes.SONG_SHARED, "lanterns", """{"today":false}""", minutesAgo = 90, actor = me),

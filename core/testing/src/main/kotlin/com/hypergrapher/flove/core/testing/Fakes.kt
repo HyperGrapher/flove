@@ -41,6 +41,7 @@ import com.hypergrapher.flove.core.model.memories.Memory
 import com.hypergrapher.flove.core.model.memories.MemoryPhoto
 import com.hypergrapher.flove.core.model.memories.MemorySide
 import com.hypergrapher.flove.core.model.memories.OnThisDayMemory
+import com.hypergrapher.flove.core.model.music.SongPick
 import com.hypergrapher.flove.core.model.rituals.Feeling
 import com.hypergrapher.flove.core.model.rituals.FeelingsState
 import com.hypergrapher.flove.core.model.rituals.MyRating
@@ -386,6 +387,9 @@ class FakeMemoriesDataSource(
     /** How often `list` ran, and how long (virtual ms) each run takes, so tests can overlap refreshes. */
     var listCalls = 0
 
+    /** The song of each `create` and `update`, in order. */
+    val songPicks = mutableListOf<SongPick?>()
+
     /** The day each `create` was given (null = the server decides). */
     val createdOn = mutableListOf<LocalDate?>()
     var listDelayMs = 0L
@@ -411,8 +415,10 @@ class FakeMemoriesDataSource(
         placeName: String?,
         side: String?,
         position: GeoPoint?,
+        song: SongPick?,
     ): String {
         failIfSet()
+        songPicks += song
         createdOn += happenedOn
         val id = "memory-${++counter}"
         memories +=
@@ -428,6 +434,7 @@ class FakeMemoriesDataSource(
                 createdAt = now,
                 updatedAt = now,
                 position = position,
+                songId = songIdOf(song, null),
             )
         return id
     }
@@ -438,11 +445,19 @@ class FakeMemoriesDataSource(
         happenedOn: LocalDate,
         placeName: String?,
         position: GeoPoint?,
+        song: SongPick?,
     ) {
         failIfSet()
+        songPicks += song
         val index = memories.indexOfFirst { it.id == memoryId }
         memories[index] =
-            memories[index].copy(title = title, happenedOn = happenedOn, placeName = placeName, position = position)
+            memories[index].copy(
+                title = title,
+                happenedOn = happenedOn,
+                placeName = placeName,
+                position = position,
+                songId = songIdOf(song, memories[index].songId),
+            )
     }
 
     override suspend fun setSide(
@@ -1162,6 +1177,7 @@ class FakeLettersDataSource(
         title: String,
         body: String,
         openAt: Instant?,
+        song: SongPick?,
     ): String {
         failIfSet()
         createCalls++
@@ -1183,7 +1199,7 @@ class FakeLettersDataSource(
                 openedAt = null,
                 createdAt = now.plusSeconds(counter.toLong()),
             )
-        bodies[id] = LetterBody(id, body, null)
+        bodies[id] = LetterBody(id, body, null, songIdOf(song, null))
         return id
     }
 
@@ -1194,11 +1210,12 @@ class FakeLettersDataSource(
         openAt: Instant?,
         photoPath: String?,
         clearPhoto: Boolean,
+        song: SongPick?,
     ) {
         failIfSet()
         replace(find(letterId).copy(title = title, openAt = openAt))
         val kept = if (clearPhoto && photoPath == null) null else photoPath ?: bodies[letterId]?.photoPath
-        bodies[letterId] = LetterBody(letterId, body, kept)
+        bodies[letterId] = LetterBody(letterId, body, kept, songIdOf(song, bodies[letterId]?.songId))
         updates += LetterUpdate(letterId, photoPath, clearPhoto)
     }
 
@@ -1266,6 +1283,18 @@ class FakeLettersDataSource(
         markedRead += letterId
     }
 }
+
+/** What the server ends up with: a new song gets the id `new-<its id>` (the songs' own fake doesn't know it). */
+private fun songIdOf(
+    pick: SongPick?,
+    before: String?,
+): String? =
+    when (pick) {
+        null -> before
+        SongPick.Remove -> null
+        is SongPick.Ours -> pick.songId
+        is SongPick.New -> "new-${pick.ref.id}"
+    }
 
 /** One updateDraft call as the fake saw it. */
 data class LetterUpdate(

@@ -3,13 +3,18 @@ package com.hypergrapher.flove.feature.memories
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import com.hypergrapher.flove.core.designsystem.FloveTheme
 import com.hypergrapher.flove.core.model.memories.MemoryPhoto
+import com.hypergrapher.flove.core.model.music.SongChoice
 import com.hypergrapher.flove.core.testing.FloveDevice
 import com.hypergrapher.flove.core.testing.FloveLocale
 import com.hypergrapher.flove.core.testing.captureScreen
+import com.hypergrapher.flove.core.testing.testSong
+import com.hypergrapher.flove.core.ui.songs.LocalSongBook
+import com.hypergrapher.flove.core.ui.songs.SongBook
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -96,6 +101,23 @@ class MemoryEditorScreenshotTest {
 
     @Test fun atLimit_small_de() =
         shoot("MemoryEditor_AtLimit", FloveDevice.Small, FloveLocale.De, withPhotos(tenPhotos), scrollToEnd = true)
+
+    private fun song(
+        device: FloveDevice,
+        locale: FloveLocale,
+    ) = rule.captureScreen("MemoryEditor_Song", device, locale, settleMillis = SETTLE_MILLIS) {
+        val kitchen = testSong("kitchen", "Blue Kitchen", "Otis Varga")
+        CompositionLocalProvider(LocalSongBook provides SongBook(mapOf(kitchen.id to kitchen))) {
+            Box(Modifier.fillMaxSize().background(FloveTheme.colors.bg)) {
+                val state = withPhotos(both.photos).copy(song = SongChoice(was = kitchen.id))
+                MemoryEditorContent(state = state, actions = MemoryEditorActions())
+            }
+        }
+    }
+
+    @Test fun song_modern_en() = song(FloveDevice.Modern, FloveLocale.En)
+
+    @Test fun song_small_de() = song(FloveDevice.Small, FloveLocale.De)
 }
 
 private const val SETTLE_MILLIS = 1500L

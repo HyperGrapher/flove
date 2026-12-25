@@ -43,7 +43,9 @@ internal fun songText(
     name: String,
     item: FeedItem,
 ): String =
-    if (item.event.type == FeedTypes.SONG_REACTED) {
+    if (item.event.type == FeedTypes.OUR_SONG_SET) {
+        context.getString(if (mine) R.string.feed_our_song_mine else R.string.feed_our_song, name)
+    } else if (item.event.type == FeedTypes.SONG_REACTED) {
         val text =
             when (item.reactionToSong) {
                 SongReaction.Feels -> if (mine) R.string.feed_song_feels_mine else R.string.feed_song_feels

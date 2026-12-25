@@ -6,7 +6,6 @@ import com.hypergrapher.flove.core.model.music.PlayWay
 import com.hypergrapher.flove.core.model.music.PlayableSong
 import com.hypergrapher.flove.core.model.music.Playback
 import com.hypergrapher.flove.core.model.music.PlaybackRules
-import com.hypergrapher.flove.core.model.music.SongService
 import com.hypergrapher.flove.core.model.music.SpotifyLink
 import com.hypergrapher.flove.core.model.music.SpotifyPlayer
 import com.hypergrapher.flove.core.model.music.SpotifyProblem
@@ -16,12 +15,14 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withTimeoutOrNull
 import java.time.Duration
 import java.time.Instant
 import javax.inject.Inject
@@ -33,6 +34,11 @@ sealed interface PlayResult {
 
     /** The song has to be opened in its own app or in the browser. */
     data object OpenIt : PlayResult
+
+    /** Spotify has a song that may be this one: my answer comes first. */
+    data class AskSame(
+        val song: PlayableSong,
+    ) : PlayResult
 
     /** "Connect Spotify" comes first. */
     data object ConnectFirst : PlayResult
@@ -55,6 +61,7 @@ class PlaybackController
         private val app: SpotifyApp,
         private val preferences: UserPreferences,
         private val songs: SongsRepository,
+        private val quiet: QuietPhone,
         foreground: ForegroundState,
         private val clock: Clock,
         @ApplicationScope private val scope: CoroutineScope,
@@ -175,22 +182,56 @@ class PlaybackController
                 problem
             }
 
-        suspend fun play(song: PlayableSong): PlayResult = start(listOf(song))
+        suspend fun play(song: PlayableSong): PlayResult {
+            // only where it matters: this phone could start it in Spotify
+            val ready = if (waitedWay() in SPOTIFY_WAYS) songs.withSpotify(song) else song
+            val unsure = ready.spotifyRef == null && ready.track?.spotify != null
+            return if (unsure) PlayResult.AskSame(ready) else start(listOf(ready))
+        }
+
+        /** "Is this the same song?": yes plays Spotify's, no opens the one of YouTube Music from now on. */
+        suspend fun answerSame(
+            song: PlayableSong,
+            same: Boolean,
+        ): PlayResult {
+            songs.setSame(song, same)
+            val version = song.track?.spotify
+            if (!same || version == null) return PlayResult.OpenIt
+            return start(listOf(song.copy(track = song.track?.copy(spotify = version.copy(sure = true)))))
+        }
+
+        /**
+         * A memory or a letter with its song opened: Spotify starts it by itself, if the person wants that and nothing
+         * else is to be heard (docs/design/14-music.md 5.5). True when it started.
+         */
+        suspend fun startWithMoment(song: PlayableSong): Boolean {
+            if (!preferences.songsWithMoments.first() || !quiet.allowsSound()) return false
+            if (waitedWay() != PlayWay.Here || reach(ask = false) != null) return false
+            val before = withTimeoutOrNull(PLAYER_WAIT_MS) { remote.player.filterNotNull().first() }
+            val ready = if (before?.playing == true) null else songs.withSpotify(song).takeIf { it.spotifyRef != null }
+            val canPlay = remote.link.value == SpotifyLink.Connected(canPlay = true)
+            return ready != null && canPlay && start(listOf(ready)) == PlayResult.Started
+        }
+
+        /** The page is closed: its song pauses, unless something else plays by now. */
+        suspend fun endWithMoment(song: PlayableSong) {
+            val playing = remote.player.value?.playing == true
+            if (playing && mine.value.started
+                    ?.song
+                    ?.ref == song.ref
+            ) {
+                remote.pause()
+            }
+        }
 
         /** The [list] one after the other; the songs Spotify doesn't have are left out. */
-        suspend fun playAll(list: List<PlayableSong>): PlayResult =
-            start(
-                list.filter {
-                    it.ref.service ==
-                        SongService.Spotify
-                },
-            )
+        suspend fun playAll(list: List<PlayableSong>): PlayResult = start(list.filter { it.spotifyRef != null })
 
         private suspend fun start(list: List<PlayableSong>): PlayResult {
             val first = list.firstOrNull()
             val way = waitedWay()
             return when {
-                first == null || first.ref.service != SongService.Spotify -> {
+                first?.spotifyRef == null -> {
                     PlayResult.OpenIt
                 }
 
@@ -223,7 +264,7 @@ class PlaybackController
         private suspend fun begin(list: List<PlayableSong>): PlayResult {
             val before = mine.value
             mine.value = Mine(Started(list, at = clock.now()))
-            if (!remote.play(list.first().ref)) {
+            if (!remote.play(checkNotNull(list.first().spotifyRef))) {
                 mine.value = before.copy(problem = SpotifyProblem.Failed)
                 return PlayResult.Failed(SpotifyProblem.Failed)
             }
@@ -238,7 +279,7 @@ class PlaybackController
                     val now = mine.value.started ?: return@withLock
                     val next = now.queued + 1
                     if (next > now.list.lastIndex || next > now.index + PlaybackRules.AHEAD) return@withLock
-                    remote.queue(now.list[next].ref)
+                    remote.queue(checkNotNull(now.list[next].spotifyRef))
                     mine.update { my ->
                         if (my.started?.list === now.list) my.copy(started = my.started.copy(queued = next)) else my
                     }
@@ -292,6 +333,10 @@ class PlaybackController
         fun clearProblem() = mine.update { it.copy(problem = null) }
 
         private companion object {
+            val SPOTIFY_WAYS = setOf(PlayWay.Here, PlayWay.Connect)
+
+            /** Right after connecting Spotify says within a moment what it has on, or nothing at all. */
+            const val PLAYER_WAIT_MS = 1_500L
             val START_PATIENCE: Duration = Duration.ofSeconds(8)
         }
     }

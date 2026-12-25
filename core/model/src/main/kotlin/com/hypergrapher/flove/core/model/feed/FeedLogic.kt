@@ -68,12 +68,13 @@ object FeedTypes {
 
     const val SONG_SHARED = "song_shared"
     const val SONG_REACTED = "song_reacted"
+    const val OUR_SONG_SET = "our_song_set"
 
     /** Changed without a feed row: a song edited or removed, or a Song of the moment (M21A). Never shown. */
     const val SONGS_CHANGED = "songs_changed"
 
     /** Every song row; their subject is the song, and a row whose song is gone is not shown (M21A). */
-    val SONG_EVENTS = setOf(SONG_SHARED, SONG_REACTED)
+    val SONG_EVENTS = setOf(SONG_SHARED, SONG_REACTED, OUR_SONG_SET)
 
     val PLACE_EVENTS = setOf(PLACE_ARRIVE, PLACE_LEAVE)
 

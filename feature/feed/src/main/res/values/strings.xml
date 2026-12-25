@@ -195,4 +195,6 @@
   <string name="feed_song_feels_mine">You feel %1$s\'s song</string>
   <string name="feed_song_fire">%1$s is on fire for your song</string>
   <string name="feed_song_fire_mine">You\'re on fire for %1$s\'s song</string>
+  <string name="feed_our_song">%1$s picked our song</string>
+  <string name="feed_our_song_mine">You picked our song</string>
 </resources>

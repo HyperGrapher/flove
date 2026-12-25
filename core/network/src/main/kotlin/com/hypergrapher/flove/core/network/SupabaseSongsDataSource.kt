@@ -1,13 +1,18 @@
 package com.hypergrapher.flove.core.network
 
+import com.hypergrapher.flove.core.model.music.FoundSong
 import com.hypergrapher.flove.core.model.music.MomentSong
 import com.hypergrapher.flove.core.model.music.MomentSource
 import com.hypergrapher.flove.core.model.music.ResolvedSong
 import com.hypergrapher.flove.core.model.music.Song
 import com.hypergrapher.flove.core.model.music.SongLookup
+import com.hypergrapher.flove.core.model.music.SongPick
 import com.hypergrapher.flove.core.model.music.SongReaction
 import com.hypergrapher.flove.core.model.music.SongRef
+import com.hypergrapher.flove.core.model.music.SongSearch
+import com.hypergrapher.flove.core.model.music.SongSearchState
 import com.hypergrapher.flove.core.model.music.SongService
+import com.hypergrapher.flove.core.model.music.SpotifyVersion
 import com.hypergrapher.flove.core.model.music.Track
 import io.github.jan.supabase.functions.functions
 import io.github.jan.supabase.postgrest.postgrest
@@ -19,6 +24,7 @@ import io.ktor.http.contentType
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObjectBuilder
 import kotlinx.serialization.json.JsonPrimitive
@@ -28,6 +34,7 @@ import java.time.Instant
 import java.time.LocalDate
 import javax.inject.Inject
 
+@Suppress("TooManyFunctions") // one per server function
 class SupabaseSongsDataSource
     @Inject
     constructor(
@@ -53,18 +60,45 @@ class SupabaseSongsDataSource
         override suspend fun moments(): List<MomentSong> =
             postgrest.rpc("moment_songs").decodeAs<List<MomentDto>>().mapNotNull { it.toModel() }
 
-        override suspend fun resolve(text: String): ResolvedSong {
-            val answer =
-                client.functions.invoke("music") {
+        override suspend fun resolve(text: String): ResolvedSong = resolvedSong(ask("resolve") { put("text", text) })
+
+        override suspend fun parts(): Set<String> =
+            lenient.decodeFromString<Map<String, Boolean>>(ask("config") {}).filterValues { it }.keys
+
+        override suspend fun search(
+            query: String,
+            service: SongService,
+            offset: Int,
+        ): SongSearch =
+            songSearch(
+                ask("search") {
+                    put("query", query)
+                    put("service", service.key)
+                    put("offset", offset)
+                },
+            )
+
+        override suspend fun match(youtubeId: String): SpotifyVersion? =
+            spotifyVersion(ask("match") { put("id", youtubeId) })
+
+        /** The Edge Function `music`. */
+        private suspend fun ask(
+            action: String,
+            what: JsonObjectBuilder.() -> Unit,
+        ): String =
+            client.functions
+                .invoke("music") {
                     contentType(ContentType.Application.Json)
                     setBody(
                         buildJsonObject {
-                            put("action", "resolve")
-                            put("text", text)
+                            put("action", action)
+                            what()
                         }.toString(),
                     )
-                }
-            return resolvedSong(answer.bodyAsText())
+                }.bodyAsText()
+
+        override suspend fun setOurSong(songId: String?) {
+            postgrest.rpc("set_our_song", buildJsonObject { text("p_song", songId) })
         }
 
         override suspend fun share(
@@ -173,6 +207,99 @@ internal fun resolvedSong(body: String): ResolvedSong {
     return ResolvedSong(SongRef(service, answer.externalId), track, lookup)
 }
 
+/** The answer of the function `music`, action `search`. */
+internal fun songSearch(body: String): SongSearch {
+    val answer = lenient.decodeFromString<SearchDto>(body)
+    return SongSearch(
+        state =
+            when (answer.state) {
+                "ok" -> SongSearchState.Ok
+                "off" -> SongSearchState.Off
+                "used_up" -> SongSearchState.UsedUp
+                else -> SongSearchState.Unavailable
+            },
+        results = answer.results.mapNotNull { it.toModel() },
+        more = answer.more,
+        backAt = answer.backAt?.let(::parseInstant),
+    )
+}
+
+/** The answer of the function `music`, action `match`; null when Spotify doesn't have the song. */
+internal fun spotifyVersion(body: String): SpotifyVersion? =
+    lenient
+        .decodeFromString<MatchDto>(body)
+        .also { check(it.state == "ok") { "no answer" } }
+        .spotify
+        ?.toModel()
+
+/** `p_song` of the memories and letters: null leaves the song as it is, an empty object takes it off. */
+internal fun SongPick?.json(): JsonElement =
+    when (this) {
+        null -> {
+            JsonNull
+        }
+
+        SongPick.Remove -> {
+            buildJsonObject {}
+        }
+
+        is SongPick.Ours -> {
+            buildJsonObject { put("id", songId) }
+        }
+
+        is SongPick.New -> {
+            buildJsonObject {
+                put("service", ref.service.key)
+                put("external_id", ref.id)
+                title?.let { put("title", it) }
+                artist?.let { put("artist", it) }
+            }
+        }
+    }
+
+@Serializable
+private data class SearchDto(
+    val state: String,
+    val results: List<FoundDto> = emptyList(),
+    val more: Boolean = false,
+    @SerialName("back_at") val backAt: String? = null,
+)
+
+@Serializable
+private data class FoundDto(
+    val service: String,
+    @SerialName("external_id") val externalId: String,
+    val title: String,
+    val artist: String? = null,
+    @SerialName("cover_url") val coverUrl: String? = null,
+    @SerialName("cover_w") val coverWidth: Int? = null,
+    @SerialName("cover_h") val coverHeight: Int? = null,
+    @SerialName("duration_ms") val durationMs: Long? = null,
+) {
+    fun toModel(): FoundSong? =
+        SongService.of(service)?.let {
+            FoundSong(SongRef(it, externalId), Track(title, artist, coverUrl, coverWidth, coverHeight, durationMs))
+        }
+}
+
+@Serializable
+private data class MatchDto(
+    val state: String,
+    val spotify: SpotifyVersionDto? = null,
+)
+
+@Serializable
+internal data class SpotifyVersionDto(
+    val id: String,
+    val sure: Boolean = false,
+    val title: String,
+    val artist: String? = null,
+    @SerialName("cover_url") val coverUrl: String? = null,
+    @SerialName("duration_ms") val durationMs: Long? = null,
+) {
+    fun toModel() = SpotifyVersion(id, sure, title, artist, coverUrl, durationMs)
+}
+
 @Serializable
 private data class ResolveDto(
     val service: String,
@@ -196,6 +323,7 @@ internal data class SongDto(
     @SerialName("created_at") val createdAt: String,
     val track: TrackDto? = null,
     val reactions: List<SongReactionDto> = emptyList(),
+    @SerialName("letter_id") val letterId: String? = null,
 ) {
     /** Null for a service this version doesn't know yet. */
     fun toModel(): Song? =
@@ -214,6 +342,7 @@ internal data class SongDto(
                     reactions
                         .mapNotNull { row -> SongReaction.of(row.reaction)?.let { kind -> row.userId to kind } }
                         .toMap(),
+                letterId = letterId,
             )
         }
 }
@@ -233,8 +362,21 @@ internal data class TrackDto(
     @SerialName("cover_h") val coverHeight: Int? = null,
     @SerialName("duration_ms") val durationMs: Long? = null,
     @SerialName("fetched_at") val fetchedAt: String,
+    val spotify: SpotifyVersionDto? = null,
+    @SerialName("matched_at") val matchedAt: String? = null,
 ) {
-    fun toModel() = Track(title, artist, coverUrl, coverWidth, coverHeight, durationMs, parseInstant(fetchedAt))
+    fun toModel() =
+        Track(
+            title,
+            artist,
+            coverUrl,
+            coverWidth,
+            coverHeight,
+            durationMs,
+            parseInstant(fetchedAt),
+            spotify?.toModel(),
+            matchedAt?.let(::parseInstant),
+        )
 }
 
 @Serializable

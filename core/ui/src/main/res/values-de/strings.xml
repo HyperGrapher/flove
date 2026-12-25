@@ -228,4 +228,12 @@
     <string name="player_open">Song öffnen</string>
     <string name="player_close">Player ausblenden</string>
     <string name="player_next_is">Danach: %1$s</string>
+
+    <!-- Songs on moments (M21C) -->
+    <string name="song_add">Song hinzufügen</string>
+    <string name="song_word">Song</string>
+    <string name="song_take_off">Song entfernen</string>
+    <string name="song_ours_named">Unser Song: %1$s</string>
+    <string name="song_ours">Unser Song</string>
+    <string name="song_playing_now">Läuft gerade</string>
 </resources>

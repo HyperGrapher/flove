@@ -114,4 +114,12 @@
     <string name="letters_done">Done</string>
     <string name="letters_writer_opens">Opens</string>
     <string name="letters_error_photo">The photo could not be read. Try another one.</string>
+
+    <!-- A song in a letter (M21C) -->
+    <string name="letters_add_song">Add a song</string>
+    <string name="letters_change_song">Change song</string>
+    <string name="letters_remove_song">Take the song out</string>
+    <string name="letters_song_sealed">Sealed with the letter</string>
+    <string name="letters_view_song">%1$s put a song in this letter</string>
+    <string name="letters_view_song_mine">YOUR SONG IN THIS LETTER</string>
 </resources>

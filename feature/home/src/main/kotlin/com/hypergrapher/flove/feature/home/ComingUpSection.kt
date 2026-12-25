@@ -35,6 +35,8 @@ import com.hypergrapher.flove.core.model.calendar.EventKind
 import com.hypergrapher.flove.core.model.calendar.EventOccurrence
 import com.hypergrapher.flove.core.model.calendar.NextTogether
 import com.hypergrapher.flove.core.model.calendar.TogetherCountdown
+import com.hypergrapher.flove.core.ui.songs.LocalSongBook
+import com.hypergrapher.flove.core.ui.songs.MomentSongRow
 import com.hypergrapher.flove.feature.calendar.CoupleNames
 import com.hypergrapher.flove.feature.calendar.attendanceLabel
 import com.hypergrapher.flove.feature.calendar.clockTime
@@ -46,6 +48,7 @@ import com.hypergrapher.flove.feature.calendar.shortDate
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
+import com.hypergrapher.flove.core.ui.R as UiR
 
 /** Where the section leads. */
 data class ComingUpActions(
@@ -160,23 +163,30 @@ private fun OccasionCard(
         variant = if (birthday) FloveCardVariant.Warm else FloveCardVariant.Rose,
         onClick = { actions.onOpenEvent(event.id, occurrence.day) },
     ) {
-        Row(
-            Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(spacing.s3),
-        ) {
-            IconTile(icon = kindIcon(event.kind), tint = kindColor(event.kind), large = true)
-            Column(Modifier.weight(1f)) {
-                Text(
-                    text = occasionText(occurrence, state, partnerName),
-                    style = FloveTheme.type.cardName,
-                    color = colors.text,
-                )
-                Text(
-                    text = shortDate(occurrence.startsAt, state.zone, clock.locale),
-                    style = FloveTheme.type.caption,
-                    color = colors.text2,
-                )
+        Column {
+            Row(
+                Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(spacing.s3),
+            ) {
+                IconTile(icon = kindIcon(event.kind), tint = kindColor(event.kind), large = true)
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        text = occasionText(occurrence, state, partnerName),
+                        style = FloveTheme.type.cardName,
+                        color = colors.text,
+                    )
+                    Text(
+                        text = shortDate(occurrence.startsAt, state.zone, clock.locale),
+                        style = FloveTheme.type.caption,
+                        color = colors.text2,
+                    )
+                }
+            }
+            val song = LocalSongBook.current.ourSong
+            if (event.kind == EventKind.Anniversary && song != null) {
+                HorizontalDivider(Modifier.padding(vertical = spacing.s3), color = colors.line)
+                MomentSongRow(song, stringResource(UiR.string.song_ours))
             }
         }
     }

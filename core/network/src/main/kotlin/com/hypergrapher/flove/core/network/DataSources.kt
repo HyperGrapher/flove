@@ -39,8 +39,12 @@ import com.hypergrapher.flove.core.model.music.MomentSong
 import com.hypergrapher.flove.core.model.music.MomentSource
 import com.hypergrapher.flove.core.model.music.ResolvedSong
 import com.hypergrapher.flove.core.model.music.Song
+import com.hypergrapher.flove.core.model.music.SongPick
 import com.hypergrapher.flove.core.model.music.SongReaction
 import com.hypergrapher.flove.core.model.music.SongRef
+import com.hypergrapher.flove.core.model.music.SongSearch
+import com.hypergrapher.flove.core.model.music.SongService
+import com.hypergrapher.flove.core.model.music.SpotifyVersion
 import com.hypergrapher.flove.core.model.rituals.Appreciation
 import com.hypergrapher.flove.core.model.rituals.FeelingsState
 import com.hypergrapher.flove.core.model.rituals.NudgeResult
@@ -223,6 +227,7 @@ interface MemoriesDataSource {
         placeName: String?,
         side: String?,
         position: GeoPoint? = null,
+        song: SongPick? = null,
     ): String
 
     /** `update_memory`: the creator only. */
@@ -232,6 +237,7 @@ interface MemoriesDataSource {
         happenedOn: LocalDate,
         placeName: String?,
         position: GeoPoint? = null,
+        song: SongPick? = null,
     )
 
     /** `set_memory_side`: writes or replaces my side. */
@@ -313,6 +319,22 @@ interface SongsDataSource {
 
     /** `keep_moment_song`: puts [userId]'s Song of the moment into Our songs under their name, once. */
     suspend fun keepMoment(userId: String)
+
+    /** The Edge Function `music`: the names of what this build of the server can do right now. */
+    suspend fun parts(): Set<String>
+
+    /** The Edge Function `music`: songs called [query] at [service], from the [offset]th on (Spotify only). */
+    suspend fun search(
+        query: String,
+        service: SongService,
+        offset: Int = 0,
+    ): SongSearch
+
+    /** The Edge Function `music`: looks for the Spotify version of a song of YouTube Music and keeps the answer. */
+    suspend fun match(youtubeId: String): SpotifyVersion?
+
+    /** `set_our_song`: either of us; null takes it off. */
+    suspend fun setOurSong(songId: String?)
 
     /** `set_music_ability`: whether my Spotify can start a chosen song; null once it is disconnected. */
     suspend fun setMusicAbility(canPlay: Boolean?)
@@ -569,6 +591,7 @@ interface LettersDataSource {
         title: String,
         body: String,
         openAt: Instant?,
+        song: SongPick? = null,
     ): String
 
     /**
@@ -582,6 +605,7 @@ interface LettersDataSource {
         openAt: Instant?,
         photoPath: String?,
         clearPhoto: Boolean = false,
+        song: SongPick? = null,
     )
 
     /** Deletes a draft (the sender only) and returns the path of its photo object, or null (M8). */

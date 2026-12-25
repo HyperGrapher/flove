@@ -53,6 +53,7 @@ import com.hypergrapher.flove.core.model.ActivityType
 import com.hypergrapher.flove.core.model.music.SongPlace
 import com.hypergrapher.flove.core.model.music.SongRules
 import com.hypergrapher.flove.core.model.music.SongService
+import com.hypergrapher.flove.core.ui.songs.LocalSongPicker
 import com.hypergrapher.flove.core.ui.songs.SongApps
 import com.hypergrapher.flove.core.ui.songs.label
 import com.hypergrapher.flove.core.ui.songs.songArt
@@ -64,6 +65,8 @@ data class ShareSongActions(
     val onOpenApp: (SongService) -> Unit = {},
     val onLink: (String) -> Unit = {},
     val onRetryOpening: () -> Unit = {},
+    /** The search, where the server has it. */
+    val onSearch: (() -> Unit)? = null,
     val onTitle: (String) -> Unit = {},
     val onArtist: (String) -> Unit = {},
     val onNote: (String) -> Unit = {},
@@ -85,6 +88,19 @@ fun ShareSongRoute(
     val context = LocalContext.current
     LaunchedEffect(viewModel) { viewModel.start(text, subject, moment) }
     ShareBackdrop(state)
+    val picker = LocalSongPicker.current
+    var searching by rememberSaveable { mutableStateOf(false) }
+    if (searching) {
+        picker.Find(
+            onPick = {
+                searching = false
+                viewModel.open(it.ref.url, it.name)
+            },
+            onDismiss = { searching = false },
+        )
+        // a sheet lies over every page, the search's too
+        return
+    }
     FloveBottomSheet(onDismiss = onBack, accent = ActivityType.Music.color) {
         ShareSongContent(
             state,
@@ -93,6 +109,7 @@ fun ShareSongRoute(
                 onOpenApp = { SongApps.launch(context, it) },
                 onLink = { viewModel.open(it) },
                 onRetryOpening = viewModel::retryOpening,
+                onSearch = { searching = true }.takeIf { picker.canSearch },
                 onTitle = viewModel::setTitle,
                 onArtist = viewModel::setArtist,
                 onNote = viewModel::setNote,
@@ -164,6 +181,15 @@ private fun PickSong(actions: ShareSongActions) {
         )
         Turntable(size = FloveTheme.sizes.songCoverCard)
     }
+    actions.onSearch?.let {
+        FloveButton(
+            stringResource(R.string.search_title),
+            it,
+            Modifier.fillMaxWidth(),
+            size = FloveButtonSize.Large,
+            leadingIcon = FloveIcons.Search,
+        )
+    }
     SheetSteps(
         listOf(
             stringResource(R.string.share_pick_step1) to stringResource(R.string.share_pick_step1_text),
@@ -185,7 +211,7 @@ private fun PickSong(actions: ShareSongActions) {
 
 /** The clipboard is read only when the paste button is tapped. */
 @Composable
-private fun PasteLink(onLink: (String) -> Unit) {
+internal fun PasteLink(onLink: (String) -> Unit) {
     val context = LocalContext.current
     var link by rememberSaveable { mutableStateOf("") }
     Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(FloveTheme.spacing.s2)) {

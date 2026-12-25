@@ -3,6 +3,7 @@ package com.hypergrapher.flove.feature.calendar
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import com.hypergrapher.flove.core.designsystem.FloveTheme
@@ -18,6 +19,9 @@ import com.hypergrapher.flove.core.model.calendar.TogetherCountdown
 import com.hypergrapher.flove.core.testing.FloveDevice
 import com.hypergrapher.flove.core.testing.FloveLocale
 import com.hypergrapher.flove.core.testing.captureScreen
+import com.hypergrapher.flove.core.testing.testSong
+import com.hypergrapher.flove.core.ui.songs.LocalSongBook
+import com.hypergrapher.flove.core.ui.songs.SongBook
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -185,6 +189,14 @@ class CalendarScreenshotTest {
     @Test fun detailBirthday_modern_en() =
         shoot("Event_Birthday", FloveDevice.Modern, FloveLocale.En) {
             EventContent(detailState(birthday(), LocalDate.of(2027, 3, 14)), US_CLOCK, noEventActions())
+        }
+
+    @Test fun detailAnniversary_modern_en() =
+        shoot("Event_Anniversary", FloveDevice.Modern, FloveLocale.En) {
+            val sunday = testSong("sunday", "Second Sunday", "Northlight")
+            CompositionLocalProvider(LocalSongBook provides SongBook(mapOf(sunday.id to sunday), sunday.id)) {
+                EventContent(detailState(anniversary(), LocalDate.of(2027, 2, 12)), US_CLOCK, noEventActions())
+            }
         }
 
     @Test fun detailWeekly_small_de() =
@@ -374,6 +386,19 @@ class CalendarScreenshotTest {
                 ).copy(personId = PARTNER)
             return EventSnapshot(e, at(LocalDate.of(1994, 3, 14), 0), null)
         }
+
+        fun anniversary(): EventSnapshot =
+            birthday().let {
+                it.copy(
+                    event =
+                        it.event.copy(
+                            id = "a",
+                            title = "Anniversary",
+                            kind = EventKind.Anniversary,
+                            personId = null,
+                        ),
+                )
+            }
 
         fun weekly(): EventSnapshot {
             val e =

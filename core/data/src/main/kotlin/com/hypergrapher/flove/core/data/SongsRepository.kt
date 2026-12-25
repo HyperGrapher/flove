@@ -13,11 +13,17 @@ import com.hypergrapher.flove.core.model.SessionState
 import com.hypergrapher.flove.core.model.music.CurrentSong
 import com.hypergrapher.flove.core.model.music.MomentSong
 import com.hypergrapher.flove.core.model.music.MomentSource
+import com.hypergrapher.flove.core.model.music.PlayableSong
 import com.hypergrapher.flove.core.model.music.ResolvedSong
 import com.hypergrapher.flove.core.model.music.Song
 import com.hypergrapher.flove.core.model.music.SongReaction
 import com.hypergrapher.flove.core.model.music.SongRef
 import com.hypergrapher.flove.core.model.music.SongRules
+import com.hypergrapher.flove.core.model.music.SongSearch
+import com.hypergrapher.flove.core.model.music.SongSearchState
+import com.hypergrapher.flove.core.model.music.SongService
+import com.hypergrapher.flove.core.model.music.SpotifyVersion
+import com.hypergrapher.flove.core.model.music.Track
 import com.hypergrapher.flove.core.network.SongDraft
 import com.hypergrapher.flove.core.network.SongsDataSource
 import com.hypergrapher.flove.core.network.runCatchingFlove
@@ -36,6 +42,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -64,13 +71,23 @@ class SongsRepository
         private val session: SessionRepository,
         private val preferences: UserPreferences,
         private val clock: Clock,
-        @ApplicationScope scope: CoroutineScope,
+        private val couples: CoupleRepository,
+        @ApplicationScope private val scope: CoroutineScope,
     ) {
-        /** Newest first. */
-        val songs: Flow<List<Song>> = dao.observeSongs().map { rows -> rows.mapNotNull { it.toModel() } }
+        /** Newest first, also those that wait in a closed letter of mine. */
+        val allSongs: Flow<List<Song>> =
+            combine(dao.observeSongs(), preferences.sameSongs) { rows, answers ->
+                rows.mapNotNull { row -> row.toModel()?.let { it.copy(track = it.track.answered(it.ref, answers)) } }
+            }
+
+        /** Our songs, newest first. */
+        val songs: Flow<List<Song>> = allSongs.map { list -> list.filter { it.letterId == null } }
 
         /** At most one per person. */
-        val moments: Flow<List<MomentSong>> = dao.observeMoments().map { rows -> rows.mapNotNull { it.toModel() } }
+        val moments: Flow<List<MomentSong>> =
+            combine(dao.observeMoments(), preferences.sameSongs) { rows, answers ->
+                rows.mapNotNull { row -> row.toModel()?.let { it.copy(track = it.track.answered(it.ref, answers)) } }
+            }
 
         private val loadedState = MutableStateFlow(false)
 
@@ -189,7 +206,62 @@ class SongsRepository
         suspend fun share(
             song: SongDraft,
             today: Boolean,
-        ): Outcome<String> = write { source.share(song, today) }
+        ): Outcome<String> =
+            write { source.share(song, today) }.also { if (it is Outcome.Success) matchLater(song.ref) }
+
+        private val partsState = MutableStateFlow<Set<String>>(emptySet())
+
+        /** Which parts of the music have their key and are switched on; empty until the server was asked. */
+        val parts: StateFlow<Set<String>> = partsState.asStateFlow()
+
+        suspend fun refreshParts() {
+            (runCatchingFlove { source.parts() } as? Outcome.Success)?.let { partsState.value = it.value }
+        }
+
+        /** Songs called [query]; each service answers for itself. */
+        suspend fun search(
+            query: String,
+            service: SongService,
+            offset: Int = 0,
+        ): SongSearch =
+            when (val found = runCatchingFlove { source.search(query, service, offset) }) {
+                is Outcome.Success -> found.value
+                is Outcome.Failure -> SongSearch(SongSearchState.Unavailable)
+            }
+
+        /** The other phone may want to play it in Spotify, so its version there is looked for right away. */
+        private fun matchLater(ref: SongRef) {
+            if (ref.service == SongService.YouTube) scope.launch { match(ref) }
+        }
+
+        private suspend fun match(ref: SongRef): Outcome<SpotifyVersion?> = write { source.match(ref.id) }
+
+        /** [song] with its Spotify version, looked for now if nobody did lately. */
+        suspend fun withSpotify(song: PlayableSong): PlayableSong {
+            if (!SongRules.unmatched(song, clock.now())) return song
+            val found = match(song.ref)
+            if (found !is Outcome.Success) return song
+            val track = song.track ?: Track(song.title.orEmpty())
+            val named = track.copy(spotify = found.value, matchedAt = clock.now())
+            return song.copy(track = named.answered(song.ref, preferences.sameSongs.first()))
+        }
+
+        /** The answer to "Is this the same song?"; this phone doesn't ask again. */
+        suspend fun setSame(
+            song: PlayableSong,
+            same: Boolean,
+        ) {
+            val version = song.track?.spotify ?: return
+            preferences.setSameSong("${song.ref.id}:${version.id}", same)
+        }
+
+        /** Either of us chooses "Our song"; null takes it off. */
+        suspend fun setOurSong(songId: String?): Outcome<Unit> =
+            write { source.setOurSong(songId) }.also { if (it is Outcome.Success) couples.refresh() }
+
+        val playWithMoments: Flow<Boolean> = preferences.songsWithMoments
+
+        suspend fun setPlayWithMoments(play: Boolean) = preferences.setSongsWithMoments(play)
 
         suspend fun edit(
             songId: String,
@@ -208,7 +280,8 @@ class SongsRepository
         suspend fun setMoment(
             song: SongDraft,
             source: MomentSource,
-        ): Outcome<Unit> = write { this.source.setMoment(song, source) }
+        ): Outcome<Unit> =
+            write { this.source.setMoment(song, source) }.also { if (it is Outcome.Success) matchLater(song.ref) }
 
         /**
          * One tap on "Add current Spotify song". The server looks the song up; what this phone's Spotify calls it is
@@ -251,15 +324,31 @@ class SongsRepository
             return result
         }
 
-        private companion object {
+        companion object {
+            const val SPOTIFY_SEARCH = "spotify_search"
+            const val YOUTUBE_SEARCH = "youtube_search"
+
             /** 2,000 songs; beyond that the oldest are not on the phone. */
-            const val MAX_PAGES = 10
+            private const val MAX_PAGES = 10
         }
     }
 
+/** My own answer about the Spotify version: yes makes it certain, no takes it away. */
+private fun Track?.answered(
+    ref: SongRef,
+    answers: Map<String, Boolean>,
+): Track? {
+    val version = this?.spotify ?: return this
+    return when (answers["${ref.id}:${version.id}"]) {
+        true -> copy(spotify = version.copy(sure = true))
+        false -> copy(spotify = null)
+        null -> this
+    }
+}
+
 fun MomentSong.asDraft() = SongDraft(ref, ownTitle, ownArtist, note)
 
-/** A song was shared, reacted to or changed (also a Song of the moment): the list is fetched again. */
+/** A song was shared or reacted to: the list is fetched again. */
 @Singleton
 class SongsSyncAction
     @Inject
@@ -267,6 +356,20 @@ class SongsSyncAction
         private val songs: SongsRepository,
     ) : SyncAction {
         override suspend fun refresh(coupleId: String) {
+            songs.refresh()
+        }
+    }
+
+/** A song changed or went away, or somebody chose "Our song": that one stands with the couple. */
+@Singleton
+class SongsAndCoupleSyncAction
+    @Inject
+    constructor(
+        private val songs: SongsRepository,
+        private val couples: CoupleRepository,
+    ) : SyncAction {
+        override suspend fun refresh(coupleId: String) {
+            couples.refresh()
             songs.refresh()
         }
     }
@@ -287,5 +390,10 @@ abstract class SongsSyncModule {
     @Binds
     @IntoMap
     @StringKey("songs_changed")
-    abstract fun changed(impl: SongsSyncAction): SyncAction
+    abstract fun changed(impl: SongsAndCoupleSyncAction): SyncAction
+
+    @Binds
+    @IntoMap
+    @StringKey("our_song_set")
+    abstract fun ourSong(impl: SongsAndCoupleSyncAction): SyncAction
 }

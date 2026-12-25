@@ -388,6 +388,7 @@ private fun EntryProviderScope<NavKey>.usTabScreens(navigator: TabNavigator) {
         onOpenCalendar = { navigator.push(CalendarKey) },
         onOpenCup = { navigator.push(CupKey) },
         onOpenSongs = { navigator.push(SongsKey) },
+        onOpenSong = { navigator.push(SongKey(it)) },
         onOpenLocation = { navigator.push(LocationKey) },
     )
     locationEntries(

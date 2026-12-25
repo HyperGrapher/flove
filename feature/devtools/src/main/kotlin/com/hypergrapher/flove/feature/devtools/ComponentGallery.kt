@@ -59,6 +59,7 @@ import com.hypergrapher.flove.core.designsystem.FloveIconButton
 import com.hypergrapher.flove.core.designsystem.FloveIcons
 import com.hypergrapher.flove.core.designsystem.FlovePill
 import com.hypergrapher.flove.core.designsystem.FlovePillTone
+import com.hypergrapher.flove.core.designsystem.FloveSearchField
 import com.hypergrapher.flove.core.designsystem.FloveSheetSurface
 import com.hypergrapher.flove.core.designsystem.FloveSwitch
 import com.hypergrapher.flove.core.designsystem.FloveTabBar
@@ -444,6 +445,8 @@ private fun Inputs() {
     FloveTextField(email, { email = it }, "Email", Modifier.fillMaxWidth(), error = "That email doesn't look right")
     FloveTextField(pass, { pass = it }, "Password", Modifier.fillMaxWidth(), password = true)
     FloveTextArea(note, { note = it }, "A line for tonight", Modifier.fillMaxWidth(), maxLength = 140)
+    var query by remember { mutableStateOf("slow") }
+    FloveSearchField(query, { query = it }, "Title or artist", "Clear", Modifier.fillMaxWidth())
     OtpField(code, { code = it })
     var invite by remember { mutableStateOf("M7") }
     CodeTiles("F4K9Q2")

@@ -77,6 +77,7 @@ internal data class CoupleDto(
     @SerialName("pending_timezone") val pendingTimezone: String? = null,
     @SerialName("pending_from") val pendingFrom: String? = null,
     @SerialName("pending_day") val pendingDay: String? = null,
+    @SerialName("our_song_id") val ourSongId: String? = null,
 ) {
     private fun pending(): PendingDayRule? {
         if (pendingFrom == null || pendingDay == null) return null
@@ -103,6 +104,7 @@ internal data class CoupleDto(
                 },
             premiumUntil = premiumUntil?.let(::parseInstant),
             pending = pending(),
+            ourSongId = ourSongId,
         )
 }
 

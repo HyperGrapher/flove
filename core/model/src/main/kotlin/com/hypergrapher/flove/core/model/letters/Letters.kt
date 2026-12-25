@@ -255,6 +255,8 @@ data class LetterBody(
     val body: String,
     /** The storage path of the photo in `couple-media`, or null. */
     val photoPath: String?,
+    /** Its song, one of Our songs (or still closed with the letter). */
+    val songId: String? = null,
 )
 
 /** The letter lists the screens show: "For you" (to me, not drafts) and "From you" (all of mine, drafts included). */

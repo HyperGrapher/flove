@@ -52,6 +52,8 @@ import com.hypergrapher.flove.core.designsystem.ListRow
 import com.hypergrapher.flove.core.designsystem.Scene
 import com.hypergrapher.flove.core.designsystem.SceneArt
 import com.hypergrapher.flove.core.designsystem.SectionHeader
+import com.hypergrapher.flove.core.designsystem.color
+import com.hypergrapher.flove.core.model.ActivityType
 import com.hypergrapher.flove.core.model.calendar.Attendance
 import com.hypergrapher.flove.core.model.calendar.CalendarEvent
 import com.hypergrapher.flove.core.model.calendar.EventAnswer
@@ -60,7 +62,10 @@ import com.hypergrapher.flove.core.model.calendar.EventSnapshot
 import com.hypergrapher.flove.core.model.calendar.OccurrenceTimes
 import com.hypergrapher.flove.core.model.calendar.Recurrence
 import com.hypergrapher.flove.core.model.calendar.attendanceFor
+import com.hypergrapher.flove.core.ui.songs.LocalSongBook
+import com.hypergrapher.flove.core.ui.songs.MomentSongRow
 import com.hypergrapher.flove.core.designsystem.R as DesignR
+import com.hypergrapher.flove.core.ui.R as UiR
 
 /** What the detail screen does. */
 data class EventActions(
@@ -212,6 +217,7 @@ private fun DetailList(
 ) {
     val spacing = FloveTheme.spacing
     val colors = FloveTheme.colors
+    val ourSong = LocalSongBook.current.ourSong
     LazyColumn(
         modifier = modifier,
         contentPadding =
@@ -223,6 +229,13 @@ private fun DetailList(
     ) {
         item(key = "hero") { Hero(event, state, clock) }
         item(key = "facts") { Facts(event, state) }
+        if (event.event.kind == EventKind.Anniversary && ourSong != null) {
+            item(key = "song") {
+                FloveCard(Modifier.fillMaxWidth(), accent = ActivityType.Music.color) {
+                    MomentSongRow(ourSong, stringResource(UiR.string.song_ours))
+                }
+            }
+        }
         val notes = event.event.notes
         if (!notes.isNullOrBlank()) {
             item(key = "notes") {

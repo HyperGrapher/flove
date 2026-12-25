@@ -55,7 +55,9 @@ import com.hypergrapher.flove.core.designsystem.headerGlow
 import com.hypergrapher.flove.core.model.ActivityType
 import com.hypergrapher.flove.core.model.music.Song
 import com.hypergrapher.flove.core.model.music.playable
+import com.hypergrapher.flove.core.ui.songs.LocalSongBook
 import com.hypergrapher.flove.core.ui.songs.LocalSongPlayer
+import com.hypergrapher.flove.core.ui.songs.MomentSongCard
 import com.hypergrapher.flove.core.ui.songs.PlaySongButton
 import com.hypergrapher.flove.core.ui.songs.SongMiniPlayer
 import com.hypergrapher.flove.core.ui.songs.art
@@ -112,6 +114,7 @@ fun OurSongsContent(
     val colors = FloveTheme.colors
     val list = rememberLazyListState()
     val scrolled by remember { derivedStateOf { list.canScrollBackward } }
+    val ourSong = LocalSongBook.current.ourSong
     Column(
         modifier
             .fillMaxSize()
@@ -143,6 +146,7 @@ fun OurSongsContent(
             when {
                 state.count > 0 -> {
                     item(key = "head") { SongsHead(state, actions.onFilter) }
+                    if (ourSong != null) item(key = "ours") { OurSongOnTop(ourSong, actions.onOpen) }
                     if (state.months.isEmpty()) item(key = "none") { NoneOfThese(state) }
                     songMonths(state, actions.onOpen)
                 }
@@ -181,6 +185,17 @@ fun OurSongsContent(
         )
     }
 }
+
+@Composable
+private fun OurSongOnTop(
+    song: Song,
+    onOpen: (Song) -> Unit,
+) = MomentSongCard(
+    stringResource(R.string.our_song_heading),
+    song,
+    Modifier.fillMaxWidth(),
+    onClick = { onOpen(song) },
+)
 
 @Composable
 private fun SongsHead(
@@ -224,7 +239,7 @@ private fun SongsHead(
 private fun PlayAll(state: OurSongsUi) {
     val player = LocalSongPlayer.current
     val all = state.months.flatMap { it.second }
-    val able = all.map { it.playable() }.filter { player.playback.canStart(it.ref) }
+    val able = all.map { it.playable() }.filter { player.playback.canStart(it) && it.spotifyRef != null }
     if (able.size < 2) return
     Column(verticalArrangement = Arrangement.spacedBy(FloveTheme.spacing.s2)) {
         Row(horizontalArrangement = Arrangement.spacedBy(FloveTheme.spacing.s2)) {
@@ -320,7 +335,7 @@ private fun ListedSong(
         artist = song.artist,
         source =
             when {
-                playback.isPlaying(song.ref) -> stringResource(R.string.songs_playing_now)
+                playback.isPlaying(song) -> stringResource(R.string.songs_playing_now)
                 reactions == 0 -> service
                 else -> pluralStringResource(R.plurals.songs_reactions, reactions, service, reactions)
             },
@@ -328,7 +343,7 @@ private fun ListedSong(
         face = { SongFace(state.people, mine) },
         edge = if (mine) FloveTheme.colors.violet2 else FloveTheme.colors.rose,
         onClick = onOpen,
-        end = if (playback.canStart(song.ref)) ({ PlaySongButton(song.playable()) }) else null,
+        end = if (playback.canStart(song)) ({ PlaySongButton(song.playable()) }) else null,
     )
 }
 

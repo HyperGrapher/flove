@@ -19,6 +19,8 @@ data class Couple(
     val premiumUntil: Instant?,
     /** A new day start or time zone that waits for the next day (D-254). */
     val pending: PendingDayRule? = null,
+    /** "Our song", one of Our songs. */
+    val ourSongId: String? = null,
 ) {
     val dayRule: DayRule get() = DayRule(CoupleDay.zoneOf(timezone), dayStart, pending)
 

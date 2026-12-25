@@ -50,6 +50,7 @@ data class CoupleEntity(
     val pendingTimezone: String? = null,
     val pendingFrom: Long? = null,
     val pendingDay: String? = null,
+    val ourSongId: String? = null,
 )
 
 @Entity(
@@ -117,6 +118,7 @@ fun CoupleSnapshot.toEntity() =
         pendingTimezone = couple.pending?.zone?.id,
         pendingFrom = couple.pending?.from?.toEpochMilli(),
         pendingDay = couple.pending?.day?.toString(),
+        ourSongId = couple.ourSongId,
     )
 
 private fun CoupleEntity.pendingRule(): PendingDayRule? {
@@ -142,6 +144,7 @@ fun CoupleEntity.toSnapshot() =
                 premiumSource = PremiumSource.entries.firstOrNull { it.name == premiumSource } ?: PremiumSource.None,
                 premiumUntil = premiumUntil?.let(Instant::ofEpochMilli),
                 pending = pendingRule(),
+                ourSongId = ourSongId,
             ),
         partnerId = partnerId,
     )

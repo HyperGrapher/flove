@@ -12,9 +12,13 @@ import com.hypergrapher.flove.core.model.music.SongLink
 import com.hypergrapher.flove.core.model.music.SongLookup
 import com.hypergrapher.flove.core.model.music.SongReaction
 import com.hypergrapher.flove.core.model.music.SongRef
+import com.hypergrapher.flove.core.model.music.SongSearch
+import com.hypergrapher.flove.core.model.music.SongSearchState
+import com.hypergrapher.flove.core.model.music.SongService
 import com.hypergrapher.flove.core.model.music.SpotifyLink
 import com.hypergrapher.flove.core.model.music.SpotifyPlayer
 import com.hypergrapher.flove.core.model.music.SpotifyProblem
+import com.hypergrapher.flove.core.model.music.SpotifyVersion
 import com.hypergrapher.flove.core.model.music.Track
 import com.hypergrapher.flove.core.network.SongDraft
 import com.hypergrapher.flove.core.network.SongsDataSource
@@ -23,6 +27,7 @@ import java.time.Instant
 import java.time.LocalDate
 
 /** The server's part of the songs, in memory. */
+@Suppress("TooManyFunctions") // one per server function
 class FakeSongsDataSource(
     private val me: String = "me",
 ) : SongsDataSource {
@@ -153,6 +158,49 @@ class FakeSongsDataSource(
         abilities += canPlay
     }
 
+    /** What the server can do. */
+    var parts = setOf("spotify_search", "youtube_search")
+
+    override suspend fun parts(): Set<String> {
+        failIfSet()
+        return parts
+    }
+
+    /** What the search finds, by service; a service that isn't here is off. */
+    val catalogue = mutableMapOf<SongService, SongSearch>()
+    val searched = mutableListOf<String>()
+
+    override suspend fun search(
+        query: String,
+        service: SongService,
+        offset: Int,
+    ): SongSearch {
+        failIfSet()
+        searched += "${service.key} $query $offset"
+        val all = catalogue[service] ?: return SongSearch(SongSearchState.Off)
+        val page = all.results.drop(offset).take(SEARCH_PAGE)
+        return all.copy(results = page, more = all.more || all.results.size > offset + SEARCH_PAGE)
+    }
+
+    /** The Spotify versions, by YouTube id. */
+    val versions = mutableMapOf<String, SpotifyVersion>()
+    val matched = mutableListOf<String>()
+
+    override suspend fun match(youtubeId: String): SpotifyVersion? {
+        failIfSet()
+        matched += youtubeId
+        val ref = SongRef(SongService.YouTube, youtubeId)
+        tracks[ref]?.let { tracks[ref] = it.copy(spotify = versions[youtubeId], matchedAt = now) }
+        return versions[youtubeId]
+    }
+
+    var ourSong: String? = null
+
+    override suspend fun setOurSong(songId: String?) {
+        failIfSet()
+        ourSong = songId
+    }
+
     override suspend fun keepMoment(userId: String) {
         failIfSet()
         val moment = moments.getValue(userId)
@@ -169,6 +217,8 @@ class FakeSongsDataSource(
             )
     }
 }
+
+private const val SEARCH_PAGE = 10
 
 /** The Spotify app of a test: it does what it is told, and a test can press its buttons too. */
 class FakeSpotifyRemote(

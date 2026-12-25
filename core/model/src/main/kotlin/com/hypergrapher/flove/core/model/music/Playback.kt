@@ -103,6 +103,10 @@ data class Playback(
     /** [ref] is the song in Spotify's player, whoever started it. */
     fun isOn(ref: SongRef): Boolean = connected && (song?.ref == ref || (song == null && player?.ref == ref))
 
+    fun isOn(song: NamedSong): Boolean = isOn(song.ref) || song.spotifyRef?.let(::isOn) == true
+
+    fun isPlaying(song: NamedSong): Boolean = isOn(song) && player?.playing == true
+
     fun isPlaying(ref: SongRef): Boolean = isOn(ref) && player?.playing == true
 }
 
@@ -117,5 +121,8 @@ object PlaybackRules {
     fun same(
         song: PlayableSong,
         player: SpotifyPlayer,
-    ): Boolean = song.ref == player.ref || song.title?.trim().equals(player.title.trim(), ignoreCase = true)
+    ): Boolean =
+        song.spotifyRef == player.ref ||
+            listOfNotNull(song.title, song.track?.title, song.track?.spotify?.title)
+                .any { it.trim().equals(player.title.trim(), ignoreCase = true) }
 }

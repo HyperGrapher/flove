@@ -13,9 +13,12 @@ import com.hypergrapher.flove.core.data.PremiumRepository
 import com.hypergrapher.flove.core.data.ProfileRepository
 import com.hypergrapher.flove.core.data.SealOutcome
 import com.hypergrapher.flove.core.data.SignedUrls
+import com.hypergrapher.flove.core.data.SongsRepository
 import com.hypergrapher.flove.core.model.letters.LetterOccasion
 import com.hypergrapher.flove.core.model.letters.LetterProblem
 import com.hypergrapher.flove.core.model.letters.LetterRules
+import com.hypergrapher.flove.core.model.music.ChosenSong
+import com.hypergrapher.flove.core.model.music.SongChoice
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
@@ -57,6 +60,8 @@ data class WriterUiState(
     val timeMinutes: Int? = null,
     val photoUri: Uri? = null,
     val photoUrl: String? = null,
+    /** Sealed with the letter (M21C). */
+    val song: SongChoice = SongChoice(),
     val premium: Boolean = false,
     val problems: Set<LetterProblem> = emptySet(),
     val showProblems: Boolean = false,
@@ -137,6 +142,7 @@ class LetterWriterViewModel
         premium: PremiumRepository,
         profiles: ProfileRepository,
         private val signed: SignedUrls,
+        private val songs: SongsRepository,
         private val clock: Clock,
     ) : ViewModel() {
         @AssistedFactory
@@ -187,6 +193,7 @@ class LetterWriterViewModel
                 date = day?.let(LocalDate::ofEpochDay),
                 timeMinutes = saved[KEY_TIME],
                 photoUri = file?.let(Uri::fromFile),
+                song = SongChoice.restore(saved[KEY_SONG]) ?: SongChoice(),
                 dirty = saved[KEY_DIRTY] ?: false,
             )
         }
@@ -223,6 +230,7 @@ class LetterWriterViewModel
                         date = openAt?.atZone(zone)?.toLocalDate(),
                         timeMinutes = openAt?.atZone(zone)?.let { it.hour * MINUTES_PER_HOUR + it.minute },
                         photoUrl = url,
+                        song = SongChoice(was = text?.songId),
                     )
                 }
             }
@@ -252,6 +260,13 @@ class LetterWriterViewModel
         fun onDate(day: LocalDate) = edit { copy(date = day) }
 
         fun onTime(minutes: Int) = edit { copy(timeMinutes = minutes) }
+
+        /** Seals a song with the letter; null takes it out. */
+        fun onSong(song: ChosenSong?) =
+            edit {
+                val choice = this.song
+                copy(song = if (song == null) choice.remove() else choice.choose(song))
+            }
 
         /** Reads a picked photo into the form and into app storage; the upload happens when the letter is sealed. */
         fun onPickPhoto(uri: Uri) {
@@ -335,6 +350,8 @@ class LetterWriterViewModel
             }
             if (outcome.saved) originalPhotoPath = outcome.photoPath
             outcome.letterId?.let { saved[KEY_ID] = it }
+            // the song is in Our songs from now on, although only for me until the letter opens
+            if (outcome.saved && form.value.song.pick != null) viewModelScope.launch { songs.refresh() }
         }
 
         /** Back: leaves at once when nothing was typed, otherwise asks "Keep this letter?" (M3). */
@@ -345,7 +362,11 @@ class LetterWriterViewModel
                     Unit
                 }
 
-                !current.dirty || (current.title.isBlank() && current.body.isBlank() && current.photoUri == null) -> {
+                !current.dirty ||
+                    (
+                        current.title.isBlank() && current.body.isBlank() && current.photoUri == null &&
+                            current.song.chosen == null
+                    ) -> {
                     form.update { it.copy(closed = true) }
                     forgetState()
                 }
@@ -437,6 +458,7 @@ class LetterWriterViewModel
                 newPhoto = photoBytes,
                 keptPhotoPath = keptPhotoPath,
                 originalPhotoPath = originalPhotoPath,
+                song = current.song.pick,
             )
         }
 
@@ -479,11 +501,22 @@ class LetterWriterViewModel
             saved[KEY_KEPT] = keptPhotoPath
             saved[KEY_ORIGINAL] = originalPhotoPath
             saved[KEY_ID] = current.letterId
+            saved[KEY_SONG] = current.song.keep()
         }
 
         private fun forgetState() {
-            listOf(KEY_TITLE, KEY_BODY, KEY_DATE, KEY_TIME, KEY_DIRTY, KEY_PHOTO_FILE, KEY_KEPT, KEY_ORIGINAL, KEY_ID)
-                .forEach { saved.remove<Any>(it) }
+            listOf(
+                KEY_TITLE,
+                KEY_BODY,
+                KEY_DATE,
+                KEY_TIME,
+                KEY_DIRTY,
+                KEY_PHOTO_FILE,
+                KEY_KEPT,
+                KEY_ORIGINAL,
+                KEY_ID,
+                KEY_SONG,
+            ).forEach { saved.remove<Any>(it) }
         }
 
         private fun forgetPhoto() {
@@ -513,5 +546,6 @@ class LetterWriterViewModel
             const val KEY_KEPT = "keptPhoto"
             const val KEY_ORIGINAL = "originalPhoto"
             const val KEY_ID = "letterId"
+            const val KEY_SONG = "song"
         }
     }

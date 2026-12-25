@@ -145,9 +145,9 @@ class SongViewModelsTest {
             env.clock.current = SongFixtures.now
             spotify.signals.value = SongFixtures.spotify(playing = true)
             val vm = home(env)
+            vm.undoMs = Long.MAX_VALUE
             vm.until { it.myMoment != null && it.current != null }
             vm.addCurrent()
-            // not for Room as well: the test's clock runs ahead, and the offer to undo ends after eight seconds
             vm.until { it.added != null }
             assertEquals(MomentSource.SpotifyNow, env.songsSource.moments[TEST_ME.id]?.source)
             assertTrue("nothing lands in Our songs by itself", env.songsSource.songs.isEmpty())

@@ -101,6 +101,9 @@ class HomeSongsViewModel
         private val doing = MutableStateFlow(Doing())
         private var undo: Job? = null
 
+        /** How long the offer to undo stays. Tests keep it: their clock runs ahead while Room answers. */
+        internal var undoMs = UNDO_MS
+
         private val ticks: Flow<Instant> =
             flow {
                 while (true) {
@@ -200,7 +203,7 @@ class HomeSongsViewModel
             undo?.cancel()
             undo =
                 viewModelScope.launch {
-                    delay(UNDO_MS)
+                    delay(undoMs)
                     doing.update { it.copy(added = null) }
                 }
         }

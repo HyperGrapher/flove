@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
@@ -37,6 +38,7 @@ import com.hypergrapher.flove.core.designsystem.FloveButton
 import com.hypergrapher.flove.core.designsystem.FloveButtonSize
 import com.hypergrapher.flove.core.designsystem.FloveButtonVariant
 import com.hypergrapher.flove.core.designsystem.FloveDatePickerDialog
+import com.hypergrapher.flove.core.designsystem.FloveIconButton
 import com.hypergrapher.flove.core.designsystem.FloveIcons
 import com.hypergrapher.flove.core.designsystem.FlovePill
 import com.hypergrapher.flove.core.designsystem.FlovePillTone
@@ -47,9 +49,15 @@ import com.hypergrapher.flove.core.designsystem.FloveTimeSheet
 import com.hypergrapher.flove.core.designsystem.FloveTopBar
 import com.hypergrapher.flove.core.designsystem.PhotoImage
 import com.hypergrapher.flove.core.designsystem.PhotoRemoveButton
+import com.hypergrapher.flove.core.designsystem.SongRow
 import com.hypergrapher.flove.core.model.letters.LETTER_BODY_MAX
 import com.hypergrapher.flove.core.model.letters.LetterOccasion
 import com.hypergrapher.flove.core.model.letters.LetterProblem
+import com.hypergrapher.flove.core.model.music.NamedSong
+import com.hypergrapher.flove.core.ui.songs.LocalSongBook
+import com.hypergrapher.flove.core.ui.songs.PickSong
+import com.hypergrapher.flove.core.ui.songs.art
+import com.hypergrapher.flove.core.ui.songs.titleText
 import java.time.LocalDate
 import java.time.LocalTime
 
@@ -74,6 +82,8 @@ data class WriterActions(
     val onDeleteConfirm: () -> Unit = {},
     val onDeleteDismiss: () -> Unit = {},
     val onRetryLoad: () -> Unit = {},
+    val onPickSong: () -> Unit = {},
+    val onRemoveSong: () -> Unit = {},
 )
 
 /**
@@ -104,6 +114,7 @@ fun LetterWriterRoute(
         }
     var showDate by rememberSaveable { mutableStateOf(false) }
     var showTime by rememberSaveable { mutableStateOf(false) }
+    var pickingSong by rememberSaveable { mutableStateOf(false) }
     val actions =
         WriterActions(
             onBack = viewModel::onBackTap,
@@ -127,6 +138,8 @@ fun LetterWriterRoute(
             onDeleteConfirm = viewModel::onDeleteConfirm,
             onDeleteDismiss = viewModel::onDeleteDismiss,
             onRetryLoad = viewModel::onRetryLoad,
+            onPickSong = { pickingSong = true },
+            onRemoveSong = { viewModel.onSong(null) },
         )
     WriterContent(
         state = state,
@@ -157,6 +170,7 @@ fun LetterWriterRoute(
             onDismiss = { showTime = false },
         )
     }
+    PickSong(pickingSong, viewModel::onSong, onClose = { pickingSong = false })
     if (state.confirming) SealConfirmSheet(state.partnerName, actions)
     if (state.limitReached) LimitSheet(actions)
     if (state.askKeep) KeepSheet(state.canSaveDraft, actions)
@@ -211,7 +225,9 @@ fun WriterContent(
             if (occasion.needsDate) {
                 DateTimeRow(state, onPickDate, onPickTime)
             }
-            PhotoRow(state, actions)
+            val song = state.song.shown(LocalSongBook.current::song)
+            if (song != null) SealedSong(song, actions.onRemoveSong)
+            PhotoRow(state, actions, hasSong = song != null)
             problemText(state, LetterProblem.PhotoNeedsPremium)?.let {
                 Text(it, style = FloveTheme.type.small, color = colors.error)
             }
@@ -409,6 +425,7 @@ private fun DateTimeRow(
 private fun PhotoRow(
     state: WriterUiState,
     actions: WriterActions,
+    hasSong: Boolean,
 ) {
     val spacing = FloveTheme.spacing
     val model = state.photoUri ?: state.photoUrl
@@ -426,8 +443,17 @@ private fun PhotoRow(
                 modifier = Modifier.align(Alignment.TopEnd).padding(spacing.s2),
             )
         }
-    } else {
-        Row(horizontalArrangement = Arrangement.spacedBy(spacing.s2)) {
+    }
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(spacing.s2),
+        verticalArrangement = Arrangement.spacedBy(spacing.s2),
+    ) {
+        FlovePill(
+            text = stringResource(if (hasSong) R.string.letters_change_song else R.string.letters_add_song),
+            icon = FloveIcons.Music,
+            onClick = actions.onPickSong,
+        )
+        if (model == null) {
             FlovePill(
                 text = stringResource(R.string.letters_add_photo),
                 icon = FloveIcons.Image,
@@ -444,6 +470,20 @@ private fun PhotoRow(
         }
     }
 }
+
+/** The song that waits in the envelope with the letter, in the light of the seal. */
+@Composable
+private fun SealedSong(
+    song: NamedSong,
+    onRemove: () -> Unit,
+) = SongRow(
+    song.art,
+    song.titleText(),
+    artist = song.artist,
+    source = stringResource(R.string.letters_song_sealed),
+    edge = FloveTheme.colors.peach,
+    end = { FloveIconButton(FloveIcons.X, stringResource(R.string.letters_remove_song), onRemove) },
+)
 
 @Composable
 internal fun SealConfirmSheet(

@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import com.hypergrapher.flove.core.designsystem.FloveTheme
@@ -18,6 +19,9 @@ import com.hypergrapher.flove.core.model.calendar.TogetherCountdown
 import com.hypergrapher.flove.core.testing.FloveDevice
 import com.hypergrapher.flove.core.testing.FloveLocale
 import com.hypergrapher.flove.core.testing.captureScreen
+import com.hypergrapher.flove.core.testing.testSong
+import com.hypergrapher.flove.core.ui.songs.LocalSongBook
+import com.hypergrapher.flove.core.ui.songs.SongBook
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -100,9 +104,12 @@ class ComingUpScreenshotTest {
         device: FloveDevice,
         locale: FloveLocale,
         board: ComingUpBoard,
+        book: SongBook = SongBook(),
     ) = rule.captureScreen(name, device, locale, settleMillis = SETTLE_MILLIS) {
-        Box(Modifier.fillMaxSize().background(FloveTheme.colors.bg).padding(FloveTheme.spacing.screen)) {
-            ComingUpSection(state(board), "Deniz", ComingUpActions())
+        CompositionLocalProvider(LocalSongBook provides book) {
+            Box(Modifier.fillMaxSize().background(FloveTheme.colors.bg).padding(FloveTheme.spacing.screen)) {
+                ComingUpSection(state(board), "Deniz", ComingUpActions())
+            }
         }
     }
 
@@ -124,6 +131,24 @@ class ComingUpScreenshotTest {
                 ),
             ),
         )
+
+    // M21C: our song stands on the anniversary
+    private val sunday = testSong("sunday", "Second Sunday", "Northlight")
+
+    private fun ourSong(
+        device: FloveDevice,
+        locale: FloveLocale,
+    ) = shoot(
+        "Home_ComingUp_OurSong",
+        device,
+        locale,
+        ComingUpBoard(null, events.take(1), listOf(occurrence("an", "Anniversary", 0, EventKind.Anniversary))),
+        SongBook(mapOf(sunday.id to sunday), sunday.id),
+    )
+
+    @Test fun ourSong_modern_en() = ourSong(FloveDevice.Modern, FloveLocale.En)
+
+    @Test fun ourSong_small_de() = ourSong(FloveDevice.Small, FloveLocale.De)
 
     @Test fun empty_small_de() = shoot("Home_ComingUp_Empty", FloveDevice.Small, FloveLocale.De, ComingUpBoard())
 

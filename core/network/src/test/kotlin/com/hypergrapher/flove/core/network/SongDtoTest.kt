@@ -1,13 +1,19 @@
 package com.hypergrapher.flove.core.network
 
+import com.hypergrapher.flove.core.model.music.FoundSong
 import com.hypergrapher.flove.core.model.music.SongLookup
+import com.hypergrapher.flove.core.model.music.SongPick
 import com.hypergrapher.flove.core.model.music.SongReaction
 import com.hypergrapher.flove.core.model.music.SongRef
+import com.hypergrapher.flove.core.model.music.SongSearch
+import com.hypergrapher.flove.core.model.music.SongSearchState
 import com.hypergrapher.flove.core.model.music.SongService
+import com.hypergrapher.flove.core.model.music.SpotifyVersion
 import com.hypergrapher.flove.core.model.music.Track
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
 import org.junit.Test
 import java.time.Instant
 import java.time.LocalDate
@@ -52,5 +58,43 @@ class SongDtoTest {
         val unknown = resolvedSong("""{"service":"spotify","external_id":"$id","lookup":"unavailable"}""")
         assertNull(unknown.track)
         assertEquals(SongLookup.Unavailable, unknown.lookup)
+    }
+
+    @Test
+    fun `a search, with its end for today, and a word this version does not know`() {
+        val id = "A".repeat(22)
+        val found =
+            songSearch(
+                """{"state":"ok","more":true,"results":[{"service":"spotify","external_id":"$id","title":"Lanterns",
+                "duration_ms":221000},{"service":"hum","external_id":"x","title":"y"}]}""",
+            )
+        assertEquals(
+            listOf(FoundSong(SongRef(SongService.Spotify, id), Track("Lanterns", durationMs = 221_000))),
+            found.results,
+        )
+        assertEquals(true, found.more)
+        val used = songSearch("""{"state":"used_up","results":[],"back_at":"2026-12-25T08:00:00Z"}""")
+        assertEquals(SongSearch(SongSearchState.UsedUp, backAt = Instant.parse("2026-12-25T08:00:00Z")), used)
+        assertEquals(SongSearchState.Unavailable, songSearch("""{"state":"later"}""").state)
+    }
+
+    @Test
+    fun `the Spotify version of a video, none, and no answer`() {
+        val version =
+            spotifyVersion("""{"state":"ok","spotify":{"id":"x","sure":true,"title":"Lanterns","artist":null}}""")
+        assertEquals(SpotifyVersion("x", true, "Lanterns"), version)
+        assertNull(spotifyVersion("""{"state":"ok","spotify":null}"""))
+        assertThrows(IllegalStateException::class.java) { spotifyVersion("""{"state":"unavailable"}""") }
+    }
+
+    @Test
+    fun `leaving a song alone is not the same as taking it off`() {
+        assertEquals("null", (null as SongPick?).json().toString())
+        assertEquals("{}", SongPick.Remove.json().toString())
+        assertEquals("""{"id":"s1"}""", SongPick.Ours("s1").json().toString())
+        assertEquals(
+            """{"service":"youtube","external_id":"abc_DEF-123","title":"Harbour"}""",
+            SongPick.New(SongRef(SongService.YouTube, "abc_DEF-123"), "Harbour").json().toString(),
+        )
     }
 }
