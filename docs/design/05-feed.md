@@ -58,12 +58,9 @@ Streak rows: `streak_milestone` (payload `{days}`) opens Us; the row reads "Your
 | `song_reacted` (payload `reaction`) | music | yes | no | no | Song | M21A |
 | `songs_changed` (silent; also when a Song of the moment changes) | music | no (refresh only) | no | no | none | M21A |
 | `our_song_set` | music | yes | yes | no | Song | M21C |
-| `round_sent` (payload `kind`; never a title) | music | yes | yes | until I guessed | Round | M21D |
-| `round_guessed` (payload `kind`, `verdict` when it is settled: `yes`, `gave_up`) | music | yes | yes | until I said whether it counts | Round | M21D |
-| `round_judged` (payload `kind`, `verdict`: `yes`, `close`, `no`) | music | yes | yes | no | Round | M21D |
-| `round_sent` (payload `kind`: hum or clip) | game | yes | yes | yes, until I guessed | Round | M21D, M21E |
-| `round_guessed` (payload `kind`) | game | yes | yes | yes, until I said if it counts | Round | M21D, M21E |
-| `round_judged` (payload `kind`, `verdict`) | game | yes | yes | no | Round | M21D, M21E |
+| `round_sent` (payload `kind`: hum or clip; never a title) | music | yes | yes | until I guessed | Round | M21D, M21E |
+| `round_guessed` (payload `kind`, `verdict` when it is settled: `yes`, `gave_up`) | music | yes | yes | until I said whether it counts | Round | M21D, M21E |
+| `round_judged` (payload `kind`, `verdict`: `yes`, `close`, `no`) | music | yes | yes | no | Round | M21D, M21E |
 | `listen_invite` | music | yes | yes, once in 15 minutes | yes, for 15 minutes | Listen together | M21G |
 | `premium_changed` | nudge | yes ("Your Premium plan changed") | yes | no | Premium | M06 / M24 |
 
