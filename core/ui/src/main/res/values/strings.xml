@@ -209,6 +209,9 @@
     <string name="wish_planned">Planned</string>
     <string name="wish_done">Done</string>
     <string name="song_service_spotify">Spotify</string>
+    <string name="hum_play">Play the hum</string>
+    <string name="hum_stop">Stop the hum</string>
+    <string name="song_service_hum">Hummed</string>
     <string name="song_service_youtube">YouTube Music</string>
     <string name="song_unnamed">A song from %1$s</string>
     <string name="song_open">Open %1$s</string>

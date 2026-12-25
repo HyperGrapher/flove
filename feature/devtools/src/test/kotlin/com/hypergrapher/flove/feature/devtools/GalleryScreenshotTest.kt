@@ -109,4 +109,6 @@ class GalleryScreenshotTest {
     @Test fun songs_modern_en() = capture(GallerySection.Songs, FloveDevice.Modern, FloveLocale.En)
 
     @Test fun player_modern_en() = capture(GallerySection.Player, FloveDevice.Modern, FloveLocale.En)
+
+    @Test fun hum_modern_en() = capture(GallerySection.Hum, FloveDevice.Modern, FloveLocale.En)
 }

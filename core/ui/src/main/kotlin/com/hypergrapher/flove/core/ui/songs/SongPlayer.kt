@@ -71,6 +71,7 @@ fun SpotifyPlayer.share(positionMs: Long): Float = if (lengthMs > 0) positionMs 
 
 /** Spotify can start this song from here, now or once it is connected: it is Spotify's, or may well have it. */
 fun Playback.canStart(song: NamedSong): Boolean {
+    if (song.ref.service == SongService.Hum) return false
     val may = song.ref.service == SongService.Spotify || song.track?.spotify != null || song.track?.matchedAt == null
     return may && (way == PlayWay.Here || way == PlayWay.Connect)
 }

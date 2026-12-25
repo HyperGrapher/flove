@@ -119,10 +119,15 @@ class TestPartnerViewModel
             run { repository.remove().toMessage { TestPartnerMessage.Removed } }
         }
 
-        /** Runs one bot action. Adding a memory also uploads its sample photo, which only the phone can do. */
+        /** Runs one bot action. Adding a memory or humming also uploads a file, which only the phone can do. */
         fun act(action: String) =
             run {
-                val result = if (action == DevPartnerActions.AddMemory.id) repository.addMemory() else repository.act(action)
+                val result =
+                    when (action) {
+                        DevPartnerActions.AddMemory.id -> repository.addMemory()
+                        DevPartnerActions.HumSomething.id -> repository.hum()
+                        else -> repository.act(action)
+                    }
                 result.toMessage { TestPartnerMessage.Acted(it.action, it.result) }
             }
 

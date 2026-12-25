@@ -8,12 +8,16 @@ import android.net.Uri
 import com.hypergrapher.flove.core.model.music.SongRef
 import com.hypergrapher.flove.core.model.music.SongService
 
-/** The app of a music service. Both names stand in the app's `<queries>`, or Android 11 and later hide them. */
+/**
+ * The app of a music service, empty for a hum. Both names stand in the app's `<queries>`, or Android 11 and later hide
+ * them.
+ */
 val SongService.packageName: String
     get() =
         when (this) {
             SongService.Spotify -> "com.spotify.music"
             SongService.YouTube -> "com.google.android.apps.youtube.music"
+            SongService.Hum -> ""
         }
 
 private val SongService.site: String
@@ -21,6 +25,7 @@ private val SongService.site: String
         when (this) {
             SongService.Spotify -> "https://open.spotify.com"
             SongService.YouTube -> "https://music.youtube.com"
+            SongService.Hum -> ""
         }
 
 object SongApps {

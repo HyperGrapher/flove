@@ -67,3 +67,12 @@ fun agoText(
         else -> dayText(at, now, zone)
     }
 }
+
+private const val SECOND_MS = 1000L
+private const val MINUTE_S = 60
+
+/** "1:24". */
+fun timeText(ms: Long): String {
+    val seconds = ms / SECOND_MS
+    return "${seconds / MINUTE_S}:${(seconds % MINUTE_S).toString().padStart(2, '0')}"
+}
