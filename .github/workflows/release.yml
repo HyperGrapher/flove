@@ -14,7 +14,8 @@ name: release
 on:
   pull_request:
     types: [opened, synchronize, reopened, closed, labeled, unlabeled]
-    branches: [master]
+    # m21*: the music milestones are stacked, each PR on the branch of the one before (D-349)
+    branches: [master, 'm21*']
   push:
     branches: [master]
   workflow_dispatch:
