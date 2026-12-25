@@ -1439,3 +1439,35 @@ Why: Spotify's public data doesn't always name the length, and the plan asks for
 ### D-374: Listening before sending is offered, not forced (M21E)
 Decision: "Send" works without listening first. "Who sent it?" plays 10 seconds from 0:30.
 Why: whoever knows the song knows the second. Half a minute in, most songs have started.
+
+### D-375: Who may see what of a Spotify account is decided in one database function (M21F)
+Decision: before each call to Spotify the Edge Function asks `music_access(user, need)`. It answers with the accounts it may use, and with none while a switch is off, the couple is over or the token broke.
+Why: the rules are then in one place with pgTAP tests (`158_music_accounts.test.sql`), and a mistake in the function can't show more than the switch allows. The plan's test number 154 was taken.
+
+### D-376: Every sign-in asks for the scopes in use together (M21F)
+Decision: turning on a second part opens Spotify with the new scope and the ones allowed before.
+Why: Spotify's documentation doesn't say whether a new yes keeps the scopes of an earlier one.
+
+### D-377: `playlist-read-private` is asked for as well (M21F)
+Decision: "Create it" asks for `playlist-modify-private` and `playlist-read-private`. The second is used for one call only: is the playlist still in the person's library?
+Why: Spotify keeps a deleted playlist, it only leaves the library. Without that look Flove would go on filling a playlist nobody sees, and the plan wants the card to go back to "Create it".
+
+### D-378: The playlist follows by differences (M21F)
+Decision: Flove remembers which songs it put into the playlist, adds what is new and takes out only what it added.
+Why: songs a person adds in Spotify stay, and a run that stops half way goes on where it was.
+
+### D-379: The database keeps the playlists up to date, not the phone (M21F)
+Decision: a song that comes, goes or gets its Spotify version marks the playlists of both. A job every 10 minutes (`music-playlists`) hands up to 20 marked ones to the Edge Function.
+Why: it works with Flove closed, and it is the plan's "at most every 10 minutes per person".
+
+### D-380: "My recently played" is a third switch, and disconnecting is a database function (M21F)
+Decision: `set_music_sharing` got `p_recent` beside the plan's two, as in the mockup. `disconnect_music()` replaces the function's action.
+Why: nobody else sees the list, but the person still decides whether Flove asks for it. Forgetting an account needs nothing from Spotify, so it also works while Spotify doesn't answer.
+
+### D-381: Play all keeps using the queue; the playlist is for phones that can't start songs (M21F)
+Decision: with Spotify Premium "Play all" works as before. Without it, "Play all in Spotify" opens the playlist.
+Why: the queue keeps the filter, the order, "Shuffle" and the mini player. The playlist may hold the person's own songs and may be some minutes behind.
+
+### D-382: The sign-in tab without a new library (M21F)
+Decision: Spotify's page opens as a browser tab over Flove through the one extra that asks for it, without `androidx.browser`. `SpotifyAnswerActivity` takes the answer, brings Flove's task to the front, which closes the tab, and hands it on. Only the answer to a question this phone asked in the last 15 minutes counts, once.
+Why: the library would only be used for this one call. A browser that doesn't know the extra opens a normal page, and the way back is the same.
