@@ -21,7 +21,10 @@ interface RoundsDataSource {
     /** `round_list`: the newest 200 and how many hums are left this week. */
     suspend fun list(): RoundList
 
-    /** `create_round`: a draft nobody sees yet; answers with the path for the recording. The same [HumDraft.id] twice is one draft. */
+    /**
+     * `create_round`: a draft nobody sees yet; answers with the path for the recording. The same [HumDraft.id] twice is
+     * one draft.
+     */
     suspend fun create(draft: HumDraft): String
 
     /** `send_round`, once the recording is there. Fails with `LIMIT_REACHED:hums`. */
@@ -59,7 +62,12 @@ class SupabaseRoundsDataSource
         private suspend fun ask(
             function: String,
             args: JsonObjectBuilder.() -> Unit = {},
-        ): String = supabase.requireClient().postgrest.rpc(function, buildJsonObject(args)).data
+        ): String =
+            supabase
+                .requireClient()
+                .postgrest
+                .rpc(function, buildJsonObject(args))
+                .data
 
         override suspend fun list(): RoundList = roundsJson.decodeFromString(ask("round_list"))
 

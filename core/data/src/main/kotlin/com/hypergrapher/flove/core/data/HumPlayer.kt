@@ -88,8 +88,7 @@ class DeviceHumSpeaker
             }
         }
 
-        override fun position(): Int? =
-            runCatching { player?.takeIf { it.isPlaying }?.currentPosition }.getOrNull()
+        override fun position(): Int? = runCatching { player?.takeIf { it.isPlaying }?.currentPosition }.getOrNull()
 
         override fun stop() {
             runCatching { player?.release() }

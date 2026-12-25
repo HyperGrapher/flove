@@ -44,7 +44,7 @@ class SongDtoTest {
     @Test
     fun `a service this version does not know is left out`() {
         val hum =
-            """{"id":"s1","shared_by":"p","service":"hum","external_id":"x","created_at":"2026-12-16T17:00:00Z"}"""
+            """{"id":"s1","shared_by":"p","service":"tape","external_id":"x","created_at":"2026-12-16T17:00:00Z"}"""
         assertNull(json.decodeFromString<SongDto>(hum).toModel())
     }
 
@@ -66,7 +66,7 @@ class SongDtoTest {
         val found =
             songSearch(
                 """{"state":"ok","more":true,"results":[{"service":"spotify","external_id":"$id","title":"Lanterns",
-                "duration_ms":221000},{"service":"hum","external_id":"x","title":"y"}]}""",
+                "duration_ms":221000},{"service":"tape","external_id":"x","title":"y"}]}""",
             )
         assertEquals(
             listOf(FoundSong(SongRef(SongService.Spotify, id), Track("Lanterns", durationMs = 221_000))),

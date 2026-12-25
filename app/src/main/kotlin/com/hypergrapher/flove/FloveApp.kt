@@ -37,7 +37,10 @@ import com.hypergrapher.flove.core.model.nav.ExploreKey
 import com.hypergrapher.flove.core.model.nav.GameHistoryKey
 import com.hypergrapher.flove.core.model.nav.GameLearnedKey
 import com.hypergrapher.flove.core.model.nav.GameTypeKey
+import com.hypergrapher.flove.core.model.nav.GuessKey
 import com.hypergrapher.flove.core.model.nav.HomeKey
+import com.hypergrapher.flove.core.model.nav.HumKey
+import com.hypergrapher.flove.core.model.nav.HumRecordKey
 import com.hypergrapher.flove.core.model.nav.JarKey
 import com.hypergrapher.flove.core.model.nav.LetterKey
 import com.hypergrapher.flove.core.model.nav.LetterWriterKey
@@ -92,6 +95,8 @@ import com.hypergrapher.flove.feature.questions.questionsEntries
 import com.hypergrapher.flove.feature.rituals.tonightEntry
 import com.hypergrapher.flove.feature.settings.FarewellOverlay
 import com.hypergrapher.flove.feature.settings.settingsEntries
+import com.hypergrapher.flove.feature.songgames.SongGameRoutes
+import com.hypergrapher.flove.feature.songgames.songGamesEntries
 import com.hypergrapher.flove.feature.us.jarEntry
 import com.hypergrapher.flove.feature.us.usEntry
 import com.hypergrapher.flove.shell.MainShell
@@ -288,6 +293,7 @@ private fun EntryProviderScope<NavKey>.songScreens(navigator: TabNavigator) {
         onBack = { navigator.back() },
         onOpenSong = { navigator.push(SongKey(it)) },
         onAddSong = { navigator.push(ShareSongKey()) },
+        onHum = { navigator.push(HumRecordKey()) },
         onSent = { place ->
             navigator.back()
             when {
@@ -323,6 +329,7 @@ private fun EntryProviderScope<NavKey>.exploreTabScreens(navigator: TabNavigator
     exploreEntries(navigator.exploreRoutes(), onBack = { navigator.back() })
     gamesEntries(navigator.roundRoutes())
     extrasEntries(navigator.extrasRoutes())
+    songGamesEntries(navigator.songGameRoutes())
 }
 
 /** Where Explore, the type pages and history lead. */
@@ -340,6 +347,7 @@ private fun TabNavigator.exploreRoutes() =
         onDates = { push(DateIdeasKey()) },
         onBucketList = { push(BucketListKey) },
         onRepair = { push(RepairGuideKey) },
+        onHum = { push(HumKey) },
     )
 
 /** The check-in, date ideas, cups, bucket list and repair guide (M16). */
@@ -350,6 +358,21 @@ private fun TabNavigator.extrasRoutes() =
             push(EventEditorKey(presetKind = "date", presetTitle = title, presetTogether = true, presetNotes = notes))
         },
         onLearned = { push(GameLearnedKey) },
+        onPremium = { push(PremiumKey()) },
+    )
+
+/** Hum it (M21D). A sent hum leads to its page, which shows it on its way. */
+private fun TabNavigator.songGameRoutes() =
+    SongGameRoutes(
+        onBack = { back() },
+        onRecord = { title, artist -> push(HumRecordKey(title, artist)) },
+        onSent = {
+            back()
+            // "Your turn to hum" came from a round, whose page is done with
+            if (currentStack.lastOrNull() is GuessKey) back()
+            if (currentStack.lastOrNull() != HumKey) push(HumKey)
+        },
+        onRound = { push(GuessKey(it)) },
         onPremium = { push(PremiumKey()) },
     )
 
@@ -503,6 +526,12 @@ private fun TabNavigator.openTarget(
             push(RoundKey(target.roundId, target.promptId))
         }
 
+        is OpenTarget.Guess -> {
+            select(TopLevelKeys.indexOf(ExploreKey))
+            push(HumKey)
+            push(GuessKey(target.roundId))
+        }
+
         is OpenTarget.CheckIn -> {
             select(TopLevelKeys.indexOf(ExploreKey))
             push(CheckInKey(target.checkInId, target.cardId))
@@ -546,6 +575,7 @@ private fun NavKey?.toOpenTarget(): OpenTarget? =
         LocationMapKey -> OpenTarget.Map
         ExploreKey -> OpenTarget.Explore
         is RoundKey -> OpenTarget.Round(roundId, promptId)
+        is GuessKey -> OpenTarget.Guess(roundId)
         is CheckInKey -> OpenTarget.CheckIn(checkInId, cardId)
         is DateIdeasKey -> OpenTarget.DateIdeas
         BucketListKey -> OpenTarget.BucketList

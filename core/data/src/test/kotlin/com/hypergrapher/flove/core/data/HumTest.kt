@@ -68,7 +68,11 @@ class HumTest {
         hums {
             roundsSource.rounds += fromPartner()
             rounds.refresh()
-            val before = rounds.list.first()!!.rounds.single()
+            val before =
+                rounds.list
+                    .first()!!
+                    .rounds
+                    .single()
             assertEquals(RoundStage.Guess, before.stage(ME.id))
             assertNull(before.title)
             assertNull(before.hint)
@@ -76,7 +80,11 @@ class HumTest {
 
             assertEquals("From the ferry", (rounds.openHint("r1") as Outcome.Success).value)
             rounds.guess("r1", "The river one")
-            val after = rounds.list.first()!!.rounds.single()
+            val after =
+                rounds.list
+                    .first()!!
+                    .rounds
+                    .single()
             assertEquals("Second Sunday" to RoundStage.Asked, after.title to after.stage(ME.id))
         }
 
@@ -88,7 +96,13 @@ class HumTest {
             // guessed on my other phone
             roundsSource.guess("r1", null)
             assertEquals(FloveError.Conflict, (rounds.guess("r1", "Second Sunday") as Outcome.Failure).error)
-            assertTrue(rounds.list.first()!!.rounds.single().gaveUp)
+            assertTrue(
+                rounds.list
+                    .first()!!
+                    .rounds
+                    .single()
+                    .gaveUp,
+            )
         }
 
     @Test
@@ -99,7 +113,12 @@ class HumTest {
             roundsSource.send("h1")
             rounds.delete("h1")
             assertEquals(listOf("couple1/hums/h1.m4a"), storageSource.deleted)
-            assertTrue(rounds.list.first()!!.rounds.isEmpty())
+            assertTrue(
+                rounds.list
+                    .first()!!
+                    .rounds
+                    .isEmpty(),
+            )
         }
 
     @Test
@@ -118,12 +137,24 @@ class HumTest {
         hums {
             assertTrue(humUploads.send(recording(), draft))
             assertEquals(listOf("h1"), humQueue.queued)
-            assertEquals(HumProblem.None, humUploads.pending.value.single().problem)
+            assertEquals(
+                HumProblem.None,
+                humUploads.pending.value
+                    .single()
+                    .problem,
+            )
             assertTrue(humUploads.upload("h1") is Outcome.Success)
             assertEquals(listOf("h1"), roundsSource.sent)
             assertEquals("sound", String(storageSource.uploaded.getValue("couple1/hums/h1.m4a")))
             assertTrue(humUploads.pending.value.isEmpty())
-            assertEquals("h1", rounds.list.first()!!.rounds.single().id)
+            assertEquals(
+                "h1",
+                rounds.list
+                    .first()!!
+                    .rounds
+                    .single()
+                    .id,
+            )
         }
 
     @Test
@@ -146,7 +177,12 @@ class HumTest {
             roundsSource.week = roundsSource.week.copy(used = 3)
             humUploads.send(recording(), draft)
             humUploads.upload("h1")
-            assertEquals(HumProblem.Limit, humUploads.pending.value.single().problem)
+            assertEquals(
+                HumProblem.Limit,
+                humUploads.pending.value
+                    .single()
+                    .problem,
+            )
             roundsSource.week = roundsSource.week.copy(limit = null)
             humUploads.retry("h1")
             assertEquals(listOf("h1", "h1"), humQueue.queued)
@@ -159,9 +195,19 @@ class HumTest {
             humUploads.send(recording(), draft)
             storageSource.uploadError = IOException("offline")
             humUploads.upload("h1")
-            assertEquals(HumProblem.None, humUploads.pending.value.single().problem)
+            assertEquals(
+                HumProblem.None,
+                humUploads.pending.value
+                    .single()
+                    .problem,
+            )
             humUploads.upload("h1", lastTry = true)
-            assertEquals(HumProblem.Failed, humUploads.pending.value.single().problem)
+            assertEquals(
+                HumProblem.Failed,
+                humUploads.pending.value
+                    .single()
+                    .problem,
+            )
         }
 
     @Test
@@ -170,7 +216,12 @@ class HumTest {
             humUploads.send(recording(), draft)
             storageSource.uploadError = FloveServerException("INVALID:mime")
             assertTrue(humUploads.upload("h1") is Outcome.Failure)
-            assertEquals(HumProblem.Failed, humUploads.pending.value.single().problem)
+            assertEquals(
+                HumProblem.Failed,
+                humUploads.pending.value
+                    .single()
+                    .problem,
+            )
         }
 
     @Test
@@ -284,10 +335,15 @@ class HumTest {
     @Test
     fun `the partner hears when a verdict is given`() =
         hums {
-            roundsSource.rounds += fromPartner().copy(sender = ME.id, guesser = PARTNER.id, status = RoundStatus.Guessed)
+            roundsSource.rounds +=
+                fromPartner().copy(sender = ME.id, guesser = PARTNER.id, status = RoundStatus.Guessed)
             rounds.refresh()
             rounds.judge("r1", RoundVerdict.Close)
-            val round = rounds.list.first()!!.rounds.single()
+            val round =
+                rounds.list
+                    .first()!!
+                    .rounds
+                    .single()
             assertEquals(RoundStage.Result to RoundVerdict.Close, round.stage(ME.id) to round.verdict)
         }
 }

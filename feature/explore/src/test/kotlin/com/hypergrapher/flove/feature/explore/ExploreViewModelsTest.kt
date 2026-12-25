@@ -41,7 +41,16 @@ class ExploreViewModelsTest {
     }
 
     private fun TestScope.explore(env: FeatureEnv): ExploreViewModel {
-        val vm = ExploreViewModel(env.games, env.extras, env.gamesLive, env.gamePeople, env.clock, env.preferences)
+        val vm =
+            ExploreViewModel(
+                env.games,
+                env.extras,
+                env.gamesLive,
+                env.gamePeople,
+                env.clock,
+                env.rounds,
+                env.preferences,
+            )
         backgroundScope.launch { vm.state.collect {} }
         backgroundScope.launch { vm.whileOnScreen() }
         return vm

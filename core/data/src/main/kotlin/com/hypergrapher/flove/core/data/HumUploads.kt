@@ -103,7 +103,8 @@ class HumUploads
         private fun read(file: File): HumNote? =
             runCatching { json.decodeFromString(HumNote.serializer(), file.readText()) }.getOrNull()
 
-        private fun write(note: HumNote) = note(note.draft.id).writeText(json.encodeToString(HumNote.serializer(), note))
+        private fun write(note: HumNote) =
+            note(note.draft.id).writeText(json.encodeToString(HumNote.serializer(), note))
 
         private fun notes(): List<HumNote> =
             dir

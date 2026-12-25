@@ -32,6 +32,10 @@ fun interface DevTune {
 private const val RATE = 44_100
 private const val BITS = 64_000
 private const val NOTE_MS = 520
+private const val LEVELS_PER_SECOND = 10
+
+/** How strong the note itself and its two overtones are. */
+private val OVERTONES = listOf(1.0, 0.33, 0.17)
 private const val VOLUME = 0.45
 private const val FADE = 0.12
 private const val WAIT_US = 10_000L
@@ -64,7 +68,7 @@ class DeviceDevTune
                 val at = (i % length).toDouble() / length
                 val phase = 2 * PI * NOTES[i / length] * i / RATE
                 val soft = min(1.0, min(at, 1 - at) / FADE)
-                val wave = sin(phase) + sin(2 * phase) / 3 + sin(3 * phase) / 6
+                val wave = OVERTONES.withIndex().sumOf { (over, part) -> sin((over + 1) * phase) * part }
                 (wave * soft * VOLUME * Short.MAX_VALUE).toInt().toShort()
             }
         }
@@ -72,7 +76,7 @@ class DeviceDevTune
         private fun levels(samples: ShortArray): List<Int> =
             samples
                 .asIterable()
-                .chunked(RATE / 10) { part -> HumRules.level(part.maxOf { abs(it.toInt()) }) }
+                .chunked(RATE / LEVELS_PER_SECOND) { part -> HumRules.level(part.maxOf { abs(it.toInt()) }) }
 
         private fun encode(
             samples: ShortArray,

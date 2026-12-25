@@ -603,8 +603,7 @@ private fun isRemovedSong(
 private fun isTakenBack(
     event: FeedEvent,
     context: FeedContext,
-): Boolean =
-    event.type in FeedTypes.GUESS_EVENTS && context.roundIds?.let { event.subjectId !in it } == true
+): Boolean = event.type in FeedTypes.GUESS_EVENTS && context.roundIds?.let { event.subjectId !in it } == true
 
 private fun isGone(
     event: FeedEvent,

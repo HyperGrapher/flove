@@ -40,9 +40,9 @@ import com.hypergrapher.flove.core.testing.FakeTune
 import com.hypergrapher.flove.core.testing.FakeUserPreferences
 import com.hypergrapher.flove.core.testing.TestClock
 import com.hypergrapher.flove.core.testing.inMemoryFloveDatabase
-import java.time.LocalDate
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
+import java.time.LocalDate
 
 class FakeLocalCache(
     private val database: FloveDatabase,
@@ -130,7 +130,8 @@ class DataTestEnv(
     var gameRetries = 0
     val games = GamesRepository(gamesSource, db.gamesDao(), session, couples, clock) { gameRetries++ }
     val extras = ExtrasRepository(extrasSource, db.gamesDao(), session, games, clock)
-    val devPartner = DevPartnerRepository(session, couples, profiles, FakeDevPartnerDataSource(), storageSource, FakeTune)
+    val devPartner =
+        DevPartnerRepository(session, couples, profiles, FakeDevPartnerDataSource(), storageSource, FakeTune)
     val premium = PremiumRepository(couples, FakePremiumDataSource(), devPartner, clock)
     val locationSource = FakeLocationDataSource()
 

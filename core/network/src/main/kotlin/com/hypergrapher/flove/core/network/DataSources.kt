@@ -166,6 +166,7 @@ interface PairingDataSource {
     suspend fun unpair()
 }
 
+@Suppress("TooManyFunctions") // one line per bucket and direction
 interface StorageDataSource {
     /** Uploads [bytes] to the private `avatars` bucket at [path] (`{userId}/{uuid}.webp`). */
     suspend fun uploadAvatar(

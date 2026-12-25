@@ -108,4 +108,14 @@
     <string name="notif_song_shared_body">Tippe, um zu sehen, welchen</string>
     <string name="notif_our_song_set_title">%1$s hat unseren Song ausgesucht</string>
     <string name="notif_our_song_set_body">Tippe, um zu sehen, welchen</string>
+    <string name="notif_round_sent_hum_title">%1$s hat dir etwas vorgesummt</string>
+    <string name="notif_round_sent_hum_body">Hör es dir an und rate den Song</string>
+    <string name="notif_round_guessed_hum_title">%1$s hat geraten</string>
+    <string name="notif_round_guessed_hum_body">Zählt das? Du entscheidest.</string>
+    <string name="notif_round_guessed_yes_body">Und es erkannt</string>
+    <string name="notif_round_guessed_gave_up_body">%1$s hatte keine Ahnung und hat nachgesehen</string>
+    <string name="notif_round_judged_title">%1$s hat sich deinen Tipp angesehen</string>
+    <string name="notif_round_judged_yes_body">Er zählt!</string>
+    <string name="notif_round_judged_close_body">Ganz knapp</string>
+    <string name="notif_round_judged_no_body">Diesmal nicht</string>
 </resources>

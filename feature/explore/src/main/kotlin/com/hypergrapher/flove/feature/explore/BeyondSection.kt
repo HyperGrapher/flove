@@ -51,6 +51,18 @@ internal fun BeyondSection(
     Column(modifier, verticalArrangement = Arrangement.spacedBy(FloveTheme.spacing.s3)) {
         SectionHeader(stringResource(R.string.beyond_title))
         if (!state.checkInFirst) CheckInTile(state, routes)
+        BeyondTile(
+            BeyondLook(
+                stringResource(R.string.beyond_hum),
+                humLine(state),
+                Scene.Hum,
+                c.rose,
+                "hum",
+                if (state.humWaits) stringResource(R.string.beyond_new) else null,
+            ),
+            routes.onHum,
+            Modifier.fillMaxWidth(),
+        )
         TwoTiles(
             {
                 BeyondTile(
@@ -214,6 +226,14 @@ private fun cupLine(
         else -> stringResource(R.string.beyond_cup_line)
     }
 }
+
+@Composable
+private fun humLine(state: ExploreUiState): String =
+    if (state.humWaits) {
+        stringResource(R.string.beyond_hum_waiting, state.people.partner)
+    } else {
+        stringResource(R.string.beyond_hum_line)
+    }
 
 @Composable
 private fun bucketLine(extras: ExtrasState): String {
