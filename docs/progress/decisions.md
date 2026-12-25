@@ -1333,3 +1333,25 @@ Why: one module knows songs; the cards bring their own view model.
 ### D-348: `androidx.palette` for the page's glow (M21A)
 Decision: one small new dependency of `core:designsystem`. It reads a colour from a cover for the glow behind a song.
 Why: our own average of the pixels gives grey for most covers.
+
+### D-349: The music milestones are stacked pull requests (M21B to M21G)
+Decision: Burak asked for one PR per music milestone, each on top of the one before. CI therefore also runs for PRs whose base is a branch `m21*`. The database is only deployed for a PR whose base is `master`.
+Why: `supabase db push` refuses a branch that lacks a migration the database already has, so two PRs at different heights of the stack would block each other.
+Consequence: the dev APK of a stacked PR talks to a server without that milestone's tables and functions. After the PR below is merged, the next one is retargeted to `master` and gets `master` merged in; that push deploys its backend and builds the APK for the phone test.
+Instead of: one milestone PR at a time (`CLAUDE.md`).
+
+### D-350: Spotify's App Remote 0.8.0 (M21B)
+Decision: the newest release of `spotify/android-sdk` (June 2023, Apache License 2.0), downloaded by Gradle from the GitHub release under a fixed version. `gradle/verification-metadata.xml` holds its SHA-256; every other library is untouched by that check. It needs `gson` (2.15.0). Both are only in the new module `core:spotify`, which also keeps the kit's classes through R8. The app's licence list names the kit and shows Spotify's own notice.
+Why: the kit is on no Maven repository, and a file of 2023 in a public repository would be somebody else's binary in ours.
+
+### D-351: No redirect entry in the manifest (M21B)
+Decision: the redirect addresses `flove-spotify://callback` and `flove-b-spotify://callback` are build fields and are only told to Spotify's kit.
+Why: the kit gets Spotify's answer itself, nothing opens that address. A manifest entry would add a door to the app that nobody uses. The sign-in of M21F does need one, with its own address.
+
+### D-352: How the player looks and where it stands (M21B)
+Decision: while a song plays, its record slides out from behind the cover and turns, and the light around it breathes. The mini player is not see-through like the tab bar. It stands on the five tabs and in Our songs, on no other page. In Our songs only songs that can start from here have a play button; the row itself opens the song.
+Why: on glass two texts lay over each other. On other pages the bar would cover their buttons.
+
+### D-353: What counts as "the song Flove started" (M21B)
+Decision: Flove's own list goes on for as long as Spotify plays one of its songs, compared by id or by title, because Spotify may play another release of the same song. Any other song takes the mini player away. For eight seconds after the start the old song is still allowed.
+Why: Spotify's player names the old song for a moment after a start.

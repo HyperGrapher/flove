@@ -28,6 +28,9 @@ val supabaseUrl = buildValue("FLOVE_SUPABASE_URL", "SUPABASE_URL")
 val supabasePublishableKey = buildValue("FLOVE_SUPABASE_PUBLISHABLE_KEY", "SUPABASE_PUBLISHABLE_KEY")
 val googleWebClientId = buildValue("FLOVE_GOOGLE_WEB_CLIENT_ID", "GOOGLE_WEB_CLIENT_ID")
 
+// Spotify as the player (M21B). The client id is no secret; the client secret stays on the server.
+val spotifyClientId = buildValue("FLOVE_SPOTIFY_CLIENT_ID", "SPOTIFY_CLIENT_ID")
+
 // Flove B (docs/plan/M04a-solo-testing.md): Google sign-in needs its own Android OAuth client for the .b package,
 // so it stays off in that build until the repository variable FLOVE_B_GOOGLE is "true".
 val partnerBGoogleSignIn = System.getenv("FLOVE_B_GOOGLE") == "true"
@@ -79,6 +82,8 @@ android {
         buildConfigField("String", "FCM_API_KEY", "\"${mainFirebase[1]}\"")
         buildConfigField("String", "FCM_PROJECT_ID", "\"${mainFirebase[2]}\"")
         buildConfigField("String", "FCM_SENDER_ID", "\"${mainFirebase[3]}\"")
+        buildConfigField("String", "SPOTIFY_CLIENT_ID", "\"$spotifyClientId\"")
+        buildConfigField("String", "SPOTIFY_REDIRECT", "\"flove-spotify://callback\"")
         manifestPlaceholders["galleryLabel"] = "Flove Gallery"
     }
 
@@ -123,6 +128,7 @@ android {
             buildConfigField("String", "FCM_API_KEY", "\"${partnerBFirebase[1]}\"")
             buildConfigField("String", "FCM_PROJECT_ID", "\"${partnerBFirebase[2]}\"")
             buildConfigField("String", "FCM_SENDER_ID", "\"${partnerBFirebase[3]}\"")
+            buildConfigField("String", "SPOTIFY_REDIRECT", "\"flove-b-spotify://callback\"")
             manifestPlaceholders["galleryLabel"] = "Flove B Gallery"
         }
     }
@@ -165,6 +171,7 @@ dependencies {
     implementation(project(":feature:calendar"))
     implementation(project(":feature:us"))
     implementation(project(":core:location"))
+    implementation(project(":core:spotify"))
     implementation(project(":feature:location"))
     implementation(project(":feature:settings"))
     implementation(project(":widget"))
@@ -341,6 +348,13 @@ tasks.register("updateLicences") {
             }
         val drawn =
             listOf(
+                // no POM: the kit is a file of Spotify's GitHub releases (D-350)
+                mapOf(
+                    "name" to "Apache License 2.0 (Spotify App Remote)",
+                    "text" to "licence_spotify",
+                    "url" to "",
+                    "libraries" to listOf("com.spotify.android"),
+                ),
                 mapOf(
                     "name" to "ISC License",
                     "text" to "licence_lucide",

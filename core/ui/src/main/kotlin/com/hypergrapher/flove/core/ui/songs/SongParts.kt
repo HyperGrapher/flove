@@ -83,7 +83,7 @@ fun SongQuote(
     color = FloveTheme.colors.text,
 )
 
-/** The round arrow that opens a song in its app; from M21B a play button takes its place. */
+/** The round arrow that opens a song in its app, where Spotify can't be asked to play it (see [PlaySongButton]). */
 @Composable
 fun OpenSongButton(
     song: SongRef,

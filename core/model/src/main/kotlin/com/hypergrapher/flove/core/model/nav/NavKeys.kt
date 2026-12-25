@@ -227,6 +227,10 @@ data class PlaceEditorKey(
     val placeId: String? = null,
 ) : NavKey
 
+/** Settings, Music: Spotify as the player (M21B). */
+@Serializable
+data object MusicSettingsKey : NavKey
+
 /** Our songs (M21A): everything we shared, by month. */
 @Serializable
 data object SongsKey : NavKey

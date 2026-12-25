@@ -8,6 +8,8 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import com.hypergrapher.flove.core.model.nav.SettingsKey
+import com.hypergrapher.flove.feature.music.SongPlayerHost
+import com.hypergrapher.flove.feature.music.musicSettingsEntry
 import com.hypergrapher.flove.feature.onboarding.OnboardingRoute
 import com.hypergrapher.flove.feature.pairing.PairingRoute
 import com.hypergrapher.flove.feature.settings.settingsEntries
@@ -36,16 +38,19 @@ private fun WithSettingsBehind(home: @Composable (openSettings: () -> Unit) -> U
     fun back() {
         if (stack.size > 1) stack.removeAt(stack.lastIndex)
     }
-    NavDisplay(
-        backStack = stack,
-        onBack = ::back,
-        entryDecorators =
-            listOf(rememberSaveableStateHolderNavEntryDecorator(), rememberViewModelStoreNavEntryDecorator()),
-        entryProvider =
-            entryProvider {
-                entry<PairingHomeKey> { home { stack.add(SettingsKey) } }
-                settingsEntries(onBack = ::back, onOpen = { stack.add(it) })
-                widgetsEntry(onBack = ::back)
-            },
-    )
+    SongPlayerHost {
+        NavDisplay(
+            backStack = stack,
+            onBack = ::back,
+            entryDecorators =
+                listOf(rememberSaveableStateHolderNavEntryDecorator(), rememberViewModelStoreNavEntryDecorator()),
+            entryProvider =
+                entryProvider {
+                    entry<PairingHomeKey> { home { stack.add(SettingsKey) } }
+                    settingsEntries(onBack = ::back, onOpen = { stack.add(it) })
+                    widgetsEntry(onBack = ::back)
+                    musicSettingsEntry(onBack = ::back)
+                },
+        )
+    }
 }

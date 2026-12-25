@@ -51,7 +51,8 @@ import com.hypergrapher.flove.core.designsystem.rememberAnimationsEnabled
 import com.hypergrapher.flove.core.model.ActivityType
 import com.hypergrapher.flove.core.model.music.CurrentSong
 import com.hypergrapher.flove.core.model.music.MomentSong
-import com.hypergrapher.flove.core.ui.songs.OpenSongButton
+import com.hypergrapher.flove.core.model.music.playable
+import com.hypergrapher.flove.core.ui.songs.PlaySongButton
 import com.hypergrapher.flove.core.ui.songs.SongQuote
 import com.hypergrapher.flove.core.ui.songs.agoText
 import com.hypergrapher.flove.core.ui.songs.art
@@ -181,7 +182,7 @@ private fun TheirMoment(
                 Text(it, style = FloveTheme.type.small, color = c.text2, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
-        OpenSongButton(song.ref)
+        PlaySongButton(song.playable())
     }
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(spacing.s2)) {
         Box(Modifier.weight(1f)) { song.note?.let { SongQuote(it) } }

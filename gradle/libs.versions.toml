@@ -36,6 +36,8 @@ androidxTest = "1.7.0"
 credentials = "1.6.0"
 googleid = "1.2.1"
 maplibre = "13.8.1"
+spotifyAppRemote = "0.8.0"
+gson = "2.15.0"
 playServicesLocation = "21.4.0"
 
 [libraries]
@@ -98,12 +100,14 @@ androidx-test-core = { module = "androidx.test:core", version.ref = "androidxTes
 androidx-test-runner = { module = "androidx.test:runner", version.ref = "androidxTest" }
 androidx-credentials = { module = "androidx.credentials:credentials", version.ref = "credentials" }
 androidx-credentials-play-services = { module = "androidx.credentials:credentials-play-services-auth", version.ref = "credentials" }
+gson = { module = "com.google.code.gson:gson", version.ref = "gson" }
 maplibre = { module = "org.maplibre.gl:android-sdk-opengl", version.ref = "maplibre" }
 play-services-location = { module = "com.google.android.gms:play-services-location", version.ref = "playServicesLocation" }
 googleid = { module = "com.google.android.libraries.identity.googleid:googleid", version.ref = "googleid" }
 turbine = { module = "app.cash.turbine:turbine", version.ref = "turbine" }
 
 # Used by build-logic (plugin artifacts on the classpath of the convention plugins)
+spotify-app-remote = { module = "com.spotify.android:app-remote", version.ref = "spotifyAppRemote" }
 android-gradlePlugin = { module = "com.android.tools.build:gradle", version.ref = "agp" }
 kotlin-gradlePlugin = { module = "org.jetbrains.kotlin:kotlin-gradle-plugin", version.ref = "kotlin" }
 compose-gradlePlugin = { module = "org.jetbrains.kotlin:compose-compiler-gradle-plugin", version.ref = "kotlin" }

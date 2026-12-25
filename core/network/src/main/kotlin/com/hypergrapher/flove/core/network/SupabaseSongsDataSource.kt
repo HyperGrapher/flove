@@ -137,6 +137,10 @@ class SupabaseSongsDataSource
             postgrest.rpc("keep_moment_song", buildJsonObject { put("p_user", userId) })
         }
 
+        override suspend fun setMusicAbility(canPlay: Boolean?) {
+            postgrest.rpc("set_music_ability", buildJsonObject { put("p_can_play", canPlay) })
+        }
+
         private fun JsonObjectBuilder.draft(song: SongDraft) {
             put("p_service", song.ref.service.key)
             put("p_external_id", song.ref.id)

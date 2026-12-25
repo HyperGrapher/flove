@@ -4,10 +4,12 @@ name: supabase
 # migrations and functions to the shared flove-dev project.
 # - Pull requests from this repo deploy to flove-dev too, so the PR's dev APK has the backend it needs.
 #   Rule: once a migration file has been deployed, never edit it; add a new migration instead.
+# - A stacked PR (on the branch of another PR) is tested but not deployed (D-349): the CLI refuses to deploy a branch
+#   that lacks a migration the database already has, so a fix in the PR below it could no longer be deployed.
 # - Skipped until supabase/config.toml exists (M02). Deploy is skipped until the secrets exist.
 on:
   pull_request:
-    branches: [master]
+    branches: [master, 'm21*']
     paths: ['supabase/**', 'content/**', 'tools/content/**', '.github/workflows/supabase.yml']
   push:
     branches: [master]
@@ -85,7 +87,7 @@ jobs:
 
   deploy-dev:
     needs: test
-    if: needs.test.outputs.has_supabase == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+    if: needs.test.outputs.has_supabase == 'true' && (github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.base.ref == 'master'))
     runs-on: ubuntu-latest
     timeout-minutes: 20
     # One deploy at a time, never cancelled half way.

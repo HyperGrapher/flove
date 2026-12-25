@@ -21,6 +21,7 @@ import com.hypergrapher.flove.core.data.MemoriesRepository
 import com.hypergrapher.flove.core.data.MemoryUploads
 import com.hypergrapher.flove.core.data.PairingCelebration
 import com.hypergrapher.flove.core.data.PairingRepository
+import com.hypergrapher.flove.core.data.PlaybackController
 import com.hypergrapher.flove.core.data.PremiumRepository
 import com.hypergrapher.flove.core.data.ProfileRepository
 import com.hypergrapher.flove.core.data.PushRepository
@@ -29,6 +30,7 @@ import com.hypergrapher.flove.core.data.RitualsRepository
 import com.hypergrapher.flove.core.data.SessionRepository
 import com.hypergrapher.flove.core.data.SignedUrls
 import com.hypergrapher.flove.core.data.SongsRepository
+import com.hypergrapher.flove.core.data.SpotifyApp
 import com.hypergrapher.flove.core.data.WidgetDataRepository
 import com.hypergrapher.flove.core.model.Couple
 import com.hypergrapher.flove.core.model.CoupleSnapshot
@@ -141,6 +143,20 @@ class FeatureEnv(
 
     val songsSource = FakeSongsDataSource(me.id)
     val songs = SongsRepository(songsSource, db.songsDao(), session, preferences, clock, scope)
+    val spotify = FakeSpotifyRemote(clock = clock)
+
+    /** Made on the first use, so tests without music don't watch for it. */
+    val playback by lazy {
+        PlaybackController(
+            spotify,
+            SpotifyApp("client", "flove-spotify://callback"),
+            preferences,
+            songs,
+            foreground,
+            clock,
+            scope,
+        )
+    }
     val gamesLive = GamesLive(gamesRoom, games, session, couples, foreground, scope)
     val feed =
         FeedRepository(

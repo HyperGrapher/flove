@@ -221,4 +221,11 @@
     <string name="song_hours_ago">%1$d h ago</string>
     <string name="song_today">today</string>
     <string name="song_yesterday">yesterday</string>
+
+    <!-- Spotify as the player (M21B) -->
+    <string name="player_play">Play</string>
+    <string name="player_pause">Pause</string>
+    <string name="player_open">Open the song</string>
+    <string name="player_close">Hide the player</string>
+    <string name="player_next_is">Next: %1$s</string>
 </resources>

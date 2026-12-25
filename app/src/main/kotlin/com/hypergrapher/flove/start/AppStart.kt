@@ -14,6 +14,7 @@ import com.hypergrapher.flove.core.data.ProfileRepository
 import com.hypergrapher.flove.core.data.QuestionsRepository
 import com.hypergrapher.flove.core.data.RealtimeManager
 import com.hypergrapher.flove.core.data.SessionRepository
+import com.hypergrapher.flove.core.data.SpotifyApp
 import com.hypergrapher.flove.core.model.CoupleSnapshot
 import com.hypergrapher.flove.core.model.OnboardingSteps
 import com.hypergrapher.flove.core.model.Profile
@@ -289,4 +290,8 @@ object AppConfigModule {
             publishableKey = BuildConfig.SUPABASE_PUBLISHABLE_KEY,
             googleWebClientId = if (BuildConfig.GOOGLE_SIGN_IN_ENABLED) BuildConfig.GOOGLE_WEB_CLIENT_ID else "",
         )
+
+    @Provides
+    @Singleton
+    fun provideSpotifyApp(): SpotifyApp = SpotifyApp(BuildConfig.SPOTIFY_CLIENT_ID, BuildConfig.SPOTIFY_REDIRECT)
 }

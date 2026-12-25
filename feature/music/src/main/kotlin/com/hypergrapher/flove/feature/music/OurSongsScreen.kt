@@ -41,6 +41,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.hypergrapher.flove.core.designsystem.EmptyState
 import com.hypergrapher.flove.core.designsystem.FloveButton
 import com.hypergrapher.flove.core.designsystem.FloveButtonSize
+import com.hypergrapher.flove.core.designsystem.FloveButtonVariant
 import com.hypergrapher.flove.core.designsystem.FloveChip
 import com.hypergrapher.flove.core.designsystem.FloveIconButton
 import com.hypergrapher.flove.core.designsystem.FloveIcons
@@ -53,7 +54,12 @@ import com.hypergrapher.flove.core.designsystem.color
 import com.hypergrapher.flove.core.designsystem.headerGlow
 import com.hypergrapher.flove.core.model.ActivityType
 import com.hypergrapher.flove.core.model.music.Song
+import com.hypergrapher.flove.core.model.music.playable
+import com.hypergrapher.flove.core.ui.songs.LocalSongPlayer
+import com.hypergrapher.flove.core.ui.songs.PlaySongButton
+import com.hypergrapher.flove.core.ui.songs.SongMiniPlayer
 import com.hypergrapher.flove.core.ui.songs.art
+import com.hypergrapher.flove.core.ui.songs.canStart
 import com.hypergrapher.flove.core.ui.songs.dayText
 import com.hypergrapher.flove.core.ui.songs.label
 import com.hypergrapher.flove.core.ui.songs.titleText
@@ -69,6 +75,8 @@ data class OurSongsActions(
     val onAdd: () -> Unit = {},
     val onFilter: (SongFilter) -> Unit = {},
     val onSwitchView: () -> Unit = {},
+    /** The song in the mini player: its page, when it is one of ours. */
+    val onOpenPlaying: (String?) -> Unit = {},
 )
 
 /** Every song we shared, by month (docs/design/14-music.md 5.3). */
@@ -89,6 +97,7 @@ fun OurSongsRoute(
             onAdd = onAddSong,
             onFilter = viewModel::show,
             onSwitchView = viewModel::switchView,
+            onOpenPlaying = { if (it != null) onOpenSong(it) },
         ),
     )
 }
@@ -153,6 +162,12 @@ fun OurSongsContent(
                 }
             }
         }
+        if (LocalSongPlayer.current.playback.barVisible) {
+            SongMiniPlayer(
+                actions.onOpenPlaying,
+                Modifier.padding(horizontal = spacing.s3).padding(bottom = spacing.s3),
+            )
+        }
         FloveButton(
             stringResource(R.string.songs_add),
             actions.onAdd,
@@ -192,6 +207,7 @@ private fun SongsHead(
             }
             Turntable(size = FloveTheme.sizes.sceneCard)
         }
+        PlayAll(state)
         Row(
             Modifier.horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(FloveTheme.spacing.s2),
@@ -199,6 +215,41 @@ private fun SongsHead(
             SongFilter.entries.forEach { filter ->
                 FloveChip(filter.text(state.people.partnerName), filter == state.filter, { onFilter(filter) })
             }
+        }
+    }
+}
+
+/** Starts what the chips leave, in order or shuffled. It says when Spotify doesn't have some of the songs. */
+@Composable
+private fun PlayAll(state: OurSongsUi) {
+    val player = LocalSongPlayer.current
+    val all = state.months.flatMap { it.second }
+    val able = all.map { it.playable() }.filter { player.playback.canStart(it.ref) }
+    if (able.size < 2) return
+    Column(verticalArrangement = Arrangement.spacedBy(FloveTheme.spacing.s2)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(FloveTheme.spacing.s2)) {
+            FloveButton(
+                stringResource(R.string.songs_play_all),
+                { player.actions.onPlayAll(able) },
+                Modifier.weight(1f),
+                leadingIcon = FloveIcons.Play,
+                loading = player.starting != null,
+            )
+            FloveButton(
+                stringResource(R.string.songs_shuffle),
+                { player.actions.onPlayAll(able.shuffled()) },
+                Modifier.weight(1f),
+                variant = FloveButtonVariant.Tonal,
+                leadingIcon = FloveIcons.Shuffle,
+                enabled = player.starting == null,
+            )
+        }
+        if (able.size < all.size) {
+            Text(
+                stringResource(R.string.songs_play_some, able.size, all.size),
+                style = FloveTheme.type.caption,
+                color = FloveTheme.colors.text3,
+            )
         }
     }
 }
@@ -262,20 +313,22 @@ private fun ListedSong(
     val mine = song.sharedBy == state.people.myId
     val service = song.ref.service.label()
     val reactions = song.reactions.size
+    val playback = LocalSongPlayer.current.playback
     SongRow(
         song.art,
         song.titleText(),
         artist = song.artist,
         source =
-            if (reactions == 0) {
-                service
-            } else {
-                pluralStringResource(R.plurals.songs_reactions, reactions, service, reactions)
+            when {
+                playback.isPlaying(song.ref) -> stringResource(R.string.songs_playing_now)
+                reactions == 0 -> service
+                else -> pluralStringResource(R.plurals.songs_reactions, reactions, service, reactions)
             },
         by = byLine(state.people, mine, dayText(song.createdAt, state.now)),
         face = { SongFace(state.people, mine) },
         edge = if (mine) FloveTheme.colors.violet2 else FloveTheme.colors.rose,
         onClick = onOpen,
+        end = if (playback.canStart(song.ref)) ({ PlaySongButton(song.playable()) }) else null,
     )
 }
 

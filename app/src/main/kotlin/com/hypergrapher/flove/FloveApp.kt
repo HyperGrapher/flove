@@ -66,6 +66,8 @@ import com.hypergrapher.flove.core.model.nav.UsKey
 import com.hypergrapher.flove.core.notifications.PendingOpen
 import com.hypergrapher.flove.core.notifications.VisibleScreens
 import com.hypergrapher.flove.core.ui.DevToolsEntry
+import com.hypergrapher.flove.core.ui.songs.LocalSongPlayer
+import com.hypergrapher.flove.core.ui.songs.SongMiniPlayer
 import com.hypergrapher.flove.feature.auth.AuthFlow
 import com.hypergrapher.flove.feature.calendar.calendarEntries
 import com.hypergrapher.flove.feature.explore.ExploreRoutes
@@ -83,6 +85,7 @@ import com.hypergrapher.flove.feature.location.locationEntries
 import com.hypergrapher.flove.feature.memories.memoriesEntry
 import com.hypergrapher.flove.feature.memories.memoryEntries
 import com.hypergrapher.flove.feature.music.HomeSongsRoutes
+import com.hypergrapher.flove.feature.music.SongPlayerHost
 import com.hypergrapher.flove.feature.music.songEntries
 import com.hypergrapher.flove.feature.premium.premiumEntry
 import com.hypergrapher.flove.feature.questions.questionsEntries
@@ -203,57 +206,67 @@ internal fun MainTabs(
     DisposableEffect(Unit) { onDispose { visibleScreens.show(null) } }
 
     val feedBadge by hiltViewModel<FeedBadgeViewModel>().needsYouCount.collectAsStateWithLifecycle()
-    MainShell(
-        selectedIndex = navigator.selectedIndex,
-        onTabSelected = navigator::select,
-        feedBadgeCount = feedBadge,
-        showTabBar = navigator.showsTabBar,
-    ) {
-        NavDisplay(
-            backStack = navigator.displayStack,
-            onBack = { navigator.back() },
-            entryDecorators =
-                listOf(
-                    rememberSaveableStateHolderNavEntryDecorator(),
-                    rememberViewModelStoreNavEntryDecorator(),
-                ),
-            entryProvider =
-                entryProvider {
-                    homeTabScreens(navigator)
-                    settingsEntries(onBack = { navigator.back() }, onOpen = { navigator.push(it) })
-                    widgetsEntry(onBack = { navigator.back() })
-                    questionsEntries(
-                        onBack = { navigator.back() },
-                        onOpenReveal = { itemId -> navigator.push(RevealKey(itemId)) },
-                        onOpenHistory = { navigator.push(QuestionHistoryKey) },
-                        onOpenPremium = { feature -> navigator.push(PremiumKey(feature.id)) },
-                        onSaveAsMemory = { title -> navigator.push(MemoryEditorKey(prefillTitle = title)) },
-                        onMakeDate = { question -> navigator.push(makeDateKey(question)) },
-                    )
-                    premiumEntry(onBack = { navigator.back() })
-                    exploreTabScreens(navigator)
-                    feedEntry(onOpenTarget = { target -> navigator.openTarget(target, pendingOpen) })
-                    memoriesEntry(
-                        onOpenMemory = { navigator.push(MemoryKey(it)) },
-                        onAddMemory = { navigator.push(MemoryEditorKey()) },
-                        onOpenPremium = { navigator.push(PremiumKey(it.id)) },
-                    )
-                    memoryEntries(
-                        onBack = { navigator.back() },
-                        onEdit = { navigator.push(MemoryEditorKey(memoryId = it)) },
-                        onOpenPhoto = { memoryId, index -> navigator.push(MemoryPhotosKey(memoryId, index)) },
-                        onOpenPremium = { navigator.push(PremiumKey(it.id)) },
-                    )
-                    calendarEntries(
-                        onBack = { navigator.back() },
-                        onOpenEditor = { navigator.push(it) },
-                        onOpenEvent = { id, day -> navigator.push(EventKey(id, day)) },
-                    )
-                    usTabScreens(navigator)
-                    songScreens(navigator)
-                },
-        )
+    SongPlayerHost {
+        MainShell(
+            selectedIndex = navigator.selectedIndex,
+            onTabSelected = navigator::select,
+            feedBadgeCount = feedBadge,
+            showTabBar = navigator.showsTabBar,
+            miniPlayer = miniPlayer(navigator),
+        ) {
+            NavDisplay(
+                backStack = navigator.displayStack,
+                onBack = { navigator.back() },
+                entryDecorators =
+                    listOf(
+                        rememberSaveableStateHolderNavEntryDecorator(),
+                        rememberViewModelStoreNavEntryDecorator(),
+                    ),
+                entryProvider =
+                    entryProvider {
+                        homeTabScreens(navigator)
+                        settingsEntries(onBack = { navigator.back() }, onOpen = { navigator.push(it) })
+                        widgetsEntry(onBack = { navigator.back() })
+                        questionsEntries(
+                            onBack = { navigator.back() },
+                            onOpenReveal = { itemId -> navigator.push(RevealKey(itemId)) },
+                            onOpenHistory = { navigator.push(QuestionHistoryKey) },
+                            onOpenPremium = { feature -> navigator.push(PremiumKey(feature.id)) },
+                            onSaveAsMemory = { title -> navigator.push(MemoryEditorKey(prefillTitle = title)) },
+                            onMakeDate = { question -> navigator.push(makeDateKey(question)) },
+                        )
+                        premiumEntry(onBack = { navigator.back() })
+                        exploreTabScreens(navigator)
+                        feedEntry(onOpenTarget = { target -> navigator.openTarget(target, pendingOpen) })
+                        memoriesEntry(
+                            onOpenMemory = { navigator.push(MemoryKey(it)) },
+                            onAddMemory = { navigator.push(MemoryEditorKey()) },
+                            onOpenPremium = { navigator.push(PremiumKey(it.id)) },
+                        )
+                        memoryEntries(
+                            onBack = { navigator.back() },
+                            onEdit = { navigator.push(MemoryEditorKey(memoryId = it)) },
+                            onOpenPhoto = { memoryId, index -> navigator.push(MemoryPhotosKey(memoryId, index)) },
+                            onOpenPremium = { navigator.push(PremiumKey(it.id)) },
+                        )
+                        calendarEntries(
+                            onBack = { navigator.back() },
+                            onOpenEditor = { navigator.push(it) },
+                            onOpenEvent = { id, day -> navigator.push(EventKey(id, day)) },
+                        )
+                        usTabScreens(navigator)
+                        songScreens(navigator)
+                    },
+            )
+        }
     }
+}
+
+/** The song that Flove started, while Spotify plays it; null puts the bar away. */
+@Composable
+private fun miniPlayer(navigator: TabNavigator): (@Composable () -> Unit)? {
+    if (!LocalSongPlayer.current.playback.barVisible) return null
+    return { SongMiniPlayer(onOpen = { id -> navigator.push(if (id != null) SongKey(id) else SongsKey) }) }
 }
 
 /** A song shared from a music app opens the share sheet over whatever is open. */

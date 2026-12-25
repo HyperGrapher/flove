@@ -163,6 +163,14 @@ object FloveIcons {
         )
     }
 
+    val BookHeart: ImageVector by lazy {
+        lucideIcon(
+            "book-heart",
+            "M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20",
+            "M8.62 9.8A2.25 2.25 0 1 1 12 6.836a2.25 2.25 0 1 1 3.38 2.966l-2.626 2.856a.998.998 0 0 1-1.507 0z",
+        )
+    }
+
     val BookOpen: ImageVector by lazy {
         lucideIcon(
             "book-open",
@@ -428,12 +436,29 @@ object FloveIcons {
         )
     }
 
+    val CircleHelp: ImageVector by lazy {
+        lucideIcon(
+            "circle-help",
+            "M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0",
+            "M9 9.5a3 2.5 0 0 1 6 0c0 2-2 2-3 3.5",
+            "M12 17h.01",
+        )
+    }
+
     val CirclePause: ImageVector by lazy {
         lucideIcon(
             "circle-pause",
             "M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0",
             "M10 15L10 9",
             "M14 15L14 9",
+        )
+    }
+
+    val CirclePlay: ImageVector by lazy {
+        lucideIcon(
+            "circle-play",
+            "M9 9.003a1 1 0 0 1 1.517-.859l4.997 2.997a1 1 0 0 1 0 1.718l-4.997 2.997A1 1 0 0 1 9 14.996z",
+            "M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0",
         )
     }
 
@@ -884,6 +909,13 @@ object FloveIcons {
         )
     }
 
+    val Headphones: ImageVector by lazy {
+        lucideIcon(
+            "headphones",
+            "M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3",
+        )
+    }
+
     val Heart: ImageVector by lazy {
         lucideIcon(
             "heart",
@@ -1004,6 +1036,14 @@ object FloveIcons {
         )
     }
 
+    val Laptop: ImageVector by lazy {
+        lucideIcon(
+            "laptop",
+            "M18 5a2 2 0 0 1 2 2v8.526a2 2 0 0 0 .212.897l1.068 2.127a1 1 0 0 1-.9 1.45H3.62a1 1 0 0 1-.9-1.45l1.068-2.127A2 2 0 0 0 4 15.526V7a2 2 0 0 1 2-2z",
+            "M20.054 15.987H3.946",
+        )
+    }
+
     val Laugh: ImageVector by lazy {
         lucideIcon(
             "laugh",
@@ -1110,6 +1150,17 @@ object FloveIcons {
             "M13 19h8",
             "m3 17 2 2 4-4",
             "m3 7 2 2 4-4",
+        )
+    }
+
+    val ListMusic: ImageVector by lazy {
+        lucideIcon(
+            "list-music",
+            "M16 5H3",
+            "M11 12H3",
+            "M11 19H3",
+            "M21 16V5",
+            "M15 16a3 3 0 1 0 6 0a3 3 0 1 0 -6 0",
         )
     }
 
@@ -1275,6 +1326,18 @@ object FloveIcons {
         )
     }
 
+    val MicOff: ImageVector by lazy {
+        lucideIcon(
+            "mic-off",
+            "M12 19v3",
+            "M15 9.34V5a3 3 0 0 0-5.68-1.33",
+            "M16.95 16.95A7 7 0 0 1 5 12v-2",
+            "M18.89 13.23A7 7 0 0 0 19 12v-2",
+            "m2 2 20 20",
+            "M9 9v3a3 3 0 0 0 5.12 2.12",
+        )
+    }
+
     val MicVocal: ImageVector by lazy {
         lucideIcon(
             "mic-vocal",
@@ -1427,6 +1490,15 @@ object FloveIcons {
         )
     }
 
+    val PhoneOff: ImageVector by lazy {
+        lucideIcon(
+            "phone-off",
+            "M10.1 13.9a14 14 0 0 0 3.732 2.668 1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2 18 18 0 0 1-12.728-5.272",
+            "M22 2 2 22",
+            "M4.76 13.582A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 .244.473",
+        )
+    }
+
     val Pizza: ImageVector by lazy {
         lucideIcon(
             "pizza",
@@ -1485,6 +1557,16 @@ object FloveIcons {
             "M10 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0",
             "M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5",
             "M19.1 4.9C23 8.8 23 15.1 19.1 19",
+        )
+    }
+
+    val RefreshCw: ImageVector by lazy {
+        lucideIcon(
+            "refresh-cw",
+            "M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8",
+            "M21 3v5h-5",
+            "M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16",
+            "M8 16H3v5",
         )
     }
 
@@ -1613,6 +1695,25 @@ object FloveIcons {
         )
     }
 
+    val Shuffle: ImageVector by lazy {
+        lucideIcon(
+            "shuffle",
+            "m18 14 4 4-4 4",
+            "m18 2 4 4-4 4",
+            "M2 18h1.973a4 4 0 0 0 3.3-1.7l5.454-8.6a4 4 0 0 1 3.3-1.7H22",
+            "M2 6h1.972a4 4 0 0 1 3.6 2.2",
+            "M22 18h-6.041a4 4 0 0 1-3.3-1.8l-.359-.45",
+        )
+    }
+
+    val SkipBack: ImageVector by lazy {
+        lucideIcon(
+            "skip-back",
+            "M17.971 4.285A2 2 0 0 1 21 6v12a2 2 0 0 1-3.029 1.715l-9.997-5.998a2 2 0 0 1-.003-3.432z",
+            "M3 20V4",
+        )
+    }
+
     val SkipForward: ImageVector by lazy {
         lucideIcon(
             "skip-forward",
@@ -1728,6 +1829,13 @@ object FloveIcons {
             "M14 9.536V7a4 4 0 0 1 4-4h1.5a.5.5 0 0 1 .5.5V5a4 4 0 0 1-4 4 4 4 0 0 0-4 4c0 2 1 3 1 5a5 5 0 0 1-1 3",
             "M4 9a5 5 0 0 1 8 4 5 5 0 0 1-8-4",
             "M5 21h14",
+        )
+    }
+
+    val Square: ImageVector by lazy {
+        lucideIcon(
+            "square",
+            "M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2Z",
         )
     }
 
@@ -1966,6 +2074,15 @@ object FloveIcons {
             "video",
             "m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5",
             "M4 6h10a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-8a2 2 0 0 1 2 -2Z",
+        )
+    }
+
+    val Volume2: ImageVector by lazy {
+        lucideIcon(
+            "volume-2",
+            "M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z",
+            "M16 9a5 5 0 0 1 0 6",
+            "M19.364 18.364a9 9 0 0 0 0-12.728",
         )
     }
 

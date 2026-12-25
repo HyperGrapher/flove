@@ -94,6 +94,8 @@ data class FloveSizes(
     val songCoverRow: Dp = 48.dp,
     /** The smallest height a row may have when a tap does something. */
     val touch: Dp = 48.dp,
+    /** The big play button of a song's page (M21B). */
+    val playButton: Dp = 68.dp,
     /** The record player on an empty "Our songs". */
     val songScene: Dp = 190.dp,
 )

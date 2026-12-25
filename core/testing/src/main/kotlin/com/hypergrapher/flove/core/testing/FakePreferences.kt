@@ -88,6 +88,12 @@ class FakeUserPreferences : UserPreferences {
         pendingSong.value = song
     }
 
+    override val spotifyConnected = MutableStateFlow(false)
+
+    override suspend fun setSpotifyConnected(connected: Boolean) {
+        spotifyConnected.value = connected
+    }
+
     override val songsAsCovers = MutableStateFlow(false)
 
     override suspend fun setSongsAsCovers(covers: Boolean) {
@@ -97,6 +103,7 @@ class FakeUserPreferences : UserPreferences {
     override suspend fun clearUserData() {
         pendingSong.value = null
         songsAsCovers.value = false
+        spotifyConnected.value = false
         answersOpened.value = null
         version.value = 0
         invite.value = null

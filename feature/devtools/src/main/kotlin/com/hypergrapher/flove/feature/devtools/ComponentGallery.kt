@@ -149,6 +149,7 @@ enum class GallerySection(
     ExtrasCalm("Extras: check-in and repair guide"),
     Location("Location: the lock, choices and the map"),
     Songs("Songs: covers, the record player and rows"),
+    Player("Songs: the player"),
 }
 
 /** Every component in every state. Reachable from the "Flove Gallery" launcher icon in debug builds. */
@@ -195,6 +196,7 @@ fun GallerySectionContent(
             GallerySection.Scenes -> ScenesGallery()
             GallerySection.Location -> LocationGallery()
             GallerySection.Songs -> SongsGallery()
+            GallerySection.Player -> PlayerGallery()
             GallerySection.Questions -> QuestionsGallery()
             else -> GamesSectionContent(section)
         }

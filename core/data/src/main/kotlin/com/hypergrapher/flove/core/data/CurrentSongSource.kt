@@ -9,14 +9,20 @@ import androidx.core.content.ContextCompat
 import com.hypergrapher.flove.core.model.music.CurrentSong
 import com.hypergrapher.flove.core.model.music.SongRef
 import com.hypergrapher.flove.core.model.music.SongService
+import com.hypergrapher.flove.core.model.music.SpotifyLink
+import com.hypergrapher.flove.core.model.music.SpotifyPlayer
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
 import java.time.Instant
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -147,9 +153,37 @@ private fun heardSong(
 
 private fun sentAt(intent: Intent): Instant = Instant.ofEpochMilli(intent.getLongExtra("timeSent", 0L))
 
+/**
+ * The best way that works (docs/design/14-music.md 5.7): Spotify's kit while it is connected, which is exact and needs
+ * no setting, else Spotify's broadcast.
+ */
+@Singleton
+class SpotifyCurrentSong
+    @Inject
+    constructor(
+        private val remote: SpotifyRemote,
+        private val broadcast: SpotifyBroadcast,
+    ) : CurrentSongSource {
+        @OptIn(ExperimentalCoroutinesApi::class)
+        override val signals: Flow<SpotifySignal> =
+            remote.link
+                .map { it is SpotifyLink.Connected }
+                .distinctUntilChanged()
+                .flatMapLatest { connected -> if (connected) remote.player.map { it.signal() } else broadcast.signals }
+    }
+
+internal fun SpotifyPlayer?.signal(): SpotifySignal {
+    val ref = this?.ref ?: return SpotifySignal(installed = true, heard = true)
+    return SpotifySignal(
+        installed = true,
+        heard = true,
+        song = HeardSong(ref, title, artist, lengthMs, startedAt = at.minusMillis(positionMs), going = playing),
+    )
+}
+
 @Module
 @InstallIn(SingletonComponent::class)
 abstract class CurrentSongModule {
     @Binds
-    abstract fun currentSong(impl: SpotifyBroadcast): CurrentSongSource
+    abstract fun currentSong(impl: SpotifyCurrentSong): CurrentSongSource
 }

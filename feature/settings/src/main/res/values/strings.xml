@@ -168,4 +168,6 @@
     <string name="notif_settings_type_trip_near">When your partner is almost with you</string>
     <string name="notif_settings_type_trip_arrived">When your partner has reached you</string>
     <string name="notif_settings_type_song_shared">Songs</string>
+    <string name="settings_music">Music</string>
+    <string name="settings_music_hint">Play your songs with Spotify</string>
 </resources>

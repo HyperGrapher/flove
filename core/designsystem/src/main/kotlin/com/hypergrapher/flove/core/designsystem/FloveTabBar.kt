@@ -83,7 +83,7 @@ object FloveTabBarDefaults {
     val floatingActionBottomPadding: Dp
         @Composable
         get() =
-            Height + BottomOffset + ActionGap +
+            Height + BottomOffset + ActionGap + LocalMiniPlayerSpace.current +
                 WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
 
     /** Bottom padding of a list that has such a button: the last item scrolls clear of it (review M11 L6). */
@@ -95,7 +95,7 @@ object FloveTabBarDefaults {
     val contentBottomPadding: Dp
         @Composable
         get() =
-            Height + BottomOffset + ContentGap +
+            Height + BottomOffset + ContentGap + LocalMiniPlayerSpace.current +
                 WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
 }
 

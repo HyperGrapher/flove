@@ -41,6 +41,7 @@ import com.hypergrapher.flove.core.designsystem.FloveTheme
 import com.hypergrapher.flove.core.designsystem.FloveTopBar
 import com.hypergrapher.flove.core.designsystem.ListGroup
 import com.hypergrapher.flove.core.designsystem.ListRow
+import com.hypergrapher.flove.core.designsystem.PlayingCover
 import com.hypergrapher.flove.core.designsystem.SongCover
 import com.hypergrapher.flove.core.designsystem.Turntable
 import com.hypergrapher.flove.core.designsystem.color
@@ -50,6 +51,8 @@ import com.hypergrapher.flove.core.model.ActivityType
 import com.hypergrapher.flove.core.model.music.Song
 import com.hypergrapher.flove.core.model.music.SongReaction
 import com.hypergrapher.flove.core.model.music.SongRules
+import com.hypergrapher.flove.core.model.music.playable
+import com.hypergrapher.flove.core.ui.songs.LocalSongPlayer
 import com.hypergrapher.flove.core.ui.songs.SongApps
 import com.hypergrapher.flove.core.ui.songs.SongQuote
 import com.hypergrapher.flove.core.ui.songs.SongReactions
@@ -180,7 +183,8 @@ private fun OneSong(
 ) {
     val spacing = FloveTheme.spacing
     val c = FloveTheme.colors
-    SongCover(song.art, size = FloveTheme.sizes.songCover)
+    val player = LocalSongPlayer.current
+    PlayingCover(song.art, player.playback.isPlaying(song.ref), rememberSongTone(song.art))
     Text(
         song.titleText(),
         Modifier.padding(top = spacing.s5),
@@ -197,17 +201,7 @@ private fun OneSong(
             size = FloveButtonSize.Small,
         )
     }
-    FloveButton(
-        if (installed) {
-            stringResource(R.string.song_open_app, song.ref.service.label())
-        } else {
-            stringResource(R.string.song_open_browser)
-        },
-        actions.onOpen,
-        Modifier.fillMaxWidth().padding(top = spacing.s5),
-        size = FloveButtonSize.Large,
-        leadingIcon = FloveIcons.ExternalLink,
-    )
+    SongPlayArea(song.playable(), installed, actions.onOpen)
     FloveCard(
         Modifier.fillMaxWidth().padding(top = spacing.s4),
         accent = if (state.mine) c.violet2 else c.rose,
