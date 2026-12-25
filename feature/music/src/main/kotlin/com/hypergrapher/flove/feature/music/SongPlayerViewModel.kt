@@ -26,6 +26,11 @@ sealed interface PlayerSheet {
         val hasInstead: Boolean = false,
     ) : PlayerSheet
 
+    /** Spotify has a song that may be this one. */
+    data class Same(
+        val song: PlayableSong,
+    ) : PlayerSheet
+
     /** Spotify didn't do it. */
     data class Trouble(
         val problem: SpotifyProblem,
@@ -62,6 +67,15 @@ class SongPlayerViewModel
 
         fun playAll(songs: List<PlayableSong>) = start(songs) { controller.playAll(songs) }
 
+        /** "Is this the same song?" */
+        fun answerSame(
+            song: PlayableSong,
+            same: Boolean,
+        ) {
+            closeSheet()
+            start(listOf(song)) { controller.answerSame(song, same) }
+        }
+
         private fun start(
             songs: List<PlayableSong>,
             call: suspend () -> PlayResult,
@@ -73,6 +87,7 @@ class SongPlayerViewModel
                     when (val result = call()) {
                         PlayResult.Started -> null
                         PlayResult.ConnectFirst -> PlayerSheet.Connect(songs)
+                        is PlayResult.AskSame -> PlayerSheet.Same(result.song)
                         PlayResult.OpenIt -> PlayerSheet.Open(songs.first().ref)
                         is PlayResult.Failed -> PlayerSheet.Trouble(result.problem)
                     }

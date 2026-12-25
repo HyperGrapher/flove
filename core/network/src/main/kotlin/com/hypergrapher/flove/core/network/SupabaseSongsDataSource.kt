@@ -62,6 +62,9 @@ class SupabaseSongsDataSource
 
         override suspend fun resolve(text: String): ResolvedSong = resolvedSong(ask("resolve") { put("text", text) })
 
+        override suspend fun parts(): Set<String> =
+            lenient.decodeFromString<Map<String, Boolean>>(ask("config") {}).filterValues { it }.keys
+
         override suspend fun search(
             query: String,
             service: SongService,

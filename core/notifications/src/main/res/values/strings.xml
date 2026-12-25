@@ -107,4 +107,6 @@
     <string name="notif_song_today_title">%1$s picked today\'s song</string>
     <string name="notif_song_shared_title">%1$s shared a song</string>
     <string name="notif_song_shared_body">Tap to see which one</string>
+    <string name="notif_our_song_set_title">%1$s picked our song</string>
+    <string name="notif_our_song_set_body">Tap to see which one</string>
 </resources>

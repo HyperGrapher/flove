@@ -209,6 +209,15 @@ class SongsRepository
         ): Outcome<String> =
             write { source.share(song, today) }.also { if (it is Outcome.Success) matchLater(song.ref) }
 
+        private val partsState = MutableStateFlow<Set<String>>(emptySet())
+
+        /** Which parts of the music have their key and are switched on; empty until the server was asked. */
+        val parts: StateFlow<Set<String>> = partsState.asStateFlow()
+
+        suspend fun refreshParts() {
+            (runCatchingFlove { source.parts() } as? Outcome.Success)?.let { partsState.value = it.value }
+        }
+
         /** Songs called [query]; each service answers for itself. */
         suspend fun search(
             query: String,
@@ -315,9 +324,12 @@ class SongsRepository
             return result
         }
 
-        private companion object {
+        companion object {
+            const val SPOTIFY_SEARCH = "spotify_search"
+            const val YOUTUBE_SEARCH = "youtube_search"
+
             /** 2,000 songs; beyond that the oldest are not on the phone. */
-            const val MAX_PAGES = 10
+            private const val MAX_PAGES = 10
         }
     }
 

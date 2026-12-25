@@ -31,19 +31,35 @@ object NotificationChannels {
     fun channelFor(type: String): String =
         when (type) {
             PushTypes.QUESTION_ANSWERED, PushTypes.QUESTIONS_COMPLETED, PushTypes.THREAD_MESSAGE -> PARTNER
+
             PushTypes.MOOD_SET, PushTypes.FEELING_ASKED, PushTypes.DAY_RATED, PushTypes.APPRECIATION_SENT -> PARTNER
+
             PushTypes.STREAK_MILESTONE -> PARTNER
+
             PushTypes.MEMORY_CREATED, PushTypes.MEMORY_SIDE_ADDED, PushTypes.MEMORY_SIDE_ASKED -> PARTNER
-            PushTypes.LETTER_SEALED, PushTypes.LETTER_DELIVERED, PushTypes.SONG_SHARED -> PARTNER
+
+            PushTypes.LETTER_SEALED, PushTypes.LETTER_DELIVERED, PushTypes.SONG_SHARED,
+            PushTypes.OUR_SONG_SET,
+            -> PARTNER
+
             PushTypes.EVENT_CREATED, PushTypes.EVENT_UPDATED -> PARTNER
+
             PushTypes.GAME_TURN, PushTypes.GAME_FINISHED -> PARTNER
+
             PushTypes.CHECKIN_DONE, PushTypes.DATE_IDEA_MATCH -> PARTNER
+
             PushTypes.LOCATION_CONSENT_CHANGED -> PARTNER
+
             PushTypes.PLACE_ARRIVE, PushTypes.PLACE_LEAVE -> PLACES
+
             PushTypes.TRIP_STARTED, PushTypes.TRIP_NEAR, PushTypes.TRIP_ARRIVED -> PARTNER
+
             PushTypes.EVENT_REMINDER -> REMINDERS
+
             PushTypes.NUDGE_SENT, PushTypes.GAME_NUDGE -> NUDGES
+
             PushTypes.NEW_DAY, PushTypes.RITUAL_REMINDER -> REMINDERS
+
             else -> ACCOUNT
         }
 

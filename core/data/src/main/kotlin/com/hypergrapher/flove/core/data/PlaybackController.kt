@@ -15,12 +15,14 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withTimeoutOrNull
 import java.time.Duration
 import java.time.Instant
 import javax.inject.Inject
@@ -59,6 +61,7 @@ class PlaybackController
         private val app: SpotifyApp,
         private val preferences: UserPreferences,
         private val songs: SongsRepository,
+        private val quiet: QuietPhone,
         foreground: ForegroundState,
         private val clock: Clock,
         @ApplicationScope private val scope: CoroutineScope,
@@ -186,6 +189,41 @@ class PlaybackController
             return if (unsure) PlayResult.AskSame(ready) else start(listOf(ready))
         }
 
+        /** "Is this the same song?": yes plays Spotify's, no opens the one of YouTube Music from now on. */
+        suspend fun answerSame(
+            song: PlayableSong,
+            same: Boolean,
+        ): PlayResult {
+            songs.setSame(song, same)
+            val version = song.track?.spotify
+            if (!same || version == null) return PlayResult.OpenIt
+            return start(listOf(song.copy(track = song.track?.copy(spotify = version.copy(sure = true)))))
+        }
+
+        /**
+         * A memory or a letter with its song opened: Spotify starts it by itself, if the person wants that and nothing
+         * else is to be heard (docs/design/14-music.md 5.5). True when it started.
+         */
+        suspend fun startWithMoment(song: PlayableSong): Boolean {
+            if (!preferences.songsWithMoments.first() || !quiet.allowsSound()) return false
+            if (waitedWay() != PlayWay.Here || reach(ask = false) != null) return false
+            val before = withTimeoutOrNull(PLAYER_WAIT_MS) { remote.player.filterNotNull().first() }
+            val ready = if (before?.playing == true) null else songs.withSpotify(song).takeIf { it.spotifyRef != null }
+            val canPlay = remote.link.value == SpotifyLink.Connected(canPlay = true)
+            return ready != null && canPlay && start(listOf(ready)) == PlayResult.Started
+        }
+
+        /** The page is closed: its song pauses, unless something else plays by now. */
+        suspend fun endWithMoment(song: PlayableSong) {
+            val playing = remote.player.value?.playing == true
+            if (playing && mine.value.started
+                    ?.song
+                    ?.ref == song.ref
+            ) {
+                remote.pause()
+            }
+        }
+
         /** The [list] one after the other; the songs Spotify doesn't have are left out. */
         suspend fun playAll(list: List<PlayableSong>): PlayResult = start(list.filter { it.spotifyRef != null })
 
@@ -296,6 +334,9 @@ class PlaybackController
 
         private companion object {
             val SPOTIFY_WAYS = setOf(PlayWay.Here, PlayWay.Connect)
+
+            /** Right after connecting Spotify says within a moment what it has on, or nothing at all. */
+            const val PLAYER_WAIT_MS = 1_500L
             val START_PATIENCE: Duration = Duration.ofSeconds(8)
         }
     }

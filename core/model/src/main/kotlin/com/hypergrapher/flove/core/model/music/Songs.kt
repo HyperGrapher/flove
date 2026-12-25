@@ -1,6 +1,7 @@
 package com.hypergrapher.flove.core.model.music
 
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
@@ -215,7 +216,58 @@ sealed interface SongPick {
     data object Remove : SongPick
 }
 
+/** A song somebody chose in the picker, with what the form shows of it until it is saved. */
+@Serializable
+data class ChosenSong(
+    val pick: SongPick,
+    override val ref: SongRef,
+    val name: String?,
+    val by: String? = null,
+    val coverUrl: String? = null,
+    val coverWidth: Int? = null,
+    val coverHeight: Int? = null,
+) : NamedSong {
+    override val ownTitle: String? get() = name
+    override val ownArtist: String? get() = by
+    override val track: Track?
+        get() = name?.let { Track(it, by, coverUrl, coverWidth, coverHeight) }
+}
+
+/** The song of a memory or a letter while it is being edited. [was] is what it had before. */
+@Serializable
+data class SongChoice(
+    val was: String? = null,
+    val chosen: ChosenSong? = null,
+    val removed: Boolean = false,
+) {
+    /** What the server is told; null when nothing changed. */
+    val pick: SongPick?
+        get() =
+            when {
+                chosen != null -> chosen.pick
+                removed && was != null -> SongPick.Remove
+                else -> null
+            }
+
+    fun choose(song: ChosenSong) = copy(chosen = song, removed = false)
+
+    fun remove() = copy(chosen = null, removed = true)
+
+    /** The song as the form shows it; [find] looks in Our songs. */
+    fun shown(find: (String) -> NamedSong?): NamedSong? = chosen ?: was?.takeIf { !removed }?.let(find)
+
+    fun keep(): String = Json.encodeToString(this)
+
+    companion object {
+        /** What [keep] wrote; null for anything else. */
+        fun restore(kept: String?): SongChoice? =
+            kept?.let { runCatching { Json.decodeFromString<SongChoice>(it) }.getOrNull() }
+    }
+}
+
 object SongRules {
+    const val SEARCH_FROM = 2
+
     const val TITLE_MAX = 80
     const val NOTE_MAX = 280
 

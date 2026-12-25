@@ -148,4 +148,41 @@
     <string name="songs_shuffle">Shuffle</string>
     <string name="songs_play_some">%1$d of %2$d songs can play in Spotify</string>
     <string name="songs_playing_now">Playing now</string>
+
+    <!-- Search and songs on moments (M21C) -->
+    <string name="pick_title">Which song?</string>
+    <string name="pick_text">It also goes into Our songs.</string>
+    <string name="pick_playing_now">Playing in Spotify now</string>
+    <string name="pick_search">Search</string>
+    <string name="pick_search_both">Spotify and YouTube Music</string>
+    <string name="pick_search_spotify">Spotify</string>
+    <string name="pick_link">Paste a link</string>
+    <string name="pick_link_text">From Spotify or YouTube Music</string>
+    <string name="pick_link_help">In the music app: Share, then copy the link.</string>
+    <string name="pick_name_text">Nobody told us its name. What is it called?</string>
+    <string name="pick_take">Take this song</string>
+    <string name="search_title">Find a song</string>
+    <string name="search_hint">Title or artist</string>
+    <string name="search_ours_hint">Search in Our songs</string>
+    <string name="search_clear">Clear</string>
+    <string name="search_start">Type a title, an artist, or both.</string>
+    <string name="search_failed">The search didn\'t answer. Are you online?</string>
+    <string name="search_nothing_title">Nothing found</string>
+    <string name="search_nothing">No song for “%1$s”. Try fewer words.</string>
+    <string name="search_youtube">Not there? Search YouTube Music</string>
+    <string name="search_youtube_again">YouTube Music didn\'t answer. Try again</string>
+    <string name="search_used_up">YouTube search is back at %1$s. A song shared from YouTube Music works at any time.</string>
+    <string name="search_used_up_later">YouTube search is back tomorrow. A song shared from YouTube Music works at any time.</string>
+    <string name="same_title">Is this the same song?</string>
+    <string name="same_text">It came from YouTube Music, and Spotify has one that looks like it.</string>
+    <string name="same_from_youtube">FROM YOUTUBE MUSIC</string>
+    <string name="same_in_spotify">IN SPOTIFY</string>
+    <string name="same_yes">Yes, play it in Spotify</string>
+    <string name="same_no">No, open YouTube Music</string>
+    <string name="our_song_make">Make it our song</string>
+    <string name="our_song_not">Not our song any more</string>
+    <string name="our_song_heading">OUR SONG</string>
+    <string name="music_moments_title">Play songs with memories and letters</string>
+    <string name="music_moments_text">Spotify starts a memory\'s or letter\'s song when you open it, and pauses when you leave. Never over other music or on silent.</string>
+    <string name="music_moments_needs">Needs Spotify Premium and “Connect Spotify”.</string>
 </resources>

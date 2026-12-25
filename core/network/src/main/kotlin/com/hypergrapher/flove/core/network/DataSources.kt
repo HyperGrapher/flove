@@ -320,6 +320,9 @@ interface SongsDataSource {
     /** `keep_moment_song`: puts [userId]'s Song of the moment into Our songs under their name, once. */
     suspend fun keepMoment(userId: String)
 
+    /** The Edge Function `music`: the names of what this build of the server can do right now. */
+    suspend fun parts(): Set<String>
+
     /** The Edge Function `music`: songs called [query] at [service], from the [offset]th on (Spotify only). */
     suspend fun search(
         query: String,

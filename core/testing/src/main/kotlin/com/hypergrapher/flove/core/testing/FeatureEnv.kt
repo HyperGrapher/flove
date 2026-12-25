@@ -152,6 +152,7 @@ class FeatureEnv(
             SpotifyApp("client", "flove-spotify://callback"),
             preferences,
             songs,
+            { true },
             foreground,
             clock,
             scope,

@@ -47,11 +47,11 @@ internal fun SongPlayArea(
     val player = state.playback.player
     val spacing = FloveTheme.spacing
     when {
-        player != null && state.playback.isOn(song.ref) -> {
+        player != null && state.playback.isOn(song) -> {
             Player(state, player)
         }
 
-        state.playback.canStart(song.ref) -> {
+        state.playback.canStart(song) -> {
             FloveButton(
                 stringResource(UiR.string.player_play),
                 { state.actions.onPlay(song) },

@@ -113,6 +113,8 @@ class NotificationText(
                 "notif_song_today_title" to R.string.notif_song_today_title,
                 "notif_song_shared_title" to R.string.notif_song_shared_title,
                 "notif_song_shared_body" to R.string.notif_song_shared_body,
+                "notif_our_song_set_title" to R.string.notif_our_song_set_title,
+                "notif_our_song_set_body" to R.string.notif_our_song_set_body,
                 "notif_letter_sealed_title" to R.string.notif_letter_sealed_title,
                 "notif_letter_sealed_body" to R.string.notif_letter_sealed_body,
                 "notif_letter_delivered_title" to R.string.notif_letter_delivered_title,

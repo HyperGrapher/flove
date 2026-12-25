@@ -158,6 +158,14 @@ class FakeSongsDataSource(
         abilities += canPlay
     }
 
+    /** What the server can do. */
+    var parts = setOf("spotify_search", "youtube_search")
+
+    override suspend fun parts(): Set<String> {
+        failIfSet()
+        return parts
+    }
+
     /** What the search finds, by service; a service that isn't here is off. */
     val catalogue = mutableMapOf<SongService, SongSearch>()
     val searched = mutableListOf<String>()

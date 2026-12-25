@@ -20,24 +20,35 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.hypergrapher.flove.core.designsystem.FloveBottomSheet
 import com.hypergrapher.flove.core.designsystem.FloveButton
+import com.hypergrapher.flove.core.designsystem.FloveButtonSize
 import com.hypergrapher.flove.core.designsystem.FloveButtonVariant
 import com.hypergrapher.flove.core.designsystem.FloveIcons
 import com.hypergrapher.flove.core.designsystem.FloveTheme
+import com.hypergrapher.flove.core.designsystem.SongArt
+import com.hypergrapher.flove.core.designsystem.SongRow
 import com.hypergrapher.flove.core.designsystem.Turntable
 import com.hypergrapher.flove.core.designsystem.color
 import com.hypergrapher.flove.core.model.ActivityType
+import com.hypergrapher.flove.core.model.music.PlayableSong
 import com.hypergrapher.flove.core.model.music.Playback
 import com.hypergrapher.flove.core.model.music.SongService
 import com.hypergrapher.flove.core.model.music.SpotifyProblem
+import com.hypergrapher.flove.core.model.music.Track
+import com.hypergrapher.flove.core.ui.songs.LocalSongBook
+import com.hypergrapher.flove.core.ui.songs.LocalSongPicker
 import com.hypergrapher.flove.core.ui.songs.LocalSongPlayer
 import com.hypergrapher.flove.core.ui.songs.SongApps
 import com.hypergrapher.flove.core.ui.songs.SongPlayer
 import com.hypergrapher.flove.core.ui.songs.SongPlayerActions
+import com.hypergrapher.flove.core.ui.songs.art
+import com.hypergrapher.flove.core.ui.songs.songArt
+import com.hypergrapher.flove.core.ui.songs.titleText
 
 /** Gives every screen inside [content] the player, and shows its sheets over them. */
 @Composable
 fun SongPlayerHost(
     viewModel: SongPlayerViewModel = hiltViewModel(),
+    books: SongBookViewModel = hiltViewModel(),
     content: @Composable () -> Unit,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -61,7 +72,16 @@ fun SongPlayerHost(
             )
         }
     val player = SongPlayer(state.playback.withProblem(state), state.starting, state.connecting, actions)
-    CompositionLocalProvider(LocalSongPlayer provides player, content = content)
+    val book by books.book.collectAsStateWithLifecycle()
+    val picker = remember { HostedSongPicker() }
+    CompositionLocalProvider(
+        LocalSongPlayer provides player,
+        LocalSongBook provides book,
+        LocalSongPicker provides picker,
+    ) {
+        content()
+        picker.Pages()
+    }
     PlayerSheets(state, viewModel, onInstead = {
         viewModel.closeSheet()
         instead?.invoke()
@@ -94,6 +114,12 @@ private fun PlayerSheets(
                             }
                         },
                 )
+            }
+        }
+
+        is PlayerSheet.Same -> {
+            FloveBottomSheet(onDismiss = viewModel::closeSheet, accent = ActivityType.Music.color) {
+                SameSong(sheet.song, onAnswer = { viewModel.answerSame(sheet.song, it) })
             }
         }
 
@@ -162,6 +188,62 @@ fun ConnectSpotify(
             variant = FloveButtonVariant.Ghost,
         )
     }
+}
+
+/** Both songs one above the other, and one answer for good (mockup `search-same`). */
+@Composable
+fun SameSong(
+    song: PlayableSong,
+    onAnswer: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val version = song.track?.spotify ?: return
+    val theirs = Track(version.title, version.artist, version.coverUrl, durationMs = version.durationMs)
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(FloveTheme.spacing.s4)) {
+        SheetTitle(stringResource(R.string.same_title), stringResource(R.string.same_text))
+        SameRow(stringResource(R.string.same_from_youtube), song.art, song.titleText(), song.artist, song.track)
+        SameRow(
+            stringResource(R.string.same_in_spotify),
+            songArt(version.ref, theirs),
+            version.title,
+            version.artist,
+            theirs,
+        )
+        FloveButton(
+            stringResource(R.string.same_yes),
+            { onAnswer(true) },
+            Modifier.fillMaxWidth(),
+            size = FloveButtonSize.Large,
+            leadingIcon = FloveIcons.Play,
+        )
+        FloveButton(
+            stringResource(R.string.same_no),
+            { onAnswer(false) },
+            Modifier.fillMaxWidth(),
+            variant = FloveButtonVariant.Ghost,
+        )
+    }
+}
+
+@Composable
+private fun SameRow(
+    heading: String,
+    art: SongArt,
+    title: String,
+    artist: String?,
+    track: Track?,
+) = Column(verticalArrangement = Arrangement.spacedBy(FloveTheme.spacing.s2)) {
+    Text(heading, style = FloveTheme.type.eyebrow, color = FloveTheme.colors.text3)
+    SongRow(
+        art,
+        title,
+        artist = artist,
+        end = {
+            track?.durationMs?.let {
+                Text(timeText(it), style = FloveTheme.type.caption, color = FloveTheme.colors.text2)
+            }
+        },
+    )
 }
 
 @Composable

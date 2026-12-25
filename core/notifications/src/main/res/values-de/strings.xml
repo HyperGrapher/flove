@@ -106,4 +106,6 @@
     <string name="notif_song_today_title">%1$s hat den Song des Tages ausgesucht</string>
     <string name="notif_song_shared_title">%1$s hat einen Song geteilt</string>
     <string name="notif_song_shared_body">Tippe, um zu sehen, welchen</string>
+    <string name="notif_our_song_set_title">%1$s hat unseren Song ausgesucht</string>
+    <string name="notif_our_song_set_body">Tippe, um zu sehen, welchen</string>
 </resources>

@@ -101,6 +101,12 @@ class SongViewModel
 
         fun react(reaction: SongReaction?) = act { songs.react(it.id, reaction) }
 
+        /** Our song, or not any more; both of us may say so. */
+        fun makeOurs(
+            ours: Boolean,
+            onDone: () -> Unit,
+        ) = act(onDone) { songs.setOurSong(it.id.takeIf { ours }) }
+
         fun rename(
             title: String,
             artist: String,

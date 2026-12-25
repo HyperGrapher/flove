@@ -212,4 +212,35 @@ class PlaybackControllerTest {
             assertEquals(PlayResult.OpenIt, playback.play(tune('y', SongService.YouTube)))
             assertTrue(songsSource.matched.isEmpty())
         }
+
+    @Test
+    fun `my answer to the question plays Spotify's song or opens the other app`() =
+        player {
+            val video = tune('y', SongService.YouTube)
+            val version = SpotifyVersion("S".repeat(22), sure = false, title = "Harbour - Live")
+            songsSource.versions[video.ref.id] = version
+            val asked = playback.play(video) as PlayResult.AskSame
+            assertEquals(PlayResult.OpenIt, playback.answerSame(asked.song, false))
+            assertTrue(spotify.played.isEmpty())
+            assertEquals(PlayResult.Started, playback.answerSame(asked.song, true))
+            assertEquals(listOf(version.ref), spotify.played)
+        }
+
+    @Test
+    fun `a letter's song starts by itself only where that was asked for, and never over anything`() =
+        player {
+            val song = tune('l')
+            assertFalse("off by default", playback.startWithMoment(song))
+            songs.setPlayWithMoments(true)
+            soundAllowed = false
+            assertFalse("on silent, over music, with TalkBack", playback.startWithMoment(song))
+            soundAllowed = true
+            assertTrue(playback.startWithMoment(song))
+            playback.state.first { it.isPlaying(song.ref) }
+            assertFalse("something plays already", playback.startWithMoment(tune('m')))
+            playback.endWithMoment(tune('m'))
+            assertTrue("another page's song goes on", spotify.player.value?.playing == true)
+            playback.endWithMoment(song)
+            assertFalse(spotify.player.value?.playing == true)
+        }
 }

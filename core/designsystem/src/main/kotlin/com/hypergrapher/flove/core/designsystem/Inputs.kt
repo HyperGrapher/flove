@@ -1,5 +1,6 @@
 package com.hypergrapher.flove.core.designsystem
 
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -12,6 +13,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -28,12 +30,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.autofill.ContentType
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
@@ -42,10 +46,12 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.contentType
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 
 private const val RING_ALPHA = 0.18f
@@ -320,3 +326,65 @@ fun OtpField(
 }
 
 const val OTP_LENGTH = 6
+
+private const val FIELD_GLOW = 0.22f
+
+/** A search field: the magnifier in front, a cross that empties it, and a soft ring while it has the focus. */
+@Composable
+fun FloveSearchField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    placeholder: String,
+    clearLabel: String,
+    modifier: Modifier = Modifier,
+    onSearch: () -> Unit = {},
+) {
+    val c = FloveTheme.colors
+    val interaction = remember { MutableInteractionSource() }
+    val focused by interaction.collectIsFocusedAsState()
+    val shape = RoundedCornerShape(FloveTheme.radii.xl)
+    val ring by animateColorAsState(
+        if (focused) c.violet.copy(alpha = FIELD_GLOW) else Color.Transparent,
+        label = "ring",
+    )
+    BasicTextField(
+        value = value,
+        onValueChange = onValueChange,
+        singleLine = true,
+        interactionSource = interaction,
+        textStyle = FloveTheme.type.body.copy(color = c.text),
+        cursorBrush = SolidColor(c.violet2),
+        keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, imeAction = ImeAction.Search),
+        keyboardActions = KeyboardActions(onSearch = { onSearch() }),
+        modifier = modifier.semantics { contentDescription = placeholder },
+    ) { field ->
+        Row(
+            Modifier
+                .border(4.dp, ring, RoundedCornerShape(FloveTheme.radii.xl + 4.dp))
+                .padding(4.dp)
+                .clip(shape)
+                .background(c.card)
+                .border(1.dp, if (focused) c.violet2 else c.line2, shape)
+                .fillMaxWidth()
+                .heightIn(min = 52.dp)
+                .padding(start = FloveTheme.spacing.s4, end = FloveTheme.spacing.s1),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(FloveTheme.spacing.s3),
+        ) {
+            Icon(FloveIcons.Search, null, Modifier.size(20.dp), tint = if (focused) c.violet2 else c.text2)
+            Box(Modifier.weight(1f)) {
+                if (value.isEmpty()) {
+                    Text(
+                        placeholder,
+                        style = FloveTheme.type.body,
+                        color = c.text3,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                field()
+            }
+            if (value.isNotEmpty()) FloveIconButton(FloveIcons.X, clearLabel, { onValueChange("") }, tint = c.text2)
+        }
+    }
+}
