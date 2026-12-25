@@ -23,6 +23,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -34,6 +35,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.hypergrapher.flove.core.model.ActivityType
 
 /** One of the two on a hero: the name, the photo and, on Home, whether they are here and how they feel. */
 @Immutable
@@ -44,6 +46,8 @@ data class HeroPerson(
     val here: Boolean = false,
     /** The feeling they share right now, as a small badge on the avatar. */
     val mood: ImageVector? = null,
+    /** They listen to something right now: small moving bars on the avatar (M21F). */
+    val listening: Boolean = false,
     /** The line under the avatar ("Deniz", "here now"); null leaves it out. */
     val caption: String? = null,
 )
@@ -143,6 +147,23 @@ private fun Face(
                     contentAlignment = Alignment.Center,
                 ) { Icon(person.mood, null, Modifier.size(MoodIcon), tint = c.amber) }
             }
+            if (person.listening) {
+                Box(
+                    Modifier
+                        .align(Alignment.TopEnd)
+                        .offset(x = MoodOut, y = -MoodOut)
+                        .size(MoodBadge)
+                        .background(c.bg, CircleShape)
+                        .padding(2.dp)
+                        .background(
+                            ActivityType.Music.color
+                                .copy(alpha = 0.22f)
+                                .over(c.card),
+                            CircleShape,
+                        ).border(1.dp, ActivityType.Music.color.copy(alpha = 0.5f), CircleShape),
+                    contentAlignment = Alignment.Center,
+                ) { SoundBars(Modifier.scale(BARS_SCALE), animate = run) }
+            }
         }
         if (person.caption != null) {
             Text(
@@ -198,3 +219,4 @@ private val FaceRing = 5.dp
 private val MoodBadge = 26.dp
 private val MoodOut = 6.dp
 private val MoodIcon = 14.dp
+private const val BARS_SCALE = 0.62f

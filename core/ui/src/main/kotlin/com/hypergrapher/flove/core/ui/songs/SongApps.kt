@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
+import android.os.Bundle
 import com.hypergrapher.flove.core.model.music.SongRef
 import com.hypergrapher.flove.core.model.music.SongService
 
@@ -28,6 +29,9 @@ private val SongService.site: String
             SongService.Hum -> ""
         }
 
+/** With this in the bundle, even empty, a browser shows a "custom tab" instead of its own window. */
+private const val TAB_SESSION = "android.support.customtabs.extra.SESSION"
+
 object SongApps {
     fun installed(
         context: Context,
@@ -48,6 +52,24 @@ object SongApps {
         val page = view(song.url)
         return start(context, view(song.url).setPackage(song.service.packageName)) || start(context, page)
     }
+
+    /** Our playlist in Spotify, else on the web. */
+    fun openPlaylist(
+        context: Context,
+        url: String,
+    ): Boolean = start(context, view(url).setPackage(SongService.Spotify.packageName)) || start(context, view(url))
+
+    /** Spotify's own sign-in, in a tab of the browser over Flove. A browser that knows no tabs opens it as a page. */
+    fun signIn(
+        context: Context,
+        url: String,
+    ): Boolean =
+        try {
+            context.startActivity(view(url).putExtras(Bundle().apply { putBinder(TAB_SESSION, null) }))
+            true
+        } catch (_: ActivityNotFoundException) {
+            false
+        }
 
     /** The music app itself, else its site. */
     fun launch(

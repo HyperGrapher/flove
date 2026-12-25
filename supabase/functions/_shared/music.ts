@@ -46,7 +46,7 @@ const MATCH_DAYS = 30;
 const SAME_MS = 5000;
 const CLOSE_MS = 20_000;
 
-const SPOTIFY_ID = /^[A-Za-z0-9]{22}$/;
+export const SPOTIFY_ID = /^[A-Za-z0-9]{22}$/;
 const YOUTUBE_ID = /^[A-Za-z0-9_-]{11}$/;
 const YOUTUBE_HOSTS = ['music.youtube.com', 'www.youtube.com', 'youtube.com', 'm.youtube.com'];
 
@@ -266,7 +266,7 @@ interface Snippet {
   thumbnails?: Record<string, { url?: unknown; width?: unknown; height?: unknown }>;
 }
 
-function spotifyTrackOf(body: Record<string, unknown>): Track | undefined {
+export function spotifyTrackOf(body: Record<string, unknown>): Track | undefined {
   const title = text(body.name);
   if (title === undefined) return undefined;
   const image = (body.album as { images?: { url?: unknown; width?: unknown; height?: unknown }[] } | undefined)?.images?.[0];
@@ -359,7 +359,7 @@ async function saveTrack(backend: Backend, service: Service, id: string, track: 
   }, null);
 }
 
-const shown = (found: Found[]) =>
+export const shown = (found: Found[]) =>
   found.map((f) => ({
     service: f.service,
     external_id: f.id,
@@ -371,7 +371,7 @@ const shown = (found: Found[]) =>
     duration_ms: f.durationMs,
   }));
 
-async function partOn(name: string, backend: Backend): Promise<boolean> {
+export async function partOn(name: string, backend: Backend): Promise<boolean> {
   return ((await backend.rpc('music_switches', { p_names: [name] }, null)) as Record<string, boolean>)[name] === true;
 }
 
@@ -484,8 +484,15 @@ async function config(keys: MusicKeys, backend: Backend): Promise<Response> {
   return json(Object.fromEntries(Object.entries(parts).map(([name, key]) => [name, key && on[name] === true])), 200);
 }
 
-export function handleMusic(req: Request, music: Music, deps: { backend: Backend; keys: MusicKeys }): Promise<Response> {
-  return forCaller(req, 'music', deps.backend, async () => {
+/** The person's own Spotify (spotify_account.ts). Null: that action is not one of its. */
+export type AccountActions = (body: Record<string, unknown>, userId: string) => Promise<Response | null>;
+
+export function handleMusic(
+  req: Request,
+  music: Music,
+  deps: { backend: Backend; keys: MusicKeys; account?: AccountActions },
+): Promise<Response> {
+  return forCaller(req, 'music', deps.backend, async (_token, userId) => {
     const body = (await req.json().catch(() => null)) as
       | { action?: unknown; text?: unknown; query?: unknown; service?: unknown; offset?: unknown; id?: unknown }
       | null;
@@ -499,7 +506,7 @@ export function handleMusic(req: Request, music: Music, deps: { backend: Backend
       case 'config':
         return await config(deps.keys, deps.backend);
       default:
-        return json({ message: 'FLOVE:INVALID:action' }, 400);
+        return (body && await deps.account?.(body, userId)) || json({ message: 'FLOVE:INVALID:action' }, 400);
     }
   });
 }

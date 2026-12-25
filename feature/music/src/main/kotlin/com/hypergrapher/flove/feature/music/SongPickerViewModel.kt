@@ -6,10 +6,12 @@ import com.hypergrapher.flove.core.common.Clock
 import com.hypergrapher.flove.core.common.Outcome
 import com.hypergrapher.flove.core.data.CurrentSongSource
 import com.hypergrapher.flove.core.data.SongsRepository
+import com.hypergrapher.flove.core.data.SpotifyAccountRepository
 import com.hypergrapher.flove.core.model.music.ChosenSong
 import com.hypergrapher.flove.core.model.music.CurrentSong
 import com.hypergrapher.flove.core.model.music.FoundSong
 import com.hypergrapher.flove.core.model.music.NamedSong
+import com.hypergrapher.flove.core.model.music.RecentSong
 import com.hypergrapher.flove.core.model.music.Song
 import com.hypergrapher.flove.core.model.music.SongLink
 import com.hypergrapher.flove.core.model.music.SongPick
@@ -29,10 +31,11 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.time.Instant
 import javax.inject.Inject
 
 /** Where the picker stands. */
-enum class PickerStep { Menu, Search, Ours, Link }
+enum class PickerStep { Menu, Recent, Search, Ours, Link }
 
 /** What one service found. */
 data class FoundPart(
@@ -48,6 +51,9 @@ data class SongPickerUi(
     val canSearchYouTube: Boolean = false,
     /** What Spotify on this phone plays right now. */
     val current: CurrentSong? = null,
+    /** My last plays, if I let Flove ask for them. Only I see them. */
+    val recent: List<RecentSong> = emptyList(),
+    val now: Instant = Instant.EPOCH,
     val query: String = "",
     val spotify: FoundPart = FoundPart(),
     /** Null until somebody asks for it. */
@@ -77,6 +83,7 @@ class SongPickerViewModel
     @Inject
     constructor(
         private val songs: SongsRepository,
+        private val accounts: SpotifyAccountRepository,
         current: CurrentSongSource,
         private val clock: Clock,
     ) : ViewModel() {
@@ -92,7 +99,7 @@ class SongPickerViewModel
                     canSearch = SongsRepository.SPOTIFY_SEARCH in parts,
                     canSearchYouTube = SongsRepository.YOUTUBE_SEARCH in parts,
                     current = signal.current(clock.now())?.takeIf { it.playing },
-                    ours = songs.filter { it.fits(now.oursQuery) },
+                    ours = songs.filter { it.fits(now.oursQuery, it.note) },
                     oursCount = songs.size,
                 )
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), SongPickerUi())
@@ -105,8 +112,14 @@ class SongPickerViewModel
         fun start(step: PickerStep) {
             searching?.cancel()
             more?.cancel()
-            doing.value = SongPickerUi(step = step)
-            viewModelScope.launch { songs.refreshParts() }
+            // the last answer stays until the new one is there
+            doing.value = SongPickerUi(step = step, recent = doing.value.recent, now = clock.now())
+            viewModelScope.launch {
+                songs.refreshParts()
+                accounts.refresh()
+                val recent = accounts.recent().orEmpty()
+                doing.update { it.copy(recent = recent, now = clock.now()) }
+            }
         }
 
         fun go(step: PickerStep) = doing.update { it.copy(step = step, linkError = null, unnamed = null) }
@@ -259,12 +272,6 @@ class SongPickerViewModel
         private fun NamedSong.chosenAs(pick: SongPick) =
             ChosenSong(pick, ref, title, artist, track?.coverUrl, track?.coverWidth, track?.coverHeight)
 
-        private fun Song.fits(query: String): Boolean {
-            val words = query.trim().split(' ').filter { it.isNotEmpty() }
-            val text = listOfNotNull(title, artist, note).joinToString(" ")
-            return words.all { text.contains(it, ignoreCase = true) }
-        }
-
         private companion object {
             const val STOP_TIMEOUT_MS = 5_000L
             const val REST_MS = 400L
@@ -274,3 +281,13 @@ class SongPickerViewModel
             val NOBODY = SongRef(SongService.Spotify, "")
         }
     }
+
+/** Every word stands somewhere in the song's name, or in the line that came with it. */
+internal fun NamedSong.fits(
+    query: String,
+    note: String? = null,
+): Boolean {
+    val words = query.trim().split(' ').filter { it.isNotEmpty() }
+    val text = listOfNotNull(title, artist, note).joinToString(" ")
+    return words.all { text.contains(it, ignoreCase = true) }
+}

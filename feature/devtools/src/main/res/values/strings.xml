@@ -104,6 +104,8 @@
   <string name="test_partner_action_hum">Hum something for me</string>
   <string name="test_partner_action_guess_hum">Guess my hum or song, nearly right</string>
   <string name="test_partner_action_guess_hum_right">Guess my hum or song right</string>
+  <string name="test_partner_action_spotify_play">Play a song in Spotify, or stop it</string>
+  <string name="test_partner_action_top_songs">Share their top songs</string>
   <string name="test_partner_action_judge_guess">Say if my guess counts</string>
   <string name="test_partner_action_send_clip">Pick a song for me to guess</string>
   <string name="test_partner_action_play_who">Play Who sent it?</string>

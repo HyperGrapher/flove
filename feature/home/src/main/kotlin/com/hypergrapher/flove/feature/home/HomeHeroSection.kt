@@ -96,6 +96,7 @@ private fun HeroFaces(
             state.partnerName,
             state.partnerAvatar.toAvatarImage(),
             here = state.partnerHere,
+            listening = state.partnerListening,
             mood = moodOfKey(state.feelings.partner?.mood)?.icon,
             caption =
                 if (state.partnerHere) {

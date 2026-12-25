@@ -29,6 +29,10 @@ data class HomeSongsRoutes(
     val onOpenSong: (String) -> Unit = {},
     /** The share sheet without a song; `moment` when it is for the Song of the moment. */
     val onPick: (moment: Boolean) -> Unit = {},
+    /** "Thinking of you", said with a song. */
+    val onHeart: () -> Unit = {},
+    /** The switch for what my partner sees. */
+    val onSharing: () -> Unit = {},
 )
 
 /** What the two cards do. */
@@ -42,6 +46,8 @@ data class HomeSongsActions(
     val onPickMoment: () -> Unit = {},
     val onKeep: () -> Unit = {},
     val onMine: () -> Unit = {},
+    val onHeart: () -> Unit = {},
+    val onSharing: () -> Unit = {},
 )
 
 /** Today's song and Song of the moment with their view model and sheets, for Home. */
@@ -77,6 +83,8 @@ fun HomeSongs(
             onPickMoment = { routes.onPick(true) },
             onKeep = { viewModel.keep { onMessage(kept) } },
             onMine = { editing = true },
+            onHeart = routes.onHeart,
+            onSharing = routes.onSharing,
         ),
         modifier,
     )

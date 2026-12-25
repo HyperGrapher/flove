@@ -368,10 +368,13 @@ class SongsAndCoupleSyncAction
         private val songs: SongsRepository,
         private val rounds: RoundsRepository,
         private val couples: CoupleRepository,
+        private val accounts: SpotifyAccountRepository,
     ) : SyncAction {
         override suspend fun refresh(coupleId: String) {
             couples.refresh()
             songs.refresh()
+            // so does a partner who shows or hides what they listen to
+            accounts.refresh()
             // a hum that was taken back says it with this event too
             rounds.refresh()
         }

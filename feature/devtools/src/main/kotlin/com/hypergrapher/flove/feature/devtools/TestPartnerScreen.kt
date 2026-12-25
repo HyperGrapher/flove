@@ -238,6 +238,8 @@ private fun actionLabel(action: DevPartnerActions): Int =
         DevPartnerActions.JudgeGuess -> R.string.test_partner_action_judge_guess
         DevPartnerActions.SendClip -> R.string.test_partner_action_send_clip
         DevPartnerActions.PlayWho -> R.string.test_partner_action_play_who
+        DevPartnerActions.SpotifyPlay -> R.string.test_partner_action_spotify_play
+        DevPartnerActions.ShareTopSongs -> R.string.test_partner_action_top_songs
         DevPartnerActions.ToggleCanPlay -> R.string.test_partner_action_toggle_can_play
     }
 

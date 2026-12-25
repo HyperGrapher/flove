@@ -100,14 +100,16 @@ fun MomentCard(
                     )
                 }
             }
+            LiveLine(state, moving)
             when {
                 theirs != null -> TheirMoment(state, theirs, actions, moving)
-                state.myMoment == null -> NobodyHears(state.people.partnerName, animate)
+                state.myMoment == null && state.listening == null -> NobodyHears(state.people.partnerName, animate)
             }
             state.myMoment?.takeIf { state.added == null }?.let {
                 MyMomentRow(state, it, divided = theirs != null, actions.onMine)
             }
             AddCurrent(state, actions, animate)
+            if (state.iShow) TheySeeIt(state.people.partnerName, actions.onSharing)
         }
     }
 }
@@ -140,6 +142,7 @@ private fun TheirMoment(
 ) {
     val spacing = FloveTheme.spacing
     val c = FloveTheme.colors
+    val live = state.listening?.takeIf { state.sameSong }
     val slide = remember(song.setAt) { Animatable(if (state.fresh && moving) 1f else 0f) }
     val slideFrom = spacing.s10
     LaunchedEffect(song.setAt) { slide.animateTo(0f, tween(SLIDE_MS)) }
@@ -159,11 +162,13 @@ private fun TheirMoment(
             ) {
                 SongFace(state.people, mine = false)
                 Text(
-                    // "just now" already stands in the corner
-                    if (state.fresh) {
-                        state.people.partnerName
-                    } else {
-                        byLine(state.people, false, agoText(song.setAt, state.now))
+                    when {
+                        live != null -> byLine(state.people, false, stringResource(R.string.live_now))
+
+                        // "just now" already stands in the corner
+                        state.fresh -> state.people.partnerName
+
+                        else -> byLine(state.people, false, agoText(song.setAt, state.now))
                     },
                     style = FloveTheme.type.caption,
                     color = c.text2,
@@ -181,9 +186,11 @@ private fun TheirMoment(
             song.artist?.let {
                 Text(it, style = FloveTheme.type.small, color = c.text2, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
+            if (live != null) LiveBar(live, state.now, moving)
         }
-        PlaySongButton(song.playable())
+        if (live == null) PlaySongButton(song.playable())
     }
+    if (live != null) JoinThem(live, actions.onHeart)
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(spacing.s2)) {
         Box(Modifier.weight(1f)) { song.note?.let { SongQuote(it) } }
         FloveIconButton(
@@ -255,7 +262,7 @@ private fun AddCurrent(
         Text(stringResource(it.text()), style = FloveTheme.type.small, color = FloveTheme.colors.error)
     }
     when {
-        !state.spotify.installed && added == null -> {
+        !state.spotify.installed && added == null && current?.playing != true -> {
             FloveButton(
                 stringResource(R.string.pick_a_song),
                 actions.onPickMoment,
@@ -286,7 +293,13 @@ private fun AddCurrent(
 
         else -> {
             if (current != null && current.playing) {
-                NowPlaying(stringResource(R.string.moment_playing), current, start = { SoundBars(animate = animate) })
+                NowPlaying(
+                    stringResource(
+                        if (current.elsewhere) R.string.moment_playing_elsewhere else R.string.moment_playing,
+                    ),
+                    current,
+                    start = { SoundBars(animate = animate) },
+                )
             }
             FloveButton(
                 stringResource(R.string.moment_add_current),
@@ -310,19 +323,29 @@ private fun AddCurrent(
 private fun UpMark() =
     Icon(FloveIcons.Check, null, Modifier.size(FloveTheme.spacing.s5), tint = ActivityType.Music.color)
 
-/** The green strip: a small line, then the song. */
 @Composable
 private fun NowPlaying(
     label: String,
     song: CurrentSong,
     start: @Composable () -> Unit,
     end: (@Composable RowScope.() -> Unit)? = null,
+) = SongStrip(label, song.title, song.artist, start, end = end)
+
+/** The green strip: a small line, then the song. */
+@Composable
+internal fun SongStrip(
+    label: String,
+    title: String,
+    artist: String?,
+    start: @Composable () -> Unit,
+    modifier: Modifier = Modifier,
+    end: (@Composable RowScope.() -> Unit)? = null,
 ) {
     val green = ActivityType.Music.color
     val shape = RoundedCornerShape(FloveTheme.radii.tile)
     val c = FloveTheme.colors
     Row(
-        Modifier
+        modifier
             .fillMaxWidth()
             .clip(shape)
             .background(green.copy(alpha = BOX_FILL))
@@ -336,8 +359,8 @@ private fun NowPlaying(
             Text(label, style = FloveTheme.type.caption, color = c.text2)
             Text(
                 buildAnnotatedString {
-                    withStyle(SpanStyle(fontWeight = FontWeight.Bold, color = c.text)) { append(song.title) }
-                    song.artist?.let { append(" \u00b7 $it") }
+                    withStyle(SpanStyle(fontWeight = FontWeight.Bold, color = c.text)) { append(title) }
+                    artist?.let { append(" \u00b7 $it") }
                 },
                 style = FloveTheme.type.small,
                 color = c.text2,

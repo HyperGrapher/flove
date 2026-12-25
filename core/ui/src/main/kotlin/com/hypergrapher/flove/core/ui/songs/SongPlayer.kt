@@ -13,6 +13,7 @@ import androidx.compose.ui.res.stringResource
 import com.hypergrapher.flove.core.designsystem.MiniPlayer
 import com.hypergrapher.flove.core.designsystem.MiniPlayerLabels
 import com.hypergrapher.flove.core.designsystem.PlayButton
+import com.hypergrapher.flove.core.model.music.Listening
 import com.hypergrapher.flove.core.model.music.NamedSong
 import com.hypergrapher.flove.core.model.music.PlayWay
 import com.hypergrapher.flove.core.model.music.PlayableSong
@@ -28,6 +29,8 @@ import java.time.Instant
 data class SongPlayerActions(
     val onPlay: (PlayableSong) -> Unit = {},
     val onPlayAll: (List<PlayableSong>) -> Unit = {},
+    /** "Listen too": the song from where it is for my partner right now. */
+    val onJoin: (Listening) -> Unit = {},
     val onToggle: () -> Unit = {},
     val onSeek: (Long) -> Unit = {},
     val onNext: () -> Unit = {},

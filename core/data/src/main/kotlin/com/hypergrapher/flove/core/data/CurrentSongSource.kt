@@ -6,7 +6,9 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.PackageManager
 import androidx.core.content.ContextCompat
+import com.hypergrapher.flove.core.common.Clock
 import com.hypergrapher.flove.core.model.music.CurrentSong
+import com.hypergrapher.flove.core.model.music.Listening
 import com.hypergrapher.flove.core.model.music.SongRef
 import com.hypergrapher.flove.core.model.music.SongService
 import com.hypergrapher.flove.core.model.music.SpotifyLink
@@ -23,7 +25,9 @@ import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
 import java.time.Instant
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -36,8 +40,17 @@ data class SpotifySignal(
     val song: HeardSong? = null,
     /** It said something at all, so "Device Broadcast Status" is on. */
     val heard: Boolean = false,
+    /** What the connected account plays while this phone is quiet (M21F). */
+    val elsewhere: HeardSong? = null,
 ) {
-    fun current(now: Instant): CurrentSong? = song?.let { CurrentSong(it.ref, it.title, it.artist, it.playingAt(now)) }
+    fun current(now: Instant): CurrentSong? {
+        val here = song?.let { CurrentSong(it.ref, it.title, it.artist, it.playingAt(now)) }
+        if (here?.playing == true) return here
+        // Spotify's servers still name a song for a moment after it was paused here
+        val there = elsewhere?.takeIf { it.playingAt(now) && it.ref != here?.ref } ?: return here
+        // a phone that never said a word may well be the one that plays
+        return CurrentSong(there.ref, there.title, there.artist, playing = true, elsewhere = heard)
+    }
 }
 
 /** A song as the broadcast names it. [startedAt] is when it began, moved by a pause or a jump. */
@@ -187,9 +200,42 @@ internal fun SpotifyPlayer?.signal(): SpotifySignal {
     )
 }
 
+/** This phone first; while it is quiet, what the connected account plays on any other device (M21F). */
+@Singleton
+class SongAnywhere
+    @Inject
+    constructor(
+        phone: SpotifyCurrentSong,
+        accounts: SpotifyAccountRepository,
+        secrets: SecretSongs,
+        clock: Clock,
+    ) : CurrentSongSource {
+        @OptIn(ExperimentalCoroutinesApi::class)
+        override val signals: Flow<SpotifySignal> =
+            phone.signals.flatMapLatest { here ->
+                if (here.song?.playingAt(clock.now()) == true) {
+                    flowOf(here)
+                } else {
+                    combine(accounts.myNow.onStart { emit(null) }, secrets.refs) { now, hidden ->
+                        here.copy(elsewhere = now?.takeIf { it.song.ref !in hidden }?.heard())
+                    }.distinctUntilChanged()
+                }
+            }
+    }
+
+private fun Listening.heard() =
+    HeardSong(
+        ref = song.ref,
+        title = song.track.title,
+        artist = song.track.artist,
+        lengthMs = song.track.durationMs ?: 0,
+        startedAt = at.minusMillis(positionMs),
+        going = playing,
+    )
+
 @Module
 @InstallIn(SingletonComponent::class)
 abstract class CurrentSongModule {
     @Binds
-    abstract fun currentSong(impl: SpotifyCurrentSong): CurrentSongSource
+    abstract fun currentSong(impl: SongAnywhere): CurrentSongSource
 }

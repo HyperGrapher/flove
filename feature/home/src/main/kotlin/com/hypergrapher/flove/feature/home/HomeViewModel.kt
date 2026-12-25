@@ -13,6 +13,7 @@ import com.hypergrapher.flove.core.data.ProfileRepository
 import com.hypergrapher.flove.core.data.QuestionsRepository
 import com.hypergrapher.flove.core.data.RitualsRepository
 import com.hypergrapher.flove.core.data.SignedUrls
+import com.hypergrapher.flove.core.data.SpotifyAccountRepository
 import com.hypergrapher.flove.core.data.StreakRepository
 import com.hypergrapher.flove.core.model.AvatarLink
 import com.hypergrapher.flove.core.model.HandCard
@@ -85,6 +86,8 @@ data class HomeUiState(
     val onThisDayPhoto: String? = null,
     /** My partner has Flove open right now (Home, Explore or a round, D-231). */
     val partnerHere: Boolean = false,
+    /** They listen to something in Spotify and show it (M21F). */
+    val partnerListening: Boolean = false,
     /** The hour on this phone, for the greeting and for what comes next. */
     val hour: Int = 12,
     /** Whether the evening of the couple's day runs ([eveningRuns]); null goes by the [hour] alone. */
@@ -105,6 +108,7 @@ enum class NudgeFeedback { Sent, TooSoon, DailyLimit, Failed }
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
+@Suppress("LongParameterList") // Home shows something of everything
 class HomeViewModel
     @Inject
     constructor(
@@ -119,6 +123,7 @@ class HomeViewModel
         private val streak: StreakRepository,
         private val memories: MemoriesRepository,
         private val live: GamesLive,
+        accounts: SpotifyAccountRepository,
     ) : ViewModel() {
         /** Avatar links change when a path changes; the signed URL is looked up (and cached) per path. */
         private fun avatars(path: kotlinx.coroutines.flow.Flow<String?>) =
@@ -150,12 +155,19 @@ class HomeViewModel
                 .map { memory -> memory to memory?.coverPath?.let { signedUrls.memoryPhoto(smallPhotoPath(it)) } }
 
         private val withStreak =
-            combine(base, streak.streak, onThisDayCard, live.partnerHere) { head, streakState, (memory, photo), here ->
+            combine(
+                base,
+                streak.streak,
+                onThisDayCard,
+                live.partnerHere,
+                accounts.partnerNow.map { it?.shows(clock.now()) == true }.distinctUntilChanged(),
+            ) { head, streakState, (memory, photo), here, listening ->
                 head.copy(
                     streakCurrent = streakState?.current,
                     onThisDay = memory,
                     onThisDayPhoto = photo,
                     partnerHere = here,
+                    partnerListening = listening,
                 )
             }
 

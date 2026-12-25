@@ -78,8 +78,8 @@ moment_songs      user_id pk, couple_id, service, external_id, own_title null, o
 music_people      user_id pk, can_play bool, checked_at                             -- M21B: can this person's Spotify start a chosen song
 song_reactions    song_id, user_id, reaction ('love','feels','fire'), created_at   -- pk (song_id, user_id)
 music_usage       service, day date (Pacific time for YouTube), searches int       -- M21C, private schema
-music_accounts    user_id pk, refresh_token (Vault), scopes, connected_at, expires_at, show_now bool, share_taste bool,
-                  playlist_id null                                                  -- M21F, private schema
+music_accounts    user_id pk, secret_id (the refresh token in Vault), scopes, connected_at, broken_at, show_now bool,
+                  show_recent bool, share_taste bool, playlist_id null and what Flove put in it                                                  -- M21F, private schema
 listen_sessions   couple_id pk, track, started_by, started_at, position_ms, state   -- M21G
 ```
 
@@ -220,7 +220,7 @@ Flove talks to the Spotify app on the same phone through Spotify's App Remote ki
 
 **Mini player:** a bar above the tab bar (cover, title, play or pause, close) while Spotify plays a song that Flove started. Tap: the song's page. Close hides the bar and leaves the music alone.
 
-**Play all:** Our songs, a month, or a filter, in order or shuffled. Flove starts the first song and puts the next ones into Spotify's queue (`queue(uri)`, five at a time, more while Flove is open), so it goes on with Flove closed. YouTube Music songs without a Spotify version are left out: "21 of 23 songs". With the playlist of M21F, Play all starts that playlist instead and needs no queue.
+**Play all:** Our songs, a month, or a filter, in order or shuffled. Flove starts the first song and puts the next ones into Spotify's queue (`queue(uri)`, five at a time, more while Flove is open), so it goes on with Flove closed. YouTube Music songs without a Spotify version are left out: "21 of 23 songs". With the playlist of M21F, a phone that can't start songs gets "Play all in Spotify", which opens the playlist there (D-381).
 
 ### 5.7 The current song
 
@@ -327,14 +327,16 @@ Optional, per person, apart from "Connect Spotify" of M21B: that one is between 
 | `user-read-currently-playing` | Listening now |
 | `user-read-recently-played` | Recently played |
 | `user-top-read` | Songs you both play |
-| `playlist-modify-private` | The Our songs playlist |
+| `playlist-modify-private`, `playlist-read-private` | The Our songs playlist. Reading is only for noticing that it was deleted in Spotify |
 
-Each is asked for when its feature is turned on, not all at once.
+Each is asked for when its feature is turned on, not all at once. The page then asks for what was allowed before as well, so a new yes never takes an old one back (D-376).
+
+Who may see what stands in one place, `music_access(user, need)`: the Edge Function asks it whose token it may use before every call to Spotify (D-375).
 
 - **Listening now** is part of the Song of the moment card, not a second card (and a small sound mark on Deniz's face in the hero). The song Deniz **chose** stays the big one; what is **playing** is a live line on top of it: "Now playing: Blue Kitchen", a moving mark, "Listen too" (starts at the same position, §5.6). When both are the same song there is one row, with the mark and the bar on it. The difference: a Song of the moment is a tap, stays, and may have a line; Listening now is a switch, shows only while something plays, and leaves nothing behind. Flove asks when my Home opens and every 30 seconds while it is visible (`GET /me/player/currently-playing`, one answer shared for 20 seconds), so nothing runs in the background and no push is sent. Nothing playing: no line.
 - **Recently played.** The picker's first tab: my last 50 plays (`GET /me/player/recently-played`), equal songs once with a count: "4 times this week". The quickest way to pick today's song. Only I see my list.
 - **Songs you both play.** Spotify gives each person's top 50 tracks for about 4 weeks, 6 months and a year (`GET /me/top/tracks`). Flove shows only what is on both lists, and "Deniz plays this a lot, you don't know it yet" for up to three songs that Deniz agreed to show. Computed on the server, kept for one day.
-- **The Our songs playlist.** "Put Our songs in Spotify" creates a private playlist in my own Spotify (`POST /me/playlists`) and adds every Spotify song and every certain match, 100 at a time (`POST /playlists/{id}/items`). New songs follow by themselves, removed ones go. Each person has their own copy, because Spotify returns a playlist's songs only to its owner.
+- **The Our songs playlist.** "Put Our songs in Spotify" creates a private playlist in my own Spotify (`POST /me/playlists`) and adds every Spotify song and every certain match, 100 at a time (`POST /playlists/{id}/items`). New songs follow by themselves, removed ones go. A person can add songs of their own: Flove only takes out what it put in (D-378). Changes arrive within about 10 minutes (D-379). Each person has their own copy, because Spotify returns a playlist's songs only to its owner.
 
 **Privacy.** Every part is its own switch, off at first, and says what the partner will see. "Show Deniz what I'm listening to" is mine alone; while it is on, my own Home says so. Nothing I listened to is stored: listening now lives 20 seconds in memory, recently played goes only to my phone. Disconnecting deletes the token, the playlist stays in Spotify. Unpairing turns both sharing switches off. Account deletion deletes the row and the Vault secret. The export names the switches, never a token.
 

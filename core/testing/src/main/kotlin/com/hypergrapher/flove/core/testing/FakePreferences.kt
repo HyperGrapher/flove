@@ -1,6 +1,7 @@
 package com.hypergrapher.flove.core.testing
 
 import com.hypergrapher.flove.core.datastore.PendingSong
+import com.hypergrapher.flove.core.datastore.SpotifyAsk
 import com.hypergrapher.flove.core.datastore.UserPreferences
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -109,6 +110,12 @@ class FakeUserPreferences : UserPreferences {
         sameSongs.value += pair to same
     }
 
+    override val spotifyAsk = MutableStateFlow<SpotifyAsk?>(null)
+
+    override suspend fun setSpotifyAsk(ask: SpotifyAsk?) {
+        spotifyAsk.value = ask
+    }
+
     override val songsAsCovers = MutableStateFlow(false)
 
     override suspend fun setSongsAsCovers(covers: Boolean) {
@@ -117,6 +124,7 @@ class FakeUserPreferences : UserPreferences {
 
     override suspend fun clearUserData() {
         pendingSong.value = null
+        spotifyAsk.value = null
         songsAsCovers.value = false
         spotifyConnected.value = false
         songsWithMoments.value = false

@@ -84,6 +84,7 @@ android {
         buildConfigField("String", "FCM_SENDER_ID", "\"${mainFirebase[3]}\"")
         buildConfigField("String", "SPOTIFY_CLIENT_ID", "\"$spotifyClientId\"")
         buildConfigField("String", "SPOTIFY_REDIRECT", "\"flove-spotify://callback\"")
+        manifestPlaceholders["spotifyScheme"] = "flove-spotify"
         manifestPlaceholders["galleryLabel"] = "Flove Gallery"
     }
 
@@ -129,6 +130,7 @@ android {
             buildConfigField("String", "FCM_PROJECT_ID", "\"${partnerBFirebase[2]}\"")
             buildConfigField("String", "FCM_SENDER_ID", "\"${partnerBFirebase[3]}\"")
             buildConfigField("String", "SPOTIFY_REDIRECT", "\"flove-b-spotify://callback\"")
+            manifestPlaceholders["spotifyScheme"] = "flove-b-spotify"
             manifestPlaceholders["galleryLabel"] = "Flove B Gallery"
         }
     }

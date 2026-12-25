@@ -392,10 +392,12 @@ memories.song_id, letter_bodies.song_id, songs.letter_id, couples.our_song_id   
 guess_rounds, guess_secrets    Hum it and Guess the song; the title stays hidden until the guess      M21D, M21E
 who_rounds, who_answers        Who sent it?      M21E
 private.music_accounts         the Spotify account's switches; its token is in Vault      M21F
+private.music_common           what both of us play, kept for a day      M21F
 listen_sessions, listen_queue  Listen together      M21G
 ```
 
 - A part is on when its key exists and `app_config` has no `music_<name>` = false (`private.music_on`).
+- The Spotify account (M21F): the app calls `my_music_account()`, `set_music_sharing(p_now, p_taste, p_recent)` and `disconnect_music()`. The Edge Function `music` has the actions `connect`, `now`, `recent`, `common` and `playlist_create`; `music_access` tells it whose token it may use for what, and answers nobody for a switch that is off. `renew_music_token` replaces a token only if it is still the one that was used.
 - Titles never go into a feed payload, a push or a log.
 - Bucket `couple-audio` (M21D): private, `audio/mp4`, 1 MB, `{couple}/hums/{round_id}.m4a`. Every function that lists or deletes files of a person or couple has to know it.
 
@@ -413,7 +415,7 @@ listen_sessions, listen_queue  Listen together      M21G
 | `delete-account` | User JWT | service role (built in) | Account deletion cascade. |
 | `export-data` | User JWT | service role | Data export. |
 | `purge-files` | Shared hook secret header (called by Postgres) | service role | Nightly: old exports and the files of deleted couples. |
-| `music` | User JWT | `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET`, `YOUTUBE_API_KEY` (each optional) | M21A: reads a shared song link and looks it up. M21C: search and matches. M21F: the Spotify account (`14-music.md` §4.4, §7). |
+| `music` | User JWT; hook secret header for the job `music-playlists` | `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET`, `YOUTUBE_API_KEY` (each optional) | M21A: reads a shared song link and looks it up. M21C: search and matches. M21F: the Spotify account (`14-music.md` §4.4, §7). |
 | `play-billing` | User JWT + Pub/Sub push | `PLAY_SERVICE_ACCOUNT` | M24 purchase verification and real-time notifications. |
 
 Functions are TypeScript for Deno, use `npm:`/`jsr:` imports pinned to exact versions, and have unit tests run with `deno test` in CI where practical.
@@ -430,6 +432,7 @@ Functions are TypeScript for Deno, use `npm:`/`jsr:` imports pinned to exact ver
 | `ritual-reminder` (per user `ritual_reminder` time, skip if already rated) | 15 min | M09 |
 | `location-cleanup` (expired positions, trips that are over, place events older than 30 days) | 15 min | M20 |
 | `hum-cleanup` (recordings nobody saved) | daily | M21D |
+| `music-playlists` (hands the playlists where something changed to `music`, 20 at a time) | 10 min | M21F |
 | `cleanup` (expired invites, old outbox, old feed, ended couples) | daily 03:00 UTC | M07, extended later |
 
 ## 8. Testing the backend

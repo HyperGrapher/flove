@@ -15,6 +15,7 @@ import com.hypergrapher.flove.core.model.music.SongSearchState
 import com.hypergrapher.flove.core.model.music.SongService
 import com.hypergrapher.flove.core.model.music.SpotifyVersion
 import com.hypergrapher.flove.core.model.music.Track
+import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.functions.functions
 import io.github.jan.supabase.postgrest.postgrest
 import io.github.jan.supabase.postgrest.rpc
@@ -61,10 +62,15 @@ class SupabaseSongsDataSource
         override suspend fun moments(): List<MomentSong> =
             postgrest.rpc("moment_songs").decodeAs<List<MomentDto>>().mapNotNull { it.toModel() }
 
-        override suspend fun resolve(text: String): ResolvedSong = resolvedSong(ask("resolve") { put("text", text) })
+        override suspend fun resolve(text: String): ResolvedSong =
+            resolvedSong(
+                client.askMusic("resolve") {
+                    put("text", text)
+                },
+            )
 
         override suspend fun parts(): Set<String> =
-            lenient.decodeFromString<Map<String, Boolean>>(ask("config") {}).filterValues { it }.keys
+            lenientJson.decodeFromString<Map<String, Boolean>>(client.askMusic("config") {}).filterValues { it }.keys
 
         override suspend fun search(
             query: String,
@@ -72,7 +78,7 @@ class SupabaseSongsDataSource
             offset: Int,
         ): SongSearch =
             songSearch(
-                ask("search") {
+                client.askMusic("search") {
                     put("query", query)
                     put("service", service.key)
                     put("offset", offset)
@@ -80,23 +86,7 @@ class SupabaseSongsDataSource
             )
 
         override suspend fun match(youtubeId: String): SpotifyVersion? =
-            spotifyVersion(ask("match") { put("id", youtubeId) })
-
-        /** The Edge Function `music`. */
-        private suspend fun ask(
-            action: String,
-            what: JsonObjectBuilder.() -> Unit,
-        ): String =
-            client.functions
-                .invoke("music") {
-                    contentType(ContentType.Application.Json)
-                    setBody(
-                        buildJsonObject {
-                            put("action", action)
-                            what()
-                        }.toString(),
-                    )
-                }.bodyAsText()
+            spotifyVersion(client.askMusic("match") { put("id", youtubeId) })
 
         override suspend fun setOurSong(songId: String?) {
             postgrest.rpc("set_our_song", buildJsonObject { text("p_song", songId) })
@@ -192,11 +182,27 @@ class SupabaseSongsDataSource
         }
     }
 
-private val lenient = Json { ignoreUnknownKeys = true }
+internal val lenientJson = Json { ignoreUnknownKeys = true }
+
+/** The Edge Function `music`: everything it does is one of its actions. */
+internal suspend fun SupabaseClient.askMusic(
+    action: String,
+    what: JsonObjectBuilder.() -> Unit,
+): String =
+    functions
+        .invoke("music") {
+            contentType(ContentType.Application.Json)
+            setBody(
+                buildJsonObject {
+                    put("action", action)
+                    what()
+                }.toString(),
+            )
+        }.bodyAsText()
 
 /** The answer of the function `music`, action `resolve`. */
 internal fun resolvedSong(body: String): ResolvedSong {
-    val answer = lenient.decodeFromString<ResolveDto>(body)
+    val answer = lenientJson.decodeFromString<ResolveDto>(body)
     val service = checkNotNull(SongService.of(answer.service)) { "unknown service" }
     val lookup =
         when (answer.lookup) {
@@ -210,7 +216,7 @@ internal fun resolvedSong(body: String): ResolvedSong {
 
 /** The answer of the function `music`, action `search`. */
 internal fun songSearch(body: String): SongSearch {
-    val answer = lenient.decodeFromString<SearchDto>(body)
+    val answer = lenientJson.decodeFromString<SearchDto>(body)
     return SongSearch(
         state =
             when (answer.state) {
@@ -227,7 +233,7 @@ internal fun songSearch(body: String): SongSearch {
 
 /** The answer of the function `music`, action `match`; null when Spotify doesn't have the song. */
 internal fun spotifyVersion(body: String): SpotifyVersion? =
-    lenient
+    lenientJson
         .decodeFromString<MatchDto>(body)
         .also { check(it.state == "ok") { "no answer" } }
         .spotify

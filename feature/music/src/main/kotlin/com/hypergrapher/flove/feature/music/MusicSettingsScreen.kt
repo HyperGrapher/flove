@@ -44,8 +44,10 @@ import com.hypergrapher.flove.core.ui.songs.label
 @Composable
 fun MusicSettingsRoute(
     onBack: () -> Unit,
+    onOpenAccount: () -> Unit = {},
     viewModel: MusicSettingsViewModel = hiltViewModel(),
 ) {
+    val partner by viewModel.sharesWith.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val moments by viewModel.moments.collectAsStateWithLifecycle()
     MusicSettingsContent(
@@ -54,6 +56,8 @@ fun MusicSettingsRoute(
         onGetSpotify = { SongApps.install(context, SongService.Spotify) },
         moments = moments,
         onMoments = viewModel::playWithMoments,
+        partner = partner,
+        onOpenAccount = onOpenAccount,
     )
 }
 
@@ -66,6 +70,9 @@ fun MusicSettingsContent(
     animate: Boolean = true,
     moments: Boolean = false,
     onMoments: (Boolean) -> Unit = {},
+    /** Who sees something of my Spotify account; null while there is nobody or the server has it switched off. */
+    partner: String? = null,
+    onOpenAccount: () -> Unit = {},
 ) {
     val c = FloveTheme.colors
     val spacing = FloveTheme.spacing
@@ -123,6 +130,7 @@ fun MusicSettingsContent(
                 Text(stringResource(it.text()), style = FloveTheme.type.small, color = c.error)
             }
             if (playback.installed && playback.configured) SongsWithMoments(playback, moments, onMoments)
+            if (partner != null) YourSpotifyRow(partner, onOpenAccount)
             ListGroup {
                 ListRow(
                     SongService.YouTube.label(),
@@ -134,6 +142,22 @@ fun MusicSettingsContent(
             }
         }
     }
+}
+
+/** The way to the account, which is another thing than the player on this phone. */
+@Composable
+private fun YourSpotifyRow(
+    partner: String,
+    onOpen: () -> Unit,
+) = ListGroup {
+    ListRow(
+        stringResource(R.string.account_title),
+        icon = FloveIcons.Radio,
+        tint = ActivityType.Music.color,
+        subtitle = stringResource(R.string.account_row_text, partner),
+        divider = false,
+        onClick = onOpen,
+    )
 }
 
 /** "Play songs with memories and letters"; it waits for Spotify Premium and a connection. */

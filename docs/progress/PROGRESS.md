@@ -36,7 +36,7 @@ Status values: `not started`, `in progress`, `in review` (PR ready, waiting for 
 | M21C | Search, and songs on moments | in review | | Branch `m21c-search-moments`, on top of `m21b-spotify`. Search and matching were tested against pretended answers of Spotify and YouTube; the real ones need the keys (sections I1 and I2). Room 17. Decisions D-354 to D-359. |
 | M21D | Hum it | in review | | Branch `m21d-hum-it`, on top of `m21c-search-moments`. Recording and playing sound were only tested with a pretended microphone and speaker. Room 18. Decisions D-360 to D-366. |
 | M21E | Guess the song | in review | | Branch `m21e-guess-the-song`, on top of `m21d-hum-it`. The plan's first step (one clip on two real phones) is open: the clip timing was only tested against a pretended Spotify. No new Room version. Decisions D-367 to D-374. |
-| M21F | Spotify account: listening now, recently played, playlist | not started | | |
+| M21F | Spotify account: listening now, recently played, playlist | in review | | Branch `m21f-spotify-account`, on top of `m21e-guess-the-song`. Needs the two redirect addresses ending in `account` (before-you-start, I1). Signing in and every call to Spotify in a person's name were only tested against pretended answers. No new Room version. Decisions D-375 to D-382. |
 | M21G | Listen together | not started | | |
 | M22 | Hardening | not started | | |
 | M23 | Release preparation | not started | | |

@@ -46,7 +46,7 @@ class SongPickerViewModelTest {
             val env = FeatureEnv(context, backgroundScope)
             env.songsSource.catalogue[SongService.Spotify] = SongSearch(SongSearchState.Ok, listOf(ferry), more = true)
             env.songsSource.catalogue[SongService.YouTube] = SongSearch(SongSearchState.Ok, listOf(video))
-            val vm = SongPickerViewModel(env.songs, FakeCurrentSong(), env.clock)
+            val vm = SongPickerViewModel(env.songs, env.spotifyAccount, FakeCurrentSong(), env.clock)
             backgroundScope.launch { vm.state.collect {} }
             try {
                 body(env, vm)

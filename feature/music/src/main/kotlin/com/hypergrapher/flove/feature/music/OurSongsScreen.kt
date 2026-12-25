@@ -26,6 +26,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -53,6 +54,7 @@ import com.hypergrapher.flove.core.designsystem.Turntable
 import com.hypergrapher.flove.core.designsystem.color
 import com.hypergrapher.flove.core.designsystem.headerGlow
 import com.hypergrapher.flove.core.model.ActivityType
+import com.hypergrapher.flove.core.model.music.OurPlaylist
 import com.hypergrapher.flove.core.model.music.Song
 import com.hypergrapher.flove.core.model.music.SongService
 import com.hypergrapher.flove.core.model.music.playable
@@ -61,6 +63,7 @@ import com.hypergrapher.flove.core.ui.songs.LocalSongBook
 import com.hypergrapher.flove.core.ui.songs.LocalSongPlayer
 import com.hypergrapher.flove.core.ui.songs.MomentSongCard
 import com.hypergrapher.flove.core.ui.songs.PlaySongButton
+import com.hypergrapher.flove.core.ui.songs.SongApps
 import com.hypergrapher.flove.core.ui.songs.SongMiniPlayer
 import com.hypergrapher.flove.core.ui.songs.art
 import com.hypergrapher.flove.core.ui.songs.canStart
@@ -84,6 +87,8 @@ data class OurSongsActions(
     val onSwitchView: () -> Unit = {},
     /** The song in the mini player: its page, when it is one of ours. */
     val onOpenPlaying: (String?) -> Unit = {},
+    val onOpenCommon: () -> Unit = {},
+    val onOpenPlaylist: (OurPlaylist) -> Unit = {},
 )
 
 /** Every song we shared, by month (docs/design/14-music.md 5.3). */
@@ -93,8 +98,10 @@ fun OurSongsRoute(
     onOpenSong: (String) -> Unit,
     onAddSong: () -> Unit,
     onHum: () -> Unit,
+    onOpenCommon: () -> Unit,
     viewModel: OurSongsViewModel = hiltViewModel(),
 ) {
+    val context = LocalContext.current
     val state by viewModel.state.collectAsStateWithLifecycle()
     LifecycleEventEffect(Lifecycle.Event.ON_START) { viewModel.onStart() }
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) { viewModel.onStop() }
@@ -109,6 +116,8 @@ fun OurSongsRoute(
             onFilter = viewModel::show,
             onSwitchView = viewModel::switchView,
             onOpenPlaying = { if (it != null) onOpenSong(it) },
+            onOpenCommon = onOpenCommon,
+            onOpenPlaylist = { SongApps.openPlaylist(context, it.url) },
         ),
     )
 }
@@ -154,7 +163,10 @@ fun OurSongsContent(
         ) {
             when {
                 state.count > 0 -> {
-                    item(key = "head") { SongsHead(state, actions.onFilter) }
+                    item(key = "head") { SongsHead(state, actions) }
+                    state.common?.let {
+                        item(key = "common") { CommonSongsCard(it, state.people, actions.onOpenCommon) }
+                    }
                     if (ourSong != null) item(key = "ours") { OurSongOnTop(ourSong, actions.onOpen) }
                     if (state.months.isEmpty()) item(key = "none") { NoneOfThese(state) }
                     songMonths(state, actions)
@@ -225,7 +237,7 @@ private fun OurSongOnTop(
 @Composable
 private fun SongsHead(
     state: OurSongsUi,
-    onFilter: (SongFilter) -> Unit,
+    actions: OurSongsActions,
 ) {
     val c = FloveTheme.colors
     Column(verticalArrangement = Arrangement.spacedBy(FloveTheme.spacing.s4)) {
@@ -247,13 +259,13 @@ private fun SongsHead(
             }
             Turntable(size = FloveTheme.sizes.sceneCard)
         }
-        PlayAll(state)
+        PlayAll(state, actions.onOpenPlaylist)
         Row(
             Modifier.horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(FloveTheme.spacing.s2),
         ) {
             SongFilter.entries.filter { it != SongFilter.Hums || state.hasHums }.forEach { filter ->
-                FloveChip(filter.text(state.people.partnerName), filter == state.filter, { onFilter(filter) })
+                FloveChip(filter.text(state.people.partnerName), filter == state.filter, { actions.onFilter(filter) })
             }
         }
     }
@@ -261,12 +273,25 @@ private fun SongsHead(
 
 /** Starts what the chips leave, in order or shuffled. It says when Spotify doesn't have some of the songs. */
 @Composable
-private fun PlayAll(state: OurSongsUi) {
+private fun PlayAll(
+    state: OurSongsUi,
+    onOpenPlaylist: (OurPlaylist) -> Unit,
+) {
     val player = LocalSongPlayer.current
     // hums play from Flove, one at a time
     val all = state.months.flatMap { it.second }.filter { it.ref.service != SongService.Hum }
     val able = all.map { it.playable() }.filter { player.playback.canStart(it) && it.spotifyRef != null }
-    if (able.size < 2) return
+    if (able.size < 2) {
+        // without Premium the playlist is the way to hear them all
+        val playlist = state.playlist ?: return
+        FloveButton(
+            stringResource(R.string.songs_play_playlist),
+            { onOpenPlaylist(playlist) },
+            Modifier.fillMaxWidth(),
+            leadingIcon = FloveIcons.ExternalLink,
+        )
+        return
+    }
     Column(verticalArrangement = Arrangement.spacedBy(FloveTheme.spacing.s2)) {
         Row(horizontalArrangement = Arrangement.spacedBy(FloveTheme.spacing.s2)) {
             FloveButton(

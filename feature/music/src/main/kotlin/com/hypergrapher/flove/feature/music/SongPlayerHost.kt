@@ -60,6 +60,7 @@ fun SongPlayerHost(
             SongPlayerActions(
                 onPlay = viewModel::play,
                 onPlayAll = viewModel::playAll,
+                onJoin = viewModel::join,
                 onToggle = viewModel::toggle,
                 onSeek = viewModel::seekTo,
                 onNext = viewModel::next,

@@ -2,6 +2,7 @@ package com.hypergrapher.flove.core.data
 
 import com.hypergrapher.flove.core.common.Clock
 import com.hypergrapher.flove.core.datastore.UserPreferences
+import com.hypergrapher.flove.core.model.music.Listening
 import com.hypergrapher.flove.core.model.music.PlayWay
 import com.hypergrapher.flove.core.model.music.PlayableSong
 import com.hypergrapher.flove.core.model.music.Playback
@@ -194,6 +195,20 @@ class PlaybackController
             val ready = if (waitedWay() in SPOTIFY_WAYS) songs.withSpotify(song) else song
             val unsure = ready.spotifyRef == null && ready.track?.spotify != null
             return if (unsure) PlayResult.AskSame(ready) else start(listOf(ready))
+        }
+
+        /** "Listen too": my partner's song from the place where it is for them right now (M21F). */
+        suspend fun join(listening: Listening): PlayResult {
+            val song = PlayableSong(listening.song.ref, track = listening.song.track)
+            val result = start(listOf(song))
+            if (result != PlayResult.Started) return result
+            // a jump before Spotify has the song would move the old one
+            val on =
+                withTimeoutOrNull(START_PATIENCE.toMillis()) {
+                    remote.player.first { it != null && PlaybackRules.same(song, it) }
+                }
+            if (on != null && listening.shows(clock.now())) remote.seekTo(listening.positionAt(clock.now()))
+            return result
         }
 
         /** "Is this the same song?": yes plays Spotify's, no opens the one of YouTube Music from now on. */

@@ -190,4 +190,66 @@
     <string name="music_moments_title">Songs zu Erinnerungen und Briefen abspielen</string>
     <string name="music_moments_text">Spotify startet den Song einer Erinnerung oder eines Briefs, wenn du sie öffnest, und pausiert, wenn du gehst. Nie über anderer Musik und nie auf lautlos.</string>
     <string name="music_moments_needs">Braucht Spotify Premium und „Spotify verbinden“.</string>
+    <!-- The Spotify account (M21F) -->
+    <string name="account_title">Dein Spotify</string>
+    <string name="account_row_text">Was du und %1$s davon seht</string>
+    <string name="account_now">%1$s zeigen, was ich gerade höre</string>
+    <string name="account_now_text">Nur den Song, der jetzt läuft. Nichts wird gespeichert.</string>
+    <string name="account_recent">Zuletzt gehört</string>
+    <string name="account_recent_text">Zum Aussuchen eines Songs. Das siehst nur du.</string>
+    <string name="account_taste">Songs, die wir beide hören</string>
+    <string name="account_taste_text">%1$s sieht, was auf beiden Listen steht, und drei Tipps.</string>
+    <string name="account_playlist_heading">Unsere Songs in Spotify</string>
+    <string name="account_playlist_title">Nimm eure Songs mit</string>
+    <string name="account_playlist_text">Eine private Playlist in deinem Spotify, die immer aktuell bleibt.</string>
+    <string name="account_playlist_create">Erstellen</string>
+    <plurals name="account_playlist_count">
+        <item quantity="one">%1$d von %2$d Song</item>
+        <item quantity="other">%1$d von %2$d Songs</item>
+    </plurals>
+    <string name="account_playlist_done">aktuell</string>
+    <string name="account_playlist_waits">wird bald aktualisiert</string>
+    <string name="account_playlist_follows">Neue Songs kommen von selbst dazu.</string>
+    <plurals name="account_playlist_left_out">
+        <item quantity="one">%1$d gibt es nur in YouTube Music.</item>
+        <item quantity="other">%1$d gibt es nur in YouTube Music.</item>
+    </plurals>
+    <string name="account_disconnect">Mein Spotify trennen</string>
+    <string name="account_again">Spotify neu verbinden</string>
+    <string name="account_again_text">Das möchte Spotify zweimal im Jahr. Deine Auswahl bleibt.</string>
+    <string name="account_connect">Verbinden</string>
+    <string name="account_problem_said_no">Du hast es in Spotify nicht erlaubt, also bleibt alles, wie es war.</string>
+    <string name="account_problem_again">Das hat zu lange gedauert. Versuch es noch einmal.</string>
+    <string name="account_problem_failed">Spotify hat nicht geantwortet. Versuch es gleich noch einmal.</string>
+    <string name="live_line">%1$s hört gerade</string>
+    <string name="live_now">hört gerade</string>
+    <string name="live_join">Mithören</string>
+    <string name="live_heart">Herz senden</string>
+    <string name="live_they_see">%1$s sieht, was du gerade hörst</string>
+    <string name="live_position_cd">%1$s von %2$s</string>
+    <string name="moment_playing_elsewhere">Läuft auf einem anderen Gerät</string>
+    <string name="pick_recent">Zuletzt gehört</string>
+    <string name="pick_recent_text">Aus deinem Spotify. Das siehst nur du.</string>
+    <string name="pick_twice_today">Heute zweimal</string>
+    <string name="pick_times_today">Heute %1$d-mal</string>
+    <string name="pick_twice_week">Diese Woche zweimal</string>
+    <string name="pick_times_week">Diese Woche %1$d-mal</string>
+    <string name="pick_today">Heute</string>
+    <string name="pick_yesterday">Gestern</string>
+    <string name="songs_play_playlist">Alle in Spotify abspielen</string>
+    <string name="common_title">Songs, die ihr beide hört</string>
+    <plurals name="common_count">
+        <item quantity="one">%1$d gemeinsamer Song</item>
+        <item quantity="other">%1$d gemeinsame Songs</item>
+    </plurals>
+    <string name="common_text">Auf euren beiden Spotify-Listen</string>
+    <string name="common_none">Noch nichts gemeinsam</string>
+    <string name="common_none_text">Schickt euch einen Song. So fängt es an.</string>
+    <string name="common_failed">Spotify hat nicht geantwortet. Versuch es gleich noch einmal.</string>
+    <string name="common_tips">Das hört %1$s oft</string>
+    <string name="common_tip">Kennst du noch nicht</string>
+    <string name="common_year">Beide das ganze Jahr</string>
+    <string name="common_half">Beide seit einem halben Jahr</string>
+    <string name="common_month">Beide diesen Monat</string>
+    <string name="common_apart">Zu verschiedenen Zeiten</string>
 </resources>

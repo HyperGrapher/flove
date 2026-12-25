@@ -44,7 +44,7 @@ internal fun ScenesGallery() {
         faces = {
             JoinedFaces(
                 HeroPerson("Ada", caption = "You"),
-                HeroPerson("Deniz", here = true, mood = FloveIcons.Moon, caption = "Deniz is here"),
+                HeroPerson("Deniz", here = true, listening = true, mood = FloveIcons.Moon, caption = "Deniz is here"),
                 heartDescription = "Thinking of Deniz",
                 onHeart = {},
             )
