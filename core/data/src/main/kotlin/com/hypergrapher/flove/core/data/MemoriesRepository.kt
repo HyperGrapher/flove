@@ -11,6 +11,7 @@ import com.hypergrapher.flove.core.model.location.GeoPoint
 import com.hypergrapher.flove.core.model.memories.Memory
 import com.hypergrapher.flove.core.model.memories.OnThisDayMemory
 import com.hypergrapher.flove.core.model.memories.smallPhotoPath
+import com.hypergrapher.flove.core.model.music.SongPick
 import com.hypergrapher.flove.core.network.MemoriesDataSource
 import com.hypergrapher.flove.core.network.StorageDataSource
 import com.hypergrapher.flove.core.network.runCatchingFlove
@@ -180,8 +181,9 @@ class MemoriesRepository
             placeName: String?,
             side: String?,
             position: GeoPoint? = null,
+            song: SongPick? = null,
         ): Outcome<String> {
-            val result = runCatchingFlove { source.create(title, happenedOn, placeName, side, position) }
+            val result = runCatchingFlove { source.create(title, happenedOn, placeName, side, position, song) }
             if (result is Outcome.Success) refresh()
             return result
         }
@@ -193,8 +195,10 @@ class MemoriesRepository
             happenedOn: LocalDate,
             placeName: String?,
             position: GeoPoint? = null,
+            song: SongPick? = null,
         ): Outcome<Unit> {
-            val result = runCatchingFlove { source.update(memoryId, title, happenedOn, placeName, position) }
+            val result =
+                runCatchingFlove { source.update(memoryId, title, happenedOn, placeName, position, song) }
             if (result is Outcome.Success) refresh()
             return result
         }

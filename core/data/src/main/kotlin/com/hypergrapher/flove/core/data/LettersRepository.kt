@@ -12,6 +12,7 @@ import com.hypergrapher.flove.core.model.ThreadMessage
 import com.hypergrapher.flove.core.model.letters.Letter
 import com.hypergrapher.flove.core.model.letters.LetterBody
 import com.hypergrapher.flove.core.model.letters.LetterOccasion
+import com.hypergrapher.flove.core.model.music.SongPick
 import com.hypergrapher.flove.core.network.LettersDataSource
 import com.hypergrapher.flove.core.network.StorageDataSource
 import com.hypergrapher.flove.core.network.runCatchingFlove
@@ -59,6 +60,8 @@ data class LetterDraft(
      * removed from storage (L11) and the server clears the photo (M1).
      */
     val originalPhotoPath: String? = null,
+    /** The song as it was chosen; null leaves what the draft has. */
+    val song: SongPick? = null,
 )
 
 /**
@@ -205,7 +208,7 @@ class LettersRepository
                 draft.letterId ?: when (
                     val created =
                         runCatchingFlove {
-                            source.createDraft(draft.occasion.key, draft.title, draft.body, draft.openAt)
+                            source.createDraft(draft.occasion.key, draft.title, draft.body, draft.openAt, draft.song)
                         }
                 ) {
                     is Outcome.Failure -> return SealOutcome(null, photoPath, Outcome.Failure(created.error))
@@ -216,7 +219,15 @@ class LettersRepository
             val updated =
                 if (needsUpdate) {
                     runCatchingFlove {
-                        source.updateDraft(id, draft.title, draft.body, draft.openAt, photoPath, clearPhoto)
+                        source.updateDraft(
+                            id,
+                            draft.title,
+                            draft.body,
+                            draft.openAt,
+                            photoPath,
+                            clearPhoto,
+                            draft.song,
+                        )
                     }
                 } else {
                     Outcome.Success(Unit)

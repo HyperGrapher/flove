@@ -142,7 +142,7 @@ class FeatureEnv(
     private fun coupleGone(): Set<CoupleGoneHook> = setOf(location)
 
     val songsSource = FakeSongsDataSource(me.id)
-    val songs = SongsRepository(songsSource, db.songsDao(), session, preferences, clock, scope)
+    val songs = SongsRepository(songsSource, db.songsDao(), session, preferences, clock, couples, scope)
     val spotify = FakeSpotifyRemote(clock = clock)
 
     /** Made on the first use, so tests without music don't watch for it. */

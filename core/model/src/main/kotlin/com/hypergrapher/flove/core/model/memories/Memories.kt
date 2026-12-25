@@ -27,6 +27,8 @@ data class Memory(
     val updatedAt: Instant,
     /** Where it was, when somebody picked it on the map. */
     val position: GeoPoint? = null,
+    /** Its song, one of Our songs. */
+    val songId: String? = null,
 ) {
     /** The photo shown on cards: the chosen cover, else the first photo. */
     val cover: MemoryPhoto? get() = photos.firstOrNull { it.id == coverPhotoId } ?: photos.firstOrNull()

@@ -6,6 +6,7 @@ import com.hypergrapher.flove.core.model.letters.LetterBody
 import com.hypergrapher.flove.core.model.letters.LetterOccasion
 import com.hypergrapher.flove.core.model.letters.LetterStatus
 import com.hypergrapher.flove.core.model.letters.LetterTrigger
+import com.hypergrapher.flove.core.model.music.SongPick
 import io.github.jan.supabase.postgrest.from
 import io.github.jan.supabase.postgrest.postgrest
 import io.github.jan.supabase.postgrest.query.Order
@@ -34,6 +35,7 @@ class SupabaseLettersDataSource
             title: String,
             body: String,
             openAt: Instant?,
+            song: SongPick?,
         ): String =
             postgrest
                 .rpc(
@@ -43,6 +45,7 @@ class SupabaseLettersDataSource
                         put("p_title", title)
                         put("p_body", body)
                         put("p_open_at", openAt?.toString()?.let(::JsonPrimitive) ?: JsonNull)
+                        put("p_song", song.json())
                     },
                 ).decodeAs<String>()
 
@@ -53,6 +56,7 @@ class SupabaseLettersDataSource
             openAt: Instant?,
             photoPath: String?,
             clearPhoto: Boolean,
+            song: SongPick?,
         ) {
             postgrest.rpc(
                 "update_letter_draft",
@@ -63,6 +67,7 @@ class SupabaseLettersDataSource
                     put("p_open_at", openAt?.toString()?.let(::JsonPrimitive) ?: JsonNull)
                     put("p_photo_path", photoPath?.let(::JsonPrimitive) ?: JsonNull)
                     put("p_clear_photo", clearPhoto)
+                    put("p_song", song.json())
                 },
             )
         }
@@ -166,6 +171,7 @@ private data class LetterBodyDto(
     @SerialName("letter_id") val letterId: String,
     val body: String,
     @SerialName("photo_path") val photoPath: String? = null,
+    @SerialName("song_id") val songId: String? = null,
 ) {
-    fun toModel() = LetterBody(letterId = letterId, body = body, photoPath = photoPath)
+    fun toModel() = LetterBody(letterId = letterId, body = body, photoPath = photoPath, songId = songId)
 }

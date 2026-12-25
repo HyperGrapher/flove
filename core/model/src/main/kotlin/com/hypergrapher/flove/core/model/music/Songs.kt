@@ -55,7 +55,23 @@ data class Track(
     val coverHeight: Int? = null,
     val durationMs: Long? = null,
     val fetchedAt: Instant = Instant.EPOCH,
+    /** The same song at Spotify, for a song of YouTube Music. */
+    val spotify: SpotifyVersion? = null,
+    /** When somebody last asked for [spotify]; null when nobody did. */
+    val matchedAt: Instant? = null,
 )
+
+/** What Spotify calls a song of YouTube Music. Not [sure]: the two of you say whether it is the same. */
+data class SpotifyVersion(
+    val id: String,
+    val sure: Boolean,
+    val title: String,
+    val artist: String? = null,
+    val coverUrl: String? = null,
+    val durationMs: Long? = null,
+) {
+    val ref: SongRef get() = SongRef(SongService.Spotify, id)
+}
 
 /** The three answers to a song. */
 enum class SongReaction(
@@ -80,6 +96,10 @@ interface NamedSong {
 
     val title: String? get() = ownTitle ?: track?.title
     val artist: String? get() = ownArtist ?: track?.artist
+
+    /** What Spotify has to be asked for: the song itself, or its version there when that is certain. */
+    val spotifyRef: SongRef?
+        get() = if (ref.service == SongService.Spotify) ref else track?.spotify?.takeIf { it.sure }?.ref
 }
 
 /** A song in "Our songs". */
@@ -96,6 +116,8 @@ data class Song(
     override val track: Track? = null,
     /** By user id. Only the partner of the sharer can react. */
     val reactions: Map<String, SongReaction> = emptyMap(),
+    /** My closed letter it waits in; nobody else knows of it yet. */
+    val letterId: String? = null,
 ) : NamedSong
 
 /** A person's Song of the moment: one each, replaced as often as they like. */
@@ -144,6 +166,55 @@ data class CurrentSong(
     val playing: Boolean,
 )
 
+/** A song that a search found. */
+data class FoundSong(
+    override val ref: SongRef,
+    override val track: Track,
+) : NamedSong {
+    override val ownTitle: String? get() = null
+    override val ownArtist: String? get() = null
+}
+
+/** What came of a search at one service. */
+data class SongSearch(
+    val state: SongSearchState,
+    val results: List<FoundSong> = emptyList(),
+    val more: Boolean = false,
+    /** When YouTube Music can be searched again, for [SongSearchState.UsedUp]. */
+    val backAt: Instant? = null,
+)
+
+enum class SongSearchState {
+    Ok,
+
+    /** This build or this day has no key for it: the section isn't there. */
+    Off,
+    UsedUp,
+    Unavailable,
+}
+
+/** The song of a memory or a letter as the person chose it. */
+@Serializable
+sealed interface SongPick {
+    /** One of Our songs. */
+    @Serializable
+    data class Ours(
+        val songId: String,
+    ) : SongPick
+
+    /** A new one; it goes into Our songs too. */
+    @Serializable
+    data class New(
+        val ref: SongRef,
+        val title: String? = null,
+        val artist: String? = null,
+    ) : SongPick
+
+    /** The song it had comes off. */
+    @Serializable
+    data object Remove : SongPick
+}
+
 object SongRules {
     const val TITLE_MAX = 80
     const val NOTE_MAX = 280
@@ -155,6 +226,14 @@ object SongRules {
         track: Track?,
         now: Instant,
     ): Boolean = track == null || track.fetchedAt.isBefore(now.minus(TRACK_AGE))
+
+    /** A song of YouTube Music whose Spotify version nobody looked for lately. */
+    fun unmatched(
+        song: NamedSong,
+        now: Instant,
+    ): Boolean =
+        song.ref.service == SongService.YouTube &&
+            song.track?.matchedAt?.isAfter(now.minus(TRACK_AGE)) != true
 
     /** The first pick of the day goes to Home; after that a song goes to the moment, unless somebody says otherwise. */
     fun defaultPlace(pickedToday: Boolean): SongPlace = if (pickedToday) SongPlace.Moment else SongPlace.Today

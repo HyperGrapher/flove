@@ -5,6 +5,7 @@ import com.hypergrapher.flove.core.model.memories.Memory
 import com.hypergrapher.flove.core.model.memories.MemoryPhoto
 import com.hypergrapher.flove.core.model.memories.MemorySide
 import com.hypergrapher.flove.core.model.memories.OnThisDayMemory
+import com.hypergrapher.flove.core.model.music.SongPick
 import io.github.jan.supabase.postgrest.postgrest
 import io.github.jan.supabase.postgrest.rpc
 import kotlinx.serialization.SerialName
@@ -32,6 +33,7 @@ class SupabaseMemoriesDataSource
             placeName: String?,
             side: String?,
             position: GeoPoint?,
+            song: SongPick?,
         ): String =
             postgrest
                 .rpc(
@@ -43,6 +45,7 @@ class SupabaseMemoriesDataSource
                         put("p_side_body", side?.let(::JsonPrimitive) ?: JsonNull)
                         put("p_lat", position?.lat?.let(::JsonPrimitive) ?: JsonNull)
                         put("p_lng", position?.lng?.let(::JsonPrimitive) ?: JsonNull)
+                        put("p_song", song.json())
                     },
                 ).decodeAs<String>()
 
@@ -52,6 +55,7 @@ class SupabaseMemoriesDataSource
             happenedOn: LocalDate,
             placeName: String?,
             position: GeoPoint?,
+            song: SongPick?,
         ) {
             postgrest.rpc(
                 "update_memory",
@@ -62,6 +66,7 @@ class SupabaseMemoriesDataSource
                     put("p_place_name", placeName?.let(::JsonPrimitive) ?: JsonNull)
                     put("p_lat", position?.lat?.let(::JsonPrimitive) ?: JsonNull)
                     put("p_lng", position?.lng?.let(::JsonPrimitive) ?: JsonNull)
+                    put("p_song", song.json())
                 },
             )
         }
@@ -129,6 +134,7 @@ private data class MemoryDto(
     val sides: List<SideDto> = emptyList(),
     val lat: Double? = null,
     val lng: Double? = null,
+    @SerialName("song_id") val songId: String? = null,
 ) {
     fun toModel() =
         Memory(
@@ -143,6 +149,7 @@ private data class MemoryDto(
             createdAt = parseInstant(createdAt),
             updatedAt = parseInstant(updatedAt),
             position = lat?.let { la -> lng?.let { GeoPoint(la, it) } },
+            songId = songId,
         )
 }
 

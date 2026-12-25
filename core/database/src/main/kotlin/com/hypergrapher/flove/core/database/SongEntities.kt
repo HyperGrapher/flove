@@ -11,6 +11,7 @@ import com.hypergrapher.flove.core.model.music.Song
 import com.hypergrapher.flove.core.model.music.SongReaction
 import com.hypergrapher.flove.core.model.music.SongRef
 import com.hypergrapher.flove.core.model.music.SongService
+import com.hypergrapher.flove.core.model.music.SpotifyVersion
 import com.hypergrapher.flove.core.model.music.Track
 import java.time.LocalDate
 
@@ -30,6 +31,8 @@ data class SongEntity(
     val day: String?,
     /** Epoch microseconds, like the feed. */
     val createdAt: Long,
+    /** M21C: my closed letter it waits in. */
+    val letterId: String? = null,
 )
 
 @Entity(tableName = "song_reactions", primaryKeys = ["songId", "userId"])
@@ -50,6 +53,18 @@ data class MusicTrackEntity(
     val coverHeight: Int?,
     val durationMs: Long?,
     val fetchedAt: Long,
+    /** M21C: the same song at Spotify, for a song of YouTube Music. */
+    @Embedded(prefix = "spotify_") val spotify: SpotifyVersionColumns? = null,
+    val matchedAt: Long? = null,
+)
+
+data class SpotifyVersionColumns(
+    val id: String,
+    val sure: Boolean,
+    val title: String,
+    val artist: String?,
+    val coverUrl: String?,
+    val durationMs: Long?,
 )
 
 /** Each person's Song of the moment; one row a person, no history. */
@@ -86,7 +101,7 @@ private fun refOf(key: String): SongRef? =
     SongService.of(key.substringBefore(':'))?.let { SongRef(it, key.substringAfter(':')) }
 
 fun Song.toEntity() =
-    SongEntity(id, ref.key, sharedBy, ownTitle, ownArtist, note, day?.toString(), createdAt.toEpochMicros())
+    SongEntity(id, ref.key, sharedBy, ownTitle, ownArtist, note, day?.toString(), createdAt.toEpochMicros(), letterId)
 
 fun Song.reactionEntities() = reactions.map { (user, reaction) -> SongReactionEntity(id, user, reaction.key) }
 
@@ -103,10 +118,22 @@ fun Track.toEntity(ref: SongRef) =
         coverHeight,
         durationMs,
         fetchedAt.toEpochMicros(),
+        spotify?.run { SpotifyVersionColumns(id, sure, title, artist, coverUrl, durationMs) },
+        matchedAt?.toEpochMicros(),
     )
 
 private fun MusicTrackEntity.toModel() =
-    Track(title, artist, coverUrl, coverWidth, coverHeight, durationMs, instantOfEpochMicros(fetchedAt))
+    Track(
+        title,
+        artist,
+        coverUrl,
+        coverWidth,
+        coverHeight,
+        durationMs,
+        instantOfEpochMicros(fetchedAt),
+        spotify?.run { SpotifyVersion(id, sure, title, artist, coverUrl, durationMs) },
+        matchedAt?.let(::instantOfEpochMicros),
+    )
 
 fun SongWithParts.toModel(): Song? =
     refOf(song.trackKey)?.let { ref ->
@@ -124,6 +151,7 @@ fun SongWithParts.toModel(): Song? =
                 reactions
                     .mapNotNull { row -> SongReaction.of(row.reaction)?.let { row.userId to it } }
                     .toMap(),
+            letterId = song.letterId,
         )
     }
 

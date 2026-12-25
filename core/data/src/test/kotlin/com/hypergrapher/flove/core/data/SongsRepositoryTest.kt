@@ -11,8 +11,11 @@ import com.hypergrapher.flove.core.model.music.MomentSource
 import com.hypergrapher.flove.core.model.music.Song
 import com.hypergrapher.flove.core.model.music.SongReaction
 import com.hypergrapher.flove.core.model.music.SongRef
+import com.hypergrapher.flove.core.model.music.SongSearchState
 import com.hypergrapher.flove.core.model.music.SongService
+import com.hypergrapher.flove.core.model.music.SpotifyVersion
 import com.hypergrapher.flove.core.model.music.Track
+import com.hypergrapher.flove.core.model.music.playable
 import com.hypergrapher.flove.core.network.SongDraft
 import com.hypergrapher.flove.core.testing.FixedClock
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -205,5 +208,70 @@ class SongsRepositoryTest {
             auth.state.value = SessionState.SignedOut
             assertEquals(PendingSong(HARBOUR.url, "Harbour"), songs.pending.first())
             assertFalse(songs.loaded.value)
+        }
+
+    @Test
+    fun `a song in my closed letter is mine to play, and in no list`() =
+        songs {
+            songsSource.songs +=
+                Song("s1", ME.id, LANTERNS, ownTitle = "For the night", createdAt = secondsAgo(1), letterId = "l1")
+            songs.refresh()
+            assertTrue(songs.songs.first().isEmpty())
+            assertEquals(
+                "l1",
+                songs.allSongs
+                    .first()
+                    .single()
+                    .letterId,
+            )
+            assertTrue(
+                songs.feedInfo
+                    .first()
+                    .songs
+                    .isEmpty(),
+            )
+        }
+
+    @Test
+    fun `sharing a video looks for its Spotify version, and my answer changes what the phone has`() =
+        songs {
+            songsSource.tracks[HARBOUR] = Track("Harbour", "Mira")
+            songsSource.versions[HARBOUR.id] =
+                SpotifyVersion(LANTERNS.id, sure = false, title = "Harbour (Live)", artist = "Mira")
+            songs.share(SongDraft(HARBOUR), today = false)
+            val song = songs.songs.first { it.single().track?.matchedAt != null }.single()
+            assertEquals(listOf(HARBOUR.id), songsSource.matched)
+            assertEquals("Harbour (Live)", song.track?.spotify?.title)
+            assertNull(song.spotifyRef)
+            songs.setSame(song.playable(), true)
+            assertEquals(
+                LANTERNS,
+                songs.songs
+                    .first()
+                    .single()
+                    .spotifyRef,
+            )
+            songs.setSame(song.playable(), false)
+            assertNull(
+                songs.songs
+                    .first()
+                    .single()
+                    .track
+                    ?.spotify,
+            )
+            songs.withSpotify(
+                songs.songs
+                    .first()
+                    .single()
+                    .playable(),
+            )
+            assertEquals("asked once in 30 days", 1, songsSource.matched.size)
+        }
+
+    @Test
+    fun `a search that fails is one that can be tried again`() =
+        songs {
+            songsSource.error = IllegalStateException("offline")
+            assertEquals(SongSearchState.Unavailable, songs.search("ferry", SongService.Spotify).state)
         }
 }

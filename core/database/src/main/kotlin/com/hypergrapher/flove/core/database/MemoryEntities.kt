@@ -31,6 +31,7 @@ data class MemoryEntity(
     /** M20: where it was, for the map; both or neither. */
     val lat: Double? = null,
     val lng: Double? = null,
+    val songId: String? = null,
 )
 
 @Entity(
@@ -94,6 +95,7 @@ fun Memory.toEntity() =
         updatedAt = updatedAt.toEpochMicros(),
         lat = position?.lat,
         lng = position?.lng,
+        songId = songId,
     )
 
 fun MemoryPhoto.toEntity() = MemoryPhotoEntity(id, memoryId, path, width, height, position)
@@ -116,4 +118,5 @@ fun MemoryWithParts.toModel() =
         createdAt = instantOfEpochMicros(memory.createdAt),
         updatedAt = instantOfEpochMicros(memory.updatedAt),
         position = memory.lat?.let { lat -> memory.lng?.let { GeoPoint(lat, it) } },
+        songId = memory.songId,
     )

@@ -142,7 +142,7 @@ class DataTestEnv(
     private fun coupleGone(): Set<CoupleGoneHook> = setOf(location)
 
     val songsSource = FakeSongsDataSource(ME.id)
-    val songs = SongsRepository(songsSource, db.songsDao(), session, preferences, clock, scope)
+    val songs = SongsRepository(songsSource, db.songsDao(), session, preferences, clock, couples, scope)
     val spotify = FakeSpotifyRemote(clock = clock)
     val playback by lazy {
         PlaybackController(spotify, spotifyApp, preferences, songs, foreground, clock, scope)

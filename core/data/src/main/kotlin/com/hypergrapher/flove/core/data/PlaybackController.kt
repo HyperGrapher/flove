@@ -6,7 +6,6 @@ import com.hypergrapher.flove.core.model.music.PlayWay
 import com.hypergrapher.flove.core.model.music.PlayableSong
 import com.hypergrapher.flove.core.model.music.Playback
 import com.hypergrapher.flove.core.model.music.PlaybackRules
-import com.hypergrapher.flove.core.model.music.SongService
 import com.hypergrapher.flove.core.model.music.SpotifyLink
 import com.hypergrapher.flove.core.model.music.SpotifyPlayer
 import com.hypergrapher.flove.core.model.music.SpotifyProblem
@@ -33,6 +32,11 @@ sealed interface PlayResult {
 
     /** The song has to be opened in its own app or in the browser. */
     data object OpenIt : PlayResult
+
+    /** Spotify has a song that may be this one: my answer comes first. */
+    data class AskSame(
+        val song: PlayableSong,
+    ) : PlayResult
 
     /** "Connect Spotify" comes first. */
     data object ConnectFirst : PlayResult
@@ -175,22 +179,21 @@ class PlaybackController
                 problem
             }
 
-        suspend fun play(song: PlayableSong): PlayResult = start(listOf(song))
+        suspend fun play(song: PlayableSong): PlayResult {
+            // only where it matters: this phone could start it in Spotify
+            val ready = if (waitedWay() in SPOTIFY_WAYS) songs.withSpotify(song) else song
+            val unsure = ready.spotifyRef == null && ready.track?.spotify != null
+            return if (unsure) PlayResult.AskSame(ready) else start(listOf(ready))
+        }
 
         /** The [list] one after the other; the songs Spotify doesn't have are left out. */
-        suspend fun playAll(list: List<PlayableSong>): PlayResult =
-            start(
-                list.filter {
-                    it.ref.service ==
-                        SongService.Spotify
-                },
-            )
+        suspend fun playAll(list: List<PlayableSong>): PlayResult = start(list.filter { it.spotifyRef != null })
 
         private suspend fun start(list: List<PlayableSong>): PlayResult {
             val first = list.firstOrNull()
             val way = waitedWay()
             return when {
-                first == null || first.ref.service != SongService.Spotify -> {
+                first?.spotifyRef == null -> {
                     PlayResult.OpenIt
                 }
 
@@ -223,7 +226,7 @@ class PlaybackController
         private suspend fun begin(list: List<PlayableSong>): PlayResult {
             val before = mine.value
             mine.value = Mine(Started(list, at = clock.now()))
-            if (!remote.play(list.first().ref)) {
+            if (!remote.play(checkNotNull(list.first().spotifyRef))) {
                 mine.value = before.copy(problem = SpotifyProblem.Failed)
                 return PlayResult.Failed(SpotifyProblem.Failed)
             }
@@ -238,7 +241,7 @@ class PlaybackController
                     val now = mine.value.started ?: return@withLock
                     val next = now.queued + 1
                     if (next > now.list.lastIndex || next > now.index + PlaybackRules.AHEAD) return@withLock
-                    remote.queue(now.list[next].ref)
+                    remote.queue(checkNotNull(now.list[next].spotifyRef))
                     mine.update { my ->
                         if (my.started?.list === now.list) my.copy(started = my.started.copy(queued = next)) else my
                     }
@@ -292,6 +295,7 @@ class PlaybackController
         fun clearProblem() = mine.update { it.copy(problem = null) }
 
         private companion object {
+            val SPOTIFY_WAYS = setOf(PlayWay.Here, PlayWay.Connect)
             val START_PATIENCE: Duration = Duration.ofSeconds(8)
         }
     }

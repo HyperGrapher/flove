@@ -98,6 +98,19 @@ interface UserPreferences {
 
     suspend fun setSpotifyConnected(connected: Boolean)
 
+    /** "Play songs with memories and letters" (M21C). */
+    val songsWithMoments: Flow<Boolean>
+
+    suspend fun setSongsWithMoments(play: Boolean)
+
+    /** My answers to "Is this the same song?", by `YouTube id:Spotify id` (M21C). */
+    val sameSongs: Flow<Map<String, Boolean>>
+
+    suspend fun setSameSong(
+        pair: String,
+        same: Boolean,
+    )
+
     /** Removes everything that belongs to the signed-in user, keeps device-level flags like [introSeen]. */
     suspend fun clearUserData()
 }
@@ -108,11 +121,18 @@ data class PendingSong(
     val subject: String? = null,
 )
 
+private const val YES = '+'
+private const val NO = '-'
+
 internal object PreferenceKeys {
     val pendingSongText = stringPreferencesKey("pending_song_text")
     val pendingSongSubject = stringPreferencesKey("pending_song_subject")
     val songsAsCovers = booleanPreferencesKey("songs_as_covers")
     val spotifyConnected = booleanPreferencesKey("spotify_connected")
+    val songsWithMoments = booleanPreferencesKey("songs_with_moments")
+    val sameSongs =
+        androidx.datastore.preferences.core
+            .stringSetPreferencesKey("same_songs")
     val lastSeenVersionCode = intPreferencesKey("last_seen_version_code")
     val introSeen = booleanPreferencesKey("intro_seen")
     val pendingInviteCode = stringPreferencesKey("pending_invite_code")
@@ -235,6 +255,27 @@ class DataStoreUserPreferences(
         store.edit { it[PreferenceKeys.songsAsCovers] = covers }
     }
 
+    override val songsWithMoments: Flow<Boolean> = data.map { it[PreferenceKeys.songsWithMoments] ?: false }
+
+    override suspend fun setSongsWithMoments(play: Boolean) {
+        store.edit { it[PreferenceKeys.songsWithMoments] = play }
+    }
+
+    override val sameSongs: Flow<Map<String, Boolean>> =
+        data.map { stored ->
+            stored[PreferenceKeys.sameSongs].orEmpty().associate { it.dropLast(1) to it.endsWith(YES) }
+        }
+
+    override suspend fun setSameSong(
+        pair: String,
+        same: Boolean,
+    ) {
+        store.edit {
+            val others = it[PreferenceKeys.sameSongs].orEmpty().filterNot { row -> row.dropLast(1) == pair }
+            it[PreferenceKeys.sameSongs] = (others + (pair + if (same) YES else NO)).toSet()
+        }
+    }
+
     override val spotifyConnected: Flow<Boolean> = data.map { it[PreferenceKeys.spotifyConnected] ?: false }
 
     override suspend fun setSpotifyConnected(connected: Boolean) {
@@ -247,6 +288,8 @@ class DataStoreUserPreferences(
             it.remove(PreferenceKeys.pendingSongSubject)
             it.remove(PreferenceKeys.songsAsCovers)
             it.remove(PreferenceKeys.spotifyConnected)
+            it.remove(PreferenceKeys.songsWithMoments)
+            it.remove(PreferenceKeys.sameSongs)
             it.remove(PreferenceKeys.feedFilters)
             it.remove(PreferenceKeys.celebratedReveals)
             it.remove(PreferenceKeys.celebratedStreakEvent)

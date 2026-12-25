@@ -94,6 +94,21 @@ class FakeUserPreferences : UserPreferences {
         spotifyConnected.value = connected
     }
 
+    override val songsWithMoments = MutableStateFlow(false)
+
+    override suspend fun setSongsWithMoments(play: Boolean) {
+        songsWithMoments.value = play
+    }
+
+    override val sameSongs = MutableStateFlow(emptyMap<String, Boolean>())
+
+    override suspend fun setSameSong(
+        pair: String,
+        same: Boolean,
+    ) {
+        sameSongs.value += pair to same
+    }
+
     override val songsAsCovers = MutableStateFlow(false)
 
     override suspend fun setSongsAsCovers(covers: Boolean) {
@@ -104,6 +119,8 @@ class FakeUserPreferences : UserPreferences {
         pendingSong.value = null
         songsAsCovers.value = false
         spotifyConnected.value = false
+        songsWithMoments.value = false
+        sameSongs.value = emptyMap()
         answersOpened.value = null
         version.value = 0
         invite.value = null

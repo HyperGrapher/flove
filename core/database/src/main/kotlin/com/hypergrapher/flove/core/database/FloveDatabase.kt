@@ -128,7 +128,7 @@ val MIGRATION_8_9 =
     }
 
 /** The Room schema version; the migration test upgrades to this one (review M09 L6). */
-const val FLOVE_DB_VERSION = 16
+const val FLOVE_DB_VERSION = 17
 
 /**
  * Room is the screens' source of truth (docs/design/01-architecture.md §4.1). Every schema change needs a
@@ -235,6 +235,19 @@ val MIGRATION_15_16 =
         }
     }
 
+/** M21C: songs on memories and in letters, "Our song", and the Spotify version of a song of YouTube Music. */
+val MIGRATION_16_17 =
+    object : androidx.room.migration.Migration(16, 17) {
+        override fun migrate(connection: androidx.sqlite.SQLiteConnection) {
+            connection.execSQL("ALTER TABLE `memories` ADD COLUMN `songId` TEXT")
+            connection.execSQL("ALTER TABLE `couples` ADD COLUMN `ourSongId` TEXT")
+            connection.execSQL("ALTER TABLE `songs` ADD COLUMN `letterId` TEXT")
+            listOf("id TEXT", "sure INTEGER", "title TEXT", "artist TEXT", "coverUrl TEXT", "durationMs INTEGER")
+                .forEach { connection.execSQL("ALTER TABLE `music_tracks` ADD COLUMN spotify_$it") }
+            connection.execSQL("ALTER TABLE `music_tracks` ADD COLUMN `matchedAt` INTEGER")
+        }
+    }
+
 @Database(
     entities = [
         ProfileEntity::class,
@@ -312,6 +325,7 @@ abstract class FloveDatabase : RoomDatabase() {
                 MIGRATION_13_14,
                 MIGRATION_14_15,
                 MIGRATION_15_16,
+                MIGRATION_16_17,
             )
     }
 }
