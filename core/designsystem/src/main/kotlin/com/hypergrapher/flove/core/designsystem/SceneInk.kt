@@ -49,6 +49,8 @@ internal class SceneInk(
     val questionInk by lazy { QuestionSceneInk(this) }
     val pinInk by lazy { PinSceneInk(this) }
     val humInk by lazy { HumSceneInk(this) }
+    val record by lazy { TurntableInk(c) }
+    val whoInk by lazy { WhoInk(this) }
 
     /** 16 x 14 heart. */
     private val heart: Path =
@@ -365,9 +367,18 @@ internal class SceneInk(
             Scene.Guess, Scene.PickOne, Scene.YesNo, Scene.Write -> questionScene(this@SceneInk, scene, p)
             Scene.Crown -> crown(this@SceneInk, p)
             Scene.Pins -> pins(this@SceneInk, p)
-            Scene.Hum -> hum(this@SceneInk, p)
+            Scene.Hum, Scene.Record, Scene.WhoSent -> songGame(scene, p)
             else -> cloud(p)
         }
+    }
+
+    private fun DrawScope.songGame(
+        scene: Scene,
+        p: Float,
+    ) = when (scene) {
+        Scene.Record -> mysteryRecord(this@SceneInk, p)
+        Scene.WhoSent -> whoSent(this@SceneInk, p)
+        else -> hum(this@SceneInk, p)
     }
 
     private fun DrawScope.calendar(p: Float) {

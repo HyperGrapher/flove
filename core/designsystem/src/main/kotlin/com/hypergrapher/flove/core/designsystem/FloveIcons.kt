@@ -419,6 +419,22 @@ object FloveIcons {
         )
     }
 
+    val ChevronsLeft: ImageVector by lazy {
+        lucideIcon(
+            "chevrons-left",
+            "m11 17-5-5 5-5",
+            "m18 17-5-5 5-5",
+        )
+    }
+
+    val ChevronsRight: ImageVector by lazy {
+        lucideIcon(
+            "chevrons-right",
+            "m6 17 5-5-5-5",
+            "m13 17 5-5-5-5",
+        )
+    }
+
     val CircleAlert: ImageVector by lazy {
         lucideIcon(
             "circle-alert",
@@ -1623,6 +1639,17 @@ object FloveIcons {
             "M3 15a1 1 0 0 0-1 1v2a1 1 0 0 0 1 1h9",
             "m6.67 15 6.13 4.6a2 2 0 0 0 2.8-.4l3.15-4.2",
             "M3 11h18a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-18a1 1 0 0 1 -1 -1v-2a1 1 0 0 1 1 -1Z",
+        )
+    }
+
+    val Scissors: ImageVector by lazy {
+        lucideIcon(
+            "scissors",
+            "M3 6a3 3 0 1 0 6 0a3 3 0 1 0 -6 0",
+            "M8.12 8.12 12 12",
+            "M20 4 8.12 15.88",
+            "M3 18a3 3 0 1 0 6 0a3 3 0 1 0 -6 0",
+            "M14.8 14.8 20 20",
         )
     }
 

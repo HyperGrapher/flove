@@ -94,6 +94,12 @@ enum class Scene {
 
     /** A speech bubble that hums. Hum it (M21D). */
     Hum,
+
+    /** A turning record with a question on its label. Guess the song (M21E). */
+    Record,
+
+    /** A cover above two faces, and a light that goes from one to the other. Who sent it? (M21E). */
+    WhoSent,
 }
 
 /** The scene of a daily question's kind. */

@@ -89,6 +89,42 @@ fun BeyondTile(
 
 private val SceneSize = 78.dp
 
+/** A door over the full width: the words on the left, the picture on the right, like [CheckInCard]. */
+@Composable
+fun BeyondWideTile(
+    look: BeyondLook,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val c = FloveTheme.colors
+    Box(
+        modifier
+            .fillMaxWidth()
+            .cardClick(onClick)
+            .glowSurface(
+                RoundedCornerShape(FloveTheme.radii.card),
+                c.card,
+                look.color.copy(alpha = 0.34f),
+                Glow(look.color.copy(alpha = 0.24f), 1f, 0f, 0.8f, 1.2f),
+                Glow(c.violet.copy(alpha = 0.10f), 0f, 1f, 0.7f, 0.9f),
+            ),
+    ) {
+        if (hasArt(look.art)) ArtBackground(look.art, look.color, Modifier.matchParentSize(), ArtScrim.Start)
+        Row(
+            Modifier.padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                if (look.badge != null) NewBadge(look.badge)
+                Text(look.title, style = FloveTheme.type.cardName, color = c.text)
+                Text(look.line, style = FloveTheme.type.caption, color = c.text2)
+            }
+            if (!hasArt(look.art)) SceneArt(look.scene, size = SceneSize)
+        }
+    }
+}
+
 /** The weekly check-in as a wide card: who has answered shows on the faces (mockup `m16-check-in.html`). */
 @Composable
 fun CheckInCard(

@@ -152,6 +152,7 @@ enum class GallerySection(
     Songs("Songs: covers, the record player and rows"),
     Player("Songs: the player"),
     Hum("Songs: Hum it"),
+    GuessSong("Songs: Guess the song, Who sent it?"),
 }
 
 /** Every component in every state. Reachable from the "Flove Gallery" launcher icon in debug builds. */
@@ -200,6 +201,7 @@ fun GallerySectionContent(
             GallerySection.Songs -> SongsGallery()
             GallerySection.Player -> PlayerGallery()
             GallerySection.Hum -> HumGallery()
+            GallerySection.GuessSong -> GuessSongGallery()
             GallerySection.Questions -> QuestionsGallery()
             else -> GamesSectionContent(section)
         }
