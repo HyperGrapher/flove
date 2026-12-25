@@ -15,6 +15,7 @@ import com.hypergrapher.flove.core.data.MemoryUploads
 import com.hypergrapher.flove.core.data.PremiumRepository
 import com.hypergrapher.flove.core.data.ProfileRepository
 import com.hypergrapher.flove.core.data.SignedUrls
+import com.hypergrapher.flove.core.data.SongsRepository
 import com.hypergrapher.flove.core.data.coupleToday
 import com.hypergrapher.flove.core.location.DeviceLocation
 import com.hypergrapher.flove.core.model.location.GeoPoint
@@ -23,6 +24,8 @@ import com.hypergrapher.flove.core.model.memories.MEMORY_TITLE_MAX
 import com.hypergrapher.flove.core.model.memories.Memory
 import com.hypergrapher.flove.core.model.memories.MemoryLimits
 import com.hypergrapher.flove.core.model.memories.MemoryPhoto
+import com.hypergrapher.flove.core.model.music.ChosenSong
+import com.hypergrapher.flove.core.model.music.SongChoice
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -62,6 +65,8 @@ data class MemoryEditorState(
     val side: String = "",
     /** Where it happened, picked on the map (M20). */
     val position: GeoPoint? = null,
+    /** Its song (M21C). */
+    val song: SongChoice = SongChoice(),
     val titleMissing: Boolean = false,
     val saving: Boolean = false,
     /** Photos the memory has on the server. */
@@ -90,6 +95,7 @@ class MemoryEditorViewModel
         couples: CoupleRepository,
         private val clock: Clock,
         private val device: DeviceLocation,
+        private val songs: SongsRepository,
         premium: PremiumRepository,
         signed: SignedUrls,
     ) : ViewModel() {
@@ -118,6 +124,7 @@ class MemoryEditorViewModel
                 date = day?.let(LocalDate::ofEpochDay) ?: LocalDate.now(),
                 dateChanged = handle[KEY_DATE_CHANGED] ?: false,
                 picked = picked,
+                song = SongChoice.restore(handle[KEY_SONG]) ?: SongChoice(),
             )
         }
 
@@ -131,12 +138,22 @@ class MemoryEditorViewModel
             handle[KEY_POSITION] = f.position?.let { doubleArrayOf(it.lat, it.lng) }
             handle[KEY_DATE] = f.date.toEpochDay()
             handle[KEY_DATE_CHANGED] = f.dateChanged
+            handle[KEY_SONG] = f.song.keep()
             handle[KEY_PICKED] = ArrayList(f.picked.map(Uri::toString))
         }
 
         private fun forget() {
-            listOf(KEY_DIRTY, KEY_TITLE, KEY_PLACE, KEY_SIDE, KEY_POSITION, KEY_DATE, KEY_DATE_CHANGED, KEY_PICKED)
-                .forEach { handle.remove<Any>(it) }
+            listOf(
+                KEY_DIRTY,
+                KEY_TITLE,
+                KEY_PLACE,
+                KEY_SIDE,
+                KEY_POSITION,
+                KEY_DATE,
+                KEY_DATE_CHANGED,
+                KEY_PICKED,
+                KEY_SONG,
+            ).forEach { handle.remove<Any>(it) }
         }
 
         /** The couple's day (the server's rule, not the phone's calendar): null until the couple is known. */
@@ -234,6 +251,7 @@ class MemoryEditorViewModel
                             place = memory.placeName.orEmpty(),
                             side = sideBefore,
                             position = memory.position,
+                            song = SongChoice(was = memory.songId),
                         )
                     }
                 }
@@ -272,6 +290,12 @@ class MemoryEditorViewModel
 
         /** "Where I am now"; null when the phone cannot tell. */
         suspend fun here(): GeoPoint? = device.current()?.point
+
+        /** Puts a song on the memory; null takes it off. */
+        fun setSong(song: ChosenSong?) {
+            form.update { it.copy(song = if (song == null) it.song.remove() else it.song.choose(song)) }
+            keep()
+        }
 
         fun setSide(side: String) {
             form.update { it.copy(side = side.take(SIDE_MAX)) }
@@ -327,7 +351,11 @@ class MemoryEditorViewModel
                     uploads.stageAndEnqueue(written.value, f.picked)
                     uploads.forgetCopies(f.picked)
                 }
-                if (written is Outcome.Success) forget()
+                if (written is Outcome.Success) {
+                    forget()
+                    // the song came with the memory: Our songs learns about it now
+                    if (f.song.pick != null) songs.refresh()
+                }
                 return written.map { Unit }
             } finally {
                 form.update { it.copy(saving = false) }
@@ -349,8 +377,9 @@ class MemoryEditorViewModel
                     place,
                     side.ifEmpty { null },
                     f.position,
+                    f.song.pick,
                 )
-            return memories.update(memoryId, title, f.date, place, f.position).flatMap {
+            return memories.update(memoryId, title, f.date, place, f.position, f.song.pick).flatMap {
                 if (side.isEmpty() || side == sideBefore) {
                     Outcome.Success(memoryId)
                 } else {
@@ -369,5 +398,6 @@ class MemoryEditorViewModel
             const val KEY_DATE = "date"
             const val KEY_DATE_CHANGED = "dateChanged"
             const val KEY_PICKED = "picked"
+            const val KEY_SONG = "song"
         }
     }

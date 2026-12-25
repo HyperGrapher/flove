@@ -5,10 +5,13 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import androidx.test.core.app.ApplicationProvider
 import com.hypergrapher.flove.core.common.FloveError
+import com.hypergrapher.flove.core.model.music.ChosenSong
+import com.hypergrapher.flove.core.model.music.SongPick
 import com.hypergrapher.flove.core.network.FloveServerException
 import com.hypergrapher.flove.core.testing.FeatureEnv
 import com.hypergrapher.flove.core.testing.MainDispatcherRule
 import com.hypergrapher.flove.core.testing.TEST_COUPLE
+import com.hypergrapher.flove.core.testing.testSong
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.first
@@ -55,6 +58,7 @@ class LetterWriterViewModelTest {
                 env.premium,
                 env.profiles,
                 env.signedUrls,
+                env.songs,
                 env.clock,
             )
         vm.state.first { !it.loading || it.loadFailed }
@@ -298,4 +302,32 @@ class LetterWriterViewModelTest {
         assertTrue(isSealedLimit(FloveError.LimitReached("sealed_letters")))
         assertFalse(isSealedLimit(FloveError.LimitReached("photos")))
     }
+
+    @Test
+    fun theSongIsSealedWithTheLetterAndOutlivesTheProcess() =
+        runTest(main.dispatcher, timeout = 30.seconds) {
+            val env = paired()
+            val handle = SavedStateHandle()
+            val first = writer(env, handle)
+            val ferry = testSong("ferry", "Slow Ferry", "Mira Sol")
+            first.type()
+            first.onSong(ChosenSong(SongPick.New(ferry.ref), ferry.ref, "Slow Ferry", "Mira Sol"))
+            first.viewModelScope.cancel()
+
+            val vm = writer(env, handle)
+            try {
+                assertEquals(
+                    "Slow Ferry",
+                    vm.state.value.song
+                        .shown { null }
+                        ?.title,
+                )
+                vm.onSealConfirm()
+                val id = vm.state.first { it.sealed }.letterId
+                val body = checkNotNull(id?.let { env.lettersSource.body(it) })
+                assertEquals("new-${ferry.ref.id}", body.songId)
+            } finally {
+                vm.viewModelScope.cancel()
+            }
+        }
 }

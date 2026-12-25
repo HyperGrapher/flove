@@ -77,6 +77,9 @@ import com.hypergrapher.flove.core.designsystem.rememberFloveToastState
 import com.hypergrapher.flove.core.model.memories.Memory
 import com.hypergrapher.flove.core.model.memories.MemoryPhoto
 import com.hypergrapher.flove.core.model.memories.MemorySide
+import com.hypergrapher.flove.core.ui.songs.LocalSongBook
+import com.hypergrapher.flove.core.ui.songs.MomentSongCard
+import com.hypergrapher.flove.core.ui.songs.SongWithMoment
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.ZoneId
@@ -378,6 +381,15 @@ private fun DetailBody(
         Text(memory.title, style = FloveTheme.type.title, color = c.text)
         FlowPills(memory, state, locale)
         UploadNotices(state, onRetryUpload, onDismissOverLimit)
+        val song = LocalSongBook.current.song(memory.songId)
+        SongWithMoment(song)
+        if (song != null) {
+            MomentSongCard(
+                stringResource(R.string.memory_song_heading),
+                song,
+                Modifier.fillMaxWidth().padding(top = spacing.s4),
+            )
+        }
         SectionHeader(
             title = stringResource(R.string.memory_sides_title),
             modifier = Modifier.padding(top = spacing.s6),

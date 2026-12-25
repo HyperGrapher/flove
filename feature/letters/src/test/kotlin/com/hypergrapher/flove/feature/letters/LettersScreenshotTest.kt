@@ -5,6 +5,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import com.hypergrapher.flove.core.designsystem.FloveTheme
@@ -14,9 +16,13 @@ import com.hypergrapher.flove.core.model.letters.LetterBody
 import com.hypergrapher.flove.core.model.letters.LetterOccasion
 import com.hypergrapher.flove.core.model.letters.LetterStatus
 import com.hypergrapher.flove.core.model.letters.LetterTrigger
+import com.hypergrapher.flove.core.model.music.SongChoice
 import com.hypergrapher.flove.core.testing.FloveDevice
 import com.hypergrapher.flove.core.testing.FloveLocale
 import com.hypergrapher.flove.core.testing.captureScreen
+import com.hypergrapher.flove.core.testing.testSong
+import com.hypergrapher.flove.core.ui.songs.LocalSongBook
+import com.hypergrapher.flove.core.ui.songs.SongBook
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -205,6 +211,58 @@ class LettersScreenshotTest {
                 noViewActions(),
             )
         }
+
+    // M21C: a song sealed with the letter, and on the opened one
+    private val sunday = testSong("sunday", "Second Sunday", "Northlight")
+
+    @Composable
+    private fun WithSong(content: @Composable () -> Unit) =
+        CompositionLocalProvider(LocalSongBook provides SongBook(mapOf(sunday.id to sunday)), content = content)
+
+    @Composable
+    private fun WriterWithSong() =
+        WithSong {
+            WriterContent(
+                state =
+                    WriterUiState(
+                        loading = false,
+                        occasion = LetterOccasion.CantSleep,
+                        partnerName = PARTNER,
+                        title = "Close your eyes",
+                        body = "Put the phone on your chest and let this one play.",
+                        song = SongChoice(was = sunday.id),
+                    ),
+                actions = noWriterActions(),
+            )
+        }
+
+    @Test fun writer_song_modern_en() =
+        shoot(
+            "Letters_Writer_Song",
+            FloveDevice.Modern,
+            FloveLocale.En,
+        ) { WriterWithSong() }
+
+    @Test fun writer_song_small_de() =
+        shoot(
+            "Letters_Writer_Song",
+            FloveDevice.Small,
+            FloveLocale.De,
+        ) { WriterWithSong() }
+
+    @Composable
+    private fun OpenedWithSong() =
+        WithSong {
+            val text = "Put the phone on your chest and let this one play."
+            LetterViewContent(
+                viewState(OPENED, envelopeOpen = true, body = LetterBody(OPENED.id, text, null, songId = sunday.id)),
+                noViewActions(),
+            )
+        }
+
+    @Test fun view_song_modern_en() = shoot("LetterView_Song", FloveDevice.Modern, FloveLocale.En) { OpenedWithSong() }
+
+    @Test fun view_song_small_de() = shoot("LetterView_Song", FloveDevice.Small, FloveLocale.De) { OpenedWithSong() }
 
     private fun listState(tab: LettersTab) =
         LettersUiState(

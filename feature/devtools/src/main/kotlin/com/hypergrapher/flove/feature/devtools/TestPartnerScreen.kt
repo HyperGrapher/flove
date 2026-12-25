@@ -228,6 +228,8 @@ private fun actionLabel(action: DevPartnerActions): Int =
         DevPartnerActions.OnMyWay -> R.string.test_partner_action_on_my_way
         DevPartnerActions.PlaceEvent -> R.string.test_partner_action_place_event
         DevPartnerActions.ShareSong -> R.string.test_partner_action_share_song
+        DevPartnerActions.SendSongLetter -> R.string.test_partner_action_song_letter
+        DevPartnerActions.SetOurSong -> R.string.test_partner_action_our_song
         DevPartnerActions.SetMomentSong -> R.string.test_partner_action_set_moment_song
         DevPartnerActions.ReactSong -> R.string.test_partner_action_react_song
         DevPartnerActions.ToggleCanPlay -> R.string.test_partner_action_toggle_can_play

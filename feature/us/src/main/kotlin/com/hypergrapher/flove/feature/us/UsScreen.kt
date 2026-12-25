@@ -66,6 +66,8 @@ import com.hypergrapher.flove.core.model.location.SharingState
 import com.hypergrapher.flove.core.model.nav.UsKey
 import com.hypergrapher.flove.core.model.streak.CoupleStats
 import com.hypergrapher.flove.core.model.streak.StreakState
+import com.hypergrapher.flove.core.ui.songs.LocalSongBook
+import com.hypergrapher.flove.core.ui.songs.OurSongPill
 import com.hypergrapher.flove.feature.music.OurSongsCard
 import com.hypergrapher.flove.feature.rituals.AppreciationSheet
 import kotlinx.coroutines.launch
@@ -83,6 +85,7 @@ fun UsRoute(
     onOpenLocation: () -> Unit = {},
     onOpenCup: () -> Unit = {},
     onOpenSongs: () -> Unit = {},
+    onOpenSong: (String) -> Unit = {},
     modifier: Modifier = Modifier,
     viewModel: UsViewModel = hiltViewModel(),
 ) {
@@ -104,6 +107,7 @@ fun UsRoute(
             onOpenCup = onOpenCup,
             onAppreciate = { appreciating = true },
             songs = { OurSongsCard(onOpenSongs) },
+            onOpenSong = onOpenSong,
         )
         if (appreciating) {
             AppreciationSheet(
@@ -134,6 +138,7 @@ fun UsContent(
     onAppreciate: () -> Unit = {},
     /** The wide card on top of "Our space" (M21A). */
     songs: (@Composable () -> Unit)? = null,
+    onOpenSong: (String) -> Unit = {},
 ) {
     val spacing = FloveTheme.spacing
     val dateFormat = remember { DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG) }
@@ -151,6 +156,10 @@ fun UsContent(
                 subtitle = headerSubtitle(state, dateFormat),
                 myImage = state.myAvatar.toAvatarImage(),
                 partnerImage = state.partnerAvatar.toAvatarImage(),
+                below =
+                    LocalSongBook.current.ourSong?.let { song ->
+                        { OurSongPill(song, onClick = { onOpenSong(song.id) }) }
+                    },
             )
             Column(
                 Modifier.padding(horizontal = spacing.screen),
@@ -474,6 +483,7 @@ fun EntryProviderScope<NavKey>.usEntry(
     onOpenLocation: () -> Unit = {},
     onOpenCup: () -> Unit = {},
     onOpenSongs: () -> Unit = {},
+    onOpenSong: (String) -> Unit = {},
 ) {
     entry<UsKey> {
         UsRoute(
@@ -485,6 +495,7 @@ fun EntryProviderScope<NavKey>.usEntry(
             onOpenLocation = onOpenLocation,
             onOpenCup = onOpenCup,
             onOpenSongs = onOpenSongs,
+            onOpenSong = onOpenSong,
         )
     }
 }

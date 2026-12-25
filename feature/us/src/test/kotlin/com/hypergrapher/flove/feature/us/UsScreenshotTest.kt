@@ -3,6 +3,7 @@ package com.hypergrapher.flove.feature.us
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -20,6 +21,8 @@ import com.hypergrapher.flove.core.testing.ExtrasFixtures
 import com.hypergrapher.flove.core.testing.FloveDevice
 import com.hypergrapher.flove.core.testing.FloveLocale
 import com.hypergrapher.flove.core.testing.captureScreen
+import com.hypergrapher.flove.core.ui.songs.LocalSongBook
+import com.hypergrapher.flove.core.ui.songs.SongBook
 import com.hypergrapher.flove.feature.music.OurSongsCardContent
 import com.hypergrapher.flove.feature.music.OurSongsUi
 import com.hypergrapher.flove.feature.music.SongPeople
@@ -201,8 +204,11 @@ class UsScreenshotTest {
                 count = songs.size,
                 months = listOf(YearMonth.of(2026, 12) to songs),
             )
-        Box(Modifier.fillMaxSize().background(FloveTheme.colors.bg)) {
-            UsContent(fresh, songs = { OurSongsCardContent(card, onOpen = {}) })
+        val ours = songs.first().copy(ownTitle = "Second Sunday")
+        CompositionLocalProvider(LocalSongBook provides SongBook(mapOf(ours.id to ours), ours.id)) {
+            Box(Modifier.fillMaxSize().background(FloveTheme.colors.bg)) {
+                UsContent(fresh, songs = { OurSongsCardContent(card, onOpen = {}) })
+            }
         }
     }
 

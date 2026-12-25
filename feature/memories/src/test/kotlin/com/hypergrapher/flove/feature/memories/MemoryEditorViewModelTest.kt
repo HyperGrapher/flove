@@ -8,9 +8,12 @@ import com.hypergrapher.flove.core.model.Couple
 import com.hypergrapher.flove.core.model.CoupleSnapshot
 import com.hypergrapher.flove.core.model.PremiumSource
 import com.hypergrapher.flove.core.model.location.GeoPoint
+import com.hypergrapher.flove.core.model.music.ChosenSong
+import com.hypergrapher.flove.core.model.music.SongPick
 import com.hypergrapher.flove.core.testing.FakeDeviceLocation
 import com.hypergrapher.flove.core.testing.FeatureEnv
 import com.hypergrapher.flove.core.testing.MainDispatcherRule
+import com.hypergrapher.flove.core.testing.testSong
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.first
@@ -56,6 +59,7 @@ class MemoryEditorViewModelTest {
             env.couples,
             env.clock,
             device,
+            env.songs,
             env.premium,
             env.signedUrls,
         ).also { it.open(null, null) }
@@ -208,5 +212,34 @@ class MemoryEditorViewModelTest {
             second.setPosition(GeoPoint(52.5, 13.4))
             assertEquals("Our bench", second.state.first { it.place == "Our bench" }.place)
             second.viewModelScope.cancel()
+        }
+
+    @Test
+    fun theSongIsSavedWithTheMemoryAndOutlivesTheProcess() =
+        runTest(main.dispatcher, timeout = 30.seconds) {
+            val env = FeatureEnv(context, backgroundScope)
+            val handle = SavedStateHandle()
+            val first = newEditor(env, handle)
+            val ferry = testSong("ferry", "Slow Ferry", "Mira Sol")
+            first.setTitle("The pier")
+            first.setSong(ChosenSong(SongPick.New(ferry.ref), ferry.ref, "Slow Ferry", "Mira Sol"))
+            first.viewModelScope.cancel()
+
+            val vm = newEditor(env, handle)
+            try {
+                assertEquals(
+                    "Slow Ferry",
+                    vm.state
+                        .first { it.song.chosen != null }
+                        .song
+                        .shown { null }
+                        ?.title,
+                )
+                vm.save()
+                vm.saveResults.first()
+                assertEquals(listOf(SongPick.New(ferry.ref)), env.memoriesSource.songPicks)
+            } finally {
+                vm.viewModelScope.cancel()
+            }
         }
 }

@@ -170,4 +170,5 @@
     <string name="notif_settings_type_song_shared">Songs</string>
     <string name="settings_music">Music</string>
     <string name="settings_music_hint">Play your songs with Spotify</string>
+    <string name="notif_settings_type_our_song_set">Our song</string>
 </resources>

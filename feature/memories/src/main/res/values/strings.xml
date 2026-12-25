@@ -95,4 +95,7 @@
     <string name="memory_spot_here">Where I am now</string>
     <string name="memory_spot_move">Move the map until the pin stands on the spot.</string>
     <string name="memory_spot_pick">Put it here</string>
+
+    <!-- A song on a memory (M21C) -->
+    <string name="memory_song_heading">THE SONG OF THIS DAY</string>
 </resources>

@@ -20,6 +20,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
@@ -41,6 +42,9 @@ import com.hypergrapher.flove.core.designsystem.Scene
 import com.hypergrapher.flove.core.designsystem.SceneArt
 import com.hypergrapher.flove.core.designsystem.ThreadBubble
 import com.hypergrapher.flove.core.model.letters.Letter
+import com.hypergrapher.flove.core.ui.songs.LocalSongBook
+import com.hypergrapher.flove.core.ui.songs.MomentSongCard
+import com.hypergrapher.flove.core.ui.songs.SongWithMoment
 
 /** What the letter view does. */
 data class LetterViewActions(
@@ -249,6 +253,7 @@ private fun OpenedPart(
                     Text(body.body, style = FloveTheme.type.reading, color = colors.text)
                 }
             }
+            LetterSong(letter, senderIsMe, state)
             state.photoUrl?.let { url ->
                 PhotoImage(
                     model = url,
@@ -273,6 +278,30 @@ private fun OpenedPart(
         )
     }
     if (body != null && showThread) ThreadSection(state, actions)
+}
+
+/** The song that came with the letter. With the switch on it starts when the envelope opens. */
+@Composable
+private fun LetterSong(
+    letter: Letter,
+    senderIsMe: Boolean,
+    state: LetterViewUiState,
+) {
+    val song = LocalSongBook.current.song(state.body?.songId) ?: return
+    if (!senderIsMe && letter.isOpened) SongWithMoment(song)
+    MomentSongCard(
+        if (senderIsMe) {
+            stringResource(R.string.letters_view_song_mine)
+        } else {
+            stringResource(
+                R.string.letters_view_song,
+                state.partnerName,
+            ).uppercase(LocalConfiguration.current.locales[0])
+        },
+        song,
+        Modifier.fillMaxWidth(),
+        accent = FloveTheme.colors.peach,
+    )
 }
 
 /** The thread under the letter: the messages both of us wrote, and a reply field at the bottom. */

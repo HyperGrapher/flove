@@ -309,6 +309,7 @@ private fun typeLabel(type: String): Int =
         PushTypes.LETTER_SEALED -> R.string.notif_settings_type_letter_sealed
         PushTypes.LETTER_DELIVERED -> R.string.notif_settings_type_letter_delivered
         PushTypes.SONG_SHARED -> R.string.notif_settings_type_song_shared
+        PushTypes.OUR_SONG_SET -> R.string.notif_settings_type_our_song_set
         PushTypes.GAME_TURN -> R.string.notif_settings_type_game_turn
         PushTypes.GAME_FINISHED -> R.string.notif_settings_type_game_finished
         PushTypes.GAME_NUDGE -> R.string.notif_settings_type_game_nudge

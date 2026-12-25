@@ -75,6 +75,9 @@ import com.hypergrapher.flove.core.model.memories.FREE_PHOTO_LIMIT
 import com.hypergrapher.flove.core.model.memories.MemoryPhoto
 import com.hypergrapher.flove.core.model.memories.PREMIUM_PHOTO_LIMIT
 import com.hypergrapher.flove.core.premium.PremiumFeature
+import com.hypergrapher.flove.core.ui.songs.LocalSongBook
+import com.hypergrapher.flove.core.ui.songs.PickSong
+import com.hypergrapher.flove.core.ui.songs.SongChoiceRow
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.util.Locale
@@ -132,6 +135,8 @@ class MemoryEditorActions(
     val onSave: () -> Unit = {},
     val onPickSpot: () -> Unit = {},
     val onRemoveSpot: () -> Unit = {},
+    val onPickSong: () -> Unit = {},
+    val onRemoveSong: () -> Unit = {},
 )
 
 /** The memory editor (M11): create a memory, or edit the one [memoryId] names; [prefillTitle] comes from a question. */
@@ -150,6 +155,7 @@ fun MemoryEditorRoute(
     val toast = rememberFloveToastState()
     val removeFailed = stringResource(R.string.memory_remove_failed)
     var picking by rememberSaveable { mutableStateOf(false) }
+    var pickingSong by rememberSaveable { mutableStateOf(false) }
     var showDatePicker by rememberSaveable { mutableStateOf(false) }
     // How many of the last picked photos did not fit; shown once as a toast (review M11 L3).
     var notFitting by rememberSaveable { mutableIntStateOf(0) }
@@ -196,6 +202,8 @@ fun MemoryEditorRoute(
             onSave = viewModel::save,
             onPickSpot = { picking = true },
             onRemoveSpot = { viewModel.setPosition(null) },
+            onPickSong = { pickingSong = true },
+            onRemoveSong = { viewModel.setSong(null) },
         )
 
     Box(modifier.fillMaxSize()) {
@@ -203,6 +211,7 @@ fun MemoryEditorRoute(
         FloveToastHost(toast, accent = FloveTheme.colors.violet2)
         SpotPickerLayer(viewModel, picking, onDone = { picking = false })
     }
+    PickSong(pickingSong, viewModel::setSong, onClose = { pickingSong = false })
     if (showDatePicker) {
         FloveDatePickerDialog(
             initial = state.date,
@@ -271,6 +280,10 @@ fun MemoryEditorContent(
                     onPlace = actions.onPlace,
                     onSide = actions.onSide,
                     onDate = actions.onDate,
+                    song = {
+                        val book = LocalSongBook.current
+                        SongChoiceRow(state.song.shown(book::song), actions.onPickSong, actions.onRemoveSong)
+                    },
                     spot = {
                         SpotRow(
                             set = state.position != null,
@@ -327,6 +340,7 @@ private fun EditorFields(
     onPlace: (String) -> Unit,
     onSide: (String) -> Unit,
     onDate: () -> Unit,
+    song: @Composable () -> Unit,
     spot: @Composable () -> Unit,
     tiles: @Composable () -> Unit,
     modifier: Modifier = Modifier,
@@ -347,9 +361,9 @@ private fun EditorFields(
                 title = MemoryFormat.full(state.date, locale),
                 subtitle = stringResource(R.string.memory_field_date),
                 icon = FloveIcons.Calendar,
-                divider = false,
                 onClick = onDate,
             )
+            song()
         }
         FloveTextField(
             value = state.place,

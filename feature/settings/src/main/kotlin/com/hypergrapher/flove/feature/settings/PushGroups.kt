@@ -42,6 +42,7 @@ internal enum class PushGroup(
             PushTypes.LETTER_SEALED,
             PushTypes.LETTER_DELIVERED,
             PushTypes.SONG_SHARED,
+            PushTypes.OUR_SONG_SET,
         ),
     ),
     Games(
@@ -91,7 +92,7 @@ internal fun typeLook(type: String): PushLook =
         PushTypes.NUDGE_SENT -> PushLook(FloveIcons.Heart, ActivityType.Nudge.color)
         PushTypes.LETTER_SEALED -> PushLook(FloveIcons.Mail, ActivityType.Letter.color)
         PushTypes.LETTER_DELIVERED -> PushLook(FloveIcons.MailOpen, ActivityType.Letter.color)
-        PushTypes.SONG_SHARED -> PushLook(FloveIcons.Music, ActivityType.Music.color)
+        PushTypes.SONG_SHARED, PushTypes.OUR_SONG_SET -> PushLook(FloveIcons.Music, ActivityType.Music.color)
         PushTypes.STREAK_MILESTONE -> PushLook(FloveIcons.Flame, ActivityType.Streak.color)
         PushTypes.PAIRED -> PushLook(FloveIcons.HeartHandshake, FloveTheme.colors.rose)
         PushTypes.PREMIUM_CHANGED -> PushLook(FloveIcons.Crown, FloveTheme.colors.amber)
