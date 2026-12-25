@@ -414,8 +414,12 @@ fun MiniPlayer(
     labels: MiniPlayerLabels,
     onOpen: () -> Unit,
     onToggle: () -> Unit,
-    onClose: () -> Unit,
+    /** Null for a bar that can't be put away. */
+    onClose: (() -> Unit)?,
     modifier: Modifier = Modifier,
+    /** The line in the colour of music, with the bars of something that plays: "Listening with Deniz". */
+    live: Boolean = false,
+    animate: Boolean = true,
 ) {
     val c = FloveTheme.colors
     val shape = RoundedCornerShape(FloveTheme.radii.xl)
@@ -458,12 +462,13 @@ fun MiniPlayer(
                     Text(
                         line,
                         style = FloveTheme.type.caption,
-                        color = c.text2,
+                        color = if (live) c.mintText else c.text2,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
             }
+            if (live) SoundBars(animate = animate && playing)
             Row {
                 Box(
                     Modifier
@@ -472,7 +477,7 @@ fun MiniPlayer(
                         .semantics { contentDescription = labels.toggle },
                     contentAlignment = Alignment.Center,
                 ) { PlayPauseMark(playing) }
-                FloveIconButton(FloveIcons.X, labels.close, onClose, tint = c.text2)
+                if (onClose != null) FloveIconButton(FloveIcons.X, labels.close, onClose, tint = c.text2)
             }
         }
     }

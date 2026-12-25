@@ -240,6 +240,8 @@ fun FloveTopBar(
     subtitle: String? = null,
     scrolled: Boolean = false,
     onBack: (() -> Unit)? = null,
+    /** An X instead of the arrow: what the page is about goes on without it. */
+    onClose: (() -> Unit)? = null,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
     val c = FloveTheme.colors
@@ -265,6 +267,8 @@ fun FloveTopBar(
         ) {
             if (onBack != null) {
                 FloveIconButton(FloveIcons.ChevronLeft, stringResource(R.string.cd_back), onBack)
+            } else if (onClose != null) {
+                FloveIconButton(FloveIcons.X, stringResource(R.string.cd_close), onClose)
             } else {
                 Box(Modifier.size(FloveTheme.spacing.s3))
             }
