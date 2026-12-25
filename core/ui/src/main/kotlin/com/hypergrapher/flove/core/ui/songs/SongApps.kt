@@ -53,6 +53,14 @@ object SongApps {
         return (app != null && start(context, app)) || start(context, view(service.site))
     }
 
+    /** The app's page in the Play Store, else on the web. */
+    fun install(
+        context: Context,
+        service: SongService,
+    ): Boolean =
+        start(context, view("market://details?id=${service.packageName}")) ||
+            start(context, view("https://play.google.com/store/apps/details?id=${service.packageName}"))
+
     private fun view(address: String) = Intent(Intent.ACTION_VIEW, Uri.parse(address))
 
     private fun start(

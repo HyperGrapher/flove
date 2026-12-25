@@ -107,4 +107,45 @@
         <item quantity="one">%1$s · %2$d Reaktion</item>
         <item quantity="other">%1$s · %2$d Reaktionen</item>
     </plurals>
+
+    <!-- Spotify as the player (M21B) -->
+    <string name="music_settings_title">Musik</string>
+    <string name="connect_title">Spotify verbinden</string>
+    <string name="connect_text">Flove kann Songs in deinem Spotify starten. Ganz ohne Passwort.</string>
+    <string name="connect_button">Spotify verbinden</string>
+    <string name="connect_hero_on">Spotify spielt, Flove ist die Fernbedienung</string>
+    <string name="connect_hero_on_text">Eure Songs starten mit einem Tipp.</string>
+    <string name="connect_hero_off">Lass Flove auf Play drücken</string>
+    <string name="connect_hero_off_text">Verbinde Spotify einmal, dann starten eure Songs mit einem Tipp.</string>
+    <string name="connect_hero_free">Eure Songs, in Spotify</string>
+    <string name="connect_hero_free_text">Flove öffnet dir jeden Song dort.</string>
+    <string name="connect_hero_missing_text">Dafür brauchst du die Spotify-App. Sie ist kostenlos.</string>
+    <string name="connect_installed">Spotify ist auf diesem Handy</string>
+    <string name="connect_missing">Nicht auf diesem Handy</string>
+    <string name="connect_get">Spotify holen</string>
+    <string name="connect_waiting">Wird verbunden…</string>
+    <string name="connect_premium">Verbunden. Mit Spotify Premium starten Songs direkt hier</string>
+    <string name="connect_free">Verbunden. Zum Starten von hier braucht es Spotify Premium, also öffnen sich Songs in Spotify</string>
+    <string name="connect_away">An. Flove verbindet sich, wenn du einen Song startest</string>
+    <string name="connect_not_configured">In dieser Version nicht eingerichtet</string>
+    <string name="connect_youtube">Songs von dort öffnen sich in YouTube Music</string>
+    <string name="trouble_title">Spotify hat nicht abgespielt</string>
+    <string name="trouble_not_installed">Die Spotify-App ist nicht auf diesem Handy.</string>
+    <string name="trouble_signed_out">Melde dich zuerst bei Spotify an und versuch es dann noch mal.</string>
+    <string name="trouble_offline">Spotify ist im Offline-Modus. Schalte ihn in den Spotify-Einstellungen aus.</string>
+    <string name="trouble_said_no">Du hast in Spotify abgelehnt. Du kannst es jederzeit noch mal versuchen.</string>
+    <string name="trouble_not_allowed">Spotify lässt diese Version von Flove nicht verbinden.</string>
+    <string name="trouble_update">Deine Spotify-App ist dafür zu alt. Aktualisiere sie und versuch es noch mal.</string>
+    <string name="trouble_failed">Spotify hat nicht geantwortet. Öffne es einmal und versuch es noch mal.</string>
+    <string name="play_in_spotify">In Spotify abspielen</string>
+    <string name="play_in_youtube">In YouTube Music abspielen</string>
+    <string name="player_previous">Voriger Song</string>
+    <string name="player_next">Nächster Song</string>
+    <string name="player_place">%1$s von %2$s</string>
+    <string name="player_playing_in">Läuft in Spotify</string>
+    <string name="player_paused_in">Pausiert in Spotify</string>
+    <string name="songs_play_all">Abspielen</string>
+    <string name="songs_shuffle">Mischen</string>
+    <string name="songs_play_some">%1$d von %2$d Songs lassen sich in Spotify abspielen</string>
+    <string name="songs_playing_now">Läuft gerade</string>
 </resources>

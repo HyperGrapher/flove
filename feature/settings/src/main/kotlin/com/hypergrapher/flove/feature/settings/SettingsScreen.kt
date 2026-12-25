@@ -52,6 +52,7 @@ import com.hypergrapher.flove.core.model.nav.ExportKey
 import com.hypergrapher.flove.core.model.nav.HiddenEventsKey
 import com.hypergrapher.flove.core.model.nav.LegalKey
 import com.hypergrapher.flove.core.model.nav.LicencesKey
+import com.hypergrapher.flove.core.model.nav.MusicSettingsKey
 import com.hypergrapher.flove.core.model.nav.NotificationSettingsKey
 import com.hypergrapher.flove.core.model.nav.PremiumKey
 import com.hypergrapher.flove.core.model.nav.ProfileEditKey
@@ -256,6 +257,13 @@ private fun AppGroup(
             tint = FloveTheme.colors.rose,
             subtitle = stringResource(R.string.settings_widgets_hint),
             onClick = { actions.onOpen(WidgetsKey) },
+        )
+        ListRow(
+            title = stringResource(R.string.settings_music),
+            icon = FloveIcons.Music,
+            tint = ActivityType.Music.color,
+            subtitle = stringResource(R.string.settings_music_hint),
+            onClick = { actions.onOpen(MusicSettingsKey) },
         )
         ListRow(
             title = stringResource(R.string.settings_language),

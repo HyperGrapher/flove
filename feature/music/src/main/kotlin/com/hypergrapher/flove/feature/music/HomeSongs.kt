@@ -17,8 +17,10 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.hypergrapher.flove.core.designsystem.FloveBottomSheet
 import com.hypergrapher.flove.core.designsystem.FloveTheme
+import com.hypergrapher.flove.core.model.music.PlayWay
 import com.hypergrapher.flove.core.model.music.SongReaction
 import com.hypergrapher.flove.core.model.music.SongService
+import com.hypergrapher.flove.core.ui.songs.LocalSongPlayer
 import com.hypergrapher.flove.core.ui.songs.SongApps
 
 /** Where the song cards on Home lead. */
@@ -55,6 +57,7 @@ fun HomeSongs(
     var editing by rememberSaveable { mutableStateOf(false) }
     val kept = stringResource(R.string.moment_kept)
     val state = shown ?: return
+    val player = LocalSongPlayer.current
     HomeSongsContent(
         state,
         HomeSongsActions(
@@ -62,7 +65,14 @@ fun HomeSongs(
             onOpenSong = routes.onOpenSong,
             onPickToday = { routes.onPick(false) },
             onReact = viewModel::react,
-            onAddCurrent = viewModel::addCurrent,
+            onAddCurrent = {
+                // the first tap offers the connection, so nobody has to find the settings
+                if (state.current?.playing != true && player.playback.way == PlayWay.Connect) {
+                    player.actions.onOfferConnect { routes.onPick(true) }
+                } else {
+                    viewModel.addCurrent()
+                }
+            },
             onUndo = viewModel::undo,
             onPickMoment = { routes.onPick(true) },
             onKeep = { viewModel.keep { onMessage(kept) } },

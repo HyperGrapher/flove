@@ -27,7 +27,8 @@ import com.hypergrapher.flove.core.designsystem.Turntable
 import com.hypergrapher.flove.core.designsystem.color
 import com.hypergrapher.flove.core.model.ActivityType
 import com.hypergrapher.flove.core.model.music.Song
-import com.hypergrapher.flove.core.ui.songs.OpenSongButton
+import com.hypergrapher.flove.core.model.music.playable
+import com.hypergrapher.flove.core.ui.songs.PlaySongButton
 import com.hypergrapher.flove.core.ui.songs.SongQuote
 import com.hypergrapher.flove.core.ui.songs.SongReactions
 import com.hypergrapher.flove.core.ui.songs.art
@@ -165,5 +166,5 @@ private fun PickRow(
     face = { SongFace(state.people, mine) },
     edge = if (mine) FloveTheme.colors.violet2 else FloveTheme.colors.rose,
     onClick = { actions.onOpenSong(song.id) },
-    end = { OpenSongButton(song.ref) },
+    end = { PlaySongButton(song.playable()) },
 )
