@@ -274,7 +274,9 @@ begin
     v_song := private.add_listen_song(v_couple, v_me, p_service, p_external_id, p_title, p_artist);
     if v_session.began_at is null then
       update public.listen_sessions s set current_id = v_song, position_ms = p_position_ms, seq = s.seq + 1 where s.couple_id = v_couple;
+      delete from public.listen_queue q where q.id = v_session.current_id;
       update public.listen_queue q set played_at = now() where q.id = v_song;
+      update private.listen_people p set ready = false where p.couple_id = v_couple;
     else
       perform private.start_listen_song(v_couple, v_me, v_song, p_position_ms);
     end if;

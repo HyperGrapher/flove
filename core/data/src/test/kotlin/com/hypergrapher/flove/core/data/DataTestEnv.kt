@@ -20,6 +20,8 @@ import com.hypergrapher.flove.core.testing.FakeGamesRoomDataSource
 import com.hypergrapher.flove.core.testing.FakeHumQueue
 import com.hypergrapher.flove.core.testing.FakeHumSpeaker
 import com.hypergrapher.flove.core.testing.FakeLettersDataSource
+import com.hypergrapher.flove.core.testing.FakeListenDataSource
+import com.hypergrapher.flove.core.testing.FakeListenRoomDataSource
 import com.hypergrapher.flove.core.testing.FakeLocationDataSource
 import com.hypergrapher.flove.core.testing.FakeMediaSound
 import com.hypergrapher.flove.core.testing.FakeMemoriesDataSource
@@ -43,9 +45,10 @@ import com.hypergrapher.flove.core.testing.FakeTune
 import com.hypergrapher.flove.core.testing.FakeUserPreferences
 import com.hypergrapher.flove.core.testing.TestClock
 import com.hypergrapher.flove.core.testing.inMemoryFloveDatabase
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.flow.MutableStateFlow
 import java.time.LocalDate
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.MutableStateFlow
 
 class FakeLocalCache(
     private val database: FloveDatabase,
@@ -190,6 +193,31 @@ class DataTestEnv(
             FakeDeviceSettings(),
             secretSongs,
             clock,
+            scope,
+        )
+    }
+    val listenSource = FakeListenDataSource(ME.id, clock)
+    val listenRoom = FakeListenRoomDataSource()
+    val serverClock = ServerClock(clock)
+    /** A test with virtual time gives it here, because Room answers in real time. */
+    var listenCouple: CurrentCouple = couples
+    val listen by lazy {
+        ListenTogether(listenSource, listenRoom, serverClock, session, listenCouple, foreground, scope)
+    }
+
+    /** A call or another app took the sound away from Spotify. */
+    var soundTaken = false
+    val inStep by lazy {
+        InStep(
+            listen,
+            spotify,
+            playback,
+            clipPlayer,
+            mediaSound,
+            { soundTaken },
+            serverClock,
+            clock,
+            foreground,
             scope,
         )
     }
